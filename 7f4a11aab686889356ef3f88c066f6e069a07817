@@ -53,6 +53,24 @@
     },
     {
       "key": {
+        "uuid": "8b9bba7b_c3cd89b2",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2016-09-12T19:54:48Z",
+      "side": 1,
+      "message": "where\u0027d you find the spec? experimentation says that this\u0027ll split on both \\n and \\r, so with a \\r\\n it\u0027ll see an empty line and skip it",
+      "parentUuid": "8b9bba7b_3ca11e04",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "8b9bba7b_fcbeb61c",
         "filename": "importer/importer.py",
         "patchSetId": 2
@@ -64,6 +82,24 @@
       "writtenOn": "2016-09-12T07:47:02Z",
       "side": 1,
       "message": "It\u0027s a shame that we have the lame yaml parser.  Given that this script isn\u0027t run as part of the build, maybe it\u0027s reasonable to tell people they need to pip install the yaml package so we can use a real yaml parser here?",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_c36029a6",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2016-09-12T19:54:48Z",
+      "side": 1,
+      "message": "yeah this is a bit sad. i didn\u0027t want to deal with packaging. i could just check in pyyaml here",
+      "parentUuid": "8b9bba7b_fcbeb61c",
       "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
@@ -132,6 +168,24 @@
       "writtenOn": "2016-09-12T07:47:02Z",
       "side": 1,
       "message": "Usually I\u0027d just put this on the same line as \"name\"",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_63793d59",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2016-09-12T19:54:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8b9bba7b_9c876a69",
       "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false

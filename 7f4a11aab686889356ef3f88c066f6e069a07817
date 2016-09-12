@@ -1,0 +1,208 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "8b9bba7b_fc6b16ad",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "Two blank lines between top-level declarations, according to python style.",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_1c69bab5",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "Why dirname once and pardir once?  I\u0027d just use dirname twice.",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_3ca11e04",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "I\u0027m not sure this is 100% correct.  The spec says to split on both \\n and \\r.  Will this split on a stray \\r ?",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_fcbeb61c",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "It\u0027s a shame that we have the lame yaml parser.  Given that this script isn\u0027t run as part of the build, maybe it\u0027s reasonable to tell people they need to pip install the yaml package so we can use a real yaml parser here?",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_5ca6e21c",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "Why do you call readlines here but not on line 21?",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_9cb04a4c",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "You probably want to skip leading whitespace as well.",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_dcb1f24d",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "What if the line is empty?",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_9c876a69",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "Usually I\u0027d just put this on the same line as \"name\"",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_bc9b4ec2",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "I\u0027d remove the space after |name:| because it might not be in the file and then trim the resulting string.\n\nThis is also pretty fragile yaml parsing.",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_dc9812c8",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "You probably want |--no-package-symlinks|",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_fc95d68c",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "Do you want to check whether it actually starts with \"file://\" first?",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "8b9bba7b_7c82c65b",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T07:47:02Z",
+      "side": 1,
+      "message": "This should be in a \"finally\" block to make it less likely to leak.",
+      "revId": "7f4a11aab686889356ef3f88c066f6e069a07817",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}

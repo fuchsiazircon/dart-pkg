@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "8b9bba7b_8330de0d",
+        "filename": "importer/importer.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 5275
+      },
+      "writtenOn": "2016-09-12T21:55:15Z",
+      "side": 1,
+      "message": "Does this handle \\r delimiters correctly?",
+      "revId": "4bdbd6003f2f7c71b67e9e538f05f7d33e0b7998",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}

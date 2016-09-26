@@ -16,6 +16,24 @@
       "revId": "c2d7d58bf13a7ce0ac0bfdaab2f8b663072632fd",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "65a157aa_73b67a47",
+        "filename": "pub/json_schema/dot_samples/draft04_schema.png",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-09-26T21:28:12Z",
+      "side": 0,
+      "message": "Ok, will update the script and run it again.",
+      "parentUuid": "b0938fd9_2aa208a1",
+      "revId": "c2d7d58bf13a7ce0ac0bfdaab2f8b663072632fd",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

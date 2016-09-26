@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "b0938fd9_2aa208a1",
+        "filename": "pub/json_schema/dot_samples/draft04_schema.png",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2016-09-26T17:43:11Z",
+      "side": 0,
+      "message": "Can we not check these pngs in? I\u0027m pretty sure we\u0027ll never need them, maybe just teach the script to skip all files ending in .png?",
+      "revId": "c2d7d58bf13a7ce0ac0bfdaab2f8b663072632fd",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}

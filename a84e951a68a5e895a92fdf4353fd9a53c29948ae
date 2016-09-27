@@ -16,6 +16,24 @@
       "revId": "a84e951a68a5e895a92fdf4353fd9a53c29948ae",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "e5c1c7c3_0783d83e",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-09-27T21:37:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "05d89b6b_cc71a29f",
+      "revId": "a84e951a68a5e895a92fdf4353fd9a53c29948ae",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

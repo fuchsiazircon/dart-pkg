@@ -18,6 +18,12 @@ import yaml
 DEST_PATH = os.path.join(os.path.dirname(SCRIPT_PATH), 'pub')
 
 
+LICENSE_FILES = ['LICENSE', 'LICENSE.txt']
+
+
+IGNORED_EXTENSIONS = ['css', 'jpg', 'js', 'html', 'log', 'old', 'out', 'png', 'zip']
+
+
 def parse_packages_file(dot_packages_path):
     """ parse the list of packages and paths in .packages file """
     packages = []
@@ -99,7 +105,7 @@ dependencies:
         os.mkdir(pub_cache_dir)
         env = os.environ
         env['PUB_CACHE'] = pub_cache_dir
-        subprocess.check_call(['pub', 'get'], cwd=importer_dir, env=env)
+        subprocess.check_call(['flutter', 'pub', 'get'], cwd=importer_dir, env=env)
         if os.path.exists(DEST_PATH):
             shutil.rmtree(DEST_PATH)
         packages = parse_packages_file(os.path.join(importer_dir, '.packages'))
@@ -121,7 +127,7 @@ dependencies:
             source_base_dir = os.path.dirname(os.path.abspath(source_dir))
             name_with_version = os.path.basename(source_base_dir)
             has_license = any(os.path.exists(os.path.join(source_base_dir, file_name))
-                              for file_name in ['LICENSE', 'LICENSE.txt'])
+                              for file_name in LICENSE_FILES)
             if not has_license:
                 print 'Could not find license file for %s, skipping' % package_name
                 continue
@@ -137,6 +143,12 @@ dependencies:
             test_path = os.path.join(dest_dir, 'test')
             if os.path.exists(test_path):
                 shutil.rmtree(test_path)
+            for root, dirs, files in os.walk(dest_dir):
+                for file in files:
+                    for extension in IGNORED_EXTENSIONS:
+                        if file.endswith('.' + extension):
+                            os.remove(os.path.join(root, file))
+                            break
             write_build_file(os.path.join(dest_dir, 'BUILD.gn'), package_name,
                              name_with_version, deps)
 

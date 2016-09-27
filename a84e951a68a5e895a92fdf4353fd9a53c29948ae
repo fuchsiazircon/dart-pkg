@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "05d89b6b_cc71a29f",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2016-09-27T20:14:53Z",
+      "side": 1,
+      "message": "Instead of copying then deleting files, you can pass a filter to shutil.copytree: https://docs.python.org/2.7/library/shutil.html#shutil.ignore_patterns",
+      "revId": "a84e951a68a5e895a92fdf4353fd9a53c29948ae",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}

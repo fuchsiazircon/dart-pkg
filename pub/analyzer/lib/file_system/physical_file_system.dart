@@ -129,16 +129,12 @@ class _PhysicalFile extends _PhysicalResource implements File {
   @override
   int get modificationStamp {
     try {
-      return _file.lastModifiedSync().millisecondsSinceEpoch;
+      io.File file = _entry as io.File;
+      return file.lastModifiedSync().millisecondsSinceEpoch;
     } on io.FileSystemException catch (exception) {
       throw new FileSystemException(exception.path, exception.message);
     }
   }
-
-  /**
-   * Return the underlying file being represented by this wrapper.
-   */
-  io.File get _file => _entry as io.File;
 
   @override
   Source createSource([Uri uri]) {
@@ -153,7 +149,8 @@ class _PhysicalFile extends _PhysicalResource implements File {
   @override
   List<int> readAsBytesSync() {
     try {
-      return _file.readAsBytesSync();
+      io.File file = _entry as io.File;
+      return file.readAsBytesSync();
     } on io.FileSystemException catch (exception) {
       throw new FileSystemException(exception.path, exception.message);
     }
@@ -162,7 +159,8 @@ class _PhysicalFile extends _PhysicalResource implements File {
   @override
   String readAsStringSync() {
     try {
-      return FileBasedSource.fileReadMode(_file.readAsStringSync());
+      io.File file = _entry as io.File;
+      return FileBasedSource.fileReadMode(file.readAsStringSync());
     } on io.FileSystemException catch (exception) {
       throw new FileSystemException(exception.path, exception.message);
     }
@@ -171,16 +169,9 @@ class _PhysicalFile extends _PhysicalResource implements File {
   @override
   File renameSync(String newPath) {
     try {
-      return new _PhysicalFile(_file.renameSync(newPath));
-    } on io.FileSystemException catch (exception) {
-      throw new FileSystemException(exception.path, exception.message);
-    }
-  }
-
-  @override
-  File resolveSymbolicLinksSync() {
-    try {
-      return new _PhysicalFile(new io.File(_file.resolveSymbolicLinksSync()));
+      io.File file = _entry as io.File;
+      io.File newFile = file.renameSync(newPath);
+      return new _PhysicalFile(newFile);
     } on io.FileSystemException catch (exception) {
       throw new FileSystemException(exception.path, exception.message);
     }
@@ -192,16 +183,8 @@ class _PhysicalFile extends _PhysicalResource implements File {
   @override
   void writeAsBytesSync(List<int> bytes) {
     try {
-      _file.writeAsBytesSync(bytes);
-    } on io.FileSystemException catch (exception) {
-      throw new FileSystemException(exception.path, exception.message);
-    }
-  }
-
-  @override
-  void writeAsStringSync(String content) {
-    try {
-      _file.writeAsStringSync(content);
+      io.File file = _entry as io.File;
+      file.writeAsBytesSync(bytes);
     } on io.FileSystemException catch (exception) {
       throw new FileSystemException(exception.path, exception.message);
     }
@@ -216,11 +199,6 @@ class _PhysicalFolder extends _PhysicalResource implements Folder {
 
   @override
   Stream<WatchEvent> get changes => new DirectoryWatcher(_entry.path).events;
-
-  /**
-   * Return the underlying file being represented by this wrapper.
-   */
-  io.Directory get _directory => _entry as io.Directory;
 
   @override
   String canonicalizePath(String relPath) {
@@ -279,16 +257,6 @@ class _PhysicalFolder extends _PhysicalResource implements Folder {
       return true;
     }
     return contains(path);
-  }
-
-  @override
-  Folder resolveSymbolicLinksSync() {
-    try {
-      return new _PhysicalFolder(
-          new io.Directory(_directory.resolveSymbolicLinksSync()));
-    } on io.FileSystemException catch (exception) {
-      throw new FileSystemException(exception.path, exception.message);
-    }
   }
 
   @override

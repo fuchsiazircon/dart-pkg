@@ -1049,12 +1049,6 @@ abstract class AnalysisOptions {
   bool get dart2jsHint;
 
   /**
-   * Return `true` if the parser is to parse asserts in the initializer list of
-   * a constructor.
-   */
-  bool get enableAssertInitializer;
-
-  /**
    * Return `true` to enable custom assert messages (DEP 37).
    */
   bool get enableAssertMessage;
@@ -1208,61 +1202,100 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   AnalyzeFunctionBodiesPredicate _analyzeFunctionBodiesPredicate =
       _analyzeAllFunctionBodies;
 
-  @override
+  /**
+   * The maximum number of sources for which AST structures should be kept in
+   * the cache.
+   */
   int cacheSize = DEFAULT_CACHE_SIZE;
 
-  @override
+  /**
+   * A flag indicating whether analysis is to generate dart2js related hint
+   * results.
+   */
   bool dart2jsHint = false;
 
-  @override
-  bool enableAssertInitializer = false;
-
-  @override
+  /**
+   * A flag indicating whether custom assert messages are to be supported (DEP
+   * 37).
+   */
   bool enableAssertMessage = false;
 
-  @override
+  /**
+   * A flag indicating whether analysis is to enable async support.
+   */
   bool enableAsync = true;
 
-  @override
+  /**
+   * A flag indicating whether generic methods are to be supported (DEP 22).
+   */
   bool enableGenericMethods = false;
 
   @override
   bool enableLazyAssignmentOperators = false;
 
-  @override
+  /**
+   * A flag indicating whether analysis is to strictly follow the specification
+   * when generating warnings on "call" methods (fixes dartbug.com/21938).
+   */
   bool enableStrictCallChecks = false;
 
-  @override
+  /**
+   * A flag indicating whether mixins are allowed to inherit from types other
+   * than Object, and are allowed to reference `super`.
+   */
   bool enableSuperMixins = false;
 
   @override
   bool enableTiming = false;
 
-  @override
+  /**
+   * A flag indicating whether errors, warnings and hints should be generated
+   * for sources that are implicitly being analyzed.
+   */
   bool generateImplicitErrors = true;
 
-  @override
+  /**
+   * A flag indicating whether errors, warnings and hints should be generated
+   * for sources in the SDK.
+   */
   bool generateSdkErrors = false;
 
-  @override
+  /**
+   * A flag indicating whether analysis is to generate hint results (e.g. type
+   * inference based information and pub best practices).
+   */
   bool hint = true;
 
-  @override
+  /**
+   * A flag indicating whether incremental analysis should be used.
+   */
   bool incremental = false;
 
-  @override
+  /**
+   * A flag indicating whether incremental analysis should be used for API
+   * changes.
+   */
   bool incrementalApi = false;
 
-  @override
+  /**
+   * A flag indicating whether validation should be performed after incremental
+   * analysis.
+   */
   bool incrementalValidation = false;
 
-  @override
+  /**
+   * A flag indicating whether analysis is to generate lint warnings.
+   */
   bool lint = false;
 
-  @override
+  /**
+   * A flag indicating whether analysis is to parse comments.
+   */
   bool preserveComments = true;
 
-  @override
+  /**
+   * A flag indicating whether strong-mode analysis should be used.
+   */
   bool strongMode = false;
 
   /**
@@ -1319,7 +1352,6 @@ class AnalysisOptionsImpl implements AnalysisOptions {
     analyzeFunctionBodiesPredicate = options.analyzeFunctionBodiesPredicate;
     cacheSize = options.cacheSize;
     dart2jsHint = options.dart2jsHint;
-    enableAssertInitializer = options.enableAssertInitializer;
     enableAssertMessage = options.enableAssertMessage;
     enableAsync = options.enableAsync;
     enableStrictCallChecks = options.enableStrictCallChecks;

@@ -16,6 +16,24 @@
       "revId": "87184b0504a76a11243a031d7dc618698db61fd9",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfe360ef_3eaae5dc",
+        "filename": "pub/dart_style/._AUTHORS",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-10-06T18:32:46Z",
+      "side": 1,
+      "message": "Apparently those files are used by MacOS to store extra information about the original file. I\u0027m assuming whoever created that version of the dart_style package had those in their local client. I can add something to .gitignore to disregard those.",
+      "parentUuid": "bfe360ef_1e01a913",
+      "revId": "87184b0504a76a11243a031d7dc618698db61fd9",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

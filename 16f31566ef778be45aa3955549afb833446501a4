@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "bfe360ef_5bf7c3b8",
+        "filename": "importer/importer.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-10-06T17:54:43Z",
+      "side": 1,
+      "message": "I\u0027m not 100% convinced this is the right path for mojo_services.",
+      "revId": "16f31566ef778be45aa3955549afb833446501a4",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}

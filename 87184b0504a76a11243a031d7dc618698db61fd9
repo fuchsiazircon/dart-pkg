@@ -34,6 +34,24 @@
       "revId": "87184b0504a76a11243a031d7dc618698db61fd9",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "bfe360ef_3e9105a9",
+        "filename": "pub/dart_style/._AUTHORS",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-10-06T18:33:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bfe360ef_3eaae5dc",
+      "revId": "87184b0504a76a11243a031d7dc618698db61fd9",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

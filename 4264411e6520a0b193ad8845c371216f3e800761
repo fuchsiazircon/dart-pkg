@@ -16,6 +16,24 @@
       "revId": "4264411e6520a0b193ad8845c371216f3e800761",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "7f3ac856_5633d2f7",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-10-08T01:22:48Z",
+      "side": 1,
+      "message": "No, it draws them from third_party.",
+      "parentUuid": "7f3ac856_b621fea7",
+      "revId": "4264411e6520a0b193ad8845c371216f3e800761",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

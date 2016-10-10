@@ -52,6 +52,24 @@
       "revId": "4264411e6520a0b193ad8845c371216f3e800761",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "ff9f98ca_701fee69",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-10-10T16:36:05Z",
+      "side": 1,
+      "message": "Ah, I see. analyzer does not depend on any of its siblings, but analysis_server does depend on analyzer and needs the in-tree version, which is why analyzer is here in the first place.",
+      "parentUuid": "7f3ac856_d6784282",
+      "revId": "4264411e6520a0b193ad8845c371216f3e800761",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

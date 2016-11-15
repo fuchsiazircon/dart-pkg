@@ -16,6 +16,24 @@
       "revId": "55fd6bc33d92c8d4ca7d5936eb37f9908b345ae4",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "d0a2cc7b_b57f1e54",
+        "filename": "pub/googleapis/BUILD.gn",
+        "patchSetId": 4
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 5310
+      },
+      "writtenOn": "2016-11-15T21:51:59Z",
+      "side": 1,
+      "message": "Yeah, updated in latest patch.",
+      "parentUuid": "d0a2cc7b_353faeea",
+      "revId": "55fd6bc33d92c8d4ca7d5936eb37f9908b345ae4",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

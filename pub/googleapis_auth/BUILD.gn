@@ -8,7 +8,16 @@ dart_package("googleapis_auth") {
   source_dir = "lib"
 
   deps = [
-    "//third_party/dart-pkg/pub/http",
+    # The pub http module uses Dart mirrors which does not work with Flutter.
+    #
+    # The default pub http module needs to be overridden with a flutter
+    # specific version using the line below. This is a similar method to
+    # pub's dependency_overrides feature. As long as a Dart package with the
+    # name "http" exists at the path it will be used.
+    #
+    # SEE: Remove dart:mirror usage from package:http - https://git.io/vXwai
+    # SEE: Pub Dependency overrides - https://goo.gl/2YI2qz
+    "//apps/modules/packages/flutter-http:http",
     "//third_party/dart-pkg/pub/crypto",
   ]
 }

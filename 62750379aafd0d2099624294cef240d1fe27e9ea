@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "d0a2cc7b_fba58a86",
+        "filename": "pub/googleapis/BUILD.gn",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-11-15T18:13:04Z",
+      "side": 1,
+      "message": "I would do the dependency update in a subsequent change to make it very obvious it\u0027s there. Also document it.",
+      "revId": "62750379aafd0d2099624294cef240d1fe27e9ea",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "d0a2cc7b_1ba3c682",
+        "filename": "pub/googleapis_auth/BUILD.gn",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2016-11-15T18:13:04Z",
+      "side": 1,
+      "message": "ditto",
+      "revId": "62750379aafd0d2099624294cef240d1fe27e9ea",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
+    }
+  ]
+}

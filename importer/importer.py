@@ -27,9 +27,14 @@ LOCAL_PACKAGES = {
   'analyzer': '//dart/pkg/analyzer',
   'flutter': '//lib/flutter/packages/flutter',
   'typed_mock': '//dart/pkg/typed_mock',
+  'http': '//apps/modules/packages/flutter-http',
 }
 
 FORBIDDEN_PACKAGES = ['mojo', 'mojo_services']
+
+EXTRA_PACKAGES = {
+  'http': '0.11.3+9',
+}
 
 def parse_packages_file(dot_packages_path):
     """ parse the list of packages and paths in .packages file """
@@ -61,12 +66,13 @@ def parse_full_dependencies(yaml_path):
         get_deps = lambda dep_type: parsed[dep_type] if dep_type in parsed and parsed[dep_type] else {}
         deps = get_deps('dependencies')
         dev_deps = get_deps('dev_dependencies')
-        return (package_name, deps, dev_deps)
+        dep_overrides = get_deps('dependency_overrides')
+        return (package_name, deps, dev_deps, dep_overrides)
 
 
 def parse_dependencies(yaml_path):
     """ parse the dependency map out of a pubspec.yaml """
-    _, deps, _ = parse_full_dependencies(yaml_path)
+    _, deps, _, _ = parse_full_dependencies(yaml_path)
     return deps
 
 
@@ -106,10 +112,10 @@ def main():
         importer_dir = os.path.join(tempdir, 'importer')
         os.mkdir(importer_dir)
         packages = {}
-        additional_deps = {}
+        additional_deps = EXTRA_PACKAGES
         for path in args.pubspecs:
             yaml_file = os.path.join(path, 'pubspec.yaml')
-            package_name, _, dev_deps = parse_full_dependencies(yaml_file)
+            package_name, _, dev_deps, _ = parse_full_dependencies(yaml_file)
             packages[package_name] = path
             additional_deps.update(dev_deps)
         with open(os.path.join(importer_dir, 'pubspec.yaml'), 'w') as pubspec:
@@ -156,7 +162,7 @@ dependencies:
                 continue
             package_name = package[0]
             # Don't import packages that live canonically in the tree.
-            if package_name in LOCAL_PACKAGES:
+            if package_name in LOCAL_PACKAGES and package_name not in EXTRA_PACKAGES:
                 continue
             if package_name in FORBIDDEN_PACKAGES:
                 print 'Warning: dependency on forbidden package %s' % package_name
@@ -189,7 +195,7 @@ dependencies:
                              name_with_version, deps)
 
     finally:
-        shutil.rmtree(tempdir)
+        from pdb import set_trace
 
 if __name__ == '__main__':
     sys.exit(main())

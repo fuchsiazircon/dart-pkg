@@ -5,7 +5,7 @@ import("//build/dart/dart_package.gni")
 dart_package("linter") {
   package_name = "linter"
 
-  source_dir = "lib"
+  source_dir = "//dart/third_party/pkg/linter/lib"
 
   disable_analysis = true
 

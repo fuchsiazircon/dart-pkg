@@ -16,6 +16,24 @@
       "revId": "c3a7dc2da6258d2cd0eabbd995a3a1117d2cf63c",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "df1d6904_48a055fd",
+        "filename": "importer/importer.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2017-04-06T23:48:13Z",
+      "side": 1,
+      "message": "We depend on it in this very script :) Check out https://fuchsia-review.googlesource.com/#/c/25570/.",
+      "parentUuid": "127596e1_9d9f0bf5",
+      "revId": "c3a7dc2da6258d2cd0eabbd995a3a1117d2cf63c",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
     }
   ]
 }

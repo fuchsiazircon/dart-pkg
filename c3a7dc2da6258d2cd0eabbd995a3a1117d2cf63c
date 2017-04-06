@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "127596e1_9d9f0bf5",
+        "filename": "importer/importer.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 5345
+      },
+      "writtenOn": "2017-04-06T22:24:46Z",
+      "side": 1,
+      "message": "Can we just use the python yaml package? I think we might already depend on it somewhere else...",
+      "revId": "c3a7dc2da6258d2cd0eabbd995a3a1117d2cf63c",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}

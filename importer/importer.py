@@ -98,6 +98,14 @@ dart_package("%s") {
 }
 ''')
 
+def recursiveDictToYaml(d, indent=2, result=""):
+    for key, value in d.iteritems():
+        result += " " * indent + str(key) + ":"
+        if isinstance(value, dict):
+            result = recursiveDictToYaml(value, indent + 2, result + "\n")
+        else:
+            result += ' ' + str(value) + '\n'
+    return result
 
 def main():
     parser = argparse.ArgumentParser('Import dart packages from pub')
@@ -127,8 +135,13 @@ dependencies:
             for dep, version in additional_deps.iteritems():
                 if dep in packages:
                     continue
-                # Note: this won't work for path dependencies.
-                pubspec.write(r'''  %s: "%s"
+                # path or git dependency
+                if isinstance(version, dict):
+                    pubspec.write(r'''  %s:
+''' % dep)
+                    pubspec.write(recursiveDictToYaml(version, indent=4))
+                else:
+                    pubspec.write(r'''  %s: "%s"
 ''' % (dep, version))
             for project in args.projects:
                 yaml_file = os.path.join(project, 'dart_dependencies.yaml')

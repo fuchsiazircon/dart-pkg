@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "797434d8_0cc828ba",
+        "filename": "importer/importer.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 8105
+      },
+      "writtenOn": "2017-04-07T01:56:38Z",
+      "side": 1,
+      "message": "If it\u0027s fine to ignore packages from outside of dartlang.org, then this works for me.",
+      "range": {
+        "startLine": 169,
+        "startChar": 12,
+        "endLine": 171,
+        "endChar": 24
+      },
+      "revId": "3df8eef33907475c9dac99e1ad2d3d84fd045ce1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}

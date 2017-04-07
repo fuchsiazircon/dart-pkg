@@ -34,6 +34,24 @@
       "revId": "c3a7dc2da6258d2cd0eabbd995a3a1117d2cf63c",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "a216ac55_11680e35",
+        "filename": "importer/importer.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 8105
+      },
+      "writtenOn": "2017-04-07T01:38:08Z",
+      "side": 1,
+      "message": "So I just figured there must be some very good and deep reason why it was ok to use yaml.safe_load, but not yaml.safe_dump, and I\u0027d better just copy the style of the rest of script :)",
+      "parentUuid": "df1d6904_48a055fd",
+      "revId": "c3a7dc2da6258d2cd0eabbd995a3a1117d2cf63c",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
     }
   ]
 }

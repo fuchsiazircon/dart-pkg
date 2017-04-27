@@ -31,6 +31,7 @@ LOCAL_PACKAGES = {
   'kernel': '//dart/pkg/kernel',
   'linter': '//dart/third_party/pkg/linter',
   'typed_mock': '//dart/pkg/typed_mock',
+  'usage': '//dart/third_party/pkg/usage',
 }
 
 FORBIDDEN_PACKAGES = ['mojo', 'mojo_services']

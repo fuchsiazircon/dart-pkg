@@ -7,8 +7,6 @@ dart_package("meta") {
 
   source_dir = "lib"
 
-  disable_analysis = true
-
   deps = [
   ]
 }

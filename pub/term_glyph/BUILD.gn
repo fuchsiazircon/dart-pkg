@@ -7,8 +7,6 @@ dart_package("term_glyph") {
 
   source_dir = "lib"
 
-  disable_analysis = true
-
   deps = [
   ]
 }

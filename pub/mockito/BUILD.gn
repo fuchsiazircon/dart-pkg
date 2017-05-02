@@ -7,8 +7,6 @@ dart_package("mockito") {
 
   source_dir = "lib"
 
-  disable_analysis = true
-
   deps = [
     "//third_party/dart-pkg/pub/test",
     "//third_party/dart-pkg/pub/matcher",

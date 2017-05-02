@@ -7,8 +7,6 @@ dart_package("ansicolor") {
 
   source_dir = "lib"
 
-  disable_analysis = true
-
   deps = [
   ]
 }

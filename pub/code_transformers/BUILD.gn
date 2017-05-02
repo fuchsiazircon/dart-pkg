@@ -7,8 +7,6 @@ dart_package("code_transformers") {
 
   source_dir = "lib"
 
-  disable_analysis = true
-
   deps = [
     "//third_party/dart-pkg/pub/source_maps",
     "//third_party/dart-pkg/pub/barback",

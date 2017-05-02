@@ -7,8 +7,6 @@ dart_package("utf") {
 
   source_dir = "lib"
 
-  disable_analysis = true
-
   deps = [
   ]
 }

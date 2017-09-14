@@ -4775,9 +4775,9 @@ Map dateTimeSymbolMap() => {
           FIRSTDAYOFWEEK: 0,
           WEEKENDRANGE: const [5, 6],
           FIRSTWEEKCUTOFFDAY: 3),
-      // Date/time formatting symbols for locale es_MX.
-      "es_MX": new DateSymbols(
-          NAME: "es_MX",
+      // Date/time formatting symbols for locale es_ZX.
+      "es_ZX": new DateSymbols(
+          NAME: "es_ZX",
           ERAS: const ['a. C.', 'd. C.'],
           ERANAMES: const ['antes de Cristo', 'después de Cristo'],
           NARROWMONTHS: const [

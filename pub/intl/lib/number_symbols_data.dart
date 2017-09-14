@@ -559,9 +559,9 @@ Map numberFormatSymbols = {
       PERCENT_PATTERN: '#,##0\u00A0%',
       CURRENCY_PATTERN: '#,##0.00\u00A0\u00A4',
       DEF_CURRENCY_CODE: 'EUR'),
-  // Number formatting symbols for locale es_MX.
-  "es_MX": new NumberSymbols(
-      NAME: "es_MX",
+  // Number formatting symbols for locale es_ZX.
+  "es_ZX": new NumberSymbols(
+      NAME: "es_ZX",
       DECIMAL_SEP: '.',
       GROUP_SEP: ',',
       PERCENT: '%',
@@ -3155,8 +3155,8 @@ Map<String, CompactNumberSymbols> compactNumberSymbols = {
     13: '00\u00A0B\u00A0\u00A4',
     14: '000\u00A0B\u00A0\u00A4',
   }),
-  // Compact number symbols for locale es_MX.
-  "es_MX": new CompactNumberSymbols(COMPACT_DECIMAL_SHORT_PATTERN: const {
+  // Compact number symbols for locale es_ZX.
+  "es_ZX": new CompactNumberSymbols(COMPACT_DECIMAL_SHORT_PATTERN: const {
     3: '0k',
     4: '00k',
     5: '000k',

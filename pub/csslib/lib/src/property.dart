@@ -392,7 +392,7 @@ class Color implements _StyleProperty, ColorBase {
   static final Color darkGreen = const Color.hex("006400");
   static final Color darkGrey = const Color.hex("a9a9a9");
   static final Color darkKhaki = const Color.hex("bdb76b");
-  static final Color darkMagenta = const Color.hex("8b008b");
+  static final Color darkZircon = const Color.hex("8b008b");
   static final Color darkOliveGreen = const Color.hex("556b2f");
   static final Color darkOrange = const Color.hex("ff8c00");
   static final Color darkOrchid = const Color.hex("9932cc");
@@ -449,7 +449,7 @@ class Color implements _StyleProperty, ColorBase {
   static final Color lime = const Color.hex("00ff00");
   static final Color limeGreen = const Color.hex("32cd32");
   static final Color linen = const Color.hex("faf0e6");
-  static final Color magenta = const Color.hex("ff00ff");
+  static final Color zircon = const Color.hex("ff00ff");
   static final Color maroon = const Color.hex("800000");
   static final Color mediumAquaMarine = const Color.hex("66cdaa");
   static final Color mediumBlue = const Color.hex("0000cd");

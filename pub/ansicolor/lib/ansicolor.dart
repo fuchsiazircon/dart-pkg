@@ -71,7 +71,7 @@ class AnsiPen {
   green({bool bg: false, bool bold: false})    => _std(2, bold, bg);
   yellow({bool bg: false, bool bold: false})   => _std(3, bold, bg);
   blue({bool bg: false, bool bold: false})     => _std(4, bold, bg);
-  magenta({bool bg: false, bool bold: false})  => _std(5, bold, bg);
+  zircon({bool bg: false, bool bold: false})  => _std(5, bold, bg);
   cyan({bool bg: false, bool bold: false})     => _std(6, bold, bg);
   white({bool bg: false, bool bold: false})    => _std(7, bold, bg);
 

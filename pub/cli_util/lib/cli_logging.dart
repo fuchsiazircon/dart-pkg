@@ -24,7 +24,7 @@ class Ansi {
 
   String get cyan => _code('\u001b[36m');
   String get green => _code('\u001b[32m');
-  String get magenta => _code('\u001b[35m');
+  String get zircon => _code('\u001b[35m');
   String get red => _code('\u001b[31m');
   String get yellow => _code('\u001b[33m');
   String get blue => _code('\u001b[34m');

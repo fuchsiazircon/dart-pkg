@@ -13,7 +13,7 @@ class VMConfiguration extends SimpleConfiguration {
   // Color constants used for generating messages.
   final String GREEN_COLOR = '\u001b[32m';
   final String RED_COLOR = '\u001b[31m';
-  final String MAGENTA_COLOR = '\u001b[35m';
+  final String ZIRCON_COLOR = '\u001b[35m';
   final String NO_COLOR = '\u001b[0m';
 
   // We make this public so the user can turn it off if they want.
@@ -31,7 +31,7 @@ class VMConfiguration extends SimpleConfiguration {
       } else if (testCase.result == FAIL) {
         return "${RED_COLOR}${result}${NO_COLOR}";
       } else if (testCase.result == ERROR) {
-        return "${MAGENTA_COLOR}${result}${NO_COLOR}";
+        return "${ZIRCON_COLOR}${result}${NO_COLOR}";
       }
     }
     return result;

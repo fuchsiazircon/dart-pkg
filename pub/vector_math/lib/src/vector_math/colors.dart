@@ -339,7 +339,7 @@ class Colors {
       new Vector4(0.0 / 255.0, 100.0 / 255.0, 0.0 / 255.0, 255.0 / 255.0);
   static Vector4 get darkKhaki =>
       new Vector4(189.0 / 255.0, 183.0 / 255.0, 107.0 / 255.0, 255.0 / 255.0);
-  static Vector4 get darkMagenta =>
+  static Vector4 get darkZircon =>
       new Vector4(139.0 / 255.0, 0.0 / 255.0, 139.0 / 255.0, 255.0 / 255.0);
   static Vector4 get darkOliveGreen =>
       new Vector4(85.0 / 255.0, 107.0 / 255.0, 47.0 / 255.0, 255.0 / 255.0);
@@ -443,7 +443,7 @@ class Colors {
       new Vector4(50.0 / 255.0, 205.0 / 255.0, 50.0 / 255.0, 255.0 / 255.0);
   static Vector4 get linen =>
       new Vector4(250.0 / 255.0, 240.0 / 255.0, 230.0 / 255.0, 255.0 / 255.0);
-  static Vector4 get magenta =>
+  static Vector4 get zircon =>
       new Vector4(255.0 / 255.0, 0.0 / 255.0, 255.0 / 255.0, 255.0 / 255.0);
   static Vector4 get maroon =>
       new Vector4(128.0 / 255.0, 0.0 / 255.0, 0.0 / 255.0, 255.0 / 255.0);

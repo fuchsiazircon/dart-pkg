@@ -978,7 +978,7 @@ class ResourceRecordSet {
    */
   core.int ttl;
   /**
-   * The identifier of a supported record type, for example, A, AAAA, MX, TXT,
+   * The identifier of a supported record type, for example, A, AAAA, ZX, TXT,
    * and so on.
    */
   core.String type;

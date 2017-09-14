@@ -412,7 +412,7 @@ final Map pluralRules = {
   'es': _es_rule,
   'es_419': _es_rule,
   'es_ES': _es_rule,
-  'es_MX': _es_rule,
+  'es_ZX': _es_rule,
   'es_US': _es_rule,
   'et': _en_rule,
   'eu': _es_rule,

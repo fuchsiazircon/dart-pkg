@@ -35,7 +35,7 @@ final availableLocalesForDateFormatting = const [
   "es",
   "es_419",
   "es_ES",
-  "es_MX",
+  "es_ZX",
   "es_US",
   "et",
   "eu",

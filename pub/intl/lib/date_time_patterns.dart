@@ -1454,8 +1454,8 @@ Map dateTimePatternMap() => const {
         'ZZZZ': 'ZZZZ' // ABBR_UTC_TZ
       },
 
-      /// Extended set of localized date/time patterns for locale es_MX.
-      'es_MX': const {
+      /// Extended set of localized date/time patterns for locale es_ZX.
+      'es_ZX': const {
         'd': 'd', // DAY
         'E': 'ccc', // ABBR_WEEKDAY
         'EEEE': 'cccc', // WEEKDAY

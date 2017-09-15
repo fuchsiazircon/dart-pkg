@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "539b9219_0cac6eea",
+        "filename": "pub/ansicolor/lib/ansicolor.dart",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 5260
+      },
+      "writtenOn": "2017-09-15T00:45:52Z",
+      "side": 1,
+      "message": "magenta",
+      "revId": "066b0367182f39697acebeef07d98bd59ecc8d32",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "8b5ff62a_d46fe398",
+        "filename": "pub/cli_util/lib/cli_logging.dart",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 5260
+      },
+      "writtenOn": "2017-09-15T00:45:52Z",
+      "side": 1,
+      "message": "magenta",
+      "revId": "066b0367182f39697acebeef07d98bd59ecc8d32",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "517c436d_a4cdab6b",
+        "filename": "pub/csslib/lib/src/messages.dart",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 5260
+      },
+      "writtenOn": "2017-09-15T00:45:52Z",
+      "side": 1,
+      "message": "MAGENTA_",
+      "revId": "066b0367182f39697acebeef07d98bd59ecc8d32",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "1ff10f53_458757de",
+        "filename": "pub/csslib/lib/src/messages.dart",
+        "patchSetId": 1
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 5260
+      },
+      "writtenOn": "2017-09-15T00:45:52Z",
+      "side": 1,
+      "message": "MAGENTA_",
+      "revId": "066b0367182f39697acebeef07d98bd59ecc8d32",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "2519ce88_617c8cd1",
+        "filename": "pub/googleapis/lib/dns/v1.dart",
+        "patchSetId": 1
+      },
+      "lineNbr": 981,
+      "author": {
+        "id": 5260
+      },
+      "writtenOn": "2017-09-15T00:45:52Z",
+      "side": 1,
+      "message": "haha!",
+      "revId": "066b0367182f39697acebeef07d98bd59ecc8d32",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "1885fb00_24d1d1ec",
+        "filename": "pub/intl/lib/date_symbol_data_local.dart",
+        "patchSetId": 1
+      },
+      "lineNbr": 4778,
+      "author": {
+        "id": 5260
+      },
+      "writtenOn": "2017-09-15T00:45:52Z",
+      "side": 1,
+      "message": "es_MX",
+      "revId": "066b0367182f39697acebeef07d98bd59ecc8d32",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}

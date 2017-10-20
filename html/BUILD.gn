@@ -10,8 +10,8 @@ dart_package("html") {
   disable_analysis = true
 
   deps = [
+    "//third_party/dart-pkg/pub/csslib",
     "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/utf",
-    "//third_party/dart-pkg/pub/csslib",
   ]
 }

@@ -9,6 +9,5 @@ dart_package("vector_math") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

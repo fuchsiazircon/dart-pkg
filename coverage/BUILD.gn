@@ -10,11 +10,11 @@ dart_package("coverage") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/stack_trace",
-    "//third_party/dart-pkg/pub/package_config",
-    "//third_party/dart-pkg/pub/logging",
-    "//third_party/dart-pkg/pub/vm_service_client",
-    "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/args",
+    "//third_party/dart-pkg/pub/logging",
+    "//third_party/dart-pkg/pub/package_config",
+    "//third_party/dart-pkg/pub/path",
+    "//third_party/dart-pkg/pub/stack_trace",
+    "//third_party/dart-pkg/pub/vm_service_client",
   ]
 }

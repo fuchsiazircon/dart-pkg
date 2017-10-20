@@ -9,6 +9,5 @@ dart_package("utf") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

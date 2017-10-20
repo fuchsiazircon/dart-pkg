@@ -10,9 +10,9 @@ dart_package("mockito") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/test",
+    "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/matcher",
     "//third_party/dart-pkg/pub/meta",
-    "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/test",
   ]
 }

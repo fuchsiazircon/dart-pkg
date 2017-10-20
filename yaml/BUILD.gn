@@ -10,9 +10,9 @@ dart_package("yaml") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/charcode",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/string_scanner",
   ]
 }

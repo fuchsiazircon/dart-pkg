@@ -9,6 +9,5 @@ dart_package("charcode") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

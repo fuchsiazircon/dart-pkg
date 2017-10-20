@@ -10,8 +10,8 @@ dart_package("boolean_selector") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/string_scanner",
   ]
 }

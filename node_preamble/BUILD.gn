@@ -9,6 +9,5 @@ dart_package("node_preamble") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

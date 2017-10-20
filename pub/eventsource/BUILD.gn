@@ -10,10 +10,10 @@ dart_package("eventsource") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/http",
-    "//third_party/dart-pkg/pub/logging",
-    "//third_party/dart-pkg/pub/http_parser",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/http",
+    "//third_party/dart-pkg/pub/http_parser",
+    "//third_party/dart-pkg/pub/logging",
     "//third_party/dart-pkg/pub/sync",
   ]
 }

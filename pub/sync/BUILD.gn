@@ -9,6 +9,5 @@ dart_package("sync") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

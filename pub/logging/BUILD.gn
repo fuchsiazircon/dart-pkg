@@ -9,6 +9,5 @@ dart_package("logging") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

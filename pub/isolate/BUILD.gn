@@ -9,6 +9,5 @@ dart_package("isolate") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

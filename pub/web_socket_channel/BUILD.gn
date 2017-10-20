@@ -11,7 +11,7 @@ dart_package("web_socket_channel") {
 
   deps = [
     "//third_party/dart-pkg/pub/async",
-    "//third_party/dart-pkg/pub/stream_channel",
     "//third_party/dart-pkg/pub/crypto",
+    "//third_party/dart-pkg/pub/stream_channel",
   ]
 }

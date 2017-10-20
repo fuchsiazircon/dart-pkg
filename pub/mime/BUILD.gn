@@ -9,6 +9,5 @@ dart_package("mime") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

@@ -9,6 +9,5 @@ dart_package("markdown") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

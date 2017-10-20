@@ -9,6 +9,5 @@ dart_package("term_glyph") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

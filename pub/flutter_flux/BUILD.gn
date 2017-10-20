@@ -10,7 +10,7 @@ dart_package("flutter_flux") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/meta",
     "//lib/flutter/packages/flutter",
+    "//third_party/dart-pkg/pub/meta",
   ]
 }

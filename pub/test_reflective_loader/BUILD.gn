@@ -9,6 +9,5 @@ dart_package("test_reflective_loader") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

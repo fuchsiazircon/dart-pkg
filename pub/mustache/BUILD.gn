@@ -9,6 +9,5 @@ dart_package("mustache") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

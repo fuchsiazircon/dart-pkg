@@ -10,12 +10,12 @@ dart_package("intl_translation") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/barback",
-    "//third_party/dart-pkg/pub/path",
-    "//third_party/dart/third_party/pkg/intl",
-    "//third_party/dart-pkg/pub/petitparser",
     "//third_party/dart-pkg/pub/args",
-    "//third_party/dart/pkg/analyzer",
+    "//third_party/dart-pkg/pub/barback",
     "//third_party/dart-pkg/pub/dart_style",
+    "//third_party/dart-pkg/pub/path",
+    "//third_party/dart-pkg/pub/petitparser",
+    "//third_party/dart/pkg/analyzer",
+    "//third_party/dart/third_party/pkg/intl",
   ]
 }

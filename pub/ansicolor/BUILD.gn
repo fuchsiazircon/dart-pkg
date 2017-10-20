@@ -9,6 +9,5 @@ dart_package("ansicolor") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

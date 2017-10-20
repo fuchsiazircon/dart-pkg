@@ -10,9 +10,9 @@ dart_package("flutter_markdown") {
   disable_analysis = true
 
   deps = [
+    "//lib/flutter/packages/flutter",
     "//third_party/dart-pkg/pub/markdown",
     "//third_party/dart-pkg/pub/meta",
-    "//lib/flutter/packages/flutter",
     "//third_party/dart-pkg/pub/string_scanner",
   ]
 }

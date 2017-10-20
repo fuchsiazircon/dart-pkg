@@ -9,6 +9,5 @@ dart_package("args") {
 
   disable_analysis = true
 
-  deps = [
-  ]
+  deps = []
 }

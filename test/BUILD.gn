@@ -2,7 +2,7 @@
 
 import("//build/dart/dart_package.gni")
 
-dart_package("test") {
+dart_package("test_or_not") {
   package_name = "test"
 
   source_dir = "lib"

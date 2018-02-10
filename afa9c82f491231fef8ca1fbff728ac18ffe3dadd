@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "bf95d7b9_7d493380",
+        "filename": "README.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 5113
+      },
+      "writtenOn": "2018-02-10T17:19:10Z",
+      "side": 1,
+      "message": "This line is obsolete, pyyaml is now a separate Git project.",
+      "revId": "afa9c82f491231fef8ca1fbff728ac18ffe3dadd",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}

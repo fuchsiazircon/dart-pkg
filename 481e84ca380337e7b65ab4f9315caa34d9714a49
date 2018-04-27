@@ -16,6 +16,24 @@
       "revId": "481e84ca380337e7b65ab4f9315caa34d9714a49",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "804b2775_51829d81",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 5210
+      },
+      "writtenOn": "2018-04-27T00:34:20Z",
+      "side": 1,
+      "message": "Oops, yeah that\u0027s the automated message. done.",
+      "parentUuid": "e9a78fd7_e45a6820",
+      "revId": "481e84ca380337e7b65ab4f9315caa34d9714a49",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": false
     }
   ]
 }

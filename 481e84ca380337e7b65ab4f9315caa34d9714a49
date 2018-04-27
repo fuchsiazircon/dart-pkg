@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "e9a78fd7_e45a6820",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 8890
+      },
+      "writtenOn": "2018-04-27T00:32:45Z",
+      "side": 1,
+      "message": "Please give this a descriptive message",
+      "revId": "481e84ca380337e7b65ab4f9315caa34d9714a49",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}

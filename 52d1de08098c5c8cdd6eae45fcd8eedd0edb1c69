@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "cf09195f_89cc8926",
+        "filename": "file/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 17506
+      },
+      "writtenOn": "2018-09-06T18:15:19Z",
+      "side": 1,
+      "message": "These GeneratedPluginRegistrant files shouldn\u0027t be checked in afaik",
+      "revId": "52d1de08098c5c8cdd6eae45fcd8eedd0edb1c69",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269",
+      "unresolved": true
+    }
+  ]
+}

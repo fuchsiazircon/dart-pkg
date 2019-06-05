@@ -1,3 +1,7 @@
+## 1.5.2
+
+* Added support for `usageLineLength` in `CommandRunner`
+
 ## 1.5.1
 
 * Added more comprehensive word wrapping when `usageLineLength` is set.
@@ -211,7 +215,7 @@
 ## 0.12.0+1
 
 * Remove the documentation link from the pubspec so this is linked to
-  pub.dartlang.org by default.
+  pub.dev by default.
 
 ## 0.12.0
 

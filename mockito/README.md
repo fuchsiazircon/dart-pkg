@@ -1,6 +1,6 @@
 Mock library for Dart inspired by [Mockito](https://github.com/mockito/mockito).
 
-[![Pub](https://img.shields.io/pub/v/mockito.svg)]()
+[![Pub](https://img.shields.io/pub/v/mockito.svg)](https://pub.dartlang.org/packages/mockito)
 [![Build Status](https://travis-ci.org/dart-lang/mockito.svg?branch=master)](https://travis-ci.org/dart-lang/mockito)
 
 Current mock libraries suffer from specifying method names as strings, which
@@ -117,7 +117,7 @@ when(mock.methodThatReturnsAFuture())
 when(mock.methodThatReturnsAStream())
     .thenAnswer((_) => Stream.fromIterable(['Stub']));
 
-````
+```
 
 If, for some reason, you desire the behavior of `thenReturn`, you can return a
 pre-defined instance.

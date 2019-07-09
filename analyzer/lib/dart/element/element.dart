@@ -941,7 +941,7 @@ abstract class ElementLocation {
 ///
 /// Clients may not extend, implement or mix-in this class. There are classes
 /// that implement this interface that provide useful default behaviors in
-/// `package:analyzer/dart/ast/visitor.dart`. A couple of the most useful
+/// `package:analyzer/dart/element/visitor.dart`. A couple of the most useful
 /// include
 /// * SimpleElementVisitor which implements every visit method by doing nothing,
 /// * RecursiveElementVisitor which will cause every node in a structure to be
@@ -1298,6 +1298,8 @@ abstract class LibraryElement implements Element {
   /// consists of. This includes the defining compilation unit and units
   /// included using the `part` directive.
   List<CompilationUnitElement> get units;
+
+  bool get isNonNullableByDefault;
 
   /// Return a list containing all of the imports that share the given [prefix],
   /// or an empty array if there are no such imports.

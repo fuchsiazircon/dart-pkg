@@ -15,9 +15,13 @@ import 'kernel_builder.dart' show MemberBuilder;
 
 class ImplicitFieldType extends DartType {
   final MemberBuilder member;
-  final Token initializerToken;
+  Token initializerToken;
+  bool isStarted = false;
 
-  const ImplicitFieldType(this.member, this.initializerToken);
+  get nullability =>
+      unsupported("nullability", member.charOffset, member.fileUri);
+
+  ImplicitFieldType(this.member, this.initializerToken);
 
   accept(DartTypeVisitor<Object> v) {
     unsupported("accept", member.charOffset, member.fileUri);

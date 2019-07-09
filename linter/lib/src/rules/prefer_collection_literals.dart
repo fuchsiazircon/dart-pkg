@@ -4,6 +4,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:linter/src/analyzer.dart';
 import 'package:linter/src/util/dart_type_utilities.dart';
 
@@ -18,6 +19,8 @@ const _details = r'''
 var points = new List();
 var addresses = new Map();
 var uniqueNames = new Set();
+var ids = new LinkedHashSet();
+var coordinates = new LinkedHashMap();
 ```
 
 **GOOD:**
@@ -25,8 +28,32 @@ var uniqueNames = new Set();
 var points = [];
 var addresses = <String,String>{};
 var uniqueNames = <String>{};
+var ids = <int>{};
+var coordinates = <int,int>{};
 ```
 
+**EXCEPTIONS:**
+
+There are cases with `LinkedHashSet` or `LinkedHashMap` where a literal constructor
+will trigger a type error so those will be excluded from the lint.
+
+```
+void main() {
+  LinkedHashSet<int> linkedHashSet =  LinkedHashSet.from([1, 2, 3]); // OK
+  LinkedHashMap linkedHashMap = LinkedHashMap(); // OK
+  
+  printSet(LinkedHashSet<int>()); // LINT
+  printHashSet(LinkedHashSet<int>()); // OK
+
+  printMap(LinkedHashMap<int, int>()); // LINT
+  printHashMap(LinkedHashMap<int, int>()); // OK
+}
+
+void printSet(Set<int> ids) => print('$ids!');
+void printHashSet(LinkedHashSet<int> ids) => printSet(ids);
+void printMap(Map map) => print('$map!');
+void printHashMap(LinkedHashMap map) => printMap(map);
+```
 ''';
 
 class PreferCollectionLiterals extends LintRule implements NodeLintRule {
@@ -66,7 +93,10 @@ class _Visitor extends SimpleAstVisitor<void> {
     final constructorName = node.constructorName.name?.name;
 
     // Lists, Maps.
-    if (isList(node) || isMap(node) || isHashMap(node)) {
+    if (_isList(node) || _isMap(node) || _isHashMap(node)) {
+      if (_shouldSkipLinkedHashLint(node, _isTypeMap)) {
+        return;
+      }
       if (constructorName == null && node.argumentList.arguments.isEmpty) {
         rule.reportLint(node);
       }
@@ -74,26 +104,9 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
 
     // Sets.
-    if (isSet(node) || isHashSet(node)) {
-      // Skip: LinkedHashSet<int> s =  ...;
-      var parent = node.parent;
-      if (parent is VariableDeclaration) {
-        var parent2 = parent.parent;
-        if (parent2 is VariableDeclarationList) {
-          var assignmentType = parent2.type?.type;
-          if (assignmentType != null &&
-              !DartTypeUtilities.isClass(assignmentType, 'Set', 'dart.core')) {
-            return;
-          }
-        }
-      }
-      // Skip: <int, LinkedHashSet<String>>{}.putIfAbsent(3, () => LinkedHashSet<String>());
-      if (parent is ExpressionFunctionBody) {
-        var expressionType = parent.expression.staticType;
-        if (expressionType != null &&
-            !DartTypeUtilities.isClass(expressionType, 'Set', 'dart.core')) {
-          return;
-        }
+    if (_isSet(node) || _isHashSet(node)) {
+      if (_shouldSkipLinkedHashLint(node, _isTypeSet)) {
+        return;
       }
 
       var args = node.argumentList.arguments;
@@ -114,14 +127,50 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   // todo (pq): migrate to using typeProvider
-  bool isSet(Expression expression) =>
-      DartTypeUtilities.isClass(expression.staticType, 'Set', 'dart.core');
-  bool isHashSet(Expression expression) => DartTypeUtilities.isClass(
+  bool _isSet(Expression expression) => _isTypeSet(expression.staticType);
+  bool _isHashSet(Expression expression) => DartTypeUtilities.isClass(
       expression.staticType, 'LinkedHashSet', 'dart.collection');
-  bool isList(Expression expression) =>
+  bool _isList(Expression expression) =>
       DartTypeUtilities.isClass(expression.staticType, 'List', 'dart.core');
-  bool isMap(Expression expression) =>
-      DartTypeUtilities.isClass(expression.staticType, 'Map', 'dart.core');
-  bool isHashMap(Expression expression) => DartTypeUtilities.isClass(
+  bool _isMap(Expression expression) => _isTypeMap(expression.staticType);
+  bool _isHashMap(Expression expression) => DartTypeUtilities.isClass(
       expression.staticType, 'LinkedHashMap', 'dart.collection');
+  bool _isTypeSet(DartType type) =>
+      DartTypeUtilities.isClass(type, 'Set', 'dart.core');
+  bool _isTypeMap(DartType type) =>
+      DartTypeUtilities.isClass(type, 'Map', 'dart.core');
+
+  bool _shouldSkipLinkedHashLint(
+      InstanceCreationExpression node, bool Function(DartType node) typeCheck) {
+    if (_isHashMap(node) || _isHashSet(node)) {
+      // Skip: LinkedHashSet<int> s =  ...; or LinkedHashMap<int> s =  ...;
+      var parent = node.parent;
+      if (parent is VariableDeclaration) {
+        var parent2 = parent.parent;
+        if (parent2 is VariableDeclarationList) {
+          var assignmentType = parent2.type?.type;
+          if (assignmentType != null && !typeCheck(assignmentType)) {
+            return true;
+          }
+        }
+      }
+      // Skip: function(LinkedHashSet()); when function(LinkedHashSet mySet) or
+      // function(LinkedHashMap()); when function(LinkedHashMap myMap)
+      if (parent is ArgumentList) {
+        final paramType = parent.arguments.first.staticParameterElement.type;
+        if (paramType != null && !typeCheck(paramType)) {
+          return true;
+        }
+      }
+      // Skip: <int, LinkedHashSet>{}.putIfAbsent(3, () => LinkedHashSet());
+      // or <int, LinkedHashMap>{}.putIfAbsent(3, () => LinkedHashMap());
+      if (parent is ExpressionFunctionBody) {
+        var expressionType = parent.expression.staticType;
+        if (expressionType != null && !typeCheck(expressionType)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 }

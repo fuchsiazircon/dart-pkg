@@ -16,7 +16,8 @@ import '../combinator.dart' as fasta;
 
 export '../builder/builder.dart';
 
-export 'class_hierarchy_builder.dart' show ClassHierarchyBuilder;
+export 'class_hierarchy_builder.dart'
+    show ClassHierarchyBuilder, DelayedMember, DelayedOverrideCheck;
 
 export 'implicit_field_type.dart' show ImplicitFieldType;
 
@@ -33,6 +34,8 @@ export 'kernel_function_type_builder.dart' show KernelFunctionTypeBuilder;
 export 'kernel_invalid_type_builder.dart' show KernelInvalidTypeBuilder;
 
 export 'kernel_library_builder.dart' show KernelLibraryBuilder;
+
+export 'kernel_metadata_builder.dart' show KernelMetadataBuilder;
 
 export 'kernel_mixin_application_builder.dart'
     show KernelMixinApplicationBuilder;

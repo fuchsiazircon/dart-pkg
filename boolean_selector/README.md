@@ -1,3 +1,6 @@
+[![Pub Package](https://img.shields.io/pub/v/boolean_selector.svg)](https://pub.dev/packages/boolean_selector)
+[![Build Status](https://travis-ci.org/dart-lang/boolean_selector.svg?branch=master)](https://travis-ci.org/dart-lang/boolean_selector)
+
 The `boolean_selector` package defines a simple and flexible syntax for boolean
 expressions. It can be used for filtering based on user-defined expressions. For
 example, the [`test`][test] package uses boolean selectors to allow users to
@@ -18,9 +21,9 @@ using [`BooleanSelector.evaluate()`][evaluate]. The variables may be supplied as
 a list of strings, or as a function that takes a variable name and returns its
 value. For example:
 
-[parse]: https://www.dartdocs.org/documentation/boolean_selector/latest/boolean_selector/BooleanSelector/BooleanSelector.parse.html
+[parse]: https://pub.dev/documentation/boolean_selector/latest/boolean_selector/BooleanSelector/BooleanSelector.parse.html
 
-[evaluate]: https://www.dartdocs.org/documentation/boolean_selector/latest/boolean_selector/BooleanSelector/evaluate.html
+[evaluate]: https://pub.dev/documentation/boolean_selector/latest/boolean_selector/BooleanSelector/evaluate.html
 
 ```dart
 import 'package:boolean_selector/boolean_selector.dart';

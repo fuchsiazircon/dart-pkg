@@ -14,6 +14,11 @@ Note that everything here fits within the guidelines set out in
 You could think of that document as the _design_ and this package as one
 possible partial _implementation_.
 
+See
+[this Medium article](https://medium.com/dartlang/pedantic-dart-1c7d365510de)
+for more background.
+
+
 ## Using Static Analysis
 
 Here is how static analysis is used internally at Google:
@@ -34,7 +39,7 @@ Here is how static analysis is used internally at Google:
 ## Enabled Lints
 
 The currently enabled lints can be found in
-[analysis_options.1.7.0.yaml](https://github.com/dart-lang/pedantic/blob/master/lib/analysis_options.1.7.0.yaml).
+[analysis_options.1.8.0.yaml](https://github.com/dart-lang/pedantic/blob/master/lib/analysis_options.1.8.0.yaml).
 
 ## Using the Lints
 
@@ -43,11 +48,11 @@ To use the lints add a dependency in your `pubspec.yaml`:
 ```yaml
 # If you use `package:pedantic/pedantic.dart`, add a normal dependency.
 dependencies:
-  pedantic: '1.7.0'
+  pedantic: ^1.8.0
 
 # Or, if you just want `analysis_options.yaml`, it can be a dev dependency.
 dev_dependencies:
-  pedantic: '1.7.0'
+  pedantic: ^1.8.0
 ```
 
 then, add an include in your `analysis_options.yaml`. If you want to always
@@ -64,7 +69,7 @@ fail whenever a new version of `package:pedantic` is released. To avoid this,
 specify a specific version of `analysis_options.yaml` instead:
 
 ```yaml
-include: package:pedantic/analysis_options.1.7.0.yaml
+include: package:pedantic/analysis_options.1.8.0.yaml
 ```
 
 ## Unused Lints

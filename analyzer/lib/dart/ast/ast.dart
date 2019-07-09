@@ -500,6 +500,8 @@ abstract class AstVisitor<R> {
 
   R visitExtendsClause(ExtendsClause node);
 
+  R visitExtensionDeclaration(ExtensionDeclaration node);
+
   R visitFieldDeclaration(FieldDeclaration node);
 
   R visitFieldFormalParameter(FieldFormalParameter node);
@@ -1048,6 +1050,9 @@ abstract class ClassTypeAlias implements TypeAlias {
 
   /// Set the token for the 'abstract' keyword to the given [token].
   void set abstractKeyword(Token token);
+
+  @override
+  ClassElement get declaredElement;
 
   /// Return the token for the '=' separating the name from the definition.
   Token get equals;
@@ -2108,6 +2113,41 @@ abstract class ExtendsClause implements AstNode {
   void set superclass(TypeName name);
 }
 
+/// The declaration of an extension of a type.
+///
+///    extension ::=
+///        'extension' [SimpleIdentifier]? [TypeParameterList]?
+///        'on' [TypeAnnotation] '{' [ClassMember]* '}'
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class ExtensionDeclaration implements CompilationUnitMember {
+  /// Return the type that is being extended.
+  TypeAnnotation get extendedType;
+
+  /// Return the token representing the 'extension' keyword.
+  Token get extensionKeyword;
+
+  /// Return the left curly bracket.
+  Token get leftBracket;
+
+  /// Return the members being added to the extended class.
+  NodeList<ClassMember> get members;
+
+  /// Return the name of the extension, or `null` if the extension does not have
+  /// a name.
+  SimpleIdentifier get name;
+
+  /// Return the token representing the 'on' keyword.
+  Token get onKeyword;
+
+  /// Return the right curly bracket.
+  Token get rightBracket;
+
+  /// Return the type parameters for the extension, or `null` if the extension
+  /// does not have any type parameters.
+  TypeParameterList get typeParameters;
+}
+
 /// The declaration of one or more fields of the same type.
 ///
 ///    fieldDeclaration ::=
@@ -2661,7 +2701,8 @@ abstract class FunctionExpression implements Expression {
   /// Set the element associated with the function to the given [element].
   void set element(ExecutableElement element);
 
-  /// Return the parameters associated with the function.
+  /// Return the parameters associated with the function, or `null` if the
+  /// function is part of a top-level getter.
   FormalParameterList get parameters;
 
   /// Set the parameters associated with the function to the given list of
@@ -2777,7 +2818,8 @@ abstract class FunctionTypeAlias implements TypeAlias {
 /// A function-typed formal parameter.
 ///
 ///    functionSignature ::=
-///        [TypeAnnotation]? [SimpleIdentifier] [TypeParameterList]? [FormalParameterList]
+///        [TypeAnnotation]? [SimpleIdentifier] [TypeParameterList]?
+///        [FormalParameterList] '?'?
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionTypedFormalParameter implements NormalFormalParameter {
@@ -2787,6 +2829,11 @@ abstract class FunctionTypedFormalParameter implements NormalFormalParameter {
   /// Set the parameters of the function-typed parameter to the given
   /// [parameters].
   void set parameters(FormalParameterList parameters);
+
+  /// Return the question mark indicating that the function type is nullable, or
+  /// `null` if there is no question mark. Having a nullable function type means
+  /// that the parameter can be null.
+  Token get question;
 
   /// Return the return type of the function, or `null` if the function does not
   /// have a return type.
@@ -3471,6 +3518,15 @@ abstract class InvocationExpression implements Expression {
   /// Return the type arguments to be applied to the method being invoked, or
   /// `null` if no type arguments were provided.
   TypeArgumentList get typeArguments;
+
+  /// Return the actual type arguments of the invocation, either explicitly
+  /// specified in [typeArguments], or inferred.
+  ///
+  /// If the AST has been resolved, never returns `null`, returns an empty list
+  /// if the [function] does not have type parameters.
+  ///
+  /// Return `null` if the AST structure has not been resolved.
+  List<DartType> get typeArgumentTypes;
 }
 
 /// An is expression.
@@ -5133,6 +5189,9 @@ abstract class TypeParameter implements Declaration {
 
   /// Set the upper bound for legal arguments to the given [type].
   void set bound(TypeAnnotation type);
+
+  @override
+  TypeParameterElement get declaredElement;
 
   /// Return the token representing the 'extends' keyword, or `null` if there is
   /// no explicit upper bound.

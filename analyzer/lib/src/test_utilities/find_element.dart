@@ -481,6 +481,15 @@ class ImportFindElement {
     throw StateError('Not found: $name');
   }
 
+  GenericTypeAliasElement functionTypeAlias(String name) {
+    for (var element in definingUnit.functionTypeAliases) {
+      if (element.name == name) {
+        return element;
+      }
+    }
+    throw StateError('Not found: $name');
+  }
+
   FunctionElement topFunction(String name) {
     for (var function in definingUnit.functions) {
       if (function.name == name) {
@@ -494,6 +503,15 @@ class ImportFindElement {
     for (var accessor in definingUnit.accessors) {
       if (accessor.name == name && accessor.isGetter) {
         return accessor;
+      }
+    }
+    throw StateError('Not found: $name');
+  }
+
+  TopLevelVariableElement topVar(String name) {
+    for (var variable in definingUnit.topLevelVariables) {
+      if (variable.name == name) {
+        return variable;
       }
     }
     throw StateError('Not found: $name');

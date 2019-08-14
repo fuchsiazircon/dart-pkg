@@ -7,8 +7,6 @@ import 'dart:async';
 import '../watcher.dart';
 import 'watch_event.dart';
 
-typedef ManuallyClosedWatcher WatcherFactory();
-
 /// A wrapper for [ManuallyClosedWatcher] that encapsulates support for closing
 /// the watcher when it has no subscribers and re-opening it when it's
 /// re-subscribed.
@@ -24,7 +22,7 @@ typedef ManuallyClosedWatcher WatcherFactory();
 /// takes a factory function that produces instances of the inner class.
 abstract class ResubscribableWatcher implements Watcher {
   /// The factory function that produces instances of the inner class.
-  final WatcherFactory _factory;
+  final ManuallyClosedWatcher Function() _factory;
 
   final String path;
 
@@ -33,33 +31,34 @@ abstract class ResubscribableWatcher implements Watcher {
 
   bool get isReady => _readyCompleter.isCompleted;
 
-  Future get ready => _readyCompleter.future;
-  var _readyCompleter = new Completer();
+  Future<void> get ready => _readyCompleter.future;
+  var _readyCompleter = Completer<void>();
 
   /// Creates a new [ResubscribableWatcher] wrapping the watchers
   /// emitted by [_factory].
   ResubscribableWatcher(this.path, this._factory) {
-    var watcher;
-    var subscription;
+    ManuallyClosedWatcher watcher;
+    StreamSubscription subscription;
 
-    _eventsController = new StreamController<WatchEvent>.broadcast(
-        onListen: () {
+    _eventsController = StreamController<WatchEvent>.broadcast(
+        onListen: () async {
           watcher = _factory();
           subscription = watcher.events.listen(_eventsController.add,
               onError: _eventsController.addError,
               onDone: _eventsController.close);
 
-          // It's important that we complete the value of [_readyCompleter] at the
-          // time [onListen] is called, as opposed to the value when [watcher.ready]
-          // fires. A new completer may be created by that time.
-          watcher.ready.then(_readyCompleter.complete);
+          // It's important that we complete the value of [_readyCompleter] at
+          // the time [onListen] is called, as opposed to the value when
+          // [watcher.ready] fires. A new completer may be created by that time.
+          await watcher.ready;
+          _readyCompleter.complete();
         },
         onCancel: () {
           // Cancel the subscription before closing the watcher so that the
           // watcher's `onDone` event doesn't close [events].
           subscription.cancel();
           watcher.close();
-          _readyCompleter = new Completer();
+          _readyCompleter = Completer();
         },
         sync: true);
   }

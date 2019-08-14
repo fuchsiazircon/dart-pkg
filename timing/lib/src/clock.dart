@@ -5,16 +5,16 @@
 import 'dart:async';
 
 /// A function that returns the current [DateTime].
-typedef DateTime _Clock();
+typedef _Clock = DateTime Function();
 DateTime _defaultClock() => DateTime.now();
 
-const _ZoneKey = #timing_Clock;
+const _zoneKey = #timing_Clock;
 
 /// Returns the current [DateTime].
 ///
 /// May be overridden for tests using [scopeClock].
-DateTime now() => (Zone.current[_ZoneKey] as _Clock ?? _defaultClock)();
+DateTime now() => (Zone.current[_zoneKey] as _Clock ?? _defaultClock)();
 
 /// Runs [f], with [clock] scoped whenever [now] is called.
 T scopeClock<T>(DateTime clock(), T f()) =>
-    runZoned(f, zoneValues: {_ZoneKey: clock});
+    runZoned(f, zoneValues: {_zoneKey: clock});

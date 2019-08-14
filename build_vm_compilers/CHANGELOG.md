@@ -1,3 +1,12 @@
+## 1.0.2
+
+- Fix kernel concat ordering to be topological instead of reverse
+  topological.
+
+## 1.0.1
+
+- Allow analyzer version 0.37.0.
+
 ## 1.0.0
 
 - Support build_modules 2.0.0

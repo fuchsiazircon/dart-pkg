@@ -19,14 +19,14 @@ class PollingDirectoryWatcher extends ResubscribableWatcher
 
   /// Creates a new polling watcher monitoring [directory].
   ///
-  /// If [_pollingDelay] is passed, it specifies the amount of time the watcher
+  /// If [pollingDelay] is passed, it specifies the amount of time the watcher
   /// will pause between successive polls of the directory contents. Making this
   /// shorter will give more immediate feedback at the expense of doing more IO
   /// and higher CPU usage. Defaults to one second.
   PollingDirectoryWatcher(String directory, {Duration pollingDelay})
       : super(directory, () {
-          return new _PollingDirectoryWatcher(directory,
-              pollingDelay != null ? pollingDelay : new Duration(seconds: 1));
+          return _PollingDirectoryWatcher(directory,
+              pollingDelay != null ? pollingDelay : Duration(seconds: 1));
         });
 }
 
@@ -36,12 +36,12 @@ class _PollingDirectoryWatcher
   final String path;
 
   Stream<WatchEvent> get events => _events.stream;
-  final _events = new StreamController<WatchEvent>.broadcast();
+  final _events = StreamController<WatchEvent>.broadcast();
 
   bool get isReady => _ready.isCompleted;
 
-  Future get ready => _ready.future;
-  final _ready = new Completer();
+  Future<void> get ready => _ready.future;
+  final _ready = Completer<void>();
 
   /// The amount of time the watcher pauses between successive polls of the
   /// directory contents.
@@ -50,7 +50,7 @@ class _PollingDirectoryWatcher
   /// The previous modification times of the files in the directory.
   ///
   /// Used to tell which files have been modified.
-  final _lastModifieds = new Map<String, DateTime>();
+  final _lastModifieds = Map<String, DateTime>();
 
   /// The subscription used while [directory] is being listed.
   ///
@@ -68,13 +68,13 @@ class _PollingDirectoryWatcher
 
   /// The set of files that have been seen in the current directory listing.
   ///
-  /// Used to tell which files have been removed: files that are in [_statuses]
-  /// but not in here when a poll completes have been removed.
-  final _polledFiles = new Set<String>();
+  /// Used to tell which files have been removed: files that are in
+  /// [_lastModifieds] but not in here when a poll completes have been removed.
+  final _polledFiles = Set<String>();
 
   _PollingDirectoryWatcher(this.path, this._pollingDelay) {
     _filesToProcess =
-        new AsyncQueue<String>(_processFile, onError: (e, stackTrace) {
+        AsyncQueue<String>(_processFile, onError: (e, StackTrace stackTrace) {
       if (!_events.isClosed) _events.addError(e, stackTrace);
     });
 
@@ -107,13 +107,13 @@ class _PollingDirectoryWatcher
       _filesToProcess.add(null);
     }
 
-    var stream = new Directory(path).list(recursive: true);
+    var stream = Directory(path).list(recursive: true);
     _listSubscription = stream.listen((entity) {
       assert(!_events.isClosed);
 
       if (entity is! File) return;
       _filesToProcess.add(entity.path);
-    }, onError: (error, stackTrace) {
+    }, onError: (error, StackTrace stackTrace) {
       if (!isDirectoryNotFoundException(error)) {
         // It's some unknown error. Pipe it over to the event stream so the
         // user can see it.
@@ -129,52 +129,54 @@ class _PollingDirectoryWatcher
 
   /// Processes [file] to determine if it has been modified since the last
   /// time it was scanned.
-  Future _processFile(String file) {
+  Future<void> _processFile(String file) async {
     // `null` is the sentinel which means the directory listing is complete.
-    if (file == null) return _completePoll();
+    if (file == null) {
+      await _completePoll();
+      return;
+    }
 
-    return getModificationTime(file).then((modified) {
-      if (_events.isClosed) return null;
+    final modified = await modificationTime(file);
 
-      var lastModified = _lastModifieds[file];
+    if (_events.isClosed) return;
 
-      // If its modification time hasn't changed, assume the file is unchanged.
-      if (lastModified != null && lastModified == modified) {
-        // The file is still here.
-        _polledFiles.add(file);
-        return null;
-      }
+    var lastModified = _lastModifieds[file];
 
-      if (_events.isClosed) return null;
-
-      _lastModifieds[file] = modified;
+    // If its modification time hasn't changed, assume the file is unchanged.
+    if (lastModified != null && lastModified == modified) {
+      // The file is still here.
       _polledFiles.add(file);
+      return;
+    }
 
-      // Only notify if we're ready to emit events.
-      if (!isReady) return null;
+    if (_events.isClosed) return;
 
-      var type = lastModified == null ? ChangeType.ADD : ChangeType.MODIFY;
-      _events.add(new WatchEvent(type, file));
-    });
+    _lastModifieds[file] = modified;
+    _polledFiles.add(file);
+
+    // Only notify if we're ready to emit events.
+    if (!isReady) return;
+
+    var type = lastModified == null ? ChangeType.ADD : ChangeType.MODIFY;
+    _events.add(WatchEvent(type, file));
   }
 
   /// After the directory listing is complete, this determines which files were
   /// removed and then restarts the next poll.
-  Future _completePoll() {
+  Future<void> _completePoll() async {
     // Any files that were not seen in the last poll but that we have a
     // status for must have been removed.
     var removedFiles = _lastModifieds.keys.toSet().difference(_polledFiles);
     for (var removed in removedFiles) {
-      if (isReady) _events.add(new WatchEvent(ChangeType.REMOVE, removed));
+      if (isReady) _events.add(WatchEvent(ChangeType.REMOVE, removed));
       _lastModifieds.remove(removed);
     }
 
     if (!isReady) _ready.complete();
 
     // Wait and then poll again.
-    return new Future.delayed(_pollingDelay).then((_) {
-      if (_events.isClosed) return;
-      _poll();
-    });
+    await Future.delayed(_pollingDelay);
+    if (_events.isClosed) return;
+    _poll();
   }
 }

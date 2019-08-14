@@ -6,8 +6,6 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:yaml/yaml.dart';
 
-import 'errors.dart';
-
 part 'dependency.g.dart';
 
 Map<String, Dependency> parseDeps(Map source) =>
@@ -21,15 +19,7 @@ Map<String, Dependency> parseDeps(Map source) =>
           // This is likely a "synthetic" map created from a String value
           // Use `source` to throw this exception with an actual YamlMap and
           // extract the associated error information.
-
-          var message = e.message;
-          final innerError = e.innerError;
-          // json_annotation should handle FormatException...
-          // https://github.com/dart-lang/json_serializable/issues/233
-          if (innerError is FormatException) {
-            message = innerError.message;
-          }
-          throw CheckedFromJsonException(source, key, e.className, message);
+          throw CheckedFromJsonException(source, key, e.className, e.message);
         }
         rethrow;
       }
@@ -57,21 +47,21 @@ Dependency _fromJson(dynamic data) {
     if (data.isEmpty || (matchedKeys.isEmpty && data.containsKey('version'))) {
       return _$HostedDependencyFromJson(data);
     } else {
-      final weirdKey = matchedKeys.firstWhere((k) => !_sourceKeys.contains(k),
-          orElse: () => null);
+      final firstUnrecognizedKey = matchedKeys
+          .firstWhere((k) => !_sourceKeys.contains(k), orElse: () => null);
 
-      if (weirdKey != null) {
-        throw InvalidKeyException(
-            data, weirdKey, 'Unsupported dependency key.');
-      }
-      if (matchedKeys.length > 1) {
-        throw CheckedFromJsonException(data, matchedKeys[1], 'Dependency',
-            'A dependency may only have one source.');
-      }
+      return $checkedNew<Dependency>('Dependency', data, () {
+        if (firstUnrecognizedKey != null) {
+          throw UnrecognizedKeysException(
+              [firstUnrecognizedKey], data, _sourceKeys);
+        }
+        if (matchedKeys.length > 1) {
+          throw CheckedFromJsonException(data, matchedKeys[1], 'Dependency',
+              'A dependency may only have one source.');
+        }
 
-      final key = matchedKeys.single;
+        final key = matchedKeys.single;
 
-      try {
         switch (key) {
           case 'git':
             return GitDependency.fromData(data[key]);
@@ -83,10 +73,7 @@ Dependency _fromJson(dynamic data) {
             return _$HostedDependencyFromJson(data);
         }
         throw StateError('There is a bug in pubspec_parse.');
-      } on ArgumentError catch (e) {
-        throw CheckedFromJsonException(
-            data, e.name, 'Dependency', e.message.toString());
-      }
+      });
     }
   }
 
@@ -141,7 +128,8 @@ class GitDependency extends Dependency {
   String get _info => 'url@$url';
 }
 
-Uri parseGitUri(String value) => _tryParseScpUri(value) ?? Uri.parse(value);
+Uri parseGitUri(String value) =>
+    value == null ? null : _tryParseScpUri(value) ?? Uri.parse(value);
 
 /// Supports URIs like `[user@]host.xz:path/to/repo.git/`
 /// See https://git-scm.com/docs/git-clone#_git_urls_a_id_urls_a
@@ -230,4 +218,4 @@ class HostedDetails {
 }
 
 VersionConstraint _constraintFromString(String input) =>
-    VersionConstraint.parse(input);
+    input == null ? null : VersionConstraint.parse(input);

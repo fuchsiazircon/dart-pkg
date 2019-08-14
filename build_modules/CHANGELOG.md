@@ -1,3 +1,19 @@
+## 2.4.2
+
+- Support the latest release of `package:json_annotation`.
+
+## 2.4.1
+
+- Require non-empty output from kernel build steps.
+
+## 2.4.0
+
+- Allow overriding the target name passed to the kernel worker.
+
+## 2.3.1
+
+- Allow analyzer version 0.37.0.
+
 ## 2.3.0
 
 - Add a `hasMain` boolean to the `ModuleLibrary` class.

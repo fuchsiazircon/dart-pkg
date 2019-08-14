@@ -4,18 +4,11 @@ import 'uuid_util.dart';
 import 'package:crypto/crypto.dart';
 import 'package:convert/convert.dart' as convert;
 
-/**
- *  uuid for Dart
- *
- *  Copyright (c) 2015 Yulian Kuncheff
- *
- *  Released under MIT License.
- *
- *  Based on node-uuid by Robert Kieffer.
- */
+/// uuid for Dart
+/// Author: Yulian Kuncheff
+/// Released under MIT License.
 
 class Uuid {
-
   // RFC4122 provided namespaces for v3 and v5 namespace based UUIDs
   static const NAMESPACE_DNS = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
   static const NAMESPACE_URL = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
@@ -24,10 +17,12 @@ class Uuid {
   static const NAMESPACE_NIL = '00000000-0000-0000-0000-000000000000';
 
   var _seedBytes, _nodeId, _clockSeq, _lastMSecs = 0, _lastNSecs = 0;
+  Function _globalRNG;
   List<String> _byteToHex;
   Map<String, int> _hexToByte;
 
-  Uuid() {
+  Uuid({Map<String, dynamic> options}) {
+    options = (options != null) ? options : new Map();
     _byteToHex = new List<String>(256);
     _hexToByte = new Map<String, int>();
 
@@ -39,8 +34,29 @@ class Uuid {
       _hexToByte[_byteToHex[i]] = i;
     }
 
-    // Sets initial seedBytes, node, and clock seq based on MathRNG.
-    _seedBytes = UuidUtil.mathRNG();
+    // Sets initial seedBytes, node, and clock seq based on mathRNG.
+    var v1PositionalArgs = (options['v1rngPositionalArgs'] != null)
+        ? options['v1rngPositionalArgs']
+        : [];
+    var v1NamedArgs = (options['v1rngNamedArgs'] != null)
+        ? options['v1rngNamedArgs'] as Map<Symbol, dynamic>
+        : const <Symbol, dynamic>{};
+    _seedBytes = (options['v1rng'] != null)
+        ? Function.apply(options['v1rng'], v1PositionalArgs, v1NamedArgs)
+        : UuidUtil.mathRNG();
+
+    // Set the globalRNG function to mathRNG with the option to set an alternative globally
+    var gPositionalArgs = (options['grngPositionalArgs'] != null)
+        ? options['grngPositionalArgs']
+        : [];
+    var gNamedArgs = (options['grngNamedArgs'] != null)
+        ? options['grngNamedArgs'] as Map<Symbol, dynamic>
+        : const <Symbol, dynamic>{};
+    _globalRNG = () {
+      return (options['grng'] != null)
+          ? Function.apply(options['grng'], gPositionalArgs, gNamedArgs)
+          : UuidUtil.mathRNG();
+    };
 
     // Per 4.5, create a 48-bit node id (47 random bits + multicast bit = 1)
     _nodeId = [
@@ -56,12 +72,10 @@ class Uuid {
     _clockSeq = (_seedBytes[6] << 8 | _seedBytes[7]) & 0x3ffff;
   }
 
-  /**
-   * Parses the provided [uuid] into a list of byte values.
-   * Can optionally be provided a [buffer] to write into and
-   *  a positional [offset] for where to start inputting into the buffer.
-   */
-  List<int> parse(String uuid, {List<int> buffer, int offset: 0}) {
+  ///Parses the provided [uuid] into a list of byte values.
+  /// Can optionally be provided a [buffer] to write into and
+  ///  a positional [offset] for where to start inputting into the buffer.
+  List<int> parse(String uuid, {List<int> buffer, int offset = 0}) {
     var i = offset, ii = 0;
 
     // Create a 16 item buffer if one hasn't been provided.
@@ -86,12 +100,10 @@ class Uuid {
     return buffer;
   }
 
-  /**
-   * Unparses a [buffer] of bytes and outputs a proper UUID string.
-   * An optional [offset] is allowed if you want to start at a different point
-   *  in the buffer.
-   */
-  String unparse(List buffer, {int offset: 0}) {
+  /// Unparses a [buffer] of bytes and outputs a proper UUID string.
+  /// An optional [offset] is allowed if you want to start at a different point
+  /// in the buffer.
+  String unparse(List<int> buffer, {int offset = 0}) {
     var i = offset;
     return '${_byteToHex[buffer[i++]]}${_byteToHex[buffer[i++]]}'
         '${_byteToHex[buffer[i++]]}${_byteToHex[buffer[i++]]}-'
@@ -103,25 +115,23 @@ class Uuid {
         '${_byteToHex[buffer[i++]]}${_byteToHex[buffer[i++]]}';
   }
 
-  /**
-   * v1() Generates a time-based version 1 UUID
-   *
-   * By default it will generate a string based off current time, and will
-   * return a string.
-   *
-   * If an optional [buffer] list is provided, it will put the byte data into
-   * that buffer and return a buffer.
-   *
-   * Optionally an [offset] can be provided with a start position in the buffer.
-   *
-   * The first argument is an options map that takes various configuration
-   * options detailed in the readme.
-   *
-   * http://tools.ietf.org/html/rfc4122.html#section-4.2.2
-   */
-  v1({Map options: null, List buffer: null, int offset: 0}) {
-    var i = offset;
-    var buf = (buffer != null) ? buffer : new List(16);
+  /// v1() Generates a time-based version 1 UUID
+  ///
+  /// By default it will generate a string based off current time, and will
+  /// return a string.
+  ///
+  /// If an optional [buffer] list is provided, it will put the byte data into
+  /// that buffer and return a buffer.
+  ///
+  /// Optionally an [offset] can be provided with a start position in the buffer.
+  ///
+  /// The first argument is an options map that takes various configuration
+  /// options detailed in the readme.
+  ///
+  /// http://tools.ietf.org/html/rfc4122.html#section-4.2.2
+  String v1({Map<String, dynamic> options}) {
+    var i = 0;
+    var buf = new List<int>(16);
     options = (options != null) ? options : new Map();
 
     var clockSeq =
@@ -173,7 +183,7 @@ class Uuid {
     buf[i++] = tl & 0xff;
 
     // time mid
-    var tmh = (mSecs ~/ 0x100000000 * 10000) & 0xfffffff;
+    var tmh = (mSecs / 0x100000000 * 10000).floor() & 0xfffffff;
     buf[i++] = tmh >> 8 & 0xff;
     buf[i++] = tmh & 0xff;
 
@@ -193,27 +203,44 @@ class Uuid {
       buf[i + n] = node[n];
     }
 
-    return (buffer != null) ? buffer : unparse(buf);
+    return unparse(buf);
   }
 
-  /**
-   * v4() Generates a time-based version 4 UUID
-   *
-   * By default it will generate a string based AES-based RNG, and will return
-   * a string.
-   *
-   * If an optional [buffer] list is provided, it will put the byte data into
-   * that buffer and return a buffer.
-   *
-   * Optionally an [offset] can be provided with a start position in the buffer.
-   *
-   * The first argument is an options map that takes various configuration
-   * options detailed in the readme.
-   *
-   * http://tools.ietf.org/html/rfc4122.html#section-4.4
-   */
-  v4({Map<String, dynamic> options: null, List buffer: null, int offset: 0}) {
-    var i = offset;
+  /// v1buffer() Generates a time-based version 1 UUID
+  ///
+  /// By default it will generate a string based off current time, and will
+  /// place the result into the provided [buffer]. The [buffer] will also be returned..
+  ///
+  /// Optionally an [offset] can be provided with a start position in the buffer.
+  ///
+  /// The first argument is an options map that takes various configuration
+  /// options detailed in the readme.
+  ///
+  /// http://tools.ietf.org/html/rfc4122.html#section-4.2.2
+  List<int> v1buffer(
+    List<int> buffer, {
+    Map<String, dynamic> options,
+    int offset = 0,
+  }) {
+    var _buf = parse(v1(options: options));
+
+    if (buffer != null) {
+      buffer.setRange(offset, offset + 16, _buf);
+    }
+
+    return buffer;
+  }
+
+  /// v4() Generates a RNG version 4 UUID
+  ///
+  /// By default it will generate a string based mathRNG, and will return
+  /// a string. If you wish to use crypto-strong RNG, pass in UuidUtil.cryptoRNG
+  ///
+  /// The first argument is an options map that takes various configuration
+  /// options detailed in the readme.
+  ///
+  /// http://tools.ietf.org/html/rfc4122.html#section-4.4
+  String v4({Map<String, dynamic> options}) {
     options = (options != null) ? options : new Map<String, dynamic>();
 
     // Use the built-in RNG or a custom provided RNG
@@ -224,7 +251,7 @@ class Uuid {
         : const <Symbol, dynamic>{};
     var rng = (options['rng'] != null)
         ? Function.apply(options['rng'], positionalArgs, namedArgs)
-        : UuidUtil.mathRNG();
+        : _globalRNG();
 
     // Use provided values over RNG
     var rnds = (options['random'] != null) ? options['random'] : rng;
@@ -233,35 +260,45 @@ class Uuid {
     rnds[6] = (rnds[6] & 0x0f) | 0x40;
     rnds[8] = (rnds[8] & 0x3f) | 0x80;
 
-    // Copy the bytes to the buffer if one is provided.
-    if (buffer != null) {
-      for (var j = 0; j < 16; j++) {
-        buffer[i + j] = rnds[j];
-      }
-    }
-
-    return (buffer != null) ? buffer : unparse(rnds);
+    return unparse(rnds);
   }
 
-  /**
-   * v5() Generates a namspace & name-based version 5 UUID
-   *
-   * By default it will generate a string based on a provided uuid namespace and
-   * name, and will return a string.
-   *
-   * If an optional [buffer] list is provided, it will put the byte data into
-   * that buffer and return a buffer.
-   *
-   * Optionally an [offset] can be provided with a start position in the buffer.
-   *
-   * The first argument is an options map that takes various configuration
-   * options detailed in the readme.
-   *
-   * http://tools.ietf.org/html/rfc4122.html#section-4.4
-   */
-  v5(String namespace, String name,
-      {Map options: null, List buffer: null, int offset: 0}) {
-    var i = offset;
+  /// v4buffer() Generates a RNG version 4 UUID
+  ///
+  /// By default it will generate a string based off mathRNG, and will
+  /// place the result into the provided [buffer]. The [buffer] will also be returned.
+  /// If you wish to have crypto-strong RNG, pass in UuidUtil.cryptoRNG.
+  ///
+  /// Optionally an [offset] can be provided with a start position in the buffer.
+  ///
+  /// The first argument is an options map that takes various configuration
+  /// options detailed in the readme.
+  ///
+  /// http://tools.ietf.org/html/rfc4122.html#section-4.4
+  List<int> v4buffer(
+    List<int> buffer, {
+    Map<String, dynamic> options,
+    int offset = 0,
+  }) {
+    var _buf = parse(v4(options: options));
+
+    if (buffer != null) {
+      buffer.setRange(offset, offset + 16, _buf);
+    }
+
+    return buffer;
+  }
+
+  /// v5() Generates a namspace & name-based version 5 UUID
+  ///
+  /// By default it will generate a string based on a provided uuid namespace and
+  /// name, and will return a string.
+  ///
+  /// The first argument is an options map that takes various configuration
+  /// options detailed in the readme.
+  ///
+  /// http://tools.ietf.org/html/rfc4122.html#section-4.4
+  String v5(String namespace, String name, {Map<String, dynamic> options}) {
     options = (options != null) ? options : new Map();
 
     // Check if user wants a random namespace generated by v4() or a NIL namespace.
@@ -295,13 +332,33 @@ class Uuid {
     hashBytes[6] = (hashBytes[6] & 0x0f) | 0x50;
     hashBytes[8] = (hashBytes[8] & 0x3f) | 0x80;
 
-    // Copy the bytes to the buffer if one is provided.
+    return unparse(hashBytes);
+  }
+
+  /// v5buffer() Generates a RNG version 4 UUID
+  ///
+  /// By default it will generate a string based off current time, and will
+  /// place the result into the provided [buffer]. The [buffer] will also be returned..
+  ///
+  /// Optionally an [offset] can be provided with a start position in the buffer.
+  ///
+  /// The first argument is an options map that takes various configuration
+  /// options detailed in the readme.
+  ///
+  /// http://tools.ietf.org/html/rfc4122.html#section-4.4
+  List<int> v5buffer(
+    String namespace,
+    String name,
+    List<int> buffer, {
+    Map<String, dynamic> options,
+    int offset = 0,
+  }) {
+    var _buf = parse(v5(namespace, name, options: options));
+
     if (buffer != null) {
-      for (var j = 0; j < 16; j++) {
-        buffer[i + j] = hashBytes[j];
-      }
+      buffer.setRange(offset, offset + 16, _buf);
     }
 
-    return (buffer != null) ? buffer : unparse(hashBytes);
+    return buffer;
   }
 }

@@ -19,11 +19,11 @@ final String root = Platform.isWindows ? r"C:\root" : "/root";
 abstract class PathSetBenchmark extends BenchmarkBase {
   PathSetBenchmark(String method) : super("PathSet.$method");
 
-  final PathSet pathSet = new PathSet(root);
+  final PathSet pathSet = PathSet(root);
 
-  /// Use a fixed [Random] with a constant seed to ensure the tests are
+  /// Use a fixed [math.Random] with a constant seed to ensure the tests are
   /// deterministic.
-  final math.Random random = new math.Random(1234);
+  final math.Random random = math.Random(1234);
 
   /// Walks over a virtual directory [depth] levels deep invoking [callback]
   /// for each "file".
@@ -31,7 +31,7 @@ abstract class PathSetBenchmark extends BenchmarkBase {
   /// Each virtual directory contains ten entries: either subdirectories or
   /// files.
   void walkTree(int depth, callback(String path)) {
-    recurse(path, remainingDepth) {
+    recurse(String path, remainingDepth) {
       for (var i = 0; i < 10; i++) {
         var padded = i.toString().padLeft(2, '0');
         if (remainingDepth == 0) {
@@ -59,7 +59,9 @@ class AddBenchmark extends PathSetBenchmark {
   }
 
   void run() {
-    for (var path in paths) pathSet.add(path);
+    for (var path in paths) {
+      pathSet.add(path);
+    }
   }
 }
 
@@ -135,13 +137,15 @@ class RemoveBenchmark extends PathSetBenchmark {
   }
 
   void run() {
-    for (var path in paths) pathSet.remove(path);
+    for (var path in paths) {
+      pathSet.remove(path);
+    }
   }
 }
 
 main() {
-  new AddBenchmark().report();
-  new ContainsBenchmark().report();
-  new PathsBenchmark().report();
-  new RemoveBenchmark().report();
+  AddBenchmark().report();
+  ContainsBenchmark().report();
+  PathsBenchmark().report();
+  RemoveBenchmark().report();
 }

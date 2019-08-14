@@ -63,6 +63,11 @@ class KernelBuilder implements Builder {
   /// If not provided, defaults to "lib/libraries.json" in the sdk directory.
   final String librariesPath;
 
+  /// The `--target` argument passed to the kernel worker.
+  ///
+  /// Optional. When omitted the [platform] name is used.
+  final String kernelTargetName;
+
   KernelBuilder(
       {@required this.platform,
       @required this.summaryOnly,
@@ -70,8 +75,10 @@ class KernelBuilder implements Builder {
       @required this.outputExtension,
       String librariesPath,
       bool useIncrementalCompiler,
-      String platformSdk})
+      String platformSdk,
+      String kernelTargetName})
       : platformSdk = platformSdk ?? sdkDir,
+        kernelTargetName = kernelTargetName ?? platform.name,
         librariesPath = librariesPath ??
             p.join(platformSdk ?? sdkDir, 'lib', 'libraries.json'),
         useIncrementalCompiler = useIncrementalCompiler ?? false,
@@ -97,7 +104,7 @@ class KernelBuilder implements Builder {
           buildStep: buildStep,
           summaryOnly: summaryOnly,
           outputExtension: outputExtension,
-          platform: platform,
+          targetName: kernelTargetName,
           dartSdkDir: platformSdk,
           sdkKernelPath: sdkKernelPath,
           librariesPath: librariesPath,
@@ -120,7 +127,7 @@ Future<void> _createKernel(
     @required BuildStep buildStep,
     @required bool summaryOnly,
     @required String outputExtension,
-    @required DartPlatform platform,
+    @required String targetName,
     @required String dartSdkDir,
     @required String sdkKernelPath,
     @required String librariesPath,
@@ -139,10 +146,11 @@ Future<void> _createKernel(
     await _findModuleDeps(
         module, kernelDeps, sourceDeps, buildStep, outputExtension);
 
-    var allAssetIds = Set<AssetId>()
-      ..addAll(module.sources)
-      ..addAll(kernelDeps)
-      ..addAll(sourceDeps);
+    var allAssetIds = <AssetId>{
+      ...module.sources,
+      ...kernelDeps,
+      ...sourceDeps,
+    };
     await scratchSpace.ensureAssets(allAssetIds, buildStep);
 
     packagesFile = await createPackagesFile(allAssetIds);
@@ -151,7 +159,7 @@ Future<void> _createKernel(
         request,
         module,
         kernelDeps,
-        platform,
+        targetName,
         dartSdkDir,
         sdkKernelPath,
         librariesPath,
@@ -178,7 +186,7 @@ Future<void> _createKernel(
     }
 
     // Copy the output back using the buildStep.
-    await scratchSpace.copyOutput(outputId, buildStep);
+    await scratchSpace.copyOutput(outputId, buildStep, requireContent: true);
   } finally {
     await packagesFile.parent.delete(recursive: true);
   }
@@ -234,7 +242,7 @@ Future<List<Module>> _resolveTransitiveModules(
 
   if (missing.isNotEmpty) {
     throw await MissingModulesException.create(
-        missing, modules.toList()..add(root), buildStep);
+        missing, [...modules, root], buildStep);
   }
 
   return modules;
@@ -277,7 +285,7 @@ Future<void> _addRequestArguments(
     WorkRequest request,
     Module module,
     Iterable<AssetId> transitiveKernelDeps,
-    DartPlatform platform,
+    String targetName,
     String sdkDir,
     String sdkKernelPath,
     String librariesPath,
@@ -286,32 +294,6 @@ Future<void> _addRequestArguments(
     bool summaryOnly,
     bool useIncrementalCompiler,
     AssetReader reader) async {
-  request.arguments.addAll([
-    '--dart-sdk-summary',
-    Uri.file(p.join(sdkDir, sdkKernelPath)).toString(),
-    '--output',
-    outputFile.path,
-    '--packages-file',
-    packagesFile.uri.toString(),
-    '--multi-root-scheme',
-    multiRootScheme,
-    '--exclude-non-sources',
-    summaryOnly ? '--summary-only' : '--no-summary-only',
-    '--libraries-file',
-    p.toUri(librariesPath).toString(),
-  ]);
-  if (useIncrementalCompiler) {
-    request.arguments.addAll([
-      '--reuse-compiler-result',
-      '--use-incremental-compiler',
-    ]);
-  }
-
-  request.inputs.add(Input()
-    ..path = '${Uri.file(p.join(sdkDir, sdkKernelPath))}'
-    // Sdk updates fully invalidate the build anyways.
-    ..digest = md5.convert(utf8.encode(platform.name)).bytes);
-
   // Add all kernel outlines as summary inputs, with digests.
   var inputs = await Future.wait(transitiveKernelDeps.map((id) async {
     var relativePath = p.url.relative(scratchSpace.fileFor(id).uri.path,
@@ -321,14 +303,36 @@ Future<void> _addRequestArguments(
       ..path = '$multiRootScheme:///$relativePath'
       ..digest = (await reader.digest(id)).bytes;
   }));
-  request.arguments.addAll(inputs
-      .map((i) => '--input-${summaryOnly ? 'summary' : 'linked'}=${i.path}'));
-  request.inputs.addAll(inputs);
+  request.arguments.addAll([
+    '--dart-sdk-summary=${Uri.file(p.join(sdkDir, sdkKernelPath))}',
+    '--output=${outputFile.path}',
+    '--packages-file=${packagesFile.uri}',
+    '--multi-root-scheme=$multiRootScheme',
+    '--exclude-non-sources',
+    summaryOnly ? '--summary-only' : '--no-summary-only',
+    '--target=$targetName',
+    '--libraries-file=${p.toUri(librariesPath)}',
+    if (useIncrementalCompiler) ...[
+      '--reuse-compiler-result',
+      '--use-incremental-compiler',
+    ],
+    for (var input in inputs)
+      '--input-${summaryOnly ? 'summary' : 'linked'}=${input.path}',
+    for (var source in module.sources) _sourceArg(source),
+  ]);
 
-  request.arguments.addAll(module.sources.map((id) {
-    var uri = id.path.startsWith('lib')
-        ? canonicalUriFor(id)
-        : '$multiRootScheme:///${id.path}';
-    return '--source=$uri';
-  }));
+  request.inputs.addAll([
+    ...inputs,
+    Input()
+      ..path = '${Uri.file(p.join(sdkDir, sdkKernelPath))}'
+      // Sdk updates fully invalidate the build anyways.
+      ..digest = md5.convert(utf8.encode(targetName)).bytes,
+  ]);
+}
+
+String _sourceArg(AssetId id) {
+  var uri = id.path.startsWith('lib')
+      ? canonicalUriFor(id)
+      : '$multiRootScheme:///${id.path}';
+  return '--source=$uri';
 }

@@ -1,3 +1,23 @@
+## 1.6.5
+
+- Require `package:build_config` `">=0.4.1 <0.4.2"`. Use new API that improves
+  error information when a build configuration file is malformed.
+
+## 1.6.4
+
+- Fix an issue where warning logs on startup were accidentally upgraded to
+  severe logs in the daemon mode.
+
+## 1.6.3
+
+- Preemptively re-snapshot when the `build_runner` or `build_daemon` packages
+  are updated.
+
+## 1.6.2
+
+- Support the latest `build_daemon` version.
+- Expose `assetServerPort` as a top level helper method.
+
 ## 1.6.1
 
 - Update the `test` command to wait to exit until the inner test process exits.

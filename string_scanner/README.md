@@ -8,7 +8,7 @@ import 'package:string_scanner/string_scanner.dart';
 
 num parseNumber(String source) {
   // Scan a number ("1", "1.5", "-3").
-  var scanner = new StringScanner(source);
+  var scanner = StringScanner(source);
 
   // [Scanner.scan] tries to consume a [Pattern] and returns whether or not it
   // succeeded. It will move the scan pointer past the end of the pattern.
@@ -16,14 +16,14 @@ num parseNumber(String source) {
 
   // [Scanner.expect] consumes a [Pattern] and throws a [FormatError] if it
   // fails. Like [Scanner.scan], it will move the scan pointer forward.
-  scanner.expect(new RegExp(r"\d+"));
+  scanner.expect(RegExp(r"\d+"));
 
   // [Scanner.lastMatch] holds the [MatchData] for the most recent call to
   // [Scanner.scan], [Scanner.expect], or [Scanner.matches].
-  var number = int.parse(scanner.lastMatch[0]);
+  var number = num.parse(scanner.lastMatch[0]);
 
   if (scanner.scan(".")) {
-    scanner.expect(new RegExp(r"\d+"));
+    scanner.expect(RegExp(r"\d+"));
     var decimal = scanner.lastMatch[0];
     number += int.parse(decimal) / math.pow(10, decimal.length);
   }

@@ -71,7 +71,7 @@ class ParsedPath {
       separators.add('');
     }
 
-    return new ParsedPath._(style, root, isRootRelative, parts, separators);
+    return ParsedPath._(style, root, isRootRelative, parts, separators);
   }
 
   ParsedPath._(
@@ -87,17 +87,17 @@ class ParsedPath {
   String get basenameWithoutExtension => _splitExtension()[0];
 
   bool get hasTrailingSeparator =>
-      !parts.isEmpty && (parts.last == '' || separators.last != '');
+      parts.isNotEmpty && (parts.last == '' || separators.last != '');
 
   void removeTrailingSeparators() {
-    while (!parts.isEmpty && parts.last == '') {
+    while (parts.isNotEmpty && parts.last == '') {
       parts.removeLast();
       separators.removeLast();
     }
-    if (separators.length > 0) separators[separators.length - 1] = '';
+    if (separators.isNotEmpty) separators[separators.length - 1] = '';
   }
 
-  void normalize({bool canonicalize: false}) {
+  void normalize({bool canonicalize = false}) {
     // Handle '.', '..', and empty parts.
     var leadingDoubles = 0;
     var newParts = <String>[];
@@ -106,7 +106,7 @@ class ParsedPath {
         // Do nothing. Ignore it.
       } else if (part == '..') {
         // Pop the last part off.
-        if (newParts.length > 0) {
+        if (newParts.isNotEmpty) {
           newParts.removeLast();
         } else {
           // Backed out past the beginning, so preserve the "..".
@@ -119,21 +119,21 @@ class ParsedPath {
 
     // A relative path can back out from the start directory.
     if (!isAbsolute) {
-      newParts.insertAll(0, new List.filled(leadingDoubles, '..'));
+      newParts.insertAll(0, List.filled(leadingDoubles, '..'));
     }
 
     // If we collapsed down to nothing, do ".".
-    if (newParts.length == 0 && !isAbsolute) {
+    if (newParts.isEmpty && !isAbsolute) {
       newParts.add('.');
     }
 
     // Canonicalize separators.
-    var newSeparators = new List<String>.generate(
+    var newSeparators = List<String>.generate(
         newParts.length, (_) => style.separator,
         growable: true);
     newSeparators.insert(
         0,
-        isAbsolute && newParts.length > 0 && style.needsSeparator(root)
+        isAbsolute && newParts.isNotEmpty && style.needsSeparator(root)
             ? style.separator
             : '');
 
@@ -149,7 +149,7 @@ class ParsedPath {
   }
 
   String toString() {
-    var builder = new StringBuffer();
+    var builder = StringBuffer();
     if (root != null) builder.write(root);
     for (var i = 0; i < parts.length; i++) {
       builder.write(separators[i]);
@@ -180,6 +180,6 @@ class ParsedPath {
     return [file.substring(0, lastDot), file.substring(lastDot)];
   }
 
-  ParsedPath clone() => new ParsedPath._(style, root, isRootRelative,
-      new List.from(parts), new List.from(separators));
+  ParsedPath clone() => ParsedPath._(
+      style, root, isRootRelative, List.from(parts), List.from(separators));
 }

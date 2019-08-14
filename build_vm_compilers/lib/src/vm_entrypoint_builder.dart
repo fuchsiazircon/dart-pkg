@@ -64,7 +64,7 @@ https://github.com/dart-lang/build/blob/master/docs/faq.md#how-can-i-resolve-ski
 
       var transitiveKernelModules = [
         module.primarySource.changeExtension(vmKernelModuleExtension)
-      ].followedBy(transitiveModules.map(
+      ].followedBy(transitiveModules.reversed.map(
           (m) => m.primarySource.changeExtension(vmKernelModuleExtension)));
       var appContents = <int>[];
       for (var dependencyId in transitiveKernelModules) {
@@ -83,6 +83,7 @@ Future<bool> _isAppEntryPoint(AssetId dartId, AssetReader reader) async {
   assert(dartId.extension == '.dart');
   // Skip reporting errors here, dartdevc will report them later with nicer
   // formatting.
+  // ignore: deprecated_member_use
   var parsed = parseCompilationUnit(await reader.readAsString(dartId),
       suppressErrors: true);
   // Allow two or fewer arguments so that entrypoints intended for use with

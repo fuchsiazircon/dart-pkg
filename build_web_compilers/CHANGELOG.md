@@ -1,3 +1,16 @@
+## 2.1.5
+
+- Add pre-emptive support for an upcoming breaking change in ddc
+  around entrypoint naming.
+
+## 2.1.4
+
+- Allow analyzer version 0.37.0.
+
+## 2.1.3
+
+- Improve error message when `dart2js_args` is configured improperly.
+
 ## 2.1.2
 
 - Fix hot restart bootstrapping logic for dart scripts that live in a
@@ -116,10 +129,10 @@ global_options:
       enabled: false
 ```
 
-[analyzer]: https://pub.dartlang.org/packages/analyzer
-[front_end]: https://pub.dartlang.org/packages/front_end
+[analyzer]: https://pub.dev/packages/analyzer
+[front_end]: https://pub.dev/packages/front_end
 [issue tracker]: https://github.com/dart-lang/build/issues/new
-[TestOn]: https://pub.dartlang.org/documentation/test/latest/#restricting-tests-to-certain-platforms
+[TestOn]: https://pub.dev/documentation/test/latest/#restricting-tests-to-certain-platforms
 
 ## 1.2.2
 

@@ -1,3 +1,14 @@
+## 3.0.0
+
+- **BREAKING** Removed `JsonSerializable.useWrappers` and associated
+  `$`-prefixed helpers.
+- **BREAKING** Removed `JsonSerializable.generateToJsonFunction`.
+- **BREAKING** Removed `encodeEmptyCollection` from `JsonSerializable` and
+  `JsonKey`.
+- Added `JsonSerializable.ignoreUnannotated`.
+- Added `JsonKey.unknownEnumValue`.
+- Require at least Dart `2.3.0`.
+
 ## 2.4.0
 
 - Deprecate members that will be removed in `json_annotation` `3.0.0` and that

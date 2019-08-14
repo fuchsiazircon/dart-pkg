@@ -5,7 +5,7 @@
 import 'package:path/path.dart' as p;
 
 /// Some hopefully real-world representative platform-independent paths.
-const genericPaths = const [
+const genericPaths = [
   '.',
   '..',
   'out/ReleaseIA32/packages',
@@ -38,7 +38,7 @@ void main(List<String> args) {
   arguments = args;
 
   for (var style in [p.Style.posix, p.Style.url, p.Style.windows]) {
-    var context = new p.Context(style: style);
+    var context = p.Context(style: style);
     var files = genericPaths.toList()..addAll(platformPaths[style]);
 
     benchmark(String name, Function function) {
@@ -49,7 +49,7 @@ void main(List<String> args) {
       });
     }
 
-    benchmarkPairs(String name, Function function) {
+    void benchmarkPairs(String name, void Function(String, String) function) {
       runBenchmark("${style.name}-$name", 1000, () {
         for (var file1 in files) {
           for (var file2 in files) {
@@ -72,7 +72,7 @@ void main(List<String> args) {
     benchmark('relative', context.relative);
     benchmarkPairs('relative from', (String file, String from) {
       try {
-        return context.relative(file, from: from);
+        context.relative(file, from: from);
       } on p.PathException {
         // Do nothing.
       }
@@ -95,7 +95,7 @@ void runBenchmark(String name, int count, Function function) {
     function();
   }
 
-  var stopwatch = new Stopwatch()..start();
+  var stopwatch = Stopwatch()..start();
   for (var i = 0; i < count; i++) {
     function();
   }

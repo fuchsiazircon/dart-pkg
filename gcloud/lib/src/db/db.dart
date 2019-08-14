@@ -8,7 +8,7 @@ part of gcloud.db;
 ///
 /// The function will be given a [Transaction] object which can be used to make
 /// lookups/queries and queue modifications (inserts/updates/deletes).
-typedef TransactionHandler = Future Function(Transaction transaction);
+typedef TransactionHandler<T> = Future<T> Function(Transaction transaction);
 
 /// A datastore transaction.
 ///
@@ -19,6 +19,7 @@ class Transaction {
   static const int _TRANSACTION_STARTED = 0;
   static const int _TRANSACTION_ROLLED_BACK = 1;
   static const int _TRANSACTION_COMMITTED = 2;
+  static const int _TRANSACTION_COMMIT_FAILED = 3;
 
   final DatastoreDB db;
   final ds.Transaction _datastoreTransaction;
@@ -26,7 +27,7 @@ class Transaction {
   final List<Model> _inserts = [];
   final List<Key> _deletes = [];
 
-  int _transactionState = _TRANSACTION_STARTED;
+  int _state = _TRANSACTION_STARTED;
 
   Transaction(this.db, this._datastoreTransaction);
 
@@ -34,6 +35,29 @@ class Transaction {
   Future<List<T>> lookup<T extends Model>(List<Key> keys) {
     return _lookupHelper<T>(db, keys,
         datastoreTransaction: _datastoreTransaction);
+  }
+
+  /// Looks up a single [key] within this transaction, and returns the
+  /// associated [Model] object.
+  ///
+  /// If [orElse] is specified, then it will be consulted to provide a default
+  /// value for the model object in the event that [key] was not found within
+  /// the transaction.
+  ///
+  /// If the [key] is not found within the transaction and [orElse] was not
+  /// specified, then a [KeyNotFoundException] will be thrown.
+  Future<T> lookupValue<T extends Model>(Key key, {T orElse()}) async {
+    final List<T> values = await lookup<T>(<Key>[key]);
+    assert(values.length == 1);
+    T value = values.single;
+    if (value == null) {
+      if (orElse != null) {
+        value = orElse();
+      } else {
+        throw KeyNotFoundException(key);
+      }
+    }
+    return value;
   }
 
   /// Enqueues [inserts] and [deletes] which should be committed at commit time.
@@ -69,27 +93,34 @@ class Transaction {
 
   /// Rolls this transaction back.
   Future rollback() {
-    _checkSealed(changeState: _TRANSACTION_ROLLED_BACK);
+    _checkSealed(changeState: _TRANSACTION_ROLLED_BACK, allowFailed: true);
     return db.datastore.rollback(_datastoreTransaction);
   }
 
   /// Commits this transaction including all of the queued mutations.
   Future commit() {
     _checkSealed(changeState: _TRANSACTION_COMMITTED);
-    return _commitHelper(db,
-        inserts: _inserts,
-        deletes: _deletes,
-        datastoreTransaction: _datastoreTransaction);
+    try {
+      return _commitHelper(db,
+          inserts: _inserts,
+          deletes: _deletes,
+          datastoreTransaction: _datastoreTransaction);
+    } catch (error) {
+      _state = _TRANSACTION_COMMIT_FAILED;
+      rethrow;
+    }
   }
 
-  _checkSealed({int changeState}) {
-    if (_transactionState == _TRANSACTION_COMMITTED) {
+  _checkSealed({int changeState, bool allowFailed = false}) {
+    if (_state == _TRANSACTION_COMMITTED) {
       throw StateError('The transaction has already been committed.');
-    } else if (_transactionState == _TRANSACTION_ROLLED_BACK) {
+    } else if (_state == _TRANSACTION_ROLLED_BACK) {
       throw StateError('The transaction has already been rolled back.');
+    } else if (_state == _TRANSACTION_COMMIT_FAILED && !allowFailed) {
+      throw StateError('The transaction has attempted commit and failed.');
     }
     if (changeState != null) {
-      _transactionState = changeState;
+      _state = changeState;
     }
   }
 }
@@ -263,7 +294,7 @@ class DatastoreDB {
   /// A transaction can touch only a limited number of entity groups. This limit
   /// is currently 5.
   // TODO: Add retries and/or auto commit/rollback.
-  Future withTransaction(TransactionHandler transactionHandler) {
+  Future<T> withTransaction<T>(TransactionHandler<T> transactionHandler) {
     return datastore
         .beginTransaction(crossEntityGroup: true)
         .then((datastoreTransaction) {
@@ -294,10 +325,41 @@ class DatastoreDB {
 
   /// Looks up [keys] in the datastore and returns a list of [Model] objects.
   ///
+  /// Any key that is not found in the datastore will have a corresponding
+  /// value of null in the list of model objects that is returned.
+  ///
   /// For transactions, please use [beginTransaction] and call the [lookup]
   /// method on it's returned [Transaction] object.
+  ///
+  /// See also:
+  ///
+  ///  * [lookupValue], which looks a single value up by its key, requiring a
+  ///    successful lookup.
   Future<List<T>> lookup<T extends Model>(List<Key> keys) {
     return _lookupHelper<T>(this, keys);
+  }
+
+  /// Looks up a single [key] in the datastore, and returns the associated
+  /// [Model] object.
+  ///
+  /// If [orElse] is specified, then it will be consulted to provide a default
+  /// value for the model object in the event that [key] was not found in the
+  /// datastore.
+  ///
+  /// If the [key] is not found in the datastore and [orElse] was not
+  /// specified, then a [KeyNotFoundException] will be thrown.
+  Future<T> lookupValue<T extends Model>(Key key, {T orElse()}) async {
+    final List<T> values = await lookup<T>(<Key>[key]);
+    assert(values.length == 1);
+    T value = values.single;
+    if (value == null) {
+      if (orElse != null) {
+        value = orElse();
+      } else {
+        throw KeyNotFoundException(key);
+      }
+    }
+    return value;
   }
 
   /// Add [inserts] to the datastore and remove [deletes] from it.

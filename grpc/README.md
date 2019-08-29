@@ -1,0 +1,22 @@
+The [Dart](https://www.dart.dev/) implementation of
+[gRPC](https://grpc.io/): A high performance, open source, general RPC framework that puts mobile and HTTP/2 first.
+
+[![Build Status](https://travis-ci.org/grpc/grpc-dart.svg?branch=master)](https://travis-ci.org/grpc/grpc-dart)
+[![pub package](https://img.shields.io/pub/v/grpc.svg)](https://pub.dev/packages/grpc)
+
+# Usage
+
+See the [Dart gRPC Quickstart](https://grpc.io/docs/quickstart/dart.html).
+
+# Status
+
+If you experience issues, or if you have feature requests,
+please [open an issue](https://github.com/dart-lang/grpc-dart/issues).
+
+# Notes
+
+This library requires Dart SDK version 2.0 or later.
+
+It currently supports the the [Flutter](https://flutter.dev/) and
+[Dart native](https://dart.dev/platforms) platforms. The potential
+addition of gRPC-Web is tracked in [issue 43](https://github.com/grpc/grpc-dart/issues/43).

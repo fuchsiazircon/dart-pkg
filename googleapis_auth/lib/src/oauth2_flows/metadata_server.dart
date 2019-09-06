@@ -83,6 +83,9 @@ class MetadataServerAuthorizationFlow {
 
   Future<Map> _getToken() async {
     var response = await _client.get(_tokenUrl, headers: _HEADERS);
+    print('#############################################');
+    print('${response.body}');
+    print('#############################################');
     return jsonDecode(response.body);
   }
 

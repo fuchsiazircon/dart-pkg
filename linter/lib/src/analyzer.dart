@@ -14,20 +14,24 @@ import 'package:analyzer/src/lint/linter.dart';
 import 'package:analyzer/src/lint/registry.dart';
 import 'package:analyzer/src/lint/util.dart' as util;
 import 'package:analyzer/src/services/lint.dart' as lint_service;
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/version.dart';
 
+import 'analyzer.dart';
+import 'version.dart';
+
+export 'package:analyzer/dart/element/type_system.dart';
 export 'package:analyzer/src/dart/ast/token.dart';
 export 'package:analyzer/src/dart/constant/evaluation.dart'
     show ConstantEvaluationEngine, ConstantVisitor;
 export 'package:analyzer/src/dart/constant/value.dart' show DartObjectImpl;
 export 'package:analyzer/src/dart/element/inheritance_manager3.dart'
     show InheritanceManager3, Name;
+export 'package:analyzer/src/dart/element/type_provider.dart'
+    show TypeProviderImpl;
 export 'package:analyzer/src/dart/error/lint_codes.dart';
 export 'package:analyzer/src/generated/engine.dart'
     show AnalysisContext, AnalysisErrorInfo;
 export 'package:analyzer/src/generated/resolver.dart'
-    show ExitDetector, TypeProvider, TypeSystem;
+    show ExitDetector, TypeProvider;
 export 'package:analyzer/src/generated/source.dart' show LineInfo, Source;
 export 'package:analyzer/src/lint/linter.dart'
     show
@@ -52,7 +56,7 @@ Future<Iterable<AnalysisErrorInfo>> lintFiles(
     DartLinter linter, List<File> filesToLint) async {
   // Setup an error watcher to track whether an error was logged to stderr so
   // we can set the exit code accordingly.
-  ErrorWatchingSink errorWatcher = ErrorWatchingSink(errorSink);
+  final errorWatcher = ErrorWatchingSink(errorSink);
   errorSink = errorWatcher;
 
   final errors = await linter.lintFiles(filesToLint);
@@ -72,8 +76,8 @@ Iterable<AnalysisError> _filtered(
         : errors.where((AnalysisError e) => !filter.filter(e));
 
 int _maxSeverity(List<AnalysisErrorInfo> errors, LintFilter filter) {
-  int max = 0;
-  for (AnalysisErrorInfo info in errors) {
+  var max = 0;
+  for (final info in errors) {
     _filtered(info.errors, filter).forEach((AnalysisError e) {
       max = math.max(max, e.errorCode.errorSeverity.ordinal);
     });
@@ -89,6 +93,11 @@ class Analyzer {
   /// Returns currently registered lint rules.
   Iterable<LintRule> get registeredRules => Registry.ruleRegistry;
 
+  /// Cache linter version; used in summary signatures.
+  void cacheLinterVersion() {
+    lint_service.linterVersion = version;
+  }
+
   /// Create a library name prefix based on [libraryPath], [projectRoot] and
   /// current [packageName].
   String createLibraryNamePrefix(
@@ -101,11 +110,6 @@ class Analyzer {
   /// Register this [lint] with the analyzer's rule registry.
   void register(LintRule lint) {
     Registry.ruleRegistry.register(lint);
-  }
-
-  /// Cache linter version; used in summary signatures.
-  void cacheLinterVersion() {
-    lint_service.linterVersion = version;
   }
 }
 

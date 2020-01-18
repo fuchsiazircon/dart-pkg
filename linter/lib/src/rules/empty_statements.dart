@@ -4,13 +4,14 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid empty statements.';
 
 const _details = r'''
 
-**AVOID** empty statments.
+**AVOID** empty statements.
 
 Empty statements almost always indicate a bug.
 

@@ -2,10 +2,13 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+import 'package:analyzer/dart/element/type.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc = r"Don't explicitly initialize variables to null.";
 
@@ -65,7 +68,8 @@ class AvoidInitToNull extends LintRule implements NodeLintRule {
   @override
   void registerNodeProcessors(
       NodeLintRegistry registry, LinterContext context) {
-    final visitor = _Visitor(this);
+    final visitor = _Visitor(this, context);
+    registry.addCompilationUnit(this, visitor);
     registry.addVariableDeclaration(this, visitor);
     registry.addDefaultFormalParameter(this, visitor);
   }
@@ -73,12 +77,23 @@ class AvoidInitToNull extends LintRule implements NodeLintRule {
 
 class _Visitor extends SimpleAstVisitor<void> {
   final LintRule rule;
+  final LinterContext context;
 
-  _Visitor(this.rule);
+  bool nnbdEnabled = false;
+  _Visitor(this.rule, this.context);
+
+  bool isNullable(DartType type) =>
+      !nnbdEnabled || (type != null && context.typeSystem.isNullable(type));
+
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    nnbdEnabled = node.featureSet.isEnabled(Feature.non_nullable);
+  }
 
   @override
   void visitDefaultFormalParameter(DefaultFormalParameter node) {
-    if (DartTypeUtilities.isNullLiteral(node.defaultValue)) {
+    if (DartTypeUtilities.isNullLiteral(node.defaultValue) &&
+        isNullable(node.declaredElement.type)) {
       rule.reportLint(node);
     }
   }
@@ -87,7 +102,8 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitVariableDeclaration(VariableDeclaration node) {
     if (!node.isConst &&
         !node.isFinal &&
-        DartTypeUtilities.isNullLiteral(node.initializer)) {
+        DartTypeUtilities.isNullLiteral(node.initializer) &&
+        isNullable(node.declaredElement.type)) {
       rule.reportLint(node);
     }
   }

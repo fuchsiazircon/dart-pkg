@@ -5,11 +5,12 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/boolean_expression_utilities.dart';
-import 'package:linter/src/util/condition_scope_visitor.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
-import 'package:linter/src/util/tested_expressions.dart';
+
+import '../analyzer.dart';
+import '../util/boolean_expression_utilities.dart';
+import '../util/condition_scope_visitor.dart';
+import '../util/dart_type_utilities.dart';
+import '../util/tested_expressions.dart';
 
 const _desc =
     r'Conditions should not unconditionally evaluate to `true` or to `false`.';
@@ -127,7 +128,7 @@ class _ContradictionReportRule extends LintRule {
   _ContradictionReportRule(ContradictoryComparisons comparisons)
       : super(
             name: 'invariant_booleans',
-            description: _desc + ' verify: ${comparisons.first}.',
+            description: '$_desc verify: ${comparisons.first}.',
             details: _details,
             group: Group.errors);
 }
@@ -138,13 +139,13 @@ class _InvariantBooleansVisitor extends ConditionScopeVisitor {
   _InvariantBooleansVisitor(this.rule);
 
   @override
-  visitCondition(Expression node) {
+  void visitCondition(Expression node) {
     // Right part discards reporting a subexpression already reported.
     if (node?.staticType?.name != 'bool') {
       return;
     }
 
-    TestedExpressions testedNodes = _findPreviousTestedExpressions(node);
+    final testedNodes = _findPreviousTestedExpressions(node);
     testedNodes.evaluateInvariant().forEach((ContradictoryComparisons e) {
       final reportRule = _ContradictionReportRule(e);
       reportRule
@@ -154,8 +155,7 @@ class _InvariantBooleansVisitor extends ConditionScopeVisitor {
 
     // In dart booleanVariable == true is a valid comparison since the variable
     // can be null.
-    final BinaryExpression binaryExpression =
-        node is BinaryExpression ? node : null;
+    final binaryExpression = node is BinaryExpression ? node : null;
     if (binaryExpression != null &&
         !BooleanExpressionUtilities.EQUALITY_OPERATIONS
             .contains(binaryExpression.operator.type) &&
@@ -168,8 +168,8 @@ class _InvariantBooleansVisitor extends ConditionScopeVisitor {
 
   TestedExpressions _findPreviousTestedExpressions(Expression node) {
     final elements = _getElementsInExpression(node);
-    Set<Expression> conjunctions = getTrueExpressions(elements).toSet();
-    Set<Expression> negations = getFalseExpressions(elements).toSet();
+    final conjunctions = getTrueExpressions(elements).toSet();
+    final negations = getFalseExpressions(elements).toSet();
     return TestedExpressions(node, conjunctions, negations);
   }
 }

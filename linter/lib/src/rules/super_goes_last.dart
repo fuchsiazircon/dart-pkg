@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc =
     r'Place the `super` call last in a constructor initialization list.';
@@ -77,7 +78,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     var last = node.initializers.length - 1;
 
-    for (int i = 0; i <= last; ++i) {
+    for (var i = 0; i <= last; ++i) {
       var init = node.initializers[i];
       if (init is SuperConstructorInvocation && i != last) {
         rule.reportLint(init);

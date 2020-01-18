@@ -7,8 +7,9 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/generated/utilities_general.dart'; // ignore: implementation_imports
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc = r'Do not pass `null` as an argument where a closure is expected.';
 
@@ -37,7 +38,7 @@ in the following locations:
 #### Static functions
 
 * From `dart:async`
-  * `sheduleMicrotask` at the 0th positional parameter
+  * `scheduleMicrotask` at the 0th positional parameter
   * `Future.doWhile` at the 0th positional parameter
   * `Future.forEach` at the 0th positional parameter
   * `Future.wait` at the named parameter `cleanup`
@@ -59,7 +60,8 @@ in the following locations:
     parameter `orElse`
   * `Iterable.map` at the 0th positional parameter
   * `Iterable.reduce` at the 0th positional parameter
-  * `Iterable.singleWhere` at the 0th positional parameter
+  * `Iterable.singleWhere` at the 0th positional parameter, and the named
+    parameter `orElse`
   * `Iterable.skipWhile` at the 0th positional parameter
   * `Iterable.takeWhile` at the 0th positional parameter
   * `Iterable.where` at the 0th positional parameter
@@ -151,7 +153,7 @@ final Map<String, Set<NonNullableFunction>>
   },
   'singleWhere': {
     NonNullableFunction('dart.core', 'Iterable', 'singleWhere',
-        positional: [0]),
+        positional: [0], named: ['orElse']),
   },
   'skipWhile': {
     NonNullableFunction('dart.core', 'Iterable', 'skipWhile', positional: [0]),
@@ -243,9 +245,9 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    Expression target = node.target;
-    String methodName = node.methodName?.name;
-    Element element = target is Identifier ? target?.staticElement : null;
+    final target = node.target;
+    final methodName = node.methodName?.name;
+    final element = target is Identifier ? target?.staticElement : null;
     if (element is ClassElement) {
       // Static function called, "target" is the class.
       for (var function in _staticFunctionsWithNonNullableArguments) {
@@ -258,7 +260,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       }
     } else {
       // Instance method called, "target" is the instance.
-      DartType targetType = target?.staticType;
+      final targetType = target?.staticType;
       var method = _getInstanceMethod(targetType, methodName);
       if (method == null) {
         return;
@@ -270,9 +272,9 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   void _checkNullArgForClosure(
       ArgumentList node, List<int> positions, List<String> names) {
-    NodeList<Expression> args = node.arguments;
-    for (int i = 0; i < args.length; i++) {
-      Expression arg = args[i];
+    final args = node.arguments;
+    for (var i = 0; i < args.length; i++) {
+      final arg = args[i];
 
       if (arg is NamedExpression) {
         if (arg.expression is NullLiteral &&
@@ -297,15 +299,16 @@ class _Visitor extends SimpleAstVisitor<void> {
       return null;
     }
 
-    getMethod(String library, String className) => possibleMethods
-        .lookup(NonNullableFunction(library, className, methodName));
+    NonNullableFunction getMethod(String library, String className) =>
+        possibleMethods
+            .lookup(NonNullableFunction(library, className, methodName));
 
     var method = getMethod(type.element.library.name, type.name);
     if (method != null) {
       return method;
     }
 
-    ClassElement element = type.element as ClassElement;
+    final element = type.element as ClassElement;
     if (element.isSynthetic) {
       return null;
     }

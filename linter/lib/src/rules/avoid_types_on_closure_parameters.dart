@@ -4,13 +4,14 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid annotating types for function expression parameters.';
 
 const _details = r'''
 
-**AVOID** annotating types for function expression paremeters.
+**AVOID** annotating types for function expression parameters.
 
 Annotating types for function expression parameters is usually unnecessary
 because the parameter types can almost always be inferred from the context,
@@ -50,12 +51,12 @@ class AvoidTypesOnClosureParametersVisitor extends SimpleAstVisitor {
   AvoidTypesOnClosureParametersVisitor(this.rule);
 
   @override
-  visitDefaultFormalParameter(DefaultFormalParameter node) {
+  void visitDefaultFormalParameter(DefaultFormalParameter node) {
     node.parameter.accept(this);
   }
 
   @override
-  visitFunctionExpression(FunctionExpression node) {
+  void visitFunctionExpression(FunctionExpression node) {
     if (node.parent is FunctionDeclaration) {
       return;
     }
@@ -65,12 +66,12 @@ class AvoidTypesOnClosureParametersVisitor extends SimpleAstVisitor {
   }
 
   @override
-  visitFunctionTypedFormalParameter(FunctionTypedFormalParameter node) {
+  void visitFunctionTypedFormalParameter(FunctionTypedFormalParameter node) {
     rule.reportLint(node);
   }
 
   @override
-  visitSimpleFormalParameter(SimpleFormalParameter node) {
+  void visitSimpleFormalParameter(SimpleFormalParameter node) {
     final type = node.type;
     if (type is TypeName && type.name.name != 'dynamic') {
       rule.reportLint(node.type);

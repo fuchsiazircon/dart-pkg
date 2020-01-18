@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r"Don't implement classes that override `==`.";
 
@@ -111,7 +112,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (node.implementsClause == null) {
       return;
     }
-    for (TypeName interface in node.implementsClause.interfaces) {
+    for (var interface in node.implementsClause.interfaces) {
       final element = interface.type.element;
       if (element is ClassElement && _overridesEquals(element)) {
         rule.reportLint(interface);

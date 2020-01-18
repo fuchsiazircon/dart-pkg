@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Prefer using mixins.';
 
@@ -53,8 +54,8 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitWithClause(WithClause node) {
-    for (TypeName type in node.mixinTypes) {
-      Element element = type.name.staticElement;
+    for (var type in node.mixinTypes) {
+      final element = type.name.staticElement;
       if (element is ClassElement && !element.isMixin) {
         rule.reportLint(type);
       }

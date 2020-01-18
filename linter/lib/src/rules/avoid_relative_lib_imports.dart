@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid relative imports for files in `lib/`.';
 
@@ -60,7 +61,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   bool isRelativeLibImport(ImportDirective node) {
     try {
-      Uri uri = Uri.parse(node.uriContent);
+      final uri = Uri.parse(node.uriContent);
       if (uri.scheme.isEmpty) {
         return uri.path.contains('/lib/');
       }

@@ -7,8 +7,9 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/generated/resolver.dart'; // ignore: implementation_imports
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc = r"Don't access members with `this` unless avoiding shadowing.";
 
@@ -67,13 +68,18 @@ class UnnecessaryThis extends LintRule implements NodeLintRule {
   }
 }
 
+// todo (pq): refactor to not use scoped visitor
 class _UnnecessaryThisVisitor extends ScopedVisitor {
   final LintRule rule;
 
   _UnnecessaryThisVisitor(
       this.rule, LinterContext context, CompilationUnit node)
-      : super(node.declaredElement.library, rule.reporter.source,
-            context.typeProvider, AnalysisErrorListener.NULL_LISTENER);
+      : super(
+          node.declaredElement.library,
+          rule.reporter.source,
+          context.typeProvider as TypeProviderImpl,
+          AnalysisErrorListener.NULL_LISTENER,
+        );
 
   @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
@@ -83,7 +89,7 @@ class _UnnecessaryThisVisitor extends ScopedVisitor {
   }
 
   @override
-  visitThisExpression(ThisExpression node) {
+  void visitThisExpression(ThisExpression node) {
     final parent = node.parent;
     Element lookUpElement;
     Element localElement;

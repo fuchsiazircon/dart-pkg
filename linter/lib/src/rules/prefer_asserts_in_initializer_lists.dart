@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Prefer putting asserts in initializer list.';
 
@@ -57,7 +58,7 @@ class _AssertVisitor extends RecursiveAstVisitor {
   _AssertVisitor(this.constructorElement, this.classAndSuperClasses);
 
   @override
-  visitSimpleIdentifier(SimpleIdentifier node) {
+  void visitSimpleIdentifier(SimpleIdentifier node) {
     final element = node.staticElement;
 
     // use method
@@ -75,7 +76,7 @@ class _AssertVisitor extends RecursiveAstVisitor {
   }
 
   @override
-  visitThisExpression(ThisExpression node) {
+  void visitThisExpression(ThisExpression node) {
     needInstance = true;
   }
 

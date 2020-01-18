@@ -102,7 +102,8 @@ String _generateClass(String ruleName, String className) => """
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r' ';
 
@@ -123,8 +124,9 @@ const _details = r'''
 ''';
 
 class $className extends LintRule implements NodeLintRule {
-  $className() : super(
-          name: '$ruleName',
+  $className() 
+      : super(
+            name: '$ruleName',
             description: _desc,
             details: _details,
             group: Group.style);
@@ -157,4 +159,4 @@ String _generateTest(String libName, String className) => '''
 
 ''';
 
-typedef String _Generator(String libName, String className);
+typedef _Generator = String Function(String libName, String className);

@@ -57,6 +57,7 @@ import '../fasta_codes.dart'
         templateSuperclassHasNoMethod,
         templateSwitchExpressionNotAssignable,
         templateUndefinedMethod,
+        templateUndefinedSetter,
         templateWebLiteralCannotBeRepresentedExactly;
 
 import '../names.dart';
@@ -88,7 +89,6 @@ import 'body_builder.dart' show combineStatements;
 
 import 'collections.dart'
     show
-        ControlFlowMapEntry,
         ForElement,
         ForInElement,
         ForInMapEntry,
@@ -98,8 +98,6 @@ import 'collections.dart'
         SpreadElement,
         SpreadMapEntry,
         convertToElement;
-
-import 'expression_generator.dart' show makeLet;
 
 import 'implicit_type_argument.dart' show ImplicitTypeArgument;
 
@@ -125,7 +123,7 @@ int getExtensionTypeParameterCount(Arguments arguments) {
 
 int getExtensionTypeArgumentCount(Arguments arguments) {
   if (arguments is ArgumentsImpl) {
-    return arguments._extensionTypeArgumentCount;
+    return arguments._explicitExtensionTypeArgumentCount;
   } else {
     // TODO(johnniwinther): Remove this path or assert why it is accepted.
     return 0;
@@ -134,16 +132,84 @@ int getExtensionTypeArgumentCount(Arguments arguments) {
 
 List<DartType> getExplicitExtensionTypeArguments(Arguments arguments) {
   if (arguments is ArgumentsImpl) {
-    if (arguments._extensionTypeArgumentCount == 0) {
+    if (arguments._explicitExtensionTypeArgumentCount == 0) {
       return null;
     } else {
       return arguments.types
-          .take(arguments._extensionTypeArgumentCount)
+          .take(arguments._explicitExtensionTypeArgumentCount)
           .toList();
     }
   } else {
     // TODO(johnniwinther): Remove this path or assert why it is accepted.
     return null;
+  }
+}
+
+/// Information about explicit/implicit type arguments used for error
+/// reporting.
+abstract class TypeArgumentsInfo {
+  const TypeArgumentsInfo();
+
+  /// Returns `true` if the [index]th type argument was inferred.
+  bool isInferred(int index);
+
+  /// Returns the offset to use when reporting an error on the [index]th type
+  /// arguments, using [offset] as the default offset.
+  int getOffsetForIndex(int index, int offset) => offset;
+}
+
+class AllInferredTypeArgumentsInfo extends TypeArgumentsInfo {
+  const AllInferredTypeArgumentsInfo();
+
+  bool isInferred(int index) => true;
+}
+
+class NoneInferredTypeArgumentsInfo extends TypeArgumentsInfo {
+  const NoneInferredTypeArgumentsInfo();
+
+  bool isInferred(int index) => false;
+}
+
+class ExtensionMethodTypeArgumentsInfo implements TypeArgumentsInfo {
+  final ArgumentsImpl arguments;
+
+  ExtensionMethodTypeArgumentsInfo(this.arguments);
+
+  bool isInferred(int index) {
+    if (index < arguments._extensionTypeParameterCount) {
+      // The index refers to a type argument for a type parameter declared on
+      // the extension. Check whether we have enough explicit extension type
+      // arguments.
+      return index >= arguments._explicitExtensionTypeArgumentCount;
+    }
+    // The index refers to a type argument for a type parameter declared on
+    // the method. Check whether we have enough explicit regular type arguments.
+    return index - arguments._extensionTypeParameterCount >=
+        arguments._explicitTypeArgumentCount;
+  }
+
+  int getOffsetForIndex(int index, int offset) {
+    if (index < arguments._extensionTypeParameterCount) {
+      return arguments._extensionTypeArgumentOffset ?? offset;
+    }
+    return offset;
+  }
+}
+
+TypeArgumentsInfo getTypeArgumentsInfo(Arguments arguments) {
+  if (arguments is ArgumentsImpl) {
+    if (arguments._extensionTypeParameterCount == 0) {
+      return arguments._explicitTypeArgumentCount == 0
+          ? const AllInferredTypeArgumentsInfo()
+          : const NoneInferredTypeArgumentsInfo();
+    } else {
+      return new ExtensionMethodTypeArgumentsInfo(arguments);
+    }
+  } else {
+    // This code path should only be taken in situations where there are no
+    // type arguments at all, e.g. calling a user-definable operator.
+    assert(arguments.types.isEmpty);
+    return const NoneInferredTypeArgumentsInfo();
   }
 }
 
@@ -219,15 +285,6 @@ enum InternalExpressionKind {
 abstract class InternalExpression extends Expression {
   InternalExpressionKind get kind;
 
-  /// Replaces this [InternalExpression] with a semantically equivalent
-  /// [Expression] and returns the replacing [Expression].
-  ///
-  /// This method most be called after inference has been performed to ensure
-  /// that [InternalExpression] nodes do not leak.
-  Expression replace() {
-    throw new UnsupportedError('$runtimeType.replace()');
-  }
-
   @override
   R accept<R>(ExpressionVisitor<R> visitor) => visitor.defaultExpression(this);
 
@@ -245,7 +302,9 @@ class ArgumentsImpl extends Arguments {
   // TODO(johnniwinther): Move this to the static invocation instead.
   final int _extensionTypeParameterCount;
 
-  final int _extensionTypeArgumentCount;
+  final int _explicitExtensionTypeArgumentCount;
+
+  final int _extensionTypeArgumentOffset;
 
   int _explicitTypeArgumentCount;
 
@@ -253,18 +312,22 @@ class ArgumentsImpl extends Arguments {
       {List<DartType> types, List<NamedExpression> named})
       : _explicitTypeArgumentCount = types?.length ?? 0,
         _extensionTypeParameterCount = 0,
-        _extensionTypeArgumentCount = 0,
+        _explicitExtensionTypeArgumentCount = 0,
+        // The offset is unused in this case.
+        _extensionTypeArgumentOffset = null,
         super(positional, types: types, named: named);
 
   ArgumentsImpl.forExtensionMethod(int extensionTypeParameterCount,
       int typeParameterCount, Expression receiver,
       {List<DartType> extensionTypeArguments = const <DartType>[],
+      int extensionTypeArgumentOffset,
       List<DartType> typeArguments = const <DartType>[],
       List<Expression> positionalArguments = const <Expression>[],
       List<NamedExpression> namedArguments = const <NamedExpression>[]})
       : _extensionTypeParameterCount = extensionTypeParameterCount,
-        _extensionTypeArgumentCount = extensionTypeArguments.length,
+        _explicitExtensionTypeArgumentCount = extensionTypeArguments.length,
         _explicitTypeArgumentCount = typeArguments.length,
+        _extensionTypeArgumentOffset = extensionTypeArgumentOffset,
         assert(
             extensionTypeArguments.isEmpty ||
                 extensionTypeArguments.length == extensionTypeParameterCount,
@@ -311,86 +374,35 @@ class ArgumentsImpl extends Arguments {
 /// In the documentation that follows, `v` is referred to as the "cascade
 /// variable"--this is the variable that remembers the value of the expression
 /// preceding the first `..` while the cascades are being evaluated.
-///
-/// After constructing a [Cascade], the caller should
-/// call [finalize] with an expression representing the expression after the
-/// `..`.  If a further `..` follows that expression, the caller should call
-/// [extend] followed by [finalize] for each subsequent cascade.
-// TODO(johnniwinther): Change the representation to be direct and perform
-// the [Let] encoding in [replace].
 class Cascade extends InternalExpression {
+  /// The temporary variable holding the cascade receiver expression in its
+  /// initializer;
   VariableDeclaration variable;
 
-  /// Pointer to the first "let" expression in the cascade, i.e. `e1` in
-  /// `e..e1..e2..e3`;
-  Let _firstCascade;
-
-  /// Pointer to the last "let" expression in the cascade, i.e. `e3` in
-  //  /// `e..e1..e2..e3`;
-  Let _lastCascade;
+  /// The expressions performed on [variable].
+  final List<Expression> expressions = <Expression>[];
 
   /// Creates a [Cascade] using [variable] as the cascade
   /// variable.  Caller is responsible for ensuring that [variable]'s
   /// initializer is the expression preceding the first `..` of the cascade
   /// expression.
   Cascade(this.variable) {
-    _lastCascade = _firstCascade = makeLet(
-        new VariableDeclaration.forValue(new _UnfinishedCascade()),
-        new VariableGet(variable));
     variable?.parent = this;
-    _firstCascade.parent = this;
   }
 
   @override
   InternalExpressionKind get kind => InternalExpressionKind.Cascade;
 
-  /// The initial expression of the cascade, i.e. `e` in `e..e1..e2..e3`.
-  Expression get expression => variable.initializer;
-
-  /// Returns the cascade expressions of the cascade, i.e. `e1`, `e2`, and `e3`
-  /// in `e..e1..e2..e3`.
-  Iterable<Expression> get cascades sync* {
-    Let section = _firstCascade;
-    while (true) {
-      yield section.variable.initializer;
-      if (section.body is! Let) break;
-      section = section.body;
-    }
-  }
-
-  /// Adds a new unfinalized section to the end of the cascade.  Should be
-  /// called after the previous cascade section has been finalized.
-  void extend() {
-    assert(_lastCascade.variable.initializer is! _UnfinishedCascade);
-    Let newCascade = makeLet(
-        new VariableDeclaration.forValue(new _UnfinishedCascade()),
-        _lastCascade.body);
-    _lastCascade.body = newCascade;
-    newCascade.parent = _lastCascade;
-    _lastCascade = newCascade;
-  }
-
-  /// Finalizes the last cascade section with the given [expression].
-  void finalize(Expression expression) {
-    assert(_lastCascade.variable.initializer is _UnfinishedCascade);
-    _lastCascade.variable.initializer = expression;
-    expression.parent = _lastCascade.variable;
-  }
-
-  @override
-  Expression replace() {
-    Expression replacement;
-    parent.replaceChild(
-        this,
-        replacement = new Let(variable, _firstCascade)
-          ..fileOffset = fileOffset);
-    return replacement;
+  /// Adds [expression] to the list of [expressions] performed on [variable].
+  void addCascadeExpression(Expression expression) {
+    expressions.add(expression);
+    expression.parent = this;
   }
 
   @override
   void visitChildren(Visitor<dynamic> v) {
     variable?.accept(v);
-    _firstCascade?.accept(v);
+    visitList(expressions, v);
   }
 
   @override
@@ -399,46 +411,35 @@ class Cascade extends InternalExpression {
       variable = variable.accept<TreeNode>(v);
       variable?.parent = this;
     }
-    if (_firstCascade != null) {
-      _firstCascade = _firstCascade.accept<TreeNode>(v);
-      _firstCascade?.parent = this;
-    }
+    transformList(expressions, v, this);
   }
 }
 
 /// Internal expression representing a deferred check.
 // TODO(johnniwinther): Change the representation to be direct and perform
-// the [Let] encoding in [replace].
+// the [Let] encoding in the replacement.
 class DeferredCheck extends InternalExpression {
-  VariableDeclaration _variable;
+  VariableDeclaration variable;
   Expression expression;
 
-  DeferredCheck(this._variable, this.expression) {
-    _variable?.parent = this;
+  DeferredCheck(this.variable, this.expression) {
+    variable?.parent = this;
     expression?.parent = this;
   }
 
   InternalExpressionKind get kind => InternalExpressionKind.DeferredCheck;
 
   @override
-  Expression replace() {
-    Expression replacement;
-    parent.replaceChild(this,
-        replacement = new Let(_variable, expression)..fileOffset = fileOffset);
-    return replacement;
-  }
-
-  @override
   void visitChildren(Visitor<dynamic> v) {
-    _variable?.accept(v);
+    variable?.accept(v);
     expression?.accept(v);
   }
 
   @override
   void transformChildren(Transformer v) {
-    if (_variable != null) {
-      _variable = _variable.accept<TreeNode>(v);
-      _variable?.parent = this;
+    if (variable != null) {
+      variable = variable.accept<TreeNode>(v);
+      variable?.parent = this;
     }
     if (expression != null) {
       expression = expression.accept<TreeNode>(v);
@@ -632,8 +633,8 @@ class ShadowInvalidInitializer extends LocalInitializer
 /// Concrete shadow object representing an invalid initializer in kernel form.
 class ShadowInvalidFieldInitializer extends LocalInitializer
     implements InitializerJudgment {
-  final Field field;
-  final Expression value;
+  Field field;
+  Expression value;
 
   ShadowInvalidFieldInitializer(
       this.field, this.value, VariableDeclaration variable)
@@ -853,11 +854,6 @@ class ShadowTypeInferrer extends TypeInferrerImpl {
     // `UnknownType` should be used instead.
     assert(typeContext != null);
 
-    // It isn't safe to do type inference on an expression without a parent,
-    // because type inference might cause us to have to replace one expression
-    // with another, and we can only replace a node if it has a parent pointer.
-    assert(expression.parent != null);
-
     // For full (non-top level) inference, we need access to the
     // ExpressionGeneratorHelper so that we can perform error recovery.
     assert(isTopLevel || helper != null);
@@ -865,7 +861,7 @@ class ShadowTypeInferrer extends TypeInferrerImpl {
     // When doing top level inference, we skip subexpressions whose type isn't
     // needed so that we don't induce bogus dependencies on fields mentioned in
     // those subexpressions.
-    if (!typeNeeded) return const ExpressionInferenceResult(null);
+    if (!typeNeeded) return new ExpressionInferenceResult(null, expression);
 
     InferenceVisitor visitor = new InferenceVisitor(this);
     ExpressionInferenceResult result;
@@ -1085,14 +1081,6 @@ class LoadLibraryTearOff extends InternalExpression {
   InternalExpressionKind get kind => InternalExpressionKind.LoadLibraryTearOff;
 
   @override
-  Expression replace() {
-    Expression replacement;
-    parent.replaceChild(
-        this, replacement = new StaticGet(target)..fileOffset = fileOffset);
-    return replacement;
-  }
-
-  @override
   void visitChildren(Visitor<dynamic> v) {
     import?.accept(v);
     target?.accept(v);
@@ -1107,18 +1095,6 @@ class LoadLibraryTearOff extends InternalExpression {
       target = target.accept<TreeNode>(v);
     }
   }
-}
-
-class _UnfinishedCascade extends Expression {
-  R accept<R>(v) => unsupported("accept", -1, null);
-
-  R accept1<R, A>(v, arg) => unsupported("accept1", -1, null);
-
-  DartType getStaticType(types) => unsupported("getStaticType", -1, null);
-
-  void transformChildren(v) => unsupported("transformChildren", -1, null);
-
-  void visitChildren(v) => unsupported("visitChildren", -1, null);
 }
 
 /// Internal expression representing an if-null property set.
@@ -1252,14 +1228,6 @@ class CompoundPropertySet extends InternalExpression {
   InternalExpressionKind get kind => InternalExpressionKind.CompoundPropertySet;
 
   @override
-  Expression replace() {
-    Expression replacement;
-    replaceWith(
-        replacement = new Let(variable, write)..fileOffset = fileOffset);
-    return replacement;
-  }
-
-  @override
   void visitChildren(Visitor<dynamic> v) {
     variable?.accept(v);
     write?.accept(v);
@@ -1313,21 +1281,6 @@ class PropertyPostIncDec extends InternalExpression {
   InternalExpressionKind get kind => InternalExpressionKind.PropertyPostIncDec;
 
   @override
-  Expression replace() {
-    Expression replacement;
-    if (variable != null) {
-      replaceWith(replacement = new Let(
-          variable, createLet(read, createLet(write, createVariableGet(read))))
-        ..fileOffset = fileOffset);
-    } else {
-      replaceWith(
-          replacement = new Let(read, createLet(write, createVariableGet(read)))
-            ..fileOffset = fileOffset);
-    }
-    return replacement;
-  }
-
-  @override
   void visitChildren(Visitor<dynamic> v) {
     variable?.accept(v);
     read?.accept(v);
@@ -1369,15 +1322,6 @@ class LocalPostIncDec extends InternalExpression {
 
   @override
   InternalExpressionKind get kind => InternalExpressionKind.LocalPostIncDec;
-
-  @override
-  Expression replace() {
-    Expression replacement;
-    replaceWith(
-        replacement = new Let(read, createLet(write, createVariableGet(read)))
-          ..fileOffset = fileOffset);
-    return replacement;
-  }
 
   @override
   void visitChildren(Visitor<dynamic> v) {
@@ -1422,15 +1366,6 @@ class StaticPostIncDec extends InternalExpression {
   InternalExpressionKind get kind => InternalExpressionKind.StaticPostIncDec;
 
   @override
-  Expression replace() {
-    Expression replacement;
-    replaceWith(
-        replacement = new Let(read, createLet(write, createVariableGet(read)))
-          ..fileOffset = fileOffset);
-    return replacement;
-  }
-
-  @override
   void visitChildren(Visitor<dynamic> v) {
     read?.accept(v);
     write?.accept(v);
@@ -1471,15 +1406,6 @@ class SuperPostIncDec extends InternalExpression {
 
   @override
   InternalExpressionKind get kind => InternalExpressionKind.SuperPostIncDec;
-
-  @override
-  Expression replace() {
-    Expression replacement;
-    replaceWith(
-        replacement = new Let(read, createLet(write, createVariableGet(read)))
-          ..fileOffset = fileOffset);
-    return replacement;
-  }
 
   @override
   void visitChildren(Visitor<dynamic> v) {
@@ -2580,6 +2506,15 @@ Let createLet(VariableDeclaration variable, Expression body) {
 VariableDeclaration createVariable(Expression expression, DartType type) {
   return new VariableDeclaration.forValue(expression, type: type)
     ..fileOffset = expression.fileOffset;
+}
+
+/// Creates a [VariableDeclaration] for the expression inference [result]
+/// using `result.expression.fileOffset` as the file offset for the declaration.
+///
+/// This is useful for creating let variables for expressions in replacement
+/// code.
+VariableDeclaration createVariableForResult(ExpressionInferenceResult result) {
+  return createVariable(result.expression, result.inferredType);
 }
 
 /// Creates a [VariableGet] of [variable] using `variable.fileOffset` as the

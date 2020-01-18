@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc =
     r'Prefer final for variable declarations if they are not reassigned.';
@@ -75,7 +76,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    FunctionBody function = node.thisOrAncestorOfType<FunctionBody>();
+    final function = node.thisOrAncestorOfType<FunctionBody>();
     if (function != null &&
         !function.isPotentiallyMutatedInScope(node.declaredElement)) {
       rule.reportLint(node.name);

@@ -5,7 +5,6 @@ analysis server and the `dartanalyzer` commandline tool.
 
 [![Lint Count](https://dart-lang.github.io/linter/lints/count-badge.svg)](https://dart-lang.github.io/linter/lints/)
 [![Build Status](https://travis-ci.org/dart-lang/linter.svg)](https://travis-ci.org/dart-lang/linter)
-[![Build status](https://ci.appveyor.com/api/projects/status/3a2437l58uhmvckm/branch/master?svg=true)](https://ci.appveyor.com/project/pq/linter/branch/master)
 [![Coverage Status](https://coveralls.io/repos/dart-lang/linter/badge.svg)](https://coveralls.io/r/dart-lang/linter)
 [![Pub](https://img.shields.io/pub/v/linter.svg)](https://pub.dev/packages/linter)
 
@@ -32,16 +31,24 @@ you could lint your package like this:
 
     $ dartanalyzer --options analysis_options.yaml .
     
-and see any violations of the `annotate_overrides`, `hash_and_equals`, and `prefer_is_not_empty` rules in the console.  To help you choose the rules you want to enable for your package, we have provided a [complete list of rules][lints] and a growing list of [lints according to the Effective Dart guide][effective-dart-lints]. For the lints that are enforced internally at Google, see [package:pedantic][package-pedantic].
+and see any violations of the `annotate_overrides`, `hash_and_equals`, and `prefer_is_not_empty` rules in the console.  To help you choose the rules you want to enable for your package, we have provided a [complete list of rules][lints].  For the lints that are enforced internally at Google, see [package:pedantic][package-pedantic].  For a set of rules corresponding to the [Effective Dart](https://dart.dev/guides/language/effective-dart) guide, see [`package:effective_dart`][package-effective-dart].
 
 If a specific lint warning should be ignored, it can be flagged with a comment.  For example, 
 
 ```dart
    // ignore: avoid_as
-   (pm as Person).firstName = 'Seth'
+   (pm as Person).firstName = 'Seth';
 ```
 
-tells the `dartanalyzer` to ignore this instance of `avoid_as` warning.  As lints are treated the same as errors and warnings by the analyzer, their severity can similarly be configured in an options file.  For example, an analysis options file that specifies
+tells the `dartanalyzer` to ignore this instance of `avoid_as` warning.
+
+End-of-line comments are supported as well.  The following communicates the same thing:
+
+```dart
+   (pm as Person).firstName = 'Seth'; // ignore: avoid_as
+```
+
+As lints are treated the same as errors and warnings by the analyzer, their severity can similarly be configured in an options file.  For example, an analysis options file that specifies
 
 ```yaml
 linter:
@@ -56,7 +63,7 @@ tells the analyzer to treat `avoid_as` lints as errors.  For more on configuring
 
 ## Contributing
 
-Feedback is, of course, greatly appreciated and contributions are welcome! Please read the
+Feedback is greatly appreciated and contributions are welcome! Please read the
 [contribution guidelines](CONTRIBUTING.md); mechanics of writing lints are covered [here](doc/WritingLints.MD).
 
 ## Features and bugs
@@ -66,6 +73,5 @@ Please file feature requests and bugs in the [issue tracker][tracker].
 [tracker]: https://github.com/dart-lang/linter/issues
 [lints]: https://dart-lang.github.io/linter/lints/
 [package-pedantic]: https://github.com/dart-lang/pedantic/blob/master/lib/analysis_options.yaml
-[effective-dart-lints]: /example/effective-dart.yaml
+[package-effective-dart]: https://github.com/tenhobi/effective_dart
 [options_file]: https://dart.dev/guides/language/analysis-options#the-analysis-options-file
-

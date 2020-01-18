@@ -7,8 +7,9 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/ast.dart';
+
+import '../analyzer.dart';
+import '../ast.dart';
 
 const desc =
     'Prefer const literals as parameters of constructors on @immutable classes.';
@@ -83,7 +84,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   Iterable<InterfaceType> _getSelfAndInheritedTypes(InterfaceType type) sync* {
-    InterfaceType current = type;
+    var current = type;
     // TODO(a14n) the is check looks unnecessary but prevents https://github.com/dart-lang/sdk/issues/33210
     // for now it's not clear how this can happen
     while (current != null && current is InterfaceType) {
@@ -132,7 +133,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     final oldKeyword = literal.constKeyword;
     literal.constKeyword = KeywordToken(Keyword.CONST, node.offset);
     try {
-      hasConstError = hasErrorWithConstantVerifier(context, literal);
+      hasConstError = hasConstantError(context, literal);
     } finally {
       // restore old keyword
       literal.constKeyword = oldKeyword;

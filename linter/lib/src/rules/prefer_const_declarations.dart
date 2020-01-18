@@ -5,8 +5,9 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/ast.dart';
+
+import '../analyzer.dart';
+import '../ast.dart';
 
 const _desc = r'Prefer const over final for declarations.';
 
@@ -76,7 +77,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitVariableDeclarationStatement(VariableDeclarationStatement node) =>
       _visitVariableDeclarationList(node.variables);
 
-  _visitVariableDeclarationList(VariableDeclarationList node) {
+  void _visitVariableDeclarationList(VariableDeclarationList node) {
     if (node.isConst) return;
     if (!node.isFinal) return;
     if (node.variables.every((declaration) {
@@ -84,7 +85,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       return initializer != null &&
           (initializer is! TypedLiteral ||
               (initializer.beginToken?.keyword == Keyword.CONST)) &&
-          !hasErrorWithConstantVisitor(context, initializer);
+          !hasConstantError(context, initializer);
     })) {
       rule.reportLint(node);
     }

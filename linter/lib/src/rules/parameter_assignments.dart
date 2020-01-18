@@ -5,8 +5,9 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc =
     r"Don't reassign references to parameters of functions or methods.";
@@ -130,7 +131,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
-    FormalParameterList parameters = node.functionExpression.parameters;
+    final parameters = node.functionExpression.parameters;
     if (parameters != null) {
       // Getter do not have formal parameters.
       parameters.parameters.forEach((e) {
@@ -144,7 +145,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    FormalParameterList parameterList = node?.parameters;
+    final parameterList = node?.parameters;
     if (parameterList != null) {
       // Getters don't have parameters.
       parameterList.parameters.forEach((e) {
@@ -183,7 +184,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
     if (assignmentsNodes.length > 1 ||
         nonNullCoalescingAssignments.isNotEmpty) {
-      AstNode node = assignmentsNodes.length > 1
+      final node = assignmentsNodes.length > 1
           ? assignmentsNodes.last
           : nonNullCoalescingAssignments.isNotEmpty
               ? nonNullCoalescingAssignments.first

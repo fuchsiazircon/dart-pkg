@@ -1,3 +1,50 @@
+# 0.1.107
+
+* miscellaneous doc cleanup (typos, etc)
+* new lint: `avoid_redundant_argument_values`
+* updated `slash_for_doc_comments` to check mixin declarations
+* (internal) updates to use new `LinterContext.evaluateConstant` API
+* improved docs for `always_require_non_null_named_parameters`
+
+# 0.1.106
+
+* improved docs for `comment_references`
+* fixed `null_closures` to properly handle `Iterable.singleWhere`
+* (internal) migrated to latest analyzer APIs
+* new lint: `no_logic_in_create_state`
+
+# 0.1.105+1
+
+* fixed regressions in `always_require_non_null_named_parameters`
+* (internal) pedantic lint clean-up
+
+# 0.1.105
+
+* hardened check for lib dir location (fixing crashes in `avoid_renaming_method_parameters`,
+  `prefer_relative_imports` and `public_member_api_docs`)
+* improved performance for `always_require_non_null_named_parameters`
+
+# 0.1.104
+
+* updated `unnecessary_overrides` to allow overrides when annotations (besides `@override` are specified)
+* updated `file_names` to allow names w/ leading `_`'s (and improved performance)
+* new lint: `unnecessary_final`
+
+# 0.1.103
+
+* updated `prefer_relative_imports` to use a faster and more robust way to check for self-package references
+* updated our approach to checking for `lib` dir contents (speeding up `avoid_renaming_method_parameters` and 
+  making `prefer_relative_imports` and `public_member_api_docs` amenable to internal package formats -- w/o pubspecs)
+
+# 0.1.102
+
+* `avoid_web_libraries_in_flutter` updated to disallow access from all but Flutter web plugin packages
+* updated `avoid_returning_null_for_void` to check only `null` literals (and not expressions having `Null` types)
+* fixed `prefer_final_fields` to respect non-mutating prefix operators
+* new lint: `prefer_is_not_operator`
+* new lint: `avoid_unnecessary_containers`
+* added basic nnbd-awareness to `avoid_init_to_null`
+
 # 0.1.101
 
 * fixed `diagnostic_describe_all_properties` to flag properties in `Diagnosticable`s with no debug methods defined

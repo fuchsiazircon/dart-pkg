@@ -6,8 +6,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc = r'Cascade consecutive method invocations on the same reference.';
 
@@ -211,7 +212,7 @@ class _CascadableExpression {
 
   factory _CascadableExpression._fromMethodInvocation(MethodInvocation node) {
     final executableElement = _getExecutableElementFromMethodInvocation(node);
-    bool isNonStatic = executableElement?.isStatic == false;
+    final isNonStatic = executableElement?.isStatic == false;
     if (isNonStatic) {
       final isSimpleIdentifier = node.target is SimpleIdentifier;
       return _CascadableExpression._internal(

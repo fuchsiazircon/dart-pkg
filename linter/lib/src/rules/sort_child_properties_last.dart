@@ -4,8 +4,9 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/flutter_utils.dart';
+
+import '../analyzer.dart';
+import '../util/flutter_utils.dart';
 
 const _desc = r'Sort child properties last in widget instance creations.';
 
@@ -95,7 +96,7 @@ class _Visitor extends SimpleAstVisitor {
   _Visitor(this.rule);
 
   @override
-  visitInstanceCreationExpression(InstanceCreationExpression node) {
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (!isWidgetType(node.staticType)) {
       return;
     }
@@ -105,7 +106,7 @@ class _Visitor extends SimpleAstVisitor {
       return;
     }
 
-    for (int i = 0; i < arguments.length - 1; ++i) {
+    for (var i = 0; i < arguments.length - 1; ++i) {
       if (isChildArg(arguments[i])) {
         rule.reportLint(arguments[i]);
       }

@@ -6,10 +6,11 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/ast.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
-import 'package:linter/src/util/flutter_utils.dart';
+
+import '../analyzer.dart';
+import '../ast.dart';
+import '../util/dart_type_utilities.dart';
+import '../util/flutter_utils.dart';
 
 const _desc = r'DO reference all public properties in debug methods.';
 
@@ -120,7 +121,7 @@ class _Visitor extends SimpleAstVisitor {
       isPrivate(name) || _isOverridingMember(element) || isWidgetProperty(type);
 
   @override
-  visitClassDeclaration(ClassDeclaration node) {
+  void visitClassDeclaration(ClassDeclaration node) {
     // We only care about Diagnosticables.
     final type = node.declaredElement.thisType;
     if (!DartTypeUtilities.implementsInterface(type, 'Diagnosticable', '')) {
@@ -174,12 +175,12 @@ class _Visitor extends SimpleAstVisitor {
       return false;
     }
 
-    ClassElement classElement =
-        member.getAncestor((element) => element is ClassElement);
+    final classElement = member
+        .getAncestor((element) => element is ClassElement) as ClassElement;
     if (classElement == null) {
       return false;
     }
-    Uri libraryUri = classElement.library.source.uri;
+    final libraryUri = classElement.library.source.uri;
     return context.inheritanceManager.getInherited(
             classElement.thisType, Name(libraryUri, member.name)) !=
         null;

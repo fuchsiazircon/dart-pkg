@@ -6,7 +6,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r"Don't assign to void.";
 
@@ -63,7 +64,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (type.isVoid) return true;
     if (type.isDartCoreNull) return true;
     if (type.isDartAsyncFuture &&
-        type is ParameterizedType &&
+        type is InterfaceType &&
         (type.typeArguments.first.isVoid ||
             type.typeArguments.first.isDartCoreNull)) {
       return true;

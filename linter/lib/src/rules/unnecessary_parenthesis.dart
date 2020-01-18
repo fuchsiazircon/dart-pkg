@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Unnecessary parenthesis can be removed.';
 
@@ -105,7 +106,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       // `!(const [7]).contains(5);`, where the _parent's_ parent is the
       // PrefixExpression.
       if (parent is MethodInvocation) {
-        Expression target = parent.target;
+        var target = parent.target;
         if (parent.parent is PrefixExpression &&
             target == node &&
             _expressionStartsWithWhitespace(node.expression)) return;

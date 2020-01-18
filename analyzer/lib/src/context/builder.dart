@@ -15,7 +15,6 @@ import 'package:analyzer/src/command_line/arguments.dart'
         applyAnalysisOptionFlags,
         bazelAnalysisOptionsPath,
         flutterAnalysisOptionsPath;
-import 'package:analyzer/src/context/context.dart';
 import 'package:analyzer/src/context/context_root.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
 import 'package:analyzer/src/dart/analysis/context_root.dart' as api;
@@ -30,7 +29,6 @@ import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/sdk.dart';
 import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/hint/sdk_constraint_extractor.dart';
-import 'package:analyzer/src/plugin/resolver_provider.dart';
 import 'package:analyzer/src/summary/package_bundle_reader.dart';
 import 'package:analyzer/src/summary/summary_sdk.dart';
 import 'package:analyzer/src/task/options.dart';
@@ -60,13 +58,10 @@ import 'package:yaml/yaml.dart';
  *    (_embedder.yaml). If one exists then it defines the SDK. If multiple such
  *    files exist then use the first one found. Otherwise, use the default SDK.
  *
- * 3. Look in each package for an SDK extension file (_sdkext). For each such
- *    file, add the specified files to the SDK.
- *
- * 4. Look for an analysis options file (`analysis_options.yaml` or
+ * 3. Look for an analysis options file (`analysis_options.yaml` or
  *    `.analysis_options`) and process the options in the file.
  *
- * 5. Create a new context. Initialize its source factory based on steps 1, 2
+ * 4. Create a new context. Initialize its source factory based on steps 1, 2
  *    and 3. Initialize its analysis options from step 4.
  *
  * [1]: https://github.com/dart-lang/dart_enhancement_proposals/blob/master/Accepted/0005%20-%20Package%20Specification/DEP-pkgspec.md.
@@ -103,18 +98,6 @@ class ContextBuilder {
   final ContextBuilderOptions builderOptions;
 
   /**
-   * The resolver provider used to create a package: URI resolver, or `null` if
-   * the normal (Package Specification DEP) lookup mechanism is to be used.
-   */
-  ResolverProvider packageResolverProvider;
-
-  /**
-   * The resolver provider used to create a file: URI resolver, or `null` if
-   * the normal file URI resolver is to be used.
-   */
-  ResolverProvider fileResolverProvider;
-
-  /**
    * The scheduler used by any analysis drivers created through this interface.
    */
   AnalysisDriverScheduler analysisDriverScheduler;
@@ -148,24 +131,7 @@ class ContextBuilder {
    */
   ContextBuilder(this.resourceProvider, this.sdkManager, this.contentCache,
       {ContextBuilderOptions options})
-      : builderOptions = options ?? new ContextBuilderOptions();
-
-  /**
-   * Return an analysis context that is configured correctly to analyze code in
-   * the directory with the given [path].
-   *
-   * *Note:* This method is not yet fully implemented and should not be used.
-   */
-  AnalysisContext buildContext(String path) {
-    InternalAnalysisContext context =
-        AnalysisEngine.instance.createAnalysisContext();
-    AnalysisOptionsImpl options = getAnalysisOptions(path);
-    context.sourceFactory = createSourceFactory(path, options);
-    context.analysisOptions = options;
-    //_processAnalysisOptions(context, optionMap);
-    declareVariables(context);
-    return context;
-  }
+      : builderOptions = options ?? ContextBuilderOptions();
 
   /**
    * Return an analysis driver that is configured correctly to analyze code in
@@ -182,7 +148,7 @@ class ContextBuilder {
     }
     final sf = createSourceFactory(path, options, summaryData: summaryData);
 
-    AnalysisDriver driver = new AnalysisDriver(
+    AnalysisDriver driver = AnalysisDriver(
         analysisDriverScheduler,
         performanceLog,
         resourceProvider,
@@ -217,7 +183,7 @@ class ContextBuilder {
   }
 
   Map<String, List<Folder>> convertPackagesToMap(Packages packages) {
-    Map<String, List<Folder>> folderMap = new HashMap<String, List<Folder>>();
+    Map<String, List<Folder>> folderMap = HashMap<String, List<Folder>>();
     if (packages != null && packages != Packages.noPackages) {
       var pathContext = resourceProvider.pathContext;
       packages.asMap().forEach((String packageName, Uri uri) {
@@ -257,9 +223,9 @@ class ContextBuilder {
   AnalysisOptions createDefaultOptions() {
     AnalysisOptions defaultOptions = builderOptions.defaultOptions;
     if (defaultOptions == null) {
-      return new AnalysisOptionsImpl();
+      return AnalysisOptionsImpl();
     }
-    return new AnalysisOptionsImpl.from(defaultOptions);
+    return AnalysisOptionsImpl.from(defaultOptions);
   }
 
   Packages createPackageMap(String rootDirectoryPath) {
@@ -269,7 +235,7 @@ class ContextBuilder {
       List<int> bytes = configFile.readAsBytesSync();
       Map<String, Uri> map = parse(bytes, configFile.toUri());
       resolveSymbolicLinks(map);
-      return new MapPackages(map);
+      return MapPackages(map);
     }
     String directoryPath = builderOptions.defaultPackagesDirectoryPath;
     if (directoryPath != null) {
@@ -283,22 +249,11 @@ class ContextBuilder {
       {SummaryDataStore summaryData}) {
     Workspace workspace =
         ContextBuilder.createWorkspace(resourceProvider, rootPath, this);
-    DartSdk sdk = findSdk(workspace.packageMap, options);
+    DartSdk sdk = findSdk(workspace, options);
     if (summaryData != null && sdk is SummaryBasedDartSdk) {
       summaryData.addBundle(null, sdk.bundle);
     }
     return workspace.createSourceFactory(sdk, summaryData);
-  }
-
-  /**
-   * Add any [declaredVariables] to the list of declared variables used by the
-   * given [context].
-   */
-  void declareVariables(AnalysisContextImpl context) {
-    Map<String, String> variables = builderOptions.declaredVariables;
-    if (variables != null && variables.isNotEmpty) {
-      context.declaredVariables = new DeclaredVariables.fromMap(variables);
-    }
   }
 
   /**
@@ -308,7 +263,8 @@ class ContextBuilder {
   void declareVariablesInDriver(AnalysisDriver driver) {
     Map<String, String> variables = builderOptions.declaredVariables;
     if (variables != null && variables.isNotEmpty) {
-      driver.declaredVariables = new DeclaredVariables.fromMap(variables);
+      driver.declaredVariables = DeclaredVariables.fromMap(variables);
+      driver.configure();
     }
   }
 
@@ -336,7 +292,7 @@ class ContextBuilder {
         return Packages.noPackages;
       }
       resolveSymbolicLinks(map);
-      return new MapPackages(map);
+      return MapPackages(map);
     } else if (location is Folder) {
       return getPackagesFromFolder(location);
     }
@@ -345,82 +301,54 @@ class ContextBuilder {
 
   /**
    * Return the SDK that should be used to analyze code. Use the given
-   * [packageMap] and [analysisOptions] to locate the SDK.
+   * [workspace] and [analysisOptions] to locate the SDK.
+   *
+   * TODO(scheglov) Remove [analysisOptions]?
    */
-  DartSdk findSdk(
-      Map<String, List<Folder>> packageMap, AnalysisOptions analysisOptions) {
+  DartSdk findSdk(Workspace workspace, AnalysisOptions analysisOptions) {
     String summaryPath = builderOptions.dartSdkSummaryPath;
     if (summaryPath != null) {
-      return new SummaryBasedDartSdk(summaryPath, true,
+      return SummaryBasedDartSdk(summaryPath, true,
           resourceProvider: resourceProvider);
-    } else if (packageMap != null) {
-      SdkExtensionFinder extFinder = new SdkExtensionFinder(packageMap);
-      List<String> extFilePaths = extFinder.extensionFilePaths;
-      EmbedderYamlLocator locator = new EmbedderYamlLocator(packageMap);
-      Map<Folder, YamlMap> embedderYamls = locator.embedderYamls;
-      EmbedderSdk embedderSdk =
-          new EmbedderSdk(resourceProvider, embedderYamls);
-      if (embedderSdk.sdkLibraries.isNotEmpty) {
-        //
-        // There is an embedder file that defines the content of the SDK and
-        // there might be an extension file that extends it.
-        //
-        List<String> paths = <String>[];
-        for (Folder folder in embedderYamls.keys) {
-          paths.add(folder
-              .getChildAssumingFile(EmbedderYamlLocator.EMBEDDER_FILE_NAME)
-              .path);
-        }
-        paths.addAll(extFilePaths);
-        SdkDescription description = new SdkDescription(paths, analysisOptions);
-        DartSdk dartSdk = sdkManager.getSdk(description, () {
-          if (extFilePaths.isNotEmpty) {
-            embedderSdk.addExtensions(extFinder.urlMappings);
-          }
-          embedderSdk.analysisOptions = analysisOptions;
-          embedderSdk.useSummary = sdkManager.canUseSummaries;
+    }
+
+    if (workspace != null) {
+      var partialSourceFactory = workspace.createSourceFactory(null, null);
+      var embedderYamlSource = partialSourceFactory.forUri(
+        'package:sky_engine/_embedder.yaml',
+      );
+      if (embedderYamlSource != null) {
+        var embedderYamlPath = embedderYamlSource.fullName;
+        var libFolder = resourceProvider.getFile(embedderYamlPath).parent;
+        EmbedderYamlLocator locator =
+            EmbedderYamlLocator.forLibFolder(libFolder);
+        Map<Folder, YamlMap> embedderMap = locator.embedderYamls;
+        if (embedderMap.isNotEmpty) {
+          EmbedderSdk embedderSdk = EmbedderSdk(resourceProvider, embedderMap);
           return embedderSdk;
-        });
-        return dartSdk;
-      } else if (extFilePaths != null && extFilePaths.isNotEmpty) {
-        //
-        // We have an extension file, but no embedder file.
-        //
-        String sdkPath = sdkManager.defaultSdkDirectory;
-        List<String> paths = <String>[sdkPath];
-        paths.addAll(extFilePaths);
-        SdkDescription description = new SdkDescription(paths, analysisOptions);
-        return sdkManager.getSdk(description, () {
-          FolderBasedDartSdk sdk = new FolderBasedDartSdk(
-              resourceProvider, resourceProvider.getFolder(sdkPath));
-          if (extFilePaths.isNotEmpty) {
-            sdk.addExtensions(extFinder.urlMappings);
-          }
-          sdk.analysisOptions = analysisOptions;
-          sdk.useSummary = sdkManager.canUseSummaries;
-          return sdk;
-        });
+        }
       }
     }
+
     String sdkPath = sdkManager.defaultSdkDirectory;
     SdkDescription description =
-        new SdkDescription(<String>[sdkPath], analysisOptions);
+        SdkDescription(<String>[sdkPath], analysisOptions);
     return sdkManager.getSdk(description, () {
-      FolderBasedDartSdk sdk = new FolderBasedDartSdk(
-          resourceProvider, resourceProvider.getFolder(sdkPath), true);
+      var sdk = FolderBasedDartSdk(
+        resourceProvider,
+        resourceProvider.getFolder(sdkPath),
+      );
       sdk.analysisOptions = analysisOptions;
       sdk.useSummary = sdkManager.canUseSummaries;
       return sdk;
     });
   }
 
-  /**
-   * Return the analysis options that should be used to analyze code in the
-   * directory with the given [path]. Use [verbosePrint] to echo verbose
-   * information about the analysis options selection process.
-   */
+  /// Return the analysis options that should be used to analyze code in the
+  /// directory with the given [path]. Use [verbosePrint] to echo verbose
+  /// information about the analysis options selection process.
   AnalysisOptions getAnalysisOptions(String path,
-      {void verbosePrint(String text), ContextRoot contextRoot}) {
+      {void Function(String text) verbosePrint, ContextRoot contextRoot}) {
     void verbose(String text) {
       if (verbosePrint != null) {
         verbosePrint(text);
@@ -433,7 +361,7 @@ class ContextBuilder {
         ContextBuilder.createWorkspace(resourceProvider, path, this);
     SourceFactory sourceFactory = workspace.createSourceFactory(null, null);
     AnalysisOptionsProvider optionsProvider =
-        new AnalysisOptionsProvider(sourceFactory);
+        AnalysisOptionsProvider(sourceFactory);
 
     AnalysisOptionsImpl options = createDefaultOptions();
     File optionsFile = getOptionsFile(path);
@@ -487,7 +415,7 @@ class ContextBuilder {
 
     var pubspecFile = _findPubspecFile(path);
     if (pubspecFile != null) {
-      var extractor = new SdkConstraintExtractor(pubspecFile);
+      var extractor = SdkConstraintExtractor(pubspecFile);
       var sdkVersionConstraint = extractor.constraint();
       if (sdkVersionConstraint != null) {
         options.sdkVersionConstraint = sdkVersionConstraint;
@@ -505,7 +433,7 @@ class ContextBuilder {
    * path. This allows cli to locate what *would* have been the analysis options
    * file path, and super-impose the defaults over it in-place.
    */
-  File getOptionsFile(String path, {bool forceSearch: false}) {
+  File getOptionsFile(String path, {bool forceSearch = false}) {
     if (!forceSearch) {
       String filePath = builderOptions.defaultAnalysisOptionsFilePath;
       if (filePath != null) {
@@ -536,7 +464,7 @@ class ContextBuilder {
    */
   Packages getPackagesFromFolder(Folder folder) {
     Context pathContext = resourceProvider.pathContext;
-    Map<String, Uri> map = new HashMap<String, Uri>();
+    Map<String, Uri> map = HashMap<String, Uri>();
     for (Resource child in folder.getChildren()) {
       if (child is Folder) {
         // Inline resolveSymbolicLinks for performance reasons.
@@ -546,7 +474,7 @@ class ContextBuilder {
         map[packageName] = pathContext.toUri(uriPath);
       }
     }
-    return new MapPackages(map);
+    return MapPackages(map);
   }
 
   /**
@@ -645,23 +573,6 @@ class ContextBuilder {
     return null;
   }
 
-  /**
-   * Return `true` if either the directory at [rootPath] or a parent of that
-   * directory contains a `.packages` file.
-   */
-  static bool _hasPackageFileInPath(
-      ResourceProvider resourceProvider, String rootPath) {
-    Folder folder = resourceProvider.getFolder(rootPath);
-    while (folder != null) {
-      File file = folder.getChildAssumingFile('.packages');
-      if (file.exists) {
-        return true;
-      }
-      folder = folder.parent;
-    }
-    return false;
-  }
-
   static Workspace createWorkspace(ResourceProvider resourceProvider,
       String rootPath, ContextBuilder contextBuilder) {
     if (_hasPackageFileInPath(resourceProvider, rootPath)) {
@@ -680,6 +591,23 @@ class ContextBuilder {
     workspace ??= PubWorkspace.find(resourceProvider, rootPath, contextBuilder);
     return workspace ??
         BasicWorkspace.find(resourceProvider, rootPath, contextBuilder);
+  }
+
+  /**
+   * Return `true` if either the directory at [rootPath] or a parent of that
+   * directory contains a `.packages` file.
+   */
+  static bool _hasPackageFileInPath(
+      ResourceProvider resourceProvider, String rootPath) {
+    Folder folder = resourceProvider.getFolder(rootPath);
+    while (folder != null) {
+      File file = folder.getChildAssumingFile('.packages');
+      if (file.exists) {
+        return true;
+      }
+      folder = folder.parent;
+    }
+    return false;
   }
 }
 
@@ -760,7 +688,7 @@ class EmbedderYamlLocator {
   /**
    * A mapping from a package's library directory to the parsed YamlMap.
    */
-  final Map<Folder, YamlMap> embedderYamls = new HashMap<Folder, YamlMap>();
+  final Map<Folder, YamlMap> embedderYamls = HashMap<Folder, YamlMap>();
 
   /**
    * Initialize a newly created locator by processing the packages in the given
@@ -770,6 +698,13 @@ class EmbedderYamlLocator {
     if (packageMap != null) {
       _processPackageMap(packageMap);
     }
+  }
+
+  /**
+   * Initialize with the given [libFolder] of `sky_engine` package.
+   */
+  EmbedderYamlLocator.forLibFolder(Folder libFolder) {
+    _processPackage([libFolder]);
   }
 
   /**
@@ -807,10 +742,10 @@ class EmbedderYamlLocator {
   }
 
   /**
-   * Given a package [name] and a list of folders ([libDirs]), process any
+   * Given a package list of folders ([libDirs]), process any
    * `_embedder.yaml` files that are found in any of the folders.
    */
-  void _processPackage(String name, List<Folder> libDirs) {
+  void _processPackage(List<Folder> libDirs) {
     for (Folder libDir in libDirs) {
       String embedderYaml = _readEmbedderYaml(libDir);
       if (embedderYaml != null) {
@@ -823,7 +758,7 @@ class EmbedderYamlLocator {
    * Process each of the entries in the [packageMap].
    */
   void _processPackageMap(Map<String, List<Folder>> packageMap) {
-    packageMap.forEach(_processPackage);
+    packageMap.values.forEach(_processPackage);
   }
 
   /**

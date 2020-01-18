@@ -38,9 +38,9 @@ to indicate that they are under review.  Lints that are marked as **deprecated**
 should not be used and are subject to removal in future Linter releases.
 
 Rules can be selectively enabled in the analyzer using
-[analysis options](https://pub.dartlang.org/packages/analyzer)
+[analysis options](https://pub.dev/packages/analyzer)
 or through an
-[analysis options file](https://www.dartlang.org/guides/language/analysis-options#the-analysis-options-file). 
+[analysis options file](https://dart.dev/guides/language/analysis-options#the-analysis-options-file). 
 
 * **An auto-generated list enabling all options is provided [here](options/options.html).** 
 
@@ -56,6 +56,7 @@ const ruleLeadMatter = 'Rules are organized into familiar rule groups.';
 
 final flutterRules = <String>[];
 final pedanticRules = <String>[];
+final effectiveDartRules = <String>[];
 
 /// Sorted list of contributed lint rules.
 final List<LintRule> rules =
@@ -90,13 +91,29 @@ Future<String> get pedanticLatestVersion async {
   return parts[1].split('.yaml')[0];
 }
 
+Future<String> get effectiveDartLatestVersion async {
+  var url =
+      'https://raw.githubusercontent.com/tenhobi/effective_dart/master/lib/analysis_options.yaml';
+  var client = http.Client();
+  var req = await client.get(url);
+  var parts = req.body.split('package:effective_dart/analysis_options.');
+  return parts[1].split('.yaml')[0];
+}
+
 Future<void> fetchBadgeInfo() async {
   var latestPedantic = await pedanticLatestVersion;
+  var latestEffectiveDart = await effectiveDartLatestVersion;
 
   var pedantic = await fetchConfig(
       'https://raw.githubusercontent.com/dart-lang/pedantic/master/lib/analysis_options.$latestPedantic.yaml');
   for (var ruleConfig in pedantic.ruleConfigs) {
     pedanticRules.add(ruleConfig.name);
+  }
+
+  var effectiveDart = await fetchConfig(
+      'https://raw.githubusercontent.com/tenhobi/effective_dart/master/lib/analysis_options.$latestEffectiveDart.yaml');
+  for (var ruleConfig in effectiveDart.ruleConfigs) {
+    effectiveDartRules.add(ruleConfig.name);
   }
 
   var flutter = await fetchConfig(
@@ -119,15 +136,15 @@ Future<LintConfig> fetchConfig(String url) async {
 Map<String, SinceInfo> sinceInfo;
 
 Future<void> generateDocs(String dir) async {
-  String outDir = dir;
+  var outDir = dir;
   if (outDir != null) {
-    Directory d = Directory(outDir);
+    final d = Directory(outDir);
     if (!d.existsSync()) {
       print("Directory '${d.path}' does not exist");
       return;
     }
     if (!File('$outDir/options').existsSync()) {
-      Directory lintsChildDir = Directory('$outDir/lints');
+      final lintsChildDir = Directory('$outDir/lints');
       if (lintsChildDir.existsSync()) {
         outDir = lintsChildDir.path;
       }
@@ -165,6 +182,10 @@ String getBadges(String rule) {
     sb.write(
         '<a href="https://github.com/dart-lang/pedantic/#enabled-lints"><!--suppress HtmlUnknownTarget --><img alt="pedantic" src="style-pedantic.svg"></a>');
   }
+  if (effectiveDartRules.contains(rule)) {
+    sb.write(
+        '<a href="https://github.com/tenhobi/effective_dart"><!--suppress HtmlUnknownTarget --><img alt="effective_dart" src="style-effective_dart.svg"></a>');
+  }
   return sb.toString();
 }
 
@@ -192,7 +213,7 @@ class CountBadger {
   Iterable<LintRule> rules;
   CountBadger(this.rules);
 
-  generate(String dirPath) async {
+  Future<void> generate(String dirPath) async {
     var lintCount = rules.length;
 
     var client = http.Client();
@@ -233,7 +254,7 @@ class Generator {
     return 'Dart SDK: $version • <small>(Linter v${info.sinceLinter})</small>';
   }
 
-  generate([String filePath]) {
+  void generate([String filePath]) {
     var generated = _generate();
     if (filePath != null) {
       var outPath = '$filePath/$name.html';
@@ -293,7 +314,7 @@ class Indexer {
   Iterable<LintRule> rules;
   Indexer(this.rules);
 
-  generate(String filePath) {
+  void generate(String filePath) {
     var generated = _generate();
     if (filePath != null) {
       var outPath = '$filePath/index.html';
@@ -387,7 +408,7 @@ class OptionsSample {
   Iterable<LintRule> rules;
   OptionsSample(this.rules);
 
-  generate(String filePath) {
+  void generate(String filePath) {
     var generated = _generate();
     if (filePath != null) {
       var outPath = '$filePath/options/options.html';
@@ -399,7 +420,7 @@ class OptionsSample {
   }
 
   String generateOptions() {
-    StringBuffer sb = StringBuffer('''
+    final sb = StringBuffer('''
 ```
 linter:
   rules:
@@ -410,7 +431,7 @@ linter:
         .map((r) => r.name)
         .toList()
           ..sort();
-    for (String rule in sortedRules) {
+    for (var rule in sortedRules) {
       sb.write('    - $rule\n');
     }
     sb.write('```');
@@ -452,7 +473,7 @@ linter:
             <p>
                Auto-generated options enabling all lints.
                Add these to your
-               <a href="https://www.dartlang.org/guides/language/analysis-options#the-analysis-options-file">analysis_options.yaml file</a>
+               <a href="https://dart.dev/guides/language/analysis-options#the-analysis-options-file">analysis_options.yaml file</a>
                and tailor to fit!
             </p>
 

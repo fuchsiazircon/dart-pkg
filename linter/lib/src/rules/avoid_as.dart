@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid using `as`.';
 
@@ -81,10 +82,9 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitAsExpression(AsExpression node) {
-    // TODO(brianwilkerson) Use TypeAnnotation rather than AstNode below.
-    AstNode typeAnnotation = node.type;
+    final typeAnnotation = node.type;
     if (typeAnnotation is NamedType && typeAnnotation.name.name != 'dynamic') {
-      rule.reportLint(node);
+      rule.reportLint(typeAnnotation);
     }
   }
 }

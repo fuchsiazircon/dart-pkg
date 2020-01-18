@@ -54,26 +54,31 @@ extension Merge<T> on Stream<T> {
   /// events emitted by that stream before the result stream has a subscriber
   /// will be discarded.
   Stream<T> mergeAll(Iterable<Stream<T>> others) => transform(_Merge(others));
+
+  /// Like [asyncExpand] but the [convert] callback may be called for an element
+  /// before the Stream emitted by the previous element has closed.
+  ///
+  /// Events on the result stream will be emitted in the order they are emitted
+  /// by the sub streams, which may not match the order of the original stream.
+  ///
+  /// Errors from [convert], the source stream, or any of the sub streams are
+  /// forwarded to the result stream.
+  ///
+  /// The result stream will not close until the source stream closes and all
+  /// sub streams have closed.
+  ///
+  /// If the source stream is a broadcast stream the result will be as well,
+  /// regardless of the types of streams created by [convert]. In this case,
+  /// some care should be taken:
+  /// -  If [convert] returns a single subscription stream it may be listened to
+  /// and never canceled.
+  /// -  For any period of time where there are no listeners on the result
+  /// stream, any sub streams from previously emitted events will be ignored,
+  /// regardless of whether they emit further events after a listener is added
+  /// back.
+  Stream<S> concurrentAsyncExpand<S>(Stream<S> Function(T) convert) =>
+      map(convert).transform(_MergeExpanded());
 }
-
-/// Emits values from the source stream and [other] in any order as they arrive.
-///
-/// If the source stream is a broadcast stream, the result stream will be as
-/// well, regardless of [other]'s type. If a single subscription stream is
-/// merged into a broadcast stream it may never be canceled.
-@Deprecated('Use the extension instead')
-StreamTransformer<T, T> merge<T>(Stream<T> other) => _Merge<T>([other]);
-
-/// Emits values from the source stream and all streams in [others] in any order
-/// as they arrive.
-///
-/// If the source stream is a broadcast stream, the result stream will be as
-/// well, regardless of the types of streams in [others]. If single
-/// subscription streams are merged into a broadcast stream they may never be
-/// canceled.
-@Deprecated('Use the extension instead')
-StreamTransformer<T, T> mergeAll<T>(Iterable<Stream<T>> others) =>
-    _Merge<T>(others);
 
 class _Merge<T> extends StreamTransformerBase<T, T> {
   final Iterable<Stream<T>> _others;
@@ -82,47 +87,92 @@ class _Merge<T> extends StreamTransformerBase<T, T> {
 
   @override
   Stream<T> bind(Stream<T> first) {
-    var controller = first.isBroadcast
+    final controller = first.isBroadcast
         ? StreamController<T>.broadcast(sync: true)
         : StreamController<T>(sync: true);
 
-    var allStreams = [first]..addAll(_others);
-    if (first.isBroadcast) {
-      allStreams = allStreams
-          .map((s) => s.isBroadcast ? s : s.asBroadcastStream())
-          .toList();
-    }
-
-    List<StreamSubscription<T>> subscriptions;
+    final allStreams = [
+      first,
+      for (final other in _others)
+        !first.isBroadcast || other.isBroadcast
+            ? other
+            : other.asBroadcastStream(),
+    ];
 
     controller.onListen = () {
-      assert(subscriptions == null);
-      var activeStreamCount = 0;
-      subscriptions = allStreams.map((stream) {
-        activeStreamCount++;
-        return stream.listen(controller.add, onError: controller.addError,
-            onDone: () {
-          if (--activeStreamCount <= 0) controller.close();
+      final subscriptions = <StreamSubscription<T>>[];
+      for (final stream in allStreams) {
+        final subscription =
+            stream.listen(controller.add, onError: controller.addError);
+        subscription.onDone(() {
+          subscriptions.remove(subscription);
+          if (subscriptions.isEmpty) controller.close();
         });
-      }).toList();
+        subscriptions.add(subscription);
+      }
       if (!first.isBroadcast) {
         controller
           ..onPause = () {
-            for (var subscription in subscriptions) {
+            for (final subscription in subscriptions) {
               subscription.pause();
             }
           }
           ..onResume = () {
-            for (var subscription in subscriptions) {
+            for (final subscription in subscriptions) {
               subscription.resume();
             }
           };
       }
       controller.onCancel = () {
-        var toCancel = subscriptions;
-        subscriptions = null;
-        if (activeStreamCount <= 0) return null;
-        return Future.wait(toCancel.map((s) => s.cancel()));
+        if (subscriptions.isEmpty) return null;
+        return Future.wait(subscriptions.map((s) => s.cancel()));
+      };
+    };
+    return controller.stream;
+  }
+}
+
+class _MergeExpanded<T> extends StreamTransformerBase<Stream<T>, T> {
+  @override
+  Stream<T> bind(Stream<Stream<T>> streams) {
+    final controller = streams.isBroadcast
+        ? StreamController<T>.broadcast(sync: true)
+        : StreamController<T>(sync: true);
+
+    controller.onListen = () {
+      final subscriptions = <StreamSubscription<dynamic>>[];
+      final outerSubscription = streams.listen((inner) {
+        if (streams.isBroadcast && !inner.isBroadcast) {
+          inner = inner.asBroadcastStream();
+        }
+        final subscription =
+            inner.listen(controller.add, onError: controller.addError);
+        subscription.onDone(() {
+          subscriptions.remove(subscription);
+          if (subscriptions.isEmpty) controller.close();
+        });
+        subscriptions.add(subscription);
+      }, onError: controller.addError);
+      outerSubscription.onDone(() {
+        subscriptions.remove(outerSubscription);
+        if (subscriptions.isEmpty) controller.close();
+      });
+      subscriptions.add(outerSubscription);
+      if (!streams.isBroadcast) {
+        controller
+          ..onPause = () {
+            for (final subscription in subscriptions) {
+              subscription.pause();
+            }
+          }
+          ..onResume = () {
+            for (final subscription in subscriptions) {
+              subscription.resume();
+            }
+          };
+      }
+      controller.onCancel = () {
+        return Future.wait(subscriptions.map((s) => s.cancel()));
       };
     };
     return controller.stream;

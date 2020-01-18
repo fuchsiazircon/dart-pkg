@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Use `;` instead of `{}` for empty constructor bodies.';
 
@@ -60,7 +61,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     if (node.body is BlockFunctionBody) {
-      Block block = (node.body as BlockFunctionBody).block;
+      final block = (node.body as BlockFunctionBody).block;
       if (block.statements.isEmpty) {
         if (block.endToken?.precedingComments == null) {
           rule.reportLint(block);

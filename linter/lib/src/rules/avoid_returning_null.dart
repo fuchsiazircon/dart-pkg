@@ -5,8 +5,9 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc =
     r'Avoid returning null from members whose return type is bool, double, int,'
@@ -86,7 +87,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  _visitFunctionBody(FunctionBody node) {
+  void _visitFunctionBody(FunctionBody node) {
     if (node is ExpressionFunctionBody &&
         DartTypeUtilities.isNullLiteral(node.expression)) {
       rule.reportLint(node);

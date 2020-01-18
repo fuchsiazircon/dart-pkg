@@ -7,8 +7,7 @@ import 'dart:async';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/src/lint/registry.dart';
-
-import 'package:github/server.dart';
+import 'package:github/github.dart';
 import 'package:http/http.dart' as http;
 import 'package:linter/src/analyzer.dart';
 import 'package:linter/src/rules.dart';
@@ -33,7 +32,7 @@ Iterable<LintRule> get registeredLints {
 
 Iterable<String> get registeredLintNames => registeredLints.map((r) => r.name);
 
-main() async {
+void main() async {
   var scorecard = await ScoreCard.calculate();
   var details = <Detail>[
     Detail.rule,
@@ -41,6 +40,7 @@ main() async {
     Detail.sdk,
     Detail.fix,
     Detail.pedantic,
+    Detail.effectiveDart,
     Detail.flutterUser,
     Detail.flutterRepo,
     Detail.status,
@@ -53,15 +53,19 @@ main() async {
 }
 
 StringBuffer buildFooter(ScoreCard scorecard, List<Detail> details) {
-  int pedanticLintCount = 0;
-  int flutterUserLintCount = 0;
-  int flutterRepoLintCount = 0;
-  int fixCount = 0;
+  var pedanticLintCount = 0;
+  var flutterUserLintCount = 0;
+  var flutterRepoLintCount = 0;
+  var fixCount = 0;
+  var pedanticFixCount = 0;
 
   for (var score in scorecard.scores) {
     for (var ruleSet in score.ruleSets) {
       if (ruleSet == 'pedantic') {
         ++pedanticLintCount;
+        if (score.hasFix) {
+          ++pedanticFixCount;
+        }
       }
       if (ruleSet == 'flutter') {
         ++flutterUserLintCount;
@@ -98,6 +102,9 @@ StringBuffer buildFooter(ScoreCard scorecard, List<Detail> details) {
     breakdowns.write('; ');
   }
   breakdowns.write('$fixCount w/ fixes');
+  if (details.contains(Detail.pedantic)) {
+    breakdowns.write(' ($pedanticFixCount pedantic)');
+  }
 
   if (breakdowns.isNotEmpty) {
     footer.write(': $breakdowns');
@@ -124,6 +131,7 @@ class Detail {
   static const Detail sdk = Detail('dart sdk', header: Header.left);
   static const Detail fix = Detail('fix');
   static const Detail pedantic = Detail('pedantic');
+  static const Detail effectiveDart = Detail('effective_dart');
   static const Detail flutterUser = Detail('flutter user');
   static const Detail flutterRepo = Detail('flutter repo');
   static const Detail status = Detail('status');
@@ -135,7 +143,7 @@ class _AssistCollector extends GeneralizingAstVisitor<void> {
   @override
   void visitNamedExpression(NamedExpression node) {
     if (node.name.toString() == 'associatedErrorCodes:') {
-      ListLiteral list = node.expression as ListLiteral;
+      final list = node.expression as ListLiteral;
       for (var element in list.elements) {
         var name =
             element.toString().substring(1, element.toString().length - 1);
@@ -172,7 +180,7 @@ class ScoreCard {
     scores.add(score);
   }
 
-  void forEach(void f(LintScore element)) {
+  void forEach(void Function(LintScore element) f) {
     scores.forEach(f);
   }
 
@@ -219,7 +227,7 @@ class ScoreCard {
   }
 
   static Future<List<Issue>> _getIssues() async {
-    var github = createGitHubClient();
+    var github = GitHub();
     var slug = RepositorySlug('dart-lang', 'linter');
     return github.issues.listByRepo(slug).toList();
   }
@@ -230,6 +238,7 @@ class ScoreCard {
     var flutterRuleset = await flutterRules;
     var flutterRepoRuleset = await flutterRepoRules;
     var pedanticRuleset = await pedanticRules;
+    var effectiveDartRuleset = await effectiveDartRules;
 
     var issues = await _getIssues();
     var bugs = issues.where(_isBug).toList();
@@ -246,6 +255,9 @@ class ScoreCard {
       }
       if (pedanticRuleset.contains(lint.name)) {
         ruleSets.add('pedantic');
+      }
+      if (effectiveDartRuleset.contains(lint.name)) {
+        ruleSets.add('effective_dart');
       }
       var bugReferences = <String>[];
       for (var bug in bugs) {
@@ -267,7 +279,7 @@ class ScoreCard {
     return scorecard;
   }
 
-  void removeWhere(bool test(LintScore element)) {
+  void removeWhere(bool Function(LintScore element) test) {
     scores.removeWhere(test);
   }
 }
@@ -315,6 +327,10 @@ class LintScore {
           break;
         case Detail.pedantic:
           sb.write('${ruleSets.contains('pedantic') ? " $checkMark" : ""} |');
+          break;
+        case Detail.effectiveDart:
+          sb.write(
+              '${ruleSets.contains('effective_dart') ? " $checkMark" : ""} |');
           break;
         case Detail.flutterUser:
           sb.write('${ruleSets.contains('flutter') ? " $checkMark" : ""} |');

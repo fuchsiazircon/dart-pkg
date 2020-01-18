@@ -4,8 +4,9 @@
  */
 import 'dart:io';
 
+import 'package:_fe_analyzer_shared/src/scanner/characters.dart'
+    show $MINUS, $_;
 import 'package:analysis_tool/tools.dart';
-import 'package:front_end/src/fasta/scanner/characters.dart' show $MINUS, $_;
 import 'package:path/path.dart';
 import 'package:yaml/yaml.dart' show YamlMap, loadYaml;
 
@@ -17,15 +18,15 @@ main() async {
 }
 
 List<GeneratedContent> get allTargets {
-  Map<dynamic, dynamic> experimentsYaml = loadYaml(new File(join(
+  Map<dynamic, dynamic> experimentsYaml = loadYaml(File(join(
           normalize(join(pkg_root.packageRoot, '../tools')),
           'experimental_features.yaml'))
       .readAsStringSync());
 
   return <GeneratedContent>[
-    new GeneratedFile('lib/src/dart/analysis/experiments.g.dart',
+    GeneratedFile('lib/src/dart/analysis/experiments.g.dart',
         (String pkgPath) async {
-      var generator = new _ExperimentsGenerator(experimentsYaml);
+      var generator = _ExperimentsGenerator(experimentsYaml);
       generator.generateFormatCode();
       return generator.out.toString();
     }),
@@ -49,7 +50,7 @@ class _ExperimentsGenerator {
 
   List<String> keysSorted;
 
-  final out = new StringBuffer('''
+  final out = StringBuffer('''
 //
 // THIS FILE IS GENERATED. DO NOT EDIT.
 //
@@ -160,7 +161,7 @@ class ExperimentalFeatures {
       var enabledIn = (experimentsYaml[key] as YamlMap)['enabledIn'];
       out.write('''
 
-      static const $id = const ExperimentalFeature(
+      static const $id = ExperimentalFeature(
       $index,
       EnableString.$id,
       IsEnabledByDefault.$id,
@@ -180,7 +181,7 @@ class ExperimentalFeatures {
     out.write('''
 
       @deprecated
-      static const bogus_disabled = const ExperimentalFeature(
+      static const bogus_disabled = ExperimentalFeature(
         $index,
         // ignore: deprecated_member_use_from_same_package
         EnableString.bogus_disabled,
@@ -189,7 +190,7 @@ class ExperimentalFeatures {
         null);
 
       @deprecated
-      static const bogus_enabled = const ExperimentalFeature(
+      static const bogus_enabled = ExperimentalFeature(
         ${index + 1},
         // ignore: deprecated_member_use_from_same_package
         EnableString.bogus_enabled,

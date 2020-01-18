@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid private typedef functions.';
 
@@ -49,8 +50,9 @@ class _CountVisitor extends RecursiveAstVisitor {
   _CountVisitor(this.type);
 
   @override
-  visitTypeName(TypeName node) {
+  void visitTypeName(TypeName node) {
     if (node.name.name == type) count++;
+    super.visitTypeName(node);
   }
 }
 
@@ -75,7 +77,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
-  _countAndReport(String name, AstNode node) {
+  void _countAndReport(String name, AstNode node) {
     final visitor = _CountVisitor(name);
     for (final unit in context.allUnits) {
       unit.unit.visitChildren(visitor);

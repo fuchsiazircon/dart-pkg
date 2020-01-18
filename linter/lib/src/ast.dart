@@ -7,18 +7,16 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/visitor.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/src/error/codes.dart'; // ignore: implementation_imports
-import 'package:analyzer/src/generated/resolver.dart'; // ignore: implementation_imports
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/utils.dart';
+import 'package:analyzer/src/workspace/workspace.dart'; // ignore: implementation_imports
 import 'package:path/path.dart' as path;
+
+import 'analyzer.dart';
+import 'utils.dart';
 
 /// Returns direct children of [parent].
 List<Element> getChildren(Element parent, [String name]) {
-  List<Element> children = <Element>[];
+  final children = <Element>[];
   visitChildren(parent, (Element element) {
     if (name == null || element.displayName == name) {
       children.add(element);
@@ -32,30 +30,26 @@ List<Element> getChildren(Element parent, [String name]) {
 CompilationUnit getCompilationUnit(AstNode node) =>
     node.thisOrAncestorOfType<CompilationUnit>();
 
+/// Returns a field identifier with the given [name] in the given [decl]'s
+/// variable declaration list or `null` if none is found.
+SimpleIdentifier getFieldIdentifier(FieldDeclaration decl, String name) {
+  for (var v in decl.fields.variables) {
+    if (v.name?.name == name) {
+      return v.name;
+    }
+  }
+  return null;
+}
+
 /// Returns the most specific AST node appropriate for associating errors.
 AstNode getNodeToAnnotate(Declaration node) {
-  AstNode mostSpecific = _getNodeToAnnotate(node);
+  final mostSpecific = _getNodeToAnnotate(node);
   return mostSpecific ?? node;
 }
 
-bool hasErrorWithConstantVerifier(LinterContext context, AstNode node) {
-  final cu = getCompilationUnit(node);
-  final listener = HasConstErrorListener();
-  node.accept(ConstantVerifier(
-      ErrorReporter(listener, cu.declaredElement.source),
-      cu.declaredElement.library,
-      context.typeProvider,
-      context.declaredVariables));
-  return listener.hasConstError;
-}
-
-bool hasErrorWithConstantVisitor(LinterContext context, AstNode node) {
-  final cu = getCompilationUnit(node);
-  final listener = HasConstErrorListener();
-  node.accept(ConstantVisitor(
-      ConstantEvaluationEngine(context.typeProvider, context.declaredVariables),
-      ErrorReporter(listener, cu.declaredElement.source)));
-  return listener.hasConstError;
+bool hasConstantError(LinterContext context, Expression node) {
+  var result = context.evaluateConstant(node);
+  return result.errors.isNotEmpty;
 }
 
 /// Returns `true` if this [element] has a `@literal` annotation.
@@ -83,7 +77,7 @@ bool hasOverrideAnnotation(Element element) {
 /// Returns `true` if this [node] is the child of a private compilation unit
 /// member.
 bool inPrivateMember(AstNode node) {
-  AstNode parent = node.parent;
+  final parent = node.parent;
   if (parent is NamedCompilationUnitMember) {
     return isPrivate(parent.name);
   }
@@ -91,65 +85,6 @@ bool inPrivateMember(AstNode node) {
     return parent.name == null || isPrivate(parent.name);
   }
   return false;
-}
-
-/// Return true if the given node is declared in a compilation unit that is in
-/// a `lib/` folder.
-bool isDefinedInLib(CompilationUnit compilationUnit) {
-  String fullName = compilationUnit?.declaredElement?.source?.fullName;
-  if (fullName == null) {
-    return false;
-  }
-
-  final resourceProvider =
-      compilationUnit?.declaredElement?.session?.resourceProvider;
-  if (resourceProvider == null) {
-    return false;
-  }
-
-  File file = resourceProvider.getFile(fullName);
-  Folder folder = file.parent;
-
-  // Look for a pubspec.yaml file.
-  while (folder != null) {
-    if (folder.getChildAssumingFile('pubspec.yaml').exists) {
-      // Determine if this file is a child of the lib/ folder.
-      String relPath = file.path.substring(folder.path.length + 1);
-      return path.split(relPath).first == 'lib';
-    }
-
-    folder = folder.parent;
-  }
-
-  return false;
-}
-
-/// Return the nearest enclosing pubspec file.
-File locatePubspecFile(CompilationUnit compilationUnit) {
-  String fullName = compilationUnit?.declaredElement?.source?.fullName;
-  if (fullName == null) {
-    return null;
-  }
-
-  final resourceProvider =
-      compilationUnit?.declaredElement?.session?.resourceProvider;
-  if (resourceProvider == null) {
-    return null;
-  }
-
-  File file = resourceProvider.getFile(fullName);
-  Folder folder = file.parent;
-
-  // Look for a pubspec.yaml file.
-  while (folder != null) {
-    File pubspecFile = folder.getChildAssumingFile('pubspec.yaml');
-    if (pubspecFile.exists) {
-      return pubspecFile;
-    }
-    folder = folder.parent;
-  }
-
-  return null;
 }
 
 /// Returns `true` if this element is the `==` method declaration.
@@ -167,15 +102,14 @@ bool isHashCode(ClassMember element) =>
     (element is FieldDeclaration &&
         getFieldIdentifier(element, 'hashCode') != null);
 
-/// Returns a field identifier with the given [name] in the given [decl]'s
-/// variable declaration list or `null` if none is found.
-SimpleIdentifier getFieldIdentifier(FieldDeclaration decl, String name) {
-  for (var v in decl.fields.variables) {
-    if (v.name?.name == name) {
-      return v.name;
-    }
-  }
-  return null;
+/// Return true if this compilation unit [node] is declared within the given
+/// [package]'s `lib/` directory tree.
+bool isInLibDir(CompilationUnit node, WorkspacePackage package) {
+  if (package == null) return false;
+  final cuPath = node.declaredElement.library?.source?.fullName;
+  if (cuPath == null) return false;
+  final libDir = path.join(package.root, 'lib');
+  return path.isWithin(libDir, cuPath);
 }
 
 /// Returns `true` if the keyword associated with the given [token] matches
@@ -217,7 +151,7 @@ bool isSimpleGetter(MethodDeclaration declaration) {
   if (body is ExpressionFunctionBody) {
     return _checkForSimpleGetter(declaration, body.expression);
   } else if (body is BlockFunctionBody) {
-    Block block = body.block;
+    final block = body.block;
     if (block.statements.length == 1) {
       var statement = block.statements[0];
       if (statement is ReturnStatement) {
@@ -247,7 +181,7 @@ bool isSimpleSetter(MethodDeclaration setter) {
   if (body is ExpressionFunctionBody) {
     return _checkForSimpleSetter(setter, body.expression);
   } else if (body is BlockFunctionBody) {
-    Block block = body.block;
+    final block = body.block;
     if (block.statements.length == 1) {
       var statement = block.statements[0];
       if (statement is ExpressionStatement) {
@@ -264,6 +198,34 @@ bool isValidDartIdentifier(String id) => !isKeyWord(id) && isIdentifier(id);
 
 /// Returns `true` if the keyword associated with this token is `var`.
 bool isVar(Token token) => isKeyword(token, Keyword.VAR);
+
+/// Return the nearest enclosing pubspec file.
+File locatePubspecFile(CompilationUnit compilationUnit) {
+  final fullName = compilationUnit?.declaredElement?.source?.fullName;
+  if (fullName == null) {
+    return null;
+  }
+
+  final resourceProvider =
+      compilationUnit?.declaredElement?.session?.resourceProvider;
+  if (resourceProvider == null) {
+    return null;
+  }
+
+  final file = resourceProvider.getFile(fullName);
+  var folder = file.parent;
+
+  // Look for a pubspec.yaml file.
+  while (folder != null) {
+    final pubspecFile = folder.getChildAssumingFile('pubspec.yaml');
+    if (pubspecFile.exists) {
+      return pubspecFile;
+    }
+    folder = folder.parent;
+  }
+
+  return null;
+}
 
 /// Uses [processor] to visit all of the children of [element].
 /// If [processor] returns `true`, then children of a child are visited too.
@@ -291,7 +253,7 @@ bool _checkForSimpleSetter(MethodDeclaration setter, Expression expression) {
   if (expression is! AssignmentExpression) {
     return false;
   }
-  AssignmentExpression assignment = expression as AssignmentExpression;
+  final assignment = expression as AssignmentExpression;
 
   var leftHandSide = assignment.leftHandSide;
   var rightHandSide = assignment.rightHandSide;
@@ -362,38 +324,7 @@ AstNode _getNodeToAnnotate(Declaration node) {
 
 /// An [Element] processor function type.
 /// If `true` is returned, children of [element] will be visited.
-typedef bool ElementProcessor(Element element);
-
-class HasConstErrorListener extends AnalysisErrorListener {
-  static const List<CompileTimeErrorCode> errorCodes = [
-    CompileTimeErrorCode.CONST_CONSTRUCTOR_WITH_FIELD_INITIALIZED_BY_NON_CONST,
-    CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL,
-    CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL_NUM_STRING,
-    CompileTimeErrorCode.CONST_EVAL_TYPE_INT,
-    CompileTimeErrorCode.CONST_EVAL_TYPE_NUM,
-    CompileTimeErrorCode.CONST_EVAL_THROWS_EXCEPTION,
-    CompileTimeErrorCode.CONST_EVAL_THROWS_IDBZE,
-    CompileTimeErrorCode.CONST_WITH_NON_CONST,
-    CompileTimeErrorCode.CONST_WITH_NON_CONSTANT_ARGUMENT,
-    CompileTimeErrorCode.CONST_WITH_TYPE_PARAMETERS,
-    CompileTimeErrorCode.INVALID_CONSTANT,
-    CompileTimeErrorCode.MISSING_CONST_IN_LIST_LITERAL,
-    CompileTimeErrorCode.MISSING_CONST_IN_MAP_LITERAL,
-    CompileTimeErrorCode.NON_CONSTANT_CASE_EXPRESSION,
-    CompileTimeErrorCode.NON_CONSTANT_LIST_ELEMENT,
-    CompileTimeErrorCode.NON_CONSTANT_MAP_KEY,
-    CompileTimeErrorCode.NON_CONSTANT_MAP_VALUE,
-  ];
-
-  bool hasConstError = false;
-
-  HasConstErrorListener();
-
-  @override
-  void onError(AnalysisError error) {
-    hasConstError = hasConstError || errorCodes.contains(error.errorCode);
-  }
-}
+typedef ElementProcessor = bool Function(Element element);
 
 /// A [GeneralizingElementVisitor] adapter for [ElementProcessor].
 class _ElementVisitorAdapter extends GeneralizingElementVisitor {
@@ -402,7 +333,7 @@ class _ElementVisitorAdapter extends GeneralizingElementVisitor {
 
   @override
   void visitElement(Element element) {
-    bool visitChildren = processor(element);
+    final visitChildren = processor(element);
     if (visitChildren == true) {
       element.visitChildren(this);
     }

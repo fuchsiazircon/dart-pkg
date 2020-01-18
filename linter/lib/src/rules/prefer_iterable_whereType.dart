@@ -4,8 +4,9 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
+
+import '../analyzer.dart';
+import '../util/dart_type_utilities.dart';
 
 const _desc = r'Prefer to use whereType on iterable.';
 
@@ -49,7 +50,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (node.methodName.name != 'where') return;
-    Expression target = node.realTarget;
+    final target = node.realTarget;
     if (target == null ||
         !DartTypeUtilities.implementsInterface(
             target.staticType, 'Iterable', 'dart.core')) {

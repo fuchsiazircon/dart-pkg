@@ -1,3 +1,7 @@
+## 0.12.0+4
+
+* Fix a bug setting the `'content-type'` header in `MultipartRequest`.
+
 ## 0.12.0+3
 
 * Documentation fixes.

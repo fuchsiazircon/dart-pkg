@@ -6,10 +6,11 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/ast.dart';
-import 'package:linter/src/util/dart_type_utilities.dart';
 import 'package:meta/meta.dart';
+
+import '../analyzer.dart';
+import '../ast.dart';
+import '../util/dart_type_utilities.dart';
 
 _PredicateBuilder _hasConstructorFieldInitializers = (VariableDeclaration v) =>
     (AstNode n) =>
@@ -42,10 +43,9 @@ _VisitVariableDeclaration _buildVariableReporter(
         return;
       }
 
-      Iterable<AstNode> containerNodes =
-          DartTypeUtilities.traverseNodesInDFS(container);
+      final containerNodes = DartTypeUtilities.traverseNodesInDFS(container);
 
-      List<Iterable<AstNode>> validators = <Iterable<AstNode>>[];
+      final validators = <Iterable<AstNode>>[];
       predicateBuilders.forEach((f) {
         validators.add(containerNodes.where(f(variable)));
       });
@@ -71,8 +71,7 @@ _VisitVariableDeclaration _buildVariableReporter(
 
 Iterable<AstNode> _findMethodCallbackNodes(Iterable<AstNode> containerNodes,
     VariableDeclaration variable, Map<DartTypePredicate, String> predicates) {
-  Iterable<PrefixedIdentifier> prefixedIdentifiers =
-      containerNodes.whereType<PrefixedIdentifier>();
+  final prefixedIdentifiers = containerNodes.whereType<PrefixedIdentifier>();
   return prefixedIdentifiers.where((n) =>
       n.prefix.staticElement == variable.name.staticElement &&
       _hasMatch(predicates, variable.declaredElement.type,
@@ -81,8 +80,7 @@ Iterable<AstNode> _findMethodCallbackNodes(Iterable<AstNode> containerNodes,
 
 Iterable<AstNode> _findMethodInvocationsWithVariableAsArgument(
     Iterable<AstNode> containerNodes, VariableDeclaration variable) {
-  Iterable<MethodInvocation> prefixedIdentifiers =
-      containerNodes.whereType<MethodInvocation>();
+  final prefixedIdentifiers = containerNodes.whereType<MethodInvocation>();
   return prefixedIdentifiers.where((n) => n.argumentList.arguments
       .whereType<SimpleIdentifier>()
       .map((e) => e.staticElement)
@@ -148,20 +146,20 @@ bool _isInvocationThroughCascadeExpression(
 
 bool _isSimpleIdentifierElementEqualToVariable(
         AstNode n, VariableDeclaration variable) =>
-    (n is SimpleIdentifier &&
-        // Assignment to VariableDeclaration as variable.
-        (n.staticElement == variable.name.staticElement ||
-            (n.staticElement is PropertyAccessorElement &&
-                (n.staticElement as PropertyAccessorElement).variable ==
-                    variable.name.staticElement)));
+    n is SimpleIdentifier &&
+    // Assignment to VariableDeclaration as variable.
+    (n.staticElement == variable.name.staticElement ||
+        (n.staticElement is PropertyAccessorElement &&
+            (n.staticElement as PropertyAccessorElement).variable ==
+                variable.name.staticElement));
 
-typedef bool DartTypePredicate(DartType type);
+typedef DartTypePredicate = bool Function(DartType type);
 
-typedef bool _Predicate(AstNode node);
+typedef _Predicate = bool Function(AstNode node);
 
-typedef _Predicate _PredicateBuilder(VariableDeclaration v);
+typedef _PredicateBuilder = _Predicate Function(VariableDeclaration v);
 
-typedef void _VisitVariableDeclaration(VariableDeclaration node);
+typedef _VisitVariableDeclaration = void Function(VariableDeclaration node);
 
 abstract class LeakDetectorProcessors extends SimpleAstVisitor<void> {
   static final _variablePredicateBuilders = <_PredicateBuilder>[_hasReturn];
@@ -179,14 +177,14 @@ abstract class LeakDetectorProcessors extends SimpleAstVisitor<void> {
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
-    CompilationUnit unit = getCompilationUnit(node);
+    final unit = getCompilationUnit(node);
     node.fields.variables.forEach(_buildVariableReporter(
         unit, _fieldPredicateBuilders, rule, predicates));
   }
 
   @override
   void visitVariableDeclarationStatement(VariableDeclarationStatement node) {
-    FunctionBody function = node.thisOrAncestorOfType<FunctionBody>();
+    final function = node.thisOrAncestorOfType<FunctionBody>();
     node.variables.variables.forEach(_buildVariableReporter(
         function, _variablePredicateBuilders, rule, predicates));
   }

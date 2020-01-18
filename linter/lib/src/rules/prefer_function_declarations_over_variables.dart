@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Use a function declaration to bind a function to a name.';
 
@@ -60,7 +61,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitVariableDeclaration(VariableDeclaration node) {
     if (node.initializer is FunctionExpression) {
-      FunctionBody function = node.thisOrAncestorOfType<FunctionBody>();
+      final function = node.thisOrAncestorOfType<FunctionBody>();
       if (function == null ||
           !function.isPotentiallyMutatedInScope(node.declaredElement)) {
         rule.reportLint(node);

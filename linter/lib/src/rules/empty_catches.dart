@@ -4,8 +4,9 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/utils.dart';
+
+import '../analyzer.dart';
+import '../utils.dart';
 
 const _desc = r'Avoid empty catch blocks.';
 
@@ -72,13 +73,13 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitCatchClause(CatchClause node) {
     // Skip exceptions named with underscores.
-    SimpleIdentifier exceptionParameter = node.exceptionParameter;
+    final exceptionParameter = node.exceptionParameter;
     if (exceptionParameter != null &&
         isJustUnderscores(exceptionParameter.name)) {
       return;
     }
 
-    Block body = node.body;
+    final body = node.body;
     if (node.body.statements.isEmpty &&
         body.rightBracket?.precedingComments == null) {
       rule.reportLint(body);

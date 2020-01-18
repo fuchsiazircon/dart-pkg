@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid const keyword.';
 
@@ -56,7 +57,7 @@ class _Visitor extends SimpleAstVisitor {
   _Visitor(this.rule);
 
   @override
-  visitInstanceCreationExpression(InstanceCreationExpression node) {
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (node.keyword == null) return;
 
     // remove keyword and check if there's const error
@@ -71,14 +72,14 @@ class _Visitor extends SimpleAstVisitor {
   }
 
   @override
-  visitListLiteral(ListLiteral node) => _visitTypedLiteral(node);
+  void visitListLiteral(ListLiteral node) => _visitTypedLiteral(node);
 
   @override
   void visitSetOrMapLiteral(SetOrMapLiteral node) {
     _visitTypedLiteral(node);
   }
 
-  _visitTypedLiteral(TypedLiteral node) {
+  void _visitTypedLiteral(TypedLiteral node) {
     if (node.constKeyword == null) return;
 
     // remove keyword and check if there's const error

@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Use Flutter TODO format: '
     '// TODO(username): message, https://URL-to-issue.';
@@ -59,7 +60,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   Iterable<Token> _getPrecedingComments(Token token) sync* {
-    Token comment = token.precedingComments;
+    var comment = token.precedingComments;
     while (comment != null) {
       yield comment;
       comment = comment.next;

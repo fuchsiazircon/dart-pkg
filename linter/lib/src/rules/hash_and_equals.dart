@@ -4,8 +4,9 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/ast.dart';
+
+import '../analyzer.dart';
+import '../ast.dart';
 
 const _desc = r'Always override `hashCode` if overriding `==`.';
 
@@ -17,7 +18,7 @@ overriding `hashCode`.
 Every object in Dart has a `hashCode`.  Both the `==` operator and the
 `hashCode` property of objects must be consistent in order for a common hash
 map implementation to function properly.  Thus, when overriding `==`, the
-`hashCode` should also be overriden to maintain consistency. Similarly, if
+`hashCode` should also be overridden to maintain consistency. Similarly, if
 `hashCode` is overridden, `==` should be also.
 
 **BAD:**
@@ -78,7 +79,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitClassDeclaration(ClassDeclaration node) {
     MethodDeclaration eq;
     ClassMember hash;
-    for (ClassMember member in node.members) {
+    for (var member in node.members) {
       if (isEquals(member)) {
         eq = member as MethodDeclaration;
       } else if (isHashCode(member)) {

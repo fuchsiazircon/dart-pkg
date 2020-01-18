@@ -3,21 +3,32 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/standard_ast_factory.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/ast/utilities.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/extension_member_resolver.dart';
+import 'package:analyzer/src/dart/resolver/invocation_inference_helper.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/error/codes.dart';
+import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:analyzer/src/generated/resolver.dart';
 import 'package:analyzer/src/generated/super_context.dart';
 import 'package:analyzer/src/generated/variable_type_provider.dart';
+import 'package:meta/meta.dart';
 
 class MethodInvocationResolver {
-  static final _nameCall = new Name(null, 'call');
+  static final _nameCall = Name(null, 'call');
+
+  /// Resolver visitor is separated from the elements resolver, which calls
+  /// this method resolver. If we rewrite a [MethodInvocation] node, we put
+  /// the resulting [FunctionExpressionInvocation] into the original node
+  /// under this key.
+  static const _rewriteResultKey = 'methodInvocationRewriteResult';
 
   /// The resolver driving this participant.
   final ResolverVisitor _resolver;
@@ -43,22 +54,31 @@ class MethodInvocationResolver {
   /// Helper for extension method resolution.
   final ExtensionMemberResolver _extensionResolver;
 
+  final ElementTypeProvider _elementTypeProvider;
+  final InvocationInferenceHelper _inferenceHelper;
+
   /// The invocation being resolved.
   MethodInvocationImpl _invocation;
 
   /// The [Name] object of the invocation being resolved by [resolve].
   Name _currentName;
 
-  MethodInvocationResolver(this._resolver)
-      : _typeType = _resolver.typeProvider.typeType,
+  MethodInvocationResolver(
+    this._resolver,
+    this._elementTypeProvider, {
+    @required InvocationInferenceHelper inferenceHelper,
+  })  : _typeType = _resolver.typeProvider.typeType,
         _inheritance = _resolver.inheritance,
         _definingLibrary = _resolver.definingLibrary,
         _definingLibraryUri = _resolver.definingLibrary.source.uri,
         _localVariableTypeProvider = _resolver.localVariableTypeProvider,
-        _extensionResolver = _resolver.extensionResolver;
+        _extensionResolver = _resolver.extensionResolver,
+        _inferenceHelper = inferenceHelper;
 
   /// The scope used to resolve identifiers.
   Scope get nameScope => _resolver.nameScope;
+
+  TypeSystemImpl get _typeSystem => _resolver.typeSystem;
 
   void resolve(MethodInvocation node) {
     _invocation = node;
@@ -78,11 +98,6 @@ class MethodInvocationResolver {
 
     if (receiver == null) {
       _resolveReceiverNull(node, nameNode, name);
-      return;
-    }
-
-    if (receiver is NullLiteral) {
-      _setDynamicResolution(node);
       return;
     }
 
@@ -113,17 +128,30 @@ class MethodInvocationResolver {
       return;
     }
 
-    ClassElement typeReference = getTypeReference(receiver);
-    if (typeReference != null) {
-      _resolveReceiverTypeLiteral(node, typeReference, nameNode, name);
-      return;
+    if (receiver is Identifier) {
+      var element = receiver.staticElement;
+      if (element is ClassElement) {
+        _resolveReceiverTypeLiteral(node, element, nameNode, name);
+        return;
+      } else if (element is FunctionTypeAliasElement) {
+        _reportUndefinedMethod(
+          node,
+          name,
+          _resolver.typeProvider.typeType.element,
+        );
+      }
     }
 
     DartType receiverType = receiver.staticType;
     receiverType = _resolveTypeParameter(receiverType);
 
+    if (node.isNullAware) {
+      receiverType = _typeSystem.promoteToNonNull(receiverType);
+    }
+
     if (receiverType is InterfaceType) {
-      _resolveReceiverInterfaceType(node, receiverType, nameNode, name);
+      _resolveReceiverInterfaceType(
+          node, receiver, receiverType, nameNode, name);
       return;
     }
 
@@ -143,8 +171,8 @@ class MethodInvocationResolver {
       return;
     }
 
-    if (receiverType == BottomTypeImpl.instance) {
-      _reportUseOfNeverType(node, receiver);
+    if (receiverType is NeverTypeImpl) {
+      _resolveReceiverNever(node, receiver, receiverType);
       return;
     }
   }
@@ -156,8 +184,8 @@ class MethodInvocationResolver {
   List<ParameterElement> _computeCorrespondingParameters(
       ArgumentList argumentList, DartType type) {
     if (type is InterfaceType) {
-      MethodElement callMethod =
-          type.lookUpMethod(FunctionElement.CALL_METHOD_NAME, _definingLibrary);
+      MethodElement callMethod = type.lookUpMethod2(
+          FunctionElement.CALL_METHOD_NAME, _definingLibrary);
       if (callMethod != null) {
         return _resolveArgumentsToFunction(argumentList, callMethod);
       }
@@ -165,19 +193,6 @@ class MethodInvocationResolver {
       return _resolveArgumentsToParameters(argumentList, type.parameters);
     }
     return null;
-  }
-
-  /// If the invoked [target] is a getter, then actually the return type of
-  /// the [target] is invoked.  So, remember the [target] into
-  /// [MethodInvocationImpl.methodNameType] and return the actual invoked type.
-  DartType _getCalleeType(MethodInvocation node, ExecutableElement target) {
-    if (target.kind == ElementKind.GETTER) {
-      (node as MethodInvocationImpl).methodNameType = target.type;
-      var calleeType = target.returnType;
-      calleeType = _resolveTypeParameter(calleeType);
-      return calleeType;
-    }
-    return target.type;
   }
 
   /// Check for a generic type, and apply type arguments.
@@ -196,7 +211,7 @@ class MethodInvocationResolver {
     if (typeFormals.isNotEmpty) {
       if (arguments == null) {
         var typeArguments =
-            _resolver.typeSystem.instantiateTypeFormalsToBounds(typeFormals);
+            _typeSystem.instantiateTypeFormalsToBounds(typeFormals);
         _invocation.typeArgumentTypes = typeArguments;
         return invokeType.instantiate(typeArguments);
       } else {
@@ -238,6 +253,17 @@ class MethodInvocationResolver {
     );
   }
 
+  void _reportStaticAccessToInstanceMember(
+      ExecutableElement element, SimpleIdentifier nameNode) {
+    if (!element.isStatic) {
+      _resolver.errorReporter.reportErrorForNode(
+        StaticWarningCode.STATIC_ACCESS_TO_INSTANCE_MEMBER,
+        nameNode,
+        [nameNode.name],
+      );
+    }
+  }
+
   void _reportUndefinedFunction(
       MethodInvocation node, Identifier ignorableIdentifier) {
     _setDynamicResolution(node);
@@ -264,20 +290,36 @@ class MethodInvocationResolver {
     );
   }
 
-  void _reportUseOfNeverType(MethodInvocation node, AstNode errorNode) {
-    _setDynamicResolution(node);
-    _resolver.errorReporter.reportErrorForNode(
-      StaticWarningCode.INVALID_USE_OF_NEVER_VALUE,
-      errorNode,
-    );
-  }
-
   void _reportUseOfVoidType(MethodInvocation node, AstNode errorNode) {
     _setDynamicResolution(node);
     _resolver.errorReporter.reportErrorForNode(
       StaticWarningCode.USE_OF_VOID_RESULT,
       errorNode,
     );
+  }
+
+  /// [InvocationExpression.staticInvokeType] has been set for the [node].
+  /// Use it to set context for arguments, and resolve them.
+  void _resolveArguments(MethodInvocation node) {
+    _inferenceHelper.inferArgumentTypesForInvocation(node);
+    node.argumentList.accept(_resolver);
+  }
+
+  void _resolveArguments_finishInference(MethodInvocation node) {
+    _resolveArguments(node);
+
+    _inferenceHelper.inferGenericInvocationExpression(node);
+
+    // TODO(scheglov) Call this only when member lookup failed?
+    var inferred = _inferenceHelper.inferMethodInvocationObject(node);
+
+    if (!inferred) {
+      DartType staticStaticType = _inferenceHelper.computeInvokeReturnType(
+        node.staticInvokeType,
+        isNullAware: node.isNullAware,
+      );
+      _inferenceHelper.recordStaticType(node, staticStaticType);
+    }
   }
 
   /// Given an [argumentList] and the [executableElement] that will be invoked
@@ -290,7 +332,8 @@ class MethodInvocationResolver {
     if (executableElement == null) {
       return null;
     }
-    List<ParameterElement> parameters = executableElement.parameters;
+    List<ParameterElement> parameters =
+        _elementTypeProvider.getExecutableParameters(executableElement);
     return _resolveArgumentsToParameters(argumentList, parameters);
   }
 
@@ -333,6 +376,7 @@ class MethodInvocationResolver {
   /// not why.
   ResolutionResult _resolveExtension(
     MethodInvocation node,
+    Expression receiver,
     DartType receiverType,
     SimpleIdentifier nameNode,
     String name,
@@ -348,7 +392,7 @@ class MethodInvocationResolver {
       return result;
     }
 
-    ExecutableElement member = result.getter;
+    var member = _resolver.toLegacyElement(result.getter);
     nameNode.staticElement = member;
 
     if (member.isStatic) {
@@ -360,38 +404,49 @@ class MethodInvocationResolver {
       return result;
     }
 
-    var calleeType = _getCalleeType(node, member);
-    _setResolution(node, calleeType);
+    if (member is PropertyAccessorElement) {
+      _rewriteAsFunctionExpressionInvocation(
+          node, _elementTypeProvider.getExecutableReturnType(member));
+      return result;
+    }
+
+    _setResolution(node, _elementTypeProvider.getExecutableType(member));
     return result;
   }
 
   void _resolveExtensionMember(MethodInvocation node, Identifier receiver,
       ExtensionElement extension, SimpleIdentifier nameNode, String name) {
-    ExecutableElement element =
-        extension.getMethod(name) ?? extension.getGetter(name);
-    if (element == null) {
-      _setDynamicResolution(node);
-      _resolver.errorReporter.reportErrorForNode(
-        CompileTimeErrorCode.UNDEFINED_EXTENSION_METHOD,
-        nameNode,
-        [name, extension.name],
-      );
-    } else {
-      if (!element.isStatic) {
-        _resolver.errorReporter.reportErrorForNode(
-            StaticWarningCode.STATIC_ACCESS_TO_INSTANCE_MEMBER,
-            nameNode,
-            [name]);
-      }
-      nameNode.staticElement = element;
-      _setResolution(node, _getCalleeType(node, element));
+    var getter = extension.getGetter(name);
+    if (getter != null) {
+      getter = _resolver.toLegacyElement(getter);
+      nameNode.staticElement = getter;
+      _reportStaticAccessToInstanceMember(getter, nameNode);
+      _rewriteAsFunctionExpressionInvocation(
+          node, _elementTypeProvider.getExecutableReturnType(getter));
+      return;
     }
+
+    var method = extension.getMethod(name);
+    if (method != null) {
+      method = _resolver.toLegacyElement(method);
+      nameNode.staticElement = method;
+      _reportStaticAccessToInstanceMember(method, nameNode);
+      _setResolution(node, _elementTypeProvider.getExecutableType(method));
+      return;
+    }
+
+    _setDynamicResolution(node);
+    _resolver.errorReporter.reportErrorForNode(
+      CompileTimeErrorCode.UNDEFINED_EXTENSION_METHOD,
+      nameNode,
+      [name, extension.name],
+    );
   }
 
   void _resolveExtensionOverride(MethodInvocation node,
       ExtensionOverride override, SimpleIdentifier nameNode, String name) {
     var result = _extensionResolver.getOverrideMember(override, name);
-    var member = result.getter;
+    var member = _resolver.toLegacyElement(result.getter);
 
     if (member == null) {
       _setDynamicResolution(node);
@@ -417,8 +472,13 @@ class MethodInvocationResolver {
     }
 
     nameNode.staticElement = member;
-    var calleeType = _getCalleeType(node, member);
-    _setResolution(node, calleeType);
+
+    if (member is PropertyAccessorElement) {
+      return _rewriteAsFunctionExpressionInvocation(
+          node, _elementTypeProvider.getExecutableReturnType(member));
+    }
+
+    _setResolution(node, _elementTypeProvider.getExecutableType(member));
   }
 
   void _resolveReceiverDynamic(MethodInvocation node, String name) {
@@ -439,20 +499,27 @@ class MethodInvocationResolver {
     ResolutionResult result =
         _extensionResolver.findExtension(receiverType, name, nameNode);
     if (result.isSingle) {
-      nameNode.staticElement = result.getter;
-      var calleeType = _getCalleeType(node, result.getter);
-      return _setResolution(node, calleeType);
+      var member = _resolver.toLegacyElement(result.getter);
+      nameNode.staticElement = member;
+      if (member is PropertyAccessorElement) {
+        return _rewriteAsFunctionExpressionInvocation(
+            node, _elementTypeProvider.getExecutableReturnType(member));
+      }
+      return _setResolution(
+          node, _elementTypeProvider.getExecutableType(member));
     } else if (result.isAmbiguous) {
       return;
     }
+
     // We can invoke Object methods on Function.
     var member = _inheritance.getMember(
       _resolver.typeProvider.functionType,
-      new Name(null, name),
+      Name(null, name),
     );
     if (member != null) {
       nameNode.staticElement = member;
-      return _setResolution(node, member.type);
+      return _setResolution(
+          node, _elementTypeProvider.getExecutableType(member));
     }
 
     _reportUndefinedMethod(
@@ -462,23 +529,33 @@ class MethodInvocationResolver {
     );
   }
 
-  void _resolveReceiverInterfaceType(MethodInvocation node,
+  void _resolveReceiverInterfaceType(MethodInvocation node, Expression receiver,
       InterfaceType receiverType, SimpleIdentifier nameNode, String name) {
     if (_isCoreFunction(receiverType) &&
         name == FunctionElement.CALL_METHOD_NAME) {
+      _resolver.nullableDereferenceVerifier
+          .methodInvocation(receiver, receiverType, name);
       _setDynamicResolution(node);
       return;
     }
 
     var target = _inheritance.getMember(receiverType, _currentName);
     if (target != null) {
+      _resolver.nullableDereferenceVerifier
+          .methodInvocation(receiver, receiverType, name);
+      target = _resolver.toLegacyElement(target);
       nameNode.staticElement = target;
-      var calleeType = _getCalleeType(node, target);
-      return _setResolution(node, calleeType);
+      if (target is PropertyAccessorElement) {
+        return _rewriteAsFunctionExpressionInvocation(
+            node, _elementTypeProvider.getExecutableReturnType(target));
+      }
+      return _setResolution(
+          node, _elementTypeProvider.getExecutableType(target));
     }
 
     // Look for an applicable extension.
-    var result = _resolveExtension(node, receiverType, nameNode, name);
+    var result =
+        _resolveExtension(node, receiver, receiverType, nameNode, name);
     if (result.isSingle) {
       return;
     }
@@ -511,22 +588,70 @@ class MethodInvocationResolver {
     }
   }
 
+  void _resolveReceiverNever(
+    MethodInvocation node,
+    Expression receiver,
+    DartType receiverType,
+  ) {
+    _setExplicitTypeArgumentTypes();
+
+    if (receiverType == NeverTypeImpl.instanceNullable) {
+      var methodName = node.methodName;
+      var objectElement = _resolver.typeProvider.objectElement;
+      var objectMember = objectElement.getMethod(methodName.name);
+      if (objectMember != null) {
+        objectMember = _resolver.toLegacyElement(objectMember);
+        methodName.staticElement = objectMember;
+        _setResolution(
+          node,
+          _elementTypeProvider.getExecutableType(objectMember),
+        );
+      } else {
+        _setDynamicResolution(node);
+        _resolver.errorReporter.reportErrorForNode(
+          StaticWarningCode.UNCHECKED_USE_OF_NULLABLE_VALUE,
+          receiver,
+        );
+      }
+      return;
+    }
+
+    if (receiverType == NeverTypeImpl.instance) {
+      node.methodName.staticType = _dynamicType;
+      node.staticInvokeType = _dynamicType;
+      node.staticType = NeverTypeImpl.instance;
+
+      _resolveArguments(node);
+
+      _resolver.errorReporter.reportErrorForNode(
+        StaticWarningCode.INVALID_USE_OF_NEVER_VALUE,
+        receiver,
+      );
+      return;
+    }
+  }
+
   void _resolveReceiverNull(
       MethodInvocation node, SimpleIdentifier nameNode, String name) {
     var element = nameScope.lookup(nameNode, _definingLibrary);
     if (element != null) {
+      element = _resolver.toLegacyElement(element);
       nameNode.staticElement = element;
       if (element is MultiplyDefinedElement) {
         MultiplyDefinedElement multiply = element;
         element = multiply.conflictingElements[0];
       }
+      if (element is PropertyAccessorElement) {
+        return _rewriteAsFunctionExpressionInvocation(
+            node, _elementTypeProvider.getExecutableReturnType(element));
+      }
       if (element is ExecutableElement) {
-        var calleeType = _getCalleeType(node, element);
-        return _setResolution(node, calleeType);
+        return _setResolution(
+            node, _elementTypeProvider.getExecutableType(element));
       }
       if (element is VariableElement) {
         var targetType = _localVariableTypeProvider.getType(nameNode);
-        return _setResolution(node, targetType);
+        return _rewriteAsFunctionExpressionInvocation(node, targetType);
       }
       // TODO(scheglov) This is a questionable distinction.
       if (element is PrefixElement) {
@@ -544,6 +669,10 @@ class MethodInvocationResolver {
       }
       var extendedType =
           _resolveTypeParameter(_resolver.enclosingExtension.extendedType);
+      _resolver.nullableDereferenceVerifier.implicitThis(
+        nameNode,
+        extendedType,
+      );
       if (extendedType is InterfaceType) {
         receiverType = extendedType;
       } else if (extendedType is FunctionType) {
@@ -558,9 +687,14 @@ class MethodInvocationResolver {
     var target = _inheritance.getMember(receiverType, _currentName);
 
     if (target != null) {
+      target = _resolver.toLegacyElement(target);
       nameNode.staticElement = target;
-      var calleeType = _getCalleeType(node, target);
-      return _setResolution(node, calleeType);
+      if (target is PropertyAccessorElement) {
+        return _rewriteAsFunctionExpressionInvocation(
+            node, _elementTypeProvider.getExecutableReturnType(target));
+      }
+      return _setResolution(
+          node, _elementTypeProvider.getExecutableType(target));
     }
 
     var targetElement = _lookUpClassMember(enclosingClass, name);
@@ -585,11 +719,10 @@ class MethodInvocationResolver {
 
     var result = _extensionResolver.findExtension(receiverType, name, nameNode);
     if (result.isSingle) {
-      var target = result.getter;
+      var target = _resolver.toLegacyElement(result.getter);
       if (target != null) {
         nameNode.staticElement = target;
-        var calleeType = _getCalleeType(node, target);
-        _setResolution(node, calleeType);
+        _setResolution(node, _elementTypeProvider.getExecutableType(target));
         return;
       }
     }
@@ -607,17 +740,27 @@ class MethodInvocationResolver {
         var importedLibrary = imports[0].importedLibrary;
         var loadLibraryFunction = importedLibrary?.loadLibraryFunction;
         nameNode.staticElement = loadLibraryFunction;
-        node.staticInvokeType = loadLibraryFunction?.type;
-        node.staticType = loadLibraryFunction?.returnType;
+        node.staticInvokeType =
+            _elementTypeProvider.safeExecutableType(loadLibraryFunction);
+        node.staticType =
+            _elementTypeProvider.safeExecutableReturnType(loadLibraryFunction);
         _setExplicitTypeArgumentTypes();
+        _resolveArguments_finishInference(node);
+
+        if (node.argumentList.arguments.isNotEmpty) {
+          _resolver.errorReporter.reportErrorForNode(
+              CompileTimeErrorCode.LOAD_LIBRARY_TAKES_NO_ARGUMENTS, nameNode);
+        }
+
         return;
       }
     }
 
     // TODO(scheglov) I don't like how we resolve prefixed names.
     // But maybe this is the only one solution.
-    var prefixedName = new PrefixedIdentifierImpl.temp(receiver, nameNode);
+    var prefixedName = PrefixedIdentifierImpl.temp(receiver, nameNode);
     var element = nameScope.lookup(prefixedName, _definingLibrary);
+    element = _resolver.toLegacyElement(element);
     nameNode.staticElement = element;
 
     if (element is MultiplyDefinedElement) {
@@ -625,9 +768,14 @@ class MethodInvocationResolver {
       element = multiply.conflictingElements[0];
     }
 
+    if (element is PropertyAccessorElement) {
+      return _rewriteAsFunctionExpressionInvocation(
+          node, _elementTypeProvider.getExecutableReturnType(element));
+    }
+
     if (element is ExecutableElement) {
-      var calleeType = _getCalleeType(node, element);
-      return _setResolution(node, calleeType);
+      return _setResolution(
+          node, _elementTypeProvider.getExecutableType(element));
     }
 
     _reportUndefinedFunction(node, prefixedName);
@@ -646,12 +794,16 @@ class MethodInvocationResolver {
       _currentName,
       forSuper: true,
     );
+    target = _resolver.toLegacyElement(target);
 
     // If there is that concrete dispatch target, then we are done.
     if (target != null) {
       nameNode.staticElement = target;
-      var calleeType = _getCalleeType(node, target);
-      _setResolution(node, calleeType);
+      if (target is PropertyAccessorElement) {
+        return _rewriteAsFunctionExpressionInvocation(
+            node, _elementTypeProvider.getExecutableReturnType(target));
+      }
+      _setResolution(node, _elementTypeProvider.getExecutableType(target));
       return;
     }
 
@@ -661,8 +813,7 @@ class MethodInvocationResolver {
     target = _inheritance.getInherited(receiverType, _currentName);
     if (target != null) {
       nameNode.staticElement = target;
-      var calleeType = _getCalleeType(node, target);
-      _setResolution(node, calleeType);
+      _setResolution(node, _elementTypeProvider.getExecutableType(target));
 
       _resolver.errorReporter.reportErrorForNode(
           CompileTimeErrorCode.ABSTRACT_SUPER_MEMBER_REFERENCE,
@@ -686,11 +837,15 @@ class MethodInvocationResolver {
     }
 
     var element = _resolveElement(receiver, nameNode);
+    element = _resolver.toLegacyElement(element);
     if (element != null) {
       if (element is ExecutableElement) {
         nameNode.staticElement = element;
-        var calleeType = _getCalleeType(node, element);
-        _setResolution(node, calleeType);
+        if (element is PropertyAccessorElement) {
+          return _rewriteAsFunctionExpressionInvocation(
+              node, _elementTypeProvider.getExecutableReturnType(element));
+        }
+        _setResolution(node, _elementTypeProvider.getExecutableType(element));
       } else {
         _reportInvocationOfNonFunction(node);
       }
@@ -709,19 +864,103 @@ class MethodInvocationResolver {
     return type;
   }
 
+  /// We have identified that [node] is not a real [MethodInvocation],
+  /// because it does not invoke a method, but instead invokes the result
+  /// of a getter execution, or implicitly invokes the `call` method of
+  /// an [InterfaceType]. So, it should be represented as instead as a
+  /// [FunctionExpressionInvocation].
+  void _rewriteAsFunctionExpressionInvocation(
+    MethodInvocation node,
+    DartType getterReturnType,
+  ) {
+    var targetType = _resolveTypeParameter(getterReturnType);
+    node.methodName.staticType = targetType;
+
+    Expression functionExpression;
+    var target = node.target;
+    if (target == null) {
+      functionExpression = node.methodName;
+    } else {
+      if (target is SimpleIdentifier && target.staticElement is PrefixElement) {
+        functionExpression = astFactory.prefixedIdentifier(
+          target,
+          node.operator,
+          node.methodName,
+        );
+      } else {
+        functionExpression = astFactory.propertyAccess(
+          target,
+          node.operator,
+          node.methodName,
+        );
+      }
+      functionExpression.staticType = targetType;
+    }
+
+    var invocation = astFactory.functionExpressionInvocation(
+      functionExpression,
+      node.typeArguments,
+      node.argumentList,
+    );
+    NodeReplacer.replace(node, invocation);
+    node.setProperty(_rewriteResultKey, invocation);
+
+    FunctionType rawFunctionType;
+    if (targetType is FunctionType) {
+      rawFunctionType = targetType;
+    } else if (targetType is InterfaceType) {
+      var call = _inheritance.getMember(targetType, _nameCall);
+      if (call == null) {
+        var result = _extensionResolver.findExtension(
+            targetType, _nameCall.name, node.methodName);
+        if (result.isSingle) {
+          call = result.getter;
+        } else if (result.isAmbiguous) {
+          return;
+        }
+      }
+      call = _resolver.toLegacyElement(call);
+      if (call != null && call.kind == ElementKind.METHOD) {
+        invocation.staticElement = call;
+        rawFunctionType = _elementTypeProvider.getExecutableType(call);
+      }
+    }
+
+    if (rawFunctionType == null) {
+      invocation.staticInvokeType = _dynamicType;
+      invocation.staticType = _dynamicType;
+      return;
+    }
+
+    var instantiatedType = _instantiateFunctionType(
+      rawFunctionType,
+      invocation.typeArguments,
+      invocation.typeArguments,
+    );
+    instantiatedType = _toSyntheticFunctionType(instantiatedType);
+    invocation.staticInvokeType = instantiatedType;
+    invocation.staticType = instantiatedType.returnType;
+    invocation.argumentList.correspondingStaticParameters =
+        _resolveArgumentsToParameters(
+            invocation.argumentList, instantiatedType.parameters);
+  }
+
   void _setDynamicResolution(MethodInvocation node,
-      {bool setNameTypeToDynamic: true}) {
+      {bool setNameTypeToDynamic = true}) {
     if (setNameTypeToDynamic) {
       node.methodName.staticType = _dynamicType;
     }
     node.staticInvokeType = _dynamicType;
     node.staticType = _dynamicType;
     _setExplicitTypeArgumentTypes();
+    _resolveArguments_finishInference(node);
   }
 
   /// Set explicitly specified type argument types, or empty if not specified.
   /// Inference is done in type analyzer, so inferred type arguments might be
   /// set later.
+  ///
+  /// TODO(scheglov) when we do inference in this resolver, do we need this?
   void _setExplicitTypeArgumentTypes() {
     var typeArgumentList = _invocation.typeArguments;
     if (typeArgumentList != null) {
@@ -742,22 +981,6 @@ class MethodInvocationResolver {
       return;
     }
 
-    if (type is InterfaceType) {
-      var call = _inheritance.getMember(type, _nameCall);
-      if (call == null) {
-        var result = _extensionResolver.findExtension(
-            type, _nameCall.name, node.methodName);
-        if (result.isSingle) {
-          call = result.getter;
-        } else if (result.isAmbiguous) {
-          return;
-        }
-      }
-      if (call != null && call.kind == ElementKind.METHOD) {
-        type = call.type;
-      }
-    }
-
     if (type is FunctionType) {
       // TODO(scheglov) Extract this when receiver is already FunctionType?
       var instantiatedType = _instantiateFunctionType(
@@ -774,6 +997,8 @@ class MethodInvocationResolver {
         node.argumentList,
         instantiatedType,
       );
+
+      _resolveArguments_finishInference(node);
       return;
     }
 
@@ -781,11 +1006,15 @@ class MethodInvocationResolver {
       return _reportUseOfVoidType(node, node.methodName);
     }
 
-    if (type == BottomTypeImpl.instance) {
-      return _reportUseOfNeverType(node, node.methodName);
-    }
-
     _reportInvocationOfNonFunction(node);
+  }
+
+  /// Resolver visitor is separated from the elements resolver, which calls
+  /// this method resolver. If we rewrite a [MethodInvocation] node, this
+  /// method will return the resulting [FunctionExpressionInvocation], so
+  /// that the resolver visitor will know to continue resolving this new node.
+  static FunctionExpressionInvocation getRewriteResult(MethodInvocation node) {
+    return node.getProperty(_rewriteResultKey);
   }
 
   /// Checks whether the given [expression] is a reference to a class. If it is

@@ -4,7 +4,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc =
     r'Prefix library names with the package name and a dot-separated path.';
@@ -70,7 +71,7 @@ class PackagePrefixedLibraryNames extends LintRule
   }
 
   @override
-  visit(DartProject project) {
+  void visit(DartProject project) {
     this.project = project;
   }
 }
@@ -89,7 +90,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (project == null) {
       return;
     }
-    Source source = node.element.source;
+    final source = node.element.source;
     var prefix = Analyzer.facade.createLibraryNamePrefix(
         libraryPath: source.fullName,
         projectRoot: project.root.absolute.path,

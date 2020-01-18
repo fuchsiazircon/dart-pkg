@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid defining unused parameters in constructors.';
 
@@ -54,7 +55,7 @@ class _ConstructorVisitor extends RecursiveAstVisitor {
 
   _ConstructorVisitor(this.rule, this.element)
       : unusedParameters = element.parameters.parameters
-            .where((p) => (p.declaredElement is! FieldFormalParameterElement))
+            .where((p) => p.declaredElement is! FieldFormalParameterElement)
             .toSet();
 
   @override

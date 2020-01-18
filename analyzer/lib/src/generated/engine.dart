@@ -2,24 +2,23 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:_fe_analyzer_shared/src/scanner/token_impl.dart';
 import 'package:analyzer/dart/analysis/features.dart';
+import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/source/error_processor.dart';
-import 'package:analyzer/src/context/context.dart';
 import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/generated/constant.dart';
 import 'package:analyzer/src/generated/java_engine.dart';
-import 'package:analyzer/src/generated/resolver.dart';
+import 'package:analyzer/src/generated/resolver.dart' show TypeSystem;
 import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/generated/utilities_general.dart';
 import 'package:analyzer/src/services/lint.dart';
 import 'package:analyzer/src/summary/api_signature.dart';
-import 'package:front_end/src/fasta/scanner/token.dart';
 import 'package:path/path.dart' as pathos;
 import 'package:pub_semver/pub_semver.dart';
 
@@ -29,7 +28,7 @@ export 'package:analyzer/src/generated/timestamped_data.dart'
 
 /// Used by [AnalysisOptions] to allow function bodies to be analyzed in some
 /// sources but not others.
-typedef bool AnalyzeFunctionBodiesPredicate(Source source);
+typedef AnalyzeFunctionBodiesPredicate = bool Function(Source source);
 
 /// A context in which a single analysis can be performed and incrementally
 /// maintained. The context includes such information as the version of the SDK
@@ -76,7 +75,7 @@ abstract class AnalysisContext {
   /// Set the set of analysis options controlling the behavior of this context to
   /// the given [options]. Clients can safely assume that all necessary analysis
   /// results have been invalidated.
-  void set analysisOptions(AnalysisOptions options);
+  set analysisOptions(AnalysisOptions options);
 
   /// Return the set of declared variables used when computing constant values.
   DeclaredVariables get declaredVariables;
@@ -88,20 +87,16 @@ abstract class AnalysisContext {
   /// Set the source factory used to create the sources that can be analyzed in
   /// this context to the given source [factory]. Clients can safely assume that
   /// all analysis results have been invalidated.
-  void set sourceFactory(SourceFactory factory);
+  set sourceFactory(SourceFactory factory);
 
   /// Return a type provider for this context or throw [AnalysisException] if
   /// either `dart:core` or `dart:async` cannot be resolved.
+  @Deprecated('Use LibraryElement.typeProvider')
   TypeProvider get typeProvider;
 
   /// Return a type system for this context.
+  @Deprecated('Use LibraryElement.typeSystem')
   TypeSystem get typeSystem;
-
-  /// Apply the changes specified by the given [changeSet] to this context. Any
-  /// analysis results that have been invalidated by these changes will be
-  /// removed.
-  /// TODO(scheglov) This method is referenced by the internal indexer tool.
-  void applyChanges(ChangeSet changeSet);
 }
 
 /// The entry point for the functionality provided by the analysis engine. There
@@ -129,18 +124,11 @@ class AnalysisEngine {
   static const String ANDROID_MANIFEST_FILE = 'AndroidManifest.xml';
 
   /// The unique instance of this class.
-  static final AnalysisEngine instance = new AnalysisEngine._();
-
-  /// The logger that should receive information about errors within the analysis
-  /// engine.
-  Logger _logger = Logger.NULL;
+  static final AnalysisEngine instance = AnalysisEngine._();
 
   /// The instrumentation service that is to be used by this analysis engine.
   InstrumentationService _instrumentationService =
       InstrumentationService.NULL_SERVICE;
-
-  /// The partition manager being used to manage the shared partitions.
-  final PartitionManager partitionManager = new PartitionManager();
 
   AnalysisEngine._();
 
@@ -150,7 +138,7 @@ class AnalysisEngine {
 
   /// Set the instrumentation service that is to be used by this analysis engine
   /// to the given [service].
-  void set instrumentationService(InstrumentationService service) {
+  set instrumentationService(InstrumentationService service) {
     if (service == null) {
       _instrumentationService = InstrumentationService.NULL_SERVICE;
     } else {
@@ -158,27 +146,11 @@ class AnalysisEngine {
     }
   }
 
-  /// Return the logger that should receive information about errors within the
-  /// analysis engine.
-  Logger get logger => _logger;
-
-  /// Set the logger that should receive information about errors within the
-  /// analysis engine to the given [logger].
-  void set logger(Logger logger) {
-    this._logger = logger ?? Logger.NULL;
-  }
-
   /// Clear any caches holding on to analysis results so that a full re-analysis
   /// will be performed the next time an analysis context is created.
   void clearCaches() {
-    partitionManager.clearCache();
     // See https://github.com/dart-lang/sdk/issues/30314.
     StringToken.canonicalizer.clear();
-  }
-
-  /// Create and return a new context in which analysis can be performed.
-  AnalysisContext createAnalysisContext() {
-    return new AnalysisContextImpl();
   }
 
   /// A utility method that clients can use to process all of the required
@@ -237,6 +209,7 @@ class AnalysisErrorInfoImpl implements AnalysisErrorInfo {
 
   /// The line information associated with the errors, or `null` if there are no
   /// errors.
+  @override
   final LineInfo lineInfo;
 
   /// Initialize an newly created error info with the given [errors] and
@@ -496,16 +469,11 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   /// `true`.
   List<Linter> _lintRules;
 
+  @override
   Map<String, List<String>> patchPaths = {};
 
   @override
   bool preserveComments = true;
-
-  /// A flag indicating whether strong-mode inference hints should be
-  /// used.  This flag is not exposed in the interface, and should be
-  /// replaced by something more general.
-  // TODO(leafp): replace this with something more general
-  bool strongModeHints = false;
 
   @override
   bool trackCacheDependencies = true;
@@ -570,7 +538,6 @@ class AnalysisOptionsImpl implements AnalysisOptions {
     preserveComments = options.preserveComments;
     useFastaParser = options.useFastaParser;
     if (options is AnalysisOptionsImpl) {
-      strongModeHints = options.strongModeHints;
       implicitCasts = options.implicitCasts;
       implicitDynamic = options.implicitDynamic;
       strictInference = options.strictInference;
@@ -589,7 +556,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
         analyzeFunctionBodiesPredicate, _analyzeNoFunctionBodies)) {
       return false;
     } else {
-      throw new StateError('analyzeFunctionBodiesPredicate in use');
+      throw StateError('analyzeFunctionBodiesPredicate in use');
     }
   }
 
@@ -607,7 +574,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
   set analyzeFunctionBodiesPredicate(AnalyzeFunctionBodiesPredicate value) {
     if (value == null) {
-      throw new ArgumentError.notNull('analyzeFunctionBodiesPredicate');
+      throw ArgumentError.notNull('analyzeFunctionBodiesPredicate');
     }
     _analyzeFunctionBodiesPredicate = value;
   }
@@ -625,27 +592,28 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   bool get enableAssertInitializer => true;
 
   @deprecated
-  void set enableAssertInitializer(bool enable) {}
+  set enableAssertInitializer(bool enable) {}
 
   @override
   @deprecated
   bool get enableAssertMessage => true;
 
   @deprecated
-  void set enableAssertMessage(bool enable) {}
+  set enableAssertMessage(bool enable) {}
 
   @deprecated
   @override
   bool get enableAsync => true;
 
   @deprecated
-  void set enableAsync(bool enable) {}
+  set enableAsync(bool enable) {}
 
   /// A flag indicating whether interface libraries are to be supported (DEP 40).
+  @override
   bool get enableConditionalDirectives => true;
 
   @deprecated
-  void set enableConditionalDirectives(_) {}
+  set enableConditionalDirectives(_) {}
 
   @override
   List<String> get enabledExperiments => _enabledExperiments;
@@ -660,21 +628,21 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   bool get enableGenericMethods => true;
 
   @deprecated
-  void set enableGenericMethods(bool enable) {}
+  set enableGenericMethods(bool enable) {}
 
   @deprecated
   @override
   bool get enableInitializingFormalAccess => true;
 
   @deprecated
-  void set enableInitializingFormalAccess(bool enable) {}
+  set enableInitializingFormalAccess(bool enable) {}
 
   @override
   @deprecated
   bool get enableSuperMixins => false;
 
   @deprecated
-  void set enableSuperMixins(bool enable) {
+  set enableSuperMixins(bool enable) {
     // Ignored.
   }
 
@@ -683,7 +651,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   bool get enableUriInPartOf => true;
 
   @deprecated
-  void set enableUriInPartOf(bool enable) {}
+  set enableUriInPartOf(bool enable) {}
 
   @override
   List<ErrorProcessor> get errorProcessors =>
@@ -691,7 +659,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
   /// Set the list of error [processors] that are to be used when reporting
   /// errors in some analysis context.
-  void set errorProcessors(List<ErrorProcessor> processors) {
+  set errorProcessors(List<ErrorProcessor> processors) {
     _errorProcessors = processors;
   }
 
@@ -700,7 +668,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
   /// Set the exclude patterns used to exclude some sources from analysis to
   /// those in the given list of [patterns].
-  void set excludePatterns(List<String> patterns) {
+  set excludePatterns(List<String> patterns) {
     _excludePatterns = patterns;
   }
 
@@ -720,7 +688,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
   /// Set the lint rules that are to be run in an analysis context if [lint]
   /// returns `true`.
-  void set lintRules(List<Linter> rules) {
+  set lintRules(List<Linter> rules) {
     _lintRules = rules;
   }
 
@@ -734,7 +702,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   @override
   Uint32List get signature {
     if (_signature == null) {
-      ApiSignature buffer = new ApiSignature();
+      ApiSignature buffer = ApiSignature();
 
       // Append environment.
       if (sdkVersionConstraint != null) {
@@ -747,7 +715,6 @@ class AnalysisOptionsImpl implements AnalysisOptions {
       buffer.addBool(implicitDynamic);
       buffer.addBool(strictInference);
       buffer.addBool(strictRawTypes);
-      buffer.addBool(strongModeHints);
       buffer.addBool(useFastaParser);
 
       // Append enabled experiments.
@@ -777,7 +744,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
       // Hash and convert to Uint32List.
       List<int> bytes = buffer.toByteList();
-      _signature = new Uint8List.fromList(bytes).buffer.asUint32List();
+      _signature = Uint8List.fromList(bytes).buffer.asUint32List();
     }
     return _signature;
   }
@@ -794,7 +761,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   /// The length of the list is guaranteed to equal [unlinkedSignatureLength].
   Uint32List get unlinkedSignature {
     if (_unlinkedSignature == null) {
-      ApiSignature buffer = new ApiSignature();
+      ApiSignature buffer = ApiSignature();
 
       // Append boolean flags.
       buffer.addBool(enableLazyAssignmentOperators);
@@ -808,7 +775,7 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
       // Hash and convert to Uint32List.
       List<int> bytes = buffer.toByteList();
-      _unlinkedSignature = new Uint8List.fromList(bytes).buffer.asUint32List();
+      _unlinkedSignature = Uint8List.fromList(bytes).buffer.asUint32List();
     }
     return _unlinkedSignature;
   }
@@ -839,7 +806,6 @@ class AnalysisOptionsImpl implements AnalysisOptions {
     _lintRules = null;
     patchPaths = {};
     preserveComments = true;
-    strongModeHints = false;
     trackCacheDependencies = true;
     useFastaParser = true;
   }
@@ -848,9 +814,6 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   @override
   void setCrossContextOptionsFrom(AnalysisOptions options) {
     enableLazyAssignmentOperators = options.enableLazyAssignmentOperators;
-    if (options is AnalysisOptionsImpl) {
-      strongModeHints = options.strongModeHints;
-    }
   }
 
   /// Return whether the given lists of lints are equal.
@@ -875,233 +838,10 @@ class AnalysisOptionsImpl implements AnalysisOptions {
   static bool _analyzeNoFunctionBodies(Source _) => false;
 }
 
-/// An indication of which sources have been added, changed, removed, or deleted.
-/// In the case of a changed source, there are multiple ways of indicating the
-/// nature of the change.
-///
-/// No source should be added to the change set more than once, either with the
-/// same or a different kind of change. It does not make sense, for example, for
-/// a source to be both added and removed, and it is redundant for a source to be
-/// marked as changed in its entirety and changed in some specific range.
-class ChangeSet {
-  /// A list containing the sources that have been added.
-  final List<Source> addedSources = new List<Source>();
-
-  /// A list containing the sources that have been changed.
-  final List<Source> changedSources = new List<Source>();
-
-  /// A table mapping the sources whose content has been changed to the current
-  /// content of those sources.
-  Map<Source, String> _changedContent = new HashMap<Source, String>();
-
-  /// A table mapping the sources whose content has been changed within a single
-  /// range to the current content of those sources and information about the
-  /// affected range.
-  final HashMap<Source, ChangeSet_ContentChange> changedRanges =
-      new HashMap<Source, ChangeSet_ContentChange>();
-
-  /// A list containing the sources that have been removed.
-  final List<Source> removedSources = new List<Source>();
-
-  /// A list containing the source containers specifying additional sources that
-  /// have been removed.
-  final List<SourceContainer> removedContainers = new List<SourceContainer>();
-
-  /// Return a table mapping the sources whose content has been changed to the
-  /// current content of those sources.
-  Map<Source, String> get changedContents => _changedContent;
-
-  /// Return `true` if this change set does not contain any changes.
-  bool get isEmpty =>
-      addedSources.isEmpty &&
-      changedSources.isEmpty &&
-      _changedContent.isEmpty &&
-      changedRanges.isEmpty &&
-      removedSources.isEmpty &&
-      removedContainers.isEmpty;
-
-  /// Record that the specified [source] has been added and that its content is
-  /// the default contents of the source.
-  void addedSource(Source source) {
-    addedSources.add(source);
-  }
-
-  /// Record that the specified [source] has been changed and that its content is
-  /// the given [contents].
-  void changedContent(Source source, String contents) {
-    _changedContent[source] = contents;
-  }
-
-  /// Record that the specified [source] has been changed and that its content is
-  /// the given [contents]. The [offset] is the offset into the current contents.
-  /// The [oldLength] is the number of characters in the original contents that
-  /// were replaced. The [newLength] is the number of characters in the
-  /// replacement text.
-  void changedRange(Source source, String contents, int offset, int oldLength,
-      int newLength) {
-    changedRanges[source] =
-        new ChangeSet_ContentChange(contents, offset, oldLength, newLength);
-  }
-
-  /// Record that the specified [source] has been changed. If the content of the
-  /// source was previously overridden, this has no effect (the content remains
-  /// overridden). To cancel (or change) the override, use [changedContent]
-  /// instead.
-  void changedSource(Source source) {
-    changedSources.add(source);
-  }
-
-  /// Record that the specified source [container] has been removed.
-  void removedContainer(SourceContainer container) {
-    if (container != null) {
-      removedContainers.add(container);
-    }
-  }
-
-  /// Record that the specified [source] has been removed.
-  void removedSource(Source source) {
-    if (source != null) {
-      removedSources.add(source);
-    }
-  }
-
-  @override
-  String toString() {
-    StringBuffer buffer = new StringBuffer();
-    bool needsSeparator =
-        _appendSources(buffer, addedSources, false, "addedSources");
-    needsSeparator = _appendSources(
-        buffer, changedSources, needsSeparator, "changedSources");
-    needsSeparator = _appendSources2(
-        buffer, _changedContent, needsSeparator, "changedContent");
-    needsSeparator =
-        _appendSources2(buffer, changedRanges, needsSeparator, "changedRanges");
-    needsSeparator = _appendSources(
-        buffer, removedSources, needsSeparator, "removedSources");
-    int count = removedContainers.length;
-    if (count > 0) {
-      if (removedSources.isEmpty) {
-        if (needsSeparator) {
-          buffer.write("; ");
-        }
-        buffer.write("removed: from ");
-        buffer.write(count);
-        buffer.write(" containers");
-      } else {
-        buffer.write(", and more from ");
-        buffer.write(count);
-        buffer.write(" containers");
-      }
-    }
-    return buffer.toString();
-  }
-
-  /// Append the given [sources] to the given [buffer], prefixed with the given
-  /// [label] and a separator if [needsSeparator] is `true`. Return `true` if
-  /// future lists of sources will need a separator.
-  bool _appendSources(StringBuffer buffer, List<Source> sources,
-      bool needsSeparator, String label) {
-    if (sources.isEmpty) {
-      return needsSeparator;
-    }
-    if (needsSeparator) {
-      buffer.write("; ");
-    }
-    buffer.write(label);
-    String prefix = " ";
-    for (Source source in sources) {
-      buffer.write(prefix);
-      buffer.write(source.fullName);
-      prefix = ", ";
-    }
-    return true;
-  }
-
-  /// Append the given [sources] to the given [builder], prefixed with the given
-  /// [label] and a separator if [needsSeparator] is `true`. Return `true` if
-  /// future lists of sources will need a separator.
-  bool _appendSources2(StringBuffer buffer, Map<Source, dynamic> sources,
-      bool needsSeparator, String label) {
-    if (sources.isEmpty) {
-      return needsSeparator;
-    }
-    if (needsSeparator) {
-      buffer.write("; ");
-    }
-    buffer.write(label);
-    String prefix = " ";
-    for (Source source in sources.keys.toSet()) {
-      buffer.write(prefix);
-      buffer.write(source.fullName);
-      prefix = ", ";
-    }
-    return true;
-  }
-}
-
-/// A change to the content of a source.
-class ChangeSet_ContentChange {
-  /// The new contents of the source.
-  final String contents;
-
-  /// The offset into the current contents.
-  final int offset;
-
-  /// The number of characters in the original contents that were replaced
-  final int oldLength;
-
-  /// The number of characters in the replacement text.
-  final int newLength;
-
-  /// Initialize a newly created change object to represent a change to the
-  /// content of a source. The [contents] is the new contents of the source. The
-  /// [offset] is the offset into the current contents. The [oldLength] is the
-  /// number of characters in the original contents that were replaced. The
-  /// [newLength] is the number of characters in the replacement text.
-  ChangeSet_ContentChange(
-      this.contents, this.offset, this.oldLength, this.newLength);
-}
-
-/// Additional behavior for an analysis context that is required by internal
-/// users of the context.
-abstract class InternalAnalysisContext implements AnalysisContext {
-  /// Sets the [TypeProvider] for this context.
-  void set typeProvider(TypeProvider typeProvider);
-}
-
-/// An object that can be used to receive information about errors within the
-/// analysis engine. Implementations usually write this information to a file,
-/// but can also record the information for later use (such as during testing) or
-/// even ignore the information.
-abstract class Logger {
-  /// A logger that ignores all logging.
-  static final Logger NULL = new NullLogger();
-
-  /// Log the given message as an error. The [message] is expected to be an
-  /// explanation of why the error occurred or what it means. The [exception] is
-  /// expected to be the reason for the error. At least one argument must be
-  /// provided.
-  void logError(String message, [CaughtException exception]);
-
-  /// Log the given informational message. The [message] is expected to be an
-  /// explanation of why the error occurred or what it means. The [exception] is
-  /// expected to be the reason for the error.
-  void logInformation(String message, [CaughtException exception]);
-}
-
-/// An implementation of [Logger] that does nothing.
-class NullLogger implements Logger {
-  @override
-  void logError(String message, [CaughtException exception]) {}
-
-  @override
-  void logInformation(String message, [CaughtException exception]) {}
-}
-
 /// Container with global [AnalysisContext] performance statistics.
 class PerformanceStatistics {
   /// The [PerformanceTag] for `package:analyzer`.
-  static PerformanceTag analyzer = new PerformanceTag('analyzer');
+  static PerformanceTag analyzer = PerformanceTag('analyzer');
 
   /// The [PerformanceTag] for time spent in reading files.
   static PerformanceTag io = analyzer.createChild('io');
@@ -1116,7 +856,7 @@ class PerformanceStatistics {
   static PerformanceTag parse = analyzer.createChild('parse');
 
   /// The [PerformanceTag] for time spent in resolving.
-  static PerformanceTag resolve = new PerformanceTag('resolve');
+  static PerformanceTag resolve = PerformanceTag('resolve');
 
   /// The [PerformanceTag] for time spent in error verifier.
   static PerformanceTag errors = analysis.createChild('errors');
@@ -1128,7 +868,7 @@ class PerformanceStatistics {
   static PerformanceTag lints = analysis.createChild('lints');
 
   /// The [PerformanceTag] for time spent computing cycles.
-  static PerformanceTag cycles = new PerformanceTag('cycles');
+  static PerformanceTag cycles = PerformanceTag('cycles');
 
   /// The [PerformanceTag] for time spent in summaries support.
   static PerformanceTag summary = analyzer.createChild('summary');

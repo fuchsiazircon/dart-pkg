@@ -4,8 +4,9 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/utils.dart';
+
+import '../analyzer.dart';
+import '../utils.dart';
 
 const _desc = r'Name extensions using UpperCamelCase.';
 
@@ -51,8 +52,8 @@ class _Visitor extends SimpleAstVisitor {
   _Visitor(this.rule);
 
   @override
-  visitExtensionDeclaration(ExtensionDeclaration node) {
-    SimpleIdentifier name = node.name;
+  void visitExtensionDeclaration(ExtensionDeclaration node) {
+    final name = node.name;
     if (name != null && !isCamelCase(name.name)) {
       rule.reportLint(name);
     }

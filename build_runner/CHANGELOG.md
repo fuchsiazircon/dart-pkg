@@ -1,3 +1,9 @@
+## 1.7.3
+
+- Improve the error message when a `--hostname` argument is invalid.
+- Require SDK version `2.6.0` to enable extension methods.
+- Allow the latest `stream_transform`.
+
 ## 1.7.2
 
 - Enable the native windows directory watcher by default.

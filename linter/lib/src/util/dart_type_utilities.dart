@@ -2,15 +2,13 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:collection';
-
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/element/member.dart'; // ignore: implementation_imports
 
-typedef bool AstNodePredicate(AstNode node);
+typedef AstNodePredicate = bool Function(AstNode node);
 
 class DartTypeUtilities {
   static bool extendsClass(DartType type, String className, String library) =>
@@ -34,7 +32,7 @@ class DartTypeUtilities {
         // bug in the analyzer causes FieldElements to not evaluate as
         // equivalent to equivalent FieldMembers. See
         // https://github.com/dart-lang/sdk/issues/35343.
-        return variable.baseElement;
+        return variable.declaration;
       } else {
         return variable;
       }
@@ -156,10 +154,10 @@ class DartTypeUtilities {
     if (type is! InterfaceType) {
       return false;
     }
-    InterfaceType interfaceType = type as InterfaceType;
+    final interfaceType = type as InterfaceType;
     bool predicate(InterfaceType i) =>
         definitions.any((d) => isInterface(i, d.name, d.library));
-    ClassElement element = interfaceType.element;
+    final element = interfaceType.element;
     return predicate(interfaceType) ||
         !element.isSynthetic && element.allSupertypes.any(predicate);
   }
@@ -169,9 +167,9 @@ class DartTypeUtilities {
     if (type is! InterfaceType) {
       return false;
     }
-    InterfaceType interfaceType = type as InterfaceType;
+    final interfaceType = type as InterfaceType;
     bool predicate(InterfaceType i) => isInterface(i, interface, library);
-    ClassElement element = interfaceType.element;
+    final element = interfaceType.element;
     return predicate(interfaceType) ||
         !element.isSynthetic && element.allSupertypes.any(predicate);
   }
@@ -306,7 +304,7 @@ class DartTypeUtilities {
       return false;
     }
     final name = node.declaredElement.name;
-    final ClassOrMixinDeclaration clazz = parent as ClassOrMixinDeclaration;
+    final clazz = parent as ClassOrMixinDeclaration;
     final classElement = clazz.declaredElement;
     final library = classElement.library;
     return classElement.allSupertypes
@@ -323,7 +321,7 @@ class DartTypeUtilities {
   /// predicate returns true, if not provided, all is included.
   static Iterable<AstNode> traverseNodesInDFS(AstNode node,
       {AstNodePredicate excludeCriteria}) {
-    LinkedHashSet<AstNode> nodes = LinkedHashSet();
+    final nodes = <AstNode>{};
     void recursiveCall(node) {
       if (node is AstNode &&
           (excludeCriteria == null || !excludeCriteria(node))) {
@@ -375,23 +373,23 @@ class DartTypeUtilities {
         typeSystem.isSubtypeOf(rightType, leftType)) {
       return false;
     }
-    Element leftElement = leftType.element;
-    Element rightElement = rightType.element;
-    if (leftElement is ClassElement && rightElement is ClassElement) {
-      // In this case, [leftElement] and [rightElement] each represent a class,
-      // like `int` or `List` or `Future<T>` or `Iterable<String>`.
-      if (isClass(leftType, rightElement.name, rightElement.library.name)) {
+    if (leftType is InterfaceType && rightType is InterfaceType) {
+      // In this case, [leftElement] and [rightElement] each represent
+      // the same class, like `int`, or `Iterable<String>`.
+      var leftElement = leftType.element;
+      var rightElement = rightType.element;
+      if (leftElement == rightElement) {
         // In this case, [leftElement] and [rightElement] represent the same
         // class, modulo generics, e.g. `List<int>` and `List<dynamic>`. Now we
         // need to check type arguments.
-        var leftTypeArguments = (leftType as ParameterizedType).typeArguments;
-        var rightTypeArguments = (rightType as ParameterizedType).typeArguments;
+        var leftTypeArguments = leftType.typeArguments;
+        var rightTypeArguments = rightType.typeArguments;
         if (leftTypeArguments.length != rightTypeArguments.length) {
           // I cannot think of how we would enter this block, but it guards
           // against RangeError below.
           return false;
         }
-        for (int i = 0; i < leftTypeArguments.length; i++) {
+        for (var i = 0; i < leftTypeArguments.length; i++) {
           // If any of the pair-wise type arguments are unrelated, then
           // [leftType] and [rightType] are unrelated.
           if (unrelatedTypes(
@@ -405,9 +403,10 @@ class DartTypeUtilities {
         return leftElement.supertype?.isObject == true ||
             leftElement.supertype != rightElement.supertype;
       }
-    } else if (leftElement is TypeParameterElement &&
-        rightElement is TypeParameterElement) {
-      return unrelatedTypes(typeSystem, leftElement.bound, rightElement.bound);
+    } else if (leftType is TypeParameterType &&
+        rightType is TypeParameterType) {
+      return unrelatedTypes(
+          typeSystem, leftType.element.bound, rightType.element.bound);
     } else if (leftType is FunctionType) {
       if (_isFunctionTypeUnrelatedToType(leftType, rightType)) {
         return true;
@@ -425,7 +424,7 @@ class DartTypeUtilities {
     if (type2 is FunctionType) {
       return false;
     }
-    Element element2 = type2.element;
+    final element2 = type2.element;
     if (element2 is ClassElement &&
         element2.lookUpConcreteMethod('call', element2.library) != null) {
       return false;

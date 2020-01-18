@@ -6,8 +6,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/utils.dart';
+
+import '../analyzer.dart';
+import '../utils.dart';
 
 const _desc = r'Specify type annotations.';
 
@@ -65,8 +66,8 @@ String _META_LIB_NAME = 'meta';
 /// type args.
 String _OPTIONAL_TYPE_ARGS_VAR_NAME = 'optionalTypeArgs';
 
-bool _isOptionallyParameterized(ParameterizedType type) {
-  List<ElementAnnotation> metadata = type.element?.metadata;
+bool _isOptionallyParameterized(InterfaceType type) {
+  final metadata = type.element?.metadata;
   if (metadata != null) {
     return metadata
         .any((ElementAnnotation a) => _isOptionalTypeArgs(a.element));
@@ -123,22 +124,22 @@ class _Visitor extends SimpleAstVisitor<void> {
     checkLiteral(literal);
   }
 
-  @override
-  void visitSetOrMapLiteral(SetOrMapLiteral literal) {
-    checkLiteral(literal);
-  }
-
-  // Future kernel API.
-  visitNamedType(NamedType namedType) {
-    DartType type = namedType.type;
-    if (type is ParameterizedType) {
-      if (type.typeParameters.isNotEmpty &&
+  void visitNamedType(NamedType namedType) {
+    final type = namedType.type;
+    if (type is InterfaceType) {
+      if (type.element.typeParameters.isNotEmpty &&
           namedType.typeArguments == null &&
           namedType.parent is! IsExpression &&
           !_isOptionallyParameterized(type)) {
         rule.reportLint(namedType);
       }
     }
+  }
+
+  // Future kernel API.
+  @override
+  void visitSetOrMapLiteral(SetOrMapLiteral literal) {
+    checkLiteral(literal);
   }
 
   @override

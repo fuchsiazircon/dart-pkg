@@ -4,11 +4,10 @@
 
 import 'dart:collection';
 
-import 'package:analyzer/dart/analysis/declared_variables.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/listener.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r"Don't use more than one case with same value.";
 
@@ -83,39 +82,32 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitSwitchStatement(SwitchStatement node) {
-    TypeProvider typeProvider = context.typeProvider;
-    TypeSystem typeSystem = context.typeSystem;
-    DeclaredVariables declaredVariables = context.declaredVariables;
+    final typeProvider = context.typeProvider;
 
     Map<DartObjectImpl, Expression> values =
         HashMap<DartObjectImpl, Expression>(
             equals: (DartObjectImpl key1, DartObjectImpl key2) {
-      DartObjectImpl equals = key1.isIdentical(typeProvider, key2);
+      final equals = key1.isIdentical(typeProvider, key2);
       return equals.isBool && equals.toBoolValue();
     });
 
-    final ConstantVisitor constantVisitor = ConstantVisitor(
-        ConstantEvaluationEngine(typeProvider, declaredVariables,
-            typeSystem: typeSystem),
-        ErrorReporter(
-            AnalysisErrorListener.NULL_LISTENER, rule.reporter.source));
-
-    for (SwitchMember member in node.members) {
+    for (var member in node.members) {
       if (member is SwitchCase) {
-        Expression expression = member.expression;
+        final expression = member.expression;
 
-        DartObjectImpl result = expression.accept(constantVisitor);
+        final result = context.evaluateConstant(expression);
+        final value = result.value as DartObjectImpl;
 
-        if (result == null) {
+        if (value == null) {
           continue;
         }
 
-        Expression duplicateValue = values[result];
+        final duplicateValue = values[value];
         if (duplicateValue != null) {
           rule.reportLintWithDescription(member,
               message(duplicateValue.toString(), expression.toString()));
         } else {
-          values[result] = expression;
+          values[value] = expression;
         }
       }
     }

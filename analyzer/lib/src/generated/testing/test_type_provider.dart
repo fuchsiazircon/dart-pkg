@@ -15,31 +15,37 @@ import 'package:analyzer/src/test_utilities/mock_sdk_elements.dart';
  * for the core library.
  */
 class TestTypeProvider extends TypeProviderImpl {
-  factory TestTypeProvider([
-    AnalysisContext context,
-    Object analysisDriver,
-    NullabilitySuffix nullabilitySuffix = NullabilitySuffix.star,
-  ]) {
-    context ??= _MockAnalysisContext();
-    var sdkElements = MockSdkElements(context, nullabilitySuffix);
+  factory TestTypeProvider({
+    bool isNonNullableByDefault = false,
+  }) {
+    var context = _MockAnalysisContext();
+    var sdkElements = MockSdkElements(
+      context,
+      isNonNullableByDefault ? NullabilitySuffix.none : NullabilitySuffix.star,
+    );
     return TestTypeProvider._(
-      nullabilitySuffix,
       sdkElements.coreLibrary,
       sdkElements.asyncLibrary,
+      isNonNullableByDefault,
     );
   }
 
   TestTypeProvider._(
-    NullabilitySuffix nullabilitySuffix,
     LibraryElement coreLibrary,
     LibraryElement asyncLibrary,
-  ) : super(coreLibrary, asyncLibrary, nullabilitySuffix: nullabilitySuffix);
+    bool isNonNullableByDefault,
+  ) : super(
+          coreLibrary: coreLibrary,
+          asyncLibrary: asyncLibrary,
+          isNonNullableByDefault: isNonNullableByDefault,
+        );
 }
 
 class _MockAnalysisContext implements AnalysisContext {
   @override
   final SourceFactory sourceFactory = _MockSourceFactory();
 
+  @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -52,6 +58,7 @@ class _MockSource implements Source {
   @override
   String get encoding => '$uri';
 
+  @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -62,5 +69,6 @@ class _MockSourceFactory implements SourceFactory {
     return _MockSource(uri);
   }
 
+  @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

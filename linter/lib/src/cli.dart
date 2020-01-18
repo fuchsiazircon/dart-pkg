@@ -5,14 +5,15 @@
 import 'dart:io';
 
 import 'package:analyzer/file_system/physical_file_system.dart';
-import 'package:analyzer/src/lint/config.dart'; //ignore: implementation_imports
-import 'package:analyzer/src/lint/io.dart'; //ignore: implementation_imports
-import 'package:analyzer/src/lint/linter.dart'; //ignore: implementation_imports
-import 'package:analyzer/src/lint/registry.dart'; //ignore: implementation_imports
+import 'package:analyzer/src/lint/config.dart'; // ignore: implementation_imports
+import 'package:analyzer/src/lint/io.dart'; // ignore: implementation_imports
+import 'package:analyzer/src/lint/linter.dart'; // ignore: implementation_imports
+import 'package:analyzer/src/lint/registry.dart'; // ignore: implementation_imports
 import 'package:args/args.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/formatter.dart';
-import 'package:linter/src/rules.dart';
+
+import 'analyzer.dart';
+import 'formatter.dart';
+import 'rules.dart';
 
 const processFileFailedExitCode = 65;
 
@@ -151,7 +152,7 @@ Future runLinter(List<String> args, LinterOptions initialLintOptions) async {
     ..packageConfigPath = packageConfigFile
     ..resourceProvider = PhysicalResourceProvider.INSTANCE;
 
-  List<File> filesToLint = [];
+  final filesToLint = <File>[];
   for (var path in options.rest) {
     filesToLint.addAll(collectFiles(path));
   }
@@ -165,7 +166,7 @@ Future runLinter(List<String> args, LinterOptions initialLintOptions) async {
 
   try {
     final timer = Stopwatch()..start();
-    Iterable<AnalysisErrorInfo> errors = await lintFiles(linter, filesToLint);
+    final errors = await lintFiles(linter, filesToLint);
     timer.stop();
 
     var commonRoot = getRoot(options.rest);

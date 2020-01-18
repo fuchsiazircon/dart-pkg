@@ -4,8 +4,9 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:linter/src/analyzer.dart';
-import 'package:linter/src/ast.dart';
+
+import '../analyzer.dart';
+import '../ast.dart';
 
 const _desc = r'Provide doc comments for all public APIs.';
 
@@ -54,7 +55,7 @@ class Bar {
 ```
 
 Advice for writing good doc comments can be found in the
-[Doc Writing Guidelines](https://www.dartlang.org/guides/language/effective-dart/documentation).
+[Doc Writing Guidelines](https://dart.dev/guides/language/effective-dart/documentation).
 
 ''';
 
@@ -87,7 +88,7 @@ class PackageApiDocs extends LintRule implements ProjectVisitor, NodeLintRule {
   }
 
   @override
-  visit(DartProject project) {
+  void visit(DartProject project) {
     this.project = project;
   }
 }
@@ -117,7 +118,7 @@ class _Visitor extends GeneralizingAstVisitor {
   ///  | [FieldDeclaration]
   ///  | [MethodDeclaration]
   @override
-  visitClassMember(ClassMember node) {
+  void visitClassMember(ClassMember node) {
     check(node);
   }
 
@@ -129,12 +130,12 @@ class _Visitor extends GeneralizingAstVisitor {
   ///  | [ClassTypeAlias]
   ///  | [FunctionTypeAlias]
   @override
-  visitCompilationUnitMember(CompilationUnitMember node) {
+  void visitCompilationUnitMember(CompilationUnitMember node) {
     check(node);
   }
 
   @override
-  visitNode(AstNode node) {
+  void visitNode(AstNode node) {
     // Don't visit children
   }
 }

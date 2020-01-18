@@ -5,7 +5,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:linter/src/analyzer.dart';
+
+import '../analyzer.dart';
 
 const _desc = r'Avoid returning null for void.';
 
@@ -16,7 +17,7 @@ const _details = r'''
 In a large variety of languages `void` as return type is used to indicate that
 a function doesn't return anything. Dart allows returning `null` in functions
 with `void` return type but it also allow using `return;` without specifying any
-value. To have a consistant way you should not return `null` and only use an
+value. To have a consistent way you should not return `null` and only use an
 empty return.
 
 **BAD:**
@@ -76,7 +77,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   void _visit(AstNode node, Expression expression) {
-    if (expression.staticType?.isDartCoreNull != true) {
+    if (expression is! NullLiteral) {
       return;
     }
 
@@ -101,7 +102,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       rule.reportLint(node);
     } else if (isAsync &&
         type.isDartAsyncFuture &&
-        (type as ParameterizedType).typeArguments.first.isVoid) {
+        (type as InterfaceType).typeArguments.first.isVoid) {
       rule.reportLint(node);
     }
   }

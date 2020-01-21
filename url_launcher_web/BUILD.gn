@@ -15,6 +15,6 @@ dart_library("url_launcher_web") {
     "//third_party/dart-pkg/pub/url_launcher_platform_interface",
     "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/git/flutter/packages/flutter",
-    "//third_party/dart-pkg/pub/flutter_web_plugins",
+    "//third_party/dart-pkg/git/flutter/packages/flutter_web_plugins",
   ]
 }

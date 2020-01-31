@@ -1,4 +1,4 @@
-# connectivity_macos
+# shared_preferences_macos
 
 The macos implementation of [`connectivity`].
 

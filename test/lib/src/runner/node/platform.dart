@@ -7,10 +7,9 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:async/async.dart';
+import 'package:package_config/package_config.dart';
 import 'package:multi_server_socket/multi_server_socket.dart';
 import 'package:node_preamble/preamble.dart' as preamble;
-import 'package:pedantic/pedantic.dart';
-import 'package:package_resolver/package_resolver.dart';
 import 'package:path/path.dart' as p;
 import 'package:stream_channel/stream_channel.dart';
 import 'package:yaml/yaml.dart';
@@ -33,6 +32,7 @@ import 'package:test_core/src/runner/plugin/environment.dart'; // ignore: implem
 import 'package:test_core/src/runner/plugin/platform_helpers.dart'; // ignore: implementation_imports
 
 import '../executable_settings.dart';
+import '../../util/package_map.dart';
 
 /// A platform that loads tests in Node.js processes.
 class NodePlatform extends PlatformPlugin
@@ -41,7 +41,7 @@ class NodePlatform extends PlatformPlugin
   final Configuration _config;
 
   /// The [CompilerPool] managing active instances of `dart2js`.
-  final _compilers = CompilerPool(["-Dnode=true", "--server-mode"]);
+  final _compilers = CompilerPool(['-Dnode=true', '--server-mode']);
 
   /// The temporary directory in which compiled JS is emitted.
   final _compiledDir = createTempDir();
@@ -53,38 +53,43 @@ class NodePlatform extends PlatformPlugin
   /// it.
   final _settings = {
     Runtime.nodeJS: ExecutableSettings(
-        linuxExecutable: "node",
-        macOSExecutable: "node",
-        windowsExecutable: "node.exe")
+        linuxExecutable: 'node',
+        macOSExecutable: 'node',
+        windowsExecutable: 'node.exe')
   };
 
   NodePlatform()
       : _config = Configuration.current,
         _http = Configuration.current.pubServeUrl == null ? null : HttpClient();
 
+  @override
   ExecutableSettings parsePlatformSettings(YamlMap settings) =>
       ExecutableSettings.parse(settings);
 
+  @override
   ExecutableSettings mergePlatformSettings(
           ExecutableSettings settings1, ExecutableSettings settings2) =>
       settings1.merge(settings2);
 
+  @override
   void customizePlatform(Runtime runtime, ExecutableSettings settings) {
     var oldSettings = _settings[runtime] ?? _settings[runtime.root];
     if (oldSettings != null) settings = oldSettings.merge(settings);
     _settings[runtime] = settings;
   }
 
+  @override
   StreamChannel loadChannel(String path, SuitePlatform platform) =>
       throw UnimplementedError();
 
+  @override
   Future<RunnerSuite> load(String path, SuitePlatform platform,
       SuiteConfiguration suiteConfig, Object message) async {
     var pair = await _loadChannel(path, platform.runtime, suiteConfig);
     var controller = deserializeSuite(
         path, platform, suiteConfig, PluginEnvironment(), pair.first, message);
 
-    controller.channel("test.node.mapper").sink.add(pair.last?.serialize());
+    controller.channel('test.node.mapper').sink.add(pair.last?.serialize());
 
     return await controller.suite;
   }
@@ -146,7 +151,7 @@ class NodePlatform extends PlatformPlugin
   Future<Pair<Process, StackTraceMapper>> _spawnNormalProcess(String testPath,
       Runtime runtime, SuiteConfiguration suiteConfig, int socketPort) async {
     var dir = Directory(_compiledDir).createTempSync('test_').path;
-    var jsPath = p.join(dir, p.basename(testPath) + ".node_test.dart.js");
+    var jsPath = p.join(dir, p.basename(testPath) + '.node_test.dart.js');
     await _compilers.compile('''
         import "package:test/src/bootstrap/node.dart";
 
@@ -168,8 +173,8 @@ class NodePlatform extends PlatformPlugin
       var mapPath = jsPath + '.map';
       mapper = JSStackTraceMapper(await File(mapPath).readAsString(),
           mapUrl: p.toUri(mapPath),
-          packageResolver: await PackageResolver.current.asSync,
-          sdkRoot: p.toUri(sdkDir));
+          sdkRoot: Uri.parse('org-dartlang-sdk:///sdk'),
+          packageMap: (await currentPackageConfig).toPackageMap());
     }
 
     return Pair(await _startProcess(runtime, jsPath, socketPort), mapper);
@@ -187,12 +192,11 @@ class NodePlatform extends PlatformPlugin
     var jsPath = p.join(precompiledPath, '$testPath.node_test.dart.js');
     if (!suiteConfig.jsTrace) {
       var mapPath = jsPath + '.map';
-      var resolver = await SyncPackageResolver.loadConfig(
-          p.toUri(p.join(precompiledPath, '.packages')));
       mapper = JSStackTraceMapper(await File(mapPath).readAsString(),
           mapUrl: p.toUri(mapPath),
-          packageResolver: resolver,
-          sdkRoot: p.toUri(sdkDir));
+          sdkRoot: Uri.parse('org-dartlang-sdk:///sdk'),
+          packageMap: (await findPackageConfig(Directory(precompiledPath)))
+              .toPackageMap());
     }
 
     return Pair(await _startProcess(runtime, jsPath, socketPort), mapper);
@@ -204,7 +208,7 @@ class NodePlatform extends PlatformPlugin
   Future<Pair<Process, StackTraceMapper>> _spawnPubServeProcess(String testPath,
       Runtime runtime, SuiteConfiguration suiteConfig, int socketPort) async {
     var dir = Directory(_compiledDir).createTempSync('test_').path;
-    var jsPath = p.join(dir, p.basename(testPath) + ".node_test.dart.js");
+    var jsPath = p.join(dir, p.basename(testPath) + '.node_test.dart.js');
     var url = _config.pubServeUrl.resolveUri(
         p.toUri(p.relative(testPath, from: 'test') + '.node_test.dart.js'));
 
@@ -216,8 +220,8 @@ class NodePlatform extends PlatformPlugin
       var mapUrl = url.replace(path: url.path + '.map');
       mapper = JSStackTraceMapper(await _get(mapUrl, testPath),
           mapUrl: mapUrl,
-          packageResolver: SyncPackageResolver.root('packages'),
-          sdkRoot: p.toUri('packages/\$sdk'));
+          sdkRoot: p.toUri('packages/\$sdk'),
+          packageMap: (await currentPackageConfig).toPackagesDirPackageMap());
     }
 
     return Pair(await _startProcess(runtime, jsPath, socketPort), mapper);
@@ -229,8 +233,8 @@ class NodePlatform extends PlatformPlugin
     var settings = _settings[runtime];
 
     var nodeModules = p.absolute('node_modules');
-    var nodePath = Platform.environment["NODE_PATH"];
-    nodePath = nodePath == null ? nodeModules : "$nodePath:$nodeModules";
+    var nodePath = Platform.environment['NODE_PATH'];
+    nodePath = nodePath == null ? nodeModules : '$nodePath:$nodeModules';
 
     try {
       return await Process.start(settings.executable,
@@ -239,7 +243,7 @@ class NodePlatform extends PlatformPlugin
     } catch (error, stackTrace) {
       await Future.error(
           ApplicationException(
-              "Failed to run ${runtime.name}: ${getErrorMessage(error)}"),
+              'Failed to run ${runtime.name}: ${getErrorMessage(error)}'),
           stackTrace);
       return null;
     }
@@ -259,8 +263,8 @@ class NodePlatform extends PlatformPlugin
 
         throw LoadException(
             suitePath,
-            "Error getting $url: ${response.statusCode} "
-            "${response.reasonPhrase}\n"
+            'Error getting $url: ${response.statusCode} '
+            '${response.reasonPhrase}\n'
             'Make sure "pub serve" is serving the test/ directory.');
       }
 
@@ -268,17 +272,18 @@ class NodePlatform extends PlatformPlugin
     } on IOException catch (error) {
       var message = getErrorMessage(error);
       if (error is SocketException) {
-        message = "${error.osError.message} "
-            "(errno ${error.osError.errorCode})";
+        message = '${error.osError.message} '
+            '(errno ${error.osError.errorCode})';
       }
 
       throw LoadException(
           suitePath,
-          "Error getting $url: $message\n"
+          'Error getting $url: $message\n'
           'Make sure "pub serve" is running.');
     }
   }
 
+  @override
   Future close() => _closeMemo.runOnce(() async {
         await _compilers.close();
 

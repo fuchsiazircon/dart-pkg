@@ -10,21 +10,30 @@ import '../utils.dart';
 class UrlStyle extends InternalStyle {
   UrlStyle();
 
+  @override
   final name = 'url';
+  @override
   final separator = '/';
   final separators = const ['/'];
 
   // Deprecated properties.
 
+  @override
   final separatorPattern = RegExp(r'/');
-  final needsSeparatorPattern = RegExp(r"(^[a-zA-Z][-+.a-zA-Z\d]*://|[^/])$");
-  final rootPattern = RegExp(r"[a-zA-Z][-+.a-zA-Z\d]*://[^/]*");
-  final relativeRootPattern = RegExp(r"^/");
+  @override
+  final needsSeparatorPattern = RegExp(r'(^[a-zA-Z][-+.a-zA-Z\d]*://|[^/])$');
+  @override
+  final rootPattern = RegExp(r'[a-zA-Z][-+.a-zA-Z\d]*://[^/]*');
+  @override
+  final relativeRootPattern = RegExp(r'^/');
 
+  @override
   bool containsSeparator(String path) => path.contains('/');
 
+  @override
   bool isSeparator(int codeUnit) => codeUnit == chars.slash;
 
+  @override
   bool needsSeparator(String path) {
     if (path.isEmpty) return false;
 
@@ -33,15 +42,16 @@ class UrlStyle extends InternalStyle {
 
     // A URI that's just "scheme://" needs an extra separator, despite ending
     // with "/".
-    return path.endsWith("://") && rootLength(path) == path.length;
+    return path.endsWith('://') && rootLength(path) == path.length;
   }
 
+  @override
   int rootLength(String path, {bool withDrive = false}) {
     if (path.isEmpty) return 0;
     if (isSeparator(path.codeUnitAt(0))) return 1;
 
     for (var i = 0; i < path.length; i++) {
-      var codeUnit = path.codeUnitAt(i);
+      final codeUnit = path.codeUnitAt(i);
       if (isSeparator(codeUnit)) return 0;
       if (codeUnit == chars.colon) {
         if (i == 0) return 0;
@@ -49,7 +59,7 @@ class UrlStyle extends InternalStyle {
         // The root part is up until the next '/', or the full path. Skip ':'
         // (and '//' if it exists) and search for '/' after that.
         if (path.startsWith('//', i + 1)) i += 3;
-        var index = path.indexOf('/', i);
+        final index = path.indexOf('/', i);
         if (index <= 0) return path.length;
 
         // file: URLs sometimes consider Windows drive letters part of the root.
@@ -64,13 +74,18 @@ class UrlStyle extends InternalStyle {
     return 0;
   }
 
+  @override
   bool isRootRelative(String path) =>
       path.isNotEmpty && isSeparator(path.codeUnitAt(0));
 
+  @override
   String getRelativeRoot(String path) => isRootRelative(path) ? '/' : null;
 
+  @override
   String pathFromUri(Uri uri) => uri.toString();
 
+  @override
   Uri relativePathToUri(String path) => Uri.parse(path);
+  @override
   Uri absolutePathToUri(String path) => Uri.parse(path);
 }

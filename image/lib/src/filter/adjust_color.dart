@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:typed_data';
 
 import '../color.dart';
 import '../image.dart';
@@ -40,7 +39,7 @@ import '../internal/clamp.dart';
 /// [amount] controls how much affect this filter has on the [src] image, where
 /// 0.0 has no effect and 1.0 has full effect.
 Image adjustColor(Image src,
-   {int blacks,
+    {int blacks,
     int whites,
     int mids,
     num contrast,
@@ -53,6 +52,13 @@ Image adjustColor(Image src,
   if (amount == 0.0) {
     return src;
   }
+
+  contrast = contrast != null ? contrast.clamp(0, 1) : null;
+  saturation = saturation != null ? saturation.clamp(0, 1) : null;
+  brightness = brightness != null ? brightness.clamp(0, 1) : null;
+  gamma = gamma != null ? gamma.clamp(0, 1000) : null;
+  exposure = exposure != null ? exposure.clamp(0, 1000) : null;
+  amount = amount != null ? amount.clamp(0, 1000) : null;
 
   const DEG_TO_RAD = 0.0174532925;
   const avgLumR = 0.5;
@@ -83,8 +89,8 @@ Image adjustColor(Image src,
     mb = 1.0 / (1.0 + 2.0 * (mb - 0.5));
   }
 
-  num invSaturation = saturation != null ? 1.0 - saturation : 0.0;
-  num invContrast = contrast != null ? 1.0 - contrast : 0.0;
+  num invSaturation = saturation != null ? 1.0 - saturation.clamp(0, 1) : 0.0;
+  num invContrast = contrast != null ? 1.0 - contrast.clamp(0, 1) : 0.0;
 
   if (exposure != null) {
     exposure = pow(2.0, exposure);
@@ -103,17 +109,17 @@ Image adjustColor(Image src,
     hueB = ((sqrt(3.0) * s - c) + 1.0) / 3.0;
   }
 
-  var invAmount = amount != null ? 1.0 - amount : 0.0;
+  var invAmount = amount != null ? 1.0 - amount.clamp(0, 1) : 0.0;
 
-  Uint8List pixels = src.getBytes();
-  for (int i = 0, len = pixels.length; i < len; i += 4) {
+  var pixels = src.getBytes();
+  for (var i = 0, len = pixels.length; i < len; i += 4) {
     num or = pixels[i] / 255.0;
     num og = pixels[i + 1] / 255.0;
     num ob = pixels[i + 2] / 255.0;
 
-    num r = or;
-    num g = og;
-    num b = ob;
+    var r = or;
+    var g = og;
+    var b = ob;
 
     if (br != null) {
       r = pow((r + br) * wr, mr);
@@ -122,13 +128,14 @@ Image adjustColor(Image src,
     }
 
     if (brightness != null && brightness != 1.0) {
-      r *= brightness;
-      g *= brightness;
-      b *= brightness;
+      var b = brightness.clamp(0, 1000);
+      r *= b;
+      g *= b;
+      b *= b;
     }
 
     if (saturation != null) {
-      num lum = r * lumCoeffR + g * lumCoeffG + b * lumCoeffB;
+      var lum = r * lumCoeffR + g * lumCoeffG + b * lumCoeffB;
 
       r = lum * invSaturation + r * saturation;
       g = lum * invSaturation + g * saturation;
@@ -154,9 +161,9 @@ Image adjustColor(Image src,
     }
 
     if (hue != null && hue != 0.0) {
-      num hr = r * hueR + g * hueG + b * hueB;
-      num hg = r * hueB + g * hueR + b * hueG;
-      num hb = r * hueG + g * hueB + b * hueR;
+      var hr = r * hueR + g * hueG + b * hueB;
+      var hg = r * hueB + g * hueR + b * hueG;
+      var hb = r * hueG + g * hueB + b * hueR;
 
       r = hr;
       g = hg;

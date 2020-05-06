@@ -4,6 +4,7 @@
 
 import 'dart:collection';
 
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/error_processor.dart';
@@ -430,14 +431,6 @@ class OptionsFileValidator {
       source,
       isNonNullableByDefault: false,
     );
-    if (AnalysisEngine.ANALYSIS_OPTIONS_FILE == source.shortName) {
-      reporter.reportError(AnalysisError(
-          source,
-          0, // offset
-          1, // length
-          AnalysisOptionsHintCode.DEPRECATED_ANALYSIS_OPTIONS_FILE_NAME,
-          [source.shortName]));
-    }
     _validators.forEach((OptionsValidator v) => v.validate(reporter, options));
     return recorder.errors;
   }
@@ -587,8 +580,6 @@ class TrueOrFalseValueErrorBuilder extends ErrorBuilder {
 }
 
 class _OptionsProcessor {
-  static final Map<String, Object> defaults = {'analyzer': {}};
-
   /**
    * Apply the options in the given [optionMap] to the given analysis [options].
    */
@@ -617,7 +608,9 @@ class _OptionsProcessor {
             enabledExperiments.add(experimentName);
           }
         }
-        options.enabledExperiments = enabledExperiments;
+        options.contextFeatures = FeatureSet.fromEnableFlags(
+          enabledExperiments,
+        );
       }
 
       // Process optional checks options.

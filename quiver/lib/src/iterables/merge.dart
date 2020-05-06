@@ -27,29 +27,31 @@ part of quiver.iterables;
 Iterable<T> merge<T>(Iterable<Iterable<T>> iterables, [Comparator<T> compare]) {
   if (iterables.isEmpty) return const <Null>[];
   if (iterables.every((i) => i.isEmpty)) return const <Null>[];
-  return new _Merge<T>(iterables, compare ?? Comparable.compare);
+  return _Merge<T>(iterables, compare ?? Comparable.compare);
 }
 
 class _Merge<T> extends IterableBase<T> {
+  _Merge(this._iterables, this._compare);
+
   final Iterable<Iterable<T>> _iterables;
   final Comparator<T> _compare;
 
-  _Merge(this._iterables, this._compare);
-
-  Iterator<T> get iterator => new _MergeIterator<T>(
+  @override
+  Iterator<T> get iterator => _MergeIterator<T>(
       _iterables.map((i) => i.iterator).toList(growable: false), _compare);
 
-  String toString() => this.toList().toString();
+  @override
+  String toString() => toList().toString();
 }
 
 /// Like [Iterator] but one element ahead.
 class _IteratorPeeker<T> {
-  final Iterator<T> _iterator;
-  bool _hasCurrent;
-
   _IteratorPeeker(Iterator<T> iterator)
       : _iterator = iterator,
         _hasCurrent = iterator.moveNext();
+
+  final Iterator<T> _iterator;
+  bool _hasCurrent;
 
   void moveNext() {
     _hasCurrent = _iterator.moveNext();
@@ -59,17 +61,18 @@ class _IteratorPeeker<T> {
 }
 
 class _MergeIterator<T> implements Iterator<T> {
+  _MergeIterator(List<Iterator<T>> iterators, this._compare)
+      : _peekers = iterators.map((i) => _IteratorPeeker(i)).toList();
+
   final List<_IteratorPeeker<T>> _peekers;
   final Comparator<T> _compare;
   T _current;
 
-  _MergeIterator(List<Iterator<T>> iterators, this._compare)
-      : _peekers = iterators.map((i) => new _IteratorPeeker(i)).toList();
-
+  @override
   bool moveNext() {
     // Pick the peeker that's peeking at the puniest piece
-    _IteratorPeeker<T> minIter = null;
-    for (var p in _peekers) {
+    _IteratorPeeker<T> minIter;
+    for (final p in _peekers) {
       if (p._hasCurrent) {
         if (minIter == null || _compare(p.current, minIter.current) < 0) {
           minIter = p;
@@ -85,5 +88,6 @@ class _MergeIterator<T> implements Iterator<T> {
     return true;
   }
 
+  @override
   T get current => _current;
 }

@@ -4,9 +4,8 @@
 
 import 'dart:async';
 
-import 'package:dwds/src/debugging/execution_context.dart';
-import 'package:path/path.dart' as p;
-
+import '../debugging/execution_context.dart';
+import '../loaders/strategy.dart';
 import '../utilities/dart_uri.dart';
 import '../utilities/shared.dart';
 import 'remote_debugger.dart';
@@ -18,6 +17,9 @@ class Modules {
   final ExecutionContext _executionContext;
   // The Dart server path to containing module.
   final _sourceToModule = <String, String>{};
+  // The Dart server path to library import uri
+  final _sourceToLibrary = <String, Uri>{};
+  var _moduleCompleter = Completer<void>();
 
   // The Chrome script ID to corresponding module.
   final _scriptIdToModule = <String, String>{};
@@ -25,15 +27,11 @@ class Modules {
   // The module to corresponding Chrome script ID.
   final _moduleToScriptId = <String, String>{};
 
-  final _moduleExtensionCompleter = Completer<String>();
-
-  Modules(this._remoteDebugger, this._root, this._executionContext);
-
-  /// Completes with the module extension i.e. `.ddc.js` or `.ddk.js`.
-  ///
-  /// We use the script parsed events from Chrome to determine this information.
-  // TODO(grouma) - Do something better here.
-  Future<String> get moduleExtension => _moduleExtensionCompleter.future;
+  Modules(
+    this._remoteDebugger,
+    String root,
+    this._executionContext,
+  ) : _root = root == '' ? '/' : root;
 
   /// Initializes the mapping from source to module.
   ///
@@ -43,6 +41,8 @@ class Modules {
     // We only clear the source to module mapping as script IDs may persist
     // across hot reloads.
     _sourceToModule.clear();
+    _sourceToLibrary.clear();
+    _moduleCompleter = Completer<void>();
   }
 
   /// Returns the module for the Chrome script ID.
@@ -55,96 +55,68 @@ class Modules {
 
   /// Returns the containing module for the provided Dart server path.
   Future<String> moduleForSource(String serverPath) async {
-    if (_sourceToModule.isEmpty) {
-      await _initializeMapping();
-    }
+    await _initializeMapping();
     return _sourceToModule[serverPath];
+  }
+
+  /// Returns the containing library importUri for the provided Dart server path.
+  Future<Uri> libraryForSource(String serverPath) async {
+    await _initializeMapping();
+    return _sourceToLibrary[serverPath];
+  }
+
+  // Returns mapping from server paths to library paths
+  Future<Map<String, String>> modules() async {
+    await _initializeMapping();
+    return _sourceToModule;
   }
 
   /// Checks if the [url] correspond to a module and stores meta data.
   Future<Null> noteModule(String url, String scriptId) async {
     var path = Uri.parse(url).path;
-    if (path == null ||
-        !(path.endsWith('.ddc.js') || path.endsWith('.ddk.js'))) {
-      return;
-    }
-
-    // TODO(grouma) - This is wonky. Find a better way.
-    if (!_moduleExtensionCompleter.isCompleted) {
-      if (path.endsWith('.ddc.js')) {
-        _moduleExtensionCompleter.complete('.ddc.js');
-      } else {
-        _moduleExtensionCompleter.complete('.ddk.js');
-      }
-    }
-
-    var module =
-        // Remove the DDC extension (e.g. .ddc.js) from the path.
-        _moduleFor(p.withoutExtension(p.withoutExtension(path)));
-
+    if (path == null) return;
+    var module = globalLoadStrategy.moduleForServerPath(path);
+    if (module == null) return;
     _scriptIdToModule[scriptId] = module;
     _moduleToScriptId[module] = scriptId;
   }
 
   /// Initializes [_sourceToModule].
   Future<void> _initializeMapping() async {
-    var expression = '''
+    if (!_moduleCompleter.isCompleted) {
+      // TODO(grouma) - We should talk to the compiler directly to greatly
+      // improve the performance here.
+      var collectMetaData = () async {
+        var expression = '''
     (function() {
-          var dart = $loadModule('dart_sdk').dart;
+          var dart = ${globalLoadStrategy.loadModuleSnippet}('dart_sdk').dart;
           var result = {};
           dart.getModuleNames().forEach(function(module){
             Object.keys(dart.getModuleLibraries(module)).forEach(
               function(script){
-                result[script] =  '/' + module;
+                result[script] = module;
             });
           });
           return result;
       })();
       ''';
-    var response =
-        await _remoteDebugger.sendCommand('Runtime.evaluate', params: {
-      'expression': expression,
-      'returnByValue': true,
-      'contextId': await _executionContext.id,
-    });
-    handleErrorIfPresent(response);
-    var value = response.result['result']['value'] as Map<String, dynamic>;
-    for (var dartScript in value.keys) {
-      if (!dartScript.endsWith('.dart')) continue;
-      _sourceToModule[DartUri(dartScript, _root).serverPath] = _moduleFor(
-          value[dartScript] as String,
-          skipRoot: dartScript.startsWith('org-dartlang-app:///'));
+        var response =
+            await _remoteDebugger.sendCommand('Runtime.evaluate', params: {
+          'expression': expression,
+          'returnByValue': true,
+          'contextId': await _executionContext.id,
+        });
+        handleErrorIfPresent(response);
+        var value = response.result['result']['value'] as Map<String, dynamic>;
+        for (var dartScript in value.keys) {
+          if (!dartScript.endsWith('.dart')) continue;
+          var serverPath = DartUri(dartScript, _root).serverPath;
+          _sourceToModule[serverPath] = value[dartScript] as String;
+          _sourceToLibrary[serverPath] = Uri.parse(dartScript);
+        }
+      };
+      _moduleCompleter.complete(collectMetaData());
     }
-  }
-
-  /// Returns the module for the provided path.
-  ///
-  /// Module are of the following form:
-  ///
-  ///   packages/foo/bar/module
-  ///   some/root/bar/module
-  ///
-  String _moduleFor(String path, {bool skipRoot}) {
-    skipRoot ??= false;
-    var result = '';
-    if (path.contains('/packages/')) {
-      result = 'packages/${path.split('/packages/').last}';
-    } else if (path.contains('/lib/')) {
-      var splitModule = path.split('/lib/').first.substring(1).split('/');
-      // Special case third_party/dart for Google3.
-      if (path.startsWith('/third_party/dart/')) {
-        splitModule = splitModule.skip(2).toList();
-      }
-      result = 'packages/${splitModule.join(".")}/${p.basename(path)}';
-    } else if (path.contains('/google3/')) {
-      result = path.split('/google3/').last;
-    } else if (path.startsWith('/')) {
-      path = path.substring(1);
-      if (skipRoot) {
-        path = path.split('/').skip(1).join('/');
-      }
-      result = path;
-    }
-    return result;
+    await _moduleCompleter.future;
   }
 }

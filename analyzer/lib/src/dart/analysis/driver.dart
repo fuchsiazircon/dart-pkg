@@ -11,11 +11,13 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/analysis/session.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart' show LibraryElement;
+import 'package:analyzer/dart/element/null_safety_understanding_flag.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/src/context/context_root.dart';
+import 'package:analyzer/src/context/packages.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
 import 'package:analyzer/src/dart/analysis/feature_set_provider.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
@@ -89,7 +91,7 @@ typedef WorkToWaitAfterComputingResult = Future<void> Function(String path);
 /// TODO(scheglov) Clean up the list of implicitly analyzed files.
 class AnalysisDriver implements AnalysisDriverGeneric {
   /// The version of data format, should be incremented on every format change.
-  static const int DATA_VERSION = 94;
+  static const int DATA_VERSION = 101;
 
   /// The length of the list returned by [_computeDeclaredVariablesSignature].
   static const int _declaredVariablesSignatureLength = 4;
@@ -129,6 +131,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   /// The analysis options to analyze with.
   AnalysisOptionsImpl _analysisOptions;
+
+  /// The [Packages] object with packages and their language versions.
+  Packages _packages;
 
   /// The [SourceFactory] is used to resolve URIs to paths and restore URIs
   /// from file paths.
@@ -285,11 +290,13 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       this.contextRoot,
       SourceFactory sourceFactory,
       this._analysisOptions,
-      {this.disableChangesAndCacheAllResults = false,
+      {Packages packages,
+      this.disableChangesAndCacheAllResults = false,
       this.enableIndex = false,
       SummaryDataStore externalSummaries,
       bool retainDataForTesting = false})
       : _logger = logger,
+        _packages = packages ?? Packages.empty,
         _sourceFactory = sourceFactory,
         _externalSummaries = externalSummaries,
         testingData = retainDataForTesting ? TestingData() : null {
@@ -438,7 +445,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         _unitElementRequestedParts.isNotEmpty) {
       return AnalysisDriverPriority.general;
     }
-    _libraryContext = null;
+    _clearLibraryContext();
     return AnalysisDriverPriority.nothing;
   }
 
@@ -487,10 +494,16 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   ///
   /// At least one of the optional parameters should be provided, but only those
   /// that represent state that has actually changed need be provided.
-  void configure(
-      {AnalysisOptions analysisOptions, SourceFactory sourceFactory}) {
+  void configure({
+    AnalysisOptions analysisOptions,
+    Packages packages,
+    SourceFactory sourceFactory,
+  }) {
     if (analysisOptions != null) {
       _analysisOptions = analysisOptions;
+    }
+    if (packages != null) {
+      _packages = packages;
     }
     if (sourceFactory != null) {
       _sourceFactory = sourceFactory;
@@ -542,9 +555,10 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// This method does not use analysis priorities, and must not be used in
   /// interactive analysis, such as Analysis Server or its plugins.
   Future<ErrorsResult> getErrors(String path) async {
-    // TODO(brianwilkerson) Determine whether this await is necessary.
-    await null;
     _throwIfNotAbsolutePath(path);
+    if (!_fsState.hasUri(path)) {
+      return null;
+    }
 
     // Ask the analysis result without unit, so return cached errors.
     // If no cached analysis result, it will be computed.
@@ -816,11 +830,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   ///
   /// The [path] must be absolute and normalized.
   Future<SourceKind> getSourceKind(String path) async {
-    // TODO(brianwilkerson) Determine whether this await is necessary.
-    await null;
     _throwIfNotAbsolutePath(path);
     if (AnalysisEngine.isDartFileName(path)) {
-      FileState file = _fsState.getFileForPath(path);
+      FileState file = _fileTracker.verifyApiSignature(path);
       return file.isPart ? SourceKind.PART : SourceKind.LIBRARY;
     }
     return null;
@@ -894,8 +906,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// produced through the [results] stream (just because it is not a fully
   /// resolved unit).
   Future<ParsedUnitResult> parseFile(String path) async {
-    // TODO(brianwilkerson) Determine whether this await is necessary.
-    await null;
     return parseFileSync(path);
   }
 
@@ -919,8 +929,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   @override
   Future<void> performWork() async {
-    // TODO(brianwilkerson) Determine whether this await is necessary.
-    await null;
     if (_fileTracker.verifyChangedFilesIfNeeded()) {
       return;
     }
@@ -945,6 +953,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         _fileTracker.fileWasAnalyzed(path);
         _resultController.add(result);
       } catch (exception, stackTrace) {
+        _reportException(path, exception, stackTrace);
         _fileTracker.fileWasAnalyzed(path);
         _requestedFiles.remove(path).forEach((completer) {
           completer.completeError(exception, stackTrace);
@@ -1104,6 +1113,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         _partsToAnalyze.remove(path);
         _resultController.add(result);
       } catch (exception, stackTrace) {
+        _reportException(path, exception, stackTrace);
         _partsToAnalyze.remove(path);
         _requestedParts.remove(path).forEach((completer) {
           completer.completeError(exception, stackTrace);
@@ -1163,7 +1173,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     _throwIfNotAbsolutePath(path);
     _throwIfChangesAreNotAllowed();
     _fileTracker.removeFile(path);
-    _libraryContext = null;
+    _clearLibraryContext();
     _priorityResults.clear();
   }
 
@@ -1178,7 +1188,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// Implementation for [changeFile].
   void _changeFile(String path) {
     _fileTracker.changeFile(path);
-    _libraryContext = null;
+    _clearLibraryContext();
     _priorityResults.clear();
   }
 
@@ -1186,9 +1196,19 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// of state.
   void _changeHook(String path) {
     _createNewSession(path);
-    _libraryContext = null;
+    _clearLibraryContext();
     _priorityResults.clear();
     _scheduler.notify(this);
+  }
+
+  /// Clear the library context and any related data structures. Mostly we do
+  /// this to reduce memory consumption. The library context holds to every
+  /// library that was resynthesized, but after some initial analysis we might
+  /// not get again to many of these libraries. So, we should clear the context
+  /// periodically.
+  void _clearLibraryContext() {
+    _libraryContext = null;
+    _currentSession.clearHierarchies();
   }
 
   /// There was an exception during a file analysis, we don't know why.
@@ -1196,7 +1216,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// the library context state. Reset the library context, and hope that
   /// we will solve the inconsistency while loading / building summaries.
   void _clearLibraryContextAfterException() {
-    _libraryContext = null;
+    _clearLibraryContext();
   }
 
   /// Return the cached or newly computed analysis result of the file with the
@@ -1213,6 +1233,21 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// the resolved signature of the file in its library is the same as the one
   /// that was the most recently produced to the client.
   AnalysisResult _computeAnalysisResult(String path,
+      {bool withUnit = false,
+      bool asIsIfPartWithoutLibrary = false,
+      bool skipIfSameSignature = false}) {
+    return NullSafetyUnderstandingFlag.enableNullSafetyTypes(() {
+      return _computeAnalysisResult2(
+        path,
+        withUnit: withUnit,
+        asIsIfPartWithoutLibrary: asIsIfPartWithoutLibrary,
+        skipIfSameSignature: skipIfSameSignature,
+      );
+    });
+  }
+
+  /// Unwrapped implementation of [_computeAnalysisResult].
+  AnalysisResult _computeAnalysisResult2(String path,
       {bool withUnit = false,
       bool asIsIfPartWithoutLibrary = false,
       bool skipIfSameSignature = false}) {
@@ -1446,9 +1481,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
     var featureSetProvider = FeatureSetProvider.build(
       resourceProvider: resourceProvider,
-      contextRoot: contextRoot,
-      sourceFactory: _sourceFactory,
-      defaultFeatureSet: _analysisOptions.contextFeatures,
+      packages: _packages,
+      packageDefaultFeatureSet: _analysisOptions.contextFeatures,
+      nonPackageDefaultFeatureSet: _analysisOptions.nonPackageFeatureSet,
     );
 
     _fsState = FileSystemState(
@@ -1472,25 +1507,28 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   LibraryContext _createLibraryContext(FileState library) {
     if (_libraryContext != null) {
       if (_libraryContext.pack()) {
-        _libraryContext = null;
+        _clearLibraryContext();
       }
     }
 
-    if (_libraryContext == null) {
-      _libraryContext = LibraryContext(
-        session: currentSession,
-        logger: _logger,
-        fsState: fsState,
-        byteStore: _byteStore,
-        analysisOptions: _analysisOptions,
-        declaredVariables: declaredVariables,
-        sourceFactory: _sourceFactory,
-        externalSummaries: _externalSummaries,
-        targetLibrary: library,
-      );
-    } else {
-      _libraryContext.load2(library);
-    }
+    NullSafetyUnderstandingFlag.enableNullSafetyTypes(() {
+      if (_libraryContext == null) {
+        _libraryContext = LibraryContext(
+          session: currentSession,
+          logger: _logger,
+          fsState: fsState,
+          byteStore: _byteStore,
+          analysisOptions: _analysisOptions,
+          declaredVariables: declaredVariables,
+          sourceFactory: _sourceFactory,
+          externalSummaries: _externalSummaries,
+          targetLibrary: library,
+        );
+      } else {
+        _libraryContext.load2(library);
+      }
+    });
+
     return _libraryContext;
   }
 
@@ -1560,35 +1598,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       FileState file, List<AnalysisDriverUnitError> serialized) {
     List<AnalysisError> errors = <AnalysisError>[];
     for (AnalysisDriverUnitError error in serialized) {
-      String errorName = error.uniqueName;
-      ErrorCode errorCode =
-          errorCodeByUniqueName(errorName) ?? _lintCodeByUniqueName(errorName);
-      if (errorCode == null) {
-        // This could fail because the error code is no longer defined, or, in
-        // the case of a lint rule, if the lint rule has been disabled since the
-        // errors were written.
-        AnalysisEngine.instance.instrumentationService
-            .logError('No error code for "$error" in "$file"');
-      } else {
-        List<DiagnosticMessageImpl> contextMessages;
-        if (error.contextMessages.isNotEmpty) {
-          contextMessages = <DiagnosticMessageImpl>[];
-          for (var message in error.contextMessages) {
-            contextMessages.add(DiagnosticMessageImpl(
-                filePath: message.filePath,
-                length: message.length,
-                message: message.message,
-                offset: message.offset));
-          }
-        }
-        errors.add(AnalysisError.forValues(
-            file.source,
-            error.offset,
-            error.length,
-            errorCode,
-            error.message,
-            error.correction.isEmpty ? null : error.correction,
-            contextMessages: contextMessages ?? const []));
+      var analysisError = ErrorEncoding.decode(file.source, error);
+      if (analysisError != null) {
+        errors.add(analysisError);
       }
     }
     return errors;
@@ -1607,24 +1619,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     signature.addString(library.transitiveSignature);
     signature.addString(file.contentHash);
     return signature.toHex();
-  }
-
-  /// Return the lint code with the given [errorName], or `null` if there is no
-  /// lint registered with that name.
-  ErrorCode _lintCodeByUniqueName(String errorName) {
-    const String lintPrefix = 'LintCode.';
-    if (errorName.startsWith(lintPrefix)) {
-      String lintName = errorName.substring(lintPrefix.length);
-      return linter.Registry.ruleRegistry.getRule(lintName)?.lintCode;
-    }
-
-    const String lintPrefixOld = '_LintCode.';
-    if (errorName.startsWith(lintPrefixOld)) {
-      String lintName = errorName.substring(lintPrefixOld.length);
-      return linter.Registry.ruleRegistry.getRule(lintName)?.lintCode;
-    }
-
-    return null;
   }
 
   /// We detected that one of the required `dart` libraries is missing.
@@ -1658,7 +1652,15 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       contextKey = state.contextKey;
     }
     CaughtException caught = CaughtException(exception, stackTrace);
-    _exceptionController.add(ExceptionResult(path, caught, contextKey));
+    String fileContent = _fsState.getFileForPath(path).content;
+    _exceptionController.add(
+      ExceptionResult(
+        filePath: path,
+        fileContent: fileContent,
+        exception: caught,
+        contextKey: contextKey,
+      ),
+    );
   }
 
   /// Serialize the given [resolvedUnit] errors and index into bytes.
@@ -1669,24 +1671,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         : AnalysisDriverUnitIndexBuilder();
     return AnalysisDriverResolvedUnitBuilder(
             errors: errors.map((error) {
-              List<DiagnosticMessageBuilder> contextMessages;
-              if (error.contextMessages != null) {
-                contextMessages = <DiagnosticMessageBuilder>[];
-                for (var message in error.contextMessages) {
-                  contextMessages.add(DiagnosticMessageBuilder(
-                      filePath: message.filePath,
-                      length: message.length,
-                      message: message.message,
-                      offset: message.offset));
-                }
-              }
-              return AnalysisDriverUnitErrorBuilder(
-                  offset: error.offset,
-                  length: error.length,
-                  uniqueName: error.errorCode.uniqueName,
-                  message: error.message,
-                  correction: error.correction,
-                  contextMessages: contextMessages);
+              return ErrorEncoding.encode(error);
             }).toList(),
             index: index)
         .toBuffer();
@@ -1913,6 +1898,17 @@ class AnalysisDriverScheduler {
     _run();
   }
 
+  /// Usually we transition status to analyzing only if there are files to
+  /// analyze. However when used in the server, there are rare cases when
+  /// analysis roots don't have any Dart files, but for consistency we still
+  /// want to get status to transition to analysis, and back to idle.
+  void transitionToAnalyzingToIdleIfNoFilesToAnalyze() {
+    if (!_hasFilesToAnalyze) {
+      _statusSupport.transitionToAnalyzing();
+      _statusSupport.transitionToIdle();
+    }
+  }
+
   /// Return a future that will be completed the next time the status is idle.
   ///
   /// If the status is currently idle, the returned future will be signaled
@@ -2070,12 +2066,103 @@ abstract class DriverWatcher {
   void removedDriver(AnalysisDriver driver);
 }
 
+class ErrorEncoding {
+  static AnalysisError decode(
+    Source source,
+    AnalysisDriverUnitError error,
+  ) {
+    String errorName = error.uniqueName;
+    ErrorCode errorCode =
+        errorCodeByUniqueName(errorName) ?? _lintCodeByUniqueName(errorName);
+    if (errorCode == null) {
+      // This could fail because the error code is no longer defined, or, in
+      // the case of a lint rule, if the lint rule has been disabled since the
+      // errors were written.
+      AnalysisEngine.instance.instrumentationService
+          .logError('No error code for "$error" in "$source"');
+      return null;
+    }
+
+    List<DiagnosticMessageImpl> contextMessages;
+    if (error.contextMessages.isNotEmpty) {
+      contextMessages = <DiagnosticMessageImpl>[];
+      for (var message in error.contextMessages) {
+        contextMessages.add(
+          DiagnosticMessageImpl(
+            filePath: message.filePath,
+            length: message.length,
+            message: message.message,
+            offset: message.offset,
+          ),
+        );
+      }
+    }
+
+    return AnalysisError.forValues(
+      source,
+      error.offset,
+      error.length,
+      errorCode,
+      error.message,
+      error.correction.isEmpty ? null : error.correction,
+      contextMessages: contextMessages ?? const [],
+    );
+  }
+
+  static AnalysisDriverUnitErrorBuilder encode(AnalysisError error) {
+    List<DiagnosticMessageBuilder> contextMessages;
+    if (error.contextMessages != null) {
+      contextMessages = <DiagnosticMessageBuilder>[];
+      for (var message in error.contextMessages) {
+        contextMessages.add(
+          DiagnosticMessageBuilder(
+            filePath: message.filePath,
+            length: message.length,
+            message: message.message,
+            offset: message.offset,
+          ),
+        );
+      }
+    }
+
+    return AnalysisDriverUnitErrorBuilder(
+      offset: error.offset,
+      length: error.length,
+      uniqueName: error.errorCode.uniqueName,
+      message: error.message,
+      correction: error.correction,
+      contextMessages: contextMessages,
+    );
+  }
+
+  /// Return the lint code with the given [errorName], or `null` if there is no
+  /// lint registered with that name.
+  static ErrorCode _lintCodeByUniqueName(String errorName) {
+    const String lintPrefix = 'LintCode.';
+    if (errorName.startsWith(lintPrefix)) {
+      String lintName = errorName.substring(lintPrefix.length);
+      return linter.Registry.ruleRegistry.getRule(lintName)?.lintCode;
+    }
+
+    const String lintPrefixOld = '_LintCode.';
+    if (errorName.startsWith(lintPrefixOld)) {
+      String lintName = errorName.substring(lintPrefixOld.length);
+      return linter.Registry.ruleRegistry.getRule(lintName)?.lintCode;
+    }
+
+    return null;
+  }
+}
+
 /// Exception that happened during analysis.
 class ExceptionResult {
   /// The path of the file being analyzed when the [exception] happened.
   ///
   /// Absolute and normalized.
-  final String path;
+  final String filePath;
+
+  /// The path of the file being analyzed when the [exception] happened.
+  final String fileContent;
 
   /// The exception during analysis of the file with the [path].
   final CaughtException exception;
@@ -2086,7 +2173,12 @@ class ExceptionResult {
   /// number of context to store was reached, etc.
   final String contextKey;
 
-  ExceptionResult(this.path, this.exception, this.contextKey);
+  ExceptionResult({
+    @required this.filePath,
+    @required this.fileContent,
+    @required this.exception,
+    @required this.contextKey,
+  });
 }
 
 /// Worker in [AnalysisDriverScheduler].

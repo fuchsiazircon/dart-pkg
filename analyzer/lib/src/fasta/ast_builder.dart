@@ -8,7 +8,6 @@ import 'package:_fe_analyzer_shared/src/messages/codes.dart'
         Message,
         MessageCode,
         messageConstConstructorWithBody,
-        messageConstructorWithReturnType,
         messageConstructorWithTypeParameters,
         messageDirectiveAfterDeclaration,
         messageExpectedStatement,
@@ -21,6 +20,7 @@ import 'package:_fe_analyzer_shared/src/messages/codes.dart'
         messageMissingAssignableSelector,
         messageNativeClauseShouldBeAnnotation,
         messageTypedefNotFunction,
+        messageOperatorWithTypeParameters,
         templateDuplicateLabelInSwitchStatement,
         templateExpectedButGot,
         templateExpectedIdentifier,
@@ -43,9 +43,9 @@ import 'package:_fe_analyzer_shared/src/parser/stack_listener.dart'
 import 'package:_fe_analyzer_shared/src/scanner/errors.dart'
     show translateErrorToken;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart' hide StringToken;
-import 'package:_fe_analyzer_shared/src/scanner/token_constants.dart';
 import 'package:_fe_analyzer_shared/src/scanner/token.dart'
     show SyntheticStringToken, SyntheticToken;
+import 'package:_fe_analyzer_shared/src/scanner/token_constants.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/ast_factory.dart' show AstFactory;
@@ -77,11 +77,6 @@ class AstBuilder extends StackListener {
 
   @override
   final Uri uri;
-
-  @override
-  dynamic internalProblem(Message message, int charOffset, Uri uri) {
-    throw UnsupportedError(message.message);
-  }
 
   /// The parser that uses this listener, used to parse optional parts, e.g.
   /// `native` support.
@@ -672,7 +667,7 @@ class AstBuilder extends StackListener {
     FormalParameterList parameters = pop();
     TypeParameterList typeParameters = pop();
     var name = pop();
-    TypeAnnotation returnType = pop();
+    pop(); // return type
     _Modifiers modifiers = pop();
     List<Annotation> metadata = pop();
     Comment comment = _findComment(metadata, beginToken);
@@ -704,6 +699,8 @@ class AstBuilder extends StackListener {
       prefixOrName = name.prefix;
       period = name.period;
       nameOrNull = name.identifier;
+    } else if (name is _OperatorName) {
+      prefixOrName = name.name;
     } else {
       throw UnimplementedError(
           'name is an instance of ${name.runtimeType} in endClassConstructor');
@@ -721,11 +718,6 @@ class AstBuilder extends StackListener {
       Token bodyToken = body.beginToken ?? modifiers.constKeyword;
       handleRecoverableError(
           messageConstConstructorWithBody, bodyToken, bodyToken);
-    }
-    if (returnType != null) {
-      // This error is also reported in OutlineBuilder.endMethod
-      handleRecoverableError(messageConstructorWithReturnType,
-          returnType.beginToken, returnType.beginToken);
     }
     ConstructorDeclaration constructor = ast.constructorDeclaration(
         comment,
@@ -892,6 +884,10 @@ class AstBuilder extends StackListener {
     } else if (name is _OperatorName) {
       operatorKeyword = name.operatorKeyword;
       nameId = name.name;
+      if (typeParameters != null) {
+        handleRecoverableError(messageOperatorWithTypeParameters,
+            typeParameters.beginToken, typeParameters.endToken);
+      }
     } else {
       throw UnimplementedError(
           'name is an instance of ${name.runtimeType} in endClassMethod');
@@ -1469,6 +1465,12 @@ class AstBuilder extends StackListener {
       TypeAnnotation returnType = pop();
       List<Annotation> metadata = pop();
       Comment comment = _findComment(metadata, typedefKeyword);
+
+      // TODO(scheglov) https://github.com/dart-lang/sdk/issues/41023
+      if (parameters == null) {
+        throw StateError('FunctionTypeAlias without parameters.');
+      }
+
       declarations.add(ast.functionTypeAlias(comment, metadata, typedefKeyword,
           returnType, name, typeParameters, parameters, semicolon));
     } else {
@@ -1497,6 +1499,9 @@ class AstBuilder extends StackListener {
   @override
   void endFunctionTypedFormalParameter(Token nameToken, Token question) {
     debugEvent("FunctionTypedFormalParameter");
+    if (!enableNonNullable) {
+      reportErrorIfNullableType(question);
+    }
 
     FormalParameterList formalParameters = pop();
     TypeAnnotation returnType = pop();
@@ -1648,6 +1653,13 @@ class AstBuilder extends StackListener {
       Token awaitKeyword, Token endToken, MessageCode errorCode) {
     debugEvent("InvalidAwaitExpression");
     endAwaitExpression(awaitKeyword, endToken);
+  }
+
+  @override
+  void endInvalidYieldStatement(Token yieldKeyword, Token starToken,
+      Token endToken, MessageCode errorCode) {
+    debugEvent("InvalidYieldStatement");
+    endYieldStatement(yieldKeyword, starToken, endToken);
   }
 
   @override
@@ -2249,6 +2261,14 @@ class AstBuilder extends StackListener {
   }
 
   @override
+  void beginAsOperatorType(Token asOperator) {}
+
+  @override
+  void endAsOperatorType(Token asOperator) {
+    debugEvent("AsOperatorType");
+  }
+
+  @override
   void handleAsOperator(Token asOperator) {
     assert(optional('as', asOperator));
     debugEvent("AsOperator");
@@ -2673,7 +2693,7 @@ class AstBuilder extends StackListener {
       }
     } else if (context == IdentifierContext.enumValueDeclaration) {
       List<Annotation> metadata = pop();
-      Comment comment = _findComment(null, token);
+      Comment comment = _findComment(metadata, token);
       push(ast.enumConstantDeclaration(comment, metadata, identifier));
     } else {
       push(identifier);
@@ -2705,11 +2725,16 @@ class AstBuilder extends StackListener {
   }
 
   @override
-  void handleIndexedExpression(Token leftBracket, Token rightBracket) {
+  void handleIndexedExpression(
+      Token question, Token leftBracket, Token rightBracket) {
     assert(optional('[', leftBracket) ||
         (enableNonNullable && optional('?.[', leftBracket)));
     assert(optional(']', rightBracket));
     debugEvent("IndexedExpression");
+
+    if (!enableNonNullable) {
+      reportErrorIfNullableType(question);
+    }
 
     Expression index = pop();
     Expression target = pop();
@@ -2717,13 +2742,21 @@ class AstBuilder extends StackListener {
       CascadeExpression receiver = pop();
       Token token = peek();
       push(receiver);
-      IndexExpression expression = ast.indexExpressionForCascade(
-          token, leftBracket, index, rightBracket);
+      IndexExpression expression = ast.indexExpressionForCascade2(
+          period: token,
+          question: question,
+          leftBracket: leftBracket,
+          index: index,
+          rightBracket: rightBracket);
       assert(expression.isCascaded);
       push(expression);
     } else {
-      push(ast.indexExpressionForTarget(
-          target, leftBracket, index, rightBracket));
+      push(ast.indexExpressionForTarget2(
+          target: target,
+          question: question,
+          leftBracket: leftBracket,
+          index: index,
+          rightBracket: rightBracket));
     }
   }
 
@@ -3297,7 +3330,7 @@ class AstBuilder extends StackListener {
   }
 
   @override
-  void handleStringJuxtaposition(int literalCount) {
+  void handleStringJuxtaposition(Token startToken, int literalCount) {
     debugEvent("StringJuxtaposition");
 
     push(ast.adjacentStrings(popTypedList(literalCount)));
@@ -3419,6 +3452,24 @@ class AstBuilder extends StackListener {
     handleType(voidKeyword, null);
   }
 
+  @override
+  void handleVoidKeywordWithTypeArguments(Token voidKeyword) {
+    assert(optional('void', voidKeyword));
+    debugEvent("VoidKeywordWithTypeArguments");
+    TypeArgumentList arguments = pop();
+
+    // TODO(paulberry): is this sufficient, or do we need to hook the "void"
+    // keyword up to an element?
+    handleIdentifier(voidKeyword, IdentifierContext.typeReference);
+    push(arguments);
+    handleType(voidKeyword, null);
+  }
+
+  @override
+  dynamic internalProblem(Message message, int charOffset, Uri uri) {
+    throw UnsupportedError(message.message);
+  }
+
   /// Return `true` if [token] is either `null` or is the symbol or keyword
   /// [value].
   bool optionalOrNull(String value, Token token) {
@@ -3526,12 +3577,36 @@ class AstBuilder extends StackListener {
     }
   }
 
+  void reportErrorIfNullableType(Token questionMark) {
+    if (questionMark != null) {
+      assert(optional('?', questionMark));
+      handleRecoverableError(
+          templateExperimentNotEnabled.withArguments('non-nullable'),
+          questionMark,
+          questionMark);
+    }
+  }
+
   void reportErrorIfSuper(Expression expression) {
     if (expression is SuperExpression) {
       // This error is also reported by the body builder.
       handleRecoverableError(messageMissingAssignableSelector,
           expression.beginToken, expression.endToken);
     }
+  }
+
+  void reportNonNullableModifierError(Token modifierToken) {
+    if (modifierToken != null) {
+      handleRecoverableError(
+          templateExperimentNotEnabled.withArguments('non-nullable'),
+          modifierToken,
+          modifierToken);
+    }
+  }
+
+  void reportNonNullAssertExpressionNotEnabled(Token bang) {
+    handleRecoverableError(
+        templateExperimentNotEnabled.withArguments('non-nullable'), bang, bang);
   }
 
   Comment _findComment(List<Annotation> metadata, Token tokenAfterMetadata) {

@@ -48,13 +48,14 @@ part of quiver.testing.equality;
 ///      where both equality groups and the items within equality groups are
 ///      numbered starting from 1.  When either a constructor argument or an
 ///      equal object is provided, that becomes group 1.
-const Matcher areEqualityGroups = const _EqualityGroupMatcher();
+const Matcher areEqualityGroups = _EqualityGroupMatcher();
 
 const _repetitions = 3;
 
 class _EqualityGroupMatcher extends Matcher {
-  static const failureReason = 'failureReason';
   const _EqualityGroupMatcher();
+
+  static const failureReason = 'failureReason';
 
   @override
   Description describe(Description description) =>
@@ -63,7 +64,7 @@ class _EqualityGroupMatcher extends Matcher {
   @override
   bool matches(item, Map matchState) {
     try {
-      _verifyEqualityGroups(item as Map<String, List>, matchState);
+      _verifyEqualityGroups(item, matchState);
       return true;
     } on MatchError catch (e) {
       matchState[failureReason] = e.toString();
@@ -71,23 +72,24 @@ class _EqualityGroupMatcher extends Matcher {
     }
   }
 
+  @override
   Description describeMismatch(item, Description mismatchDescription,
           Map matchState, bool verbose) =>
-      mismatchDescription.add(" ${matchState[failureReason]}");
+      mismatchDescription.add(' ${matchState[failureReason]}');
 
   void _verifyEqualityGroups(Map<String, List> equalityGroups, Map matchState) {
     if (equalityGroups == null) {
-      throw new MatchError('Equality Group must not be null');
+      throw MatchError('Equality Group must not be null');
     }
     final equalityGroupsCopy = <String, List>{};
     equalityGroups.forEach((String groupName, List group) {
       if (groupName == null) {
-        throw new MatchError('Group name must not be null');
+        throw MatchError('Group name must not be null');
       }
       if (group == null) {
-        throw new MatchError('Group must not be null');
+        throw MatchError('Group must not be null');
       }
-      equalityGroupsCopy[groupName] = new List.from(group);
+      equalityGroupsCopy[groupName] = List.from(group);
     });
 
     // Run the test multiple times to ensure deterministic equals
@@ -99,19 +101,19 @@ class _EqualityGroupMatcher extends Matcher {
 
   void _checkBasicIdentity(Map<String, List> equalityGroups, Map matchState) {
     var flattened = equalityGroups.values.expand((group) => group);
-    for (var item in flattened) {
+    for (final item in flattened) {
       if (item == _NotAnInstance.equalToNothing) {
-        throw new MatchError(
-            "$item must not be equal to an arbitrary object of another class");
+        throw MatchError(
+            '$item must not be equal to an arbitrary object of another class');
       }
 
       if (item != item) {
-        throw new MatchError("$item must be equal to itself");
+        throw MatchError('$item must be equal to itself');
       }
 
       if (item.hashCode != item.hashCode) {
-        throw new MatchError("the implementation of hashCode of $item must "
-            "be idempotent");
+        throw MatchError('the implementation of hashCode of $item must '
+            'be idempotent');
       }
     }
   }
@@ -159,14 +161,14 @@ class _EqualityGroupMatcher extends Matcher {
     var relatedInfo = _createItem(equalityGroups, groupName, relatedItemNumber);
 
     if (itemInfo.value != relatedInfo.value) {
-      throw new MatchError("$itemInfo must be equal to $relatedInfo");
+      throw MatchError('$itemInfo must be equal to $relatedInfo');
     }
 
     if (itemInfo.value.hashCode != relatedInfo.value.hashCode) {
-      throw new MatchError(
-          "the hashCode (${itemInfo.value.hashCode}) of $itemInfo must "
-          "be equal to the hashCode (${relatedInfo.value.hashCode}) of "
-          "$relatedInfo}");
+      throw MatchError(
+          'the hashCode (${itemInfo.value.hashCode}) of $itemInfo must '
+          'be equal to the hashCode (${relatedInfo.value.hashCode}) of '
+          '$relatedInfo}');
     }
   }
 
@@ -177,36 +179,37 @@ class _EqualityGroupMatcher extends Matcher {
         _createItem(equalityGroups, unrelatedGroupName, unrelatedItemNumber);
 
     if (itemInfo.value == unrelatedInfo.value) {
-      throw new MatchError("$itemInfo must not be equal to " "$unrelatedInfo)");
+      throw MatchError('$itemInfo must not be equal to $unrelatedInfo)');
     }
   }
 
   _Item _createItem(
           Map<String, List> equalityGroups, String groupName, int itemNumber) =>
-      new _Item(equalityGroups[groupName][itemNumber], groupName, itemNumber);
+      _Item(equalityGroups[groupName][itemNumber], groupName, itemNumber);
 }
 
 class _NotAnInstance {
-  static const equalToNothing = const _NotAnInstance._();
   const _NotAnInstance._();
+  static const equalToNothing = _NotAnInstance._();
 }
 
 class _Item {
+  _Item(this.value, this.groupName, this.itemNumber);
+
   final Object value;
   final String groupName;
   final int itemNumber;
-
-  _Item(this.value, this.groupName, this.itemNumber);
 
   @override
   String toString() => "$value [group '$groupName', item ${itemNumber + 1}]";
 }
 
 class MatchError extends Error {
-  final message;
-
   /// The [message] describes the match error.
   MatchError([this.message]);
 
+  final String message;
+
+  @override
   String toString() => message;
 }

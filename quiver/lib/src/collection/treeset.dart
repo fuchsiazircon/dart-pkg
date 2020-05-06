@@ -17,20 +17,28 @@ part of quiver.collection;
 /// A [Set] of items stored in a binary tree according to [comparator].
 /// Supports bidirectional iteration.
 abstract class TreeSet<V> extends IterableBase<V> implements Set<V> {
-  final Comparator<V> comparator;
-
-  int get length;
-
   /// Create a new [TreeSet] with an ordering defined by [comparator] or the
   /// default `(a, b) => a.compareTo(b)`.
   factory TreeSet({Comparator<V> comparator}) {
     comparator ??= (a, b) => (a as dynamic).compareTo(b);
-    return new AvlTreeSet(comparator: comparator);
+    return AvlTreeSet(comparator: comparator);
   }
 
   TreeSet._(this.comparator);
 
+  final Comparator<V> comparator;
+
+  @override
+  int get length;
+
+  @override
+  bool get isEmpty => length == 0;
+
+  @override
+  bool get isNotEmpty => length != 0;
+
   /// Returns an [BidirectionalIterator] that iterates over this tree.
+  @override
   BidirectionalIterator<V> get iterator;
 
   /// Returns an [BidirectionalIterator] that iterates over this tree, in
@@ -45,21 +53,16 @@ abstract class TreeSet<V> extends IterableBase<V> implements Set<V> {
   /// Note: This iterator allows you to walk the entire set. It does not
   /// present a subview.
   BidirectionalIterator<V> fromIterator(V anchor,
-      {bool reversed: false, bool inclusive: true});
+      {bool reversed = false, bool inclusive = true});
 
   /// Search the tree for the matching [object] or the [nearestOption]
   /// if missing.  See [TreeSearch].
-  V nearest(V object, {TreeSearch nearestOption: TreeSearch.NEAREST});
+  V nearest(V object, {TreeSearch nearestOption = TreeSearch.NEAREST});
 
   @override
-  // ignore: override_on_non_overriding_method
   Set<T> cast<T>();
 
-  @override
-  // ignore: override_on_non_overriding_method
-  Set<T> retype<T>();
-
-  // TODO: toString or not toString, that is the question.
+  // TODO(codefu): toString or not toString, that is the question.
 }
 
 /// Controls the results for [TreeSet.searchNearest]()
@@ -76,15 +79,16 @@ enum TreeSearch {
 
 /// A node in the [TreeSet].
 abstract class _TreeNode<V> {
+  /// TreeNodes are always allocated as leafs.
+  _TreeNode({this.object});
+
   _TreeNode<V> get left;
   _TreeNode<V> get right;
 
-  //TODO(codefu): Remove need for [parent]; this is just an implementation note
+  // TODO(codefu): Remove need for [parent]; this is just an implementation
+  // note.
   _TreeNode<V> get parent;
   V object;
-
-  /// TreeNodes are always allocated as leafs.
-  _TreeNode({this.object});
 
   /// Return the minimum node for the subtree
   _TreeNode<V> get minimumNode {
@@ -137,19 +141,21 @@ abstract class _TreeNode<V> {
 ///           Ronald L. Rivest, Clifford Stein.
 ///        chapter 13.2
 class AvlTreeSet<V> extends TreeSet<V> {
+  AvlTreeSet({Comparator<V> comparator}) : super._(comparator);
+
   int _length = 0;
   AvlNode<V> _root;
   // Modification count to the tree, monotonically increasing
   int _modCount = 0;
 
+  @override
   int get length => _length;
 
-  AvlTreeSet({Comparator<V> comparator}) : super._(comparator);
-
   /// Add the element to the tree.
+  @override
   bool add(V element) {
     if (_root == null) {
-      AvlNode<V> node = new AvlNode<V>(object: element);
+      AvlNode<V> node = AvlNode<V>(object: element);
       _root = node;
       ++_length;
       ++_modCount;
@@ -163,7 +169,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
         return false;
       } else if (compare < 0) {
         if (x._left == null) {
-          AvlNode<V> node = new AvlNode<V>(object: element).._parent = x;
+          AvlNode<V> node = AvlNode<V>(object: element).._parent = x;
           x
             .._left = node
             .._balanceFactor -= 1;
@@ -172,7 +178,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
         x = x.left;
       } else {
         if (x._right == null) {
-          AvlNode<V> node = new AvlNode<V>(object: element).._parent = x;
+          AvlNode<V> node = AvlNode<V>(object: element).._parent = x;
           x
             .._right = node
             .._balanceFactor += 1;
@@ -290,7 +296,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
   /// Assertion: must have a left element
   void _rotateRight(AvlNode<V> node) {
     AvlNode<V> y = node.left;
-    if (y == null) throw new AssertionError();
+    if (y == null) throw AssertionError();
 
     // turn Y's right subtree(B) into N's left subtree.
     node._left = y.right;
@@ -325,7 +331,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
   /// Assertion: must have a right element
   void _rotateLeft(AvlNode<V> node) {
     AvlNode<V> y = node.right;
-    if (y == null) throw new AssertionError();
+    if (y == null) throw AssertionError();
 
     // turn Y's left subtree(B) into N's right subtree.
     node._right = y.left;
@@ -376,38 +382,43 @@ class AvlTreeSet<V> extends TreeSet<V> {
     _rotateRight(node);
   }
 
+  @override
   bool addAll(Iterable<V> items) {
     bool modified = false;
-    for (V ele in items) {
-      modified = add(ele) ? true : modified;
+    for (final item in items) {
+      if (add(item)) {
+        modified = true;
+      }
     }
     return modified;
   }
 
   @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
   AvlTreeSet<T> cast<T>() {
-    throw new UnimplementedError("cast");
+    // TODO(codefu): Dart 2.0 requires this method to be implemented.
+    throw UnimplementedError('cast');
   }
 
+  @override
   void clear() {
     _length = 0;
     _root = null;
     ++_modCount;
   }
 
+  @override
   bool containsAll(Iterable<Object> items) {
-    for (var ele in items) {
-      if (!contains(ele)) return false;
+    for (final item in items) {
+      if (!contains(item)) return false;
     }
     return true;
   }
 
+  @override
   bool remove(Object item) {
     if (item is! V) return false;
 
-    AvlNode<V> x = _getNode(item as V);
+    AvlNode<V> x = _getNode(item);
     if (x != null) {
       _removeNode(x);
       return true;
@@ -584,16 +595,16 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [Set.removeAll]
+  @override
   void removeAll(Iterable items) {
-    for (var ele in items) {
-      remove(ele);
-    }
+    items.forEach(remove);
   }
 
   /// See [Set.retainAll]
+  @override
   void retainAll(Iterable<Object> elements) {
     List<V> chosen = <V>[];
-    for (var target in elements) {
+    for (final target in elements) {
       if (target is V && contains(target)) {
         chosen.add(target);
       }
@@ -603,9 +614,10 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [Set.retainWhere]
+  @override
   void retainWhere(bool test(V element)) {
     List<V> chosen = [];
-    for (var target in this) {
+    for (final target in this) {
       if (test(target)) {
         chosen.add(target);
       }
@@ -614,17 +626,11 @@ class AvlTreeSet<V> extends TreeSet<V> {
     addAll(chosen);
   }
 
-  @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
-  Set<T> retype<T>() {
-    throw new UnimplementedError("retype");
-  }
-
   /// See [Set.removeWhere]
+  @override
   void removeWhere(bool test(V element)) {
     List<V> damned = [];
-    for (var target in this) {
+    for (final target in this) {
       if (test(target)) {
         damned.add(target);
       }
@@ -633,6 +639,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [IterableBase.first]
+  @override
   V get first {
     if (_root == null) return null;
     AvlNode<V> min = _root.minimumNode;
@@ -640,6 +647,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [IterableBase.last]
+  @override
   V get last {
     if (_root == null) return null;
     AvlNode<V> max = _root.maximumNode;
@@ -647,12 +655,13 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [Set.lookup]
+  @override
   V lookup(Object element) {
     if (element is! V || _root == null) return null;
     AvlNode<V> x = _root;
     int compare = 0;
     while (x != null) {
-      compare = comparator(element as V, x.object);
+      compare = comparator(element, x.object);
       if (compare == 0) {
         return x.object;
       } else if (compare < 0) {
@@ -664,7 +673,8 @@ class AvlTreeSet<V> extends TreeSet<V> {
     return null;
   }
 
-  V nearest(V object, {TreeSearch nearestOption: TreeSearch.NEAREST}) {
+  @override
+  V nearest(V object, {TreeSearch nearestOption = TreeSearch.NEAREST}) {
     AvlNode<V> found = _searchNearest(object, option: nearestOption);
     return (found != null) ? found.object : null;
   }
@@ -673,7 +683,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
   /// NOTE: [BinaryTree.comparator] needs to have finer granulatity than -1,0,1
   /// in order for this to return something that's meaningful.
   AvlNode<V> _searchNearest(V element,
-      {TreeSearch option: TreeSearch.NEAREST}) {
+      {TreeSearch option = TreeSearch.NEAREST}) {
     if (element == null || _root == null) {
       return null;
     }
@@ -716,21 +726,25 @@ class AvlTreeSet<V> extends TreeSet<V> {
   //
 
   /// See [IterableBase.iterator]
-  BidirectionalIterator<V> get iterator => new _AvlTreeIterator._(this);
+  @override
+  BidirectionalIterator<V> get iterator => _AvlTreeIterator._(this);
 
   /// See [TreeSet.reverseIterator]
+  @override
   BidirectionalIterator<V> get reverseIterator =>
-      new _AvlTreeIterator._(this, reversed: true);
+      _AvlTreeIterator._(this, reversed: true);
 
   /// See [TreeSet.fromIterator]
+  @override
   BidirectionalIterator<V> fromIterator(V anchor,
-          {bool reversed: false, bool inclusive: true}) =>
-      new _AvlTreeIterator<V>._(this,
+          {bool reversed = false, bool inclusive = true}) =>
+      _AvlTreeIterator<V>._(this,
           anchorObject: anchor, reversed: reversed, inclusive: inclusive);
 
   /// See [IterableBase.contains]
+  @override
   bool contains(Object object) {
-    AvlNode<V> x = _getNode(object as V);
+    AvlNode<V> x = _getNode(object);
     return x != null;
   }
 
@@ -739,8 +753,9 @@ class AvlTreeSet<V> extends TreeSet<V> {
   //
 
   /// See [Set.intersection]
+  @override
   Set<V> intersection(Set<Object> other) {
-    TreeSet<V> set = new TreeSet(comparator: comparator);
+    TreeSet<V> set = TreeSet(comparator: comparator);
 
     // Optimized for sorted sets
     if (other is TreeSet<V>) {
@@ -764,7 +779,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
     }
 
     // Non-optimized version.
-    for (var target in this) {
+    for (final target in this) {
       if (other.contains(target)) {
         set.add(target);
       }
@@ -773,8 +788,9 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [Set.union]
+  @override
   Set<V> union(Set<V> other) {
-    TreeSet<V> set = new TreeSet(comparator: comparator);
+    TreeSet<V> set = TreeSet(comparator: comparator);
 
     if (other is TreeSet) {
       var i1 = iterator;
@@ -809,8 +825,9 @@ class AvlTreeSet<V> extends TreeSet<V> {
   }
 
   /// See [Set.difference]
+  @override
   Set<V> difference(Set<Object> other) {
-    TreeSet<V> set = new TreeSet(comparator: comparator);
+    TreeSet<V> set = TreeSet(comparator: comparator);
 
     if (other is TreeSet) {
       var i1 = iterator;
@@ -838,7 +855,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
     }
 
     // Non-optimized version.
-    for (var target in this) {
+    for (final target in this) {
       if (!other.contains(target)) {
         set.add(target);
       }
@@ -850,7 +867,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
   AvlNode<V> getNode(V object) => _getNode(object);
 }
 
-typedef bool _IteratorMove();
+typedef _IteratorMove = bool Function();
 
 /// This iterator either starts at the beginning or end (see [TreeSet.iterator]
 /// and [TreeSet.reverseIterator]) or from an anchor point in the set (see
@@ -858,28 +875,10 @@ typedef bool _IteratorMove();
 /// is included in the first movement (either [moveNext] or [movePrevious]) but
 /// can optionally be excluded in the constructor.
 class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
-  static const LEFT = -1;
-  static const WALK = 0;
-  static const RIGHT = 1;
-
-  final bool reversed;
-  final AvlTreeSet<V> tree;
-  final int _modCountGuard;
-  final V anchorObject;
-  final bool inclusive;
-
-  _IteratorMove _moveNext;
-  _IteratorMove _movePrevious;
-
-  int state;
-  _TreeNode<V> _current;
-
-  _AvlTreeIterator._(AvlTreeSet<V> tree,
-      {reversed: false, this.inclusive: true, this.anchorObject: null})
-      : this.tree = tree,
-        this._modCountGuard = tree._modCount,
-        this.reversed = reversed {
-    if (anchorObject == null || tree.length == 0) {
+  _AvlTreeIterator._(this.tree,
+      {this.reversed = false, this.inclusive = true, this.anchorObject})
+      : _modCountGuard = tree._modCount {
+    if (anchorObject == null || tree.isEmpty) {
       // If the anchor is far left or right, we're just a normal iterator.
       state = reversed ? RIGHT : LEFT;
       _moveNext = reversed ? _movePreviousNormal : _moveNextNormal;
@@ -919,16 +918,36 @@ class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
     };
   }
 
+  static const LEFT = -1;
+  static const WALK = 0;
+  static const RIGHT = 1;
+
+  final bool reversed;
+  final AvlTreeSet<V> tree;
+  final int _modCountGuard;
+  final V anchorObject;
+  final bool inclusive;
+
+  _IteratorMove _moveNext;
+  _IteratorMove _movePrevious;
+
+  int state;
+  _TreeNode<V> _current;
+
+  @override
   V get current => (state != WALK || _current == null) ? null : _current.object;
 
+  @override
   bool moveNext() => _moveNext();
+
+  @override
   bool movePrevious() => _movePrevious();
 
   bool _moveNextNormal() {
     if (_modCountGuard != tree._modCount) {
-      throw new ConcurrentModificationError(tree);
+      throw ConcurrentModificationError(tree);
     }
-    if (state == RIGHT || tree.length == 0) return false;
+    if (state == RIGHT || tree.isEmpty) return false;
     switch (state) {
       case LEFT:
         _current = tree._root.minimumNode;
@@ -946,9 +965,9 @@ class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
 
   bool _movePreviousNormal() {
     if (_modCountGuard != tree._modCount) {
-      throw new ConcurrentModificationError(tree);
+      throw ConcurrentModificationError(tree);
     }
-    if (state == LEFT || tree.length == 0) return false;
+    if (state == LEFT || tree.isEmpty) return false;
     switch (state) {
       case RIGHT:
         _current = tree._root.maximumNode;
@@ -967,19 +986,26 @@ class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
 
 /// Private class used to track element insertions in the [TreeSet].
 class AvlNode<V> extends _TreeNode<V> {
+  AvlNode({V object}) : super(object: object);
+
   AvlNode<V> _left;
   AvlNode<V> _right;
   // TODO(codefu): Remove need for [parent]; this is just an implementation note
   AvlNode<V> _parent;
   int _balanceFactor = 0;
 
+  @override
   AvlNode<V> get left => _left;
+
+  @override
   AvlNode<V> get right => _right;
+
+  @override
   AvlNode<V> get parent => _parent;
+
   int get balance => _balanceFactor;
 
-  AvlNode({V object}) : super(object: object);
-
+  @override
   String toString() =>
-      "(b:$balance o: $object l:${left != null} r:${right != null})";
+      '(b:$balance o: $object l:${left != null} r:${right != null})';
 }

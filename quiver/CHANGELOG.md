@@ -1,3 +1,37 @@
+#### 2.1.3 - 2020-02-28
+
+  * Fix: revert const constructor change to `Optional.transform`,
+    `Optional.transformNull` which causes type errors when used in combination
+    with certain operations that trigger an implicit type check. The error in
+    question was introduced in 2.1.2.
+
+#### 2.1.2+1 - 2019-11-05
+
+   * Minor linter fix: added curly brackets on flow-control structures to make
+     Pana package scoring happier.
+
+#### 2.1.2 - 2019-11-05
+
+   * Deprecate `assertCheckedMode`. Checked mode no longer exists in Dart 2.0
+     since the vast majority of what checked mode did is now done in the type
+     system itself. This will be removed in Quiver 3.0.0.
+   * TreeSet.isEmpty/isNotEmpty are now constant-time checks.
+   * Large amounts of linter-related cleanups.
+
+#### 2.1.1 - 2019-11-03
+
+   * Deprecate `doWhileAsync`. Existing callers should migrate to
+     `Future.doWhile()` from `dart:async`. This will be removed in Quiver
+     3.0.0.
+   * Fix: Eliminate a crash in `LruMap.putIfAbsent` when `maximumSize` is 1.
+   * Add return types on any function that didn't include one.
+
+#### 2.1.0 - 2019-10-28
+
+   * Upgraded matcher dependency lower-bound from 0.10.0 to 0.12.5 to migrate
+     from `isInstanceOf` to `isA` in tests.
+   * Style cleanups.
+
 #### 2.0.5 - 2019-08-06
 
    * Added `isNotBlank` to strings library.

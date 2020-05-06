@@ -1,6 +1,5 @@
 import 'package:args/args.dart';
 
-import 'bot.dart';
 import 'util.dart';
 
 /*
@@ -8,20 +7,24 @@ import 'util.dart';
  *       then tabbing into an app just completes to that one command. Weird?
  */
 
-List<String> getArgsCompletions(ArgParser parser, List<String> providedArgs,
-    String compLine, int compPoint) {
+List<String> getArgsCompletions(
+  ArgParser parser,
+  List<String> providedArgs,
+  String compLine,
+  int compPoint,
+) {
   assert(parser != null);
   assert(providedArgs != null);
   // all arg entries: no empty items, no null items, all pre-trimmed
-  for (int i = 0; i < providedArgs.length; i++) {
+  for (var i = 0; i < providedArgs.length; i++) {
     final arg = providedArgs[i];
     final msg = 'Arg at index $i with value "$arg" ';
-    requireArgumentNotNull(arg, '$msg is null');
-    require(arg.trim() == arg, '$msg has whitespace');
+    if (arg.trim() != arg) throw StateError('$msg has whitespace');
 
     if (i < (providedArgs.length - 1)) {
-      require(
-          arg.isNotEmpty, '$msg – Only the last arg can be an empty string');
+      if (arg.isEmpty) {
+        throw StateError('$msg – Only the last arg can be an empty string');
+      }
     }
   }
 
@@ -60,14 +63,14 @@ List<String> getArgsCompletions(ArgParser parser, List<String> providedArgs,
 
   // a set of options in use (minus, potentially, the last one)
   // all non-null, all unique
-  var optionsDefinedInArgs = alignedArgsOptions
+  final optionsDefinedInArgs = alignedArgsOptions
       .take(alignedArgsOptions.length - 1)
       .where((o) => o != null)
       .toSet();
   sublog('defined options: ${optionsDefinedInArgs.map((o) => o.name).toSet()}');
 
-  var parserOptionCompletions = new List<String>.unmodifiable(
-      _getParserOptionCompletions(parser, optionsDefinedInArgs));
+  final parserOptionCompletions = List<String>.unmodifiable(
+      _parserOptionCompletions(parser, optionsDefinedInArgs));
 
   /*
    * KNOWN: at least one item in providedArgs last and first are now safe
@@ -79,9 +82,9 @@ List<String> getArgsCompletions(ArgParser parser, List<String> providedArgs,
    * If it does, we can use the result to determine what we should do next
    */
 
-  final subsetTuple = _getValidSubset(parser, providedArgs);
-  final validSubSet = subsetTuple.item1;
-  final subsetResult = subsetTuple.item2;
+  final subsetTuple = _validSubset(parser, providedArgs);
+  final validSubSet = subsetTuple.subset;
+  final subsetResult = subsetTuple.result;
 
   sublog('valid subset: ${helpfulToString(validSubSet)}');
 
@@ -160,7 +163,7 @@ List<String> getArgsCompletions(ArgParser parser, List<String> providedArgs,
         assert(!option.isFlag);
         sublog('completing option "${option.name}"');
 
-        final String optionValue = providedArgs[providedArgs.length - 1];
+        final optionValue = providedArgs[providedArgs.length - 1];
 
         return option.allowed
             .where((String v) => v.startsWith(optionValue))
@@ -248,7 +251,7 @@ Option _getOptionForArg(ArgParser parser, String arg) {
   return null;
 }
 
-Iterable<String> _getParserOptionCompletions(
+Iterable<String> _parserOptionCompletions(
     ArgParser parser, Set<Option> existingOptions) {
   assert(
       existingOptions.every((option) => parser.options.containsValue(option)));
@@ -256,11 +259,10 @@ Iterable<String> _getParserOptionCompletions(
   return parser.options.values
       .where((opt) =>
           !existingOptions.contains(opt) || opt.type == OptionType.multiple)
-      .expand(_getArgsOptionCompletions);
+      .expand(_argsOptionCompletions);
 }
 
-Tuple<List<String>, ArgResults> _getValidSubset(
-    ArgParser parser, List<String> providedArgs) {
+_Tuple _validSubset(ArgParser parser, List<String> providedArgs) {
   /* start with all of the args, loop through parsing them,
    * removing one every time
    *
@@ -285,19 +287,17 @@ Tuple<List<String>, ArgResults> _getValidSubset(
     validSubSet.removeLast();
   }
 
-  return new Tuple(validSubSet, subsetResult);
+  return _Tuple(validSubSet, subsetResult);
 }
 
-List<String> _getArgsOptionCompletions(Option option) {
-  final items = new List<String>();
+List<String> _argsOptionCompletions(Option option) => <String>[
+      '--${option.name}',
+      if (option.negatable) '--no-${option.name}',
+    ]..sort();
 
-  items.add('--${option.name}');
+class _Tuple {
+  final List<String> subset;
+  final ArgResults result;
 
-  if (option.negatable) {
-    items.add('--no-${option.name}');
-  }
-
-  items.sort();
-
-  return items;
+  const _Tuple(this.subset, this.result);
 }

@@ -30,15 +30,15 @@ class Context {
       if (style == null) {
         current = p.current;
       } else {
-        current = ".";
+        current = '.';
       }
     }
 
     if (style == null) {
       style = Style.platform;
     } else if (style is! InternalStyle) {
-      throw ArgumentError("Only styles defined by the path package are "
-          "allowed.");
+      throw ArgumentError('Only styles defined by the path package are '
+          'allowed.');
     }
 
     return Context._(style as InternalStyle, current);
@@ -59,7 +59,7 @@ class Context {
   final String _current;
 
   /// The current directory that relative paths are relative to.
-  String get current => _current != null ? _current : p.current;
+  String get current => _current ?? p.current;
 
   /// Gets the path separator for the context's [style]. On Mac and Linux,
   /// this is `/`. On Windows, it's `\`.
@@ -68,7 +68,7 @@ class Context {
   /// Creates a new path by appending the given path parts to [current].
   /// Equivalent to [join()] with [current] as the first argument. Example:
   ///
-  ///     var context = new Context(current: '/root');
+  ///     var context = Context(current: '/root');
   ///     context.absolute('path', 'to', 'foo'); // -> '/root/path/to/foo'
   ///
   /// If [current] isn't absolute, this won't return an absolute path.
@@ -80,7 +80,7 @@ class Context {
       String part6,
       String part7]) {
     _validateArgList(
-        "absolute", [part1, part2, part3, part4, part5, part6, part7]);
+        'absolute', [part1, part2, part3, part4, part5, part6, part7]);
 
     // If there's a single absolute path, just return it. This is a lot faster
     // for the common case of `p.absolute(path)`.
@@ -122,12 +122,10 @@ class Context {
   ///
   ///     context.dirname('path/to/'); // -> 'path'
   String dirname(String path) {
-    var parsed = _parse(path);
+    final parsed = _parse(path);
     parsed.removeTrailingSeparators();
-    if (parsed.parts.isEmpty) return parsed.root == null ? '.' : parsed.root;
-    if (parsed.parts.length == 1) {
-      return parsed.root == null ? '.' : parsed.root;
-    }
+    if (parsed.parts.isEmpty) return parsed.root ?? '.';
+    if (parsed.parts.length == 1) return parsed.root ?? '.';
     parsed.parts.removeLast();
     parsed.separators.removeLast();
     parsed.removeTrailingSeparators();
@@ -147,9 +145,19 @@ class Context {
   ///
   ///     context.extension('~/.bashrc');    // -> ''
   ///     context.extension('~/.notes.txt'); // -> '.txt'
-  String extension(String path) => _parse(path).extension;
+  ///
+  /// Takes an optional parameter `level` which makes possible to return
+  /// multiple extensions having `level` number of dots. If `level` exceeds the
+  /// number of dots, the full extension is returned. The value of `level` must
+  /// be greater than 0, else `RangeError` is thrown.
+  ///
+  ///     context.extension('foo.bar.dart.js', 2);   // -> '.dart.js
+  ///     context.extension('foo.bar.dart.js', 3);   // -> '.bar.dart.js'
+  ///     context.extension('foo.bar.dart.js', 10);  // -> '.bar.dart.js'
+  ///     context.extension('path/to/foo.bar.dart.js', 2);  // -> '.dart.js'
+  String extension(String path, [int level = 1]) =>
+      _parse(path).extension(level);
 
-  // TODO(nweiz): add a UNC example for Windows once issue 7323 is fixed.
   /// Returns the root of [path] if it's absolute, or an empty string if it's
   /// relative.
   ///
@@ -160,11 +168,12 @@ class Context {
   ///     // Windows
   ///     context.rootPrefix(r'path\to\foo'); // -> ''
   ///     context.rootPrefix(r'C:\path\to\foo'); // -> r'C:\'
+  ///     context.rootPrefix(r'\\server\share\a\b'); // -> r'\\server\share'
   ///
   ///     // URL
   ///     context.rootPrefix('path/to/foo'); // -> ''
-  ///     context.rootPrefix('http://dartlang.org/path/to/foo');
-  ///       // -> 'http://dartlang.org'
+  ///     context.rootPrefix('https://dart.dev/path/to/foo');
+  ///       // -> 'https://dart.dev'
   String rootPrefix(String path) => path.substring(0, style.rootLength(path));
 
   /// Returns `true` if [path] is an absolute path and `false` if it is a
@@ -173,7 +182,7 @@ class Context {
   /// On POSIX systems, absolute paths start with a `/` (forward slash). On
   /// Windows, an absolute path starts with `\\`, or a drive letter followed by
   /// `:/` or `:\`. For URLs, absolute paths either start with a protocol and
-  /// optional hostname (e.g. `http://dartlang.org`, `file://`) or with a `/`.
+  /// optional hostname (e.g. `https://dart.dev`, `file://`) or with a `/`.
   ///
   /// URLs that start with `/` are known as "root-relative", since they're
   /// relative to the root of the current URL. Since root-relative paths are
@@ -185,7 +194,7 @@ class Context {
   /// On POSIX systems, absolute paths start with a `/` (forward slash). On
   /// Windows, an absolute path starts with `\\`, or a drive letter followed by
   /// `:/` or `:\`.
-  bool isRelative(String path) => !this.isAbsolute(path);
+  bool isRelative(String path) => !isAbsolute(path);
 
   /// Returns `true` if [path] is a root-relative path and `false` if it's not.
   ///
@@ -218,7 +227,7 @@ class Context {
       String part6,
       String part7,
       String part8]) {
-    var parts = <String>[
+    final parts = <String>[
       part1,
       part2,
       part3,
@@ -228,7 +237,7 @@ class Context {
       part7,
       part8
     ];
-    _validateArgList("join", parts);
+    _validateArgList('join', parts);
     return joinAll(parts.where((part) => part != null));
   }
 
@@ -247,16 +256,16 @@ class Context {
   ///
   /// For a fixed number of parts, [join] is usually terser.
   String joinAll(Iterable<String> parts) {
-    var buffer = StringBuffer();
+    final buffer = StringBuffer();
     var needsSeparator = false;
     var isAbsoluteAndNotRootRelative = false;
 
     for (var part in parts.where((part) => part != '')) {
-      if (this.isRootRelative(part) && isAbsoluteAndNotRootRelative) {
+      if (isRootRelative(part) && isAbsoluteAndNotRootRelative) {
         // If the new part is root-relative, it preserves the previous root but
         // replaces the path after it.
-        var parsed = _parse(part);
-        var path = buffer.toString();
+        final parsed = _parse(part);
+        final path = buffer.toString();
         parsed.root =
             path.substring(0, style.rootLength(path, withDrive: true));
         if (style.needsSeparator(parsed.root)) {
@@ -264,8 +273,8 @@ class Context {
         }
         buffer.clear();
         buffer.write(parsed.toString());
-      } else if (this.isAbsolute(part)) {
-        isAbsoluteAndNotRootRelative = !this.isRootRelative(part);
+      } else if (isAbsolute(part)) {
+        isAbsoluteAndNotRootRelative = !isRootRelative(part);
         // An absolute path discards everything before it.
         buffer.clear();
         buffer.write(part);
@@ -287,7 +296,6 @@ class Context {
     return buffer.toString();
   }
 
-  // TODO(nweiz): add a UNC example for Windows once issue 7323 is fixed.
   /// Splits [path] into its components using the current platform's
   /// [separator]. Example:
   ///
@@ -305,8 +313,14 @@ class Context {
   ///
   ///     // Windows
   ///     context.split(r'C:\path\to\foo'); // -> [r'C:\', 'path', 'to', 'foo']
+  ///     context.split(r'\\server\share\path\to\foo');
+  ///       // -> [r'\\server\share', 'foo', 'bar', 'baz']
+  ///
+  ///     // Browser
+  ///     context.split('https://dart.dev/path/to/foo');
+  ///       // -> ['https://dart.dev', 'path', 'to', 'foo']
   List<String> split(String path) {
-    var parsed = _parse(path);
+    final parsed = _parse(path);
     // Filter out empty parts that exist due to multiple separators in a row.
     parsed.parts = parsed.parts.where((part) => part.isNotEmpty).toList();
     if (parsed.root != null) parsed.parts.insert(0, parsed.root);
@@ -329,7 +343,7 @@ class Context {
     path = absolute(path);
     if (style != Style.windows && !_needsNormalization(path)) return path;
 
-    var parsed = _parse(path);
+    final parsed = _parse(path);
     parsed.normalize(canonicalize: true);
     return parsed.toString();
   }
@@ -345,7 +359,7 @@ class Context {
   String normalize(String path) {
     if (!_needsNormalization(path)) return path;
 
-    var parsed = _parse(path);
+    final parsed = _parse(path);
     parsed.normalize();
     return parsed.toString();
   }
@@ -353,14 +367,14 @@ class Context {
   /// Returns whether [path] needs to be normalized.
   bool _needsNormalization(String path) {
     var start = 0;
-    var codeUnits = path.codeUnits;
+    final codeUnits = path.codeUnits;
     int previousPrevious;
     int previous;
 
     // Skip past the root before we start looking for snippets that need
     // normalization. We want to normalize "//", but not when it's part of
     // "http://".
-    var root = style.rootLength(path);
+    final root = style.rootLength(path);
     if (root != 0) {
       start = root;
       previous = chars.slash;
@@ -375,7 +389,7 @@ class Context {
     }
 
     for (var i = start; i < codeUnits.length; i++) {
-      var codeUnit = codeUnits[i];
+      final codeUnit = codeUnits[i];
       if (style.isSeparator(codeUnit)) {
         // Forward slashes in Windows paths are normalized to backslashes.
         if (style == Style.windows && codeUnit == chars.slash) return true;
@@ -417,9 +431,9 @@ class Context {
   }
 
   /// Attempts to convert [path] to an equivalent relative path relative to
-  /// [root].
+  /// [current].
   ///
-  ///     var context = new Context(current: '/root/path');
+  ///     var context = Context(current: '/root/path');
   ///     context.relative('/root/path/a/b.dart'); // -> 'a/b.dart'
   ///     context.relative('/root/other.dart'); // -> '../other.dart'
   ///
@@ -441,38 +455,38 @@ class Context {
   /// This will also return an absolute path if an absolute [path] is passed to
   /// a context with a relative path for [current].
   ///
-  ///     var context = new Context(r'some/relative/path');
+  ///     var context = Context(r'some/relative/path');
   ///     context.relative(r'/absolute/path'); // -> '/absolute/path'
   ///
-  /// If [root] is relative, it may be impossible to determine a path from
-  /// [from] to [path]. For example, if [root] and [path] are "." and [from] is
-  /// "/", no path can be determined. In this case, a [PathException] will be
+  /// If [current] is relative, it may be impossible to determine a path from
+  /// [from] to [path]. For example, if [current] and [path] are "." and [from]
+  /// is "/", no path can be determined. In this case, a [PathException] will be
   /// thrown.
   String relative(String path, {String from}) {
     // Avoid expensive computation if the path is already relative.
-    if (from == null && this.isRelative(path)) return this.normalize(path);
+    if (from == null && isRelative(path)) return normalize(path);
 
     from = from == null ? current : absolute(from);
 
     // We can't determine the path from a relative path to an absolute path.
-    if (this.isRelative(from) && this.isAbsolute(path)) {
-      return this.normalize(path);
+    if (isRelative(from) && isAbsolute(path)) {
+      return normalize(path);
     }
 
     // If the given path is relative, resolve it relative to the context's
     // current directory.
-    if (this.isRelative(path) || this.isRootRelative(path)) {
-      path = this.absolute(path);
+    if (isRelative(path) || isRootRelative(path)) {
+      path = absolute(path);
     }
 
     // If the path is still relative and `from` is absolute, we're unable to
     // find a path from `from` to `path`.
-    if (this.isRelative(path) && this.isAbsolute(from)) {
+    if (isRelative(path) && isAbsolute(from)) {
       throw PathException('Unable to find a path to "$path" from "$from".');
     }
 
-    var fromParsed = _parse(from)..normalize();
-    var pathParsed = _parse(path)..normalize();
+    final fromParsed = _parse(from)..normalize();
+    final pathParsed = _parse(path)..normalize();
 
     if (fromParsed.parts.isNotEmpty && fromParsed.parts[0] == '.') {
       return pathParsed.toString();
@@ -554,8 +568,8 @@ class Context {
     // Make both paths the same level of relative. We're only able to do the
     // quick comparison if both paths are in the same format, and making a path
     // absolute is faster than making it relative.
-    var parentIsAbsolute = isAbsolute(parent);
-    var childIsAbsolute = isAbsolute(child);
+    final parentIsAbsolute = isAbsolute(parent);
+    final childIsAbsolute = isAbsolute(child);
     if (parentIsAbsolute && !childIsAbsolute) {
       child = absolute(child);
       if (style.isRootRelative(parent)) parent = absolute(parent);
@@ -563,8 +577,8 @@ class Context {
       parent = absolute(parent);
       if (style.isRootRelative(child)) child = absolute(child);
     } else if (childIsAbsolute && parentIsAbsolute) {
-      var childIsRootRelative = style.isRootRelative(child);
-      var parentIsRootRelative = style.isRootRelative(parent);
+      final childIsRootRelative = style.isRootRelative(child);
+      final parentIsRootRelative = style.isRootRelative(parent);
 
       if (childIsRootRelative && !parentIsRootRelative) {
         child = absolute(child);
@@ -573,7 +587,7 @@ class Context {
       }
     }
 
-    var result = _isWithinOrEqualsFast(parent, child);
+    final result = _isWithinOrEqualsFast(parent, child);
     if (result != _PathRelation.inconclusive) return result;
 
     String relative;
@@ -585,7 +599,7 @@ class Context {
       return _PathRelation.different;
     }
 
-    if (!this.isRelative(relative)) return _PathRelation.different;
+    if (!isRelative(relative)) return _PathRelation.different;
     if (relative == '.') return _PathRelation.equal;
     if (relative == '..') return _PathRelation.different;
     return (relative.length >= 3 &&
@@ -602,8 +616,8 @@ class Context {
     // a single dot easily enough.
     if (parent == '.') parent = '';
 
-    var parentRootLength = style.rootLength(parent);
-    var childRootLength = style.rootLength(child);
+    final parentRootLength = style.rootLength(parent);
+    final childRootLength = style.rootLength(child);
 
     // If the roots aren't the same length, we know both paths are absolute or
     // both are root-relative, and thus that the roots are meaningfully
@@ -618,8 +632,8 @@ class Context {
     //     isWithin("C:/bar", "D:/bar/baz") //=> false
     //     isWithin("http://example.com/", "http://example.org/bar") //=> false
     for (var i = 0; i < parentRootLength; i++) {
-      var parentCodeUnit = parent.codeUnitAt(i);
-      var childCodeUnit = child.codeUnitAt(i);
+      final parentCodeUnit = parent.codeUnitAt(i);
+      final childCodeUnit = child.codeUnitAt(i);
       if (!style.codeUnitsEqual(parentCodeUnit, childCodeUnit)) {
         return _PathRelation.different;
       }
@@ -722,12 +736,12 @@ class Context {
       // As long as the remainders of the two paths don't have any unresolved
       // ".." components, we can be confident that [child] is not within
       // [parent].
-      var childDirection = _pathDirection(child, childIndex);
+      final childDirection = _pathDirection(child, childIndex);
       if (childDirection != _PathDirection.belowRoot) {
         return _PathRelation.inconclusive;
       }
 
-      var parentDirection = _pathDirection(parent, parentIndex);
+      final parentDirection = _pathDirection(parent, parentIndex);
       if (parentDirection != _PathDirection.belowRoot) {
         return _PathRelation.inconclusive;
       }
@@ -749,7 +763,7 @@ class Context {
         lastParentSeparator ??= math.max(0, parentRootLength - 1);
       }
 
-      var direction =
+      final direction =
           _pathDirection(parent, lastParentSeparator ?? parentRootLength - 1);
       if (direction == _PathDirection.atRoot) return _PathRelation.equal;
       return direction == _PathDirection.aboveRoot
@@ -760,7 +774,7 @@ class Context {
     // We've reached the end of the parent path, which means it's time to make a
     // decision. Before we do, though, we'll check the rest of the child to see
     // what that tells us.
-    var direction = _pathDirection(child, childIndex);
+    final direction = _pathDirection(child, childIndex);
 
     // If there are no more components in the child, then it's the same as
     // the parent.
@@ -820,7 +834,7 @@ class Context {
       if (i == path.length) break;
 
       // Move through the path component to the next separator.
-      var start = i;
+      final start = i;
       while (i < path.length && !style.isSeparator(path.codeUnitAt(i))) {
         i++;
       }
@@ -867,10 +881,10 @@ class Context {
     // paths have the same hash code.
     path = absolute(path);
 
-    var result = _hashFast(path);
+    final result = _hashFast(path);
     if (result != null) return result;
 
-    var parsed = _parse(path);
+    final parsed = _parse(path);
     parsed.normalize();
     return _hashFast(parsed.toString());
   }
@@ -884,7 +898,7 @@ class Context {
     var beginning = true;
     var wasSeparator = true;
     for (var i = 0; i < path.length; i++) {
-      var codeUnit = style.canonicalizeCodeUnit(path.codeUnitAt(i));
+      final codeUnit = style.canonicalizeCodeUnit(path.codeUnitAt(i));
 
       // Take advantage of the fact that collisions are allowed to ignore
       // separators entirely. This lets us avoid worrying about cases like
@@ -904,7 +918,7 @@ class Context {
         // We've hit "/." at the end of the path, which we can ignore.
         if (i + 1 == path.length) break;
 
-        var next = path.codeUnitAt(i + 1);
+        final next = path.codeUnitAt(i + 1);
 
         // We can just ignore "/./", since they don't affect the semantics of
         // the path.
@@ -936,7 +950,7 @@ class Context {
   ///
   ///     context.withoutExtension('path/to/foo.dart'); // -> 'path/to/foo'
   String withoutExtension(String path) {
-    var parsed = _parse(path);
+    final parsed = _parse(path);
 
     for (var i = parsed.parts.length - 1; i >= 0; i--) {
       if (parsed.parts[i].isNotEmpty) {
@@ -976,8 +990,8 @@ class Context {
   ///       // -> r'C:\path\to\foo'
   ///
   ///     // URL
-  ///     context.fromUri('http://dartlang.org/path/to/foo')
-  ///       // -> 'http://dartlang.org/path/to/foo'
+  ///     context.fromUri('https://dart.dev/path/to/foo')
+  ///       // -> 'https://dart.dev/path/to/foo'
   ///
   /// If [uri] is relative, a relative path will be returned.
   ///
@@ -998,8 +1012,8 @@ class Context {
   ///       // -> Uri.parse('file:///C:/path/to/foo')
   ///
   ///     // URL
-  ///     context.toUri('http://dartlang.org/path/to/foo')
-  ///       // -> Uri.parse('http://dartlang.org/path/to/foo')
+  ///     context.toUri('https://dart.dev/path/to/foo')
+  ///       // -> Uri.parse('https://dart.dev/path/to/foo')
   Uri toUri(String path) {
     if (isRelative(path)) {
       return style.relativePathToUri(path);
@@ -1019,22 +1033,22 @@ class Context {
   /// or path-formatted.
   ///
   ///     // POSIX
-  ///     var context = new Context(current: '/root/path');
+  ///     var context = Context(current: '/root/path');
   ///     context.prettyUri('file:///root/path/a/b.dart'); // -> 'a/b.dart'
-  ///     context.prettyUri('http://dartlang.org/'); // -> 'http://dartlang.org'
+  ///     context.prettyUri('https://dart.dev/'); // -> 'https://dart.dev'
   ///
   ///     // Windows
-  ///     var context = new Context(current: r'C:\root\path');
+  ///     var context = Context(current: r'C:\root\path');
   ///     context.prettyUri('file:///C:/root/path/a/b.dart'); // -> r'a\b.dart'
-  ///     context.prettyUri('http://dartlang.org/'); // -> 'http://dartlang.org'
+  ///     context.prettyUri('https://dart.dev/'); // -> 'https://dart.dev'
   ///
   ///     // URL
-  ///     var context = new Context(current: 'http://dartlang.org/root/path');
-  ///     context.prettyUri('http://dartlang.org/root/path/a/b.dart');
+  ///     var context = Context(current: 'https://dart.dev/root/path');
+  ///     context.prettyUri('https://dart.dev/root/path/a/b.dart');
   ///         // -> r'a/b.dart'
   ///     context.prettyUri('file:///root/path'); // -> 'file:///root/path'
   String prettyUri(uri) {
-    var typedUri = _parseUri(uri);
+    final typedUri = _parseUri(uri);
     if (typedUri.scheme == 'file' && style == Style.url) {
       return typedUri.toString();
     } else if (typedUri.scheme != 'file' &&
@@ -1043,8 +1057,8 @@ class Context {
       return typedUri.toString();
     }
 
-    var path = normalize(fromUri(typedUri));
-    var rel = relative(path);
+    final path = normalize(fromUri(typedUri));
+    final rel = relative(path);
 
     // Only return a relative path if it's actually shorter than the absolute
     // path. This avoids ugly things like long "../" chains to get to the root
@@ -1077,13 +1091,13 @@ void _validateArgList(String method, List<String> args) {
     }
 
     // Show the arguments.
-    var message = StringBuffer();
-    message.write("$method(");
+    final message = StringBuffer();
+    message.write('$method(');
     message.write(args
         .take(numArgs)
-        .map((arg) => arg == null ? "null" : '"$arg"')
-        .join(", "));
-    message.write("): part ${i - 1} was null, but part $i was not.");
+        .map((arg) => arg == null ? 'null' : '"$arg"')
+        .join(', '));
+    message.write('): part ${i - 1} was null, but part $i was not.');
     throw ArgumentError(message.toString());
   }
 }
@@ -1095,23 +1109,24 @@ class _PathDirection {
   ///
   /// Note that this applies even if the path ends beneath its original root. It
   /// takes precendence over any other return values that may apple.
-  static const aboveRoot = _PathDirection("above root");
+  static const aboveRoot = _PathDirection('above root');
 
   /// The path contains enough ".." components that it ends at its original
   /// root.
-  static const atRoot = _PathDirection("at root");
+  static const atRoot = _PathDirection('at root');
 
   /// The path contains enough ".." components that at some point it reaches its
   /// original root, but it ends beneath that root.
-  static const reachesRoot = _PathDirection("reaches root");
+  static const reachesRoot = _PathDirection('reaches root');
 
   /// The path never reaches to or above its original root.
-  static const belowRoot = _PathDirection("below root");
+  static const belowRoot = _PathDirection('below root');
 
   final String name;
 
   const _PathDirection(this.name);
 
+  @override
   String toString() => name;
 }
 
@@ -1120,25 +1135,26 @@ class _PathRelation {
   /// The first path is a proper parent of the second.
   ///
   /// For example, `foo` is a proper parent of `foo/bar`, but not of `foo`.
-  static const within = _PathRelation("within");
+  static const within = _PathRelation('within');
 
   /// The two paths are equivalent.
   ///
   /// For example, `foo//bar` is equivalent to `foo/bar`.
-  static const equal = _PathRelation("equal");
+  static const equal = _PathRelation('equal');
 
   /// The first path is neither a parent of nor equal to the second.
-  static const different = _PathRelation("different");
+  static const different = _PathRelation('different');
 
   /// We couldn't quickly determine any information about the paths'
   /// relationship to each other.
   ///
   /// Only returned by [Context._isWithinOrEqualsFast].
-  static const inconclusive = _PathRelation("inconclusive");
+  static const inconclusive = _PathRelation('inconclusive');
 
   final String name;
 
   const _PathRelation(this.name);
 
+  @override
   String toString() => name;
 }

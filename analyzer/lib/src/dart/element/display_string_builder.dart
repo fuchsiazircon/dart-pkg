@@ -8,6 +8,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
+import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:meta/meta.dart';
 
 class ElementDisplayStringBuilder {
@@ -358,10 +359,13 @@ class ElementDisplayStringBuilder {
       if (type is TypeParameterType) {
         referencedTypeParameters.add(type.element);
       } else if (type is FunctionType) {
-        collectTypeParameters(type.returnType);
+        for (var typeParameter in type.typeFormals) {
+          collectTypeParameters(typeParameter.bound);
+        }
         for (var parameter in type.parameters) {
           collectTypeParameters(parameter.type);
         }
+        collectTypeParameters(type.returnType);
       } else if (type is InterfaceType) {
         for (var typeArgument in type.typeArguments) {
           collectTypeParameters(typeArgument);
@@ -394,6 +398,8 @@ class ElementDisplayStringBuilder {
       var newTypeParameter = TypeParameterElementImpl(name, -1);
       newTypeParameter.bound = typeParameter.bound;
       newTypeParameters.add(newTypeParameter);
+      ElementTypeProvider.current
+          .freshTypeParameterCreated(newTypeParameter, typeParameter);
     }
 
     return replaceTypeParameters(type, newTypeParameters);

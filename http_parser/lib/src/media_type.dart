@@ -11,7 +11,7 @@ import 'utils.dart';
 
 /// A regular expression matching a character that needs to be backslash-escaped
 /// in a quoted string.
-final _escapedChar = new RegExp(r'["\x00-\x1F\x7F]');
+final _escapedChar = RegExp(r'["\x00-\x1F\x7F]');
 
 /// A class representing an HTTP media type, as used in Accept and Content-Type
 /// headers.
@@ -35,52 +35,51 @@ class MediaType {
   final Map<String, String> parameters;
 
   /// The media type's MIME type.
-  String get mimeType => "$type/$subtype";
+  String get mimeType => '$type/$subtype';
 
   /// Parses a media type.
   ///
   /// This will throw a FormatError if the media type is invalid.
-  factory MediaType.parse(String mediaType) {
-    // This parsing is based on sections 3.6 and 3.7 of the HTTP spec:
-    // http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html.
-    return wrapFormatException("media type", mediaType, () {
-      var scanner = new StringScanner(mediaType);
-      scanner.scan(whitespace);
-      scanner.expect(token);
-      var type = scanner.lastMatch[0];
-      scanner.expect('/');
-      scanner.expect(token);
-      var subtype = scanner.lastMatch[0];
-      scanner.scan(whitespace);
-
-      var parameters = <String, String>{};
-      while (scanner.scan(';')) {
+  factory MediaType.parse(String mediaType) =>
+      // This parsing is based on sections 3.6 and 3.7 of the HTTP spec:
+      // http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html.
+      wrapFormatException('media type', mediaType, () {
+        final scanner = StringScanner(mediaType);
         scanner.scan(whitespace);
         scanner.expect(token);
-        var attribute = scanner.lastMatch[0];
-        scanner.expect('=');
+        final type = scanner.lastMatch[0];
+        scanner.expect('/');
+        scanner.expect(token);
+        final subtype = scanner.lastMatch[0];
+        scanner.scan(whitespace);
 
-        String value;
-        if (scanner.scan(token)) {
-          value = scanner.lastMatch[0];
-        } else {
-          value = expectQuotedString(scanner);
+        final parameters = <String, String>{};
+        while (scanner.scan(';')) {
+          scanner.scan(whitespace);
+          scanner.expect(token);
+          final attribute = scanner.lastMatch[0];
+          scanner.expect('=');
+
+          String value;
+          if (scanner.scan(token)) {
+            value = scanner.lastMatch[0];
+          } else {
+            value = expectQuotedString(scanner);
+          }
+
+          scanner.scan(whitespace);
+          parameters[attribute] = value;
         }
 
-        scanner.scan(whitespace);
-        parameters[attribute] = value;
-      }
-
-      scanner.expectDone();
-      return new MediaType(type, subtype, parameters);
-    });
-  }
+        scanner.expectDone();
+        return MediaType(type, subtype, parameters);
+      });
 
   MediaType(String type, String subtype, [Map<String, String> parameters])
       : type = type.toLowerCase(),
         subtype = subtype.toLowerCase(),
-        parameters = new UnmodifiableMapView(
-            parameters == null ? {} : new CaseInsensitiveMap.from(parameters));
+        parameters = UnmodifiableMapView(
+            parameters == null ? {} : CaseInsensitiveMap.from(parameters));
 
   /// Returns a copy of this [MediaType] with some fields altered.
   ///
@@ -96,50 +95,51 @@ class MediaType {
       String subtype,
       String mimeType,
       Map<String, String> parameters,
-      bool clearParameters: false}) {
+      bool clearParameters = false}) {
     if (mimeType != null) {
       if (type != null) {
-        throw new ArgumentError("You may not pass both [type] and [mimeType].");
+        throw ArgumentError('You may not pass both [type] and [mimeType].');
       } else if (subtype != null) {
-        throw new ArgumentError("You may not pass both [subtype] and "
-            "[mimeType].");
+        throw ArgumentError('You may not pass both [subtype] and '
+            '[mimeType].');
       }
 
-      var segments = mimeType.split('/');
+      final segments = mimeType.split('/');
       if (segments.length != 2) {
-        throw new FormatException('Invalid mime type "$mimeType".');
+        throw FormatException('Invalid mime type "$mimeType".');
       }
 
       type = segments[0];
       subtype = segments[1];
     }
 
-    if (type == null) type = this.type;
-    if (subtype == null) subtype = this.subtype;
-    if (parameters == null) parameters = {};
+    type ??= this.type;
+    subtype ??= this.subtype;
+    parameters ??= {};
 
     if (!clearParameters) {
-      var newParameters = parameters;
-      parameters = new Map.from(this.parameters);
+      final newParameters = parameters;
+      parameters = Map.from(this.parameters);
       parameters.addAll(newParameters);
     }
 
-    return new MediaType(type, subtype, parameters);
+    return MediaType(type, subtype, parameters);
   }
 
   /// Converts the media type to a string.
   ///
   /// This will produce a valid HTTP media type.
+  @override
   String toString() {
-    var buffer = new StringBuffer()..write(type)..write("/")..write(subtype);
+    final buffer = StringBuffer()..write(type)..write('/')..write(subtype);
 
     parameters.forEach((attribute, value) {
-      buffer.write("; $attribute=");
+      buffer.write('; $attribute=');
       if (nonToken.hasMatch(value)) {
         buffer
           ..write('"')
           ..write(
-              value.replaceAllMapped(_escapedChar, (match) => "\\" + match[0]))
+              value.replaceAllMapped(_escapedChar, (match) => '\\${match[0]}'))
           ..write('"');
       } else {
         buffer.write(value);

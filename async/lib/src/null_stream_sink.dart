@@ -12,20 +12,21 @@ import 'dart:async';
 /// been closed.
 ///
 /// This can be used when a sink is needed but no events are actually intended
-/// to be added. The [new NullStreamSink.error] constructor can be used to
+/// to be added. The [NullStreamSink.error] constructor can be used to
 /// represent errors when creating a sink, since [StreamSink.done] exposes sink
 /// errors. For example:
 ///
 /// ```dart
 /// StreamSink<List<int>> openForWrite(String filename) {
 ///   try {
-///     return new RandomAccessSink(new File(filename).openSync());
+///     return RandomAccessSink(File(filename).openSync());
 ///   } on IOException catch (error, stackTrace) {
-///     return new NullStreamSink.error(error, stackTrace);
+///     return NullStreamSink.error(error, stackTrace);
 ///   }
 /// }
 /// ```
 class NullStreamSink<T> implements StreamSink<T> {
+  @override
   final Future done;
 
   /// Whether the sink has been closed.
@@ -54,14 +55,17 @@ class NullStreamSink<T> implements StreamSink<T> {
           // experiencing an error.
           ..catchError((_) {});
 
+  @override
   void add(T data) {
     _checkEventAllowed();
   }
 
+  @override
   void addError(error, [StackTrace stackTrace]) {
     _checkEventAllowed();
   }
 
+  @override
   Future addStream(Stream<T> stream) {
     _checkEventAllowed();
 
@@ -75,12 +79,13 @@ class NullStreamSink<T> implements StreamSink<T> {
   /// Throws a [StateError] if [close] has been called or an [addStream] call is
   /// pending.
   void _checkEventAllowed() {
-    if (_closed) throw StateError("Cannot add to a closed sink.");
+    if (_closed) throw StateError('Cannot add to a closed sink.');
     if (_addingStream) {
-      throw StateError("Cannot add to a sink while adding a stream.");
+      throw StateError('Cannot add to a sink while adding a stream.');
     }
   }
 
+  @override
   Future close() {
     _closed = true;
     return done;

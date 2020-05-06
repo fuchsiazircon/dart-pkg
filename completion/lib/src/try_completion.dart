@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
-import 'bot.dart';
 import 'util.dart';
 
 /// The string 'completion' used to denote that arguments provided to an app are
@@ -17,11 +16,12 @@ const _compPointVar = 'COMP_POINT';
 
 void tryCompletion(
     List<String> args,
-    List<String> completer(List<String> args, String compLine, int compPoint),
+    List<String> Function(List<String> args, String compLine, int compPoint)
+        completer,
     {@Deprecated('Useful for testing, but do not release with this set.')
         logFile}) {
   if (logFile != null) {
-    var logFile = new File('_completion.log');
+    final logFile = File('_completion.log');
 
     void logLine(String content) {
       logFile.writeAsStringSync('$content\n', mode: FileMode.writeOnlyAppend);
@@ -30,12 +30,14 @@ void tryCompletion(
     logLine(' *' * 50);
 
     Logger.root.onRecord.listen((e) {
-      var loggerName = e.loggerName.split('.');
+      final loggerName = e.loggerName.split('.');
       if (loggerName.isNotEmpty && loggerName.first == 'completion') {
         loggerName.removeAt(0);
         assert(e.level == Level.INFO);
         logLine(
-            '${loggerName.join('.').padLeft(Tag.longestTagLength)}  ${e.message}');
+          '${loggerName.join('.').padLeft(Tag.longestTagLength)}  '
+          '${e.message}',
+        );
       }
     });
   }
@@ -43,7 +45,8 @@ void tryCompletion(
   String scriptName;
   try {
     scriptName = p.basename(Platform.script.toFilePath());
-  } on UnsupportedError {
+  } on UnsupportedError // ignore: avoid_catching_errors
+  {
     scriptName = '<unknown>';
   }
 
@@ -56,20 +59,24 @@ void tryCompletion(
 
       final env = Platform.environment;
 
-      // There are 3 interesting env paramaters passed by the completion logic
+      // There are 3 interesting env parameters passed by the completion logic
       // COMP_LINE:  the full contents of the completion
       final compLine = env['COMP_LINE'];
-      require(compLine != null, 'Environment variable COMP_LINE must be set');
+      if (compLine == null) {
+        throw StateError('Environment variable COMP_LINE must be set');
+      }
 
       // COMP_CWORD: number of words. Also might be nice
       // COMP_POINT: where the cursor is on the completion line
       final compPointValue = env[_compPointVar];
-      require(compPointValue != null && compPointValue.isNotEmpty,
-          'Environment variable $_compPointVar must be set and non-empty');
+      if (compPointValue == null || compPointValue.isEmpty) {
+        throw StateError(
+            'Environment variable $_compPointVar must be set and non-empty');
+      }
       final compPoint = int.tryParse(compPointValue);
 
       if (compPoint == null) {
-        throw new FormatException('Could not parse $_compPointVar value '
+        throw FormatException('Could not parse $_compPointVar value '
             '"$compPointValue" into an integer');
       }
 

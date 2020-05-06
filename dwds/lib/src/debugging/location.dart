@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:source_maps/parser.dart';
 import 'package:source_maps/source_maps.dart';
 
+import '../loaders/strategy.dart';
 import '../readers/asset_reader.dart';
 import '../utilities/dart_uri.dart';
 import 'modules.dart';
@@ -43,6 +44,9 @@ class Location {
     return Location._(JsLocation.fromZeroBased(scriptId, jsLine, jsColumn),
         DartLocation.fromZeroBased(dartUri, dartLine, dartColumn));
   }
+
+  @override
+  String toString() => '$dartLocation -> $jsLocation';
 }
 
 /// Location information for a Dart source.
@@ -60,6 +64,9 @@ class DartLocation {
     this.line,
     this.column,
   );
+
+  @override
+  String toString() => '[${uri.serverPath}:$line:$column]';
 
   static DartLocation fromZeroBased(DartUri uri, int line, int column) =>
       DartLocation._(uri, line + 1, column + 1);
@@ -84,6 +91,9 @@ class JsLocation {
     this.line,
     this.column,
   );
+
+  @override
+  String toString() => '[$scriptId:$line:$column]';
 
   static JsLocation fromZeroBased(String scriptId, int line, int column) =>
       JsLocation._(scriptId, line + 1, column + 1);
@@ -144,7 +154,6 @@ class Locations {
   /// Returns all [Location] data for a provided JS scriptId.
   Future<Set<Location>> locationsForJs(String scriptId) async {
     var module = await _modules.moduleForScriptId(scriptId);
-
     var cache = _scriptIdToLocation[scriptId];
     if (cache != null) return cache;
 
@@ -219,12 +228,10 @@ class Locations {
     if (_moduleToLocations[module] != null) return _moduleToLocations[module];
     var result = <Location>{};
     if (module?.isEmpty ?? true) return _moduleToLocations[module] = result;
-    var moduleExtension = await _modules.moduleExtension;
-    var modulePath = '$module$moduleExtension';
-    if (modulePath.endsWith('dart_sdk.js') ||
-        modulePath.endsWith('dart_sdk.ddk.js')) {
+    if (module.endsWith('dart_sdk')) {
       return result;
     }
+    var modulePath = globalLoadStrategy.serverPathForModule(module);
     var sourceMapContents =
         await _assetReader.sourceMapContents('$modulePath.map');
     var scriptLocation = p.url.dirname('/$modulePath');

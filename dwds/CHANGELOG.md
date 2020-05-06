@@ -1,3 +1,62 @@
+## 3.1.0
+
+- Support Chromium based Edge.
+
+- Depend on latest `package:sse` version `3.5.0`.
+- Bypass connection keep-alives when shutting down to avoid delaying process shutdown.
+- Fix an issue where the isolate would incorrectly be destroyed after connection reuse.
+
+## 3.0.3
+
+- Support the latest version of `package:shelf_packages_handler`.
+- Throw a more useful error if during a hot restart there is no
+  active isolate.
+- Fix a race condition in which loading module metadata could cause
+  a crash.
+- Correct scope detection for expression evaluation
+- Silence verbose and recoverable exceptions during expression evaluation
+- Return errors from ChromeProxyService.evaluateInFrame as ErrorRef so
+  they are not shown when hovering over source in the IDE
+
+## 3.0.2
+
+- Fix an issue in JS to Dart location translation in `ExpressionEvaluator`.
+  JS location returned from Chrome is 0-based, adjusted to 1-based.
+
+## 3.0.1
+
+- Drop dependency on `package_resolver` and use `package_config` instead.
+- Bump min sdk constraint to `>=2.7.0`.
+
+## 3.0.0
+
+- Depend on the latest `package:vm_service` version `4.0.0`.
+
+**Breaking Changes:**
+- Delegate to the `LoadStrategy` for module information:
+  - moduleId -> serverPath
+  - serverPath -> moduleId
+
+## 2.0.1
+
+- Fix an issue where we would return prematurely during a `hotRestart`.
+- Fix an issue where we would incorrectly fail if a `hotRestart` had to
+  fall back to a full reload.
+
+## 2.0.0
+
+- Depend on the latest `package:vm_service` version `3.0.0+1`.
+
+**Breaking Changes:**
+- Now require a `LoadStrategy` to `Dwds.start`. This package defines two
+  compatible load strategies, `RequireStrategy` and `LegacyStrategy.
+- `Dwds.start` function signature has been changed to accept one more parameter
+  of new interface type `ExpressionCompiler` to support expression
+  evaluation
+- Provide an implementation of the `RequireStrategy` suitable for use with
+  `package:build_runner`.
+- Simplify hot reload logic and no longer provide module level hooks.
+
 ## 1.0.1
 
 - Make the `root` optional for the `ProxyServerAssetReader`.
@@ -8,6 +67,7 @@
   to resolve breakpoint locations.
 - Remove dependency on `package:build_daemon`.
 - Add `FrontendServerAssetReader` for use with Frontend Server builds.
+- Depend on latest `package:sse` for handling client reconnects transparently on the server.
 - Fix an issue where a failure to initiate debugging through the Dart Debug
   Extension would cause your development server to crash.
 - Fix an issue where trying to launch DevTools in a non-debug enabled Chrome

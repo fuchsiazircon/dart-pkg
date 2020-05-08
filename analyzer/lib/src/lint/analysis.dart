@@ -59,7 +59,6 @@ AnalysisOptions _buildAnalyzerOptions(LinterOptions options) {
 
   analysisOptions.hint = false;
   analysisOptions.lint = options.enableLints;
-  analysisOptions.generateSdkErrors = options.showSdkWarnings;
   analysisOptions.enableTiming = options.enableTiming;
   analysisOptions.lintRules = options.enabledLints?.toList(growable: false);
   return analysisOptions;
@@ -84,9 +83,6 @@ class DriverOptions {
 
   /// The path to the package root.
   String packageRootPath;
-
-  /// Whether to show SDK warnings.
-  bool showSdkWarnings = false;
 
   /// Whether to use Dart's Strong Mode analyzer.
   bool strongMode = true;
@@ -141,8 +137,11 @@ class LintDriver {
     if (options.packageRootPath != null) {
       builder.builderOptions.defaultPackagesDirectoryPath =
           options.packageRootPath;
-      Map<String, List<Folder>> packageMap =
-          builder.convertPackagesToMap(builder.createPackageMap(null));
+      var packages = builder.createPackageMap(null);
+      var packageMap = <String, List<Folder>>{};
+      for (var package in packages.packages) {
+        packageMap[package.name] = [package.libFolder];
+      }
       resolvers.add(PackageMapUriResolver(resourceProvider, packageMap));
     }
 
@@ -172,14 +171,16 @@ class LintDriver {
     PerformanceLog log = PerformanceLog(null);
     AnalysisDriverScheduler scheduler = AnalysisDriverScheduler(log);
     AnalysisDriver analysisDriver = AnalysisDriver(
-        scheduler,
-        log,
-        resourceProvider,
-        MemoryByteStore(),
-        FileContentOverlay(),
-        null,
-        sourceFactory,
-        _buildAnalyzerOptions(options));
+      scheduler,
+      log,
+      resourceProvider,
+      MemoryByteStore(),
+      FileContentOverlay(),
+      null,
+      sourceFactory,
+      _buildAnalyzerOptions(options),
+      packages: Packages.empty,
+    );
     analysisDriver.results.listen((_) {});
     analysisDriver.exceptions.listen((_) {});
     scheduler.start();
@@ -234,7 +235,7 @@ class LintDriver {
       packageConfigPath = pathContext.normalize(packageConfigPath);
 
       try {
-        var packages = parseDotPackagesFile(
+        var packages = parsePackagesFile(
           resourceProvider,
           resourceProvider.getFile(packageConfigPath),
         );
@@ -267,7 +268,9 @@ class StdInstrumentation extends NoopInstrumentationService {
   }
 
   @override
-  void logException(dynamic exception, [StackTrace stackTrace]) {
+  void logException(dynamic exception,
+      [StackTrace stackTrace,
+      List<InstrumentationServiceAttachment> attachments]) {
     errorSink.writeln(exception);
     errorSink.writeln(stackTrace);
   }

@@ -1,3 +1,51 @@
+## 2.1.12 - January 14, 2020
+
+- drawChar now uses color parameter.
+- Fix index out of range bug in drawImage.
+- Fix transparency with animated WebP images.
+
+
+## 2.1.11 - December 30, 2019
+
+- Fix GIF animation loopCount encoding. Some viewers were not seeing the repeat count correctly.
+- Resolve analysis warnings.
+
+## 2.1.10 - December 04, 2019
+
+- Applied Pub's Health suggestions.
+- Optimize use of slow typed_data methods.
+- Add drawStringCentered function
+- Add fillCircle function
+- Fix drawLine thickness for axis-aligned lines 
+
+## 2.1.9 - November 15, 2019
+
+- JpegDecoder optimizations. Decoding an 8k jpeg went from 2048ms to 1340ms.
+
+## 2.1.8 - November 05, 2019
+
+- Fix issue with XML parsing for font files not reading some files
+- Fix bug with trim function for non-transparent trim mode
+
+## 2.1.7 - October 30, 2019
+
+- Add ICO and CUR encoder.
+- Fix BMP decoder for top-down BMP image files.
+
+## 2.1.6 - October 29, 2019
+
+- Add BMP decoder, currently only supporting 24-bit and 32-bit non compressed BMP images. (Thanks Ryan Kauk)
+
+## 2.1.5
+
+- Updated some tests to use `test`-syntax.
+- Fixed null value in `GifEncoder`.
+- Added Dart syntax highlighting in the readme file.
+- Formatted package using `dartfmt`.
+- Fixed "Unnecessary new" and other Dart analyzer warnings.
+- Added the `samplingFactor` parameter to GIF encoding, which allows to significantly speed up
+  encoding times of GIF encoding. 
+
 ## 2.1.4 - June 01, 2019
 
 - Optimize fillRect, drawPixel, and other drawing functions when opaque colors are used.
@@ -129,7 +177,7 @@ Update SDK dependency to a 2.0 development release.
 
 ## 1.1.18 - April 06, 2014
 
-- Added OpenEXR format docoder.
+- Added OpenEXR format decoder.
 
 
 ## 1.1.17 - April 02, 2014

@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:pedantic/pedantic.dart';
-
 import 'package:test_api/src/backend/runtime.dart'; // ignore: implementation_imports
 import 'package:test_core/src/util/io.dart'; // ignore: implementation_imports
 
@@ -29,7 +28,8 @@ user_pref("dom.max_script_run_time", 0);
 ///
 /// Any errors starting or running the process are reported through [onExit].
 class Firefox extends Browser {
-  final name = "Firefox";
+  @override
+  final name = 'Firefox';
 
   Firefox(url, {ExecutableSettings settings})
       : super(() => _startBrowser(url, settings));
@@ -41,11 +41,15 @@ class Firefox extends Browser {
     var dir = createTempDir();
     File(p.join(dir, 'prefs.js')).writeAsStringSync(_preferences);
 
-    var process = await Process.start(
-        settings.executable,
-        ["--profile", "$dir", url.toString(), "--no-remote"]
-          ..addAll(settings.arguments),
-        environment: {"MOZ_CRASHREPORTER_DISABLE": "1"});
+    var process = await Process.start(settings.executable, [
+      '--profile',
+      '$dir',
+      url.toString(),
+      '--no-remote',
+      ...settings.arguments,
+    ], environment: {
+      'MOZ_CRASHREPORTER_DISABLE': '1'
+    });
 
     unawaited(process.exitCode
         .then((_) => Directory(dir).deleteSync(recursive: true)));

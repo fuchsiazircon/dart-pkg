@@ -6,6 +6,7 @@ import 'dart:collection';
 
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/null_safety_understanding_flag.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
@@ -15,6 +16,7 @@ import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
+import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:analyzer/src/generated/engine.dart' show AnalysisEngine;
 import 'package:analyzer/src/generated/type_system.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
@@ -80,7 +82,7 @@ class DynamicTypeImpl extends TypeImpl {
   DartType replaceTopAndBottom(TypeProvider typeProvider,
       {bool isCovariant = true}) {
     if (isCovariant) {
-      return typeProvider.nullType;
+      return NeverTypeImpl.instance;
     } else {
       return this;
     }
@@ -240,9 +242,19 @@ class FunctionTypeImpl extends TypeImpl implements FunctionType {
   List<TypeParameterElement> get typeParameters => const [] /*TODO(paulberry)*/;
 
   @override
-  bool operator ==(Object object) {
-    if (object is FunctionTypeImpl) {
-      if (typeFormals.length != object.typeFormals.length) {
+  bool operator ==(Object other) {
+    if (identical(other, this)) {
+      return true;
+    }
+
+    if (other is FunctionTypeImpl) {
+      if (NullSafetyUnderstandingFlag.isEnabled) {
+        if (other.nullabilitySuffix != nullabilitySuffix) {
+          return false;
+        }
+      }
+
+      if (other.typeFormals.length != typeFormals.length) {
         return false;
       }
       // `<T>T -> T` should be equal to `<U>U -> U`
@@ -250,17 +262,15 @@ class FunctionTypeImpl extends TypeImpl implements FunctionType {
       // variables, and see if the result is equal.
       if (typeFormals.isNotEmpty) {
         List<DartType> freshVariables = FunctionTypeImpl.relateTypeFormals(
-            this, object, (t, s, _, __) => t == s);
+            this, other, (t, s, _, __) => t == s);
         if (freshVariables == null) {
           return false;
         }
-        return instantiate(freshVariables) ==
-            object.instantiate(freshVariables);
+        return instantiate(freshVariables) == other.instantiate(freshVariables);
       }
 
-      return returnType == object.returnType &&
-          _equalParameters(parameters, object.parameters) &&
-          nullabilitySuffix == object.nullabilitySuffix;
+      return other.returnType == returnType &&
+          _equalParameters(other.parameters, parameters);
     }
     return false;
   }
@@ -583,6 +593,7 @@ class FunctionTypeImpl extends TypeImpl implements FunctionType {
       TypeParameterElement p2 = params2[i];
       TypeParameterElementImpl pFresh =
           TypeParameterElementImpl.synthetic(p2.name);
+      ElementTypeProvider.current.freshTypeParameterCreated(pFresh, p2);
 
       DartType variableFresh = pFresh.instantiate(
         nullabilitySuffix: NullabilitySuffix.none,
@@ -928,14 +939,18 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
       (element.library.session as AnalysisSessionImpl).inheritanceManager;
 
   @override
-  bool operator ==(Object object) {
-    if (identical(object, this)) {
+  bool operator ==(Object other) {
+    if (identical(other, this)) {
       return true;
     }
-    if (object is InterfaceTypeImpl) {
-      return element == object.element &&
-          TypeImpl.equalArrays(typeArguments, object.typeArguments) &&
-          nullabilitySuffix == object.nullabilitySuffix;
+    if (other is InterfaceTypeImpl) {
+      if (NullSafetyUnderstandingFlag.isEnabled) {
+        if (other.nullabilitySuffix != nullabilitySuffix) {
+          return false;
+        }
+      }
+      return other.element == element &&
+          TypeImpl.equalArrays(other.typeArguments, typeArguments);
     }
     return false;
   }
@@ -962,7 +977,18 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
    * return the type `A<String>`.
    */
   InterfaceType asInstanceOf(ClassElement targetElement) {
-    return _asInstanceOf(targetElement, <ClassElement>{});
+    if (element == targetElement) {
+      return this;
+    }
+
+    for (var rawInterface in element.allSupertypes) {
+      if (rawInterface.element == targetElement) {
+        var substitution = Substitution.fromInterfaceType(this);
+        return substitution.substituteType(rawInterface);
+      }
+    }
+
+    return null;
   }
 
   @override
@@ -1484,43 +1510,6 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
     );
   }
 
-  /**
-   * Return  either this type or a supertype of this type that is defined by the
-   * [targetElement], or `null` if such a type does not exist. The set of
-   * [visitedClasses] is used to prevent infinite recursion.
-   */
-  InterfaceType _asInstanceOf(
-      ClassElement targetElement, Set<ClassElement> visitedClasses) {
-    ClassElement thisElement = element;
-    if (thisElement == targetElement) {
-      return this;
-    } else if (visitedClasses.add(thisElement)) {
-      InterfaceType type;
-      for (InterfaceType mixin in mixins) {
-        type = (mixin as InterfaceTypeImpl)
-            ._asInstanceOf(targetElement, visitedClasses);
-        if (type != null) {
-          return type;
-        }
-      }
-      if (superclass != null) {
-        type = (superclass as InterfaceTypeImpl)
-            ._asInstanceOf(targetElement, visitedClasses);
-        if (type != null) {
-          return type;
-        }
-      }
-      for (InterfaceType interface in interfaces) {
-        type = (interface as InterfaceTypeImpl)
-            ._asInstanceOf(targetElement, visitedClasses);
-        if (type != null) {
-          return type;
-        }
-      }
-    }
-    return null;
-  }
-
   List<InterfaceType> _instantiateSuperTypes(List<InterfaceType> defined) {
     if (defined.isEmpty) return defined;
 
@@ -1551,7 +1540,7 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
     for (DartType type in types) {
       // If any existing type in the bucket is more specific than this type,
       // then we can ignore this type.
-      if (bucket.any((DartType t) => typeSystem.isSubtypeOf(t, type))) {
+      if (bucket.any((DartType t) => typeSystem.isSubtypeOf2(t, type))) {
         continue;
       }
       // Otherwise, we need to add this type to the bucket and remove any types
@@ -1559,7 +1548,7 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
       bool added = false;
       int i = 0;
       while (i < bucket.length) {
-        if (typeSystem.isSubtypeOf(type, bucket[i])) {
+        if (typeSystem.isSubtypeOf2(type, bucket[i])) {
           if (added) {
             if (i < bucket.length - 1) {
               bucket[i] = bucket.removeLast();
@@ -1956,8 +1945,8 @@ abstract class TypeImpl implements DartType {
       List<DartType> argumentTypes, List<DartType> parameterTypes);
 
   @override
-  String toString({bool withNullability = false}) {
-    return getDisplayString(withNullability: withNullability);
+  String toString() {
+    return getDisplayString(withNullability: false);
   }
 
   /**
@@ -2025,16 +2014,25 @@ class TypeParameterTypeImpl extends TypeImpl implements TypeParameterType {
   @override
   final NullabilitySuffix nullabilitySuffix;
 
+  /// An optional promoted bound on the type parameter.
+  ///
+  /// 'null' indicates that the type parameter's bound has not been promoted and
+  /// is therefore the same as the bound of [element].
+  final DartType promotedBound;
+
   /**
    * Initialize a newly created type parameter type to be declared by the given
    * [element] and to have the given name.
    */
-  TypeParameterTypeImpl(TypeParameterElement element,
-      {this.nullabilitySuffix = NullabilitySuffix.star})
-      : super(element);
+  TypeParameterTypeImpl({
+    @required TypeParameterElement element,
+    @required this.nullabilitySuffix,
+    this.promotedBound,
+  }) : super(element);
 
   @override
-  DartType get bound => element.bound ?? DynamicTypeImpl.instance;
+  DartType get bound =>
+      promotedBound ?? element.bound ?? DynamicTypeImpl.instance;
 
   @override
   ElementLocation get definition => element.location;
@@ -2055,24 +2053,13 @@ class TypeParameterTypeImpl extends TypeImpl implements TypeParameterType {
       return true;
     }
 
-    if (other is TypeParameterTypeImpl &&
-        other.nullabilitySuffix == nullabilitySuffix &&
-        other.element == element) {
-      // If the same declaration, or the same promoted element.
-      if (identical(other.element, element)) {
-        return true;
+    if (other is TypeParameterTypeImpl && other.element == element) {
+      if (NullSafetyUnderstandingFlag.isEnabled) {
+        if (other.nullabilitySuffix != nullabilitySuffix) {
+          return false;
+        }
       }
-
-      // If the same declaration, but one or both are promoted.
-      if (identical(other.element.declaration, element.declaration)) {
-        return other.bound == bound;
-      }
-
-      // The rare case when we have equal, but not the same declarations.
-      // This happens when we create fresh elements, when new library context.
-      // Type promotion works only locally, where we have same declarations.
-      // So, there is no need to check bounds.
-      return true;
+      return other.promotedBound == promotedBound;
     }
 
     return false;
@@ -2091,6 +2078,10 @@ class TypeParameterTypeImpl extends TypeImpl implements TypeParameterType {
 
   @override
   DartType resolveToBound(DartType objectType) {
+    if (promotedBound != null) {
+      return promotedBound;
+    }
+
     if (element.bound == null) {
       return objectType;
     }
@@ -2161,7 +2152,11 @@ class TypeParameterTypeImpl extends TypeImpl implements TypeParameterType {
   @override
   TypeImpl withNullability(NullabilitySuffix nullabilitySuffix) {
     if (this.nullabilitySuffix == nullabilitySuffix) return this;
-    return TypeParameterTypeImpl(element, nullabilitySuffix: nullabilitySuffix);
+    return TypeParameterTypeImpl(
+      element: element,
+      nullabilitySuffix: nullabilitySuffix,
+      promotedBound: promotedBound,
+    );
   }
 
   /**

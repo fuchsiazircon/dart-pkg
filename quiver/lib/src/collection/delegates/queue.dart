@@ -18,7 +18,7 @@ part of quiver.collection;
 /// For instance you can create a FruitQueue like this :
 ///
 ///     class FruitQueue extends DelegatingQueue<Fruit> {
-///       final Queue<Fruit> _fruits = new Queue<Fruit>();
+///       final Queue<Fruit> _fruits = Queue<Fruit>();
 ///
 ///       Queue<Fruit> get delegate => _fruits;
 ///
@@ -26,39 +26,42 @@ part of quiver.collection;
 ///     }
 abstract class DelegatingQueue<E> extends DelegatingIterable<E>
     implements Queue<E> {
+  @override
   Queue<E> get delegate;
 
+  @override
   void add(E value) => delegate.add(value);
 
+  @override
   void addAll(Iterable<E> iterable) => delegate.addAll(iterable);
 
+  @override
   void addFirst(E value) => delegate.addFirst(value);
 
+  @override
   void addLast(E value) => delegate.addLast(value);
 
   @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
   DelegatingQueue<T> cast<T>() {
-    throw new UnimplementedError("cast");
+    // TODO(cbracken): Dart 2.0 requires this method to be implemented.
+    throw UnimplementedError('cast');
   }
-
-  void clear() => delegate.clear();
-
-  bool remove(Object object) => delegate.remove(object);
-
-  E removeFirst() => delegate.removeFirst();
-
-  E removeLast() => delegate.removeLast();
-
-  void removeWhere(bool test(E element)) => delegate.removeWhere(test);
-
-  void retainWhere(bool test(E element)) => delegate.retainWhere(test);
 
   @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
-  DelegatingQueue<T> retype<T>() {
-    throw new UnimplementedError("retype");
-  }
+  void clear() => delegate.clear();
+
+  @override
+  bool remove(Object object) => delegate.remove(object);
+
+  @override
+  E removeFirst() => delegate.removeFirst();
+
+  @override
+  E removeLast() => delegate.removeLast();
+
+  @override
+  void removeWhere(bool test(E element)) => delegate.removeWhere(test);
+
+  @override
+  void retainWhere(bool test(E element)) => delegate.retainWhere(test);
 }

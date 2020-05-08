@@ -37,6 +37,7 @@ const _verticalTab = 0xB;
 /// In addition to exposing the values of the runes themselves, this also
 /// exposes the offset of the current rune in the Dart source file.
 class StringLiteralIterator extends Iterator<int> {
+  @override
   int get current => _current;
   int _current;
 
@@ -96,10 +97,11 @@ class StringLiteralIterator extends Iterator<int> {
     _offset = _strings.first.contentsOffset - 1;
   }
 
+  @override
   bool moveNext() {
     // If we're at beginning of a [SimpleStringLiteral], move forward until
     // there's actually text to consume.
-    while (_runes == null || _runes.current == null) {
+    while (_runes == null || _runes.current == null || _runes.current < 0) {
       if (_strings.isEmpty) {
         // Move the offset past the end of the text.
         _offset = _nextOffset;
@@ -137,7 +139,7 @@ class StringLiteralIterator extends Iterator<int> {
     if (_isRaw || _runes.current != _backslash) {
       var rune = _runes.current;
       _moveRunesNext();
-      return rune;
+      return (rune < 0) ? null : rune;
     }
 
     if (!_moveRunesNext()) return null;

@@ -1,13 +1,21 @@
 library petitparser.core.token;
 
-import 'package:petitparser/src/core/characters/char.dart';
-import 'package:petitparser/src/core/parser.dart';
+import 'package:meta/meta.dart';
+
+import '../matcher/matches_skipping.dart';
+import '../parser/action/token.dart';
+import '../parser/character/char.dart';
+import '../parser/combinator/choice.dart';
+import '../parser/combinator/optional.dart';
+import '../parser/combinator/sequence.dart';
+import 'parser.dart';
 
 /// A token represents a parsed part of the input stream.
 ///
 /// The token holds the resulting value of the input, the input buffer,
 /// and the start and stop position in the input buffer. It provides many
 /// convenience methods to access the state of the token.
+@immutable
 class Token<T> {
   /// Constructs a token from the parsed value, the input buffer, and the
   /// start and stop position in the input buffer.

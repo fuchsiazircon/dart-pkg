@@ -1,3 +1,24 @@
+## 1.6.0
+
+* Remove `help` from the list of commands in usage.
+* Remove the blank lines in usage which separated the help for options that
+  happened to span multiple lines.
+
+## 1.5.4
+
+* Fix a bug with option names containing underscores.
+* Point towards `CommandRunner` in the docs for `ArgParser.addCommand` since it
+  is what most authors will want to use instead.
+
+## 1.5.3
+
+* Improve arg parsing performance: use queues instead of lists internally to
+  get linear instead of quadratic performance, which is important for large
+  numbers of args (>1000). And, use simple string manipulation instead of
+  regular expressions for a 1.5x improvement everywhere.
+* No longer automatically add a 'help' option to commands that don't validate
+  their arguments (fix #123).
+
 ## 1.5.2
 
 * Added support for `usageLineLength` in `CommandRunner`

@@ -8,14 +8,14 @@ import 'package:source_span/source_span.dart';
 ///
 /// [name] should describe the type of thing being parsed, and [value] should be
 /// its actual value.
-T wrapFormatException<T>(String name, String value, T body()) {
+T wrapFormatException<T>(String name, String value, T Function() body) {
   try {
     return body();
   } on SourceSpanFormatException catch (error) {
-    throw new SourceSpanFormatException(
+    throw SourceSpanFormatException(
         'Invalid $name: ${error.message}', error.span, error.source);
   } on FormatException catch (error) {
-    throw new FormatException(
+    throw FormatException(
         'Invalid $name "$value": ${error.message}', error.source, error.offset);
   }
 }

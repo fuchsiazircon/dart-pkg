@@ -16,6 +16,7 @@ import 'package:test_api/src/backend/suite.dart'; // ignore: implementation_impo
 import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/test.dart'; // ignore: implementation_imports
 import 'package:test_api/src/utils.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/reporter/multiplex.dart';
 
 import 'util/io.dart';
 import 'runner/application_exception.dart';
@@ -58,7 +59,7 @@ class Runner {
   ///
   /// This is used to avoid printing duplicate warnings when a suite is loaded
   /// on multiple platforms.
-  final _tagWarningSuites = Set<String>();
+  final _tagWarningSuites = <String>{};
 
   /// The current debug operation, if any.
   ///
@@ -69,17 +70,36 @@ class Runner {
   final _closeMemo = AsyncMemoizer();
   bool get _closed => _closeMemo.hasRun;
 
+  /// Sinks created for each file reporter (if there are any).
+  final List<IOSink> _sinks;
+
   /// Creates a new runner based on [configuration].
   factory Runner(Configuration config) => config.asCurrent(() {
         var engine =
             Engine(concurrency: config.concurrency, coverage: config.coverage);
 
-        var reporterDetails = allReporters[config.reporter];
+        var sinks = <IOSink>[];
+        Reporter createFileReporter(String reporterName, String filepath) {
+          final sink =
+              (File(filepath)..createSync(recursive: true)).openWrite();
+          sinks.add(sink);
+          return allReporters[reporterName].factory(config, engine, sink);
+        }
+
         return Runner._(
-            engine, reporterDetails.factory(config, engine, stdout));
+          engine,
+          MultiplexReporter([
+            // Standard reporter.
+            allReporters[config.reporter].factory(config, engine, stdout),
+            // File reporters.
+            for (var reporter in config.fileReporters.keys)
+              createFileReporter(reporter, config.fileReporters[reporter]),
+          ]),
+          sinks,
+        );
       });
 
-  Runner._(this._engine, this._reporter);
+  Runner._(this._engine, this._reporter, this._sinks);
 
   /// Starts the runner.
   ///
@@ -87,7 +107,7 @@ class Runner {
   /// or not they ran successfully.
   Future<bool> run() => _config.asCurrent(() async {
         if (_closed) {
-          throw StateError("run() may not be called on a closed Runner.");
+          throw StateError('run() may not be called on a closed Runner.');
         }
 
         _warnForUnsupportedPlatforms();
@@ -140,9 +160,8 @@ class Runner {
           throw ApplicationException('No tests match $patterns.');
         }
 
-        // Explicitly check "== true" here because [Engine.run] can return `null`
-        // if the engine was closed prematurely.
-        return success == true;
+        return (success ?? false) &&
+            (_engine.passed.isNotEmpty || _engine.skipped.isNotEmpty);
       });
 
   /// Emits a warning if the user is trying to run on a platform that's
@@ -175,7 +194,7 @@ class Runner {
         unsupportedNames
             .addAll(unsupportedBrowsers.map((runtime) => runtime.name));
       } else {
-        unsupportedNames.add("browsers");
+        unsupportedNames.add('browsers');
       }
     }
 
@@ -188,13 +207,13 @@ class Runner {
       if (supportsAnyOS) {
         unsupportedNames.add(currentOS.name);
       } else {
-        unsupportedNames.add("the Dart VM");
+        unsupportedNames.add('the Dart VM');
       }
     }
 
     warn("this package doesn't support running tests on " +
-        toSentence(unsupportedNames, conjunction: "or") +
-        ".");
+        toSentence(unsupportedNames, conjunction: 'or') +
+        '.');
   }
 
   /// Closes the runner.
@@ -211,8 +230,8 @@ class Runner {
             // Pause the reporter while we print to ensure that we don't interfere
             // with its output.
             _reporter.pause();
-            print("Waiting for current test(s) to finish.");
-            print("Press Control-C again to terminate immediately.");
+            print('Waiting for current test(s) to finish.');
+            print('Press Control-C again to terminate immediately.');
             _reporter.resume();
           });
         }
@@ -231,6 +250,10 @@ class Runner {
         await Future.wait([_loader.closeEphemeral(), _engine.close()]);
         if (timer != null) timer.cancel();
         await _loader.close();
+
+        // Flush any IOSinks created for file reporters.
+        await Future.wait(_sinks.map((s) => s.flush().then((_) => s.close())));
+        _sinks.clear();
       });
 
   /// Return a stream of [LoadSuite]s in [_config.paths].
@@ -261,12 +284,12 @@ class Runner {
           }
 
           // If the user provided tags, skip tests that don't match all of them.
-          if (!suite.config.includeTags.evaluate(test.metadata.tags)) {
+          if (!suite.config.includeTags.evaluate(test.metadata.tags.contains)) {
             return false;
           }
 
           // Skip tests that do match any tags the user wants to exclude.
-          if (suite.config.excludeTags.evaluate(test.metadata.tags)) {
+          if (suite.config.excludeTags.evaluate(test.metadata.tags.contains)) {
             return false;
           }
 
@@ -290,23 +313,23 @@ class Runner {
     var noColor = _config.color ? '\u001b[0m' : '';
 
     var buffer = StringBuffer()
-      ..write("${yellow}Warning:$noColor ")
-      ..write(unknownTags.length == 1 ? "A tag was " : "Tags were ")
-      ..write("used that ")
+      ..write('${yellow}Warning:$noColor ')
+      ..write(unknownTags.length == 1 ? 'A tag was ' : 'Tags were ')
+      ..write('used that ')
       ..write(unknownTags.length == 1 ? "wasn't " : "weren't ")
-      ..writeln("specified in dart_test.yaml.");
+      ..writeln('specified in dart_test.yaml.');
 
     unknownTags.forEach((tag, entries) {
-      buffer.write("  $bold$tag$noColor was used in");
+      buffer.write('  $bold$tag$noColor was used in');
 
       if (entries.length == 1) {
-        buffer.writeln(" ${_entryDescription(entries.single)}");
+        buffer.writeln(' ${_entryDescription(entries.single)}');
         return;
       }
 
-      buffer.write(":");
+      buffer.write(':');
       for (var entry in entries) {
-        buffer.write("\n    ${_entryDescription(entry)}");
+        buffer.write('\n    ${_entryDescription(entry)}');
       }
       buffer.writeln();
     });
@@ -320,10 +343,10 @@ class Runner {
   /// This returns a map from tag names to lists of entries that use those tags.
   Map<String, List<GroupEntry>> _collectUnknownTags(Suite suite) {
     var unknownTags = <String, List<GroupEntry>>{};
-    var currentTags = Set<String>();
+    var currentTags = <String>{};
 
-    collect(GroupEntry entry) {
-      var newTags = Set<String>();
+    void collect(GroupEntry entry) {
+      var newTags = <String>{};
       for (var unknownTag
           in entry.metadata.tags.difference(_config.knownTags)) {
         if (currentTags.contains(unknownTag)) continue;

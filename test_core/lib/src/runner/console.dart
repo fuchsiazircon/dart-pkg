@@ -6,8 +6,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:async/async.dart';
-
-import 'package:test_api/src/utils.dart'; // ignore: implementation_imports
+import 'package:pedantic/pedantic.dart';
 
 import '../util/io.dart';
 
@@ -41,7 +40,7 @@ class Console {
       : _red = color ? '\u001b[31m' : '',
         _bold = color ? '\u001b[1m' : '',
         _noColor = color ? '\u001b[0m' : '' {
-    registerCommand("help", "Displays this help information.", _displayHelp);
+    registerCommand('help', 'Displays this help information.', _displayHelp);
   }
 
   /// Registers a command to be run whenever the user types [name].
@@ -49,7 +48,8 @@ class Console {
   /// The [description] should be a one-line description of the command to print
   /// in the help output. The [body] callback will be called when the user types
   /// the command, and may return a [Future].
-  void registerCommand(String name, String description, body()) {
+  void registerCommand(
+      String name, String description, dynamic Function() body) {
     if (_commands.containsKey(name)) {
       throw ArgumentError('The console already has a command named "$name".');
     }
@@ -62,9 +62,9 @@ class Console {
   /// This prints the initial prompt and loops while waiting for user input.
   void start() {
     _running = true;
-    invoke(() async {
+    unawaited(() async {
       while (_running) {
-        stdout.write("> ");
+        stdout.write('> ');
         _nextLine = stdinLines.cancelable((queue) => queue.next);
         var commandName = await _nextLine.value;
         _nextLine = null;
@@ -72,13 +72,13 @@ class Console {
         var command = _commands[commandName];
         if (command == null) {
           stderr.writeln(
-              "${_red}Unknown command $_bold$commandName$_noColor$_red."
-              "$_noColor");
+              '${_red}Unknown command $_bold$commandName$_noColor$_red.'
+              '$_noColor');
         } else {
           await command.body();
         }
       }
-    });
+    }());
   }
 
   /// Stops the console running.
@@ -97,7 +97,7 @@ class Console {
 
     for (var command in _commands.values) {
       var name = command.name.padRight(maxCommandLength + 4);
-      print("$_bold$name$_noColor${command.description}");
+      print('$_bold$name$_noColor${command.description}');
     }
   }
 }

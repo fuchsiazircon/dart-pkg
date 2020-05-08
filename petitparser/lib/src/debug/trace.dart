@@ -1,9 +1,9 @@
 library petitparser.debug.trace;
 
-import 'package:petitparser/src/core/parser.dart';
-import 'package:petitparser/src/debug/continuation.dart';
-import 'package:petitparser/src/debug/output.dart';
-import 'package:petitparser/src/reflection/transform.dart';
+import '../core/parser.dart';
+import '../parser/action/continuation.dart';
+import '../reflection/transform.dart';
+import 'output.dart';
 
 /// Returns a transformed [parser] that when being used to read input prints a
 /// trace of all activated parsers and their respective parse results.
@@ -32,7 +32,7 @@ import 'package:petitparser/src/reflection/transform.dart';
 Parser trace(Parser parser, [OutputHandler output = print]) {
   var level = 0;
   return transformParser(parser, (each) {
-    return ContinuationParser(each, (continuation, context) {
+    return each.callCC((continuation, context) {
       output('${'  ' * level}$each');
       level++;
       final result = continuation(context);

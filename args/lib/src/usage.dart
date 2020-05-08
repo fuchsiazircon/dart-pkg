@@ -70,7 +70,7 @@ class Usage {
     for (var optionOrSeparator in optionsAndSeparators) {
       if (optionOrSeparator is String) {
         // Ensure that there's always a blank line before a separator.
-        if (buffer.isNotEmpty) buffer.write("\n\n");
+        if (buffer.isNotEmpty) buffer.write('\n\n');
         buffer.write(optionOrSeparator);
         newlinesNeeded = 1;
         continue;
@@ -112,12 +112,6 @@ class Usage {
           write(2, '(defaults to "${option.defaultsTo}")');
         }
       }
-
-      // If any given option displays more than one line of text on the right
-      // column (i.e. help, default value, allowed options, etc.) then put a
-      // blank line after it. This gives space where it's useful while still
-      // keeping simple one-line options clumped together.
-      if (numHelpLines > 1) newline();
     }
 
     return buffer.toString();
@@ -134,7 +128,7 @@ class Usage {
       result = '--${option.name}';
     }
 
-    if (option.valueHelp != null) result += "=<${option.valueHelp}>";
+    if (option.valueHelp != null) result += '=<${option.valueHelp}>';
 
     return result;
   }

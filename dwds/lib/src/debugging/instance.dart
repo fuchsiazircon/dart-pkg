@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
 
+import '../loaders/strategy.dart';
 import '../utilities/conversions.dart';
 import '../utilities/domain.dart';
 import '../utilities/objects.dart';
@@ -130,21 +131,22 @@ class InstanceHelper extends Domain {
   /// Create a bound field for [property] in an instance of [classRef].
   Future<BoundField> _fieldFor(Property property, ClassRef classRef) async {
     var instance = await _instanceRefForRemote(property.value);
-    return BoundField()
-      ..decl = (FieldRef(
+    return BoundField(
+        decl: FieldRef(
           // TODO(grouma) - Convert JS name to Dart.
           name: property.name,
-          declaredType: (InstanceRef(
+          declaredType: InstanceRef(
               kind: InstanceKind.kType,
               classRef: instance.classRef,
-              id: createId())),
+              id: createId()),
           owner: classRef,
           // TODO(grouma) - Fill these in.
           isConst: false,
           isFinal: false,
           isStatic: false,
-          id: createId()))
-      ..value = instance;
+          id: createId(),
+        ),
+        value: instance);
   }
 
   /// Create a plain instance of [classRef] from [remoteObject] and the JS
@@ -172,7 +174,7 @@ class InstanceHelper extends Domain {
     // values that we need to be RemoteObject, e.g. a List of int.
     var expression = '''
       function() {
-        var sdkUtils = $loadModule('dart_sdk').dart;
+        var sdkUtils = ${globalLoadStrategy.loadModuleSnippet}('dart_sdk').dart;
         var entries = sdkUtils.dloadRepl(this, "entries");
         entries = sdkUtils.dsendRepl(entries, "toList", []);
         function asKey(entry) {
@@ -196,9 +198,7 @@ class InstanceHelper extends Domain {
     var associations = <MapAssociation>[];
     Map.fromIterables(keysInstance.elements, valuesInstance.elements)
         .forEach((key, value) {
-      associations.add(MapAssociation()
-        ..key = key
-        ..value = value);
+      associations.add(MapAssociation(key: key, value: value));
     });
     return associations;
   }
@@ -268,7 +268,7 @@ class InstanceHelper extends Domain {
     // of these as special.
     // TODO(alanknight): Handle superclass fields.
     final fieldNameExpression = '''function() {
-      const sdk = $loadModule("dart_sdk");
+      const sdk = ${globalLoadStrategy.loadModuleSnippet}("dart_sdk");
       const sdk_utils = sdk.dart;
       const fields = sdk_utils.getFields(sdk_utils.getType(this)) || [];
       if (!fields && (dart_sdk._interceptors.JSArray.is(this) ||
@@ -379,7 +379,7 @@ class InstanceHelper extends Domain {
               owner: classRefForUnknown,
               isConst: false,
               isStatic: false)
-          ..closureContext = (ContextRef()..length = 0);
+          ..closureContext = (ContextRef(length: 0));
       default:
         // Return null for an unsupported type. This is likely a JS construct.
         return null;

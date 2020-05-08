@@ -5,23 +5,20 @@
 import 'dart:collection';
 
 import 'package:analyzer/dart/analysis/features.dart';
+import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
-import 'package:analyzer/src/dart/scanner/reader.dart';
-import 'package:analyzer/src/dart/scanner/scanner.dart';
 import 'package:analyzer/src/dart/sdk/sdk.dart';
 import 'package:analyzer/src/generated/engine.dart';
-import 'package:analyzer/src/generated/parser.dart';
 import 'package:analyzer/src/generated/sdk.dart';
 import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/summary/summarize_elements.dart';
 import 'package:analyzer/src/summary2/link.dart' as summary2;
 import 'package:analyzer/src/summary2/linked_element_factory.dart' as summary2;
 import 'package:analyzer/src/summary2/reference.dart' as summary2;
+import 'package:meta/meta.dart';
 
 class SummaryBuilder {
   final Iterable<Source> librarySources;
@@ -63,11 +60,16 @@ class SummaryBuilder {
   /**
    * Build the linked bundle and return its bytes.
    */
-  List<int> build() => _Builder(context, librarySources).build();
+  List<int> build({
+    @required FeatureSet featureSet,
+  }) {
+    return _Builder(context, featureSet, librarySources).build();
+  }
 }
 
 class _Builder {
   final AnalysisContext context;
+  final FeatureSet featureSet;
   final Iterable<Source> librarySources;
 
   final Set<String> libraryUris = <String>{};
@@ -75,7 +77,7 @@ class _Builder {
 
   final PackageBundleAssembler bundleAssembler = PackageBundleAssembler();
 
-  _Builder(this.context, this.librarySources);
+  _Builder(this.context, this.featureSet, this.librarySources);
 
   /**
    * Build the linked bundle and return its bytes.
@@ -129,21 +131,22 @@ class _Builder {
   }
 
   CompilationUnit _parse(Source source) {
-    AnalysisErrorListener errorListener = AnalysisErrorListener.NULL_LISTENER;
-    String code = source.contents.data;
-    CharSequenceReader reader = CharSequenceReader(code);
-    // TODO(paulberry): figure out the appropriate featureSet to use here
-    var featureSet = FeatureSet.fromEnableFlags([]);
-    Scanner scanner = Scanner(source, reader, errorListener)
-      ..configureFeatures(featureSet);
-    Token token = scanner.tokenize();
-    LineInfo lineInfo = LineInfo(scanner.lineStarts);
-    Parser parser = Parser(source, errorListener,
-        featureSet: featureSet,
-        useFasta: context.analysisOptions.useFastaParser);
-    parser.enableOptionalNewAndConst = true;
-    CompilationUnit unit = parser.parseCompilationUnit(token);
-    unit.lineInfo = lineInfo;
-    return unit;
+    var result = parseString(
+      content: source.contents.data,
+      featureSet: featureSet,
+      throwIfDiagnostics: false,
+    );
+
+    if (result.errors.isNotEmpty) {
+      var errorsStr = result.errors.map((e) {
+        var location = result.lineInfo.getLocation(e.offset);
+        return '${source.fullName}:$location - ${e.message}';
+      }).join('\n');
+      throw StateError(
+        'Unexpected diagnostics:\n$errorsStr',
+      );
+    }
+
+    return result.unit;
   }
 }

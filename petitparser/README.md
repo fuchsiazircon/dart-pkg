@@ -1,7 +1,7 @@
 PetitParser for Dart
 ====================
 
-[![Pub Package](https://img.shields.io/pub/v/petitparser.svg)](https://pub.dartlang.org/packages/petitparser)
+[![Pub Package](https://img.shields.io/pub/v/petitparser.svg)](https://pub.dev/packages/petitparser)
 [![Build Status](https://travis-ci.org/petitparser/dart-petitparser.svg)](https://travis-ci.org/petitparser/dart-petitparser)
 [![Coverage Status](https://coveralls.io/repos/petitparser/dart-petitparser/badge.svg)](https://coveralls.io/r/petitparser/dart-petitparser)
 [![GitHub Issues](https://img.shields.io/github/issues/petitparser/dart-petitparser.svg)](https://github.com/petitparser/dart-petitparser/issues)
@@ -9,21 +9,21 @@ PetitParser for Dart
 [![GitHub Stars](https://img.shields.io/github/stars/petitparser/dart-petitparser.svg)](https://github.com/petitparser/dart-petitparser/stargazers)
 [![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/petitparser/dart-petitparser/master/LICENSE)
 
-Grammars for programming languages are traditionally specified statically. They are hard to compose and reuse due to ambiguities that inevitably arise. PetitParser combines ideas from scannnerless parsing, parser combinators, parsing expression grammars and packrat parsers to model grammars and parsers as objects that can be reconfigured dynamically.
+Grammars for programming languages are traditionally specified statically. They are hard to compose and reuse due to ambiguities that inevitably arise. PetitParser combines ideas from [scannnerless parsing](https://en.wikipedia.org/wiki/Scannerless_parsing), [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), [parsing expression grammars](https://en.wikipedia.org/wiki/Parsing_expression_grammar) (PEG) and packrat parsers to model grammars and parsers as objects that can be reconfigured dynamically.
 
 This library is open source, stable and well tested. Development happens on [GitHub](https://github.com/petitparser/dart-petitparser). Feel free to report issues or create a pull-request there. General questions are best asked on [StackOverflow](http://stackoverflow.com/questions/tagged/petitparser+dart).
 
-The package is hosted on [dart packages](https://pub.dartlang.org/packages/petitparser). Up-to-date [API documentation](https://pub.dartlang.org/documentation/petitparser/latest/) is created with every release.
+The package is hosted on [dart packages](https://pub.dev/packages/petitparser). Up-to-date [API documentation](https://pub.dev/documentation/petitparser/latest/) is created with every release.
 
 
 Tutorial
 --------
 
-Below are step by step instructions of how to write your first parser. More elaborate examples (JSON parser, LISP parser and evaluator, Prolog parser and evaluator) are included in the [example repository](https://github.com/petitparser/dart-petitparser/tree/master/example).
+Below are step by step instructions of how to write your first parser. More elaborate examples (JSON parser, LISP parser and evaluator, Prolog parser and evaluator, etc.) are included in the [example repository](https://github.com/petitparser/dart-petitparser/tree/master/example).
 
 ### Installation
 
-Follow the installation instructions on [dart packages](https://pub.dartlang.org/packages/petitparser#-installing-tab-).
+Follow the installation instructions on [dart packages](https://pub.dev/packages/petitparser#-installing-tab-).
 
 Import the package into your Dart code using:
 
@@ -36,22 +36,22 @@ import 'package:petitparser/petitparser.dart';
 Writing grammars with PetitParser is simple as writing Dart code. For example, to write a grammar that can parse identifiers that start with a letter followed by zero or more letter or digits is defined as follows:
 
 ```dart
-Parser id = letter() & (letter() | digit()).star();
+final id = letter() & (letter() | digit()).star();
 ```
 
 If you look at the object `id` in the debugger, you'll notice that the code above builds a tree of parser objects:
 
-- Sequence: This parser accepts a sequence of parsers.
-  - Predicate: This parser accepts a single letter.
-  - Repeater: This parser accepts zero or more times another parser.
-    - Choice: This parser accepts a single word character.
-      - Predicate: This parser accepts a single letter.
-      - Predicate: This parser accepts a single digit.
+- SequenceParser: This parser accepts a sequence of parsers.
+  - CharacterParser: This parser accepts a single letter.
+  - PossessiveRepeatingParser: This parser accepts zero or more times another parser.
+    - ChoiceParser: This parser accepts a single word character.
+      - CharacterParser: This parser accepts a single letter.
+      - CharacterParser: This parser accepts a single digit.
 
 The operators `&` and `|` are overloaded and create a sequence and a choice parser respectively. In some contexts it might be more convenient to use chained function calls:
 
 ```dart
-Parser id = letter().seq(letter().or(digit()).star());
+final id = letter().seq(letter().or(digit()).star());
 ```
 
 ### Parsing Some Input
@@ -59,8 +59,8 @@ Parser id = letter().seq(letter().or(digit()).star());
 To actually parse a `String` (or `List`) we can use the method `Parser.parse`:
 
 ```dart
-Result id1 = id.parse('yeah');
-Result id2 = id.parse('f12');
+final id1 = id.parse('yeah');
+final id2 = id.parse('f12');
 ```
 
 The method `Parser.parse` returns a parse `Result`, which is either an instance of `Success` or `Failure`. In both examples above we are successful and can retrieve the parse result using `Success.value`:
@@ -75,7 +75,7 @@ While it seems odd to get these nested arrays with characters as a return value,
 If we try to parse something invalid we get an instance of `Failure` as an answer and we can retrieve a descriptive error message using `Failure.message`:
 
 ```dart
-Result id3 = id.parse('123');
+final id3 = id.parse('123');
 print(id3.message);                 // 'letter expected'
 print(id3.position);                // 0
 ```
@@ -161,7 +161,7 @@ term.set(prod.seq(char('+').trim()).seq(term).map((values) {
 prod.set(prim.seq(char('*').trim()).seq(prod).map((values) {
   return values[0] * values[2];
 }).or(prim));
-prim.set(char('(').trim().seq(term).seq(char(')').trim()).map((values) {
+prim.set(char('(').trim().seq(term).seq(char(')'.trim())).map((values) {
   return values[1];
 }).or(number));
 ```
@@ -186,16 +186,19 @@ Writing such expression parsers is pretty common and can be quite tricky to get 
 The following code creates the empty expression builder:
 
 ```dart
-final builder = new ExpressionBuilder();
+final builder = ExpressionBuilder();
 ```
 
 Then we define the operator-groups in descending precedence. The highest precedence are the literal numbers themselves. This time we accept floating point numbers, not just integers. In the same group we add support for parenthesis:
 
 ```dart
 builder.group()
-  ..primitive(digit().plus()
-    .seq(char('.').seq(digit().plus()).optional())
-    .flatten().trim().map((a) => num.tryParse(a)))
+  ..primitive(digit()
+      .plus()
+      .seq(char('.').seq(digit().plus()).optional())
+      .flatten()
+      .trim()
+      .map((a) => num.tryParse(a)))
   ..wrapper(char('(').trim(), char(')').trim(), (l, a, r) => a);
 ```
 
@@ -249,25 +252,28 @@ The package comes with a large collection of example grammars and language exper
 - `example/lib/prolog` contains a basic Prolog grammar, parser and evaluator.
 - `example/lib/smalltalk` contains a complete Smalltalk grammar.
 
-Furthermore, there are numerous open source projects using PetitParser:
+Furthermore, there are [numerous open source projects](https://pub.dev/packages?q=dependency:petitparser) using PetitParser:
 
-- [Badger](https://github.com/badger-lang/badger) is an experimental programming language.
-- [dart-xml](https://github.com/renggli/dart-xml) is a lightweight library for parsing, traversing, and querying XML documents.
-- [InQlik](https://github.com/inqlik/inqlik_cli) is a parser for QlikView load script files.
-- [intl](https://github.com/dart-lang/intl) provides internationalization and localization support to Dart.
-- [PowerConfig](https://github.com/kaendfinger/powerconfig.dart) is a power config implementation.
-- [RythmDart](https://github.com/freewind/RythmDart) is a rich featured, high performance template engine.
-- [SharkDart](https://github.com/freewind/SharkDart) is a small template engine.
+- [badger](https://github.com/badger-lang/badger) is an experimental programming language.
+- [expression_language](https://pub.dev/packages/expression_language) is a library for parsing and evaluating expressions.
+- [intl_translation](https://pub.dev/packages/intl_translation) provides internationalization and localization support to Dart.
+- [pem](https://pub.dev/packages/pem) encodes and decodes textual cryptographic keys.
+- [powerconfig](https://github.com/kaendfinger/powerconfig.dart) is a power config implementation.
+- [query](https://pub.dev/packages/query) implements search queries with support for boolean groups, field scopes, ranges, etc.
+- [rythm](https://github.com/freewind/RythmDart) is a rich featured, high performance template engine.
+- [xml](https://pub.dev/packages/xml) is a lightweight library for parsing, traversing, and querying XML documents.
 
 ### History
 
 PetitParser was originally implemented in [Smalltalk](http://scg.unibe.ch/research/helvetia/petitparser). Later on, as a mean to learn these languages, I reimplemented PetitParser in [Java](https://github.com/petitparser/java-petitparser) and [Dart](https://github.com/petitparser/dart-petitparser). The implementations are very similar in their API and the supported features. If possible, the implementations adopt best practises of the target language.
 
-### Ports
+### Implementations
 
+- [Dart](https://github.com/petitparser/dart-petitparser)
 - [Java](https://github.com/petitparser/java-petitparser)
 - [PHP](https://github.com/mindplay-dk/petitparserphp)
 - [Smalltalk](http://scg.unibe.ch/research/helvetia/petitparser)
+- [Swift](https://github.com/philipparndt/swift-petitparser)
 - [TypeScript](https://github.com/mindplay-dk/petitparser-ts)
 
 ### License

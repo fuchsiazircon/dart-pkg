@@ -65,50 +65,50 @@ class PvrtcPacket {
   }
 
   void setColorRgbA(PvrtcColorRgb c) {
-    int r = BitUtility.BITSCALE_8_TO_5_FLOOR[c.r];
-    int g = BitUtility.BITSCALE_8_TO_5_FLOOR[c.g];
-    int b = BitUtility.BITSCALE_8_TO_4_FLOOR[c.b];
+    var r = BitUtility.BITSCALE_8_TO_5_FLOOR[c.r];
+    var g = BitUtility.BITSCALE_8_TO_5_FLOOR[c.g];
+    var b = BitUtility.BITSCALE_8_TO_4_FLOOR[c.b];
     colorA = r << 9 | g << 4 | b;
     colorAIsOpaque = 1;
   }
 
   void setColorRgbaA(PvrtcColorRgba c) {
-    int a = BitUtility.BITSCALE_8_TO_3_FLOOR[c.a];
+    var a = BitUtility.BITSCALE_8_TO_3_FLOOR[c.a];
     if (a == 7) {
-      int r = BitUtility.BITSCALE_8_TO_5_FLOOR[c.r];
-      int g = BitUtility.BITSCALE_8_TO_5_FLOOR[c.g];
-      int b = BitUtility.BITSCALE_8_TO_4_FLOOR[c.b];
+      var r = BitUtility.BITSCALE_8_TO_5_FLOOR[c.r];
+      var g = BitUtility.BITSCALE_8_TO_5_FLOOR[c.g];
+      var b = BitUtility.BITSCALE_8_TO_4_FLOOR[c.b];
       colorA = r << 9 | g << 4 | b;
       colorAIsOpaque = 1;
     } else {
-      int r = BitUtility.BITSCALE_8_TO_4_FLOOR[c.r];
-      int g = BitUtility.BITSCALE_8_TO_4_FLOOR[c.g];
-      int b = BitUtility.BITSCALE_8_TO_3_FLOOR[c.b];
+      var r = BitUtility.BITSCALE_8_TO_4_FLOOR[c.r];
+      var g = BitUtility.BITSCALE_8_TO_4_FLOOR[c.g];
+      var b = BitUtility.BITSCALE_8_TO_3_FLOOR[c.b];
       colorA = a << 11 | r << 7 | g << 3 | b;
       colorAIsOpaque = 0;
     }
   }
 
   void setColorRgbB(PvrtcColorRgb c) {
-    int r = BitUtility.BITSCALE_8_TO_5_CEIL[c.r];
-    int g = BitUtility.BITSCALE_8_TO_5_CEIL[c.g];
-    int b = BitUtility.BITSCALE_8_TO_5_CEIL[c.b];
+    var r = BitUtility.BITSCALE_8_TO_5_CEIL[c.r];
+    var g = BitUtility.BITSCALE_8_TO_5_CEIL[c.g];
+    var b = BitUtility.BITSCALE_8_TO_5_CEIL[c.b];
     colorB = r << 10 | g << 5 | b;
     colorBIsOpaque = 1;
   }
 
   void setColorRgbaB(PvrtcColorRgba c) {
-    int a = BitUtility.BITSCALE_8_TO_3_CEIL[c.a];
+    var a = BitUtility.BITSCALE_8_TO_3_CEIL[c.a];
     if (a == 7) {
-      int r = BitUtility.BITSCALE_8_TO_5_CEIL[c.r];
-      int g = BitUtility.BITSCALE_8_TO_5_CEIL[c.g];
-      int b = BitUtility.BITSCALE_8_TO_5_CEIL[c.b];
+      var r = BitUtility.BITSCALE_8_TO_5_CEIL[c.r];
+      var g = BitUtility.BITSCALE_8_TO_5_CEIL[c.g];
+      var b = BitUtility.BITSCALE_8_TO_5_CEIL[c.b];
       colorB = r << 10 | g << 5 | b;
       colorBIsOpaque = 1;
     } else {
-      int r = BitUtility.BITSCALE_8_TO_4_CEIL[c.r];
-      int g = BitUtility.BITSCALE_8_TO_4_CEIL[c.g];
-      int b = BitUtility.BITSCALE_8_TO_4_CEIL[c.b];
+      var r = BitUtility.BITSCALE_8_TO_4_CEIL[c.r];
+      var g = BitUtility.BITSCALE_8_TO_4_CEIL[c.g];
+      var b = BitUtility.BITSCALE_8_TO_4_CEIL[c.b];
       colorB = a << 12 | r << 8 | g << 4 | b;
       colorBIsOpaque = 0;
     }
@@ -119,13 +119,13 @@ class PvrtcPacket {
       var r = colorA >> 9;
       var g = colorA >> 4 & 0x1f;
       var b = colorA & 0xf;
-      return new PvrtcColorRgb(BitUtility.BITSCALE_5_TO_8[r],
+      return PvrtcColorRgb(BitUtility.BITSCALE_5_TO_8[r],
           BitUtility.BITSCALE_5_TO_8[g], BitUtility.BITSCALE_4_TO_8[b]);
     } else {
       var r = (colorA >> 7) & 0xf;
       var g = (colorA >> 3) & 0xf;
       var b = colorA & 7;
-      return new PvrtcColorRgb(BitUtility.BITSCALE_4_TO_8[r],
+      return PvrtcColorRgb(BitUtility.BITSCALE_4_TO_8[r],
           BitUtility.BITSCALE_4_TO_8[g], BitUtility.BITSCALE_3_TO_8[b]);
     }
   }
@@ -135,14 +135,14 @@ class PvrtcPacket {
       var r = colorA >> 9;
       var g = colorA >> 4 & 0x1f;
       var b = colorA & 0xf;
-      return new PvrtcColorRgba(BitUtility.BITSCALE_5_TO_8[r],
+      return PvrtcColorRgba(BitUtility.BITSCALE_5_TO_8[r],
           BitUtility.BITSCALE_5_TO_8[g], BitUtility.BITSCALE_4_TO_8[b], 255);
     } else {
       var a = colorA >> 11 & 7;
       var r = (colorA >> 7) & 0xf;
       var g = (colorA >> 3) & 0xf;
       var b = colorA & 7;
-      return new PvrtcColorRgba(
+      return PvrtcColorRgba(
           BitUtility.BITSCALE_4_TO_8[r],
           BitUtility.BITSCALE_4_TO_8[g],
           BitUtility.BITSCALE_3_TO_8[b],
@@ -155,13 +155,13 @@ class PvrtcPacket {
       var r = colorB >> 10;
       var g = colorB >> 5 & 0x1f;
       var b = colorB & 0x1f;
-      return new PvrtcColorRgb(BitUtility.BITSCALE_5_TO_8[r],
+      return PvrtcColorRgb(BitUtility.BITSCALE_5_TO_8[r],
           BitUtility.BITSCALE_5_TO_8[g], BitUtility.BITSCALE_5_TO_8[b]);
     } else {
       var r = colorB >> 8 & 0xf;
       var g = colorB >> 4 & 0xf;
       var b = colorB & 0xf;
-      return new PvrtcColorRgb(BitUtility.BITSCALE_4_TO_8[r],
+      return PvrtcColorRgb(BitUtility.BITSCALE_4_TO_8[r],
           BitUtility.BITSCALE_4_TO_8[g], BitUtility.BITSCALE_4_TO_8[b]);
     }
   }
@@ -171,14 +171,14 @@ class PvrtcPacket {
       var r = colorB >> 10;
       var g = colorB >> 5 & 0x1f;
       var b = colorB & 0x1f;
-      return new PvrtcColorRgba(BitUtility.BITSCALE_5_TO_8[r],
+      return PvrtcColorRgba(BitUtility.BITSCALE_5_TO_8[r],
           BitUtility.BITSCALE_5_TO_8[g], BitUtility.BITSCALE_5_TO_8[b], 255);
     } else {
       var a = colorB >> 12 & 7;
       var r = colorB >> 8 & 0xf;
       var g = colorB >> 4 & 0xf;
       var b = colorB & 0xf;
-      return new PvrtcColorRgba(
+      return PvrtcColorRgba(
           BitUtility.BITSCALE_4_TO_8[r],
           BitUtility.BITSCALE_4_TO_8[g],
           BitUtility.BITSCALE_4_TO_8[b],
@@ -200,7 +200,7 @@ class PvrtcPacket {
       ((colorBIsOpaque & 1) << 31);
 
   void _update() {
-    int x = colorData;
+    var x = colorData;
     usePunchthroughAlpha = x & 1;
     colorA = (x >> 1) & BITS_14;
     colorAIsOpaque = (x >> 15) & 1;
@@ -218,41 +218,41 @@ class PvrtcPacket {
   static const BITS_14 = (1 << 14) - 1;
   static const BITS_15 = (1 << 15) - 1;
 
-  static const BILINEAR_FACTORS = const [
-    const [4, 4, 4, 4],
-    const [2, 6, 2, 6],
-    const [8, 0, 8, 0],
-    const [6, 2, 6, 2],
-    const [2, 2, 6, 6],
-    const [1, 3, 3, 9],
-    const [4, 0, 12, 0],
-    const [3, 1, 9, 3],
-    const [8, 8, 0, 0],
-    const [4, 12, 0, 0],
-    const [16, 0, 0, 0],
-    const [12, 4, 0, 0],
-    const [6, 6, 2, 2],
-    const [3, 9, 1, 3],
-    const [12, 0, 4, 0],
-    const [9, 3, 3, 1],
+  static const BILINEAR_FACTORS = [
+    [4, 4, 4, 4],
+    [2, 6, 2, 6],
+    [8, 0, 8, 0],
+    [6, 2, 6, 2],
+    [2, 2, 6, 6],
+    [1, 3, 3, 9],
+    [4, 0, 12, 0],
+    [3, 1, 9, 3],
+    [8, 8, 0, 0],
+    [4, 12, 0, 0],
+    [16, 0, 0, 0],
+    [12, 4, 0, 0],
+    [6, 6, 2, 2],
+    [3, 9, 1, 3],
+    [12, 0, 4, 0],
+    [9, 3, 3, 1],
   ];
 
   // Weights are { colorA, colorB, alphaA, alphaB }
-  static const WEIGHTS = const [
+  static const WEIGHTS = [
     // Weights for Mode=0
-    const [8, 0, 8, 0],
-    const [5, 3, 5, 3],
-    const [3, 5, 3, 5],
-    const [0, 8, 0, 8],
+    [8, 0, 8, 0],
+    [5, 3, 5, 3],
+    [3, 5, 3, 5],
+    [0, 8, 0, 8],
 
     // Weights for Mode=1
-    const [8, 0, 8, 0],
-    const [4, 4, 4, 4],
-    const [4, 4, 0, 0],
-    const [0, 8, 0, 8],
+    [8, 0, 8, 0],
+    [4, 4, 4, 4],
+    [4, 4, 0, 0],
+    [0, 8, 0, 8],
   ];
 
-  static const MORTON_TABLE = const [
+  static const MORTON_TABLE = [
     0x0000,
     0x0001,
     0x0004,

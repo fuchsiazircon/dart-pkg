@@ -73,12 +73,6 @@ class Engine {
   /// A pool that limits the number of test suites running concurrently.
   final Pool _runPool;
 
-  /// A pool that limits the number of test suites loaded concurrently.
-  ///
-  /// Once this reaches its limit, loading any additional test suites will cause
-  /// previous suites to be unloaded in the order they completed.
-  final Pool _loadPool;
-
   /// A completer that will complete when [this] is unpaused.
   ///
   /// If [this] isn't paused, [_pauseCompleter] is `null`.
@@ -96,8 +90,7 @@ class Engine {
   /// This will be `null` if [close] was called before all the tests finished
   /// running.
   Future<bool> get success async {
-    await Future.wait(<Future>[_group.future, _loadPool.done],
-        eagerError: true);
+    await Future.wait(<Future>[_group.future, _runPool.done], eagerError: true);
     if (_closedBeforeDone) return null;
     return liveTests.every((liveTest) =>
         liveTest.state.result.isPassing &&
@@ -108,7 +101,7 @@ class Engine {
   final _group = FutureGroup();
 
   /// All of the engine's stream subscriptions.
-  final _subscriptions = Set<StreamSubscription>();
+  final _subscriptions = <StreamSubscription>{};
 
   /// A sink used to pass [RunnerSuite]s in to the engine to run.
   ///
@@ -125,7 +118,7 @@ class Engine {
   /// Note that if a [LoadSuite] is added, this will only contain that suite,
   /// not the suite it loads.
   Set<RunnerSuite> get addedSuites => UnmodifiableSetView(_addedSuites);
-  final _addedSuites = Set<RunnerSuite>();
+  final _addedSuites = <RunnerSuite>{};
 
   /// A broadcast stream that emits each [RunnerSuite] as it's added to the
   /// engine via [suiteSink].
@@ -146,7 +139,7 @@ class Engine {
   /// [LoadSuite]s, both the [LoadSuite] and the suite it loads will eventually
   /// be in this set.
   Set<LiveSuite> get liveSuites => UnmodifiableSetView(_liveSuites);
-  final _liveSuites = Set<LiveSuite>();
+  final _liveSuites = <LiveSuite>{};
 
   /// A broadcast stream that emits each [LiveSuite] as it's loaded.
   ///
@@ -196,13 +189,13 @@ class Engine {
   ///
   /// This is always a subset of [active]. Once a test in here has finished
   /// running, it's run again.
-  final _restarted = Set<LiveTest>();
+  final _restarted = <LiveTest>{};
 
   /// The tests from [LoadSuite]s that are still running, in the order they
   /// began running.
   ///
   /// This is separate from [active] because load tests aren't always surfaced.
-  final _activeLoadTests = List<LiveTest>();
+  final _activeLoadTests = <LiveTest>{};
 
   /// Whether this engine is idle—that is, not currently executing a test.
   bool get isIdle => _group.isIdle;
@@ -215,17 +208,15 @@ class Engine {
   // dart:io is unavailable.
   /// Creates an [Engine] that will run all tests provided via [suiteSink].
   ///
-  /// [concurrency] controls how many suites are run at once, and defaults to 1.
-  /// [maxSuites] controls how many suites are *loaded* at once, and defaults to
-  /// four times [concurrency].
-  Engine({int concurrency, int maxSuites, String coverage})
+  /// [concurrency] controls how many suites are loaded and ran at once, and
+  /// defaults to 1.
+  Engine({int concurrency, String coverage})
       : _runPool = Pool(concurrency ?? 1),
-        _loadPool = Pool(maxSuites ?? (concurrency ?? 1) * 2),
         _coverage = coverage {
     _group.future.then((_) {
       _onTestStartedGroup.close();
       _onSuiteStartedController.close();
-      if (_closedBeforeDone == null) _closedBeforeDone = false;
+      _closedBeforeDone ??= false;
     }).catchError((_) {
       // Don't top-level errors. They'll be thrown via [success] anyway.
     });
@@ -255,7 +246,7 @@ class Engine {
   /// closed.
   Future<bool> run() {
     if (_runCalled) {
-      throw StateError("Engine.run() may not be called more than once.");
+      throw StateError('Engine.run() may not be called more than once.');
     }
     _runCalled = true;
 
@@ -265,35 +256,32 @@ class Engine {
       _onSuiteAddedController.add(suite);
 
       _group.add(() async {
-        var loadResource = await _loadPool.request();
-
+        var resource = await _runPool.request();
         LiveSuiteController controller;
-        if (suite is LoadSuite) {
-          await _onUnpaused;
-          controller = await _addLoadSuite(suite);
-          if (controller == null) {
-            loadResource.release();
-            return;
+        try {
+          if (suite is LoadSuite) {
+            await _onUnpaused;
+            controller = await _addLoadSuite(suite);
+            if (controller == null) return;
+          } else {
+            controller = LiveSuiteController(suite);
           }
-        } else {
-          controller = LiveSuiteController(suite);
-        }
 
-        _addLiveSuite(controller.liveSuite);
+          _addLiveSuite(controller.liveSuite);
 
-        await _runPool.withResource(() async {
           if (_closed) return;
           await _runGroup(controller, controller.liveSuite.suite.group, []);
           controller.noMoreLiveTests();
-          if (_coverage != null) await gatherCoverage(_coverage, controller);
-          loadResource.allowRelease(() => controller.close());
-        });
+          if (_coverage != null) await writeCoverage(_coverage, controller);
+        } finally {
+          resource.allowRelease(() => controller?.close());
+        }
       }());
     }, onDone: () {
       _subscriptions.remove(subscription);
       _onSuiteAddedController.close();
       _group.close();
-      _loadPool.close();
+      _runPool.close();
     });
     _subscriptions.add(subscription);
 
@@ -323,7 +311,8 @@ class Engine {
       if (!_closed && setUpAllSucceeded) {
         // shuffle the group entries
         var entries = group.entries.toList();
-        if (suiteConfig.testRandomizeOrderingSeed > 0) {
+        if (suiteConfig.testRandomizeOrderingSeed != null &&
+            suiteConfig.testRandomizeOrderingSeed > 0) {
           entries.shuffle(Random(suiteConfig.testRandomizeOrderingSeed));
         }
 
@@ -416,7 +405,7 @@ class Engine {
 
       if (skipped.metadata.skipReason != null) {
         controller
-            .message(Message.skip("Skip: ${skipped.metadata.skipReason}"));
+            .message(Message.skip('Skip: ${skipped.metadata.skipReason}'));
       }
 
       controller.setState(const State(Status.complete, Result.skipped));
@@ -437,7 +426,7 @@ class Engine {
 
     if (!_active.contains(liveTest)) {
       throw StateError("Can't restart inactive test "
-          "\"${liveTest.test.name}\".");
+          '\"${liveTest.test.name}\".');
     }
 
     _restarted.add(liveTest);
@@ -545,23 +534,21 @@ class Engine {
   /// Closing [suiteSink] indicates that no more input will be provided, closing
   /// the engine indicates that no more output should be emitted.
   Future close() async {
-    // TODO(grouma) - Remove this unecessary await.
-    await Future(() {});
     _closed = true;
     if (_closedBeforeDone != null) _closedBeforeDone = true;
-    await _onSuiteAddedController.close();
     await _suiteController.close();
+    await _onSuiteAddedController.close();
 
     // Close the running tests first so that we're sure to wait for them to
     // finish before we close their suites and cause them to become unloaded.
     var allLiveTests = liveTests.toSet()..addAll(_activeLoadTests);
     var futures = allLiveTests.map((liveTest) => liveTest.close()).toList();
 
-    // Closing the load pool will close the test suites as soon as their tests
+    // Closing the run pool will close the test suites as soon as their tests
     // are done. For browser suites this is effectively immediate since their
     // tests shut down as soon as they're closed, but for VM suites we may need
     // to wait for tearDowns or tearDownAlls to run.
-    futures.add(_loadPool.close());
+    futures.add(_runPool.close());
     await Future.wait(futures, eagerError: true);
   }
 }

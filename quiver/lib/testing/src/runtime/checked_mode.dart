@@ -17,18 +17,19 @@ part of quiver.testing.runtime;
 /// Asserts that the current runtime has checked mode enabled.
 ///
 /// Otherwise, throws [StateError].
+@Deprecated('Checked mode is meaningless in Dart 2.0. Will be removed in 3.0.0')
 void assertCheckedMode() {
-  if (_isCheckedMode == null) _isCheckedMode = _checkForCheckedMode();
+  _isCheckedMode ??= _checkForCheckedMode();
 
   if (!_isCheckedMode) {
-    throw new StateError('Not in checked mode.');
+    throw StateError('Not in checked mode.');
   }
 }
 
-bool _isCheckedMode = null;
+bool _isCheckedMode;
 
 bool _checkForCheckedMode() {
-  Object sentinal = new Object();
+  Object sentinal = Object();
   try {
     var i = 1 as dynamic;
     _takeString(i);

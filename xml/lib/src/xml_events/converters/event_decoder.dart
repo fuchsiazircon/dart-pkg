@@ -3,32 +3,40 @@ library xml_events.converters.event_decoder;
 import 'dart:convert'
     show Converter, StringConversionSink, StringConversionSinkBase;
 
-import 'package:petitparser/petitparser.dart' show Success, Result;
-import 'package:xml/src/xml_events/event.dart';
-import 'package:xml/src/xml_events/iterable.dart';
-import 'package:xml/src/xml_events/parser.dart';
-import 'package:xml/xml.dart' show XmlParserException;
+import 'package:petitparser/petitparser.dart';
+
+import '../../../xml.dart' show XmlParserException;
+import '../../xml/entities/default_mapping.dart';
+import '../../xml/entities/entity_mapping.dart';
+import '../event.dart';
+import '../iterable.dart';
+import '../parser.dart';
 
 /// A converter that decodes a [String] to a sequence of [XmlEvent] objects.
 class XmlEventDecoder extends Converter<String, List<XmlEvent>> {
-  const XmlEventDecoder();
+  final XmlEntityMapping entityMapping;
+
+  const XmlEventDecoder(
+      {this.entityMapping = const XmlDefaultEntityMapping.xml()});
 
   @override
   List<XmlEvent> convert(String input, [int start = 0, int end]) {
     end = RangeError.checkValidRange(start, end, input.length);
-    return XmlEventIterable(input.substring(start, end))
+    return XmlEventIterable(input.substring(start, end), entityMapping)
         .toList(growable: false);
   }
 
   @override
   StringConversionSink startChunkedConversion(Sink<List<XmlEvent>> sink) =>
-      _XmlEventDecoderSink(sink);
+      _XmlEventDecoderSink(sink, entityMapping);
 }
 
 class _XmlEventDecoderSink extends StringConversionSinkBase {
-  _XmlEventDecoderSink(this.sink);
+  _XmlEventDecoderSink(this.sink, XmlEntityMapping entityMapping)
+      : eventParser = eventParserCache[entityMapping];
 
   final Sink<List<XmlEvent>> sink;
+  final Parser eventParser;
 
   String carry = '';
 
@@ -41,7 +49,7 @@ class _XmlEventDecoderSink extends StringConversionSinkBase {
     final result = <XmlEvent>[];
     Result previous = Success(carry + str.substring(start, end), 0, null);
     for (;;) {
-      final current = eventDefinitionParser.parseOn(previous);
+      final current = eventParser.parseOn(previous);
       if (current.isSuccess) {
         result.add(current.value);
         previous = current;
@@ -61,7 +69,7 @@ class _XmlEventDecoderSink extends StringConversionSinkBase {
   @override
   void close() {
     if (carry.isNotEmpty) {
-      throw XmlParserException('Unable to parse remaining input: $carry', 0, 0);
+      throw XmlParserException('Unable to parse remaining input: $carry');
     }
     sink.close();
   }

@@ -1,13 +1,15 @@
 library xml_events.iterable;
 
-import 'package:xml/src/xml_events/event.dart';
-import 'package:xml/src/xml_events/iterator.dart';
+import '../xml/entities/entity_mapping.dart';
+import 'event.dart';
+import 'iterator.dart';
 
 class XmlEventIterable extends Iterable<XmlEvent> {
-  XmlEventIterable(this.input);
-
   final String input;
+  final XmlEntityMapping entityMapping;
+
+  XmlEventIterable(this.input, this.entityMapping);
 
   @override
-  Iterator<XmlEvent> get iterator => XmlEventIterator(input);
+  Iterator<XmlEvent> get iterator => XmlEventIterator(input, entityMapping);
 }

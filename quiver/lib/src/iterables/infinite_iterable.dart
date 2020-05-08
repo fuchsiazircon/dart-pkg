@@ -18,35 +18,48 @@ part of quiver.iterables;
 /// [UnsupportedError] for methods that would require the Iterable to
 /// terminate.
 abstract class InfiniteIterable<T> extends IterableBase<T> {
+  @override
   bool get isEmpty => false;
 
+  @override
   bool get isNotEmpty => true;
 
-  T get last => throw new UnsupportedError('last');
+  @override
+  T get last => throw UnsupportedError('last');
 
-  int get length => throw new UnsupportedError('length');
+  @override
+  int get length => throw UnsupportedError('length');
 
-  T get single => throw new StateError('single');
+  @override
+  T get single => throw StateError('single');
 
-  bool every(bool f(T element)) => throw new UnsupportedError('every');
+  @override
+  bool every(bool test(T element)) => throw UnsupportedError('every');
 
+  @override
   T1 fold<T1>(T1 initialValue, T1 combine(T1 previousValue, T element)) =>
-      throw new UnsupportedError('fold');
+      throw UnsupportedError('fold');
 
-  void forEach(void f(T element)) => throw new UnsupportedError('forEach');
+  @override
+  void forEach(void f(T element)) => throw UnsupportedError('forEach');
 
-  String join([String separator = '']) => throw new UnsupportedError('join');
+  @override
+  String join([String separator = '']) => throw UnsupportedError('join');
 
+  @override
   T lastWhere(bool test(T value), {T orElse()}) =>
-      throw new UnsupportedError('lastWhere');
+      throw UnsupportedError('lastWhere');
 
-  T reduce(T combine(T value, T element)) =>
-      throw new UnsupportedError('reduce');
+  @override
+  T reduce(T combine(T value, T element)) => throw UnsupportedError('reduce');
 
+  @override
   T singleWhere(bool test(T value), {T orElse()}) =>
-      throw new UnsupportedError('singleWhere');
+      throw UnsupportedError('singleWhere');
 
-  List<T> toList({bool growable: true}) => throw new UnsupportedError('toList');
+  @override
+  List<T> toList({bool growable = true}) => throw UnsupportedError('toList');
 
-  Set<T> toSet() => throw new UnsupportedError('toSet');
+  @override
+  Set<T> toSet() => throw UnsupportedError('toSet');
 }

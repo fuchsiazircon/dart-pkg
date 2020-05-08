@@ -13,8 +13,6 @@ import 'package:args/args.dart';
 import 'package:path/path.dart';
 
 const String analysisOptionsFileOption = 'options';
-const String bazelAnalysisOptionsPath =
-    'package:dart.analysis_options/default.yaml';
 const String defineVariableOption = 'D';
 const String enableInitializingFormalAccessFlag = 'initializing-formal-access';
 @deprecated
@@ -59,11 +57,9 @@ void applyAnalysisOptionFlags(AnalysisOptionsImpl options, ArgResults args,
 }
 
 /**
- * Use the given [resourceProvider], [contentCache] and command-line [args] to
- * create a context builder.
+ * Use the command-line [args] to create a context builder.
  */
-ContextBuilderOptions createContextBuilderOptions(ArgResults args,
-    {bool trackCacheDependencies}) {
+ContextBuilderOptions createContextBuilderOptions(ArgResults args) {
   ContextBuilderOptions builderOptions = ContextBuilderOptions();
   builderOptions.argResults = args;
   //
@@ -79,9 +75,6 @@ ContextBuilderOptions createContextBuilderOptions(ArgResults args,
   //
   AnalysisOptionsImpl defaultOptions = AnalysisOptionsImpl();
   applyAnalysisOptionFlags(defaultOptions, args);
-  if (trackCacheDependencies != null) {
-    defaultOptions.trackCacheDependencies = trackCacheDependencies;
-  }
   builderOptions.defaultOptions = defaultOptions;
   //
   // Declared variables.

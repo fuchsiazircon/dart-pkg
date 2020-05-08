@@ -72,6 +72,7 @@ class BuildRunnerDaemonBuilder implements DaemonBuilder {
         .map<AssetChange>(
             (change) => AssetChange(AssetId.parse(change.path), change.type))
         .toList();
+
     if (!_buildOptions.skipBuildScriptCheck &&
         _builder.buildScriptUpdates.hasBeenUpdated(
             changes.map<AssetId>((change) => change.id).toSet())) {
@@ -211,13 +212,14 @@ class BuildRunnerDaemonBuilder implements DaemonBuilder {
             watch: (node) => PackageNodeWatcher(node,
                 watch: daemonOptions.directoryWatcherFactory))
         .watch()
-        .where((change) => shouldProcess(
+        .asyncWhere((change) => shouldProcess(
               change,
               builder.assetGraph,
               buildOptions,
               // Assume we will create an outputDir.
               true,
               expectedDeletes,
+              environment.reader,
             ))
         .map((data) => WatchEvent(data.type, '${data.id}'))
         .debounceBuffer(buildOptions.debounceDelay);

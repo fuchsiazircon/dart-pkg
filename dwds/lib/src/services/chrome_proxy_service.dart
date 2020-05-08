@@ -6,11 +6,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:logging/logging.dart';
 import 'package:pedantic/pedantic.dart';
 import 'package:pub_semver/pub_semver.dart' as semver;
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
 
-import '../../dwds.dart' show LogWriter;
 import '../connections/app_connection.dart';
 import '../debugging/debugger.dart';
 import '../debugging/execution_context.dart';
@@ -18,10 +18,13 @@ import '../debugging/inspector.dart';
 import '../debugging/location.dart';
 import '../debugging/modules.dart';
 import '../debugging/remote_debugger.dart';
+import '../loaders/strategy.dart';
 import '../readers/asset_reader.dart';
 import '../utilities/dart_uri.dart';
 import '../utilities/shared.dart';
 import '../utilities/wrapped_service.dart';
+import 'expression_compiler.dart';
+import 'expression_evaluator.dart';
 
 /// Adds [event] to the stream with [streamId] if there is anybody listening
 /// on that stream.
@@ -78,16 +81,19 @@ class ChromeProxyService implements VmServiceInterface {
   final _disabledBreakpoints = <Breakpoint>{};
   final _previousBreakpoints = <Breakpoint>{};
 
+  final LogWriter _logWriter;
+  ExpressionEvaluator _expressionEvaluator;
+
   ChromeProxyService._(
-    this._vm,
-    this.uri,
-    this._assetReader,
-    this.remoteDebugger,
-    this._modules,
-    this._locations,
-    this._restoreBreakpoints,
-    this.executionContext,
-  ) {
+      this._vm,
+      this.uri,
+      this._assetReader,
+      this.remoteDebugger,
+      this._modules,
+      this._locations,
+      this._restoreBreakpoints,
+      this.executionContext,
+      this._logWriter) {
     _debuggerCompleter.complete(Debugger.create(
       remoteDebugger,
       _streamNotify,
@@ -100,26 +106,46 @@ class ChromeProxyService implements VmServiceInterface {
   }
 
   static Future<ChromeProxyService> create(
-    RemoteDebugger remoteDebugger,
-    String tabUrl,
-    AssetReader assetReader,
-    AppConnection appConnection,
-    LogWriter logWriter,
-    bool restoreBreakpoints,
-    ExecutionContext executionContext,
-  ) async {
-    // TODO: What about `architectureBits`, `targetCPU`, `hostCPU` and `pid`?
-    final vm = VM()
-      ..isolates = []
-      ..name = 'ChromeDebugProxy'
-      ..startTime = DateTime.now().millisecondsSinceEpoch
-      ..version = Platform.version;
+      RemoteDebugger remoteDebugger,
+      String tabUrl,
+      AssetReader assetReader,
+      AppConnection appConnection,
+      LogWriter logWriter,
+      bool restoreBreakpoints,
+      ExecutionContext executionContext,
+      ExpressionCompiler expressionCompiler) async {
+    final vm = VM(
+      name: 'ChromeDebugProxy',
+      operatingSystem: Platform.operatingSystem,
+      startTime: DateTime.now().millisecondsSinceEpoch,
+      version: Platform.version,
+      isolates: [],
+      isolateGroups: [],
+      targetCPU: 'Web',
+      hostCPU: 'DWDS',
+      architectureBits: -1,
+      pid: -1,
+    );
     var modules = Modules(remoteDebugger, tabUrl, executionContext);
     var locations = Locations(assetReader, modules, tabUrl);
     var service = ChromeProxyService._(vm, tabUrl, assetReader, remoteDebugger,
-        modules, locations, restoreBreakpoints, executionContext);
+        modules, locations, restoreBreakpoints, executionContext, logWriter);
+
     unawaited(service.createIsolate(appConnection));
+    await service.createEvaluator(expressionCompiler);
     return service;
+  }
+
+  /// Creates expression evaluator to use in [evaluateInFrame]
+  ///
+  /// Expression evaluation is only supported with scenarios that
+  /// provide non-null [ExpressionCompiler] to [create].
+  /// Otherwise [evaluateInFrame] will throw unsupported exception.
+  Future<void> createEvaluator(ExpressionCompiler compiler) async {
+    _expressionEvaluator = compiler == null
+        ? null
+        : ExpressionEvaluator(
+            await _debugger, _locations, _modules, compiler, _logWriter);
   }
 
   /// Creates a new isolate.
@@ -262,7 +288,7 @@ class ChromeProxyService implements VmServiceInterface {
     var stringArgs = args.map((k, v) => MapEntry(
         k is String ? k : jsonEncode(k), v is String ? v : jsonEncode(v)));
     var expression = '''
-$loadModule("dart_sdk").developer.invokeExtension(
+${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     "$method", JSON.stringify(${jsonEncode(stringArgs)}));
 ''';
     var response =
@@ -282,7 +308,10 @@ $loadModule("dart_sdk").developer.invokeExtension(
       throw RPCError(method, decodedResponse['code'] as int,
           decodedResponse['message'] as String, decodedResponse['data'] as Map);
     } else {
-      return Response()..json = decodedResponse;
+      return Response(
+          // TODO(grouma): What should the type be?
+          type: '')
+        ..json = decodedResponse;
     }
   }
 
@@ -292,7 +321,8 @@ $loadModule("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future evaluate(String isolateId, String targetId, String expression,
+  Future<Response> evaluate(
+      String isolateId, String targetId, String expression,
       {Map<String, String> scope, bool disableBreakpoints}) async {
     // TODO(798) - respect disableBreakpoints.
     var remote = await _inspector?.evaluate(isolateId, targetId, expression,
@@ -301,9 +331,55 @@ $loadModule("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future evaluateInFrame(String isolateId, int frameIndex, String expression,
-      {Map<String, String> scope, bool disableBreakpoints}) {
-    throw UnimplementedError();
+  Future<Response> evaluateInFrame(
+      String isolateId, int frameIndex, String expression,
+      {Map<String, String> scope, bool disableBreakpoints}) async {
+    if (_expressionEvaluator != null) {
+      var isolate = _inspector?.isolate;
+      if (isolate?.id != isolateId) {
+        throw ArgumentError.value(
+            isolateId, 'isolateId', 'Unrecognized isolate id');
+      }
+
+      try {
+        var result = await _expressionEvaluator.evaluateExpression(
+            isolateId, frameIndex, expression);
+
+        // Handle compilation errors, internal errors,
+        // and reference errors from JavaScript evaluation in chrome
+        if (result.type.contains('Error')) {
+          if (!result.type.startsWith('CompilationError')) {
+            _logWriter(
+                Level.WARNING,
+                'Failed to evaluate expression \'$expression\': '
+                '${result.type}: ${result.value}.');
+            _logWriter(
+                Level.INFO,
+                'Please follow instructions at '
+                'https://github.com/dart-lang/webdev/issues/956 '
+                'to file a bug.');
+          }
+          return ErrorRef(
+              kind: 'error', message: '${result.type}: ${result.value}');
+        }
+        return _inspector?.instanceHelper?.instanceRefFor(result);
+      } catch (e, s) {
+        // Handle errors that throw exceptions, such as invalid JavaScript
+        // generated by the expression evaluator
+        _logWriter(
+            Level.WARNING, 'Failed to evaluate expression \'$expression\'. ');
+        _logWriter(
+            Level.INFO,
+            'Please follow instructions at '
+            'https://github.com/dart-lang/webdev/issues/956 '
+            'to file a bug.');
+        _logWriter(Level.INFO, '$e:$s');
+        return ErrorRef(kind: 'error', message: '<unknown>');
+      }
+    }
+
+    throw UnimplementedError(
+        'Expression evaluation is not supported for this configuration');
   }
 
   @override
@@ -313,9 +389,15 @@ $loadModule("dart_sdk").developer.invokeExtension(
   }
 
   @override
+  Future<ClassList> getClassList(String isolateId) {
+    // See dart-lang/webdev/issues/971.
+    throw UnimplementedError();
+  }
+
+  @override
   Future<FlagList> getFlagList() async {
     // VM flags do not apply to web apps.
-    return FlagList()..flags = [];
+    return FlagList(flags: []);
   }
 
   @override
@@ -337,12 +419,12 @@ $loadModule("dart_sdk").developer.invokeExtension(
   Future<Isolate> getIsolate(String isolateId) async => _getIsolate(isolateId);
 
   @override
-  Future<dynamic> getMemoryUsage(String isolateId) async {
+  Future<MemoryUsage> getMemoryUsage(String isolateId) async {
     throw UnimplementedError();
   }
 
   @override
-  Future getObject(String isolateId, String objectId,
+  Future<Obj> getObject(String isolateId, String objectId,
           {int offset, int count}) =>
       _inspector?.getObject(isolateId, objectId, offset: offset, count: count);
 
@@ -382,13 +464,11 @@ $loadModule("dart_sdk").developer.invokeExtension(
   @override
   Future<Version> getVersion() async {
     var version = semver.Version.parse(vmServiceVersion);
-    return Version()
-      ..major = version.major
-      ..minor = version.minor;
+    return Version(major: version.major, minor: version.minor);
   }
 
   @override
-  Future invoke(
+  Future<Response> invoke(
       String isolateId, String targetId, String selector, List argumentIds,
       {bool disableBreakpoints}) async {
     // TODO(798) - respect disableBreakpoints.
@@ -644,7 +724,8 @@ $loadModule("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future getInboundReferences(String isolateId, String targetId, int limit) {
+  Future<InboundReferences> getInboundReferences(
+      String isolateId, String targetId, int limit) {
     throw UnimplementedError();
   }
 
@@ -658,6 +739,27 @@ $loadModule("dart_sdk").developer.invokeExtension(
   Future<Success> requestHeapSnapshot(String isolateId) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<IsolateGroup> getIsolateGroup(String isolateGroupId) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<MemoryUsage> getIsolateGroupMemoryUsage(String isolateGroupId) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<ClientName> getClientName() => throw UnimplementedError();
+
+  @override
+  Future<Success> requirePermissionToResume(
+          {bool onPauseStart, bool onPauseReload, bool onPauseExit}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Success> setClientName(String name) => throw UnimplementedError();
 }
 
 /// The `type`s of [ConsoleAPIEvent]s that are treated as `stderr` logs.

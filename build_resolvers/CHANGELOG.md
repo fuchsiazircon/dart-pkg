@@ -1,3 +1,27 @@
+## 1.3.7
+
+- Pass an explicit `FeatureSet` to the analyzer based on the current sdk
+  version.
+- Add an extra option `enableExperiments` to `AnalyzerResolvers`.
+- Added a warning if the current analyzers language version does not support
+  the current SDK language version.
+
+## 1.3.6
+
+- Fix bug when a package has no language version (as a result of having no sdk
+  constraint).
+
+## 1.3.5
+
+- Create and pass a correct `Packages` argument to analysis driver, this
+  enables getting the proper language version for a given `LibraryElement`
+  using the `languageVersionMajor` and `languageVersionMinor` getters.
+
+## 1.3.4
+
+- Remove dependency on `package_resolver`.
+- Add new required `featureSet` argument to `SummaryBuilder.build` call.
+
 ## 1.3.3
 
 - Fix an issue where non-existing Dart assets weren't visible to the analyzer, even
@@ -5,7 +29,7 @@
 
 ## 1.3.2
 
-- Improve detection of the flutter SDK for older flutter versions.  
+- Improve detection of the flutter SDK for older flutter versions.
 
 ## 1.3.1
 

@@ -1,3 +1,47 @@
+## 5.1.0
+
+- Add a warning if a package is missing some required placholder files,
+  including `$package$` and `lib/$lib$`.
+- Reduce chances for changing apparent build phases across machines with a
+  different order of packages from `package_config.json`.
+
+## 5.0.0
+
+### Breaking changes
+
+- `PackageGraph.forPath` and `PackageGraph.forThisPackage` are now static
+  methods which return a `Future<PackageGraph>` instead of constructors.
+- `PackageNode` now requires a `LanguageVersion`.
+
+### Other changes
+
+- Builds no longer depend on the contents of the package_config.json file,
+  instead they depend only on the language versions inside of it.
+  - This should help CI builds that want to share a cache across runs.
+- Improve the error message for build.yaml parsing errors, suggesting a clean
+  build if you believe the parse error is incorrect.
+- Remove unused dev dependency on `package_resolver`.
+
+## 4.5.3
+
+- Don't throw a `BuildScriptInvalidated` exception on package_config.json
+  updates unless running from snapshot.
+
+## 4.5.2
+
+- Don't assume the existence of a .dart_tool/package_config.json file when
+  creating output directories.
+
+## 4.5.1
+
+- Don't fail if there is no .dart_tool/package_config.json file.
+
+## 4.5.0
+
+- Add the `package_config.json` file as an internal source, and invalidate
+  builds when it changes.
+- Avoid treating `AssetId` paths as URIs.
+
 ## 4.4.0
 
 - Support the `auto_apply_builders` target configuration added in

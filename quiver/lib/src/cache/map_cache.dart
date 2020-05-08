@@ -16,20 +16,21 @@ part of quiver.cache;
 
 /// A [Cache] that's backed by a [Map].
 class MapCache<K, V> implements Cache<K, V> {
+  /// Creates a new [MapCache], optionally using [map] as the backing [Map].
+  MapCache({Map<K, V> map}) : _map = map ?? HashMap<K, V>();
+
+  /// Creates a new [MapCache], using [LruMap] as the backing [Map].
+  /// Optionally specify [maximumSize].
+  factory MapCache.lru({int maximumSize}) {
+    return MapCache<K, V>(map: LruMap(maximumSize: maximumSize));
+  }
+
   final Map<K, V> _map;
 
   /// Map of outstanding ifAbsent calls used to prevent concurrent loads of the same key.
   final _outstanding = <K, FutureOr<V>>{};
 
-  /// Creates a new [MapCache], optionally using [map] as the backing [Map].
-  MapCache({Map<K, V> map}) : _map = map != null ? map : new HashMap<K, V>();
-
-  /// Creates a new [MapCache], using [LruMap] as the backing [Map].
-  /// Optionally specify [maximumSize].
-  factory MapCache.lru({int maximumSize}) {
-    return new MapCache<K, V>(map: new LruMap(maximumSize: maximumSize));
-  }
-
+  @override
   Future<V> get(K key, {Loader<K, V> ifAbsent}) async {
     if (_map.containsKey(key)) {
       return _map[key];
@@ -55,10 +56,12 @@ class MapCache<K, V> implements Cache<K, V> {
     return null;
   }
 
+  @override
   Future<Null> set(K key, V value) async {
     _map[key] = value;
   }
 
+  @override
   Future<Null> invalidate(K key) async {
     _map.remove(key);
   }

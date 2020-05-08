@@ -1,9 +1,9 @@
 library petitparser.debug.progress;
 
-import 'package:petitparser/src/core/parser.dart';
-import 'package:petitparser/src/debug/continuation.dart';
-import 'package:petitparser/src/debug/output.dart';
-import 'package:petitparser/src/reflection/transform.dart';
+import '../core/parser.dart';
+import '../parser/action/continuation.dart';
+import '../reflection/transform.dart';
+import 'output.dart';
 
 /// Returns a transformed [parser] that when being used to read input
 /// visually prints its progress while progressing.
@@ -27,7 +27,7 @@ import 'package:petitparser/src/reflection/transform.dart';
 /// be reordered to such expensive parses.
 Parser progress(Parser parser, [OutputHandler output = print]) {
   return transformParser(parser, (each) {
-    return ContinuationParser(each, (continuation, context) {
+    return each.callCC((continuation, context) {
       output('${'*' * (1 + context.position)} $each');
       return continuation(context);
     });

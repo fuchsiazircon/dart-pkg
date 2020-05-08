@@ -1,3 +1,20 @@
+## 1.9.0
+
+- Add a warning if a package is missing some required placholder files,
+  including `$package$` and `lib/$lib$`.
+- Reduce chances for changing apparent build phases across machines with a
+  different order of packages from `package_config.json`.
+
+## 1.8.1
+
+- Update to `build_runner_core` version `^5.0.0`.
+- Remove dev dependency on `package_resolver`.
+
+## 1.8.0
+
+- Kill the watcher script when we see edits to the package_config.json file in
+  the same way that we already do for the .packages file.
+
 ## 1.7.4
 
 - Give a warning instead of a stack trace when using a build config override

@@ -48,7 +48,7 @@ class PathHandler {
       handlerIndex = i;
     }
 
-    if (handler == null) return shelf.Response.notFound("Not found.");
+    if (handler == null) return shelf.Response.notFound('Not found.');
 
     return handler(
         request.change(path: p.url.joinAll(components.take(handlerIndex + 1))));
@@ -58,5 +58,5 @@ class PathHandler {
 /// A trie node.
 class _Node {
   shelf.Handler handler;
-  final children = Map<String, _Node>();
+  final children = <String, _Node>{};
 }

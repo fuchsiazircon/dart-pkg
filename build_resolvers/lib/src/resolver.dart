@@ -6,8 +6,11 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:analyzer/src/summary/summary_file_builder.dart';
+import 'package:analyzer/src/dart/analysis/experiments.dart';
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart' hide File;
 import 'package:analyzer/file_system/physical_file_system.dart';
@@ -19,8 +22,9 @@ import 'package:analyzer/src/generated/engine.dart'
     show AnalysisOptions, AnalysisOptionsImpl;
 import 'package:build/build.dart';
 import 'package:logging/logging.dart';
-import 'package:package_resolver/package_resolver.dart';
+import 'package:package_config/package_config.dart';
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart';
 import 'package:yaml/yaml.dart';
 
 import 'analysis_driver.dart';
@@ -28,6 +32,11 @@ import 'build_asset_uri_resolver.dart';
 import 'human_readable_duration.dart';
 
 final _logger = Logger('build_resolvers');
+
+Future<String> _packagePath(String package) async {
+  var libRoot = await Isolate.resolvePackageUri(Uri.parse('package:$package/'));
+  return p.dirname(p.fromUri(libRoot));
+}
 
 /// Implements [Resolver.libraries] and [Resolver.findLibraryByName] by crawling
 /// down from entrypoints.
@@ -176,18 +185,51 @@ class AnalyzerResolvers implements Resolvers {
   /// Nullable, should not be accessed outside of [_ensureInitialized].
   Future<void> _initialized;
 
+  PackageConfig _packageConfig;
+
+  /// Lazily creates and manages a single [AnalysisDriver], that can be shared
+  /// across [BuildStep]s.
+  ///
+  /// If no [_analysisOptions] is provided, then an empty one is used.
+  ///
+  /// If no [sdkSummaryGenerator] is provided, a default one is used that only
+  /// works for typical `pub` packages.
+  ///
+  /// If no [_packageConfig] is provided, then one is created from the current
+  /// [Isolate.packageConfig].
+  ///
+  /// **NOTE**: The [_packageConfig] is not used for path resolution, it is
+  /// primarily used to get the language versions. Any other data (including
+  /// extra data), may be passed to the analyzer on an as needed basis.
   AnalyzerResolvers(
-      [this._analysisOptions, Future<String> Function() sdkSummaryGenerator])
-      : _sdkSummaryGenerator =
-            sdkSummaryGenerator ?? _defaultSdkSummaryGenerator;
+      [AnalysisOptions analysisOptions,
+      Future<String> Function() sdkSummaryGenerator,
+      this._packageConfig,
+      List<String> enableExperiments])
+      : _analysisOptions = analysisOptions ??
+            (AnalysisOptionsImpl()
+              ..contextFeatures =
+                  _featureSet(enableExperiments: enableExperiments)),
+        _sdkSummaryGenerator =
+            sdkSummaryGenerator ?? _defaultSdkSummaryGenerator {
+    if (analysisOptions != null && enableExperiments != null) {
+      throw ArgumentError(
+          'Both `analysisOptions` and `enableExperiments` were passed, which '
+          'is not allowed. You must enable the experiments yourself on the '
+          'analysis options you pass in, by setting the `contextFeatures`.');
+    }
+  }
 
   /// Create a Resolvers backed by an `AnalysisContext` using options
   /// [_analysisOptions].
   Future<void> _ensureInitialized() {
     return _initialized ??= () async {
+      _warnOnLanguageVersionMismatch();
       _uriResolver = BuildAssetUriResolver();
-      var driver = analysisDriver(
-          _uriResolver, _analysisOptions, await _sdkSummaryGenerator());
+      _packageConfig ??=
+          await loadPackageConfigUri(await Isolate.packageConfig);
+      var driver = await analysisDriver(_uriResolver, _analysisOptions,
+          await _sdkSummaryGenerator(), _packageConfig);
       _resolver = AnalyzerResolver(driver, _uriResolver);
     }();
   }
@@ -231,7 +273,7 @@ Future<String> _defaultSdkSummaryGenerator() async {
   var currentDeps = {
     'sdk': Platform.version,
     for (var package in _packageDepsToCheck)
-      package: await PackageResolver.current.packagePath(package),
+      package: await _packagePath(package),
   };
 
   // Invalidate existing summary/version/analyzer files if present.
@@ -298,7 +340,8 @@ List<int> _buildSdkSummary() {
     for (var library in sdk.sdkLibraries) sdk.mapDartUri(library.shortName),
   };
 
-  return SummaryBuilder(sdkSources, sdk.context).build();
+  return SummaryBuilder(sdkSources, sdk.context)
+      .build(featureSet: _featureSet());
 }
 
 /// Loads the flutter engine _embedder.yaml file and adds any new libraries to
@@ -322,13 +365,46 @@ void _addFlutterLibraries(
   }
 }
 
-/// Path to the running dart's SDK root.
-final _runningDartSdkPath = p.dirname(p.dirname(Platform.resolvedExecutable));
+/// Checks that the current analyzer version supports the current language
+/// version.
+void _warnOnLanguageVersionMismatch() {
+  if (_sdkLanguageVersion <= ExperimentStatus.currentVersion) return;
+
+  var upgradeCommand = isFlutter ? 'flutter packages upgrade' : 'pub upgrade';
+  log.warning('''
+Your current `analyzer` version may not fully support your current SDK version.
+
+Please try upgrading to the latest `analyzer` by running `$upgradeCommand`.
+
+Analyzer language version: ${ExperimentStatus.currentVersion}
+SDK language version: $_sdkLanguageVersion
+
+If you are getting this message and have the latest analyzer please file
+an issue at https://github.com/dart-lang/sdk/issues/new with the title
+"No published analyzer available for language version $_sdkLanguageVersion".
+Please search the issue tracker first and thumbs up and/or subscribe to
+existing issues if present to avoid duplicates.
+''');
+}
 
 /// Path where the dart:ui package will be found, if executing via the dart
 /// binary provided by the Flutter SDK.
 final _dartUiPath =
     p.normalize(p.join(_runningDartSdkPath, '..', 'pkg', 'sky_engine', 'lib'));
+
+/// The current feature set based on the current sdk version
+FeatureSet _featureSet({List<String> enableExperiments}) =>
+    FeatureSet.fromEnableFlags(enableExperiments ?? [])
+        .restrictToVersion(_sdkLanguageVersion);
+
+/// Path to the running dart's SDK root.
+final _runningDartSdkPath = p.dirname(p.dirname(Platform.resolvedExecutable));
+
+/// The language version of the current sdk parsed from the [Platform.version].
+final _sdkLanguageVersion = () {
+  var sdkVersion = Version.parse(Platform.version.split(' ').first);
+  return Version(sdkVersion.major, sdkVersion.minor, 0);
+}();
 
 /// `true` if the currently running dart was provided by the Flutter SDK.
 final isFlutter =

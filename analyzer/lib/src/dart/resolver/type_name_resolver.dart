@@ -81,8 +81,8 @@ class TypeNameResolver {
     TypeArgumentList argumentList = node.typeArguments;
     Element element = nameScope.lookup(typeName, definingLibrary);
     if (element == null) {
-      node.type = dynamicType;
       if (nameScope.shouldIgnoreUndefined(typeName)) {
+        node.type = dynamicType;
         return;
       }
       //
@@ -102,6 +102,7 @@ class TypeNameResolver {
           element = nameScope.lookup(prefix, definingLibrary);
           if (element is PrefixElement) {
             if (nameScope.shouldIgnoreUndefined(typeName)) {
+              node.type = dynamicType;
               return;
             }
             AstNode grandParent = parent.parent;
@@ -142,6 +143,7 @@ class TypeNameResolver {
         }
       }
       if (nameScope.shouldIgnoreUndefined(typeName)) {
+        node.type = dynamicType;
         return;
       }
     }
@@ -323,12 +325,10 @@ class TypeNameResolver {
           node,
           element.typeParameters.length,
         );
-        var type = element.instantiate(
+        return element.instantiate(
           typeArguments: typeArguments,
           nullabilitySuffix: nullability,
         );
-        type = typeSystem.toLegacyType(type);
-        return type;
       } else if (element is NeverElementImpl) {
         _buildTypeArguments(node, 0);
         return element.instantiate(
@@ -358,15 +358,13 @@ class TypeNameResolver {
         return _inferRedirectedConstructor(element);
       }
 
-      return typeSystem.instantiateToBounds2(
-        classElement: element,
+      return element.instantiateToBounds(
         nullabilitySuffix: nullability,
       );
     } else if (element is DynamicElementImpl) {
       return DynamicTypeImpl.instance;
     } else if (element is FunctionTypeAliasElement) {
-      return typeSystem.instantiateToBounds2(
-        functionTypeAliasElement: element,
+      return element.instantiateToBounds(
         nullabilitySuffix: nullability,
       );
     } else if (element is NeverElementImpl) {

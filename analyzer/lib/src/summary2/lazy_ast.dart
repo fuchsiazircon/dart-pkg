@@ -380,28 +380,36 @@ class LazyCompilationUnit {
 
   final LinkedNode data;
 
-  LazyCompilationUnit(CompilationUnit node, this.data) {
-    node.setProperty(_key, this);
-  }
+  LazyCompilationUnit(this.data);
 
   static LazyCompilationUnit get(CompilationUnit node) {
     return node.getProperty(_key);
   }
 
-  static int getLanguageVersionMajor(CompilationUnit node) {
+  static int getCodeLength(
+    LinkedUnitContext context,
+    CompilationUnit node,
+  ) {
     var lazy = get(node);
     if (lazy != null) {
-      return lazy.data.compilationUnit_languageVersionMajor;
+      return context.getInformativeData(lazy.data)?.codeLength ?? 0;
     }
-    return node.languageVersionToken.major;
+    return node.length;
   }
 
-  static int getLanguageVersionMinor(CompilationUnit node) {
+  static int getCodeOffset(
+    LinkedUnitContext context,
+    CompilationUnit node,
+  ) {
     var lazy = get(node);
     if (lazy != null) {
-      return lazy.data.compilationUnit_languageVersionMinor;
+      return context.getInformativeData(lazy.data)?.codeOffset ?? 0;
     }
-    return node.languageVersionToken.minor;
+    return node.offset;
+  }
+
+  static void setData(CompilationUnit node, LinkedNode data) {
+    node.setProperty(_key, LazyCompilationUnit(data));
   }
 }
 

@@ -71,27 +71,25 @@ class ArgParser {
 
   ArgParser._(Map<String, Option> options, Map<String, ArgParser> commands,
       {bool allowTrailingOptions = true, this.usageLineLength})
-      : _options = options,
-        options = UnmodifiableMapView(options),
-        _commands = commands,
-        commands = UnmodifiableMapView(commands),
-        allowTrailingOptions = allowTrailingOptions ?? false;
+      : this._options = options,
+        this.options = UnmodifiableMapView(options),
+        this._commands = commands,
+        this.commands = UnmodifiableMapView(commands),
+        this.allowTrailingOptions =
+            allowTrailingOptions != null ? allowTrailingOptions : false;
 
   /// Defines a command.
   ///
   /// A command is a named argument which may in turn define its own options and
   /// subcommands using the given parser. If [parser] is omitted, implicitly
   /// creates a new one. Returns the parser for the command.
-  ///
-  /// Note that adding commands this way will not impact the [usage] string. To
-  /// add commands which are included in the usage string see `CommandRunner`.
   ArgParser addCommand(String name, [ArgParser parser]) {
     // Make sure the name isn't in use.
     if (_commands.containsKey(name)) {
       throw ArgumentError('Duplicate command "$name".');
     }
 
-    parser ??= ArgParser();
+    if (parser == null) parser = ArgParser();
     _commands[name] = parser;
     return parser;
   }
@@ -116,7 +114,7 @@ class ArgParser {
   /// The [callback] argument is invoked with the flag's value when the flag
   /// is parsed. Note that this makes argument parsing order-dependent in ways
   /// that are often surprising, and its use is discouraged in favor of reading
-  /// values from the [ArgResults].
+  /// values from the [ArgResult].
   ///
   /// If [hide] is `true`, this option won't be included in [usage].
   ///
@@ -129,7 +127,7 @@ class ArgParser {
       String help,
       bool defaultsTo = false,
       bool negatable = true,
-      void Function(bool) callback,
+      void callback(bool value),
       bool hide = false}) {
     _addOption(
         name,
@@ -173,7 +171,7 @@ class ArgParser {
   /// The [callback] argument is invoked with the option's value when the option
   /// is parsed. Note that this makes argument parsing order-dependent in ways
   /// that are often surprising, and its use is discouraged in favor of reading
-  /// values from the [ArgResults].
+  /// values from the [ArgResult].
   ///
   /// The [allowMultiple] and [splitCommas] options are deprecated; the
   /// [addMultiOption] method should be used instead.
@@ -193,8 +191,8 @@ class ArgParser {
       Map<String, String> allowedHelp,
       String defaultsTo,
       Function callback,
-      @Deprecated('Use addMultiOption() instead.') bool allowMultiple = false,
-      @Deprecated('Use addMultiOption() instead.') bool splitCommas,
+      @Deprecated("Use addMultiOption() instead.") bool allowMultiple = false,
+      @Deprecated("Use addMultiOption() instead.") bool splitCommas,
       bool hide = false}) {
     if (!allowMultiple && splitCommas != null) {
       throw ArgumentError(
@@ -243,7 +241,7 @@ class ArgParser {
   /// The [callback] argument is invoked with the option's value when the option
   /// is parsed. Note that this makes argument parsing order-dependent in ways
   /// that are often surprising, and its use is discouraged in favor of reading
-  /// values from the [ArgResults].
+  /// values from the [ArgResult].
   ///
   /// If [splitCommas] is `true` (the default), multiple options may be passed
   /// by writing `--option a,b` in addition to `--option a --option b`.
@@ -261,7 +259,7 @@ class ArgParser {
       Iterable<String> allowed,
       Map<String, String> allowedHelp,
       Iterable<String> defaultsTo,
-      void Function(List<String>) callback,
+      void callback(List<String> values),
       bool splitCommas = true,
       bool hide = false}) {
     _addOption(
@@ -323,12 +321,12 @@ class ArgParser {
   /// Parses [args], a list of command-line arguments, matches them against the
   /// flags and options defined by this parser, and returns the result.
   ArgResults parse(Iterable<String> args) =>
-      Parser(null, this, Queue.of(args)).parse();
+      Parser(null, this, args.toList()).parse();
 
   /// Generates a string displaying usage information for the defined options.
   ///
   /// This is basically the help text shown on the command line.
-  @Deprecated('Replaced with get usage. getUsage() will be removed in args 1.0')
+  @Deprecated("Replaced with get usage. getUsage() will be removed in args 1.0")
   String getUsage() => usage;
 
   /// Generates a string displaying usage information for the defined options.
@@ -340,7 +338,7 @@ class ArgParser {
 
   /// Get the default value for an option. Useful after parsing to test if the
   /// user specified something other than the default.
-  dynamic getDefault(String option) {
+  getDefault(String option) {
     if (!options.containsKey(option)) {
       throw ArgumentError('No option named $option');
     }

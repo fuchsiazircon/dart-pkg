@@ -15,7 +15,6 @@ class Archive extends IterableBase<ArchiveFile> {
   }
 
   /// The number of files in the archive.
-  @override
   int get length => files.length;
 
   /// Get a file from the archive.
@@ -24,7 +23,7 @@ class Archive extends IterableBase<ArchiveFile> {
   /// Find a file with the given [name] in the archive. If the file isn't found,
   /// null will be returned.
   ArchiveFile findFile(String name) {
-    for (final f in files) {
+    for (ArchiveFile f in files) {
       if (f.name == name) {
         return f;
       }
@@ -49,22 +48,17 @@ class Archive extends IterableBase<ArchiveFile> {
 
   /// The decompressed data of the file at the given [index].
   List<int> fileData(int index) {
-    return files[index].content as List<int>;
+    return files[index].content;
   }
 
-  @override
   ArchiveFile get first => files.first;
 
-  @override
   ArchiveFile get last => files.last;
 
-  @override
   bool get isEmpty => files.isEmpty;
 
   // Returns true if there is at least one element in this collection.
-  @override
   bool get isNotEmpty => files.isNotEmpty;
 
-  @override
   Iterator<ArchiveFile> get iterator => files.iterator;
 }

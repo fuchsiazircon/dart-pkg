@@ -187,12 +187,19 @@ class CommentToken extends StringToken implements analyzer.CommentToken {
   }
 }
 
-class LanguageVersionToken extends CommentToken
-    implements analyzer.LanguageVersionToken {
-  @override
+/**
+ * A specialized comment token representing a language version
+ * (e.g. '// @dart = 2.1').
+ */
+class LanguageVersionToken extends CommentToken {
+  /**
+   * The major language version.
+   */
   int major;
 
-  @override
+  /**
+   * The minor language version.
+   */
   int minor;
 
   LanguageVersionToken.from(String text, int offset, this.major, this.minor)

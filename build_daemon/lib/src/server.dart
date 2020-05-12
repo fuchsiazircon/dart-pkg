@@ -39,7 +39,7 @@ class Server {
   HttpServer _server;
   final DaemonBuilder _builder;
   // Channels that are interested in the current build.
-  var _interestedChannels = <WebSocketChannel>{};
+  var _interestedChannels = Set<WebSocketChannel>();
 
   final _subs = <StreamSubscription>[];
 

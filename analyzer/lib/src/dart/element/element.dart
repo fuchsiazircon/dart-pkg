@@ -12,20 +12,15 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:analyzer/src/dart/analysis/experiments.dart';
-import 'package:analyzer/src/dart/analysis/session.dart';
 import 'package:analyzer/src/dart/constant/compute.dart';
 import 'package:analyzer/src/dart/constant/evaluation.dart';
 import 'package:analyzer/src/dart/constant/value.dart';
 import 'package:analyzer/src/dart/element/display_string_builder.dart';
-import 'package:analyzer/src/dart/element/member.dart';
-import 'package:analyzer/src/dart/element/nullability_eliminator.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_provider.dart';
 import 'package:analyzer/src/dart/resolver/variance.dart';
 import 'package:analyzer/src/generated/constant.dart' show EvaluationResultImpl;
-import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:analyzer/src/generated/engine.dart'
     show AnalysisContext, AnalysisOptionsImpl;
 import 'package:analyzer/src/generated/java_engine.dart';
@@ -212,7 +207,6 @@ abstract class AbstractClassElementImpl extends ElementImpl
     );
   }
 
-  @Deprecated('Use TypeSystem.instantiateToBounds2() instead')
   @override
   InterfaceType instantiateToBounds({
     @required NullabilitySuffix nullabilitySuffix,
@@ -521,8 +515,9 @@ class ClassElementImpl extends AbstractClassElementImpl
 
   @override
   List<InterfaceType> get allSupertypes {
-    var sessionImpl = library.session as AnalysisSessionImpl;
-    return sessionImpl.classHierarchy.implementedInterfaces(this);
+    List<InterfaceType> list = <InterfaceType>[];
+    collectAllSupertypes(list, thisType, thisType);
+    return list;
   }
 
   @override
@@ -759,10 +754,18 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   @override
-  bool get isOrInheritsProxy => false;
+  bool get isOrInheritsProxy =>
+      _safeIsOrInheritsProxy(this, HashSet<ClassElement>());
 
   @override
-  bool get isProxy => false;
+  bool get isProxy {
+    for (ElementAnnotation annotation in metadata) {
+      if (annotation.isProxy) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   @override
   bool get isSimplyBounded {
@@ -1157,13 +1160,7 @@ class ClassElementImpl extends AbstractClassElementImpl
   bool _isInterfaceTypeClass(DartType type) {
     if (type is InterfaceType) {
       var element = type.element;
-      if (element.isEnum || element.isMixin) {
-        return false;
-      }
-      if (type.isDartCoreFunction) {
-        return false;
-      }
-      return true;
+      return !element.isEnum && !element.isMixin;
     }
     return false;
   }
@@ -1171,9 +1168,34 @@ class ClassElementImpl extends AbstractClassElementImpl
   /// Return `true` if the given [type] is an [InterfaceType] that can be used
   /// as an interface or a mixin.
   bool _isInterfaceTypeInterface(DartType type) {
-    return type is InterfaceType &&
-        !type.element.isEnum &&
-        !type.isDartCoreFunction;
+    return type is InterfaceType && !type.element.isEnum;
+  }
+
+  bool _safeIsOrInheritsProxy(
+      ClassElement element, HashSet<ClassElement> visited) {
+    if (visited.contains(element)) {
+      return false;
+    }
+    visited.add(element);
+    if (element.isProxy) {
+      return true;
+    } else if (element.supertype != null &&
+        _safeIsOrInheritsProxy(element.supertype.element, visited)) {
+      return true;
+    }
+    List<InterfaceType> supertypes = element.interfaces;
+    for (int i = 0; i < supertypes.length; i++) {
+      if (_safeIsOrInheritsProxy(supertypes[i].element, visited)) {
+        return true;
+      }
+    }
+    supertypes = element.mixins;
+    for (int i = 0; i < supertypes.length; i++) {
+      if (_safeIsOrInheritsProxy(supertypes[i].element, visited)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static void collectAllSupertypes(List<InterfaceType> supertypes,
@@ -1801,17 +1823,9 @@ class ConstFieldElementImpl_EnumValue extends ConstFieldElementImpl_ofEnum {
   EvaluationResultImpl get evaluationResult {
     if (_evaluationResult == null) {
       Map<String, DartObjectImpl> fieldMap = <String, DartObjectImpl>{
-        name: DartObjectImpl(
-          library.typeSystem,
-          library.typeProvider.intType,
-          IntState(_index),
-        )
+        name: DartObjectImpl(library.typeProvider.intType, IntState(_index))
       };
-      DartObjectImpl value = DartObjectImpl(
-        library.typeSystem,
-        type,
-        GenericState(fieldMap),
-      );
+      DartObjectImpl value = DartObjectImpl(type, GenericState(fieldMap));
       _evaluationResult = EvaluationResultImpl(value);
     }
     return _evaluationResult;
@@ -1834,10 +1848,7 @@ class ConstFieldElementImpl_EnumValue extends ConstFieldElementImpl_ofEnum {
   }
 
   @override
-  InterfaceType get type => ElementTypeProvider.current.getFieldType(this);
-
-  @override
-  InterfaceType get typeInternal => _enum.thisType;
+  InterfaceType get type => _enum.thisType;
 }
 
 /// The synthetic `values` field of an enum.
@@ -1856,13 +1867,8 @@ class ConstFieldElementImpl_EnumValues extends ConstFieldElementImpl_ofEnum {
           constantValues.add(field.evaluationResult.value);
         }
       }
-      _evaluationResult = EvaluationResultImpl(
-        DartObjectImpl(
-          library.typeSystem,
-          type,
-          ListState(constantValues),
-        ),
-      );
+      _evaluationResult =
+          EvaluationResultImpl(DartObjectImpl(type, ListState(constantValues)));
     }
     return _evaluationResult;
   }
@@ -1871,10 +1877,7 @@ class ConstFieldElementImpl_EnumValues extends ConstFieldElementImpl_ofEnum {
   String get name => 'values';
 
   @override
-  InterfaceType get type => ElementTypeProvider.current.getFieldType(this);
-
-  @override
-  InterfaceType get typeInternal {
+  InterfaceType get type {
     if (_type == null) {
       return _type = library.typeProvider.listType2(_enum.thisType);
     }
@@ -2133,16 +2136,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
-
-  @override
-  set returnType(DartType returnType) {
-    assert(false);
-  }
-
-  @override
-  DartType get returnTypeInternal {
+  DartType get returnType {
     if (_returnType != null) return _returnType;
 
     InterfaceTypeImpl classThisType = enclosingElement.thisType;
@@ -2154,15 +2148,12 @@ class ConstructorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  FunctionType get type => ElementTypeProvider.current.getExecutableType(this);
-
-  @override
-  set type(FunctionType type) {
+  set returnType(DartType returnType) {
     assert(false);
   }
 
   @override
-  FunctionType get typeInternal {
+  FunctionType get type {
     // TODO(scheglov) Remove "element" in the breaking changes branch.
     return _type ??= FunctionTypeImpl(
       typeFormals: typeParameters,
@@ -2171,6 +2162,11 @@ class ConstructorElementImpl extends ExecutableElementImpl
       nullabilitySuffix: _noneOrStarSuffix,
       element: this,
     );
+  }
+
+  @override
+  set type(FunctionType type) {
+    assert(false);
   }
 
   @override
@@ -2626,12 +2622,6 @@ abstract class ElementImpl implements Element {
 
   /// The length of the element's code, or `null` if the element is synthetic.
   int _codeLength;
-
-  /// The major component of the language version.
-  int _languageVersionMajor;
-
-  /// The minor component of the language version.
-  int _languageVersionMinor;
 
   /// Initialize a newly created element to have the given [name] at the given
   /// [_nameOffset].
@@ -3161,22 +3151,6 @@ abstract class ElementImpl implements Element {
   }
 }
 
-/// Abstract base class for elements whose type is guaranteed to be a function
-/// type.
-abstract class ElementImplWithFunctionType implements Element {
-  /// Gets the element's return type, without going through the indirection of
-  /// [ElementTypeProvider].
-  ///
-  /// In most cases, the element's `returnType` getter should be used instead.
-  DartType get returnTypeInternal;
-
-  /// Gets the element's type, without going through the indirection of
-  /// [ElementTypeProvider].
-  ///
-  /// In most cases, the element's `type` getter should be used instead.
-  FunctionType get typeInternal;
-}
-
 /// A concrete implementation of an [ElementLocation].
 class ElementLocationImpl implements ElementLocation {
   /// The character used to separate components in the encoded form.
@@ -3351,10 +3325,6 @@ class EnumElementImpl extends AbstractClassElementImpl {
       return linkedContext.getCodeOffset(linkedNode);
     }
     return super.codeOffset;
-  }
-
-  List<FieldElement> get constants {
-    return fields.where((field) => !field.isSynthetic).toList();
   }
 
   @override
@@ -3546,7 +3516,7 @@ class EnumElementImpl extends AbstractClassElementImpl {
 /// A base class for concrete implementations of an [ExecutableElement].
 abstract class ExecutableElementImpl extends ElementImpl
     with TypeParameterizedElementMixin
-    implements ExecutableElement, ElementImplWithFunctionType {
+    implements ExecutableElement {
   /// A list containing all of the parameters defined by this executable
   /// element.
   List<ParameterElement> _parameters;
@@ -3685,23 +3655,7 @@ abstract class ExecutableElementImpl extends ElementImpl
   }
 
   @override
-  List<ParameterElement> get parameters =>
-      ElementTypeProvider.current.getExecutableParameters(this);
-
-  /// Set the parameters defined by this executable element to the given
-  /// [parameters].
-  set parameters(List<ParameterElement> parameters) {
-    for (ParameterElement parameter in parameters) {
-      (parameter as ParameterElementImpl).enclosingElement = this;
-    }
-    this._parameters = parameters;
-  }
-
-  /// Gets the element's parameters, without going through the indirection of
-  /// [ElementTypeProvider].
-  ///
-  /// In most cases, the [parameters] getter should be used instead.
-  List<ParameterElement> get parametersInternal {
+  List<ParameterElement> get parameters {
     if (_parameters != null) return _parameters;
 
     if (linkedNode != null) {
@@ -3719,9 +3673,25 @@ abstract class ExecutableElementImpl extends ElementImpl
     return _parameters ??= const <ParameterElement>[];
   }
 
+  /// Set the parameters defined by this executable element to the given
+  /// [parameters].
+  set parameters(List<ParameterElement> parameters) {
+    for (ParameterElement parameter in parameters) {
+      (parameter as ParameterElementImpl).enclosingElement = this;
+    }
+    this._parameters = parameters;
+  }
+
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
+  DartType get returnType {
+    if (_returnType != null) return _returnType;
+
+    if (linkedNode != null) {
+      var context = enclosingUnit.linkedContext;
+      return _returnType = context.getReturnType(linkedNode);
+    }
+    return _returnType;
+  }
 
   set returnType(DartType returnType) {
     if (linkedNode != null) {
@@ -3739,25 +3709,7 @@ abstract class ExecutableElementImpl extends ElementImpl
   }
 
   @override
-  DartType get returnTypeInternal {
-    if (_returnType != null) return _returnType;
-
-    if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      return _returnType = context.getReturnType(linkedNode);
-    }
-    return _returnType;
-  }
-
-  @override
-  FunctionType get type => ElementTypeProvider.current.getExecutableType(this);
-
-  set type(FunctionType type) {
-    _type = type;
-  }
-
-  @override
-  FunctionType get typeInternal {
+  FunctionType get type {
     if (_type != null) return _type;
 
     // TODO(scheglov) Remove "element" in the breaking changes branch.
@@ -3768,6 +3720,10 @@ abstract class ExecutableElementImpl extends ElementImpl
       nullabilitySuffix: _noneOrStarSuffix,
       element: this,
     );
+  }
+
+  set type(FunctionType type) {
+    _type = type;
   }
 
   /// Set the type parameters defined by this executable element to the given
@@ -4234,7 +4190,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
         reference: enclosingRef.getChild('@getter').getChild(name),
       );
 
-      if (_hasSetter) {
+      if (!isConst && !isFinal) {
         this.setter = PropertyAccessorElementImpl_ImplicitSetter(
           this,
           reference: enclosingRef.getChild('@setter').getChild(name),
@@ -4437,10 +4393,7 @@ abstract class FunctionTypedElementImpl
 /// Clients may not extend, implement or mix-in this class.
 class GenericFunctionTypeElementImpl extends ElementImpl
     with TypeParameterizedElementMixin
-    implements
-        GenericFunctionTypeElement,
-        FunctionTypedElementImpl,
-        ElementImplWithFunctionType {
+    implements GenericFunctionTypeElement, FunctionTypedElementImpl {
   /// The declared return type of the function.
   DartType _returnType;
 
@@ -4510,18 +4463,7 @@ class GenericFunctionTypeElementImpl extends ElementImpl
   }
 
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
-
-  /// Set the return type defined by this function type element to the given
-  /// [returnType].
-  @override
-  set returnType(DartType returnType) {
-    _returnType = returnType;
-  }
-
-  @override
-  DartType get returnTypeInternal {
+  DartType get returnType {
     if (_returnType == null) {
       if (linkedNode != null) {
         var context = enclosingUnit.linkedContext;
@@ -4531,17 +4473,15 @@ class GenericFunctionTypeElementImpl extends ElementImpl
     return _returnType;
   }
 
+  /// Set the return type defined by this function type element to the given
+  /// [returnType].
   @override
-  FunctionType get type => ElementTypeProvider.current.getExecutableType(this);
-
-  /// Set the function type defined by this function type element to the given
-  /// [type].
-  set type(FunctionType type) {
-    _type = type;
+  set returnType(DartType returnType) {
+    _returnType = returnType;
   }
 
   @override
-  FunctionType get typeInternal {
+  FunctionType get type {
     if (_type != null) return _type;
 
     // TODO(scheglov) Remove "element" in the breaking changes branch.
@@ -4553,6 +4493,12 @@ class GenericFunctionTypeElementImpl extends ElementImpl
           isNullable ? NullabilitySuffix.question : _noneOrStarSuffix,
       element: this,
     );
+  }
+
+  /// Set the function type defined by this function type element to the given
+  /// [type].
+  set type(FunctionType type) {
+    _type = type;
   }
 
   @override
@@ -4599,7 +4545,7 @@ class GenericFunctionTypeElementImpl extends ElementImpl
 /// Clients may not extend, implement or mix-in this class.
 class GenericTypeAliasElementImpl extends ElementImpl
     with TypeParameterizedElementMixin
-    implements GenericTypeAliasElement, ElementImplWithFunctionType {
+    implements GenericTypeAliasElement {
   /// The element representing the generic function type.
   GenericFunctionTypeElementImpl _function;
 
@@ -4734,11 +4680,7 @@ class GenericTypeAliasElementImpl extends ElementImpl
       function?.parameters ?? const <ParameterElement>[];
 
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
-
-  @override
-  DartType get returnTypeInternal {
+  DartType get returnType {
     if (function == null) {
       return DynamicTypeImpl.instance;
     }
@@ -4747,15 +4689,7 @@ class GenericTypeAliasElementImpl extends ElementImpl
 
   @override
   @deprecated
-  FunctionType get type => ElementTypeProvider.current.getExecutableType(this);
-
-  set type(FunctionType type) {
-    _type = type;
-  }
-
-  @override
-  @deprecated
-  FunctionType get typeInternal {
+  FunctionType get type {
     _type ??= FunctionTypeImpl.synthetic(
       function.returnType,
       typeParameters,
@@ -4769,6 +4703,10 @@ class GenericTypeAliasElementImpl extends ElementImpl
       nullabilitySuffix: NullabilitySuffix.star,
     );
     return _type;
+  }
+
+  set type(FunctionType type) {
+    _type = type;
   }
 
   /// Set the type parameters defined for this type to the given
@@ -4843,7 +4781,6 @@ class GenericTypeAliasElementImpl extends ElementImpl
     );
   }
 
-  @Deprecated('Use TypeSystem.instantiateToBounds2() instead')
   @override
   FunctionType instantiateToBounds({
     @required NullabilitySuffix nullabilitySuffix,
@@ -5488,32 +5425,6 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   ElementKind get kind => ElementKind.LIBRARY;
 
   @override
-  int get languageVersionMajor {
-    if (_languageVersionMajor != null) return _languageVersionMajor;
-
-    if (linkedNode != null) {
-      _languageVersionMajor = linkedContext.getLanguageVersionMajor(linkedNode);
-      return _languageVersionMajor;
-    }
-
-    _languageVersionMajor = ExperimentStatus.currentVersion.major;
-    return _languageVersionMajor;
-  }
-
-  @override
-  int get languageVersionMinor {
-    if (_languageVersionMinor != null) return _languageVersionMinor;
-
-    if (linkedNode != null) {
-      _languageVersionMinor = linkedContext.getLanguageVersionMinor(linkedNode);
-      return _languageVersionMinor;
-    }
-
-    _languageVersionMinor = ExperimentStatus.currentVersion.minor;
-    return _languageVersionMinor;
-  }
-
-  @override
   LibraryElement get library => this;
 
   @override
@@ -5662,29 +5573,12 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
     return getTypeFromParts(className, _definingCompilationUnit, _parts);
   }
 
-  void setLanguageVersion(int major, int minor) {
-    _languageVersionMajor = major;
-    _languageVersionMinor = minor;
-  }
-
   /// Set whether the library has the given [capability] to
   /// correspond to the given [value].
   void setResolutionCapability(
       LibraryResolutionCapability capability, bool value) {
     _resolutionCapabilities =
         BooleanArray.set(_resolutionCapabilities, capability.index, value);
-  }
-
-  @override
-  T toLegacyElementIfOptOut<T extends Element>(T element) {
-    if (isNonNullableByDefault) return element;
-    return Member.legacy(element);
-  }
-
-  @override
-  DartType toLegacyTypeIfOptOut(DartType type) {
-    if (isNonNullableByDefault) return type;
-    return NullabilityEliminator.perform(typeProvider, type);
   }
 
   @override
@@ -5861,7 +5755,7 @@ class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
   @override
   String get name {
     String name = super.name;
-    if (name == '-' && parametersInternal.isEmpty) {
+    if (name == '-' && parameters.isEmpty) {
       return 'unary-';
     }
     return super.name;
@@ -6400,9 +6294,6 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl {
   }
 
   @override
-  DartType get type => ElementTypeProvider.current.getVariableType(this);
-
-  @override
   set type(DartType type) {
     if (linkedNode != null) {
       return linkedContext.setVariableType(linkedNode, type);
@@ -6418,26 +6309,6 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl {
 
     // We don't support type inference errors without linking.
     return null;
-  }
-
-  bool get _hasInitializer {
-    return linkedNode != null && linkedContext.hasInitializer(linkedNode);
-  }
-
-  /// Return `true` if this variable needs the setter.
-  bool get _hasSetter {
-    if (isConst) {
-      return false;
-    }
-
-    if (isLate) {
-      if (isFinal) {
-        return !_hasInitializer;
-      }
-      return true;
-    }
-
-    return !isFinal;
   }
 }
 
@@ -6690,7 +6561,14 @@ class ParameterElementImpl extends VariableElementImpl
   }
 
   @override
-  DartType get type => ElementTypeProvider.current.getVariableType(this);
+  DartType get type {
+    if (linkedNode != null) {
+      if (_type != null) return _type;
+      var context = enclosingUnit.linkedContext;
+      return _type = context.getType(linkedNode);
+    }
+    return super.type;
+  }
 
   @override
   TopLevelInferenceError get typeInferenceError {
@@ -6700,16 +6578,6 @@ class ParameterElementImpl extends VariableElementImpl
 
     // We don't support type inference errors without linking.
     return null;
-  }
-
-  @override
-  DartType get typeInternal {
-    if (linkedNode != null) {
-      if (_type != null) return _type;
-      var context = enclosingUnit.linkedContext;
-      return _type = context.getType(linkedNode);
-    }
-    return super.typeInternal;
   }
 
   @override
@@ -6864,15 +6732,12 @@ class ParameterElementImpl_ofImplicitSetter extends ParameterElementImpl {
   }
 
   @override
-  DartType get type => ElementTypeProvider.current.getVariableType(this);
+  DartType get type => setter.variable.type;
 
   @override
   set type(DartType type) {
     assert(false); // Should never be called.
   }
-
-  @override
-  DartType get typeInternal => setter.variable.type;
 }
 
 /// A mixin that provides a common implementation for methods defined in
@@ -7128,8 +6993,7 @@ class PropertyAccessorElementImpl_ImplicitGetter
   bool get isGetter => true;
 
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
+  DartType get returnType => variable.type;
 
   @override
   set returnType(DartType returnType) {
@@ -7137,18 +7001,7 @@ class PropertyAccessorElementImpl_ImplicitGetter
   }
 
   @override
-  DartType get returnTypeInternal => variable.type;
-
-  @override
-  FunctionType get type => ElementTypeProvider.current.getExecutableType(this);
-
-  @override
-  set type(FunctionType type) {
-    assert(false); // Should never be called.
-  }
-
-  @override
-  FunctionType get typeInternal {
+  FunctionType get type {
     if (_type != null) return _type;
 
     // TODO(scheglov) Remove "element" in the breaking changes branch.
@@ -7169,6 +7022,11 @@ class PropertyAccessorElementImpl_ImplicitGetter
 
     return type;
   }
+
+  @override
+  set type(FunctionType type) {
+    assert(false); // Should never be called.
+  }
 }
 
 /// Implicit setter for a [PropertyInducingElementImpl].
@@ -7187,19 +7045,14 @@ class PropertyAccessorElementImpl_ImplicitSetter
   bool get isSetter => true;
 
   @override
-  List<ParameterElement> get parameters =>
-      ElementTypeProvider.current.getExecutableParameters(this);
-
-  @override
-  List<ParameterElement> get parametersInternal {
+  List<ParameterElement> get parameters {
     return _parameters ??= <ParameterElement>[
       ParameterElementImpl_ofImplicitSetter(this)
     ];
   }
 
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
+  DartType get returnType => VoidTypeImpl.instance;
 
   @override
   set returnType(DartType returnType) {
@@ -7207,18 +7060,7 @@ class PropertyAccessorElementImpl_ImplicitSetter
   }
 
   @override
-  DartType get returnTypeInternal => VoidTypeImpl.instance;
-
-  @override
-  FunctionType get type => ElementTypeProvider.current.getExecutableType(this);
-
-  @override
-  set type(FunctionType type) {
-    assert(false); // Should never be called.
-  }
-
-  @override
-  FunctionType get typeInternal {
+  FunctionType get type {
     if (_type != null) return _type;
 
     // TODO(scheglov) Remove "element" in the breaking changes branch.
@@ -7238,6 +7080,11 @@ class PropertyAccessorElementImpl_ImplicitSetter
     }
 
     return type;
+  }
+
+  @override
+  set type(FunctionType type) {
+    assert(false); // Should never be called.
   }
 }
 
@@ -7274,10 +7121,7 @@ abstract class PropertyInducingElementImpl
   }
 
   @override
-  DartType get type => ElementTypeProvider.current.getFieldType(this);
-
-  @override
-  DartType get typeInternal {
+  DartType get type {
     if (linkedNode != null) {
       if (_type != null) return _type;
       return _type = linkedContext.getType(linkedNode);
@@ -7294,7 +7138,7 @@ abstract class PropertyInducingElementImpl
         _type = DynamicTypeImpl.instance;
       }
     }
-    return super.typeInternal;
+    return super.type;
   }
 }
 
@@ -7392,7 +7236,7 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
         reference: enclosingRef.getChild('@getter').getChild(name),
       );
 
-      if (_hasSetter) {
+      if (!isConst && !isFinal) {
         this.setter = PropertyAccessorElementImpl_ImplicitSetter(
           this,
           reference: enclosingRef.getChild('@setter').getChild(name),
@@ -7465,13 +7309,7 @@ class TypeParameterElementImpl extends ElementImpl
   }
 
   @override
-  DartType get bound => ElementTypeProvider.current.getTypeParameterBound(this);
-
-  set bound(DartType bound) {
-    _bound = bound;
-  }
-
-  DartType get boundInternal {
+  DartType get bound {
     if (_bound != null) return _bound;
 
     if (linkedNode != null) {
@@ -7480,6 +7318,10 @@ class TypeParameterElementImpl extends ElementImpl
     }
 
     return _bound;
+  }
+
+  set bound(DartType bound) {
+    _bound = bound;
   }
 
   @override
@@ -7555,10 +7397,7 @@ class TypeParameterElementImpl extends ElementImpl
     // of whether it appears in a migrated library.  This is because for type
     // parameters of synthetic function types, the ancestor chain is broken and
     // we can't find the enclosing library to tell whether it is migrated.
-    return _type ??= TypeParameterTypeImpl(
-      element: this,
-      nullabilitySuffix: NullabilitySuffix.star,
-    );
+    return _type ??= TypeParameterTypeImpl(this);
   }
 
   set type(TypeParameterType type) {
@@ -7607,10 +7446,7 @@ class TypeParameterElementImpl extends ElementImpl
   TypeParameterType instantiate({
     @required NullabilitySuffix nullabilitySuffix,
   }) {
-    return TypeParameterTypeImpl(
-      element: this,
-      nullabilitySuffix: nullabilitySuffix,
-    );
+    return TypeParameterTypeImpl(this, nullabilitySuffix: nullabilitySuffix);
   }
 }
 
@@ -7812,7 +7648,7 @@ abstract class VariableElementImpl extends ElementImpl
   bool get isStatic => hasModifier(Modifier.STATIC);
 
   @override
-  DartType get type => ElementTypeProvider.current.getVariableType(this);
+  DartType get type => _type;
 
   set type(DartType type) {
     if (linkedNode != null) {
@@ -7827,12 +7663,6 @@ abstract class VariableElementImpl extends ElementImpl
   TopLevelInferenceError get typeInferenceError {
     return null;
   }
-
-  /// Gets the element's type, without going through the indirection of
-  /// [ElementTypeProvider].
-  ///
-  /// In most cases, the element's `returnType` getter should be used instead.
-  DartType get typeInternal => _type;
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {

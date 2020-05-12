@@ -12,11 +12,10 @@ class TgaDecoder extends Decoder {
   InputBuffer input;
 
   /// Is the given file a valid TGA image?
-  @override
   bool isValidFile(List<int> data) {
-    var input = InputBuffer(data, bigEndian: true);
+    InputBuffer input = InputBuffer(data, bigEndian: true);
 
-    var header = input.readBytes(18);
+    InputBuffer header = input.readBytes(18);
     if (header[2] != 2) {
       return false;
     }
@@ -27,12 +26,11 @@ class TgaDecoder extends Decoder {
     return true;
   }
 
-  @override
   DecodeInfo startDecode(List<int> data) {
     info = TgaInfo();
     input = InputBuffer(data, bigEndian: true);
 
-    var header = input.readBytes(18);
+    InputBuffer header = input.readBytes(18);
     if (header[2] != 2) {
       return null;
     }
@@ -48,23 +46,21 @@ class TgaDecoder extends Decoder {
     return info;
   }
 
-  @override
   int numFrames() => info != null ? 1 : 0;
 
-  @override
   Image decodeFrame(int frame) {
     if (info == null) {
       return null;
     }
 
     input.offset = info.imageOffset;
-    var image = Image(info.width, info.height, channels: Channels.rgb);
-    for (var y = image.height - 1; y >= 0; --y) {
-      for (var x = 0; x < image.width; ++x) {
-        var b = input.readByte();
-        var g = input.readByte();
-        var r = input.readByte();
-        var a = info.bpp == 32 ? input.readByte() : 255;
+    Image image = Image(info.width, info.height, channels: Channels.rgb);
+    for (int y = image.height - 1; y >= 0; --y) {
+      for (int x = 0; x < image.width; ++x) {
+        int b = input.readByte();
+        int g = input.readByte();
+        int r = input.readByte();
+        int a = info.bpp == 32 ? input.readByte() : 255;
         image.setPixel(x, y, getColor(r, g, b, a));
       }
     }
@@ -72,7 +68,6 @@ class TgaDecoder extends Decoder {
     return image;
   }
 
-  @override
   Image decodeImage(List<int> data, {int frame = 0}) {
     if (startDecode(data) == null) {
       return null;
@@ -81,14 +76,13 @@ class TgaDecoder extends Decoder {
     return decodeFrame(frame);
   }
 
-  @override
   Animation decodeAnimation(List<int> data) {
-    var image = decodeImage(data);
+    Image image = decodeImage(data);
     if (image == null) {
       return null;
     }
 
-    var anim = Animation();
+    Animation anim = Animation();
     anim.width = image.width;
     anim.height = image.height;
     anim.addFrame(image);

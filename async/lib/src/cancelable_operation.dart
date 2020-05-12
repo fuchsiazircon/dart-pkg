@@ -29,13 +29,8 @@ class CancelableOperation<T> {
   ///
   /// [onCancel] will be called synchronously when the operation is canceled.
   /// It's guaranteed to only be called once.
-  ///
-  /// Calling this constructor is equivalent to creating a [CancelableCompleter]
-  /// and completing it with [inner]. As such, [isCompleted] is true from the
-  /// moment this [CancelableOperation] is created, regardless of whether
-  /// [inner] has completed yet or not.
   factory CancelableOperation.fromFuture(Future<T> inner,
-      {FutureOr Function() onCancel}) {
+      {FutureOr onCancel()}) {
     var completer = CancelableCompleter<T>(onCancel: onCancel);
     completer.complete(inner);
     return completer.operation;
@@ -55,7 +50,7 @@ class CancelableOperation<T> {
     value.then((value) {
       controller.add(value);
       controller.close();
-    }, onError: (error, StackTrace stackTrace) {
+    }, onError: (error, stackTrace) {
       controller.addError(error, stackTrace);
       controller.close();
     });
@@ -109,7 +104,7 @@ class CancelableOperation<T> {
           completer._cancel();
         }
       }
-    }, onError: (error, StackTrace stackTrace) {
+    }, onError: (error, stackTrace) {
       if (!completer.isCanceled) {
         if (onError != null) {
           completer.complete(Future.sync(() => onError(error, stackTrace)));
@@ -130,12 +125,7 @@ class CancelableOperation<T> {
   /// Whether this operation has been canceled before it completed.
   bool get isCanceled => _completer.isCanceled;
 
-  /// Whether the [CancelableCompleter] backing this operation has been
-  /// completed.
-  ///
-  /// This value being true does not imply that the [value] future has
-  /// completed, but merely that it is no longer possible to [cancel] the
-  /// operation.
+  /// Whether this operation completed before being canceled.
   bool get isCompleted => _completer.isCompleted;
 }
 
@@ -155,7 +145,7 @@ class CancelableCompleter<T> {
   ///
   /// [onCancel] will be called synchronously when the operation is canceled.
   /// It's guaranteed to only be called once.
-  CancelableCompleter({FutureOr Function() onCancel})
+  CancelableCompleter({FutureOr onCancel()})
       : _onCancel = onCancel,
         _inner = Completer<T>() {
     _operation = CancelableOperation<T>._(this);
@@ -180,8 +170,8 @@ class CancelableCompleter<T> {
   ///
   /// If [value] is a [Future], this will complete to the result of that
   /// [Future] once it completes.
-  void complete([FutureOr<T> value]) {
-    if (_isCompleted) throw StateError('Operation already completed');
+  void complete([value]) {
+    if (_isCompleted) throw StateError("Operation already completed");
     _isCompleted = true;
 
     if (value is! Future) {
@@ -190,17 +180,16 @@ class CancelableCompleter<T> {
       return;
     }
 
-    final future = value as Future<T>;
     if (_isCanceled) {
       // Make sure errors from [value] aren't top-leveled.
-      future.catchError((_) {});
+      value.catchError((_) {});
       return;
     }
 
-    future.then((result) {
+    value.then((result) {
       if (_isCanceled) return;
       _inner.complete(result);
-    }, onError: (error, StackTrace stackTrace) {
+    }, onError: (error, stackTrace) {
       if (_isCanceled) return;
       _inner.completeError(error, stackTrace);
     });
@@ -208,7 +197,7 @@ class CancelableCompleter<T> {
 
   /// Completes [operation] to [error].
   void completeError(Object error, [StackTrace stackTrace]) {
-    if (_isCompleted) throw StateError('Operation already completed');
+    if (_isCompleted) throw StateError("Operation already completed");
     _isCompleted = true;
 
     if (_isCanceled) return;

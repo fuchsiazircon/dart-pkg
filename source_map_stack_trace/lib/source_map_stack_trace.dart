@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:package_resolver/package_resolver.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_maps/source_maps.dart';
 import 'package:stack_trace/stack_trace.dart';
@@ -12,31 +13,53 @@ import 'package:stack_trace/stack_trace.dart';
 /// [minified] indicates whether or not the dart2js code was minified. If it
 /// hasn't, this tries to clean up the stack frame member names.
 ///
-/// The [packageMap] maps package names to the base uri used to resolve the
-/// `package:` uris for those packages. It is used to  it's used to reconstruct
-/// `package:` URIs for stack frames that come from packages.
+/// If [packageResolver] is passed, it's used to reconstruct `package:` URIs for
+/// stack frames that come from packages.
 ///
-/// [sdkRoot] is the URI surfaced in the stack traces for SDK libraries.
-/// If it's passed, stack frames from the SDK will have `dart:` URLs.
+/// [sdkRoot] is the URI (usually a `file:` URI) for the SDK containing dart2js.
+/// It can be a [String] or a [Uri]. If it's passed, stack frames from the SDK
+/// will have `dart:` URLs.
+///
+/// [packageRoot] is deprecated and shouldn't be used in new code. This throws
+/// an [ArgumentError] if [packageRoot] and [packageResolver] are both passed.
 StackTrace mapStackTrace(Mapping sourceMap, StackTrace stackTrace,
-    {bool minified = false, Map<String, Uri> packageMap, Uri sdkRoot}) {
+    {bool minified: false,
+    SyncPackageResolver packageResolver,
+    sdkRoot,
+    @Deprecated("Use the packageResolver parameter instead.") packageRoot}) {
+  if (packageRoot != null) {
+    if (packageResolver != null) {
+      throw new ArgumentError(
+          "packageResolver and packageRoot may not both be passed.");
+    }
+
+    packageResolver = new SyncPackageResolver.root(packageRoot);
+  }
+
   if (stackTrace is Chain) {
-    return Chain(stackTrace.traces.map((trace) {
-      return Trace.from(mapStackTrace(sourceMap, trace,
-          minified: minified, packageMap: packageMap, sdkRoot: sdkRoot));
+    return new Chain(stackTrace.traces.map((trace) {
+      return new Trace.from(mapStackTrace(sourceMap, trace,
+          minified: minified,
+          packageResolver: packageResolver,
+          sdkRoot: sdkRoot));
     }));
   }
 
-  var sdkLib = sdkRoot == null ? null : '$sdkRoot/lib';
+  if (sdkRoot != null && sdkRoot is! String && sdkRoot is! Uri) {
+    throw new ArgumentError(
+        'sdkRoot must be a String or a Uri, was "$sdkRoot".');
+  }
 
-  var trace = Trace.from(stackTrace);
-  return Trace(trace.frames.map((frame) {
+  var sdkLib = sdkRoot == null ? null : "$sdkRoot/lib";
+
+  var trace = new Trace.from(stackTrace);
+  return new Trace(trace.frames.map((frame) {
     // If there's no line information, there's no way to translate this frame.
     // We could return it as-is, but these lines are usually not useful anyways.
     if (frame.line == null) return null;
 
     // If there's no column, try using the first column of the line.
-    var column = frame.column ?? 0;
+    var column = frame.column == null ? 0 : frame.column;
 
     // Subtract 1 because stack traces use 1-indexed lines and columns and
     // source maps uses 0-indexed.
@@ -49,19 +72,26 @@ StackTrace mapStackTrace(Mapping sourceMap, StackTrace stackTrace,
 
     var sourceUrl = span.sourceUrl.toString();
     if (sdkRoot != null && p.url.isWithin(sdkLib, sourceUrl)) {
-      sourceUrl = 'dart:' + p.url.relative(sourceUrl, from: sdkLib);
-    } else if (packageMap != null) {
-      for (var package in packageMap.keys) {
-        var packageUrl = packageMap[package].toString();
-        if (!p.url.isWithin(packageUrl, sourceUrl)) continue;
+      sourceUrl = "dart:" + p.url.relative(sourceUrl, from: sdkLib);
+    } else if (packageResolver != null) {
+      if (packageResolver.packageRoot != null &&
+          p.url.isWithin(packageResolver.packageRoot.toString(), sourceUrl)) {
+        sourceUrl = "package:" +
+            p.url.relative(sourceUrl,
+                from: packageResolver.packageRoot.toString());
+      } else if (packageResolver.packageConfigMap != null) {
+        for (var package in packageResolver.packageConfigMap.keys) {
+          var packageUrl = packageResolver.packageConfigMap[package].toString();
+          if (!p.url.isWithin(packageUrl, sourceUrl)) continue;
 
-        sourceUrl =
-            'package:$package/' + p.url.relative(sourceUrl, from: packageUrl);
-        break;
+          sourceUrl =
+              "package:$package/" + p.url.relative(sourceUrl, from: packageUrl);
+          break;
+        }
       }
     }
 
-    return Frame(
+    return new Frame(
         Uri.parse(sourceUrl),
         span.start.line + 1,
         span.start.column + 1,
@@ -78,26 +108,27 @@ StackTrace mapStackTrace(Mapping sourceMap, StackTrace stackTrace,
 String _prettifyMember(String member) {
   return member
       // Get rid of the noise that Firefox sometimes adds.
-      .replaceAll(RegExp(r'/?<$'), '')
+      .replaceAll(new RegExp(r"/?<$"), "")
       // Get rid of arity indicators and named arguments.
-      .replaceAll(RegExp(r'\$\d+(\$[a-zA-Z_0-9]+)*$'), '')
+      .replaceAll(new RegExp(r"\$\d+(\$[a-zA-Z_0-9]+)*$"), "")
       // Convert closures to <fn>.
       .replaceAllMapped(
-          RegExp(r'(_+)closure\d*\.call$'),
+          new RegExp(r"(_+)closure\d*\.call$"),
           // The number of underscores before "closure" indicates how nested it
           // is.
-          (match) => '.<fn>' * match[1].length)
+          (match) => ".<fn>" * match[1].length)
       // Get rid of explicitly-generated calls.
-      .replaceAll(RegExp(r'\.call$'), '')
+      .replaceAll(new RegExp(r"\.call$"), "")
       // Get rid of the top-level method prefix.
-      .replaceAll(RegExp(r'^dart\.'), '')
+      .replaceAll(new RegExp(r"^dart\."), "")
       // Get rid of library namespaces.
-      .replaceAll(RegExp(r'[a-zA-Z_0-9]+\$'), '')
+      .replaceAll(new RegExp(r"[a-zA-Z_0-9]+\$"), "")
       // Get rid of the static method prefix. The class name also exists in the
       // invocation, so we're not getting rid of any information.
-      .replaceAll(RegExp(r'^[a-zA-Z_0-9]+.(static|dart).'), '')
+      .replaceAll(new RegExp(r"^[a-zA-Z_0-9]+.(static|dart)."), "")
       // Convert underscores after identifiers to dots. This runs the risk of
       // incorrectly converting members that contain underscores, but those are
       // contrary to the style guide anyway.
-      .replaceAllMapped(RegExp(r'([a-zA-Z0-9]+)_'), (match) => match[1] + '.');
+      .replaceAllMapped(
+          new RegExp(r"([a-zA-Z0-9]+)_"), (match) => match[1] + ".");
 }

@@ -1,8 +1,8 @@
 library xml_events.events.doctype_event;
 
-import '../../../xml.dart' show XmlNodeType;
-import '../event.dart';
-import '../visitor.dart';
+import 'package:xml/src/xml_events/event.dart';
+import 'package:xml/src/xml_events/visitor.dart';
+import 'package:xml/xml.dart' show XmlNodeType;
 
 /// Event of an XML doctype node.
 class XmlDoctypeEvent extends XmlEvent {

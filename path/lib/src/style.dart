@@ -16,13 +16,15 @@ abstract class Style {
   /// Windows paths use `\` (backslash) as separators. Absolute paths start with
   /// a drive letter followed by a colon (example, `C:`) or two backslashes
   /// (`\\`) for UNC paths.
+  // TODO(rnystrom): The UNC root prefix should include the drive name too, not
+  // just the `\\`.
   static final Style windows = WindowsStyle();
 
   /// URLs aren't filesystem paths, but they're supported to make it easier to
   /// manipulate URL paths in the browser.
   ///
   /// URLs use "/" (forward slash) as separators. Absolute paths either start
-  /// with a protocol and optional hostname (e.g. `https://dart.dev`,
+  /// with a protocol and optional hostname (e.g. `http://dartlang.org`,
   /// `file://`) or with "/".
   static final Style url = UrlStyle();
 
@@ -50,36 +52,35 @@ abstract class Style {
   /// A [Context] that uses this style.
   Context get context => Context(style: this);
 
-  @Deprecated('Most Style members will be removed in path 2.0.')
+  @Deprecated("Most Style members will be removed in path 2.0.")
   String get separator;
 
-  @Deprecated('Most Style members will be removed in path 2.0.')
+  @Deprecated("Most Style members will be removed in path 2.0.")
   Pattern get separatorPattern;
 
-  @Deprecated('Most Style members will be removed in path 2.0.')
+  @Deprecated("Most Style members will be removed in path 2.0.")
   Pattern get needsSeparatorPattern;
 
-  @Deprecated('Most Style members will be removed in path 2.0.')
+  @Deprecated("Most Style members will be removed in path 2.0.")
   Pattern get rootPattern;
 
-  @Deprecated('Most Style members will be removed in path 2.0.')
+  @Deprecated("Most Style members will be removed in path 2.0.")
   Pattern get relativeRootPattern;
 
-  @Deprecated('Most style members will be removed in path 2.0.')
+  @Deprecated("Most style members will be removed in path 2.0.")
   String getRoot(String path);
 
-  @Deprecated('Most style members will be removed in path 2.0.')
+  @Deprecated("Most style members will be removed in path 2.0.")
   String getRelativeRoot(String path);
 
-  @Deprecated('Most style members will be removed in path 2.0.')
+  @Deprecated("Most style members will be removed in path 2.0.")
   String pathFromUri(Uri uri);
 
-  @Deprecated('Most style members will be removed in path 2.0.')
+  @Deprecated("Most style members will be removed in path 2.0.")
   Uri relativePathToUri(String path);
 
-  @Deprecated('Most style members will be removed in path 2.0.')
+  @Deprecated("Most style members will be removed in path 2.0.")
   Uri absolutePathToUri(String path);
 
-  @override
   String toString() => name;
 }

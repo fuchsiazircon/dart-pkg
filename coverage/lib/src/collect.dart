@@ -51,10 +51,7 @@ Future<Map<String, dynamic>> collect(Uri serviceUri, bool resume,
       final options = const CompressionOptions(enabled: false);
       final socket = await WebSocket.connect('$uri', compression: options);
       final controller = StreamController<String>();
-      socket.listen((data) => controller.add(data as String), onDone: () {
-        controller.close();
-        service.dispose();
-      });
+      socket.listen((data) => controller.add(data as String));
       service = VmService(
           controller.stream, (String message) => socket.add(message),
           log: StdoutLog(), disposeHandler: () => socket.close());
@@ -118,22 +115,11 @@ Future<Map<String, dynamic>> _getAllCoverage(VmService service,
 
 Future _resumeIsolates(VmService service) async {
   final vm = await service.getVM();
-  final futures = <Future>[];
   for (var isolateRef in vm.isolates) {
-    // Guard against sync as well as async errors: sync - when we are writing
-    // message to the socket, the socket might be closed; async - when we are
-    // waiting for the response, the socket again closes.
-    futures.add(Future.sync(() async {
-      final isolate = await service.getIsolate(isolateRef.id);
-      if (isolate.pauseEvent.kind != EventKind.kResume) {
-        await service.resume(isolateRef.id);
-      }
-    }));
-  }
-  try {
-    await Future.wait(futures);
-  } catch (_) {
-    // Ignore resume isolate failures
+    final isolate = await service.getIsolate(isolateRef.id) as Isolate;
+    if (isolate.pauseEvent.kind != EventKind.kResume) {
+      await service.resume(isolateRef.id);
+    }
   }
 }
 
@@ -149,7 +135,7 @@ Future _waitIsolatesPaused(VmService service, {Duration timeout}) async {
   Future allPaused() async {
     final vm = await service.getVM();
     for (var isolateRef in vm.isolates) {
-      final isolate = await service.getIsolate(isolateRef.id);
+      final isolate = await service.getIsolate(isolateRef.id) as Isolate;
       if (!pauseEvents.contains(isolate.pauseEvent.kind)) {
         throw 'Unpaused isolates remaining.';
       }

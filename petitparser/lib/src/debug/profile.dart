@@ -1,9 +1,9 @@
 library petitparser.debug.profile;
 
-import '../core/parser.dart';
-import '../parser/action/continuation.dart';
-import '../reflection/transform.dart';
-import 'output.dart';
+import 'package:petitparser/src/core/parser.dart';
+import 'package:petitparser/src/debug/continuation.dart';
+import 'package:petitparser/src/debug/output.dart';
+import 'package:petitparser/src/reflection/transform.dart';
 
 /// Returns a transformed [Parser] that when being used measures
 /// the activation count and total time of each parser.
@@ -27,16 +27,17 @@ Parser profile(Parser root, [OutputHandler output = print]) {
   final count = <Parser, int>{};
   final watch = <Parser, Stopwatch>{};
   final parsers = <Parser>[];
-  return transformParser(root, (parser) {
-    parsers.add(parser);
-    return parser.callCC((continuation, context) {
-      count[parser]++;
-      watch[parser].start();
-      final result = continuation(context);
-      watch[parser].stop();
-      return result;
-    });
-  }).callCC((continuation, context) {
+  return ContinuationParser(
+      transformParser(root, (parser) {
+        parsers.add(parser);
+        return ContinuationParser(parser, (continuation, context) {
+          count[parser]++;
+          watch[parser].start();
+          final result = continuation(context);
+          watch[parser].stop();
+          return result;
+        });
+      }), (continuation, context) {
     for (final parser in parsers) {
       count[parser] = 0;
       watch[parser] = Stopwatch();

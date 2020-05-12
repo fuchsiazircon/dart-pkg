@@ -178,13 +178,10 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
 
         exceptionNode.staticElement = element;
 
-        element.isFinal = true;
         if (exceptionTypeNode == null) {
           element.hasImplicitType = true;
-          var type =
-              _isNonNullableByDefault ? _typeProvider.objectType : _dynamicType;
-          element.type = type;
-          exceptionNode.staticType = type;
+          element.type = _dynamicType;
+          exceptionNode.staticType = _dynamicType;
         } else {
           element.type = exceptionTypeNode.type;
           exceptionNode.staticType = exceptionTypeNode.type;
@@ -204,7 +201,6 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
 
         stackTraceNode.staticElement = element;
 
-        element.isFinal = true;
         element.type = _typeProvider.stackTraceType;
         stackTraceNode.staticType = _typeProvider.stackTraceType;
 
@@ -346,13 +342,10 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
     if (_elementWalker != null) {
       element = _elementWalker.getParameter();
     } else {
-      var name = nameNode?.name ?? '';
-      var nameOffset = nameNode?.offset ?? -1;
-      if (node.parameter is FieldFormalParameter) {
-        // Only for recovery, this should not happen in valid code.
-        element = DefaultFieldFormalParameterElementImpl(name, nameOffset);
+      if (nameNode != null) {
+        element = DefaultParameterElementImpl(nameNode.name, nameNode.offset);
       } else {
-        element = DefaultParameterElementImpl(name, nameOffset);
+        element = DefaultParameterElementImpl('', -1);
       }
       _elementHolder.addParameter(element);
 
@@ -480,7 +473,6 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
         // ignore: deprecated_member_use_from_same_package
         element.parameterKind = node.kind;
         _setCodeRange(element, node);
-        element.metadata = _createElementAnnotations(node.metadata);
       }
       nameNode.staticElement = element;
     }

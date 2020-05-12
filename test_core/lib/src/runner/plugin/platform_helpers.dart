@@ -7,18 +7,19 @@ import 'dart:io';
 
 import 'package:stack_trace/stack_trace.dart';
 import 'package:stream_channel/stream_channel.dart';
+
 import 'package:test_api/src/backend/group.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/metadata.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/test.dart'; // ignore: implementation_imports
 import 'package:test_api/src/util/remote_exception.dart'; // ignore: implementation_imports
 
-import '../configuration.dart';
-import '../environment.dart';
-import '../load_exception.dart';
 import '../runner_suite.dart';
-import '../runner_test.dart';
+import '../environment.dart';
 import '../suite.dart';
+import '../configuration.dart';
+import '../load_exception.dart';
+import '../runner_test.dart';
 
 /// A helper method for creating a [RunnerSuiteController] containing tests
 /// that communicate over [channel].
@@ -34,17 +35,13 @@ import '../suite.dart';
 ///
 /// If [mapper] is passed, it will be used to adjust stack traces for any errors
 /// emitted by tests.
-///
-/// [gatherCoverage] is a callback which returns a hit-map containing merged
-/// coverage report suitable for use with `package:coverage`.
 RunnerSuiteController deserializeSuite(
     String path,
     SuitePlatform platform,
     SuiteConfiguration suiteConfig,
     Environment environment,
     StreamChannel channel,
-    Object message,
-    {Future<Map<String, dynamic>> Function() gatherCoverage}) {
+    Object message) {
   var disconnector = Disconnector();
   var suiteChannel = MultiChannel(channel.transform(disconnector));
 
@@ -54,8 +51,7 @@ RunnerSuiteController deserializeSuite(
     'metadata': suiteConfig.metadata.serialize(),
     'asciiGlyphs': Platform.isWindows,
     'path': path,
-    'collectTraces': Configuration.current.reporter == 'json' ||
-        Configuration.current.fileReporters.containsKey('json'),
+    'collectTraces': Configuration.current.reporter == 'json',
     'noRetry': Configuration.current.noRetry,
     'foldTraceExcept': Configuration.current.foldTraceExcept.toList(),
     'foldTraceOnly': Configuration.current.foldTraceOnly.toList(),
@@ -64,7 +60,7 @@ RunnerSuiteController deserializeSuite(
   var completer = Completer<Group>();
 
   var loadSuiteZone = Zone.current;
-  void handleError(error, StackTrace stackTrace) {
+  handleError(error, StackTrace stackTrace) {
     disconnector.disconnect();
 
     if (completer.isCompleted) {
@@ -79,26 +75,26 @@ RunnerSuiteController deserializeSuite(
 
   suiteChannel.stream.listen(
       (response) {
-        switch (response['type'] as String) {
-          case 'print':
-            print(response['line']);
+        switch (response["type"] as String) {
+          case "print":
+            print(response["line"]);
             break;
 
-          case 'loadException':
+          case "loadException":
             handleError(
-                LoadException(path, response['message']), Trace.current());
+                LoadException(path, response["message"]), Trace.current());
             break;
 
-          case 'error':
-            var asyncError = RemoteException.deserialize(response['error']);
+          case "error":
+            var asyncError = RemoteException.deserialize(response["error"]);
             handleError(
                 LoadException(path, asyncError.error), asyncError.stackTrace);
             break;
 
-          case 'success':
+          case "success":
             var deserializer = _Deserializer(suiteChannel);
             completer.complete(
-                deserializer.deserializeGroup(response['root'] as Map));
+                deserializer.deserializeGroup(response["root"] as Map));
             break;
         }
       },
@@ -106,15 +102,14 @@ RunnerSuiteController deserializeSuite(
       onDone: () {
         if (completer.isCompleted) return;
         completer.completeError(
-            LoadException(path, 'Connection closed before test suite loaded.'),
+            LoadException(path, "Connection closed before test suite loaded."),
             Trace.current());
       });
 
   return RunnerSuiteController(
       environment, suiteConfig, suiteChannel, completer.future, platform,
       path: path,
-      onClose: () => disconnector.disconnect().catchError(handleError),
-      gatherCoverage: gatherCoverage);
+      onClose: () => disconnector.disconnect().catchError(handleError));
 }
 
 /// A utility class for storing state while deserializing tests.

@@ -16,7 +16,7 @@ abstract class BuildTargetRequest
   static Serializer<BuildTargetRequest> get serializer =>
       _$buildTargetRequestSerializer;
 
-  factory BuildTargetRequest([Function(BuildTargetRequestBuilder b) updates]) =
+  factory BuildTargetRequest([updates(BuildTargetRequestBuilder b)]) =
       _$BuildTargetRequest;
 
   BuildTargetRequest._();

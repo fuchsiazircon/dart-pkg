@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/memory_file_system.dart';
 import 'package:analyzer/src/context/context.dart';
@@ -26,46 +25,29 @@ import 'dart:math';
 
 part 'stream.dart';
 
-abstract class Future<T> {
-  factory Future(FutureOr<T> computation()) {
-    throw 0;
-  }
+class Future<T> {
+  factory Future(computation()) => null;
+  factory Future.delayed(Duration duration, [T computation()]) => null;
+  factory Future.microtask(FutureOr<T> computation()) => null;
+  factory Future.value([FutureOr<T> result]) => null;
 
-  factory Future.delayed(Duration duration, [FutureOr<T> computation()?]) {
-    throw 0;
-  }
-
-  factory Future.microtask(FutureOr<T> computation()) {
-    throw 0;
-  }
-
-  factory Future.value([FutureOr<T>? result]) {
-    throw 0;
-  }
-
-  Future<R> then<R>(FutureOr<R> onValue(T value));
-
+  Future<R> then<R>(FutureOr<R> onValue(T value)) => null;
   Future<T> whenComplete(action());
 
-  static Future<List<T>> wait<T>(Iterable<Future<T>> futures) => throw 0;
+  static Future<List<T>> wait<T>(Iterable<Future<T>> futures) => null;
 }
 
-abstract class FutureOr<T> {}
+class FutureOr<T> {}
 
 abstract class Completer<T> {
-  factory Completer() {
-    throw 0;
-  }
-
-  factory Completer.sync() {
-    throw 0;
-  }
+  factory Completer() => null;
+  factory Completer.sync() => null;
 
   Future<T> get future;
   bool get isCompleted;
 
-  void complete([FutureOr<T>? value]);
-  void completeError(Object error, [StackTrace? stackTrace]);
+  void complete([value]);
+  void completeError(Object error, [StackTrace stackTrace]);
 }
 
 abstract class Timer {
@@ -81,14 +63,14 @@ part of dart.async;
 
 abstract class Stream<T> {
   Stream();
-  factory Stream.fromIterable(Iterable<T> data) {
-    throw 0;
-  }
+  factory Stream.fromIterable(Iterable<T> data) => null;
 
   Future<T> get first;
 
-  StreamSubscription<T> listen(void onData(T event)?,
-      {Function? onError, void onDone()?, bool? cancelOnError});
+  StreamSubscription<T> listen(void onData(T event),
+                               { Function onError,
+                                 void onDone(),
+                                 bool cancelOnError});
 }
 
 abstract class StreamIterator<T> {}
@@ -96,12 +78,12 @@ abstract class StreamIterator<T> {}
 abstract class StreamSubscription<T> {
   bool get isPaused;
 
-  Future<E> asFuture<E>([E? futureValue]);
+  Future<E> asFuture<E>([E futureValue]);
   Future cancel();
-  void onData(void handleData(T data)?);
-  void onError(Function? handleError);
-  void onDone(void handleDone()?);
-  void pause([Future<void>? resumeSignal]);
+  void onData(void handleData(T data));
+  void onError(Function handleError);
+  void onDone(void handleDone());
+  void pause([Future resumeSignal]);
   void resume();
 }
 
@@ -131,79 +113,56 @@ library dart.collection;
 
 abstract class HashMap<K, V> implements Map<K, V> {
   external factory HashMap(
-      {bool Function(K, K)? equals,
-      int Function(K)? hashCode,
-      bool Function(dynamic)? isValidKey});
+      {bool equals(K key1, K key2),
+      int hashCode(K key),
+      bool isValidKey(potentialKey)});
 
   external factory HashMap.identity();
 
-  factory HashMap.from(Map<dynamic, dynamic> other) {
-    throw 0;
-  }
+  factory HashMap.from(Map other) => null;
 
-  factory HashMap.of(Map<K, V> other) {
-    throw 0;
-  }
+  factory HashMap.of(Map<K, V> other) => null;
 
   factory HashMap.fromIterable(Iterable iterable,
-      {K Function(dynamic element)? key, V Function(dynamic element)? value}) {
-    throw 0;
-  }
+      {K key(element), V value(element)}) => null;
 
-  factory HashMap.fromIterables(Iterable<K> keys, Iterable<V> values) {
-    throw 0;
-  }
+  factory HashMap.fromIterables(Iterable<K> keys, Iterable<V> values) => null;
 
-  factory HashMap.fromEntries(Iterable<MapEntry<K, V>> entries) {
-    throw 0;
-  }
+  factory HashMap.fromEntries(Iterable<MapEntry<K, V>> entries) => null;
 }
 
 abstract class LinkedHashMap<K, V> implements Map<K, V> {
   external factory LinkedHashMap(
-      {bool Function(K, K)? equals,
-      int Function(K)? hashCode,
-      bool Function(dynamic)? isValidKey});
+      {bool equals(K key1, K key2),
+      int hashCode(K key),
+      bool isValidKey(potentialKey)});
 
   external factory LinkedHashMap.identity();
 
-  factory LinkedHashMap.from(Map<dynamic, dynamic> other) {
-    throw 0;
-  }
+  factory LinkedHashMap.from(Map other) => null;
 
-  factory LinkedHashMap.of(Map<K, V> other) {
-    throw 0;
-  }
+  factory LinkedHashMap.of(Map<K, V> other) => null;
 
   factory LinkedHashMap.fromIterable(Iterable iterable,
-      {K Function(dynamic element)? key, V Function(dynamic element)? value}) {
-    throw 0;
-  }
+      {K key(element), V value(element)}) => null;
 
-  factory LinkedHashMap.fromIterables(Iterable<K> keys, Iterable<V> values) {
-    throw 0;
-  }
+  factory LinkedHashMap.fromIterables(Iterable<K> keys, Iterable<V> values)
+      => null;
 
-  factory LinkedHashMap.fromEntries(Iterable<MapEntry<K, V>> entries) {
-    throw 0;
-  }
+  factory LinkedHashMap.fromEntries(Iterable<MapEntry<K, V>> entries) => null;
 }
 
 abstract class LinkedHashSet<E> implements Set<E> {
   external factory LinkedHashSet(
-      {bool Function(E, E)? equals,
-      int Function(E)? hashCode,
-      bool Function(dynamic)? isValidKey});
+      {bool equals(E e1, E e2),
+      int hashCode(E e),
+      bool isValidKey(potentialKey)});
 
   external factory LinkedHashSet.identity();
 
-  factory LinkedHashSet.from(Iterable<dynamic> elements) {
-    throw 0;
-  }
+  factory LinkedHashSet.from(Iterable elements) => null;
 
-  factory LinkedHashSet.of(Iterable<E> elements) {
-    throw 0;
-  }
+  factory LinkedHashSet.of(Iterable<E> elements) => null;
 }
 ''',
   )
@@ -220,8 +179,6 @@ library dart.convert;
 import 'dart:async';
 
 abstract class Converter<S, T> implements StreamTransformer {}
-
-abstract class Encoding {}
 
 class JsonDecoder extends Converter<String, Object> {}
 ''',
@@ -247,19 +204,13 @@ const override = const _Override();
 
 const proxy = const _Proxy();
 
-external bool identical(Object? a, Object? b);
+external bool identical(Object a, Object b);
 
-void print(Object? object) {}
-
-class ArgumentError extends Error {
-  ArgumentError([message]);
-}
+void print(Object object) {}
 
 abstract class bool extends Object {
   external const factory bool.fromEnvironment(String name,
       {bool defaultValue: false});
-
-  external const factory bool.hasEnvironment(String name);
 
   bool operator &(bool other);
   bool operator |(bool other);
@@ -270,8 +221,6 @@ abstract class Comparable<T> {
   int compareTo(T other);
 }
 
-typedef Comparator<T> = int Function(T a, T b);
-
 class DateTime extends Object {}
 
 class Deprecated extends Object {
@@ -281,7 +230,7 @@ class Deprecated extends Object {
 
 class pragma {
   final String name;
-  final Object? options;
+  final Object options;
   const pragma(this.name, [this.options]);
 }
 
@@ -312,33 +261,25 @@ abstract class double extends num {
   int truncate();
   double truncateToDouble();
 
-  external static double parse(String source,
-      [@deprecated double onError(String source)?]);
-
-  external static double? tryParse(String source);
+  external static double parse(String source, [double onError(String source)]);
 }
 
 class Duration implements Comparable<Duration> {}
 
 class Error {
   Error();
-  static String safeToString(Object? object) => '';
-  external StackTrace? get stackTrace;
+  static String safeToString(Object object) => '';
+  external StackTrace get stackTrace;
 }
 
 class Exception {
-  factory Exception([var message]) {
-    throw 0;
-  }
+  factory Exception([var message]) => null;
 }
-
-class FormatException implements Exception {}
 
 class Function {}
 
 abstract class int extends num {
-  external const factory int.fromEnvironment(String name,
-      {int defaultValue = 0});
+  external const factory int.fromEnvironment(String name, {int defaultValue});
 
   bool get isEven => false;
   bool get isNegative;
@@ -356,9 +297,7 @@ abstract class int extends num {
   String toString();
 
   external static int parse(String source,
-      {int? radix, @deprecated int onError(String source)?});
-
-  external static int? tryParse(String source, {int? radix});
+      {int radix, int onError(String source)});
 }
 
 abstract class Invocation {}
@@ -374,9 +313,9 @@ abstract class Iterable<E> {
 
   Iterable<T> expand<T>(Iterable<T> f(E element));
 
-  E firstWhere(bool test(E element), {E orElse()?});
+  E firstWhere(bool test(E element), { E orElse()});
 
-  R fold<R>(R initialValue, R combine(R previousValue, E element));
+  R fold<R>(R initialValue, R combine(R previousValue, E element)) => null;
 
   void forEach(void f(E element));
 
@@ -395,17 +334,17 @@ abstract class Iterator<E> {
 }
 
 class List<E> implements Iterable<E> {
-  external factory List([int? length]);
+  List([int length]);
+  external factory List.from(Iterable elements, {bool growable: true});
   external factory List.filled(int length, E fill, {bool growable = false});
-  external factory List.empty({bool growable = false});
   external factory List.from(Iterable elements, {bool growable = true});
   external factory List.of(Iterable<E> elements, {bool growable = true});
   external factory List.generate(int length, E generator(int index),
       {bool growable = true});
   external factory List.unmodifiable(Iterable elements);
 
-  E get last => throw 0;
-  E operator [](int index) => throw 0;
+  E get last => null;
+  E operator [](int index) => null;
   void operator []=(int index, E value) {}
 
   void add(E value) {}
@@ -418,43 +357,27 @@ class List<E> implements Iterable<E> {
   noSuchMethod(Invocation invocation) => null;
 }
 
-abstract class Map<K, V> {
-  external factory Map();
-  external factory Map.from();
-  external Map.of(Map<K, V> other);
-  external factory Map.unmodifiable(Map<dynamic, dynamic> other);
-  external factory Map.identity();
+class Map<K, V> {
+  factory Map() => null;
 
-  external factory Map.fromIterable(Iterable iterable,
-      {K key(element)?, V value(element)?});
+  factory Map.fromIterable(Iterable iterable,
+      {K key(element), V value(element)}) => null;
 
-  external factory Map.fromIterables(Iterable<K> keys, Iterable<V> values);
-  external factory Map.fromEntries(Iterable<MapEntry<K, V>> entries);
-
-  Iterable<K> get keys;
+  Iterable<K> get keys => null;
   bool get isEmpty;
   bool get isNotEmpty;
   int get length => 0;
-  Iterable<V> get values;
+  Iterable<V> get values => null;
 
-  V? operator [](K key);
-  void operator []=(K key, V value);
+  V operator [](K key) => null;
+  void operator []=(K key, V value) {}
 
-  Map<RK, RV> cast<RK, RV>();
-  bool containsKey(Object? key);
+  Map<RK, RV> cast<RK, RV>() => null;
+  bool containsKey(Object key) => false;
 }
 
 class Null extends Object {
-  factory Null._uninstantiable() {
-    throw 0;
-  }
-}
-
-class MapEntry<K, V> {
-  final K key;
-  final V value;
-  const factory MapEntry(K key, V value) = MapEntry<K, V>._;
-  const MapEntry._(this.key, this.value);
+  factory Null._uninstantiable() => null;
 }
 
 abstract class num implements Comparable<num> {
@@ -486,13 +409,13 @@ abstract class num implements Comparable<num> {
 class Object {
   const Object();
 
-  external int get hashCode;
-  external Type get runtimeType;
+  int get hashCode => 0;
+  Type get runtimeType => null;
 
-  external bool operator ==(Object other);
+  bool operator ==(Object other) => identical(this, other);
 
-  external String toString();
-  external dynamic noSuchMethod(Invocation invocation);
+  String toString() => 'a string';
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 abstract class Pattern {}
@@ -502,48 +425,32 @@ abstract class RegExp implements Pattern {
 }
 
 abstract class Set<E> implements Iterable<E> {
-  external factory Set();
-  external factory Set.identity();
-  external factory Set.from(Iterable elements);
-  external factory Set.of(Iterable<E> elements);
+  factory Set() => null;
+  factory Set.identity() => null;
+  factory Set.from(Iterable elements) => null;
+  factory Set.of(Iterable<E> elements) => null;
 
   Set<R> cast<R>();
-
-  bool add(E value);
-  void addAll(Iterable<E> elements);
-  bool remove(Object? value);
-  E? lookup(Object? object);
 }
 
 class StackTrace {}
 
 abstract class String implements Comparable<String>, Pattern {
   external factory String.fromCharCodes(Iterable<int> charCodes,
-      [int start = 0, int? end]);
-
-  external factory String.fromCharCode(int charCode);
-
-  external const factory String.fromEnvironment(String name,
-      {String defaultValue = ""});
+      [int start = 0, int end]);
 
   List<int> get codeUnits;
+  int indexOf(Pattern pattern, [int start]);
   bool get isEmpty => false;
   bool get isNotEmpty => false;
   int get length => 0;
 
+  String operator +(String other) => null;
   bool operator ==(Object other);
-  String operator [](int index);
-  String operator +(String other);
-  String operator *(int times);
 
   int codeUnitAt(int index);
   bool contains(String other, [int startIndex = 0]);
-  int indexOf(Pattern pattern, [int start = 0]);
-  int lastIndexOf(Pattern pattern, [int? start]);
-  bool startsWith(Pattern pattern, [int index = 0]);
-  String splitMapJoin(Pattern pattern,
-      {String Function(Match)? onMatch, String Function(String)? onNonMatch});
-  String substring(int startIndex, [int? endIndex]);
+  String substring(int len) => null;
   String toLowerCase();
   String toUpperCase();
 }
@@ -582,73 +489,51 @@ final MockSdkLibrary _LIB_FFI = MockSdkLibrary([
     '$sdkRoot/lib/ffi/ffi.dart',
     '''
 library dart.ffi;
-
 class NativeType {
   const NativeType();
 }
-
 class Void extends NativeType {}
-
 class Int8 extends NativeType {
   const Int8();
 }
-
 class Uint8 extends NativeType {
   const Uint8();
 }
-
 class Int16 extends NativeType {
   const Int16();
 }
-
 class Uint16 extends NativeType {
   const Uint16();
 }
-
 class Int32 extends NativeType {
   const Int32();
 }
-
 class Uint32 extends NativeType {
   const Uint32();
 }
-
 class Int64 extends NativeType {
   const Int64();
 }
-
 class Uint64 extends NativeType {
   const Uint64();
 }
-
 class Float extends NativeType {
   const Float();
 }
-
 class Double extends NativeType {
   const Double();
 }
-
 class Pointer<T extends NativeType> extends NativeType {
   static Pointer<NativeFunction<T>> fromFunction<T extends Function>(
       @DartRepresentationOf("T") Function f,
-      [Object exceptionalReturn]) {}
+      [Object exceptionalReturn]);
+  R asFunction<@DartRepresentationOf("T") R extends Function>();
 }
-
-extension NativeFunctionPointer<NF extends Function>
-    on Pointer<NativeFunction<NF>> {
-  external DF asFunction<DF extends Function>();
-}
-
 class Struct extends NativeType {}
 
-abstract class DynamicLibrary {}
-
-extension DynamicLibraryExtension on DynamicLibrary {
-  external F lookupFunction<T extends Function, F extends Function>(
-      String symbolName);
+abstract class DynamicLibrary {
+  F lookupFunction<T extends Function, F extends Function>(String symbolName);
 }
-
 abstract class NativeFunction<T extends Function> extends NativeType {}
 
 class DartRepresentationOf {
@@ -665,57 +550,42 @@ final MockSdkLibrary _LIB_HTML_DART2JS = MockSdkLibrary(
       '$sdkRoot/lib/html/dart2js/html_dart2js.dart',
       '''
 library dart.dom.html;
-
 import 'dart:async';
 
 class Event {}
-
 class MouseEvent extends Event {}
-
 class FocusEvent extends Event {}
-
 class KeyEvent extends Event {}
 
 abstract class ElementStream<T extends Event> implements Stream<T> {}
 
 abstract class Element {
-  factory Element.html(String html,
-          {NodeValidator validator, NodeTreeSanitizer treeSanitizer}) =>
-      new HtmlElement();
-
   /// Stream of `cut` events handled by this [Element].
-  ElementStream<Event> get onCut => throw 0;
+  ElementStream<Event> get onCut => null;
 
-  String get id => throw 0;
+  String get id => null;
 
-  set id(String value) => throw 0;
-
-  DocumentFragment createFragment(String html,
-          {NodeValidator validator, NodeTreeSanitizer treeSanitizer}) => null;
-
-  void setInnerHtml(String html,
-          {NodeValidator validator, NodeTreeSanitizer treeSanitizer}) {}
+  set id(String value) => null;
 }
 
 class HtmlElement extends Element {
   int tabIndex;
-  ElementStream<Event> get onChange => throw 0;
-  ElementStream<MouseEvent> get onClick => throw 0;
-  ElementStream<KeyEvent> get onKeyUp => throw 0;
-  ElementStream<KeyEvent> get onKeyDown => throw 0;
+  ElementStream<Event> get onChange => null;
+  ElementStream<MouseEvent> get onClick => null;
+  ElementStream<KeyEvent> get onKeyUp => null;
+  ElementStream<KeyEvent> get onKeyDown => null;
 
-  bool get hidden => throw 0;
-  set hidden(bool value) {}
+  bool get hidden => null;
+  set hidden(bool value) => null;
 
-  void set className(String s) {}
-  void set readOnly(bool b) {}
-  void set tabIndex(int i) {}
+  void set className(String s){}
+  void set readOnly(bool b){}
+  void set tabIndex(int i){}
 
   String _innerHtml;
   String get innerHtml {
     throw 'not the real implementation';
   }
-
   set innerHtml(String value) {
     // stuff
   }
@@ -736,13 +606,11 @@ class AnchorElement extends HtmlElement {
 class BodyElement extends HtmlElement {
   factory BodyElement() => document.createElement("body");
 
-  ElementStream<Event> get onUnload => throw 0;
+  ElementStream<Event> get onUnload => null;
 }
 
 class ButtonElement extends HtmlElement {
-  factory ButtonElement._() {
-    throw new UnsupportedError("Not supported");
-  }
+  factory ButtonElement._() { throw new UnsupportedError("Not supported"); }
   factory ButtonElement() => document.createElement("button");
 
   bool autofocus;
@@ -753,22 +621,14 @@ class EmbedElement extends HtmlEment {
 }
 
 class HeadingElement extends HtmlElement {
-  factory HeadingElement._() {
-    throw new UnsupportedError("Not supported");
-  }
+  factory HeadingElement._() { throw new UnsupportedError("Not supported"); }
   factory HeadingElement.h1() => document.createElement("h1");
   factory HeadingElement.h2() => document.createElement("h2");
   factory HeadingElement.h3() => document.createElement("h3");
 }
 
-class ImageElement extends HtmlEment {
-  String src;
-}
-
 class InputElement extends HtmlElement {
-  factory InputElement._() {
-    throw new UnsupportedError("Not supported");
-  }
+  factory InputElement._() { throw new UnsupportedError("Not supported"); }
   factory InputElement() => document.createElement("input");
 
   String value;
@@ -776,9 +636,7 @@ class InputElement extends HtmlElement {
 }
 
 class IFrameElement extends HtmlElement {
-  factory IFrameElement._() {
-    throw new UnsupportedError("Not supported");
-  }
+  factory IFrameElement._() { throw new UnsupportedError("Not supported"); }
   factory IFrameElement() => JS(
       'returns:IFrameElement;creates:IFrameElement;new:true',
       '#.createElement(#)',
@@ -788,12 +646,16 @@ class IFrameElement extends HtmlElement {
   String src;
 }
 
-class OptionElement extends HtmlElement {
-  factory OptionElement(
-      {String data: '', String value: '', bool selected: false}) {}
+class ImageElement extends HtmlEment {
+  String src;
+}
 
-  factory OptionElement._(
-      [String data, String value, bool defaultSelected, bool selected]) {}
+class OptionElement extends HtmlElement {
+  factory OptionElement({String data: '', String value : '', bool selected: false}) {
+  }
+
+  factory OptionElement._([String data, String value, bool defaultSelected, bool selected]) {
+  }
 }
 
 class ScriptElement extends HtmlElement {
@@ -802,15 +664,15 @@ class ScriptElement extends HtmlElement {
 }
 
 class TableSectionElement extends HtmlElement {
-  List<TableRowElement> get rows => throw 0;
 
-  TableRowElement addRow() {}
+  List<TableRowElement> get rows => null;
 
-  TableRowElement insertRow(int index) => throw 0;
-
-  factory TableSectionElement._() {
-    throw new UnsupportedError("Not supported");
+  TableRowElement addRow() {
   }
+
+  TableRowElement insertRow(int index) => null;
+
+  factory TableSectionElement._() { throw new UnsupportedError("Not supported"); }
 
   @Deprecated("Internal Use Only")
   external static Type get instanceRuntimeType;
@@ -820,9 +682,7 @@ class TableSectionElement extends HtmlElement {
 }
 
 class TemplateElement extends HtmlElement {
-  factory TemplateElement._() {
-    throw new UnsupportedError("Not supported");
-  }
+  factory TemplateElement._() { throw new UnsupportedError("Not supported"); }
   factory TemplateElement() => document.createElement("template");
 }
 
@@ -842,21 +702,6 @@ class AudioElement extends MediaElement {
 }
 
 class MediaElement extends Element {}
-
-class WindowBase {}
-
-class Window extends WindowBase {
-  WindowBase open(String url, String name, [String options]) => null;
-}
-
-class NodeValidator {}
-
-class NodeTreeSanitizer {}
-
-class DocumentFragment {
-  DocumentFragment.html(String html,
-          {NodeValidator validator, NodeTreeSanitizer treeSanitizer}) {}
-}
 
 dynamic JS(a, b, c, d) {}
 ''',
@@ -883,9 +728,7 @@ final MockSdkLibrary _LIB_INTERNAL = MockSdkLibrary(
       '$sdkRoot/lib/_internal/internal.dart',
       '''
 library dart._internal;
-
 class Symbol {}
-
 class ExternalName {
   final String name;
   const ExternalName(this.name);
@@ -903,112 +746,48 @@ final MockSdkLibrary _LIB_IO = MockSdkLibrary(
       '''
 library dart.io;
 
-import 'dart:convert';
-
 abstract class Directory implements FileSystemEntity {
-  factory Directory(String path) {
-    throw 0;
-  }
+  factory Directory(String path) => null;
 
   Future<bool> exists() async => true;
   bool existsSync() => true;
 
-  Future<FileStat> stat() async => throw 0;
-  FileStat statSync() => throw 0;
+  Future<FileStat> stat() async => null;
+  FileStat statSync() => null;
 }
 
 abstract class File implements FileSystemEntity {
-  factory File(String path) {
-    throw 0;
-  }
+  factory File(String path) => null;
 
   Future<DateTime> lastModified();
   DateTime lastModifiedSync();
 
-  Future<bool> exists();
-  bool existsSync();
+  Future<bool> exists() async => true;
+  bool existsSync() => true;
 
-  Future<FileStat> stat();
-  FileStat statSync();
+  Future<FileStat> stat() async => null;
+  FileStat statSync() => null;
 }
 
 abstract class FileSystemEntity {
-  static Future<bool> isDirectory(String path) async => true;
+  static Future<bool> isDirectory(String path) => true;
   static bool isDirectorySync(String path) => true;
 
-  static Future<bool> isFile(String path) async => true;
+  static Future<bool> isFile(String path) => true;
   static bool isFileSync(String path) => true;
 
-  static Future<bool> isLink(String path) async => true;
+  static Future<bool> isLink(String path) => true;
   static bool isLinkSync(String path) => true;
 
-  static Future<FileSystemEntityType> type(String path,
-          {bool followLinks: true}) =>
-      throw 0;
-  static FileSystemEntityType typeSync(String path, {bool followLinks: true}) =>
-      throw 0;
-}
-
-enum ProcessStartMode {
-  normal,
-}
-
-abstract class Process {
-  external static Future<Process> start(
-    String executable,
-    List<String> arguments, {
-    String? workingDirectory,
-    Map<String, String>? environment,
-    bool includeParentEnvironment: true,
-    bool runInShell: false,
-    ProcessStartMode mode: ProcessStartMode.normal,
-  });
-
-  external static Future<ProcessResult> run(
-    String executable,
-    List<String> arguments, {
-    String? workingDirectory,
-    Map<String, String>? environment,
-    bool includeParentEnvironment: true,
-    bool runInShell: false,
-    Encoding? stdoutEncoding,
-    Encoding? stderrEncoding,
-  });
+  static Future<FileSystemEntityType> type(
+    String path, {bool followLinks: true}) async => null;
+  static FileSystemEntityType typeSync(
+    String path, {bool followLinks: true}) => null;
 }
 ''',
     )
   ],
 );
-
-final MockSdkLibrary _LIB_ISOLATE = MockSdkLibrary([
-  MockSdkLibraryUnit(
-    'dart:isolate',
-    '$sdkRoot/lib/isolate/isolate.dart',
-    '''
-library dart.isolate;
-
-abstract class SendPort {}
-
-class Isolate {
-  external static Future<Isolate> spawnUri(
-    Uri uri,
-    List<String> args,
-    var message, {
-    bool paused = false,
-    SendPort? onExit,
-    SendPort? onError,
-    bool errorsAreFatal = true,
-    bool? checked,
-    Map<String, String>? environment,
-    @deprecated Uri? packageRoot,
-    Uri? packageConfig,
-    bool automaticPackageResolution = false,
-    String? debugName,
-  });
-}
-''',
-  )
-]);
 
 final MockSdkLibrary _LIB_MATH = MockSdkLibrary(
   [
@@ -1020,10 +799,10 @@ library dart.math;
 
 const double E = 2.718281828459045;
 const double PI = 3.1415926535897932;
-const double LN10 = 2.302585092994046;
+const double LN10 =  2.302585092994046;
 
-T min<T extends num>(T a, T b) => throw 0;
-T max<T extends num>(T a, T b) => throw 0;
+T min<T extends num>(T a, T b) => null;
+T max<T extends num>(T a, T b) => null;
 
 external double cos(num radians);
 external double sin(num radians);
@@ -1050,7 +829,6 @@ final List<SdkLibrary> _LIBRARIES = [
   _LIB_CONVERT,
   _LIB_FFI,
   _LIB_IO,
-  _LIB_ISOLATE,
   _LIB_MATH,
   _LIB_HTML_DART2JS,
   _LIB_INTERCEPTORS,
@@ -1065,7 +843,6 @@ final Map<String, String> _librariesDartEntries = {
   'ffi': 'const LibraryInfo("ffi/ffi.dart")',
   'html': 'const LibraryInfo("html/dart2js/html_dart2js.dart")',
   'io': 'const LibraryInfo("io/io.dart")',
-  'isolate': 'const LibraryInfo("io/isolate.dart")',
   'math': 'const LibraryInfo("math/math.dart")',
 };
 
@@ -1076,13 +853,17 @@ class MockSdk implements DartSdk {
 
   final AnalysisOptionsImpl _analysisOptions;
 
-  /// The [AnalysisContextImpl] which is used for all of the sources.
+  /**
+   * The [AnalysisContextImpl] which is used for all of the sources.
+   */
   AnalysisContextImpl _analysisContext;
 
   @override
   final List<SdkLibrary> sdkLibraries = [];
 
-  /// The cached linked bundle of the SDK.
+  /**
+   * The cached linked bundle of the SDK.
+   */
   PackageBundle _bundle;
 
   /// Optional [additionalLibraries] should have unique URIs, and paths in
@@ -1234,15 +1015,14 @@ class MockSdk implements DartSdk {
     return null;
   }
 
-  /// Compute the bytes of the linked bundle associated with this SDK.
+  /**
+   * Compute the bytes of the linked bundle associated with this SDK.
+   */
   List<int> _computeLinkedBundleBytes() {
     List<Source> librarySources = sdkLibraries
         .map((SdkLibrary library) => mapDartUri(library.shortName))
         .toList();
-    var featureSet = FeatureSet.fromEnableFlags(['non-nullable']);
-    return SummaryBuilder(librarySources, context).build(
-      featureSet: featureSet,
-    );
+    return SummaryBuilder(librarySources, context).build();
   }
 }
 

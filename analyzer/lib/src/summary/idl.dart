@@ -325,50 +325,47 @@ abstract class AvailableDeclaration extends base.SummaryClass {
   @Id(11)
   bool get isFinal;
 
-  @Id(12)
-  bool get isStatic;
-
   /// The kind of the declaration.
-  @Id(13)
+  @Id(12)
   AvailableDeclarationKind get kind;
 
-  @Id(14)
+  @Id(13)
   int get locationOffset;
 
-  @Id(15)
+  @Id(14)
   int get locationStartColumn;
 
-  @Id(16)
+  @Id(15)
   int get locationStartLine;
 
   /// The first part of the declaration name, usually the only one, for example
   /// the name of a class like `MyClass`, or a function like `myFunction`.
-  @Id(17)
+  @Id(16)
   String get name;
 
-  @Id(18)
+  @Id(17)
   List<String> get parameterNames;
 
-  @Id(19)
+  @Id(18)
   String get parameters;
 
-  @Id(20)
+  @Id(19)
   List<String> get parameterTypes;
 
   /// The partial list of relevance tags.  Not every declaration has one (for
   /// example, function do not currently), and not every declaration has to
   /// store one (for classes it can be computed when we know the library that
   /// includes this file).
-  @Id(21)
+  @Id(20)
   List<String> get relevanceTags;
 
-  @Id(22)
+  @Id(21)
   int get requiredParameterCount;
 
-  @Id(23)
+  @Id(22)
   String get returnType;
 
-  @Id(24)
+  @Id(23)
   String get typeParameters;
 }
 
@@ -446,53 +443,6 @@ abstract class AvailableFileExportCombinator extends base.SummaryClass {
   /// List of names which are shown.  Empty if this is a `hide` combinator.
   @Id(0)
   List<String> get shows;
-}
-
-/// Information about linked libraries, a group of libraries that form
-/// a library cycle.
-@TopLevel('CLNB')
-abstract class CiderLinkedLibraryCycle extends base.SummaryClass {
-  factory CiderLinkedLibraryCycle.fromBuffer(List<int> buffer) =>
-      generated.readCiderLinkedLibraryCycle(buffer);
-
-  @Id(1)
-  LinkedNodeBundle get bundle;
-
-  /// The hash signature for this linked cycle. It depends of API signatures
-  /// of all files in the cycle, and on the signatures of the transitive
-  /// closure of the cycle dependencies.
-  @Id(0)
-  List<int> get signature;
-}
-
-/// Errors for a single unit.
-@TopLevel('CUEr')
-abstract class CiderUnitErrors extends base.SummaryClass {
-  factory CiderUnitErrors.fromBuffer(List<int> buffer) =>
-      generated.readCiderUnitErrors(buffer);
-
-  @Id(1)
-  List<AnalysisDriverUnitError> get errors;
-
-  /// The hash signature of this data.
-  @Id(0)
-  List<int> get signature;
-}
-
-/// Information about a compilation unit, contains the content hash
-/// and unlinked summary.
-@TopLevel('CUUN')
-abstract class CiderUnlinkedUnit extends base.SummaryClass {
-  factory CiderUnlinkedUnit.fromBuffer(List<int> buffer) =>
-      generated.readCiderUnlinkedUnit(buffer);
-
-  /// The hash signature of the contents of the file.
-  @Id(0)
-  List<int> get contentDigest;
-
-  /// Unlinked summary of the compilation unit.
-  @Id(1)
-  UnlinkedUnit2 get unlinkedUnit;
 }
 
 abstract class DiagnosticMessage extends base.SummaryClass {
@@ -847,14 +797,6 @@ abstract class LinkedNode extends base.SummaryClass {
 
   @VariantId(3, variant: LinkedNodeKind.compilationUnit)
   List<LinkedNode> get compilationUnit_directives;
-
-  /// The major component of the actual language version (not just override).
-  @VariantId(15, variant: LinkedNodeKind.compilationUnit)
-  int get compilationUnit_languageVersionMajor;
-
-  /// The minor component of the actual language version (not just override).
-  @VariantId(16, variant: LinkedNodeKind.compilationUnit)
-  int get compilationUnit_languageVersionMinor;
 
   @VariantId(6, variant: LinkedNodeKind.compilationUnit)
   LinkedNode get compilationUnit_scriptTag;
@@ -1839,9 +1781,6 @@ enum LinkedNodeTypeKind {
 
 /// Information about a type substitution.
 abstract class LinkedNodeTypeSubstitution extends base.SummaryClass {
-  @Id(2)
-  bool get isLegacy;
-
   @Id(1)
   List<LinkedNodeType> get typeArguments;
 

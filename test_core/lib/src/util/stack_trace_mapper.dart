@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:package_resolver/package_resolver.dart';
 import 'package:source_map_stack_trace/source_map_stack_trace.dart' as mapper;
 import 'package:source_maps/source_maps.dart';
 import 'package:test_api/src/util/stack_trace_mapper.dart'; // ignore: implementation_imports
@@ -13,8 +14,8 @@ class JSStackTraceMapper extends StackTraceMapper {
   /// This is initialized lazily in `mapStackTrace()`.
   Mapping _mapping;
 
-  /// The same package resolution information as was passed to dart2js.
-  final Map<String, Uri> _packageMap;
+  /// The package resolution information passed to dart2js.
+  final SyncPackageResolver _packageResolver;
 
   /// The URL of the SDK root from which dart2js loaded its sources.
   final Uri _sdkRoot;
@@ -26,26 +27,26 @@ class JSStackTraceMapper extends StackTraceMapper {
   final Uri _mapUrl;
 
   JSStackTraceMapper(this._mapContents,
-      {Uri mapUrl, Map<String, Uri> packageMap, Uri sdkRoot})
+      {Uri mapUrl, SyncPackageResolver packageResolver, Uri sdkRoot})
       : _mapUrl = mapUrl,
-        _packageMap = packageMap,
+        _packageResolver = packageResolver,
         _sdkRoot = sdkRoot;
 
   /// Converts [trace] into a Dart stack trace.
-  @override
   StackTrace mapStackTrace(StackTrace trace) {
     _mapping ??= parseExtended(_mapContents, mapUrl: _mapUrl);
     return mapper.mapStackTrace(_mapping, trace,
-        packageMap: _packageMap, sdkRoot: _sdkRoot);
+        packageResolver: _packageResolver, sdkRoot: _sdkRoot);
   }
 
   /// Returns a Map representation which is suitable for JSON serialization.
-  @override
   Map<String, dynamic> serialize() {
     return {
       'mapContents': _mapContents,
       'sdkRoot': _sdkRoot?.toString(),
-      'packageConfigMap': _serializePackageConfigMap(_packageMap),
+      'packageConfigMap':
+          _serializePackageConfigMap(_packageResolver.packageConfigMap),
+      'packageRoot': _packageResolver.packageRoot?.toString(),
       'mapUrl': _mapUrl?.toString(),
     };
   }
@@ -54,12 +55,15 @@ class JSStackTraceMapper extends StackTraceMapper {
   /// representation.
   static StackTraceMapper deserialize(Map serialized) {
     if (serialized == null) return null;
-    var deserialized = _deserializePackageConfigMap(
-        (serialized['packageConfigMap'] as Map).cast<String, String>());
-
+    String packageRoot = serialized['packageRoot'] as String ?? '';
     return JSStackTraceMapper(serialized['mapContents'] as String,
         sdkRoot: Uri.parse(serialized['sdkRoot'] as String),
-        packageMap: deserialized,
+        packageResolver: packageRoot.isNotEmpty
+            ? SyncPackageResolver.root(
+                Uri.parse(serialized['packageRoot'] as String))
+            : SyncPackageResolver.config(_deserializePackageConfigMap(
+                (serialized['packageConfigMap'] as Map)
+                    .cast<String, String>())),
         mapUrl: Uri.parse(serialized['mapUrl'] as String));
   }
 

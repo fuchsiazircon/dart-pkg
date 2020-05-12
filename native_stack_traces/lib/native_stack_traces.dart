@@ -3,10 +3,5 @@
 // BSD-style license that can be found in the LICENSE file.
 
 export 'src/convert.dart'
-    show
-        collectPCOffsets,
-        tryParseSymbolOffset,
-        DwarfStackTraceDecoder,
-        StackTraceHeader;
-export 'src/dwarf.dart'
-    show CallInfo, DartCallInfo, StubCallInfo, Dwarf, PCOffset;
+    show collectPCOffsets, DwarfStackTraceDecoder, StackTraceHeader;
+export 'src/dwarf.dart' show CallInfo, Dwarf, PCOffset;

@@ -7,9 +7,9 @@ class HuffmanTable {
   int minCodeLength = 0x7fffffff;
 
   HuffmanTable(List<int> lengths) {
-    final listSize = lengths.length;
+    int listSize = lengths.length;
 
-    for (var i = 0; i < listSize; ++i) {
+    for (int i = 0; i < listSize; ++i) {
       if (lengths[i] > maxCodeLength) {
         maxCodeLength = lengths[i];
       }
@@ -18,20 +18,20 @@ class HuffmanTable {
       }
     }
 
-    final size = 1 << maxCodeLength;
+    int size = 1 << maxCodeLength;
     table = Uint32List(size);
 
-    for (var bitLength = 1, code = 0, skip = 2; bitLength <= maxCodeLength;) {
-      for (var i = 0; i < listSize; ++i) {
+    for (int bitLength = 1, code = 0, skip = 2; bitLength <= maxCodeLength;) {
+      for (int i = 0; i < listSize; ++i) {
         if (lengths[i] == bitLength) {
-          var reversed = 0;
-          var rtemp = code;
-          for (var j = 0; j < bitLength; ++j) {
+          int reversed = 0;
+          int rtemp = code;
+          for (int j = 0; j < bitLength; ++j) {
             reversed = (reversed << 1) | (rtemp & 1);
             rtemp >>= 1;
           }
 
-          for (var j = reversed; j < size; j += skip) {
+          for (int j = reversed; j < size; j += skip) {
             table[j] = (bitLength << 16) | i;
           }
 

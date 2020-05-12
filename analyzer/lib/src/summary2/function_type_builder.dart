@@ -91,7 +91,7 @@ class FunctionTypeBuilder extends TypeBuilder {
   }
 
   @override
-  String toString() {
+  String toString({bool withNullability = false}) {
     var buffer = StringBuffer();
 
     if (typeFormals.isNotEmpty) {

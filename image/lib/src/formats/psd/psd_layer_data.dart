@@ -8,9 +8,9 @@ class PsdLayerData {
   factory PsdLayerData(String tag, InputBuffer data) {
     switch (tag) {
       case PsdLayerSectionDivider.TAG:
-        return PsdLayerSectionDivider(tag, data);
+        return new PsdLayerSectionDivider(tag, data);
       default:
-        return PsdLayerAdditionalData(tag, data);
+        return new PsdLayerAdditionalData(tag, data);
     }
   }
 

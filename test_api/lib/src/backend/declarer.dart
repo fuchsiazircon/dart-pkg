@@ -50,13 +50,13 @@ class Declarer {
   final bool _noRetry;
 
   /// The set-up functions to run for each test in this group.
-  final _setUps = <dynamic Function()>[];
+  final _setUps = List<Function()>();
 
   /// The tear-down functions to run for each test in this group.
-  final _tearDowns = <dynamic Function()>[];
+  final _tearDowns = List<Function()>();
 
   /// The set-up functions to run once for this group.
-  final _setUpAlls = <dynamic Function()>[];
+  final _setUpAlls = List<Function()>();
 
   /// The default timeout for synthetic tests.
   final _timeout = Timeout(Duration(minutes: 12));
@@ -69,7 +69,7 @@ class Declarer {
   Trace _setUpAllTrace;
 
   /// The tear-down functions to run once for this group.
-  final _tearDownAlls = <Function()>[];
+  final _tearDownAlls = List<Function()>();
 
   /// The trace for the first call to [tearDownAll].
   ///
@@ -78,13 +78,13 @@ class Declarer {
   Trace _tearDownAllTrace;
 
   /// The children of this group, either tests or sub-groups.
-  final _entries = <GroupEntry>[];
+  final _entries = List<GroupEntry>();
 
   /// Whether [build] has been called for this declarer.
   bool _built = false;
 
   /// The tests and/or groups that have been flagged as solo.
-  final _soloEntries = <GroupEntry>[];
+  final _soloEntries = Set<GroupEntry>();
 
   /// Whether any tests and/or groups have been flagged as solo.
   bool get _solo => _soloEntries.isNotEmpty;
@@ -127,11 +127,10 @@ class Declarer {
   /// Runs [body] with this declarer as [Declarer.current].
   ///
   /// Returns the return value of [body].
-  T declare<T>(T Function() body) =>
-      runZoned(body, zoneValues: {#test.declarer: this});
+  declare(body()) => runZoned(body, zoneValues: {#test.declarer: this});
 
   /// Defines a test case with the given name and body.
-  void test(String name, dynamic Function() body,
+  void test(String name, body(),
       {String testOn,
       Timeout timeout,
       skip,
@@ -139,7 +138,7 @@ class Declarer {
       tags,
       int retry,
       bool solo = false}) {
-    _checkNotBuilt('test');
+    _checkNotBuilt("test");
 
     var newMetadata = Metadata.parse(
         testOn: testOn,
@@ -182,7 +181,7 @@ class Declarer {
   }
 
   /// Creates a group of tests.
-  void group(String name, void Function() body,
+  void group(String name, void body(),
       {String testOn,
       Timeout timeout,
       skip,
@@ -190,7 +189,7 @@ class Declarer {
       tags,
       int retry,
       bool solo = false}) {
-    _checkNotBuilt('group');
+    _checkNotBuilt("group");
 
     var newMetadata = Metadata.parse(
         testOn: testOn,
@@ -210,7 +209,7 @@ class Declarer {
       // result of a void method.
       var result = (body as dynamic)();
       if (result is! Future) return;
-      throw ArgumentError('Groups may not be async.');
+      throw ArgumentError("Groups may not be async.");
     });
     _entries.add(declarer.build());
 
@@ -220,45 +219,44 @@ class Declarer {
   }
 
   /// Returns [name] prefixed with this declarer's group name.
-  String _prefix(String name) => _name == null ? name : '$_name $name';
+  String _prefix(String name) => _name == null ? name : "$_name $name";
 
   /// Registers a function to be run before each test in this group.
-  void setUp(dynamic Function() callback) {
-    _checkNotBuilt('setUp');
+  void setUp(callback()) {
+    _checkNotBuilt("setUp");
     _setUps.add(callback);
   }
 
   /// Registers a function to be run after each test in this group.
-  void tearDown(dynamic Function() callback) {
-    _checkNotBuilt('tearDown');
+  void tearDown(callback()) {
+    _checkNotBuilt("tearDown");
     _tearDowns.add(callback);
   }
 
   /// Registers a function to be run once before all tests.
-  void setUpAll(dynamic Function() callback) {
-    _checkNotBuilt('setUpAll');
+  void setUpAll(callback()) {
+    _checkNotBuilt("setUpAll");
     if (_collectTraces) _setUpAllTrace ??= Trace.current(2);
     _setUpAlls.add(callback);
   }
 
   /// Registers a function to be run once after all tests.
-  void tearDownAll(dynamic Function() callback) {
-    _checkNotBuilt('tearDownAll');
+  void tearDownAll(callback()) {
+    _checkNotBuilt("tearDownAll");
     if (_collectTraces) _tearDownAllTrace ??= Trace.current(2);
     _tearDownAlls.add(callback);
   }
 
   /// Like [tearDownAll], but called from within a running [setUpAll] test to
   /// dynamically add a [tearDownAll].
-  void addTearDownAll(dynamic Function() callback) =>
-      _tearDownAlls.add(callback);
+  void addTearDownAll(callback()) => _tearDownAlls.add(callback);
 
   /// Finalizes and returns the group being declared.
   ///
   /// **Note**: The tests in this group must be run in a [Invoker.guard]
   /// context; otherwise, test errors won't be captured.
   Group build() {
-    _checkNotBuilt('build');
+    _checkNotBuilt("build");
 
     _built = true;
     var entries = _entries.map((entry) {
@@ -300,7 +298,7 @@ class Declarer {
   Test get _setUpAll {
     if (_setUpAlls.isEmpty) return null;
 
-    return LocalTest(_prefix('(setUpAll)'), _metadata.change(timeout: _timeout),
+    return LocalTest(_prefix("(setUpAll)"), _metadata.change(timeout: _timeout),
         () {
       return runZoned(() => Future.forEach(_setUpAlls, (setUp) => setUp()),
           // Make the declarer visible to running scaffolds so they can add to
@@ -316,7 +314,7 @@ class Declarer {
     if (_setUpAlls.isEmpty && _tearDownAlls.isEmpty) return null;
 
     return LocalTest(
-        _prefix('(tearDownAll)'), _metadata.change(timeout: _timeout), () {
+        _prefix("(tearDownAll)"), _metadata.change(timeout: _timeout), () {
       return runZoned(() {
         return Invoker.current.unclosable(() async {
           while (_tearDownAlls.isNotEmpty) {

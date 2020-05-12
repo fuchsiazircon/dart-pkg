@@ -9,11 +9,17 @@ libraries easier and more convenient, or adds additional functionality.
 
 ## Documentation
 
-[API Docs](https://pub.dev/documentation/quiver/latest/) are available.
+[API Docs](http://www.dartdocs.org/documentation/quiver/latest) are available.
 
+## Installation
 
-Main Libraries
---------------
+Add Quiver to your project's pubspec.yaml file and run `pub get`.
+We recommend the following version constraint:
+
+    dependencies:
+      quiver: '>=2.0.0 <3.0.0'
+
+# Main Libraries
 
 ## [quiver.async][]
 
@@ -24,6 +30,10 @@ Utilities for working with Futures, Streams and async computations.
 
 `enumerate` and `concat` represent `Stream` versions of the same-named
 [quiver.iterables][] methods.
+
+`doWhileAsync`, `reduceAsync` and `forEachAsync` perform async computations on
+the elements of on Iterables, waiting for the computation to complete before
+processing the next element.
 
 `StreamBuffer` allows for the orderly reading of elements from a stream, such
 as a socket.
@@ -41,7 +51,7 @@ increments.
 a simple, tracking periodic stream of `DateTime` events with optional anchor
 time.
 
-[quiver.async]: https://pub.dev/documentation/quiver/latest/quiver.async/quiver.async-library.html
+[quiver.async]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-async
 
 ## [quiver.cache][]
 
@@ -52,7 +62,7 @@ might have eviction policies.
 
 `MapCache` is a Cache implementation backed by a Map.
 
-[quiver.cache]: https://pub.dev/documentation/quiver/latest/quiver.cache/quiver.cache-library.html
+[quiver.cache]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-cache
 
 ## [quiver.check][]
 
@@ -66,13 +76,11 @@ is false.
 `checkState` throws `StateError` if the specifed state check expression is
 false.
 
-[quiver.check]: https://pub.dev/documentation/quiver/latest/quiver.check/quiver.check-library.html
+[quiver.check]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-check
 
 ## [quiver.collection][]
 
 `listsEqual`, `mapsEqual` and `setsEqual` check collections for equality.
-
-`indexOf` finds the first index of an item satisfying a predicate.
 
 `LruMap` is a map that removes the least recently used item when a threshold
 length is exceeded.
@@ -86,7 +94,7 @@ lookup of key by value.
 `TreeSet` is a balanced binary tree that offers a bidirectional iterator,
 the ability to iterate from an arbitrary anchor, and 'nearest' search.
 
-[quiver.collection]: https://pub.dev/documentation/quiver/latest/quiver.collection/quiver.collection-library.html
+[quiver.collection]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-collection
 
 ## [quiver.core][]
 
@@ -97,14 +105,14 @@ the ability to iterate from an arbitrary anchor, and 'nearest' search.
 `hashObjects`, `hash2`, `hash3`, and `hash4` generate high-quality hashCodes for
 a list of objects, or 2, 3, or 4 arguments respectively.
 
-[quiver.core]: https://pub.dev/documentation/quiver/latest/quiver.core/quiver.core-library.html
+[quiver.core]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-core
 
 ## [quiver.io][]
 
 `visitDirectory` is a recursive directory lister that conditionally recurses
 into sub-directories based on the result of a handler function.
 
-[quiver.io]: https://pub.dev/documentation/quiver/latest/quiver.io/quiver.io-library.html
+[quiver.io]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-io
 
 ## [quiver.iterables][]
 
@@ -112,7 +120,7 @@ into sub-directories based on the result of a handler function.
 `zip` create, transform, or combine Iterables in different ways, similar to
 Python's itertools.
 
-`min`, `max`, and `extent` retrieve the minimum and maximum elements from an
+`min`, `max`, and `extent` retreive the minimum and maximum elements from an
 iterable.
 
 `GeneratingIterable` is an easy way to create lazy iterables that produce
@@ -122,7 +130,7 @@ an object graph, like the parent relationship in a tree.
 `InfiniteIterable` is a base class for Iterables that throws on operations that
 require a finite length.
 
-[quiver.iterables]: https://pub.dev/documentation/quiver/latest/quiver.iterables/quiver.iterables-library.html
+[quiver.iterables]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-iterables
 
 ## [quiver.mirrors][]
 
@@ -139,7 +147,7 @@ contain members from interfaces or superclasses.
 `Method` wraps an InstanceMirror and Symbol to create a callable that invokes
 a method on the instance. It in effect closurizes a method reflectively.
 
-[quiver.mirrors]: https://pub.dev/documentation/quiver/latest/quiver.mirrors/quiver.mirrors-library.html
+[quiver.mirrors]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-mirrors
 
 ## [quiver.pattern][]
 
@@ -154,13 +162,11 @@ pattern.dart container utilities for work with `Pattern`s and `RegExp`s.
 `escapeRegex` escapes special regex characters in a String so that it can be
 used as a literal match inside of a RegExp.
 
-[quiver.pattern]: https://pub.dev/documentation/quiver/latest/quiver.pattern/quiver.pattern-library.html
+[quiver.pattern]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-pattern
 
 ## [quiver.strings][]
 
 `isBlank` checks if a string is `null`, empty or made of whitespace characters.
-
-`isNotBlank` checks if a string is not `null`, and not blank.
 
 `isEmpty` checks if a string is `null` or empty.
 
@@ -180,7 +186,7 @@ supporting a number of use-cases, including:
   * Tailing: `loop('/path/to/some/file.txt', -3) => 'txt'`
   * Reversing: `loop('top', 3, 0) => 'pot'`
 
-[quiver.strings]: https://pub.dev/documentation/quiver/latest/quiver.strings/quiver.strings-library.html
+[quiver.strings]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-strings
 
 ## [quiver.time][]
 
@@ -198,11 +204,9 @@ since Clock deals in DateTime which only have millisecond accuracy.
 * `aDay` vs. `const Duration(days: 1)`
 * `aSecond * 30` vs. `const Duration(seconds: 30)`
 
-[quiver.time]: https://pub.dev/documentation/quiver/latest/quiver.time/quiver.time-library.html
+[quiver.time]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-time
 
-
-Testing Libraries
------------------
+# Testing Libraries
 
 The Quiver testing libraries are intended to be used in testing code, not
 production code. It currently consists of fake implementations of some Quiver
@@ -216,18 +220,24 @@ timers and microtasks to be processed. A `Clock` is provided from which to read
 the current fake time.  Faking synchronous or blocking time advancement is also
 supported.
 
-[quiver.testing.async]: https://pub.dev/documentation/quiver/latest/quiver.testing.async/quiver.testing.async-library.html
+[quiver.testing.async]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-testing-async
 
 ## [quiver.testing.equality][]
 
 `areEqualityGroups` is a matcher that supports testing `operator==` and
 `hashCode` implementations.
 
-[quiver.testing.equality]: https://pub.dev/documentation/quiver/latest/quiver.testing.equality/quiver.testing.equality-library.html
+[quiver.testing.equality]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-testing-equality
+
+## [quiver.testing.runtime][]
+
+`assertCheckedMode` asserts the current runtime has checked mode enabled.
+
+[quiver.testing.runtime]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-testing-runtime
 
 ## [quiver.testing.time][]
 
 `FakeStopwatch` is a Stopwatch that uses a provided `now()` function to get the
 current time.
 
-[quiver.testing.time]: https://pub.dev/documentation/quiver/latest/quiver.testing.time/quiver.testing.time-library.html
+[quiver.testing.time]: http://www.dartdocs.org/documentation/quiver/latest#quiver/quiver-testing-time

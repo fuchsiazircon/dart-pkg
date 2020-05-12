@@ -18,21 +18,18 @@ class InternalExrB44Compressor extends InternalExrCompressor
       this._numScanLines, bool optFlatFields)
       : super(header as InternalExrPart);
 
-  @override
   int numScanLines() => _numScanLines;
 
-  @override
   Uint8List compress(InputBuffer inPtr, int x, int y, [int width, int height]) {
     throw ImageException('B44 compression not yet supported.');
   }
 
-  @override
   Uint8List uncompress(InputBuffer inPtr, int x, int y,
       [int width, int height]) {
-    throw ImageException('B44 compression not yet supported.');
+    throw new ImageException('B44 compression not yet supported.');
   }
 
   //int _maxScanLineSize;
-  final int _numScanLines;
+  int _numScanLines;
   //bool _optFlatFields;
 }

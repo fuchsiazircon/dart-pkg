@@ -9,6 +9,5 @@ class PathException implements Exception {
 
   PathException(this.message);
 
-  @override
-  String toString() => 'PathException: $message';
+  String toString() => "PathException: $message";
 }

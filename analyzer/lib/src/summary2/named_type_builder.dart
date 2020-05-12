@@ -9,7 +9,6 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
-import 'package:analyzer/src/generated/type_system.dart';
 import 'package:analyzer/src/summary2/lazy_ast.dart';
 import 'package:analyzer/src/summary2/type_builder.dart';
 import 'package:meta/meta.dart';
@@ -18,8 +17,8 @@ import 'package:meta/meta.dart';
 class NamedTypeBuilder extends TypeBuilder {
   static DynamicTypeImpl get _dynamicType => DynamicTypeImpl.instance;
 
-  /// The type system of the library with the type name.
-  final TypeSystemImpl typeSystem;
+  /// Indicates whether the library is opted into NNBD.
+  final bool isNNBD;
 
   @override
   final Element element;
@@ -41,11 +40,11 @@ class NamedTypeBuilder extends TypeBuilder {
   DartType _type;
 
   NamedTypeBuilder(
-      this.typeSystem, this.element, this.arguments, this.nullabilitySuffix,
+      this.isNNBD, this.element, this.arguments, this.nullabilitySuffix,
       {this.node});
 
   factory NamedTypeBuilder.of(
-    TypeSystemImpl typeSystem,
+    bool isNNBD,
     TypeName node,
     Element element,
     NullabilitySuffix nullabilitySuffix,
@@ -58,7 +57,7 @@ class NamedTypeBuilder extends TypeBuilder {
       arguments = <DartType>[];
     }
 
-    return NamedTypeBuilder(typeSystem, element, arguments, nullabilitySuffix,
+    return NamedTypeBuilder(isNNBD, element, arguments, nullabilitySuffix,
         node: node);
   }
 
@@ -72,12 +71,10 @@ class NamedTypeBuilder extends TypeBuilder {
     if (element is ClassElement) {
       var parameters = element.typeParameters;
       var arguments = _buildArguments(parameters);
-      var type = element.instantiate(
+      _type = element.instantiate(
         typeArguments: arguments,
         nullabilitySuffix: nullabilitySuffix,
       );
-      type = typeSystem.toLegacyType(type);
-      _type = type;
     } else if (element is GenericTypeAliasElement) {
       var rawType = _getRawFunctionType(element);
       if (rawType is FunctionType) {
@@ -85,7 +82,7 @@ class NamedTypeBuilder extends TypeBuilder {
         var arguments = _buildArguments(parameters);
         var substitution = Substitution.fromPairs(parameters, arguments);
         var instantiated = substitution.substituteType(rawType) as FunctionType;
-        var type = FunctionTypeImpl(
+        _type = FunctionTypeImpl(
           typeFormals: instantiated.typeFormals,
           parameters: instantiated.parameters,
           returnType: instantiated.returnType,
@@ -93,8 +90,6 @@ class NamedTypeBuilder extends TypeBuilder {
           element: element,
           typeArguments: arguments,
         );
-        type = typeSystem.toLegacyType(type);
-        _type = type;
       } else {
         _type = _dynamicType;
       }
@@ -102,7 +97,7 @@ class NamedTypeBuilder extends TypeBuilder {
       _type = NeverTypeImpl.instance.withNullability(nullabilitySuffix);
     } else if (element is TypeParameterElement) {
       _type = TypeParameterTypeImpl(
-        element: element,
+        element,
         nullabilitySuffix: nullabilitySuffix,
       );
     } else {
@@ -114,7 +109,7 @@ class NamedTypeBuilder extends TypeBuilder {
   }
 
   @override
-  String toString() {
+  String toString({bool withNullability = false}) {
     var buffer = StringBuffer();
     buffer.write(element.displayName);
     if (arguments.isNotEmpty) {
@@ -131,7 +126,7 @@ class NamedTypeBuilder extends TypeBuilder {
       return this;
     }
 
-    return NamedTypeBuilder(typeSystem, element, arguments, nullabilitySuffix,
+    return NamedTypeBuilder(isNNBD, element, arguments, nullabilitySuffix,
         node: node);
   }
 
@@ -229,7 +224,7 @@ class NamedTypeBuilder extends TypeBuilder {
   NullabilitySuffix _getNullabilitySuffix(bool hasQuestion) {
     if (hasQuestion) {
       return NullabilitySuffix.question;
-    } else if (typeSystem.isNonNullableByDefault) {
+    } else if (isNNBD) {
       return NullabilitySuffix.none;
     } else {
       return NullabilitySuffix.star;

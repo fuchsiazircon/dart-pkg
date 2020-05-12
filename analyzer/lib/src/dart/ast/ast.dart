@@ -1198,7 +1198,6 @@ class BreakStatementImpl extends StatementImpl implements BreakStatement {
 ///        '[ ' expression '] '
 ///      | identifier
 class CascadeExpressionImpl extends ExpressionImpl
-    with NullShortableExpressionImpl
     implements CascadeExpression {
   /// The target of the cascade sections.
   ExpressionImpl _target;
@@ -1229,11 +1228,6 @@ class CascadeExpressionImpl extends ExpressionImpl
   Token get endToken => _cascadeSections.endToken;
 
   @override
-  bool get isNullAware {
-    return target.endToken.next.type == TokenType.QUESTION_PERIOD_PERIOD;
-  }
-
-  @override
   Precedence get precedence => Precedence.cascade;
 
   @override
@@ -1245,20 +1239,12 @@ class CascadeExpressionImpl extends ExpressionImpl
   }
 
   @override
-  AstNode get _nullShortingExtensionCandidate => null;
-
-  @override
   E accept<E>(AstVisitor<E> visitor) => visitor.visitCascadeExpression(this);
 
   @override
   void visitChildren(AstVisitor visitor) {
     _target?.accept(visitor);
     _cascadeSections.accept(visitor);
-  }
-
-  @override
-  bool _extendsNullShorting(Expression descendant) {
-    return _cascadeSections.contains(descendant);
   }
 }
 
@@ -1406,14 +1392,14 @@ class ChildEntities
   @override
   Iterator<SyntacticEntity> get iterator => _entities.iterator;
 
-  /// Add an AST node or token as the next child entity, if it is not `null`.
+  /// Add an AST node or token as the next child entity, if it is not null.
   void add(SyntacticEntity entity) {
     if (entity != null) {
       _entities.add(entity);
     }
   }
 
-  /// Add the given items as the next child entities, if [items] is not `null`.
+  /// Add the given items as the next child entities, if [items] is not null.
   void addAll(Iterable<SyntacticEntity> items) {
     if (items != null) {
       _entities.addAll(items);
@@ -2024,12 +2010,6 @@ class CompilationUnitImpl extends AstNodeImpl implements CompilationUnit {
   @override
   LineInfo lineInfo;
 
-  /// The major component of the actual language version (not just override).
-  int languageVersionMajor;
-
-  /// The minor component of the actual language version (not just override).
-  int languageVersionMinor;
-
   @override
   final FeatureSet featureSet;
 
@@ -2070,18 +2050,6 @@ class CompilationUnitImpl extends AstNodeImpl implements CompilationUnit {
   @override
   set element(CompilationUnitElement element) {
     declaredElement = element;
-  }
-
-  @override
-  LanguageVersionToken get languageVersionToken {
-    CommentToken comment = beginToken.precedingComments;
-    while (comment != null) {
-      if (comment is LanguageVersionToken) {
-        return comment;
-      }
-      comment = comment.next;
-    }
-    return null;
   }
 
   @override
@@ -2385,10 +2353,6 @@ class ConstantAnalysisErrorListener extends AnalysisErrorListener {
         case CompileTimeErrorCode.MISSING_CONST_IN_LIST_LITERAL:
         case CompileTimeErrorCode.MISSING_CONST_IN_MAP_LITERAL:
         case CompileTimeErrorCode.MISSING_CONST_IN_SET_LITERAL:
-        case CompileTimeErrorCode.NON_CONSTANT_LIST_ELEMENT:
-        case CompileTimeErrorCode.NON_CONSTANT_MAP_KEY:
-        case CompileTimeErrorCode.NON_CONSTANT_MAP_VALUE:
-        case CompileTimeErrorCode.NON_CONSTANT_SET_ELEMENT:
           hasConstError = true;
       }
     }
@@ -4098,8 +4062,6 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
     NodeList<Annotation> metadata = this.metadata;
     if (metadata.isNotEmpty) {
       return metadata.beginToken;
-    } else if (requiredKeyword != null) {
-      return requiredKeyword;
     } else if (covariantKeyword != null) {
       return covariantKeyword;
     } else if (keyword != null) {
@@ -4121,7 +4083,10 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
 
   @override
   Token get endToken {
-    return question ?? _parameters?.endToken ?? identifier.endToken;
+    if (_parameters != null) {
+      return _parameters.endToken;
+    }
+    return identifier.endToken;
   }
 
   @override
@@ -4681,6 +4646,8 @@ class ForStatementImpl extends StatementImpl
     _body = _becomeParentOf(body);
   }
 
+  ForStatementImpl._();
+
   @override
   Statement get body => _body;
 
@@ -5199,26 +5166,18 @@ class FunctionTypedFormalParameterImpl extends NormalFormalParameterImpl
   }
 
   @override
-  Token get beginToken {
-    NodeList<Annotation> metadata = this.metadata;
-    if (metadata.isNotEmpty) {
-      return metadata.beginToken;
-    } else if (requiredKeyword != null) {
-      return requiredKeyword;
-    } else if (covariantKeyword != null) {
-      return covariantKeyword;
-    } else if (_returnType != null) {
-      return _returnType.beginToken;
-    }
-    return identifier?.beginToken;
-  }
+  Token get beginToken =>
+      this.metadata.beginToken ??
+      covariantKeyword ??
+      _returnType?.beginToken ??
+      identifier?.beginToken;
 
   @override
   Iterable<SyntacticEntity> get childEntities =>
       super._childEntities..add(_returnType)..add(identifier)..add(parameters);
 
   @override
-  Token get endToken => question ?? _parameters.endToken;
+  Token get endToken => _parameters.endToken;
 
   @override
   bool get isConst => false;
@@ -5813,22 +5772,23 @@ class ImportDirectiveImpl extends NamespaceDirectiveImpl
 class IndexExpressionImpl extends ExpressionImpl
     with NullShortableExpressionImpl
     implements IndexExpression {
-  @override
-  Token period;
-
   /// The expression used to compute the object being indexed, or `null` if this
   /// index expression is part of a cascade expression.
   ExpressionImpl _target;
 
+  /// The period (".." | "?..") before a cascaded index expression,
+  /// or `null` if this index expression is not part of a cascade expression.
   @override
-  Token question;
+  Token period;
 
+  /// The left square bracket.
   @override
   Token leftBracket;
 
   /// The expression used to compute the index.
   ExpressionImpl _index;
 
+  /// The right square bracket.
   @override
   Token rightBracket;
 
@@ -5844,17 +5804,15 @@ class IndexExpressionImpl extends ExpressionImpl
   @override
   AuxiliaryElements auxiliaryElements;
 
-  /// Initialize a newly created index expression that is a child of a cascade
-  /// expression.
-  IndexExpressionImpl.forCascade(this.period, this.question, this.leftBracket,
-      ExpressionImpl index, this.rightBracket) {
+  /// Initialize a newly created index expression.
+  IndexExpressionImpl.forCascade(
+      this.period, this.leftBracket, ExpressionImpl index, this.rightBracket) {
     _index = _becomeParentOf(index);
   }
 
-  /// Initialize a newly created index expression that is not a child of a
-  /// cascade expression.
-  IndexExpressionImpl.forTarget(ExpressionImpl target, this.question,
-      this.leftBracket, ExpressionImpl index, this.rightBracket) {
+  /// Initialize a newly created index expression.
+  IndexExpressionImpl.forTarget(ExpressionImpl target, this.leftBracket,
+      ExpressionImpl index, this.rightBracket) {
     _target = _becomeParentOf(target);
     _index = _becomeParentOf(index);
   }
@@ -5893,16 +5851,11 @@ class IndexExpressionImpl extends ExpressionImpl
   bool get isCascaded => period != null;
 
   @override
-  bool get isNullAware {
-    if (isCascaded) {
-      return _ancestorCascade.isNullAware;
-    }
-    return question != null ||
-        leftBracket.type == TokenType.QUESTION_PERIOD_OPEN_SQUARE_BRACKET ||
-        (leftBracket.type == TokenType.OPEN_SQUARE_BRACKET &&
-            period != null &&
-            period.type == TokenType.QUESTION_PERIOD_PERIOD);
-  }
+  bool get isNullAware =>
+      leftBracket.type == TokenType.QUESTION_PERIOD_OPEN_SQUARE_BRACKET ||
+      (leftBracket.type == TokenType.OPEN_SQUARE_BRACKET &&
+          period != null &&
+          period.type == TokenType.QUESTION_PERIOD_PERIOD);
 
   @override
   Precedence get precedence => Precedence.postfix;
@@ -5910,7 +5863,14 @@ class IndexExpressionImpl extends ExpressionImpl
   @override
   Expression get realTarget {
     if (isCascaded) {
-      return _ancestorCascade.target;
+      AstNode ancestor = parent;
+      while (ancestor is! CascadeExpression) {
+        if (ancestor == null) {
+          return _target;
+        }
+        ancestor = ancestor.parent;
+      }
+      return (ancestor as CascadeExpression).target;
     }
     return _target;
   }
@@ -5921,18 +5881,6 @@ class IndexExpressionImpl extends ExpressionImpl
   @override
   set target(Expression expression) {
     _target = _becomeParentOf(expression as ExpressionImpl);
-  }
-
-  /// Return the cascade that contains this [IndexExpression].
-  ///
-  /// We expect that [isCascaded] is `true`.
-  CascadeExpression get _ancestorCascade {
-    assert(isCascaded);
-    for (var ancestor = parent;; ancestor = ancestor.parent) {
-      if (ancestor is CascadeExpression) {
-        return ancestor;
-      }
-    }
   }
 
   @override
@@ -7014,7 +6962,6 @@ class MethodDeclarationImpl extends ClassMemberImpl
 ///        ([Expression] '.')? [SimpleIdentifier] [TypeArgumentList]?
 ///        [ArgumentList]
 class MethodInvocationImpl extends InvocationExpressionImpl
-    with NullShortableExpressionImpl
     implements MethodInvocation {
   /// The expression producing the object on which the method is defined, or
   /// `null` if there is no target (that is, the target is implicitly `this`).
@@ -7077,14 +7024,10 @@ class MethodInvocationImpl extends InvocationExpressionImpl
           operator.type == TokenType.QUESTION_PERIOD_PERIOD);
 
   @override
-  bool get isNullAware {
-    if (isCascaded) {
-      return _ancestorCascade.isNullAware;
-    }
-    return operator != null &&
-        (operator.type == TokenType.QUESTION_PERIOD ||
-            operator.type == TokenType.QUESTION_PERIOD_PERIOD);
-  }
+  bool get isNullAware =>
+      operator != null &&
+      (operator.type == TokenType.QUESTION_PERIOD ||
+          operator.type == TokenType.QUESTION_PERIOD_PERIOD);
 
   @override
   SimpleIdentifier get methodName => _methodName;
@@ -7116,7 +7059,14 @@ class MethodInvocationImpl extends InvocationExpressionImpl
   @override
   Expression get realTarget {
     if (isCascaded) {
-      return _ancestorCascade.target;
+      AstNode ancestor = parent;
+      while (ancestor is! CascadeExpression) {
+        if (ancestor == null) {
+          return _target;
+        }
+        ancestor = ancestor.parent;
+      }
+      return (ancestor as CascadeExpression).target;
     }
     return _target;
   }
@@ -7129,21 +7079,6 @@ class MethodInvocationImpl extends InvocationExpressionImpl
     _target = _becomeParentOf(expression as ExpressionImpl);
   }
 
-  /// Return the cascade that contains this [IndexExpression].
-  ///
-  /// We expect that [isCascaded] is `true`.
-  CascadeExpression get _ancestorCascade {
-    assert(isCascaded);
-    for (var ancestor = parent;; ancestor = ancestor.parent) {
-      if (ancestor is CascadeExpression) {
-        return ancestor;
-      }
-    }
-  }
-
-  @override
-  AstNode get _nullShortingExtensionCandidate => parent;
-
   @override
   E accept<E>(AstVisitor<E> visitor) => visitor.visitMethodInvocation(this);
 
@@ -7154,9 +7089,6 @@ class MethodInvocationImpl extends InvocationExpressionImpl
     _typeArguments?.accept(visitor);
     _argumentList?.accept(visitor);
   }
-
-  @override
-  bool _extendsNullShorting(Expression child) => identical(child, _target);
 }
 
 /// The declaration of a mixin.
@@ -7750,7 +7682,9 @@ abstract class NormalFormalParameterImpl extends FormalParameterImpl
     } else {
       result.addAll(sortedCommentAndAnnotations);
     }
-    result..add(requiredKeyword)..add(covariantKeyword);
+    if (covariantKeyword != null) {
+      result.add(covariantKeyword);
+    }
     return result;
   }
 
@@ -8077,7 +8011,6 @@ class PartOfDirectiveImpl extends DirectiveImpl implements PartOfDirective {
 ///    postfixExpression ::=
 ///        [Expression] [Token]
 class PostfixExpressionImpl extends ExpressionImpl
-    with NullShortableExpressionImpl
     implements PostfixExpression {
   /// The expression computing the operand for the operator.
   ExpressionImpl _operand;
@@ -8118,9 +8051,6 @@ class PostfixExpressionImpl extends ExpressionImpl
   @override
   Precedence get precedence => Precedence.postfix;
 
-  @override
-  AstNode get _nullShortingExtensionCandidate => parent;
-
   /// If the AST structure has been resolved, and the function being invoked is
   /// known based on static type information, then return the parameter element
   /// representing the parameter to which the value of the operand will be
@@ -8143,9 +8073,6 @@ class PostfixExpressionImpl extends ExpressionImpl
   void visitChildren(AstVisitor visitor) {
     _operand?.accept(visitor);
   }
-
-  @override
-  bool _extendsNullShorting(Expression child) => identical(child, operand);
 }
 
 /// An identifier that is prefixed or an access to an object property where the
@@ -8245,9 +8172,7 @@ class PrefixedIdentifierImpl extends IdentifierImpl
 ///
 ///    prefixExpression ::=
 ///        [Token] [Expression]
-class PrefixExpressionImpl extends ExpressionImpl
-    with NullShortableExpressionImpl
-    implements PrefixExpression {
+class PrefixExpressionImpl extends ExpressionImpl implements PrefixExpression {
   /// The prefix operator being applied to the operand.
   @override
   Token operator;
@@ -8287,9 +8212,6 @@ class PrefixExpressionImpl extends ExpressionImpl
   @override
   Precedence get precedence => Precedence.prefix;
 
-  @override
-  AstNode get _nullShortingExtensionCandidate => parent;
-
   /// If the AST structure has been resolved, and the function being invoked is
   /// known based on static type information, then return the parameter element
   /// representing the parameter to which the value of the operand will be
@@ -8312,9 +8234,6 @@ class PrefixExpressionImpl extends ExpressionImpl
   void visitChildren(AstVisitor visitor) {
     _operand?.accept(visitor);
   }
-
-  @override
-  bool _extendsNullShorting(Expression child) => identical(child, operand);
 }
 
 /// The access of a property of an object.
@@ -8370,14 +8289,10 @@ class PropertyAccessImpl extends ExpressionImpl
           operator.type == TokenType.QUESTION_PERIOD_PERIOD);
 
   @override
-  bool get isNullAware {
-    if (isCascaded) {
-      return _ancestorCascade.isNullAware;
-    }
-    return operator != null &&
-        (operator.type == TokenType.QUESTION_PERIOD ||
-            operator.type == TokenType.QUESTION_PERIOD_PERIOD);
-  }
+  bool get isNullAware =>
+      operator != null &&
+      (operator.type == TokenType.QUESTION_PERIOD ||
+          operator.type == TokenType.QUESTION_PERIOD_PERIOD);
 
   @override
   Precedence get precedence => Precedence.postfix;
@@ -8393,7 +8308,14 @@ class PropertyAccessImpl extends ExpressionImpl
   @override
   Expression get realTarget {
     if (isCascaded) {
-      return _ancestorCascade.target;
+      AstNode ancestor = parent;
+      while (ancestor is! CascadeExpression) {
+        if (ancestor == null) {
+          return _target;
+        }
+        ancestor = ancestor.parent;
+      }
+      return (ancestor as CascadeExpression).target;
     }
     return _target;
   }
@@ -8404,18 +8326,6 @@ class PropertyAccessImpl extends ExpressionImpl
   @override
   set target(Expression expression) {
     _target = _becomeParentOf(expression as ExpressionImpl);
-  }
-
-  /// Return the cascade that contains this [IndexExpression].
-  ///
-  /// We expect that [isCascaded] is `true`.
-  CascadeExpression get _ancestorCascade {
-    assert(isCascaded);
-    for (var ancestor = parent;; ancestor = ancestor.parent) {
-      if (ancestor is CascadeExpression) {
-        return ancestor;
-      }
-    }
   }
 
   @override
@@ -8715,10 +8625,6 @@ class SetOrMapLiteralImpl extends TypedLiteralImpl implements SetOrMapLiteral {
     _resolvedKind = _SetOrMapKind.set;
   }
 
-  void becomeUnresolved() {
-    _resolvedKind = _SetOrMapKind.unresolved;
-  }
-
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
@@ -8806,8 +8712,6 @@ class SimpleFormalParameterImpl extends NormalFormalParameterImpl
     NodeList<Annotation> metadata = this.metadata;
     if (metadata.isNotEmpty) {
       return metadata.beginToken;
-    } else if (requiredKeyword != null) {
-      return requiredKeyword;
     } else if (covariantKeyword != null) {
       return covariantKeyword;
     } else if (keyword != null) {
@@ -10569,9 +10473,7 @@ class VariableDeclarationListImpl extends AnnotatedNodeImpl
 
   @override
   Token get firstTokenAfterCommentAndMetadata {
-    if (lateKeyword != null) {
-      return lateKeyword;
-    } else if (keyword != null) {
+    if (keyword != null) {
       return keyword;
     } else if (_type != null) {
       return _type.beginToken;

@@ -8,23 +8,23 @@ import 'package:archive/src/tar/tar_command.dart';
 // tar --create <source>
 
 void main(List<String> arguments) {
-  final args = ArgParser();
+  ArgParser args = ArgParser();
   args.addFlag('list', abbr: 't', help: '<file>', negatable: false);
   args.addFlag('extract', abbr: 'x', help: '<file> <dest>', negatable: false);
   args.addFlag('create', abbr: 'c', help: '<directory>', negatable: false);
 
-  final results = args.parse(arguments);
-  final files = results.rest;
+  ArgResults results = args.parse(arguments);
+  List<String> files = results.rest;
 
-  if (results['list'] != null) {
+  if (results['list']) {
     if (files.isEmpty) fail('expected the archive to act on');
 
     listFiles(files.first);
-  } else if (results['create'] != null) {
+  } else if (results['create']) {
     if (files.isEmpty) fail('expected the directory to tar');
 
     createTarFile(files.first);
-  } else if (results['extract'] != null) {
+  } else if (results['extract']) {
     if (files.isEmpty) fail('expected the archive to extract');
     if (files.length < 2) fail('expected the directory to extract to');
 

@@ -8,22 +8,20 @@ import 'dart:typed_data';
 import 'package:charcode/ascii.dart';
 
 /// The canonical instance of [ChunkedCodingEncoder].
-const chunkedCodingEncoder = ChunkedCodingEncoder._();
+const chunkedCodingEncoder = const ChunkedCodingEncoder._();
 
 /// The chunk indicating that the chunked message has finished.
-final _doneChunk = Uint8List.fromList([$0, $cr, $lf, $cr, $lf]);
+final _doneChunk = new Uint8List.fromList([$0, $cr, $lf, $cr, $lf]);
 
 /// A converter that encodes byte arrays into chunks with size tags.
 class ChunkedCodingEncoder extends Converter<List<int>, List<int>> {
   const ChunkedCodingEncoder._();
 
-  @override
-  List<int> convert(List<int> input) =>
-      _convert(input, 0, input.length, isLast: true);
+  List<int> convert(List<int> bytes) =>
+      _convert(bytes, 0, bytes.length, isLast: true);
 
-  @override
   ByteConversionSink startChunkedConversion(Sink<List<int>> sink) =>
-      _Sink(sink);
+      new _Sink(sink);
 }
 
 /// A conversion sink for the chunked transfer encoding.
@@ -33,19 +31,16 @@ class _Sink extends ByteConversionSinkBase {
 
   _Sink(this._sink);
 
-  @override
   void add(List<int> chunk) {
     _sink.add(_convert(chunk, 0, chunk.length));
   }
 
-  @override
   void addSlice(List<int> chunk, int start, int end, bool isLast) {
     RangeError.checkValidRange(start, end, chunk.length);
     _sink.add(_convert(chunk, start, end, isLast: isLast));
     if (isLast) _sink.close();
   }
 
-  @override
   void close() {
     _sink.add(_doneChunk);
     _sink.close();
@@ -57,15 +52,15 @@ class _Sink extends ByteConversionSinkBase {
 ///
 /// If [isLast] is `true`, this adds the footer that indicates that the chunked
 /// message is complete.
-List<int> _convert(List<int> bytes, int start, int end, {bool isLast = false}) {
+List<int> _convert(List<int> bytes, int start, int end, {bool isLast: false}) {
   if (end == start) return isLast ? _doneChunk : const [];
 
-  final size = end - start;
-  final sizeInHex = size.toRadixString(16);
-  final footerSize = isLast ? _doneChunk.length : 0;
+  var size = end - start;
+  var sizeInHex = size.toRadixString(16);
+  var footerSize = isLast ? _doneChunk.length : 0;
 
   // Add 4 for the CRLF sequences that follow the size header and the bytes.
-  final list = Uint8List(sizeInHex.length + 4 + size + footerSize);
+  var list = new Uint8List(sizeInHex.length + 4 + size + footerSize);
   list.setRange(0, sizeInHex.length, sizeInHex.codeUnits);
 
   var cursor = sizeInHex.length;

@@ -24,11 +24,10 @@ part 'src/core/optional.dart';
 /// [ArgumentError].
 ///
 /// Note: if [o1] is an [Optional], this can be accomplished with `o1.or(o2)`.
-dynamic firstNonNull(o1, o2, [o3, o4]) {
-  // TODO(cbracken): make this generic.
+firstNonNull(o1, o2, [o3, o4]) {
   if (o1 != null) return o1;
   if (o2 != null) return o2;
   if (o3 != null) return o3;
   if (o4 != null) return o4;
-  throw ArgumentError('All arguments were null');
+  throw new ArgumentError('All arguments were null');
 }

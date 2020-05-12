@@ -5,8 +5,8 @@ import '../util/output_stream.dart';
 import 'huffman_table.dart';
 
 class Inflate {
-  InputStreamBase input;
-  dynamic output;
+  dynamic input;
+  final dynamic output;
 
   Inflate(List<int> bytes, [int uncompressedSize])
       : input = InputStream(bytes),
@@ -20,27 +20,34 @@ class Inflate {
   }
 
   Inflate.stream([this.input, dynamic output_stream])
-      : output = output_stream ?? OutputStream() {
+      : output = output_stream != null ? output_stream : OutputStream() {
+    if (input == null || input is List<int>) {
+      _bitBuffer = 0;
+      _bitBufferLen = 0;
+      if (input != null) {
+        input = InputStream(input);
+      }
+      return;
+    }
+
     _inflate();
   }
 
   void streamInput(List<int> bytes) {
-    if (input is InputStream) {
-      var i = input as InputStream;
-      if (input != null) {
-        i.offset = _blockPos;
-      }
-      final inputLen = (input == null ? 0 : input.length);
-      final newLen = inputLen + bytes.length;
-      final newBytes = Uint8List(newLen);
-      if (input != null) {
-        newBytes.setRange(0, input.length, i.buffer, i.offset);
-      }
-      newBytes.setRange(inputLen, newLen, bytes, 0);
-      input = InputStream(newBytes);
-    } else {
-      input = InputStream(bytes);
+    if (input != null && input is InputStream) {
+      input.offset = _blockPos;
     }
+    int inputLen = input == null ? 0 : input.length;
+    int newLen = inputLen + bytes.length;
+    if (newLen < 0) {
+      print(newLen);
+    }
+    Uint8List newBytes = Uint8List(newLen);
+    if (input != null) {
+      newBytes.setRange(0, input.length, input.buffer, input.offset);
+    }
+    newBytes.setRange(inputLen, newLen, bytes, 0);
+    input = InputStream(newBytes);
   }
 
   List<int> inflateNext() {
@@ -55,8 +62,7 @@ class Inflate {
 
     try {
       if (input is InputStream) {
-        var i = input as InputStream;
-        _blockPos = i.offset;
+        _blockPos = input.offset;
       }
       _parseBlock();
       // If it didn't finish reading the block, it will have thrown an exception
@@ -66,25 +72,22 @@ class Inflate {
     }
 
     if (output is OutputStream) {
-      return output.getBytes() as List<int>;
+      return output.getBytes();
     }
     return null;
   }
 
   /// Get the decompressed data.
   List<int> getBytes() {
-    return output.getBytes() as List<int>;
+    return output.getBytes();
   }
 
   void _inflate() {
     _bitBuffer = 0;
     _bitBufferLen = 0;
-    if (input == null) {
-      return;
-    }
 
     while (!input.isEOS) {
-      final more = _parseBlock();
+      bool more = _parseBlock();
       if (!more) {
         break;
       }
@@ -99,13 +102,13 @@ class Inflate {
     }
 
     // Each block has a 3-bit header
-    final hdr = _readBits(3);
+    int hdr = _readBits(3);
 
     // BFINAL (is this the final block)?
-    final bfinal = (hdr & 0x1) != 0;
+    bool bfinal = (hdr & 0x1) != 0;
 
     // BTYPE (the type of block)
-    final btype = hdr >> 1;
+    int btype = hdr >> 1;
     switch (btype) {
       case _BLOCK_UNCOMPRESSED:
         _parseUncompressedBlock();
@@ -138,7 +141,7 @@ class Inflate {
       }
 
       // input byte
-      final octet = input.readByte();
+      int octet = input.readByte();
 
       // concat octet
       _bitBuffer |= octet << _bitBufferLen;
@@ -146,7 +149,7 @@ class Inflate {
     }
 
     // output byte
-    final octet = _bitBuffer & ((1 << length) - 1);
+    int octet = _bitBuffer & ((1 << length) - 1);
     _bitBuffer >>= length;
     _bitBufferLen -= length;
 
@@ -155,8 +158,8 @@ class Inflate {
 
   /// Read huffman code using [table].
   int _readCodeByTable(HuffmanTable table) {
-    final codeTable = table.table;
-    final maxCodeLength = table.maxCodeLength;
+    List<int> codeTable = table.table;
+    int maxCodeLength = table.maxCodeLength;
 
     // Not enough buffer
     while (_bitBufferLen < maxCodeLength) {
@@ -164,15 +167,15 @@ class Inflate {
         break;
       }
 
-      final octet = input.readByte();
+      int octet = input.readByte();
 
       _bitBuffer |= octet << _bitBufferLen;
       _bitBufferLen += 8;
     }
 
     // read max length
-    final codeWithLength = codeTable[_bitBuffer & ((1 << maxCodeLength) - 1)];
-    final codeLength = codeWithLength >> 16;
+    int codeWithLength = codeTable[_bitBuffer & ((1 << maxCodeLength) - 1)];
+    int codeLength = codeWithLength >> 16;
 
     _bitBuffer >>= codeLength;
     _bitBufferLen -= codeLength;
@@ -185,8 +188,8 @@ class Inflate {
     _bitBuffer = 0;
     _bitBufferLen = 0;
 
-    final len = _readBits(16);
-    final nlen = _readBits(16) ^ 0xffff;
+    int len = _readBits(16);
+    int nlen = _readBits(16) ^ 0xffff;
 
     // Make sure the block size checksum is valid.
     if (len != 0 && len != nlen) {
@@ -207,37 +210,37 @@ class Inflate {
 
   void _parseDynamicHuffmanBlock() {
     // number of literal and length codes.
-    final numLitLengthCodes = _readBits(5) + 257;
+    int numLitLengthCodes = _readBits(5) + 257;
     // number of distance codes.
-    final numDistanceCodes = _readBits(5) + 1;
+    int numDistanceCodes = _readBits(5) + 1;
     // number of code lengths.
-    final numCodeLengths = _readBits(4) + 4;
+    int numCodeLengths = _readBits(4) + 4;
 
     // decode code lengths
-    final codeLengths = Uint8List(_ORDER.length);
-    for (var i = 0; i < numCodeLengths; ++i) {
+    Uint8List codeLengths = Uint8List(_ORDER.length);
+    for (int i = 0; i < numCodeLengths; ++i) {
       codeLengths[_ORDER[i]] = _readBits(3);
     }
 
-    final codeLengthsTable = HuffmanTable(codeLengths);
+    HuffmanTable codeLengthsTable = HuffmanTable(codeLengths);
 
     // literal and length code
-    final litlenLengths = Uint8List(numLitLengthCodes);
+    Uint8List litlenLengths = Uint8List(numLitLengthCodes);
 
     // distance code
-    final distLengths = Uint8List(numDistanceCodes);
+    Uint8List distLengths = Uint8List(numDistanceCodes);
 
-    final litlen =
+    List<int> litlen =
         _decode(numLitLengthCodes, codeLengthsTable, litlenLengths);
 
-    final dist = _decode(numDistanceCodes, codeLengthsTable, distLengths);
+    List<int> dist = _decode(numDistanceCodes, codeLengthsTable, distLengths);
 
     _decodeHuffman(HuffmanTable(litlen), HuffmanTable(dist));
   }
 
   void _decodeHuffman(HuffmanTable litlen, HuffmanTable dist) {
     while (true) {
-      final code = _readCodeByTable(litlen);
+      int code = _readCodeByTable(litlen);
 
       if (code < 0 || code > 285) {
         throw ArchiveException('Invalid Huffman Code $code');
@@ -256,15 +259,15 @@ class Inflate {
 
       // [257, 285] Dictionary Lookup
       // length code
-      final ti = code - 257;
+      int ti = code - 257;
 
-      var codeLength =
+      int codeLength =
           _LENGTH_CODE_TABLE[ti] + _readBits(_LENGTH_EXTRA_TABLE[ti]);
 
       // distance code
-      final distCode = _readCodeByTable(dist);
+      int distCode = _readCodeByTable(dist);
       if (distCode >= 0 && distCode <= 29) {
-        final distance =
+        int distance =
             _DIST_CODE_TABLE[distCode] + _readBits(_DIST_EXTRA_TABLE[distCode]);
 
         // lz77 decode
@@ -290,21 +293,21 @@ class Inflate {
   }
 
   List<int> _decode(int num, HuffmanTable table, List<int> lengths) {
-    var prev = 0;
-    var i = 0;
+    int prev = 0;
+    int i = 0;
     while (i < num) {
-      final code = _readCodeByTable(table);
+      int code = _readCodeByTable(table);
       switch (code) {
         case 16:
           // Repeat last code
-          var repeat = 3 + _readBits(2);
+          int repeat = 3 + _readBits(2);
           while (repeat-- > 0) {
             lengths[i++] = prev;
           }
           break;
         case 17:
           // Repeat 0
-          var repeat = 3 + _readBits(3);
+          int repeat = 3 + _readBits(3);
           while (repeat-- > 0) {
             lengths[i++] = 0;
           }
@@ -312,7 +315,7 @@ class Inflate {
           break;
         case 18:
           // Repeat lots of 0s.
-          var repeat = 11 + _readBits(7);
+          int repeat = 11 + _readBits(7);
           while (repeat-- > 0) {
             lengths[i++] = 0;
           }
@@ -342,7 +345,7 @@ class Inflate {
   static const int _BLOCK_DYNAMIC_HUFFMAN = 2;
 
   /// Fixed huffman length code table
-  static const List<int> _FIXED_LITERAL_LENGTHS = [
+  static const List<int> _FIXED_LITERAL_LENGTHS = const [
     8,
     8,
     8,
@@ -636,7 +639,7 @@ class Inflate {
       HuffmanTable(_FIXED_LITERAL_LENGTHS);
 
   /// Fixed huffman distance code table
-  static const List<int> _FIXED_DISTANCE_TABLE = [
+  static const List<int> _FIXED_DISTANCE_TABLE = const [
     5,
     5,
     5,
@@ -678,7 +681,7 @@ class Inflate {
   static const int _MAX_COPY_LENGTH = 258; // ignore: unused_field
 
   /// Huffman order
-  static const List<int> _ORDER = [
+  static const List<int> _ORDER = const [
     16,
     17,
     18,
@@ -701,7 +704,7 @@ class Inflate {
   ];
 
   /// Huffman length code table.
-  static const List<int> _LENGTH_CODE_TABLE = [
+  static const List<int> _LENGTH_CODE_TABLE = const [
     3,
     4,
     5,
@@ -734,7 +737,7 @@ class Inflate {
   ];
 
   /// Huffman length extra-bits table.
-  static const List<int> _LENGTH_EXTRA_TABLE = [
+  static const List<int> _LENGTH_EXTRA_TABLE = const [
     0,
     0,
     0,
@@ -769,7 +772,7 @@ class Inflate {
   ];
 
   /// Huffman dist code table.
-  static const List<int> _DIST_CODE_TABLE = [
+  static const List<int> _DIST_CODE_TABLE = const [
     1,
     2,
     3,
@@ -803,7 +806,7 @@ class Inflate {
   ];
 
   /// Huffman dist extra-bits table.
-  static const List<int> _DIST_EXTRA_TABLE = [
+  static const List<int> _DIST_EXTRA_TABLE = const [
     0,
     0,
     0,

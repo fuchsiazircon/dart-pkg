@@ -10,6 +10,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/display_string_builder.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/nullability_eliminator.dart';
+import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/generated/engine.dart' show AnalysisContext;
 import 'package:analyzer/src/generated/java_engine.dart';
@@ -30,8 +31,7 @@ class ConstructorMember extends ExecutableMember implements ConstructorElement {
     ConstructorElement declaration,
     MapSubstitution substitution,
     bool isLegacy,
-  ) : super(declaration, substitution, isLegacy,
-            const <TypeParameterElement>[]);
+  ) : super(declaration, substitution, isLegacy);
 
   @deprecated
   @override
@@ -108,23 +108,15 @@ class ConstructorMember extends ExecutableMember implements ConstructorElement {
     if (constructor == null || definingType.typeArguments.isEmpty) {
       return constructor;
     }
-
     FunctionType baseType = constructor.type;
     if (baseType == null) {
       // TODO(brianwilkerson) We need to understand when this can happen.
       return constructor;
     }
-
-    var isLegacy = false;
-    if (constructor is ConstructorMember) {
-      isLegacy = (constructor as ConstructorMember).isLegacy;
-      constructor = constructor.declaration;
-    }
-
     return ConstructorMember(
       constructor,
       Substitution.fromInterfaceType(definingType),
-      isLegacy,
+      false,
     );
   }
 }
@@ -134,25 +126,17 @@ class ConstructorMember extends ExecutableMember implements ConstructorElement {
  * type parameters are known.
  */
 abstract class ExecutableMember extends Member implements ExecutableElement {
-  @override
-  final List<TypeParameterElement> typeParameters;
-
   FunctionType _type;
 
   /**
    * Initialize a newly created element to represent a callable element (like a
    * method or function or property), based on the [declaration], and applied
    * [substitution].
-   *
-   * The [typeParameters] are fresh, and [substitution] is already applied to
-   * their bounds.  The [substitution] includes replacing [declaration] type
-   * parameters with the provided fresh [typeParameters].
    */
   ExecutableMember(
     ExecutableElement declaration,
     MapSubstitution substitution,
     bool isLegacy,
-    this.typeParameters,
   ) : super(declaration, substitution, isLegacy);
 
   @deprecated
@@ -191,7 +175,7 @@ abstract class ExecutableMember extends Member implements ExecutableElement {
 
   @override
   List<ParameterElement> get parameters {
-    return declaration.parameters.map<ParameterElement>((p) {
+    return declaration.parameters.map((p) {
       if (p is FieldFormalParameterElement) {
         return FieldFormalParameterMember(p, _substitution, isLegacy);
       }
@@ -209,6 +193,14 @@ abstract class ExecutableMember extends Member implements ExecutableElement {
     _type = _substitution.substituteType(declaration.type);
     _type = _toLegacyType(_type);
     return _type;
+  }
+
+  @override
+  List<TypeParameterElement> get typeParameters {
+    return TypeParameterMember.from(
+      declaration.typeParameters,
+      _substitution,
+    );
   }
 
   @override
@@ -264,29 +256,15 @@ abstract class ExecutableMember extends Member implements ExecutableElement {
  */
 class FieldFormalParameterMember extends ParameterMember
     implements FieldFormalParameterElement {
-  factory FieldFormalParameterMember(
+  /**
+   * Initialize a newly created element to represent a field formal parameter,
+   * based on the [declaration], with applied [substitution].
+   */
+  FieldFormalParameterMember(
     FieldFormalParameterElement declaration,
     MapSubstitution substitution,
     bool isLegacy,
-  ) {
-    var freshTypeParameters = _SubstitutedTypeParameters(
-      declaration.typeParameters,
-      substitution,
-    );
-    return FieldFormalParameterMember._(
-      declaration,
-      freshTypeParameters.substitution,
-      isLegacy,
-      freshTypeParameters.elements,
-    );
-  }
-
-  FieldFormalParameterMember._(
-    FieldFormalParameterElement declaration,
-    MapSubstitution substitution,
-    bool isLegacy,
-    List<TypeParameterElement> typeParameters,
-  ) : super._(declaration, substitution, isLegacy, typeParameters);
+  ) : super(declaration, substitution, isLegacy);
 
   @override
   FieldElement get field {
@@ -388,13 +366,11 @@ class FieldMember extends VariableMember implements FieldElement {
 }
 
 class FunctionMember extends ExecutableMember implements FunctionElement {
-  FunctionMember(FunctionElement declaration, bool isLegacy)
-      : super(
-          declaration,
-          Substitution.empty,
-          isLegacy,
-          declaration.typeParameters,
-        );
+  FunctionMember(
+    ExecutableElement declaration,
+    MapSubstitution substitution,
+    bool isLegacy,
+  ) : super(declaration, substitution, isLegacy);
 
   @override
   FunctionElement get declaration => super.declaration;
@@ -642,8 +618,15 @@ abstract class Member implements Element {
     } else if (element is FunctionElement) {
       if (!element.library.isNonNullableByDefault) {
         return element;
+      } else if (element is Member) {
+        var member = element as Member;
+        return FunctionMember(
+          member._declaration,
+          member._substitution,
+          true,
+        );
       } else {
-        return FunctionMember(element.declaration, true);
+        return FunctionMember(element, Substitution.empty, true);
       }
     } else if (element is MethodElement) {
       if (!element.library.isNonNullableByDefault) {
@@ -682,29 +665,15 @@ abstract class Member implements Element {
  * parameters are known.
  */
 class MethodMember extends ExecutableMember implements MethodElement {
-  factory MethodMember(
+  /**
+   * Initialize a newly created element to represent a method, based on the
+   * [declaration], with applied [substitution].
+   */
+  MethodMember(
     MethodElement declaration,
     MapSubstitution substitution,
     bool isLegacy,
-  ) {
-    var freshTypeParameters = _SubstitutedTypeParameters(
-      declaration.typeParameters,
-      substitution,
-    );
-    return MethodMember._(
-      declaration,
-      freshTypeParameters.substitution,
-      isLegacy,
-      freshTypeParameters.elements,
-    );
-  }
-
-  MethodMember._(
-    MethodElement declaration,
-    MapSubstitution substitution,
-    bool isLegacy,
-    List<TypeParameterElement> typeParameters,
-  ) : super(declaration, substitution, isLegacy, typeParameters);
+  ) : super(declaration, substitution, isLegacy);
 
   @deprecated
   @override
@@ -756,35 +725,14 @@ class MethodMember extends ExecutableMember implements MethodElement {
 class ParameterMember extends VariableMember
     with ParameterElementMixin
     implements ParameterElement {
-  @override
-  final List<TypeParameterElement> typeParameters;
-
-  factory ParameterMember(
-    ParameterElement declaration,
-    MapSubstitution substitution,
-    bool isLegacy,
-  ) {
-    var freshTypeParameters = _SubstitutedTypeParameters(
-      declaration.typeParameters,
-      substitution,
-    );
-    return ParameterMember._(
-      declaration,
-      freshTypeParameters.substitution,
-      isLegacy,
-      freshTypeParameters.elements,
-    );
-  }
-
   /**
    * Initialize a newly created element to represent a parameter, based on the
    * [declaration], with applied [substitution].
    */
-  ParameterMember._(
+  ParameterMember(
     ParameterElement declaration,
     MapSubstitution substitution,
     bool isLegacy,
-    this.typeParameters,
   ) : super(declaration, substitution, isLegacy);
 
   @deprecated
@@ -809,14 +757,6 @@ class ParameterMember extends VariableMember
   @override
   bool get isInitializingFormal => declaration.isInitializingFormal;
 
-  @override
-  bool get isRequiredNamed {
-    if (isLegacy) {
-      return false;
-    }
-    return super.isRequiredNamed;
-  }
-
   @deprecated
   @override
   ParameterKind get parameterKind => declaration.parameterKind;
@@ -828,6 +768,14 @@ class ParameterMember extends VariableMember
       return type.parameters;
     }
     return const <ParameterElement>[];
+  }
+
+  @override
+  List<TypeParameterElement> get typeParameters {
+    return TypeParameterMember.from(
+      declaration.typeParameters,
+      _substitution,
+    );
   }
 
   @override
@@ -861,29 +809,15 @@ class ParameterMember extends VariableMember
  */
 class PropertyAccessorMember extends ExecutableMember
     implements PropertyAccessorElement {
-  factory PropertyAccessorMember(
+  /**
+   * Initialize a newly created element to represent a property, based on the
+   * [declaration], with applied [substitution].
+   */
+  PropertyAccessorMember(
     PropertyAccessorElement declaration,
     MapSubstitution substitution,
     bool isLegacy,
-  ) {
-    var freshTypeParameters = _SubstitutedTypeParameters(
-      declaration.typeParameters,
-      substitution,
-    );
-    return PropertyAccessorMember._(
-      declaration,
-      freshTypeParameters.substitution,
-      isLegacy,
-      freshTypeParameters.elements,
-    );
-  }
-
-  PropertyAccessorMember._(
-    PropertyAccessorElement declaration,
-    MapSubstitution substitution,
-    bool isLegacy,
-    List<TypeParameterElement> typeParameters,
-  ) : super(declaration, substitution, isLegacy, typeParameters);
+  ) : super(declaration, substitution, isLegacy);
 
   @deprecated
   @override
@@ -1001,6 +935,111 @@ class TopLevelVariableMember extends VariableMember
 }
 
 /**
+ * A type parameter defined inside of another parameterized type, where the
+ * values of the enclosing type parameters are known.
+ *
+ * For example:
+ *
+ *     class C<T> {
+ *       S m<S extends T>(S s);
+ *     }
+ *
+ * If we have `C<num>.m` and we ask for the type parameter "S", we should get
+ * `<S extends num>` instead of `<S extends T>`. This is how the parameter
+ * and return types work, see: [FunctionType.parameters],
+ * [FunctionType.returnType], and [ParameterMember].
+ */
+class TypeParameterMember extends Member implements TypeParameterElement {
+  DartType _bound;
+  DartType _type;
+
+  TypeParameterMember(TypeParameterElement declaration,
+      MapSubstitution substitution, this._bound)
+      : super(declaration, substitution, false) {
+    _type = TypeParameterTypeImpl(this);
+  }
+
+  @deprecated
+  @override
+  TypeParameterElement get baseElement => declaration;
+
+  @override
+  DartType get bound => _bound;
+
+  @override
+  TypeParameterElement get declaration =>
+      super.declaration as TypeParameterElement;
+
+  @override
+  Element get enclosingElement => declaration.enclosingElement;
+
+  @override
+  int get hashCode => declaration.hashCode;
+
+  @override
+  TypeParameterType get type => _type;
+
+  @override
+  bool operator ==(Object other) {
+    if (other is TypeParameterMember) {
+      return declaration == other.declaration;
+    }
+    return declaration == other;
+  }
+
+  @override
+  T accept<T>(ElementVisitor<T> visitor) =>
+      visitor.visitTypeParameterElement(this);
+
+  @override
+  void appendTo(ElementDisplayStringBuilder builder) {
+    builder.writeTypeParameter(this);
+  }
+
+  @override
+  TypeParameterType instantiate({
+    @required NullabilitySuffix nullabilitySuffix,
+  }) {
+    return TypeParameterTypeImpl(this, nullabilitySuffix: nullabilitySuffix);
+  }
+
+  static List<TypeParameterElement> from(
+    List<TypeParameterElement> elements,
+    MapSubstitution substitution,
+  ) {
+    if (substitution.map.isEmpty) {
+      return elements;
+    }
+
+    // Create type formals with specialized bounds.
+    // For example `<U extends T>` where T comes from an outer scope.
+    var newElements = List<TypeParameterElement>(elements.length);
+    var newTypes = List<TypeParameterType>(elements.length);
+    for (int i = 0; i < newElements.length; i++) {
+      var element = elements[i];
+      var bound = element.bound;
+      if (bound != null) {
+        bound = substitution.substituteType(bound);
+        element = TypeParameterMember(element, substitution, bound);
+      }
+      newElements[i] = element;
+      newTypes[i] = newElements[i].instantiate(
+        nullabilitySuffix: NullabilitySuffix.none,
+      );
+    }
+
+    // Update bounds to reference new TypeParameterMember(s).
+    var substitution2 = Substitution.fromPairs(elements, newTypes);
+    for (var newElement in newElements) {
+      if (newElement is TypeParameterMember) {
+        newElement._bound = substitution2.substituteType(newElement.bound);
+      }
+    }
+    return newElements;
+  }
+}
+
+/**
  * A variable element defined in a parameterized type where the values of the
  * type parameters are known.
  */
@@ -1021,7 +1060,6 @@ abstract class VariableMember extends Member implements VariableElement {
   @override
   VariableElement get baseElement => declaration;
 
-  @Deprecated('Use computeConstantValue() instead')
   @override
   DartObject get constantValue => declaration.constantValue;
 
@@ -1080,58 +1118,4 @@ abstract class VariableMember extends Member implements VariableElement {
     super.visitChildren(visitor);
     declaration.initializer?.accept(visitor);
   }
-}
-
-class _SubstitutedTypeParameters {
-  final List<TypeParameterElement> elements;
-  final Substitution substitution;
-
-  factory _SubstitutedTypeParameters(
-    List<TypeParameterElement> elements,
-    MapSubstitution substitution,
-  ) {
-    if (elements.isEmpty) {
-      return _SubstitutedTypeParameters._(elements, substitution);
-    }
-
-    // Create type formals with specialized bounds.
-    // For example `<U extends T>` where T comes from an outer scope.
-    var newElements = List<TypeParameterElement>(elements.length);
-    var newTypes = List<TypeParameterType>(elements.length);
-    for (int i = 0; i < newElements.length; i++) {
-      var element = elements[i];
-      var newElement = TypeParameterElementImpl.synthetic(element.name);
-      newElements[i] = newElement;
-      newTypes[i] = newElement.instantiate(
-        nullabilitySuffix: NullabilitySuffix.none,
-      );
-    }
-
-    // Update bounds to reference new TypeParameterElement(s).
-    var substitution2 = Substitution.fromPairs(elements, newTypes);
-    for (int i = 0; i < newElements.length; i++) {
-      var element = elements[i];
-      var newElement = newElements[i] as TypeParameterElementImpl;
-      var bound = element.bound;
-      if (bound != null) {
-        var newBound = substitution.substituteType(bound);
-        newBound = substitution2.substituteType(newBound);
-        newElement.bound = newBound;
-      }
-    }
-
-    if (substitution.map.isEmpty) {
-      return _SubstitutedTypeParameters._(newElements, substitution2);
-    }
-
-    return _SubstitutedTypeParameters._(
-      newElements,
-      Substitution.fromMap({
-        ...substitution.map,
-        ...substitution2.map,
-      }),
-    );
-  }
-
-  _SubstitutedTypeParameters._(this.elements, this.substitution);
 }

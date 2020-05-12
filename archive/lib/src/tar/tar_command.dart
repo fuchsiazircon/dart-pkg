@@ -1,10 +1,10 @@
-import 'dart:io';
+import 'dart:io' as io;
 import 'package:archive/archive.dart';
 import 'package:archive/archive_io.dart';
 
 /// Print the entries in the given tar file.
 void listFiles(String path) {
-  final file = File(path);
+  io.File file = io.File(path);
   if (!file.existsSync()) fail('${path} does not exist');
 
   List<int> data = file.readAsBytesSync();
@@ -14,7 +14,7 @@ void listFiles(String path) {
     data = BZip2Decoder().decodeBytes(data);
   }
 
-  final tarArchive = TarDecoder();
+  TarDecoder tarArchive = TarDecoder();
   // Tell the decoder not to store the actual file data since we don't need
   // it.
   tarArchive.decodeBytes(data, storeData: false);
@@ -24,39 +24,40 @@ void listFiles(String path) {
 }
 
 /// Extract the entries in the given tar file to a directory.
-Directory extractFiles(String inputPath, String outputPath) {
-  Directory temp_dir;
-  var tar_path = inputPath;
+io.Directory extractFiles(String inputPath, String outputPath) {
+  io.Directory temp_dir;
+  String tar_path = inputPath;
 
   if (inputPath.endsWith('tar.gz') || inputPath.endsWith('tgz')) {
-    temp_dir = Directory.systemTemp.createTempSync('dart_archive');
-    tar_path = '${temp_dir.path}${Platform.pathSeparator}temp.tar';
-    final input = InputFileStream(inputPath);
-    final output = OutputFileStream(tar_path);
+    temp_dir = io.Directory.systemTemp.createTempSync('dart_archive');
+    tar_path = '${temp_dir.path}${io.Platform.pathSeparator}temp.tar';
+    InputFileStream input = InputFileStream(inputPath);
+    OutputFileStream output = OutputFileStream(tar_path);
     GZipDecoder().decodeStream(input, output);
     input.close();
     output.close();
   }
 
-  final outDir = Directory(outputPath);
+  io.Directory outDir = io.Directory(outputPath);
   if (!outDir.existsSync()) {
     outDir.createSync(recursive: true);
   }
 
-  final input = InputFileStream(tar_path);
+  InputFileStream input = InputFileStream(tar_path);
 
-  final tarArchive = TarDecoder()..decodeBuffer(input);
+  TarDecoder tarArchive = TarDecoder()..decodeBuffer(input);
 
-  for (final file in tarArchive.files) {
+  for (TarFile file in tarArchive.files) {
     if (!file.isFile) {
       continue;
     }
-    final f = File(
-        '${outputPath}${Platform.pathSeparator}${file.filename}');
+    io.File f = io.File(
+        '${outputPath}${io.Platform.pathSeparator}${file.filename}');
     f.parent.createSync(recursive: true);
-    f.writeAsBytesSync(file.contentBytes);
+    f.writeAsBytesSync(file.content);
     print('  extracted ${file.filename}');
   }
+  ;
 
   input.close();
 
@@ -64,10 +65,10 @@ Directory extractFiles(String inputPath, String outputPath) {
     temp_dir.delete(recursive: true);
   }
 
-  /*File inputFile = File(inputPath);
+  /*io.File inputFile = io.File(inputPath);
   if (!inputFile.existsSync()) fail('${inputPath} does not exist');
 
-  Directory outDir = Directory(outputPath);
+  io.Directory outDir = io.Directory(outputPath);
   if (!outDir.existsSync()) {
     outDir.createSync(recursive: true);
   }
@@ -82,14 +83,14 @@ Directory extractFiles(String inputPath, String outputPath) {
   TarDecoder tarArchive = TarDecoder();
   tarArchive.decodeBytes(data);*
 
-  print('extracting to ${outDir.path}${Platform.pathSeparator}...');
+  print('extracting to ${outDir.path}${io.Platform.pathSeparator}...');
 
   for (TarFile file in tarArchive.files) {
     if (!file.isFile) {
       continue;
     }
-    File f = File(
-        '${outputPath}${Platform.pathSeparator}${file.filename}');
+    io.File f = io.File(
+        '${outputPath}${io.Platform.pathSeparator}${file.filename}');
     f.parent.createSync(recursive: true);
     f.writeAsBytesSync(file.content);
     print('  extracted ${file.filename}');
@@ -99,15 +100,15 @@ Directory extractFiles(String inputPath, String outputPath) {
 }
 
 void createTarFile(String dirPath) {
-  final dir = Directory(dirPath);
+  io.Directory dir = io.Directory(dirPath);
   if (!dir.existsSync()) fail('${dirPath} does not exist');
 
   // Encode a directory from disk to disk, no memory
-  final encoder = TarFileEncoder();
+  TarFileEncoder encoder = TarFileEncoder();
   encoder.tarDirectory(dir, compression: TarFileEncoder.GZIP);
 }
 
 void fail(String message) {
   print(message);
-  exit(1);
+  io.exit(1);
 }

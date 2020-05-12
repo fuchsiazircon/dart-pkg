@@ -21,16 +21,11 @@ Read/Write:
 
 Read Only:
 
-- BMP
 - WebP / Animated WebP
 - TIFF
 - Photoshop PSD
 - OpenEXR
 
-Write Only:
-
-- ICO
-- CUR
 
 ## [Documentation](https://github.com/brendan-duncan/image/wiki)
 
@@ -44,19 +39,18 @@ Write Only:
 
 Load an image, resize it, and save it as a png:
 
-```dart
-import 'dart:io';
-import 'package:image/image.dart';
-void main() {
-  // Read an image from file (webp in this case).
-  // decodeImage will identify the format of the image and use the appropriate
-  // decoder.
-  Image image = decodeImage(File('test.webp').readAsBytesSync());
+    import 'dart:io';
+    import 'package:image/image.dart';
+    void main() {
+      // Read an image from file (webp in this case).
+      // decodeImage will identify the format of the image and use the appropriate
+      // decoder.
+      Image image = decodeImage(File('test.webp').readAsBytesSync());
 
-  // Resize the image to a 120x? thumbnail (maintaining the aspect ratio).
-  Image thumbnail = copyResize(image, width: 120);
+      // Resize the image to a 120x? thumbnail (maintaining the aspect ratio).
+      Image thumbnail = copyResize(image, width: 120);
+    
+      // Save the thumbnail as a PNG.
+      File('thumbnail.png')..writeAsBytesSync(encodePng(thumbnail));
+    }
 
-  // Save the thumbnail as a PNG.
-  File('thumbnail.png')..writeAsBytesSync(encodePng(thumbnail));
-}
-```

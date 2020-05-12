@@ -32,14 +32,13 @@ part of quiver.async;
 ///
 ///     concat(files.map((file) =>
 ///         file.openRead().transform(const LineSplitter())))
-Stream<T> concat<T>(Iterable<Stream<T>> streams) => _ConcatStream(streams);
+Stream<T> concat<T>(Iterable<Stream<T>> streams) => new _ConcatStream(streams);
 
 class _ConcatStream<T> extends Stream<T> {
-  _ConcatStream(Iterable<Stream<T>> streams) : _streams = streams;
-
   final Iterable<Stream<T>> _streams;
 
-  @override
+  _ConcatStream(Iterable<Stream<T>> streams) : _streams = streams;
+
   StreamSubscription<T> listen(void onData(T data),
       {Function onError, void onDone(), bool cancelOnError}) {
     cancelOnError = true == cancelOnError;
@@ -67,15 +66,16 @@ class _ConcatStream<T> extends Stream<T> {
       }
     }
 
-    controller = StreamController<T>(
-      onPause: () {
-        currentSubscription?.pause();
-      },
-      onResume: () {
-        currentSubscription?.resume();
-      },
-      onCancel: () => currentSubscription?.cancel(),
-    );
+    controller = new StreamController<T>(onPause: () {
+      if (currentSubscription != null) currentSubscription.pause();
+    }, onResume: () {
+      if (currentSubscription != null) currentSubscription.resume();
+    }, onCancel: () {
+      if (currentSubscription != null)
+        return currentSubscription.cancel();
+      else
+        return null;
+    });
 
     nextStream();
 

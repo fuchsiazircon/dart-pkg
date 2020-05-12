@@ -148,8 +148,7 @@ class BazelPackageUriResolver extends UriResolver {
 /**
  * Information about a Bazel workspace.
  */
-class BazelWorkspace extends Workspace
-    implements WorkspaceWithDefaultAnalysisOptions {
+class BazelWorkspace extends Workspace {
   static const String _WORKSPACE = 'WORKSPACE';
   static const String _READONLY = 'READONLY';
 
@@ -199,6 +198,9 @@ class BazelWorkspace extends Workspace
 
   @override
   bool get isBazel => true;
+
+  @override
+  Map<String, List<Folder>> get packageMap => null;
 
   @override
   UriResolver get packageUriResolver => BazelPackageUriResolver(this);

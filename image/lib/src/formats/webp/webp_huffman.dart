@@ -7,8 +7,8 @@ import 'vp8l_bit_reader.dart';
 // Huffman Tree.
 @internal
 class HuffmanTree {
-  static const HUFF_LUT_BITS = 7;
-  static const HUFF_LUT = (1 << HUFF_LUT_BITS);
+  static const int HUFF_LUT_BITS = 7;
+  static const int HUFF_LUT = (1 << HUFF_LUT_BITS);
   // Fast lookup for short bit lengths.
   Uint8List lutBits = Uint8List(HUFF_LUT);
   Int16List lutSymbol = Int16List(HUFF_LUT);
@@ -43,11 +43,11 @@ class HuffmanTree {
   }
 
   bool buildImplicit(List<int> codeLengths, int codeLengthsSize) {
-    var numSymbols = 0;
-    var rootSymbol = 0;
+    int numSymbols = 0;
+    int rootSymbol = 0;
 
     // Find out number of symbols and the root symbol.
-    for (var symbol = 0; symbol < codeLengthsSize; ++symbol) {
+    for (int symbol = 0; symbol < codeLengthsSize; ++symbol) {
       if (codeLengths[symbol] > 0) {
         // Note: code length = 0 indicates non-existent symbol.
         ++numSymbols;
@@ -63,7 +63,7 @@ class HuffmanTree {
     // Build tree.
     if (numSymbols == 1) {
       // Trivial case.
-      final maxSymbol = codeLengthsSize;
+      final int maxSymbol = codeLengthsSize;
       if (rootSymbol < 0 || rootSymbol >= maxSymbol) {
         return false;
       }
@@ -74,14 +74,14 @@ class HuffmanTree {
     // Normal case.
 
     // Get Huffman codes from the code lengths.
-    var codes = Int32List(codeLengthsSize);
+    Int32List codes = Int32List(codeLengthsSize);
 
     if (!_huffmanCodeLengthsToCodes(codeLengths, codeLengthsSize, codes)) {
       return false;
     }
 
     // Add symbols one-by-one.
-    for (var symbol = 0; symbol < codeLengthsSize; ++symbol) {
+    for (int symbol = 0; symbol < codeLengthsSize; ++symbol) {
       if (codeLengths[symbol] > 0) {
         if (!_addSymbol(symbol, codes[symbol], codeLengths[symbol])) {
           return false;
@@ -100,7 +100,7 @@ class HuffmanTree {
     }
 
     // Add symbols one-by-one.
-    for (var i = 0; i < numSymbols; ++i) {
+    for (int i = 0; i < numSymbols; ++i) {
       if (codes[i] != -1) {
         if (symbols[i] < 0 || symbols[i] >= maxSymbol) {
           return _isFull();
@@ -119,19 +119,19 @@ class HuffmanTree {
   // input.fillBitWindow() needs to be called at minimum every second call
   // to ReadSymbol, in order to pre-fetch enough bits.
   int readSymbol(VP8LBitReader br) {
-    var node = 0;
-    var bits = br.prefetchBits();
-    var newBitPos = br.bitPos;
+    int node = 0;
+    int bits = br.prefetchBits();
+    int newBitPos = br.bitPos;
     // Check if we find the bit combination from the Huffman lookup table.
-    final lut_ix = bits & (HUFF_LUT - 1);
-    final lut_bits = lutBits[lut_ix];
+    int lut_ix = bits & (HUFF_LUT - 1);
+    int lut_bits = lutBits[lut_ix];
 
     if (lut_bits <= HUFF_LUT_BITS) {
       br.bitPos = br.bitPos + lut_bits;
-      return lutSymbol[lut_ix];
+      return this.lutSymbol[lut_ix];
     }
 
-    node += lutJump[lut_ix];
+    node += this.lutJump[lut_ix];
     newBitPos += HUFF_LUT_BITS;
     bits >>= HUFF_LUT_BITS;
 
@@ -148,14 +148,14 @@ class HuffmanTree {
   }
 
   bool _addSymbol(int symbol, int code, int codeLength) {
-    var step = HUFF_LUT_BITS;
+    int step = HUFF_LUT_BITS;
     int baseCode;
-    var node = 0;
+    int node = 0;
 
     if (codeLength <= HUFF_LUT_BITS) {
       baseCode = _reverseBitsShort(code, codeLength);
-      for (var i = 0; i < (1 << (HUFF_LUT_BITS - codeLength)); ++i) {
-        final idx = baseCode | (i << codeLength);
+      for (int i = 0; i < (1 << (HUFF_LUT_BITS - codeLength)); ++i) {
+        final int idx = baseCode | (i << codeLength);
         lutSymbol[idx] = symbol;
         lutBits[idx] = codeLength;
       }
@@ -203,7 +203,7 @@ class HuffmanTree {
   }
 
   // Pre-reversed 4-bit values.
-  static const List<int> _REVERSED_BITS = [
+  static const List<int> _REVERSED_BITS = const [
     0x0,
     0x8,
     0x4,
@@ -223,7 +223,7 @@ class HuffmanTree {
   ];
 
   int _reverseBitsShort(int bits, int numBits) {
-    final v = (_REVERSED_BITS[bits & 0xf] << 4) | _REVERSED_BITS[bits >> 4];
+    int v = (_REVERSED_BITS[bits & 0xf] << 4) | _REVERSED_BITS[bits >> 4];
     return v >> (8 - numBits);
   }
 
@@ -252,7 +252,7 @@ class HuffmanTree {
   bool _nodeIsEmpty(int node) => tree[(node << 1) + 1] < 0;
 
   void _assignChildren(int node) {
-    final children = numNodes;
+    int children = numNodes;
     _nodeSetChildren(node, children - node);
 
     numNodes += 2;
@@ -265,10 +265,10 @@ class HuffmanTree {
       List<int> codeLengths, int codeLengthsSize, List<int> huffCodes) {
     int symbol;
     int codeLen;
-    final codeLengthHist = Int32List(VP8L.MAX_ALLOWED_CODE_LENGTH + 1);
+    Int32List codeLengthHist = new Int32List(VP8L.MAX_ALLOWED_CODE_LENGTH + 1);
     int currCode;
-    final nextCodes = Int32List(VP8L.MAX_ALLOWED_CODE_LENGTH + 1);
-    var maxCodeLength = 0;
+    Int32List nextCodes = new Int32List(VP8L.MAX_ALLOWED_CODE_LENGTH + 1);
+    int maxCodeLength = 0;
 
     // Calculate max code length.
     for (symbol = 0; symbol < codeLengthsSize; ++symbol) {
@@ -316,10 +316,11 @@ class HuffmanTree {
 // A group of huffman trees.
 @internal
 class HTreeGroup {
-  final htrees = List<HuffmanTree>(VP8L.HUFFMAN_CODES_PER_META_CODE);
+  final List<HuffmanTree> htrees =
+      new List<HuffmanTree>(VP8L.HUFFMAN_CODES_PER_META_CODE);
 
   HTreeGroup() {
-    for (var i = 0, len = htrees.length; i < len; ++i) {
+    for (int i = 0, len = htrees.length; i < len; ++i) {
       htrees[i] = HuffmanTree();
     }
   }

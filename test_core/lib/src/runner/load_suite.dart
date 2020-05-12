@@ -6,23 +6,27 @@ import 'dart:async';
 
 import 'package:stack_trace/stack_trace.dart';
 import 'package:stream_channel/stream_channel.dart';
+
 import 'package:test_api/src/backend/group.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/invoker.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/metadata.dart'; // ignore: implementation_imports
-import 'package:test_api/src/backend/runtime.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/suite.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/test.dart'; // ignore: implementation_imports
+import 'package:test_api/src/backend/runtime.dart'; // ignore: implementation_imports
 import 'package:test_api/src/utils.dart'; // ignore: implementation_imports
 
+import 'runner_suite.dart';
+import 'suite.dart';
+
 import '../../test_core.dart';
+
+// ignore: uri_does_not_exist
 import '../util/io_stub.dart'
     // ignore: uri_does_not_exist
     if (dart.library.io) '../util/io.dart';
 import 'load_exception.dart';
 import 'plugin/environment.dart';
-import 'runner_suite.dart';
-import 'suite.dart';
 
 /// The timeout for loading a test suite.
 ///
@@ -47,13 +51,9 @@ final _timeout = Duration(minutes: 12);
 /// suite itself is returned by [suite] once it's avaialble, but any errors or
 /// prints will be emitted through the running [LiveTest].
 class LoadSuite extends Suite implements RunnerSuite {
-  @override
   final environment = const PluginEnvironment();
-  @override
   final SuiteConfiguration config;
-  @override
   final isDebugging = false;
-  @override
   final onDebugging = StreamController<bool>().stream;
 
   @override
@@ -87,14 +87,14 @@ class LoadSuite extends Suite implements RunnerSuite {
   /// If the the load test is closed before [body] is complete, it will close
   /// the suite returned by [body] once it completes.
   factory LoadSuite(String name, SuiteConfiguration config,
-      SuitePlatform platform, FutureOr<RunnerSuite> Function() body,
+      SuitePlatform platform, FutureOr<RunnerSuite> body(),
       {String path}) {
     var completer = Completer<Pair<RunnerSuite, Zone>>.sync();
     return LoadSuite._(name, config, platform, () {
       var invoker = Invoker.current;
       invoker.addOutstandingCallback();
 
-      unawaited(() async {
+      invoke(() async {
         var suite = await body();
         if (completer.isCompleted) {
           // If the load test has already been closed, close the suite it
@@ -105,7 +105,7 @@ class LoadSuite extends Suite implements RunnerSuite {
 
         completer.complete(suite == null ? null : Pair(suite, Zone.current));
         invoker.removeOutstandingCallback();
-      }());
+      });
 
       // If the test completes before the body callback, either an out-of-band
       // error occurred or the test was canceled. Either way, we return a `null`
@@ -126,10 +126,10 @@ class LoadSuite extends Suite implements RunnerSuite {
   factory LoadSuite.forLoadException(
       LoadException exception, SuiteConfiguration config,
       {SuitePlatform platform, StackTrace stackTrace}) {
-    stackTrace ??= Trace.current();
+    if (stackTrace == null) stackTrace = Trace.current();
 
     return LoadSuite(
-        'loading ${exception.path}',
+        "loading ${exception.path}",
         config ?? SuiteConfiguration.empty,
         platform ?? currentPlatform(Runtime.vm),
         () => Future.error(exception, stackTrace),
@@ -139,12 +139,12 @@ class LoadSuite extends Suite implements RunnerSuite {
   /// A utility constructor for a load suite that just emits [suite].
   factory LoadSuite.forSuite(RunnerSuite suite) {
     return LoadSuite(
-        'loading ${suite.path}', suite.config, suite.platform, () => suite,
+        "loading ${suite.path}", suite.config, suite.platform, () => suite,
         path: suite.path);
   }
 
-  LoadSuite._(String name, this.config, SuitePlatform platform,
-      void Function() body, this._suiteAndZone, {String path})
+  LoadSuite._(String name, this.config, SuitePlatform platform, void body(),
+      this._suiteAndZone, {String path})
       : super(
             Group.root(
                 [LocalTest(name, Metadata(timeout: Timeout(_timeout)), body)]),
@@ -168,7 +168,7 @@ class LoadSuite extends Suite implements RunnerSuite {
   /// If [suite] completes to `null`, [change] won't be run. [change] is run
   /// within the load test's zone, so any errors or prints it emits will be
   /// associated with that test.
-  LoadSuite changeSuite(RunnerSuite Function(RunnerSuite) change) {
+  LoadSuite changeSuite(RunnerSuite change(RunnerSuite suite)) {
     return LoadSuite._changeSuite(this, _suiteAndZone.then((pair) {
       if (pair == null) return null;
 
@@ -197,21 +197,14 @@ class LoadSuite extends Suite implements RunnerSuite {
     throw 'unreachable';
   }
 
-  @override
-  LoadSuite filter(bool Function(Test) callback) {
+  LoadSuite filter(bool callback(Test test)) {
     var filtered = this.group.filter(callback);
-    filtered ??= Group.root([], metadata: metadata);
+    if (filtered == null) filtered = Group.root([], metadata: metadata);
     return LoadSuite._filtered(this, filtered);
   }
 
-  @override
   StreamChannel channel(String name) =>
-      throw UnsupportedError('LoadSuite.channel() is not supported.');
+      throw UnsupportedError("LoadSuite.channel() is not supported.");
 
-  @override
   Future close() async {}
-
-  @override
-  Future<Map<String, dynamic>> gatherCoverage() =>
-      throw UnsupportedError('Coverage is not supported for LoadSuite tests.');
 }

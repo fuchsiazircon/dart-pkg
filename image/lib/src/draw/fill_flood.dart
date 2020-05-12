@@ -12,7 +12,7 @@ Image fillFlood(Image src, int x, int y, int color,
     {num threshold = 0.0, bool compareAlpha = false}) {
   var visited = Uint8List(src.width * src.height);
 
-  var srcColor = src.getPixel(x, y);
+  int srcColor = src.getPixel(x, y);
   if (!compareAlpha) {
     srcColor = setAlpha(srcColor, 0);
   }
@@ -26,16 +26,18 @@ Image fillFlood(Image src, int x, int y, int color,
 
     array = (int y, int x) {
       return visited[y * src.width + x] == 0 &&
-          _testPixelLabColorDistance(src, x, y, lab, threshold);
+             _testPixelLabColorDistance(src, x, y, lab, threshold);
     };
+
   } else if (!compareAlpha) {
     array = (int y, int x) {
       return visited[y * src.width + x] == 0 &&
-          setAlpha(src.getPixel(x, y), 0) != srcColor;
+             setAlpha(src.getPixel(x, y), 0) != srcColor;
     };
   } else {
     array = (int y, int x) {
-      return visited[y * src.width + x] == 0 && src.getPixel(x, y) != srcColor;
+      return visited[y * src.width + x] == 0 &&
+             src.getPixel(x, y) != srcColor;
     };
   }
 
@@ -54,16 +56,16 @@ Uint8List maskFlood(Image src, int x, int y,
     {num threshold = 0.0, bool compareAlpha = false, int fillValue = 255}) {
   var visited = Uint8List(src.width * src.height);
 
-  var srcColor = src.getPixel(x, y);
+  int srcColor = src.getPixel(x, y);
   if (!compareAlpha) {
     srcColor = setAlpha(srcColor, 0);
   }
 
-  var ret = Uint8List(src.width * src.height);
+  Uint8List ret = Uint8List(src.width * src.height);
 
   _TestPixel array;
   if (threshold > 0) {
-    var lab =
+    List<num> lab =
         rgbToLab(getRed(srcColor), getGreen(srcColor), getBlue(srcColor));
 
     if (compareAlpha) {
@@ -73,13 +75,13 @@ Uint8List maskFlood(Image src, int x, int y,
     array = (int y, int x) {
       return visited[y * src.width + x] == 0 &&
           (ret[y * src.width + x] != 0 ||
-              _testPixelLabColorDistance(src, x, y, lab, threshold));
+           _testPixelLabColorDistance(src, x, y, lab, threshold));
     };
   } else if (!compareAlpha) {
     array = (int y, int x) {
       return visited[y * src.width + x] == 0 &&
           (ret[y * src.width + x] != 0 ||
-              setAlpha(src.getPixel(x, y), 0) != srcColor);
+           setAlpha(src.getPixel(x, y), 0) != srcColor);
     };
   } else {
     array = (int y, int x) {
@@ -97,10 +99,10 @@ Uint8List maskFlood(Image src, int x, int y,
   return ret;
 }
 
-bool _testPixelLabColorDistance(
-    Image src, int x, int y, List<num> refColor, num threshold) {
-  var pixel = src.getPixel(x, y);
-  var compareAlpha = refColor.length > 3;
+bool _testPixelLabColorDistance(Image src, int x, int y, List<num> refColor,
+                                num threshold) {
+  int pixel = src.getPixel(x, y);
+  bool compareAlpha = refColor.length > 3;
   var pixelColor = rgbToLab(getRed(pixel), getGreen(pixel), getBlue(pixel));
   if (compareAlpha) {
     pixelColor.add(getAlpha(pixel).toDouble());
@@ -112,7 +114,7 @@ bool _testPixelLabColorDistance(
 // Adam Milazzo (2015). A More Efficient Flood Fill.
 // http://www.adammil.net/blog/v126_A_More_Efficient_Flood_Fill.html
 void _fill4(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
-    Uint8List visited) {
+            Uint8List visited) {
   if (visited[y * src.width + x] == 1) {
     return;
   }
@@ -123,8 +125,8 @@ void _fill4(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
   // right if doing so would allow us to move further up, but it doesn't seem
   // worth the complexity
   while (true) {
-    var ox = x;
-    var oy = y;
+    int ox = x;
+    int oy = y;
     while (y != 0 && !array(y - 1, x)) {
       y--;
     }
@@ -139,7 +141,7 @@ void _fill4(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
 }
 
 void _fill4Core(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
-    Uint8List visited) {
+                Uint8List visited) {
   if (visited[y * src.width + x] == 1) {
     return;
   }
@@ -148,11 +150,11 @@ void _fill4Core(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
   // attempting to fill an entire rectangular block
 
   // the number of cells that were clear in the last row we scanned
-  var lastRowLength = 0;
+  int lastRowLength = 0;
 
   do {
-    var rowLength = 0;
-    var sx = x;
+    int rowLength = 0;
+    int sx = x;
     // keep track of how long this row is. sx is the starting x for the main
     // scan below now we want to handle a case like |***|, where we fill 3
     // cells in the first row and then after we move to the second row we find
@@ -208,7 +210,7 @@ void _fill4Core(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
     // of the single cell at the end of the second row, i.e. at (4,1)
     if (rowLength < lastRowLength) {
       // 'end' is the end of the previous row, so scan the current row to
-      for (var end = x + lastRowLength; ++sx < end;) {
+      for (int end = x + lastRowLength; ++sx < end; ) {
         // there. any clear cells would have been connected to the previous
         if (!array(y, sx)) {
           // row. the cells up and left must be set so use FillCore
@@ -221,7 +223,7 @@ void _fill4Core(Image src, int x, int y, _TestPixel array, _MarkPixel mark,
     // |*****|
     else if (rowLength > lastRowLength && y != 0) {
       // if this row is longer and we're not already at the top...
-      for (var ux = x + lastRowLength; ++ux < sx;) {
+      for (int ux = x + lastRowLength; ++ux < sx;) {
         // sx is the end of the current row
         if (!array(y - 1, ux)) {
           // since there may be clear cells up and left, use _Fill

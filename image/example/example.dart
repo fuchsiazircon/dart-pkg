@@ -1,15 +1,14 @@
 import 'dart:io';
 import 'package:image/image.dart';
-
 void main() {
   // Read an image from file (webp in this case).
   // decodeImage will identify the format of the image and use the appropriate
   // decoder.
-  var image = decodeImage(File('test.webp').readAsBytesSync());
+  Image image = decodeImage(new File('test.webp').readAsBytesSync());
 
   // Resize the image to a 120x? thumbnail (maintaining the aspect ratio).
-  var thumbnail = copyResize(image, width: 120);
+  Image thumbnail = copyResize(image, width: 120);
 
   // Save the thumbnail as a PNG.
-  File('thumbnail.png').writeAsBytesSync(encodePng(thumbnail));
+  new File('thumbnail.png').writeAsBytesSync(encodePng(thumbnail));
 }

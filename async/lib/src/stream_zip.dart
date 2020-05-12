@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:async';
+import "dart:async";
 
 /// A stream that combines the values of other streams.
 ///
@@ -17,14 +17,13 @@ class StreamZip<T> extends Stream<List<T>> {
 
   StreamZip(Iterable<Stream<T>> streams) : _streams = streams;
 
-  @override
-  StreamSubscription<List<T>> listen(void Function(List<T>) onData,
-      {Function onError, void Function() onDone, bool cancelOnError}) {
+  StreamSubscription<List<T>> listen(void onData(List<T> data),
+      {Function onError, void onDone(), bool cancelOnError}) {
     cancelOnError = identical(true, cancelOnError);
     var subscriptions = <StreamSubscription<T>>[];
     StreamController<List<T>> controller;
     List<T> current;
-    var dataCount = 0;
+    int dataCount = 0;
 
     /// Called for each data from a subscription in [subscriptions].
     void handleData(int index, T data) {
@@ -34,7 +33,7 @@ class StreamZip<T> extends Stream<List<T>> {
         var data = current;
         current = List(subscriptions.length);
         dataCount = 0;
-        for (var i = 0; i < subscriptions.length; i++) {
+        for (int i = 0; i < subscriptions.length; i++) {
           if (i != index) subscriptions[i].resume();
         }
         controller.add(data);
@@ -55,14 +54,14 @@ class StreamZip<T> extends Stream<List<T>> {
     /// Prematurely cancels all subscriptions since we know that we won't
     /// be needing any more values.
     void handleErrorCancel(Object error, StackTrace stackTrace) {
-      for (var i = 0; i < subscriptions.length; i++) {
+      for (int i = 0; i < subscriptions.length; i++) {
         subscriptions[i].cancel();
       }
       controller.addError(error, stackTrace);
     }
 
     void handleDone() {
-      for (var i = 0; i < subscriptions.length; i++) {
+      for (int i = 0; i < subscriptions.length; i++) {
         subscriptions[i].cancel();
       }
       controller.close();
@@ -70,7 +69,7 @@ class StreamZip<T> extends Stream<List<T>> {
 
     try {
       for (var stream in _streams) {
-        var index = subscriptions.length;
+        int index = subscriptions.length;
         subscriptions.add(stream.listen((data) {
           handleData(index, data);
         },
@@ -79,7 +78,7 @@ class StreamZip<T> extends Stream<List<T>> {
             cancelOnError: cancelOnError));
       }
     } catch (e) {
-      for (var i = subscriptions.length - 1; i >= 0; i--) {
+      for (int i = subscriptions.length - 1; i >= 0; i--) {
         subscriptions[i].cancel();
       }
       rethrow;
@@ -88,18 +87,18 @@ class StreamZip<T> extends Stream<List<T>> {
     current = List(subscriptions.length);
 
     controller = StreamController<List<T>>(onPause: () {
-      for (var i = 0; i < subscriptions.length; i++) {
+      for (int i = 0; i < subscriptions.length; i++) {
         // This may pause some subscriptions more than once.
         // These will not be resumed by onResume below, but must wait for the
         // next round.
         subscriptions[i].pause();
       }
     }, onResume: () {
-      for (var i = 0; i < subscriptions.length; i++) {
+      for (int i = 0; i < subscriptions.length; i++) {
         subscriptions[i].resume();
       }
     }, onCancel: () {
-      for (var i = 0; i < subscriptions.length; i++) {
+      for (int i = 0; i < subscriptions.length; i++) {
         // Canceling more than once is safe.
         subscriptions[i].cancel();
       }

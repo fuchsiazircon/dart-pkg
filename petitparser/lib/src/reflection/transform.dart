@@ -1,7 +1,7 @@
 library petitparser.reflection.transform;
 
-import '../core/parser.dart';
-import 'iterable.dart';
+import 'package:petitparser/src/core/parser.dart';
+import 'package:petitparser/src/reflection/iterable.dart';
 
 /// A function transforming one parser to another one.
 typedef TransformationHandler = Parser Function(Parser parser);

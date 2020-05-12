@@ -43,9 +43,6 @@ class Configuration {
   bool get help => _help ?? false;
   final bool _help;
 
-  /// Custom HTML template file.
-  final String customHtmlTemplatePath;
-
   /// Whether `--version` was passed.
   bool get version => _version ?? false;
   final bool _version;
@@ -65,7 +62,7 @@ class Configuration {
   /// The path to the file from which to load more configuration information.
   ///
   /// This is *not* resolved automatically.
-  String get configurationPath => _configurationPath ?? 'dart_test.yaml';
+  String get configurationPath => _configurationPath ?? "dart_test.yaml";
   final String _configurationPath;
 
   /// The path to dart2js.
@@ -75,10 +72,6 @@ class Configuration {
   /// The name of the reporter to use to display results.
   String get reporter => _reporter ?? defaultReporter;
   final String _reporter;
-
-  /// The map of file reporters where the key is the name of the reporter and
-  /// the value is the filepath to which its output should be written.
-  final Map<String, String> fileReporters;
 
   /// Whether to disable retries of tests.
   bool get noRetry => _noRetry ?? false;
@@ -119,16 +112,16 @@ class Configuration {
   final int totalShards;
 
   /// The list of packages to fold when producing [StackTrace]s.
-  Set<String> get foldTraceExcept => _foldTraceExcept ?? {};
+  Set<String> get foldTraceExcept => _foldTraceExcept ?? Set();
   final Set<String> _foldTraceExcept;
 
   /// If non-empty, all packages not in this list will be folded when producing
   /// [StackTrace]s.
-  Set<String> get foldTraceOnly => _foldTraceOnly ?? {};
+  Set<String> get foldTraceOnly => _foldTraceOnly ?? Set();
   final Set<String> _foldTraceOnly;
 
   /// The paths from which to load tests.
-  List<String> get paths => _paths ?? ['test'];
+  List<String> get paths => _paths ?? ["test"];
   final List<String> _paths;
 
   /// Whether the load paths were passed explicitly or the default was used.
@@ -223,7 +216,6 @@ class Configuration {
 
   factory Configuration(
       {bool help,
-      String customHtmlTemplatePath,
       bool version,
       bool pauseAfterLoad,
       bool debug,
@@ -231,7 +223,6 @@ class Configuration {
       String configurationPath,
       String dart2jsPath,
       String reporter,
-      Map<String, String> fileReporters,
       String coverage,
       int pubServePort,
       int concurrency,
@@ -272,7 +263,6 @@ class Configuration {
     var chosenPresetSet = chosenPresets?.toSet();
     var configuration = Configuration._(
         help: help,
-        customHtmlTemplatePath: customHtmlTemplatePath,
         version: version,
         pauseAfterLoad: pauseAfterLoad,
         debug: debug,
@@ -280,7 +270,6 @@ class Configuration {
         configurationPath: configurationPath,
         dart2jsPath: dart2jsPath,
         reporter: reporter,
-        fileReporters: fileReporters,
         coverage: coverage,
         pubServePort: pubServePort,
         concurrency: concurrency,
@@ -334,7 +323,6 @@ class Configuration {
   /// Unlike [new Configuration], this assumes [presets] is already resolved.
   Configuration._(
       {bool help,
-      String customHtmlTemplatePath,
       bool version,
       bool pauseAfterLoad,
       bool debug,
@@ -342,7 +330,6 @@ class Configuration {
       String configurationPath,
       String dart2jsPath,
       String reporter,
-      Map<String, String> fileReporters,
       String coverage,
       int pubServePort,
       int concurrency,
@@ -359,7 +346,6 @@ class Configuration {
       bool noRetry,
       SuiteConfiguration suiteDefaults})
       : _help = help,
-        customHtmlTemplatePath = customHtmlTemplatePath,
         _version = version,
         _pauseAfterLoad = pauseAfterLoad,
         _debug = debug,
@@ -367,17 +353,16 @@ class Configuration {
         _configurationPath = configurationPath,
         _dart2jsPath = dart2jsPath,
         _reporter = reporter,
-        fileReporters = fileReporters ?? {},
         _coverage = coverage,
         pubServeUrl = pubServePort == null
             ? null
-            : Uri.parse('http://localhost:$pubServePort'),
+            : Uri.parse("http://localhost:$pubServePort"),
         _concurrency = concurrency,
         _paths = _list(paths),
         _foldTraceExcept = _set(foldTraceExcept),
         _foldTraceOnly = _set(foldTraceOnly),
         _filename = filename,
-        chosenPresets = UnmodifiableSetView(chosenPresets?.toSet() ?? {}),
+        chosenPresets = UnmodifiableSetView(chosenPresets?.toSet() ?? Set()),
         presets = _map(presets),
         overrideRuntimes = _map(overrideRuntimes),
         defineRuntimes = _map(defineRuntimes),
@@ -389,15 +374,15 @@ class Configuration {
     if (_filename != null && _filename.context.style != p.style) {
       throw ArgumentError(
           "filename's context must match the current operating system, was "
-          '${_filename.context.style}.');
+          "${_filename.context.style}.");
     }
 
     if ((shardIndex == null) != (totalShards == null)) {
       throw ArgumentError(
-          'shardIndex and totalShards may only be passed together.');
+          "shardIndex and totalShards may only be passed together.");
     } else if (shardIndex != null) {
       RangeError.checkValueInInterval(
-          shardIndex, 0, totalShards - 1, 'shardIndex');
+          shardIndex, 0, totalShards - 1, "shardIndex");
     }
   }
 
@@ -435,8 +420,7 @@ class Configuration {
   ///
   /// This is zone-scoped, so [this] will be the current configuration in any
   /// asynchronous callbacks transitively created by [body].
-  T asCurrent<T>(T Function() body) =>
-      runZoned(body, zoneValues: {_currentKey: this});
+  T asCurrent<T>(T body()) => runZoned(body, zoneValues: {_currentKey: this});
 
   /// Throws a [FormatException] if [this] refers to any undefined runtimes.
   void validateRuntimes(List<Runtime> allRuntimes) {
@@ -485,15 +469,12 @@ class Configuration {
 
     var result = Configuration._(
         help: other._help ?? _help,
-        customHtmlTemplatePath:
-            other.customHtmlTemplatePath ?? customHtmlTemplatePath,
         version: other._version ?? _version,
         pauseAfterLoad: other._pauseAfterLoad ?? _pauseAfterLoad,
         color: other._color ?? _color,
         configurationPath: other._configurationPath ?? _configurationPath,
         dart2jsPath: other._dart2jsPath ?? _dart2jsPath,
         reporter: other._reporter ?? _reporter,
-        fileReporters: mergeMaps(fileReporters, other.fileReporters),
         coverage: other._coverage ?? _coverage,
         pubServePort: (other.pubServeUrl ?? pubServeUrl)?.port,
         concurrency: other._concurrency ?? _concurrency,
@@ -529,14 +510,12 @@ class Configuration {
   /// always replaced by the new one.
   Configuration change(
       {bool help,
-      String customHtmlTemplatePath,
       bool version,
       bool pauseAfterLoad,
       bool color,
       String configurationPath,
       String dart2jsPath,
       String reporter,
-      Map<String, String> fileReporters,
       int pubServePort,
       int concurrency,
       int shardIndex,
@@ -574,15 +553,12 @@ class Configuration {
       Iterable<String> addTags}) {
     var config = Configuration._(
         help: help ?? _help,
-        customHtmlTemplatePath:
-            customHtmlTemplatePath ?? this.customHtmlTemplatePath,
         version: version ?? _version,
         pauseAfterLoad: pauseAfterLoad ?? _pauseAfterLoad,
         color: color ?? _color,
         configurationPath: configurationPath ?? _configurationPath,
         dart2jsPath: dart2jsPath ?? _dart2jsPath,
         reporter: reporter ?? _reporter,
-        fileReporters: fileReporters ?? this.fileReporters,
         pubServePort: pubServePort ?? pubServeUrl?.port,
         concurrency: concurrency ?? _concurrency,
         shardIndex: shardIndex ?? this.shardIndex,
@@ -639,12 +615,12 @@ class Configuration {
             merged.merge(newPresets.remove(preset) ?? Configuration.empty));
 
     if (merged == empty) return this;
-    var result = change(presets: newPresets).merge(merged);
+    var result = this.change(presets: newPresets).merge(merged);
 
     // Make sure the configuration knows about presets that were selected and
     // thus removed from [newPresets].
-    result._knownPresets =
-        UnmodifiableSetView(result.knownPresets.toSet()..addAll(presets.keys));
+    result._knownPresets = UnmodifiableSetView(
+        result.knownPresets.toSet()..addAll(this.presets.keys));
 
     return result;
   }

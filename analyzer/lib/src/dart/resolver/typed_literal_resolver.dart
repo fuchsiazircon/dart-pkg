@@ -12,10 +12,8 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_provider.dart';
-import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/error/codes.dart';
 import 'package:analyzer/src/generated/engine.dart';
-import 'package:analyzer/src/generated/migratable_ast_info_provider.dart';
 import 'package:analyzer/src/generated/resolver.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
 import 'package:meta/meta.dart';
@@ -23,44 +21,41 @@ import 'package:meta/meta.dart';
 /// Helper for resolving [ListLiteral]s and [SetOrMapLiteral]s.
 class TypedLiteralResolver {
   final ResolverVisitor _resolver;
+
   final TypeSystemImpl _typeSystem;
   final TypeProviderImpl _typeProvider;
   final ErrorReporter _errorReporter;
-  final MigratableAstInfoProvider _migratableAstInfoProvider;
 
   final bool _strictInference;
   final bool _uiAsCodeEnabled;
-
   final bool _isNonNullableByDefault;
 
-  factory TypedLiteralResolver(ResolverVisitor resolver, FeatureSet featureSet,
-      TypeSystemImpl typeSystem, TypeProviderImpl typeProvider,
-      {MigratableAstInfoProvider migratableAstInfoProvider =
-          const MigratableAstInfoProvider()}) {
+  factory TypedLiteralResolver(
+      ResolverVisitor resolver, FeatureSet featureSet) {
     var library = resolver.definingLibrary as LibraryElementImpl;
     var analysisOptions = library.context.analysisOptions;
     var analysisOptionsImpl = analysisOptions as AnalysisOptionsImpl;
     return TypedLiteralResolver._(
-        resolver,
-        typeSystem,
-        typeProvider,
-        resolver.errorReporter,
-        analysisOptionsImpl.strictInference,
-        featureSet.isEnabled(Feature.control_flow_collections) ||
-            featureSet.isEnabled(Feature.spread_collections),
-        featureSet.isEnabled(Feature.non_nullable),
-        migratableAstInfoProvider);
+      resolver,
+      library.typeSystem,
+      library.typeProvider,
+      resolver.errorReporter,
+      analysisOptionsImpl.strictInference,
+      featureSet.isEnabled(Feature.control_flow_collections) ||
+          featureSet.isEnabled(Feature.spread_collections),
+      featureSet.isEnabled(Feature.non_nullable),
+    );
   }
 
   TypedLiteralResolver._(
-      this._resolver,
-      this._typeSystem,
-      this._typeProvider,
-      this._errorReporter,
-      this._strictInference,
-      this._uiAsCodeEnabled,
-      this._isNonNullableByDefault,
-      this._migratableAstInfoProvider);
+    this._resolver,
+    this._typeSystem,
+    this._typeProvider,
+    this._errorReporter,
+    this._strictInference,
+    this._uiAsCodeEnabled,
+    this._isNonNullableByDefault,
+  );
 
   DynamicTypeImpl get _dynamicType => DynamicTypeImpl.instance;
 
@@ -73,10 +68,10 @@ class TypedLiteralResolver {
   void resolveListLiteral(ListLiteral node) {
     InterfaceType listType;
 
-    List<TypeAnnotation> typeArguments = node.typeArguments?.arguments;
+    TypeArgumentList typeArguments = node.typeArguments;
     if (typeArguments != null) {
-      if (typeArguments.length == 1) {
-        DartType elementType = typeArguments[0].type;
+      if (typeArguments.arguments.length == 1) {
+        DartType elementType = typeArguments.arguments[0].type;
         if (!elementType.isDynamic) {
           listType = _typeProvider.listType2(elementType);
         }
@@ -87,7 +82,7 @@ class TypedLiteralResolver {
     if (listType != null) {
       DartType elementType = listType.typeArguments[0];
       DartType iterableType = _typeProvider.iterableType2(elementType);
-      _pushCollectionTypesDownToAll(_getListElements(node),
+      _pushCollectionTypesDownToAll(node.elements,
           elementType: elementType, iterableType: iterableType);
       InferenceContext.setType(node, listType);
     } else {
@@ -99,7 +94,6 @@ class TypedLiteralResolver {
   }
 
   void resolveSetOrMapLiteral(SetOrMapLiteral node) {
-    (node as SetOrMapLiteralImpl).becomeUnresolved();
     var typeArguments = node.typeArguments?.arguments;
 
     InterfaceType literalType;
@@ -130,10 +124,10 @@ class TypedLiteralResolver {
       if (typeArguments.length == 1) {
         DartType elementType = literalType.typeArguments[0];
         DartType iterableType = _typeProvider.iterableType2(elementType);
-        _pushCollectionTypesDownToAll(_getSetOrMapElements(node),
+        _pushCollectionTypesDownToAll(node.elements,
             elementType: elementType, iterableType: iterableType);
         if (!_uiAsCodeEnabled &&
-            _getSetOrMapElements(node).isEmpty &&
+            node.elements.isEmpty &&
             node.typeArguments == null &&
             node.isMap) {
           // The node is really an empty set literal with no type arguments.
@@ -142,7 +136,7 @@ class TypedLiteralResolver {
       } else if (typeArguments.length == 2) {
         DartType keyType = typeArguments[0];
         DartType valueType = typeArguments[1];
-        _pushCollectionTypesDownToAll(_getSetOrMapElements(node),
+        _pushCollectionTypesDownToAll(node.elements,
             iterableType: literalType, keyType: keyType, valueType: valueType);
       }
       (node as SetOrMapLiteralImpl).contextType = literalType;
@@ -169,7 +163,7 @@ class TypedLiteralResolver {
       }
 
       var elseType = _computeElementType(elseElement);
-      return _typeSystem.getLeastUpperBound(thenType, elseType);
+      return _typeSystem.leastUpperBound(thenType, elseType);
     } else if (element is MapLiteralEntry) {
       // This error will be reported elsewhere.
       return _typeProvider.dynamicType;
@@ -200,10 +194,10 @@ class TypedLiteralResolver {
   /// Compute the context type for the given set or map [literal].
   _LiteralResolution _computeSetOrMapResolution(SetOrMapLiteral literal) {
     _LiteralResolution typeArgumentsResolution =
-        _fromTypeArguments(literal.typeArguments?.arguments);
+        _fromTypeArguments(literal.typeArguments);
     DartType contextType = InferenceContext.getContext(literal);
     _LiteralResolution contextResolution = _fromContextType(contextType);
-    _LeafElements elementCounts = _LeafElements(_getSetOrMapElements(literal));
+    _LeafElements elementCounts = _LeafElements(literal.elements);
     _LiteralResolution elementResolution = elementCounts.resolution;
 
     List<_LiteralResolution> unambiguousResolutions = [];
@@ -244,7 +238,7 @@ class TypedLiteralResolver {
           : unambiguousResolutions[0];
     } else if (unambiguousResolutions.length == 1) {
       return unambiguousResolutions[0];
-    } else if (_getSetOrMapElements(literal).isEmpty) {
+    } else if (literal.elements.isEmpty) {
       return _LiteralResolution(_LiteralResolutionKind.map,
           _typeProvider.mapType2(_dynamicType, _dynamicType));
     }
@@ -272,9 +266,9 @@ class TypedLiteralResolver {
       DartType unwrappedContextType = unwrap(contextType);
       // TODO(brianwilkerson) Find out what the "greatest closure" is and use that
       // where [unwrappedContextType] is used below.
-      bool isIterable = _typeSystem.isSubtypeOf2(
+      bool isIterable = _typeSystem.isSubtypeOf(
           unwrappedContextType, _typeProvider.iterableForSetMapDisambiguation);
-      bool isMap = _typeSystem.isSubtypeOf2(
+      bool isMap = _typeSystem.isSubtypeOf(
           unwrappedContextType, _typeProvider.mapForSetMapDisambiguation);
       if (isIterable && !isMap) {
         return _LiteralResolution(
@@ -287,9 +281,10 @@ class TypedLiteralResolver {
     return _LiteralResolution(_LiteralResolutionKind.ambiguous, null);
   }
 
-  /// Return the resolution that is indicated by the given [arguments].
-  _LiteralResolution _fromTypeArguments(List<TypeAnnotation> arguments) {
-    if (arguments != null) {
+  /// Return the resolution that is indicated by the given [typeArgumentList].
+  _LiteralResolution _fromTypeArguments(TypeArgumentList typeArgumentList) {
+    if (typeArgumentList != null) {
+      NodeList<TypeAnnotation> arguments = typeArgumentList.arguments;
       if (arguments.length == 1) {
         return _LiteralResolution(_LiteralResolutionKind.set,
             _typeProvider.setType2(arguments[0].type));
@@ -300,12 +295,6 @@ class TypedLiteralResolver {
     }
     return _LiteralResolution(_LiteralResolutionKind.ambiguous, null);
   }
-
-  List<CollectionElement> _getListElements(ListLiteral node) =>
-      _migratableAstInfoProvider.getListElements(node);
-
-  List<CollectionElement> _getSetOrMapElements(SetOrMapLiteral node) =>
-      _migratableAstInfoProvider.getSetOrMapElements(node);
 
   _InferredCollectionElementTypeInformation _inferCollectionElementType(
       CollectionElement element) {
@@ -333,7 +322,7 @@ class TypedLiteralResolver {
       DartType expressionType = element.expression.staticType;
       bool isNull = expressionType.isDartCoreNull;
       if (!isNull && expressionType is InterfaceType) {
-        if (_typeSystem.isSubtypeOf2(
+        if (_typeSystem.isSubtypeOf(
             expressionType, _typeProvider.iterableForSetMapDisambiguation)) {
           InterfaceType iterableType = (expressionType as InterfaceTypeImpl)
               .asInstanceOf(_typeProvider.iterableElement);
@@ -341,7 +330,7 @@ class TypedLiteralResolver {
               elementType: iterableType.typeArguments[0],
               keyType: null,
               valueType: null);
-        } else if (_typeSystem.isSubtypeOf2(
+        } else if (_typeSystem.isSubtypeOf(
             expressionType, _typeProvider.mapForSetMapDisambiguation)) {
           InterfaceType mapType = (expressionType as InterfaceTypeImpl)
               .asInstanceOf(_typeProvider.mapElement);
@@ -389,7 +378,7 @@ class TypedLiteralResolver {
       parameters = [];
     } else {
       // Also use upwards information to infer the type.
-      elementTypes = _getListElements(node).map(_computeElementType).toList();
+      elementTypes = node.elements.map(_computeElementType).toList();
       var syntheticParameter = ParameterElementImpl.synthetic(
           'element', genericElementType, ParameterKind.POSITIONAL);
       parameters = List.filled(elementTypes.length, syntheticParameter);
@@ -447,7 +436,7 @@ class TypedLiteralResolver {
     var literalImpl = literal as SetOrMapLiteralImpl;
     DartType contextType = literalImpl.contextType;
     literalImpl.contextType = null; // Not needed anymore.
-    List<CollectionElement> elements = _getSetOrMapElements(literal);
+    NodeList<CollectionElement> elements = literal.elements;
     List<_InferredCollectionElementTypeInformation> inferredTypes = [];
     bool canBeAMap = true;
     bool mustBeAMap = false;
@@ -476,10 +465,10 @@ class TypedLiteralResolver {
     bool contextProvidesAmbiguityResolutionClues =
         contextType != null && contextType is! UnknownInferredType;
     bool contextIsIterable = contextProvidesAmbiguityResolutionClues &&
-        _typeSystem.isSubtypeOf2(
+        _typeSystem.isSubtypeOf(
             contextType, _typeProvider.iterableForSetMapDisambiguation);
     bool contextIsMap = contextProvidesAmbiguityResolutionClues &&
-        _typeSystem.isSubtypeOf2(
+        _typeSystem.isSubtypeOf(
             contextType, _typeProvider.mapForSetMapDisambiguation);
     if (contextIsIterable && !contextIsMap) {
       return _toSetType(literal, contextType, inferredTypes);
@@ -552,9 +541,6 @@ class TypedLiteralResolver {
       InferenceContext.setType(element.key, keyType);
       InferenceContext.setType(element.value, valueType);
     } else if (element is SpreadElement) {
-      if (_isNonNullableByDefault && element.isNullAware) {
-        iterableType = _typeSystem.makeNullable(iterableType);
-      }
       InferenceContext.setType(element.expression, iterableType);
     }
   }
@@ -595,13 +581,14 @@ class TypedLiteralResolver {
   }
 
   void _resolveListLiteral2(ListLiteral node) {
-    List<TypeAnnotation> typeArguments = node.typeArguments?.arguments;
+    TypeArgumentList typeArguments = node.typeArguments;
 
     // If we have explicit arguments, use them.
     if (typeArguments != null) {
       DartType elementType = _dynamicType;
-      if (typeArguments != null && typeArguments.length == 1) {
-        DartType argumentType = typeArguments[0].type;
+      NodeList<TypeAnnotation> arguments = typeArguments.arguments;
+      if (arguments != null && arguments.length == 1) {
+        DartType argumentType = arguments[0].type;
         if (argumentType != null) {
           elementType = argumentType;
         }
@@ -677,7 +664,7 @@ class TypedLiteralResolver {
       (node as SetOrMapLiteralImpl).becomeSet();
     }
     if (_strictInference &&
-        _getSetOrMapElements(node).isEmpty &&
+        node.elements.isEmpty &&
         InferenceContext.getContext(node) == null) {
       // We cannot infer the type of a collection literal with no elements, and
       // no context type. If there are any elements, inference has not failed,
@@ -831,7 +818,7 @@ class _InferredCollectionElementTypeInformation {
     } else if (second == null) {
       return first;
     } else {
-      return typeSystem.getLeastUpperBound(first, second);
+      return typeSystem.leastUpperBound(first, second);
     }
   }
 }

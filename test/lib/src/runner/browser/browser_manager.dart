@@ -8,15 +8,17 @@ import 'dart:convert';
 import 'package:async/async.dart';
 import 'package:pool/pool.dart';
 import 'package:stream_channel/stream_channel.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
 import 'package:test_api/src/backend/runtime.dart'; // ignore: implementation_imports
 import 'package:test_api/src/util/stack_trace_mapper.dart'; // ignore: implementation_imports
-import 'package:test_core/src/runner/application_exception.dart'; // ignore: implementation_imports
-import 'package:test_core/src/runner/environment.dart'; // ignore: implementation_imports
-import 'package:test_core/src/runner/plugin/platform_helpers.dart'; // ignore: implementation_imports
 import 'package:test_core/src/runner/runner_suite.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/environment.dart'; // ignore: implementation_imports
 import 'package:test_core/src/runner/suite.dart'; // ignore: implementation_imports
+
+import 'package:test_core/src/runner/application_exception.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/plugin/platform_helpers.dart'; // ignore: implementation_imports
 import 'package:test_core/src/util/io.dart'; // ignore: implementation_imports
-import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../executable_settings.dart';
 import 'browser.dart';
@@ -78,7 +80,7 @@ class BrowserManager {
   ///
   /// These are used to mark suites as debugging or not based on the browser's
   /// pings.
-  final _controllers = <RunnerSuiteController>{};
+  final _controllers = Set<RunnerSuiteController>();
 
   // A timer that's reset whenever we receive a message from the browser.
   //
@@ -107,7 +109,7 @@ class BrowserManager {
     // TODO(nweiz): Gracefully handle the browser being killed before the
     // tests complete.
     browser.onExit.then((_) {
-      throw ApplicationException('${runtime.name} exited before connecting.');
+      throw ApplicationException("${runtime.name} exited before connecting.");
     }).catchError((error, StackTrace stackTrace) {
       if (completer.isCompleted) return;
       completer.completeError(error, stackTrace);
@@ -125,7 +127,7 @@ class BrowserManager {
     return completer.future.timeout(Duration(seconds: 30), onTimeout: () {
       browser.close();
       throw ApplicationException(
-          'Timed out waiting for ${runtime.name} to connect.');
+          "Timed out waiting for ${runtime.name} to connect.");
     });
   }
 
@@ -147,7 +149,7 @@ class BrowserManager {
       case Runtime.internetExplorer:
         return InternetExplorer(url, settings: settings);
       default:
-        throw ArgumentError('$browser is not a browser.');
+        throw ArgumentError("$browser is not a browser.");
     }
   }
 
@@ -205,16 +207,16 @@ class BrowserManager {
       {StackTraceMapper mapper}) async {
     url = url.replace(
         fragment: Uri.encodeFull(jsonEncode({
-      'metadata': suiteConfig.metadata.serialize(),
-      'browser': _runtime.identifier
+      "metadata": suiteConfig.metadata.serialize(),
+      "browser": _runtime.identifier
     })));
 
     var suiteID = _suiteID++;
     RunnerSuiteController controller;
-    void closeIframe() {
+    closeIframe() {
       if (_closed) return;
       _controllers.remove(controller);
-      _channel.sink.add({'command': 'closeSuite', 'id': suiteID});
+      _channel.sink.add({"command": "closeSuite", "id": suiteID});
     }
 
     // The virtual channel will be closed when the suite is closed, in which
@@ -229,26 +231,17 @@ class BrowserManager {
 
     return await _pool.withResource<RunnerSuite>(() async {
       _channel.sink.add({
-        'command': 'loadSuite',
-        'url': url.toString(),
-        'id': suiteID,
-        'channel': suiteChannelID
+        "command": "loadSuite",
+        "url": url.toString(),
+        "id": suiteID,
+        "channel": suiteChannelID
       });
 
       try {
-        controller = deserializeSuite(
-            path,
-            currentPlatform(_runtime),
-            suiteConfig,
-            await _environment,
-            suiteChannel,
-            message, gatherCoverage: () async {
-          var browser = _browser;
-          if (browser is Chrome) return browser.gatherCoverage();
-          return {};
-        });
+        controller = deserializeSuite(path, currentPlatform(_runtime),
+            suiteConfig, await _environment, suiteChannel, message);
 
-        controller.channel('test.browser.mapper').sink.add(mapper?.serialize());
+        controller.channel("test.browser.mapper").sink.add(mapper?.serialize());
 
         _controllers.add(controller);
         return await controller.suite;
@@ -264,7 +257,7 @@ class BrowserManager {
     if (_pauseCompleter != null) return _pauseCompleter.operation;
 
     _pauseCompleter = CancelableCompleter(onCancel: () {
-      _channel.sink.add({'command': 'resume'});
+      _channel.sink.add({"command": "resume"});
       _pauseCompleter = null;
     });
 
@@ -272,22 +265,22 @@ class BrowserManager {
       _pauseCompleter = null;
     });
 
-    _channel.sink.add({'command': 'displayPause'});
+    _channel.sink.add({"command": "displayPause"});
 
     return _pauseCompleter.operation;
   }
 
   /// The callback for handling messages received from the host page.
   void _onMessage(Map message) {
-    switch (message['command'] as String) {
-      case 'ping':
+    switch (message["command"] as String) {
+      case "ping":
         break;
 
-      case 'restart':
+      case "restart":
         _onRestartController.add(null);
         break;
 
-      case 'resume':
+      case "resume":
         if (_pauseCompleter != null) _pauseCompleter.complete();
         break;
 
@@ -317,21 +310,16 @@ class BrowserManager {
 class _BrowserEnvironment implements Environment {
   final BrowserManager _manager;
 
-  @override
   final supportsDebugging = true;
 
-  @override
   final Uri observatoryUrl;
 
-  @override
   final Uri remoteDebuggerUrl;
 
-  @override
   final Stream onRestart;
 
   _BrowserEnvironment(this._manager, this.observatoryUrl,
       this.remoteDebuggerUrl, this.onRestart);
 
-  @override
   CancelableOperation displayPause() => _manager._displayPause();
 }

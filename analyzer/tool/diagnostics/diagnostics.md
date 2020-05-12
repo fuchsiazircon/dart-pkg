@@ -57,22 +57,6 @@ contexts:
   }
   ```
 
-### Potentially non-nullable
-
-A type is _potentially non-nullable_ if it's either explicitly non-nullable or
-if it's a type parameter.
-
-A type is explicitly non-nullable if it is a type name that is not followed by a
-question mark. Note that there are a few types that are always nullable, such as
-`Null` and `dynamic`, and that `FutureOr` is only non-nullable if it is not
-followed by a question mark _and_ the type argument is non-nullable (such as
-`FutureOr<String>`).
-
-Type parameters are potentially non-nullable because the actual runtime type
-(the type specified as a type argument) might be non-nullable. For example,
-given a declaration of `class C<T> {}`, the type `C` could be used with a
-non-nullable type argument as in `C<int>`.
-
 ## Diagnostics
 
 The analyzer produces the following diagnostics for code that
@@ -89,7 +73,7 @@ The analyzer produces this diagnostic when an inherited member is
 referenced using `super`, but there is no concrete implementation of the
 member in the superclass chain. Abstract members can't be invoked.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `B` doesn't inherit a
 concrete implementation of `a`:
@@ -128,7 +112,7 @@ The analyzer produces this diagnostic when none of the extensions has an
 extended type that's more specific than the extended types of all of the
 other extensions, making the reference to the member ambiguous.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because there's no way to
 choose between the member in `E1` and the member in `E2`:
@@ -177,7 +161,7 @@ _The name '{0}' is defined in the libraries {1}._
 The analyzer produces this diagnostic when a name is referenced that is
 declared in two or more imported libraries.
 
-#### Examples
+#### Example
 
 Given a library (`a.dart`) that defines a class (`C` in this example):
 
@@ -254,7 +238,7 @@ spread have the type `Iterable` and others have the type `Map`, making it
 impossible for the analyzer to determine whether you are writing a map
 literal or a set literal.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -306,7 +290,7 @@ This diagnostic is produced when none of the expressions being spread have
 a type that allows the analyzer to decide whether you were writing a map
 literal or a set literal.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -370,7 +354,7 @@ _The argument type '{0}' can't be assigned to the parameter type '{1}'._
 The analyzer produces this diagnostic when the static type of an argument
 can't be assigned to the static type of the corresponding parameter.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because a `num` can't be
 assigned to a `String`:
@@ -425,7 +409,7 @@ The analyzer produces this diagnostic when it finds an invocation of a
 setter, but there's no setter because the field with the same name was
 declared to be `final` or `const`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `v` is final:
 
@@ -454,41 +438,6 @@ f(C c) {
 }
 {% endprettify %}
 
-### assignment_to_final_local
-
-_The final variable '{0}' can only be set once._
-
-#### Description
-
-The analyzer produces this diagnostic when a local variable that was
-declared to be final is assigned after it was initialized.
-
-#### Examples
-
-The following code produces this diagnostic because `x` is final, so it
-can't have a value assigned to it after it was initialized:
-
-{% prettify dart %}
-void f() {
-  final x = 0;
-  [!x!] = 3;
-  print(x);
-}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the keyword `final`, and replace it with `var` if there's no type
-annotation:
-
-{% prettify dart %}
-void f() {
-  var x = 0;
-  x = 3;
-  print(x);
-}
-{% endprettify %}
-
 ### assignment_to_final_no_setter
 
 _There isn’t a setter named '{0}' in class '{1}'._
@@ -499,7 +448,7 @@ The analyzer produces this diagnostic when a reference to a setter is
 found; there is no setter defined for the type; but there is a getter
 defined with the same name.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because there is no setter
 named `x` in `C`, but there is a getter named `x`:
@@ -545,110 +494,6 @@ void f(C c) {
 }
 {% endprettify %}
 
-### assignment_to_method
-
-_Methods can't be assigned a value._
-
-#### Description
-
-The analyzer produces this diagnostic when the target of an assignment is a
-method.
-
-#### Examples
-
-The following code produces this diagnostic because `f` can't be assigned a
-value because it's a method:
-
-{% prettify dart %}
-class C {
-  void f() {}
-
-  void g() {
-    [!f!] = null;
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-Rewrite the code so that there isn't an assignment to a method.
-
-### body_might_complete_normally
-
-_The body might complete normally, causing 'null' to be returned, but the return
-type is a potentially non-nullable type._
-
-#### Description
-
-The analyzer produces this diagnostic when a method or function has a
-return type that's <a href=”#potentially-non-nullable”>potentially
-non-nullable</a> but would implicitly return `null` if control reached the
-end of the function.
-
-#### Example
-
-The following code produces this diagnostic because the method `m` has an
-implicit return of `null` inserted at the end of the method, but the method
-is declared to not return `null`:
-
-{% prettify dart %}
-class C {
-  int [!m!](int t) {
-    print(t);
-  }
-}
-{% endprettify %}
-
-The following code produces this diagnostic because the method `m` has an
-implicit return of `null` inserted at the end of the method, but because
-the class `C` can be instantiated with a non-nullable type argument, the
-method is effectively declared to not return `null`:
-
-{% prettify dart %}
-class C<T> {
-  T [!m!](T t) {
-    print(t);
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If there's a reasonable value that can be returned, then add a return
-statement at the end of the method:
-
-{% prettify dart %}
-class C<T> {
-  T m(T t) {
-    print(t);
-    return t;
-  }
-}
-{% endprettify %}
-
-If the method won't reach the implicit return, then add a throw at the end
-of the method:
-
-{% prettify dart %}
-class C<T> {
-  T m(T t) {
-    print(t);
-    throw '';
-  }
-}
-{% endprettify %}
-
-If the method intentionally returns `null` at the end, then change the
-return type so that it's valid to return `null`:
-
-{% prettify dart %}
-class C<T> {
-  T? m(T t) {
-    print(t);
-  }
-}
-{% endprettify %}
-
 ### built_in_identifier_as_extension_name
 
 _The built-in identifier '{0}' can't be used as an extension name._
@@ -658,7 +503,7 @@ _The built-in identifier '{0}' can't be used as an extension name._
 The analyzer produces this diagnostic when the name of an extension is a
 built-in identifier. Built-in identifiers can’t be used as extension names.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `mixin` is a built-in
 identifier:
@@ -671,126 +516,6 @@ extension [!mixin!] on int {}
 
 Choose a different name for the extension.
 
-### built_in_identifier_as_type
-
-_The built-in identifier '{0}' can't be used as a type._
-
-#### Description
-
-The analyzer produces this diagnostic when a built-in identifier is used
-where a type name is expected.
-
-#### Examples
-
-The following code produces this diagnostic because `import` can't be used
-as a type because it's a built-in identifier:
-
-{% prettify dart %}
-[!import!]<int> x;
-{% endprettify %}
-
-#### Common fixes
-
-Replace the built-in identifier with the name of a valid type:
-
-{% prettify dart %}
-List<int> x;
-{% endprettify %}
-
-### case_block_not_terminated
-
-_The last statement of the 'case' should be 'break', 'continue', 'rethrow',
-'return', or 'throw'._
-
-#### Description
-
-The analyzer produces this diagnostic when the last statement in a case
-block isn't one of the required terminators: `break`, `continue`,
-`rethrow`, `return`, or `throw`.
-
-#### Examples
-
-The following code produces this diagnostic because the case block ends
-with an assignment:
-
-{% prettify dart %}
-void f(int x) {
-  switch (x) {
-    [!case!] 0:
-      x += 2;
-    default:
-      x += 1;
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-Add one of the required terminators:
-
-{% prettify dart %}
-void f(int x) {
-  switch (x) {
-    case 0:
-      x += 2;
-      break;
-    default:
-      x += 1;
-  }
-}
-{% endprettify %}
-
-### case_expression_type_is_not_switch_expression_subtype
-
-_The switch case expression type '{0}' must be a subtype of the switch
-expression type '{1}'._
-
-#### Description
-
-The analyzer produces this diagnostic when the expression following `case`
-in a switch statement has a static type that isn't a subtype of the static
-type of the expression following `switch`.
-
-#### Example
-
-The following code produces this diagnostic because `1` is an `int`, which
-isn't a subtype of `String` (the type of `s`):
-
-{% prettify dart %}
-void f(String s) {
-  switch (s) {
-    case [!1!]:
-      break;
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the value of the case expression is wrong, then change the case
-expression so that it has the required type:
-
-{% prettify dart %}
-void f(String s) {
-  switch (s) {
-    case '1':
-      break;
-  }
-}
-{% endprettify %}
-
-If the value of the case expression is correct, then change the switch
-expression to have the required type:
-
-{% prettify dart %}
-void f(int s) {
-  switch (s) {
-    case 1:
-      break;
-  }
-}
-{% endprettify %}
-
 ### cast_to_non_type
 
 _The name '{0}' isn't a type, so it can't be used in an 'as' expression._
@@ -800,7 +525,7 @@ _The name '{0}' isn't a type, so it can't be used in an 'as' expression._
 The analyzer produces this diagnostic when the name following the `as` in a
 cast expression is defined to be something other than a type.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` is a variable, not
 a type:
@@ -829,7 +554,7 @@ The analyzer produces this diagnostic when a member of a concrete class is
 found that doesn't have a concrete implementation. Concrete classes aren't
 allowed to contain abstract members.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `m` is an abstract
 method but `C` isn't an abstract class:
@@ -860,52 +585,6 @@ abstract class C {
 }
 {% endprettify %}
 
-### const_constructor_with_non_final_field
-
-_Can't define a const constructor for a class with non-final fields._
-
-#### Description
-
-The analyzer produces this diagnostic when a constructor is marked as a
-const constructor, but the constructor is defined in a class that has at
-least one non-final instance field (either directly or by inheritance).
-
-#### Examples
-
-The following code produces this diagnostic because the field `x` isn't
-final:
-
-{% prettify dart %}
-class C {
-  int x;
-
-  const [!C!](this.x);
-}
-{% endprettify %}
-
-#### Common fixes
-
-If it's possible to mark all of the fields as final, then do so:
-
-{% prettify dart %}
-class C {
-  final int x;
-
-  const C(this.x);
-}
-{% endprettify %}
-
-If it isn't possible to mark all of the fields as final, then remove the
-keyword `const` from the constructor:
-
-{% prettify dart %}
-class C {
-  int x;
-
-  C(this.x);
-}
-{% endprettify %}
-
 ### const_initialized_with_non_constant_value
 
 _Const variables must be initialized with a constant value._
@@ -916,7 +595,7 @@ The analyzer produces this diagnostic when a value that isn't statically
 known to be a constant is assigned to a variable that's declared to be a
 'const' variable.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` isn't declared to
 be `const`:
@@ -953,7 +632,7 @@ _Only static fields can be declared as const._
 The analyzer produces this diagnostic when an instance field is marked as
 being const.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` is an instance
 field:
@@ -992,7 +671,7 @@ _The constant '{0}' must be initialized._
 The analyzer produces this diagnostic when a variable that is declared to
 be a constant doesn't have an initializer.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `c` isn't initialized:
 
@@ -1018,7 +697,7 @@ The analyzer produces this diagnostic when the expression of a spread
 operator in a constant list or set evaluates to something other than a list
 or a set.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the value of `list1` is
 `null`, which is neither a list nor a set:
@@ -1047,7 +726,7 @@ _A map is expected in this spread._
 The analyzer produces this diagnostic when the expression of a spread
 operator in a constant map evaluates to something other than a map.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the value of `map1` is
 `null`, which isn't a map:
@@ -1075,7 +754,7 @@ _The constructor being called isn't a const constructor._
 The analyzer produces this diagnostic when the keyword `const` is used to
 invoke a constructor that isn't marked with `const`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the constructor in `A`
 isn't a const constructor:
@@ -1121,7 +800,7 @@ _Arguments of a constant creation must be constant expressions._
 The analyzer produces this diagnostic when a const constructor is invoked
 with an argument that isn't a constant expression.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `i` isn't a constant:
 
@@ -1155,7 +834,7 @@ _Dead code._
 The analyzer produces this diagnostic when code is found that won't be
 executed because execution will never reach the code.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the invocation of
 `print` occurs after the function has returned:
@@ -1211,7 +890,7 @@ or `on Object catch (e)`. The first catch clause that matches the thrown
 object is selected, and both of those forms will match any object, so no
 catch clauses that follow them will be selected.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -1262,7 +941,7 @@ that matches the thrown object is selected, and the earlier clause l always
 matches anything matchable by the highlighted clause, so the highlighted
 clause will never be selected.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -1299,160 +978,6 @@ void f() {
 }
 {% endprettify %}
 
-### dead_null_aware_expression
-
-_The left operand can't be null, so the right operand is never executed._
-
-#### Description
-
-The analyzer produces this diagnostic in two cases.
-
-The first is when the left operand of an `??` operator can't be `null`.
-The right operand is only evaluated if the left operand has the value
-`null`, and because the left operand can't be `null`, the right operand is
-never evaluated.
-
-The second is when the left-hand side of an assignment using the `??=`
-operator can't be `null`. The right-hand side is only evaluated if the
-left-hand side has the value `null`, and because the left-hand side can't
-be `null`, the right-hand side is never evaluated.
-
-#### Example
-
-The following code produces this diagnostic because `x` can't be `null`:
-
-{% prettify dart %}
-int f(int x) {
-  return x ?? [!0!];
-}
-{% endprettify %}
-
-The following code produces this diagnostic because `f` can't be `null`:
-
-{% prettify dart %}
-class C {
-  int f = -1;
-
-  void m(int x) {
-    f ??= [!x!];
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the diagnostic is reported for an `??` operator, then remove the `??`
-operator and the right operand:
-
-{% prettify dart %}
-int f(int x) {
-  return x;
-}
-{% endprettify %}
-
-If the diagnostic is reported for an assignment, and the assignment isn't
-needed, then remove the assignment:
-
-{% prettify dart %}
-class C {
-  int f = -1;
-
-  void m(int x) {
-  }
-}
-{% endprettify %}
-
-If the assignment is needed, but should be based on a different condition,
-then rewrite the code to use `=` and the different condition:
-
-{% prettify dart %}
-class C {
-  int f = -1;
-
-  void m(int x) {
-    if (f < 0) {
-      f = x;
-    }
-  }
-}
-{% endprettify %}
-
-### default_list_constructor
-
-_Calling the default 'List' constructor causes an error._
-
-#### Description
-
-The analyzer produces this diagnostic when it finds a use of the default
-constructor for the class `List` in code that has opted in to null safety.
-
-#### Example
-
-Assuming the following code is opted in to null safety, it produces this
-diagnostic because it uses the default `List` constructor:
-
-{% prettify dart %}
-var l = [!List<int>!]();
-{% endprettify %}
-
-#### Common fixes
-
-If no initial size is provided, then convert the code to use a list
-literal:
-
-{% prettify dart %}
-var l = <int>[];
-{% endprettify %}
-
-If an initial size needs to be provided and there is a single reasonable
-initial value for the elements, then use `List.filled`:
-
-{% prettify dart %}
-var l = List.filled(3, 0);
-{% endprettify %}
-
-If an initial size needs to be provided but each element needs to be
-computed, then use `List.generate`:
-
-{% prettify dart %}
-var l = List.generate(3, (i) => i);
-{% endprettify %}
-
-### definitely_unassigned_late_local_variable
-
-_The late local variable '{0}' is definitely unassigned at this point._
-
-#### Description
-
-The analyzer produces this diagnostic when
-[definite assignment](https://github.com/dart-lang/language/blob/master/resources/type-system/flow-analysis.md)
-analysis shows that a local variable that's marked as `late` is read before
-being assigned.
-
-#### Example
-
-The following code produces this diagnostic because `x` was not assigned a
-value before being read:
-
-{% prettify dart %}
-void f(bool b) {
-  late int x;
-  print([!x!]);
-}
-{% endprettify %}
-
-#### Common fixes
-
-Assign a value to the variable before reading from it:
-
-{% prettify dart %}
-void f(bool b) {
-  late int x;
-  x = b ? 1 : 0;
-  print(x);
-}
-{% endprettify %}
-
 ### deprecated_member_use
 
 _'{0}' is deprecated and shouldn't be used._
@@ -1464,7 +989,7 @@ _'{0}' is deprecated and shouldn't be used. {1}._
 The analyzer produces this diagnostic when a deprecated library or class
 member is used in a different package.
 
-#### Examples
+#### Example
 
 If the method `m` in the class `C` is annotated with `@deprecated`, then
 the following code produces this diagnostic:
@@ -1491,7 +1016,7 @@ _'{0}' is deprecated and shouldn't be used. {1}._
 The analyzer produces this diagnostic when a deprecated library member or
 class member is used in the same package in which it's declared.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` is deprecated:
 
@@ -1507,84 +1032,6 @@ The fix depends on what's been deprecated and what the replacement is. The
 documentation for deprecated declarations should indicate what code to use
 in place of the deprecated code.
 
-### duplicate_constructor
-
-_The constructor with name '{0}' is already defined._
-
-_The default constructor is already defined._
-
-#### Description
-
-The analyzer produces this diagnostic when a class declares more than one
-unnamed constructor or when it declares more than one constructor with the
-same name.
-
-#### Examples
-
-The following code produces this diagnostic because there are two
-declarations for the unnamed constructor:
-
-{% prettify dart %}
-class C {
-  C();
-
-  [!C!]();
-}
-{% endprettify %}
-
-The following code produces this diagnostic because there are two
-declarations for the constructor named `m`:
-
-{% prettify dart %}
-class C {
-  C.m();
-
-  [!C.m!]();
-}
-{% endprettify %}
-
-#### Common fixes
-
-If there are multiple unnamed constructors and all of the constructors are
-needed, then give all of them, or all except one of them, a name:
-
-{% prettify dart %}
-class C {
-  C();
-
-  C.n();
-}
-{% endprettify %}
-
-If there are multiple unnamed constructors and all except one of them are
-unneeded, then remove the constructors that aren't needed:
-
-{% prettify dart %}
-class C {
-  C();
-}
-{% endprettify %}
-
-If there are multiple named constructors and all of the constructors are
-needed, then rename all except one of them:
-
-{% prettify dart %}
-class C {
-  C.m();
-
-  C.n();
-}
-{% endprettify %}
-
-If there are multiple named constructors and all except one of them are
-unneeded, then remove the constructorsthat aren't needed:
-
-{% prettify dart %}
-class C {
-  C.m();
-}
-{% endprettify %}
-
 ### duplicate_definition
 
 _The name '{0}' is already defined._
@@ -1594,7 +1041,7 @@ _The name '{0}' is already defined._
 The analyzer produces this diagnostic when a name is declared, and there is
 a previous declaration with the same name in the same scope.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name `x` is
 declared twice:
@@ -1623,7 +1070,7 @@ The analyzer produces this diagnostic when an import directive is found
 that is the same as an import before it in the file. The second import
 doesn’t add value and should be removed.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -1644,59 +1091,9 @@ import 'package:meta/meta.dart';
 @sealed class C {}
 {% endprettify %}
 
-### duplicate_named_argument
-
-_The argument for the named parameter '{0}' was already specified._
-
-#### Description
-
-The analyzer produces this diagnostic when an invocation has two or more
-named arguments that have the same name.
-
-#### Examples
-
-The following code produces this diagnostic because there are two arguments
-with the name `a`:
-
-{% prettify dart %}
-void f(C c) {
-  c.m(a: 0, [!a!]: 1);
-}
-
-class C {
-  void m({int a, int b}) {}
-}
-{% endprettify %}
-
-#### Common fixes
-
-If one of the arguments should have a different name, then change the name:
-
-{% prettify dart %}
-void f(C c) {
-  c.m(a: 0, b: 1);
-}
-
-class C {
-  void m({int a, int b}) {}
-}
-{% endprettify %}
-
-If one of the arguments is wrong, then remove it:
-
-{% prettify dart %}
-void f(C c) {
-  c.m(a: 1);
-}
-
-class C {
-  void m({int a, int b}) {}
-}
-{% endprettify %}
-
 ### equal_elements_in_const_set
 
-_Two elements in a constant set literal can't be equal._
+_Two values in a constant set can't be equal._
 
 #### Description
 
@@ -1704,7 +1101,7 @@ The analyzer produces this diagnostic when two elements in a constant set
 literal have the same value. The set can only contain each value once,
 which means that one of the values is unnecessary.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the string `'a'` is
 specified twice:
@@ -1736,7 +1133,7 @@ same as a previous key in the same map. If two keys are the same, then the
 second value would overwrite the first value, which makes having both pairs
 pointless.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the key `1` is used
 twice:
@@ -1765,56 +1162,6 @@ Note that literal maps preserve the order of their entries, so the choice
 of which entry to remove might affect the order in which keys and values
 are returned by an iterator.
 
-### export_legacy_symbol
-
-_The symbol '{0}' is defined in a legacy library, and can't be re-exported from
-a non-nullable by default library._
-
-#### Description
-
-The analyzer produces this diagnostic when a library that was opted in to
-null safety exports another library, and the exported library is opted out
-of null safety.
-
-#### Example
-
-Given a library that is opted out of null safety:
-
-{% prettify dart %}
-// @dart = 2.9
-String s;
-{% endprettify %}
-
-The following code produces this diagnostic because it's exporting symbols
-from an opted-out library:
-
-{% prettify dart %}
-export [!'optedOut.dart'!];
-
-class C {}
-{% endprettify %}
-
-#### Common fixes
-
-If you're able to do so, migrate the exported library so that it doesn't
-need to opt out:
-
-{% prettify dart %}
-String? s;
-{% endprettify %}
-
-If you can't migrate the library, then remove the export:
-
-{% prettify dart %}
-class C {}
-{% endprettify %}
-
-If the exported library (the one that is opted out) itself exports an
-opted-in library, then it's valid for your library to indirectly export the
-symbols from the opted-in library. You can do so by adding a hide
-combinator to the export directive in your library that hides all of the
-names declared in the opted-out library.
-
 ### expression_in_map
 
 _Expressions can't be used in a map literal._
@@ -1824,9 +1171,9 @@ _Expressions can't be used in a map literal._
 The analyzer produces this diagnostic when the analyzer finds an
 expression, rather than a map entry, in what appears to be a map literal.
 
-#### Examples
+#### Example
 
-The following code produces this diagnostic:
+The following code generates this diagnostic:
 
 {% prettify dart %}
 var map = <String, int>{'a': 0, 'b': 1, [!'c'!]};
@@ -1851,7 +1198,7 @@ _Classes can only extend other classes._
 The analyzer produces this diagnostic when an extends clause contains a
 name that is declared to be something other than a class.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` is declared to be a
 function:
@@ -1896,7 +1243,7 @@ the name of a class can be used to refer to the instance of `Type`
 representing the type of the class. Extensions, on the other hand, don't
 define a type and can't be used as a type literal.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `E` is an extension:
 
@@ -1934,7 +1281,7 @@ name. The instance member and the static member can't have the same name
 because it's unclear which member is being referenced by an unqualified use
 of the name within the body of the extension.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name `a` is being
 used for two different members:
@@ -1966,7 +1313,7 @@ _Extensions can't declare abstract members._
 The analyzer produces this diagnostic when an abstract declaration is
 declared in an extension. Extensions can declare only concrete members.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the method `a` doesn't
 have a body:
@@ -1992,7 +1339,7 @@ found in an extension. It isn't valid to define a constructor because
 extensions aren't classes, and it isn't possible to create an instance of
 an extension.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because there is a constructor
 declaration in `E`:
@@ -2017,7 +1364,7 @@ The analyzer produces this diagnostic when an instance field declaration is
 found in an extension. It isn't valid to define an instance field because
 extensions can only add behavior, not state.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `s` is an instance
 field:
@@ -2045,7 +1392,7 @@ declares a member with the same name as a member declared in the class
 `Object`. Such a member can never be used because the member in `Object` is
 always found first.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `toString` is defined
 by `Object`:
@@ -2079,7 +1426,7 @@ target of the invocation of a static member. Similar to static members in
 classes, the static members of an extension should be accessed using the
 name of the extension, not an extension override.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `m` is static:
 
@@ -2117,7 +1464,7 @@ the extended type '{1}'._
 The analyzer produces this diagnostic when the argument to an extension
 override isn't assignable to the type being extended by the extension.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `3` isn't a `String`:
 
@@ -2161,7 +1508,7 @@ that isn't being used to access one of the members of the extension. The
 extension override syntax doesn't have any runtime semantics; it only
 controls which member is selected at compile time.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `E(i)` isn't an
 expression:
@@ -2215,7 +1562,7 @@ the target of a cascade expression. The value of a cascade expression
 `e..m` is the value of the target `e`, but extension overrides are not
 expressions and don't have a value.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `E(3)` isn't an
 expression:
@@ -2254,7 +1601,7 @@ _Too many positional arguments: {0} expected, but {1} found._
 The analyzer produces this diagnostic when a method or function invocation
 has more positional arguments than the method or function allows.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` defines 2
 parameters but is invoked with 3 arguments:
@@ -2287,7 +1634,7 @@ The analyzer produces this diagnostic when a method or function invocation
 has more positional arguments than the method or function allows, but the
 method or function defines named parameters.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` defines 2
 positional parameters but has a named parameter that could be used for the
@@ -2331,7 +1678,7 @@ _The final variable '{0}' must be initialized._
 The analyzer produces this diagnostic when a final field or variable isn't
 initialized.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` doesn't have an
 initializer:
@@ -2386,7 +1733,7 @@ that doesn't initialize those fields. All final instance fields must be
 initialized when the instance is created, either by the field's initializer
 or by the constructor.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -2469,7 +1816,7 @@ _The type '{0}' used in the 'for' loop must implement {1}._
 The analyzer produces this diagnostic when the expression following `in` in
 a for-in loop has a type that isn't a subclass of `Iterable`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `m` is a `Map`, and
 `Map` isn't a subclass of `Iterable`:
@@ -2504,7 +1851,7 @@ The analyzer produces this diagnostic when a name used in the implements
 clause of a class or mixin declaration is defined to be something other
 than a class or mixin.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` is a variable
 rather than a class or mixin:
@@ -2537,7 +1884,7 @@ _'{0}' can only be implemented once._
 The analyzer produces this diagnostic when a single class is specified more
 than once in an implements clause.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `A` is in the list
 twice:
@@ -2565,7 +1912,7 @@ _Only static members can be accessed in initializers._
 The analyzer produces this diagnostic when it finds a reference to an
 instance member in a constructor's initializer list.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `defaultX` is an
 instance member:
@@ -2618,7 +1965,7 @@ field that isn't declared in the class containing the constructor.
 Constructors can't initialize fields that aren't declared and fields that
 are inherited from superclasses.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the initializer is
 initializing `x`, but `x` isn't a field in the class:
@@ -2666,7 +2013,7 @@ found in a constructor in a class that doesn't declare the field being
 initialized. Constructors can't initialize fields that aren't declared and
 fields that are inherited from superclasses.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the field `x` isn't
 defined:
@@ -2725,44 +2072,6 @@ class C {
 }
 {% endprettify %}
 
-### instance_access_to_static_member
-
-_Static {1} '{0}' can't be accessed through an instance._
-
-#### Description
-
-The analyzer produces this diagnostic when an access operator is used to
-access a static member through an instance of the class.
-
-#### Examples
-
-The following code produces this diagnostic because `zero` is a static
-field, but it’s being accessed as if it were an instance field:
-
-{% prettify dart %}
-void f(C c) {
-  c.[!zero!];
-}
-
-class C {
-  static int zero = 0;
-}
-{% endprettify %}
-
-#### Common fixes
-
-Use the class to access the static member:
-
-{% prettify dart %}
-void f(C c) {
-  C.zero;
-}
-
-class C {
-  static int zero = 0;
-}
-{% endprettify %}
-
 ### instance_member_access_from_factory
 
 _Instance members can't be accessed from a factory constructor._
@@ -2777,7 +2086,7 @@ the body of the constructor is executed, so the instance can be bound to
 factory constructor, the instance isn't created before executing the body,
 so `this` can't be used to reference it.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` isn't in scope in
 the factory constructor:
@@ -2815,7 +2124,7 @@ _Instance members can't be accessed from a static method._
 The analyzer produces this diagnostic when a static method contains an
 unqualified reference to an instance member.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the instance field `x`
 is being referenced in a static method:
@@ -2869,7 +2178,7 @@ invocation and the constructor is declared in an abstract class. Even
 though you can't create an instance of an abstract class, abstract classes
 can declare constructors that can be invoked by subclasses.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `C` is an abstract
 class:
@@ -2895,7 +2204,7 @@ The analyzer produces this diagnostic when the static type of an expression
 that is assigned to a variable isn't assignable to the type of the
 variable.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the type of the
 initializer (`int`) isn't assignable to the type of the variable
@@ -2939,7 +2248,7 @@ have exactly one argument. The argument is the expression used to compute
 the value of `this` within the extension method, so there must be one
 argument.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because there are no arguments:
 
@@ -2990,7 +2299,7 @@ immediately enclosing class._
 The analyzer produces this diagnostic when the name of a factory
 constructor isn't the same as the name of the surrounding class.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name of the factory
 constructor (`A`) isn't the same as the surrounding class (`C`):
@@ -2999,7 +2308,7 @@ constructor (`A`) isn't the same as the surrounding class (`C`):
 class A {}
 
 class C {
-  factory [!A!]() => throw 0;
+  factory [!A!]() => null;
 }
 {% endprettify %}
 
@@ -3012,7 +2321,7 @@ the factory:
 class A {}
 
 class C {
-  factory C() => throw 0;
+  factory C() => null;
 }
 {% endprettify %}
 
@@ -3021,7 +2330,7 @@ factory to that class:
 
 {% prettify dart %}
 class A {
-  factory A() => throw 0;
+  factory A() => null;
 }
 
 class C {}
@@ -3035,7 +2344,7 @@ a static method:
 class A {}
 
 class C {
-  static A a() => throw 0;
+  static A a() => null;
 }
 {% endprettify %}
 
@@ -3048,7 +2357,7 @@ _Only const constructors can have the `@literal` annotation._
 The analyzer produces this diagnostic when the `@literal` annotation is
 applied to anything other than a const constructor.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the constructor is not
 a `const` constructor:
@@ -3096,48 +2405,6 @@ annotation:
 var x;
 {% endprettify %}
 
-### invalid_null_aware_operator
-
-_The target expression can't be null, so the null-aware operator '{0}' can't be
-used._
-
-#### Description
-
-The analyzer produces this diagnostic when a null-aware operator (`?.`,
-`?..`, `?[`, `?..[`, or `...?`) is used on a target that's known to be
-non-nullable.
-
-#### Example
-
-The following code produces this diagnostic because `s` can't be `null`:
-
-{% prettify dart %}
-int? getLength(String s) {
-  return s[!?.!]length;
-}
-{% endprettify %}
-
-The following code produces this diagnostic because `a` can't be `null`:
-
-{% prettify dart %}
-var a = [];
-var b = [[!...?!]a];
-{% endprettify %}
-
-#### Common fixes
-
-Replace the null-aware operator with a non-null-aware equivalent, such as
-replacing '?.' with  '.':
-
-{% prettify dart %}
-int getLength(String s) {
-  return s.length;
-}
-{% endprettify %}
-
-(Note that the return type was also changed to be non-nullable, which might
-not be appropriate in some cases.)
-
 ### invalid_override
 
 _'{1}.{0}' ('{2}') isn't a valid override of '{3}.{0}' ('{4}')._
@@ -3155,7 +2422,7 @@ override is valid if all of these are true:
 * The return type of the override is assignable to the return type of the
   overridden member.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the type of the
 parameter `s` (`String`) isn't assignable to the type of the parameter `i`
@@ -3210,7 +2477,7 @@ instance method or a generative constructor. The reserved word `this` is
 only defined in the context of an instance method or a generative
 constructor.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `v` is a top-level
 variable:
@@ -3232,28 +2499,6 @@ C f(C c) => c;
 class C {}
 {% endprettify %}
 
-### invalid_uri
-
-_Invalid URI syntax: '{0}'._
-
-#### Description
-
-The analyzer produces this diagnostic when a URI in a directive doesn't
-conform to the syntax of a valid URI.
-
-#### Examples
-
-The following code produces this diagnostic because `'#'` isn't a valid
-URI:
-
-{% prettify dart %}
-import [!'#'!];
-{% endprettify %}
-
-#### Common fixes
-
-Replace the invalid URI with a valid URI.
-
 ### invalid_use_of_covariant_in_extension
 
 _Can't have modifier '#lexeme' in an extension._
@@ -3265,7 +2510,7 @@ extension uses the keyword `covariant` in the declaration of a parameter.
 Extensions aren't classes and don't have subclasses, so the keyword serves
 no purpose.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `i` is marked as being
 covariant:
@@ -3286,37 +2531,6 @@ extension E on String {
 }
 {% endprettify %}
 
-### invalid_use_of_null_value
-
-_An expression whose value is always 'null' can't be dereferenced._
-
-#### Description
-
-The analyzer produces this diagnostic when an expression whose value will
-always be `null` is dererenced.
-
-#### Example
-
-The following code produces this diagnostic because `x` will always be
-`null`:
-
-{% prettify dart %}
-int f(Null x) {
-  return [!x!].length;
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the value is allowed to be something other than `null`, then change the
-type of the expression:
-
-{% prettify dart %}
-int f(String? x) {
-  return x!.length;
-}
-{% endprettify %}
-
 ### invalid_visibility_annotation
 
 _The member '{0}' is annotated with '{1}', but this annotation is only
@@ -3327,7 +2541,7 @@ meaningful on declarations of public members._
 The analyzer produces this diagnostic when either the `@visibleForTemplate`
 or `@visibleForTesting` annotation is applied to a non-public declaration.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -3372,7 +2586,7 @@ used in an invocation._
 The analyzer produces this diagnostic when an extension override is used to
 invoke a function but the extension doesn't declare a `call` method.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the extension `E`
 doesn't define a `call` method:
@@ -3415,7 +2629,7 @@ The analyzer produces this diagnostic when it finds a function invocation,
 but the name of the function being invoked is defined to be something other
 than a function.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `Binary` is the name of
 a function type, not a function:
@@ -3442,7 +2656,7 @@ The analyzer produces this diagnostic when a function invocation is found,
 but the name being referenced isn't the name of a function, or when the
 expression computing the function doesn't compute a function.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` isn't a function:
 
@@ -3488,7 +2702,7 @@ _The element type '{0}' can't be assigned to the list type '{1}'._
 The analyzer produces this diagnostic when the type of an element in a list
 literal isn't assignable to the element type of the list.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `2.5` is a double, and
 the list can hold only integers:
@@ -3528,7 +2742,7 @@ _Map entries can only be used in a map literal._
 The analyzer produces this diagnostic when a map entry (a key/value pair)
 is found in a set literal.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the literal has a map
 entry even though it's a set literal:
@@ -3567,7 +2781,7 @@ _The element type '{0}' can't be assigned to the map key type '{1}'._
 The analyzer produces this diagnostic when a key of a key-value pair in a
 map literal has a type that isn't assignable to the key type of the map.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `2` is an `int`, but
 the keys of the map are required to be `String`s:
@@ -3601,7 +2815,7 @@ The analyzer produces this diagnostic when a value of a key-value pair in a
 map literal has a type that isn't assignable to the the value type of the
 map.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `2` is an `int`, but/
 the values of the map are required to be `String`s:
@@ -3625,59 +2839,6 @@ If the type of the value is correct, then change the value type of the map:
 var m = <String, int>{'a' : 2};
 {% endprettify %}
 
-### missing_default_value_for_parameter
-
-_The parameter '{0}' can't have a value of 'null' because of its type, and no
-non-null default value is provided._
-
-#### Description
-
-The analyzer produces this diagnostic when an optional parameter, whether
-positional or named, has a <a href=”#potentially-non-nullable”>potentially
-non-nullable</a> type and doesn't specify a default value. Optional
-parameters that have no explicit default value have an implicit default
-value of `null`. If the type of the parameter doesn't allow the parameter
-to have a value of `null`, then the implicit default value isn't valid.
-
-#### Example
-
-The following code produces this diagnostic because `x` can't be `null`,
-and no non-`null` default value is specified:
-
-{% prettify dart %}
-void f([int [!x!]]) {}
-{% endprettify %}
-
-As does this:
-
-{% prettify dart %}
-void g({int [!x!]}) {}
-{% endprettify %}
-
-#### Common fixes
-
-If you want to use `null` to indicate that no value was provided, then you
-need to make the type nullable:
-
-{% prettify dart %}
-void f([int? x]) {}
-void g({int? x}) {}
-{% endprettify %}
-
-If the parameter can't be null, then either provide a default value:
-
-{% prettify dart %}
-void f([int x = 1]) {}
-void g({int x = 2}) {}
-{% endprettify %}
-
-or make the parameter a required parameter:
-
-{% prettify dart %}
-void f(int x) {}
-void g({required int x}) {}
-{% endprettify %}
-
 ### missing_enum_constant_in_switch
 
 _Missing case clause for '{0}'._
@@ -3690,7 +2851,7 @@ doesn't include an option for one of the values in the enumeration.
 Note that `null` is always a possible value for an enum and therefore also
 must be handled.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the enum constant `e2`
 isn't handled:
@@ -3740,38 +2901,6 @@ void f(E e) {
 }
 {% endprettify %}
 
-### missing_required_argument
-
-_The named parameter '{0}' is required, but there's no corresponding argument._
-
-#### Description
-
-The analyzer produces this diagnostic when an invocation of a function is
-missing a required named parameter.
-
-#### Example
-
-The following code produces this diagnostic because the invocation of `f`
-doesn't include a value for the required named parameter `end`:
-
-{% prettify dart %}
-void f(int start, {required int end}) {}
-void g() {
-  [!f!](3);
-}
-{% endprettify %}
-
-#### Common fixes
-
-Add a named argument corresponding to the missing required parameter:
-
-{% prettify dart %}
-void f(int start, {required int end}) {}
-void g() {
-  f(3, end: 5);
-}
-{% endprettify %}
-
 ### missing_required_param
 
 _The parameter '{0}' is required._
@@ -3784,7 +2913,7 @@ The analyzer produces this diagnostic when a method or function with a
 named parameter that is annotated as being required is invoked without
 providing a value for the parameter.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the named parameter `x`
 is required:
@@ -3824,7 +2953,7 @@ Any function or method that doesn't end with either an explicit return or a
 throw implicitly returns `null`. This is rarely the desired behavior. The
 analyzer produces this diagnostic when it finds an implicit return.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` doesn't end with a
 return:
@@ -3851,7 +2980,7 @@ _Classes can only mix in mixins and classes._
 The analyzer produces this diagnostic when a name in a mixin clause is
 defined to be something other than a mixin or a class.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `F` is defined to be a
 function type:
@@ -3884,7 +3013,7 @@ mixin is a class from a different package that was marked as `@sealed`.
 Classes that are sealed can't be extended, implemented, mixed in, or used
 as a superclass constraint.
 
-#### Examples
+#### Example
 
 If the package 'p' defines a sealed class:
 
@@ -3919,7 +3048,7 @@ _Only classes and mixins can be used as superclass constraints._
 The analyzer produces this diagnostic when a type following the `on`
 keyword in a mixin declaration is neither a class nor a mixin.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `F` is neither a class
 nor a mixin:
@@ -3949,7 +3078,7 @@ or more instance fields that aren't final. A class is immutable if it's
 marked as being immutable using the annotation `@immutable` or if it's a
 subclass of an immutable class.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the field `x` isn't
 final:
@@ -3991,56 +3120,6 @@ class C {
 }
 {% endprettify %}
 
-### must_call_super
-
-_This method overrides a method annotated as '@mustCallSuper' in '{0}', but
-doesn't invoke the overridden method._
-
-#### Description
-
-The analyzer produces this diagnostic when a method that overrides a method
-that is annotated as `@mustCallSuper` doesn't invoke the overridden method
-as required.
-
-#### Examples
-
-The following code produces this diagnostic because the method `m` in `B`
-doesn't invoke the overridden method `m` in `A`:
-
-{% prettify dart %}
-import 'package:meta/meta.dart';
-
-class A {
-  @mustCallSuper
-  m() {}
-}
-
-class B extends A {
-  @override
-  [!m!]() {}
-}
-{% endprettify %}
-
-#### Common fixes
-
-Add an invocation of the overridden method in the overriding method:
-
-{% prettify dart %}
-import 'package:meta/meta.dart';
-
-class A {
-  @mustCallSuper
-  m() {}
-}
-
-class B extends A {
-  @override
-  m() {
-    super.m();
-  }
-}
-{% endprettify %}
-
 ### new_with_undefined_constructor_default
 
 _The class '{0}' doesn't have a default constructor._
@@ -4051,7 +3130,7 @@ The analyzer produces this diagnostic when an unnamed constructor is
 invoked on a class that defines named constructors but the class doesn’t
 have an unnamed constructor.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `A` doesn't define an
 unnamed constructor:
@@ -4106,7 +3185,7 @@ The analyzer produces this diagnostic when a concrete class inherits one or
 more abstract members, and doesn't provide or inherit an implementation for
 at least one of those abstract members.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the class `B` doesn't
 have a concrete implementation of `m`:
@@ -4169,7 +3248,7 @@ _Conditions must have a static type of 'bool'._
 The analyzer produces this diagnostic when a condition, such as an `if` or
 `while` loop, doesn't have the static type `bool`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` has the static type
 `int`:
@@ -4203,7 +3282,7 @@ _The expression in an assert must be of type 'bool'._
 The analyzer produces this diagnostic when the first expression in an
 assert has a type other than `bool`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the type of `p` is
 `int`, but a `bool` is required:
@@ -4233,7 +3312,7 @@ _A negation operand must have a static type of 'bool'._
 The analyzer produces this diagnostic when the operand of the unary
 negation operator (`!`) doesn't have the type `bool`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` is an `int` when it
 must be a `bool`:
@@ -4261,7 +3340,7 @@ _The operands of the operator '{0}' must be assignable to 'bool'._
 The analyzer produces this diagnostic when one of the operands of either
 the `&&` or `||` operator doesn't have the type `bool`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `a` isn't a Boolean
 value:
@@ -4289,7 +3368,7 @@ _Case expressions must be constant._
 The analyzer produces this diagnostic when the expression in a case clause
 isn't a constant expression.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `j` isn't a constant:
 
@@ -4326,7 +3405,7 @@ The analyzer produces this diagnostic when an optional parameter, either
 named or positional, has a default value that isn't a compile-time
 constant.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -4368,7 +3447,7 @@ literal isn't a constant value. The list literal can be constant either
 explicitly (because it's prefixed by the `const` keyword) or implicitly
 (because it appears in a [constant context](#constant-context)).
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` isn't a constant,
 even though it appears in an implicitly constant list literal:
@@ -4408,7 +3487,7 @@ _The elements in a const map literal must be constant._
 The analyzer produces this diagnostic when an if element or a spread
 element in a constant map isn't a constant element.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because it is attempting to
 spread a non-constant map:
@@ -4454,7 +3533,7 @@ _The keys in a const map literal must be constant._
 The analyzer produces this diagnostic when a key in a constant map literal
 isn't a constant value.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic beause `a` isn't a constant:
 
@@ -4489,7 +3568,7 @@ _The values in a const map literal must be constant._
 The analyzer produces this diagnostic when a value in a constant map
 literal isn't a constant value.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `a` isn't a constant:
 
@@ -4524,7 +3603,7 @@ _The values in a const set literal must be constants._
 The analyzer produces this diagnostic when a constant set literal contains
 an element that isn't a compile-time constant.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `i` isn't a constant:
 
@@ -4568,7 +3647,7 @@ of the arguments to the constructor are constants. The annotation indicates
 that the constructor should be used to create a constant value whenever
 possible.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic:
 
@@ -4607,7 +3686,7 @@ _The name '{0}' isn't a type so it can't be used as a type argument._
 The analyzer produces this diagnostic when an identifier that isn't a type
 is used as a type argument.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` is a variable, not
 a type:
@@ -4626,160 +3705,6 @@ var x = 0;
 List<int> xList = [];
 {% endprettify %}
 
-### non_type_in_catch_clause
-
-_The name '{0}' isn't a type and can't be used in an on-catch clause._
-
-#### Description
-
-The analyzer produces this diagnostic when the identifier following the
-`on` in a catch clause is defined to be something other than a type.
-
-#### Examples
-
-The following code produces this diagnostic because `f` is a function, not
-a type:
-
-{% prettify dart %}
-void f() {
-  try {
-    // ...
-  } on [!f!] {
-    // ...
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-Change the name to the type of object that should be caught:
-
-{% prettify dart %}
-void f() {
-  try {
-    // ...
-  } on FormatException {
-    // ...
-  }
-}
-{% endprettify %}
-
-### not_assigned_potentially_non_nullable_local_variable
-
-_The non-nullable local variable '{0}' must be assigned before it can be used._
-
-#### Description
-
-The analyzer produces this diagnostic when a local variable is referenced
-and has all these characteristics:
-- Has a type that's <a href=”#potentially-non-nullable”>potentially
-  non-nullable</a>.
-- Doesn't have an initializer.
-- Isn't marked as `late`.
-- The analyzer can't prove that the local variable will be assigned before
-  the reference based on the specification of
-  [definite assignment](https://github.com/dart-lang/language/blob/master/resources/type-system/flow-analysis.md).
-
-#### Example
-
-The following code produces this diagnostic because `x` can't have a value
-of `null`, but is referenced before a value was assigned to it:
-
-{% prettify dart %}
-String f() {
-  int x;
-  return [!x!].toString();
-}
-{% endprettify %}
-
-The following code produces this diagnostic because the assignment to `x`
-might not be executed, so it might have a value of `null`:
-
-{% prettify dart %}
-int g(bool b) {
-  int x;
-  if (b) {
-    x = 1;
-  }
-  return [!x!] * 2;
-}
-{% endprettify %}
-
-The following code produces this diagnostic because the analyzer can't
-prove, based on definite assignment analysis, that `x` won't be referenced
-without having a value assigned to it:
-
-{% prettify dart %}
-int h(bool b) {
-  int x;
-  if (b) {
-    x = 1;
-  }
-  if (b) {
-    return [!x!] * 2;
-  }
-  return 0;
-}
-{% endprettify %}
-
-#### Common fixes
-
-If `null` is a valid value, then make the variable nullable:
-
-{% prettify dart %}
-String f() {
-  int? x;
-  return x!.toString();
-}
-{% endprettify %}
-
-If `null` isn’t a valid value, and there's a reasonable default value, then
-add an initializer:
-
-{% prettify dart %}
-int g(bool b) {
-  int x = 2;
-  if (b) {
-    x = 1;
-  }
-  return x * 2;
-}
-{% endprettify %}
-
-Otherwise, ensure that a value was assigned on every possible code path
-before the value is accessed:
-
-{% prettify dart %}
-int g(bool b) {
-  int x;
-  if (b) {
-    x = 1;
-  } else {
-    x = 2;
-  }
-  return x * 2;
-}
-{% endprettify %}
-
-You can also mark the variable as `late`, which removes the diagnostic, but
-if the variable isn't assigned a value before it's accessed, then it
-results in an exception being thrown at runtime. This approach should only
-be used if you're sure that the variable will always be assigned, even
-though the analyzer can't prove it based on definite assignment analysis.
-
-{% prettify dart %}
-int h(bool b) {
-  late int x;
-  if (b) {
-    x = 1;
-  }
-  if (b) {
-    return x * 2;
-  }
-  return 0;
-}
-{% endprettify %}
-
 ### not_a_type
 
 _{0} isn't a type._
@@ -4789,7 +3714,7 @@ _{0} isn't a type._
 The analyzer produces this diagnostic when a name is used as a type but
 declared to be something other than a type.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` is a function:
 
@@ -4812,7 +3737,7 @@ The analyzer produces this diagnostic when a method or function invocation
 has fewer positional arguments than the number of required positional
 parameters.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` declares two
 required parameters, but only one argument is provided:
@@ -4835,138 +3760,6 @@ void g() {
 }
 {% endprettify %}
 
-### not_initialized_non_nullable_instance_field
-
-_Non-nullable instance field '{0}' must be initialized._
-
-_Non-nullable instance field '{0}' must be initialized._
-
-#### Description
-
-The analyzer produces this diagnostic when a field is declared and has all
-these characteristics:
-- Has a type that's <a href=”#potentially-non-nullable”>potentially
-  non-nullable</a>
-- Doesn't have an initializer
-- Isn't marked as `late`
-
-#### Example
-
-The following code produces this diagnostic because `x` is implicitly
-initialized to `null` when it isn't allowed to be `null`:
-
-{% prettify dart %}
-class C {
-  int [!x!];
-}
-{% endprettify %}
-
-Similarly, the following code produces this diagnostic because `x` is
-implicitly initialized to `null`, when it isn't allowed to be `null`, by
-one of the constructors, even though it's initialized by other
-constructors:
-
-{% prettify dart %}
-class C {
-  int x;
-
-  C(this.x);
-
-  [!C!].n();
-}
-{% endprettify %}
-
-#### Common fixes
-
-If there's a reasonable default value for the field that’s the same for all
-instances, then add an initializer expression:
-
-{% prettify dart %}
-class C {
-  int x = 0;
-}
-{% endprettify %}
-
-If the value of the field should be provided when an instance is created,
-then add a constructor that sets the value of the field or update an
-existing constructor:
-
-{% prettify dart %}
-class C {
-  int x;
-
-  C(this.x);
-}
-{% endprettify %}
-
-You can also mark the field as `late`, which removes the diagnostic, but if
-the field isn't assigned a value before it's accessed, then it results in
-an exception being thrown at runtime. This approach should only be used if
-you're sure that the field will always be assigned before it's referenced.
-
-{% prettify dart %}
-class C {
-  late int x;
-}
-{% endprettify %}
-
-### not_initialized_non_nullable_variable
-
-_The non-nullable variable '{0}' must be initialized._
-
-#### Description
-
-The analyzer produces this diagnostic when a static field or top-level
-variable has a type that's non-nullable and doesn't have an initializer.
-Fields and variables that don't have an initializer are normally
-initialized to `null`, but the type of the field or variable doesn't allow
-it to be set to `null`, so an explicit initializer must be provided.
-
-#### Example
-
-The following code produces this diagnostic because the field `f` can't be
-initialized to `null`:
-
-{% prettify dart %}
-class C {
-  static int [!f!];
-}
-{% endprettify %}
-
-Similarly, the following code produces this diagnostic because the
-top-level variable `v` can't be initialized to `null`:
-
-{% prettify dart %}
-int [!v!];
-{% endprettify %}
-
-#### Common fixes
-
-If the field or variable can't be initialized to `null`, then add an
-initializer that sets it to a non-null value:
-
-{% prettify dart %}
-class C {
-  static int f = 0;
-}
-{% endprettify %}
-
-If the field or variable should be initialized to `null`, then change the
-type to be nullable:
-
-{% prettify dart %}
-int? v;
-{% endprettify %}
-
-If the field or variable can't be initialized in the declaration but will
-always be initialized before it's referenced, then mark it as being `late`:
-
-{% prettify dart %}
-class C {
-  static late int f;
-}
-{% endprettify %}
-
 ### not_iterable_spread
 
 _Spread elements in list or set literals must implement 'Iterable'._
@@ -4977,9 +3770,9 @@ The analyzer produces this diagnostic when the static type of the
 expression of a spread element that appears in either a list literal or a
 set literal doesn't implement the type `Iterable`.
 
-#### Examples
+#### Example
 
-The following code produces this diagnostic:
+The following code generates this diagnostic:
 
 {% prettify dart %}
 var m = <String, int>{'a': 0, 'b': 1};
@@ -5006,7 +3799,7 @@ The analyzer produces this diagnostic when the static type of the
 expression of a spread element that appears in a map literal doesn't
 implement the type `Map`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `l` isn't a `Map`:
 
@@ -5025,228 +3818,6 @@ var l =  <String>['a', 'b'];
 var m = <int, String>{...l.asMap()};
 {% endprettify %}
 
-### no_annotation_constructor_arguments
-
-_Annotation creation must have arguments._
-
-#### Description
-
-The analyzer produces this diagnostic when an annotation consists of a
-single identifier, but that identifier is the name of a class rather than a
-variable. To create an instance of the class, the identifier must be
-followed by an argument list.
-
-#### Examples
-
-The following code produces this diagnostic because `C` is a class, and a
-class can't be used as an annotation without invoking a `const` constructor
-from the class:
-
-{% prettify dart %}
-class C {
-  const C();
-}
-
-[!@C!]
-var x;
-{% endprettify %}
-
-#### Common fixes
-
-Add the missing argument list:
-
-{% prettify dart %}
-class C {
-  const C();
-}
-
-@C()
-var x;
-{% endprettify %}
-
-### nullable_type_in_catch_clause
-
-_A potentially nullable type can't be used in an 'on' clause because it isn't
-valid to throw a nullable expression._
-
-#### Description
-
-The analyzer produces this diagnostic when the type following `on` in a
-catch clause is a nullable type. It isn't valid to specify a nullable type
-because it isn't possible to catch `null` (because it's a runtime error to
-throw `null`).
-
-#### Example
-
-The following code produces this diagnostic because the exception type is
-specified to allow `null` when `null` can't be thrown:
-
-{% prettify dart %}
-void f() {
-  try {
-    // ...
-  } on [!FormatException?!] {
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the question mark from the type:
-
-{% prettify dart %}
-void f() {
-  try {
-    // ...
-  } on FormatException {
-  }
-}
-{% endprettify %}
-
-### nullable_type_in_extends_clause
-
-_A class can't extend a nullable type._
-
-#### Description
-
-The analyzer produces this diagnostic when a class declaration uses an
-extends clause to specify a superclass, and the superclass is followed by a
-`?`.
-
-It isn't valid to specify a nullable superclass because doing so would have
-no meaning; it wouldn't change either the interface or implementation being
-inherited by the class containing the extends clause.
-
-Note, however, that it _is_ valid to use a nullable type as a type argument
-to the superclass, such as `class A extends B<C?> {}`.
-
-#### Example
-
-The following code produces this diagnostic because `A?` is a nullable
-type, and nullable types can't be used in an extends clause:
-
-{% prettify dart %}
-class A {}
-class B extends [!A?!] {}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the question mark from the type:
-
-{% prettify dart %}
-class A {}
-class B extends A {}
-{% endprettify %}
-
-### nullable_type_in_implements_clause
-
-_A class or mixin can't implement a nullable type._
-
-#### Description
-
-The analyzer produces this diagnostic when a class or mixin declaration has
-an implements clause, and an interface is followed by a `?`.
-
-It isn't valid to specify a nullable interface because doing so would have
-no meaning; it wouldn't change the interface being inherited by the class
-containing the implements clause.
-
-Note, however, that it _is_ valid to use a nullable type as a type argument
-to the interface, such as `class A implements B<C?> {}`.
-
-
-#### Example
-
-The following code produces this diagnostic because `A?` is a nullable
-type, and nullable types can't be used in an implements clause:
-
-{% prettify dart %}
-class A {}
-class B implements [!A?!] {}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the question mark from the type:
-
-{% prettify dart %}
-class A {}
-class B implements A {}
-{% endprettify %}
-
-### nullable_type_in_on_clause
-
-_A mixin can't have a nullable type as a superclass constraint._
-
-#### Description
-
-The analyzer produces this diagnostic when a mixin declaration uses an on
-clause to specify a superclass constraint, and the class that's specified
-is followed by a `?`.
-
-It isn't valid to specify a nullable superclass constraint because doing so
-would have no meaning; it wouldn't change the interface being depended on
-by the mixin containing the on clause.
-
-Note, however, that it _is_ valid to use a nullable type as a type argument
-to the superclass constraint, such as `mixin A on B<C?> {}`.
-
-
-#### Example
-
-The following code produces this diagnostic because `A?` is a nullable type
-and nullable types can't be used in an on clause:
-
-{% prettify dart %}
-class C {}
-mixin M on [!C?!] {}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the question mark from the type:
-
-{% prettify dart %}
-class C {}
-mixin M on C {}
-{% endprettify %}
-
-### nullable_type_in_with_clause
-
-_A class or mixin can't mix in a nullable type._
-
-#### Description
-
-The analyzer produces this diagnostic when a class or mixin declaration has
-a with clause, and a mixin is followed by a `?`.
-
-It isn't valid to specify a nullable mixin because doing so would have no
-meaning; it wouldn't change either the interface or implementation being
-inherited by the class containing the with clause.
-
-Note, however, that it _is_ valid to use a nullable type as a type argument
-to the mixin, such as `class A with B<C?> {}`.
-
-#### Example
-
-The following code produces this diagnostic because `A?` is a nullable
-type, and nullable types can't be used in a with clause:
-
-{% prettify dart %}
-mixin M {}
-class C with [!M?!] {}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the question mark from the type:
-
-{% prettify dart %}
-mixin M {}
-class C with M {}
-{% endprettify %}
-
 ### override_on_non_overriding_member
 
 _The field doesn't override an inherited getter or setter._
@@ -5263,7 +3834,7 @@ The analyzer produces this diagnostic when a class member is annotated with
 the `@override` annotation, but the member isn’t declared in any of the
 supertypes of the class.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `m` isn't declared in
 any of the supertypes of `C`:
@@ -5301,7 +3872,7 @@ _The included part '{0}' must have a part-of directive._
 The analyzer produces this diagnostic when a part directive is found and
 the referenced file doesn't have a part-of directive.
 
-#### Examples
+#### Example
 
 Given a file (`a.dart`) containing:
 
@@ -5334,132 +3905,6 @@ directive with an import directive:
 import 'a.dart';
 {% endprettify %}
 
-### redirect_to_invalid_function_type
-
-_The redirected constructor '{0}' has incompatible parameters with '{1}'._
-
-#### Description
-
-The analyzer produces this diagnostic when a factory constructor attempts
-to redirect to another constructor, but the two have incompatible
-parameters. The parameters are compatible if all of the parameters of the
-redirecting constructor can be passed to the other constructor and if the
-other constructor doesn't require any parameters that aren't declared by
-the redirecting constructor.
-
-#### Examples
-
-The following code produces this diagnostic because the constructor for `A`
-doesn't declare a parameter that the constructor for `B` requires:
-
-{% prettify dart %}
-abstract class A {
-  factory A() = [!B!];
-}
-
-class B implements A {
-  B(int x);
-  B.zero();
-}
-{% endprettify %}
-
-The following code produces this diagnostic because the constructor for `A`
-declares a named parameter (`y`) that the constructor for `B` doesn't
-allow:
-
-{% prettify dart %}
-abstract class A {
-  factory A(int x, {int y}) = [!B!];
-}
-
-class B implements A {
-  B(int x);
-}
-{% endprettify %}
-
-#### Common fixes
-
-If there's a different constructor that is compatible with the redirecting
-constructor, then redirect to that constructor:
-
-{% prettify dart %}
-abstract class A {
-  factory A() = B.zero;
-}
-
-class B implements A {
-  B(int x);
-  B.zero();
-}
-{% endprettify %}
-
-Otherwise, update the redirecting constructor to be compatible:
-
-{% prettify dart %}
-abstract class A {
-  factory A(int x) = B;
-}
-
-class B implements A {
-  B(int x);
-}
-{% endprettify %}
-
-### redirect_to_invalid_return_type
-
-_The return type '{0}' of the redirected constructor isn't assignable to '{1}'._
-
-#### Description
-
-The analyzer produces this diagnostic when a factory constructor redirects
-to a constructor whose return type isn't a subtype of the type that the
-factory constructor is declared to produce.
-
-#### Examples
-
-The following code produces this diagnostic because `A` isn't a subclass
-of `C`, which means that the value returned by the constructor `A()`
-couldn't be returned from the constructor `C()`:
-
-{% prettify dart %}
-class A {}
-
-class B implements C {}
-
-class C {
-  factory C() = [!A!];
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the factory constructor is redirecting to a constructor in the wrong
-class, then update the factory constructor to redirect to the correct
-constructor:
-
-{% prettify dart %}
-class A {}
-
-class B implements C {}
-
-class C {
-  factory C() = B;
-}
-{% endprettify %}
-
-If the class defining the constructor being redirected to is the class that
-should be returned, then make it a subtype of the factory's return type:
-
-{% prettify dart %}
-class A implements C {}
-
-class B implements C {}
-
-class C {
-  factory C() = A;
-}
-{% endprettify %}
-
 ### redirect_to_non_class
 
 _The name '{0}' isn't a type and can't be used in a redirected constructor._
@@ -5471,12 +3916,12 @@ constructor by referencing the name of the constructor. The analyzer
 produces this diagnostic when the redirect is to something other than a
 constructor.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` is a function:
 
 {% prettify dart %}
-C f() => throw 0;
+C f() => null;
 
 class C {
   factory C() = [!f!];
@@ -5495,7 +3940,7 @@ If you're trying to return the value returned by a function, then rewrite
 the constructor to return the value from the constructor's body:
 
 {% prettify dart %}
-C f() => throw 0;
+C f() => null;
 
 class C {
   factory C() => f();
@@ -5516,7 +3961,7 @@ declared.
 The analyzer also produces a context message that indicates where the
 declaration is located.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `i` is used before it
 is declared:
@@ -5565,7 +4010,7 @@ return type of '{1}'._
 The analyzer produces this diagnostic when a method or function returns a
 value whose type isn't assignable to the declared return type.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` has a return type
 of `String` but is returning an `int`:
@@ -5599,7 +4044,7 @@ The analyzer produces this diagnostic when the static type of a returned
 expression isn't assignable to the return type that the closure is required
 to have.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` is defined to be a
 function that returns a `String`, but the closure assigned to it returns an
@@ -5618,36 +4063,6 @@ of the correct type, possibly by converting the existing value:
 String Function(String) f = (s) => 3.toString();
 {% endprettify %}
 
-### return_without_value
-
-_The  return value is missing after 'return'._
-
-#### Description
-
-The analyzer produces this diagnostic when it finds a return statement
-without an expression in a function that declares a return type.
-
-#### Examples
-
-The following code produces this diagnostic because the function `f` is
-expected to return an `int`, but no value is being returned:
-
-{% prettify dart %}
-int f() {
-  [!return!];
-}
-{% endprettify %}
-
-#### Common fixes
-
-Add an expression that computes the value to be returned:
-
-{% prettify dart %}
-int f() {
-  return 0;
-}
-{% endprettify %}
-
 ### sdk_version_async_exported_from_core
 
 _The class '{0}' wasn't exported from 'dart:core' until version 2.1, but this
@@ -5661,7 +4076,7 @@ code that has an SDK constraint whose lower bound is less than 2.1.0. In
 earlier versions, these classes weren't defined in `dart:core`, so the
 import was necessary.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.1.0:
@@ -5711,7 +4126,7 @@ a [constant context](#constant-context) wasn't supported in earlier
 versions, so this code won't be able to run against earlier versions of the
 SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.3.2:
@@ -5721,7 +4136,7 @@ environment:
   sdk: '>=2.1.0 <2.4.0'
 ```
 
-In the package that has that pubspec, code like the following produces
+In the package that has that pubspec, code like the following generates
 this diagnostic:
 
 {% prettify dart %}
@@ -5762,7 +4177,7 @@ constraint whose lower bound is less than 2.3.2. Using these operators in a
 [constant context](#constant-context) wasn't supported in earlier versions,
 so this code won't be able to run against earlier versions of the SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.3.2:
@@ -5815,7 +4230,7 @@ Using this operator in a [constant context](#constant-context) wasn't
 supported in earlier versions, so this code won't be able to run against
 earlier versions of the SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.3.2:
@@ -5869,7 +4284,7 @@ bound is less than 2.6.0. Using extensions wasn't supported in earlier
 versions, so this code won't be able to run against earlier versions of the
 SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.6.0:
@@ -5879,7 +4294,7 @@ environment:
  sdk: '>=2.4.0 <2.7.0'
 ```
 
-In the package that has that pubspec, code like the following produces
+In the package that has that pubspec, code like the following generates
 this diagnostic:
 
 {% prettify dart %}
@@ -5925,7 +4340,7 @@ a [constant context](#constant-context) wasn't supported in earlier
 versions, so this code won't be able to run against earlier versions of the
 SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.3.2:
@@ -5935,7 +4350,7 @@ environment:
   sdk: '>=2.1.0 <2.4.0'
 ```
 
-In the package that has that pubspec, code like the following produces
+In the package that has that pubspec, code like the following generates
 this diagnostic:
 
 {% prettify dart %}
@@ -5975,7 +4390,7 @@ that has an SDK constraint whose lower bound is less than 2.2.0. Set
 literals weren't supported in earlier versions, so this code won't be able
 to run against earlier versions of the SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.2.0:
@@ -6022,7 +4437,7 @@ found in code that has an SDK constraint whose lower bound is less than
 versions, so this code won't be able to run against earlier versions of the
 SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.3.0:
@@ -6032,7 +4447,7 @@ environment:
   sdk: '>=2.2.0 <2.4.0'
 ```
 
-In the package that has that pubspec, code like the following produces
+In the package that has that pubspec, code like the following generates
 this diagnostic:
 
 {% prettify dart %}
@@ -6078,7 +4493,7 @@ spread element inside a [constant context](#constant-context) wasn't
 supported in earlier versions, so this code won't be able to run against
 earlier versions of the SDK.
 
-#### Examples
+#### Example
 
 Here's an example of a pubspec that defines an SDK constraint with a lower
 bound of less than 2.5.0:
@@ -6088,7 +4503,7 @@ environment:
   sdk: '>=2.4.0 <2.6.0'
 ```
 
-In the package that has that pubspec, code like the following produces
+In the package that has that pubspec, code like the following generates
 this diagnostic:
 
 {% prettify dart %}
@@ -6132,7 +4547,7 @@ The analyzer produces this diagnostic when a class name is used to access
 an instance field. Instance fields don't exist on a class; they exist only
 on an instance of the class.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `x` is an instance
 field:
@@ -6186,7 +4601,7 @@ The analyzer produces this diagnostic when a member declared inside an
 extension uses the `super` keyword . Extensions aren't classes and don't
 have superclasses, so the `super` keyword serves no purpose.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `super` can't be used
 in an extension:
@@ -6207,61 +4622,6 @@ extension E on Object {
 }
 {% endprettify %}
 
-### super_in_invalid_context
-
-_Invalid context for 'super' invocation._
-
-#### Description
-
-The analyzer produces this diagnostic when the keyword `super` is used
-outside of a instance method.
-
-#### Examples
-
-The following code produces this diagnostic because `super` is used in a
-top-level function:
-
-{% prettify dart %}
-void f() {
-  [!super!].f();
-}
-{% endprettify %}
-
-#### Common fixes
-
-Rewrite the code to not use `super`.
-
-### throw_of_invalid_type
-
-_The type '{0}' of the thrown expression must be assignable to 'Object'._
-
-#### Description
-
-The analyzer produces this diagnostic when the type of the expression in a
-throw expression is not assignable to `Object`. It’s not valid to throw
-`null`, so it isn't valid to use an expression that might evaluate to
-`null`.
-
-#### Example
-
-The following code produces this diagnostic because `s` might be `null`:
-
-{% prettify dart %}
-void f(String? s) {
-  throw [!s!];
-}
-{% endprettify %}
-
-#### Common fixes
-
-Add an explicit null check to the expression:
-
-{% prettify dart %}
-void f(String? s) {
-  throw s!;
-}
-{% endprettify %}
-
 ### type_argument_not_matching_bounds
 
 _'{0}' doesn't extend '{1}'._
@@ -6271,7 +4631,7 @@ _'{0}' doesn't extend '{1}'._
 The analyzer produces this diagnostic when a type argument isn't the same
 as or a subclass of the bounds of the corresponding type parameter.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `String` isn't a
 subclass of `num`:
@@ -6301,7 +4661,7 @@ _The name '{0}' isn't defined, so it can't be used in an 'is' expression._
 The analyzer produces this diagnostic when the name following the `is` in a
 type test expression isn't defined.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name `Srting` isn't
 defined:
@@ -6326,67 +4686,6 @@ void f(Object o) {
 }
 {% endprettify %}
 
-### unchecked_use_of_nullable_value
-
-_An expression whose value can be 'null' must be null-checked before it can be
-dereferenced._
-
-#### Description
-
-The analyzer produces this diagnostic when an expression whose type is
-<a href=”#potentially-non-nullable”>potentially non-nullable</a> is
-dereferenced without first verifying that the value isn't `null`.
-
-#### Example
-
-The following code produces this diagnostic because `s` can be `null` at
-the point where it's referenced:
-
-{% prettify dart %}
-void f(String? s) {
-  if ([!s!].length > 3) {
-    // ...
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the value really can be `null`, then add a test to ensure that members
-are only accessed when the value isn't `null`:
-
-{% prettify dart %}
-void f(String? s) {
-  if (s != null && s.length > 3) {
-    // ...
-  }
-}
-{% endprettify %}
-
-If the expression is a variable and the value should never be `null`, then
-change the type of the variable to be non-nullable:
-
-{% prettify dart %}
-void f(String s) {
-  if (s.length > 3) {
-    // ...
-  }
-}
-{% endprettify %}
-
-If you believe that the value of the expression should never be `null`, but
-you can't change the type of the variable, and you're willing to risk
-having an exception thrown at runtime if you're wrong, then you can assert
-that the value isn't null:
-
-{% prettify dart %}
-void f(String? s) {
-  if (s!.length > 3) {
-    // ...
-  }
-}
-{% endprettify %}
-
 ### undefined_annotation
 
 _Undefined name '{0}' used as an annotation._
@@ -6396,7 +4695,7 @@ _Undefined name '{0}' used as an annotation._
 The analyzer produces this diagnostic when a name that isn't defined is
 used as an annotation.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name `undefined`
 isn't defined:
@@ -6437,7 +4736,7 @@ The analyzer produces this diagnostic when it encounters an identifier that
 appears to be the name of a class but either isn't defined or isn't visible
 in the scope in which it's being referenced.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `Piont` isn't defined:
 
@@ -6462,71 +4761,6 @@ void f(Point p) {}
 If the class is defined but isn't visible, then you probably need to add an
 import.
 
-### undefined_constructor_in_initializer
-
-_The class '{0}' doesn't have a constructor named '{1}'._
-
-_The class '{0}' doesn't have an unnamed constructor._
-
-#### Description
-
-The analyzer produces this diagnostic when a superclass constructor is
-invoked in the initializer list of a constructor, but the superclass
-doesn't define the constructor being invoked.
-
-#### Examples
-
-The following code produces this diagnostic because `A` doesn't have an
-unnamed constructor:
-
-{% prettify dart %}
-class A {
-  A.n();
-}
-class B extends A {
-  B() : [!super()!];
-}
-{% endprettify %}
-
-The following code produces this diagnostic because `A` doesn't have a
-constructor named `m`:
-
-{% prettify dart %}
-class A {
-  A.n();
-}
-class B extends A {
-  B() : [!super.m()!];
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the superclass defines a constructor that should be invoked, then change
-the constructor being invoked:
-
-{% prettify dart %}
-class A {
-  A.n();
-}
-class B extends A {
-  B() : super.n();
-}
-{% endprettify %}
-
-If the superclass doesn't define an appropriate constructor, then define
-the constructor being invoked:
-
-{% prettify dart %}
-class A {
-  A.m();
-  A.n();
-}
-class B extends A {
-  B() : super.m();
-}
-{% endprettify %}
-
 ### undefined_extension_getter
 
 _The getter '{0}' isn't defined for the extension '{1}'._
@@ -6538,7 +4772,7 @@ invoke a getter, but the getter isn't defined by the specified extension.
 The analyzer also produces this diagnostic when a static getter is
 referenced but isn't defined by the specified extension.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the extension `E`
 doesn't declare an instance getter named `b`:
@@ -6631,7 +4865,7 @@ invoke a method, but the method isn't defined by the specified extension.
 The analyzer also produces this diagnostic when a static method is
 referenced but isn't defined by the specified extension.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the extension `E`
 doesn't declare an instance method named `b`:
@@ -6724,7 +4958,7 @@ invoke a setter, but the setter isn't defined by the specified extension.
 The analyzer also produces this diagnostic when a static setter is
 referenced but isn't defined by the specified extension.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the extension `E`
 doesn't declare an instance setter named `b`:
@@ -6818,7 +5052,7 @@ The analyzer produces this diagnostic when it encounters an identifier that
 appears to be the name of a function but either isn't defined or isn't
 visible in the scope in which it's being referenced.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name `emty` isn't
 defined:
@@ -6850,7 +5084,7 @@ an import or re-arrange your code to make the function visible.
 
 ### undefined_getter
 
-_The getter '{0}' isn't defined for the type '{1}'._
+_The getter '{0}' isn't defined for the class '{1}'._
 
 #### Description
 
@@ -6858,7 +5092,7 @@ The analyzer produces this diagnostic when it encounters an identifier that
 appears to be the name of a getter but either isn't defined or isn't
 visible in the scope in which it's being referenced.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `String` has no member
 named `len`:
@@ -6877,37 +5111,6 @@ fixing the spelling of the getter:
 int f(String s) => s.length;
 {% endprettify %}
 
-### undefined_hidden_name
-
-_The library '{0}' doesn't export a member with the hidden name '{1}'._
-
-#### Description
-
-The analyzer produces this diagnostic when a hide combinator includes a
-name that isn't defined by the library being imported.
-
-#### Examples
-
-The following code produces this diagnostic because `dart:math` doesn't
-define the name `String`:
-
-{% prettify dart %}
-import 'dart:math' hide [!String!], max;
-
-var x = min(0, 1);
-{% endprettify %}
-
-#### Common fixes
-
-If a different name should be hidden, then correct the name. Otherwise,
-remove the name from the list:
-
-{% prettify dart %}
-import 'dart:math' hide max;
-
-var x = min(0, 1);
-{% endprettify %}
-
 ### undefined_identifier
 
 _Undefined name '{0}'._
@@ -6918,7 +5121,7 @@ The analyzer produces this diagnostic when it encounters an identifier that
 either isn't defined or isn't visible in the scope in which it's being
 referenced.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the name `rihgt` isn't
 defined:
@@ -6942,7 +5145,7 @@ add an import or re-arrange your code to make the identifier visible.
 
 ### undefined_method
 
-_The method '{0}' isn't defined for the type '{1}'._
+_The method '{0}' isn't defined for the class '{1}'._
 
 #### Description
 
@@ -6950,7 +5153,7 @@ The analyzer produces this diagnostic when it encounters an identifier that
 appears to be the name of a method but either isn't defined or isn't
 visible in the scope in which it's being referenced.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the identifier
 `removeMiddle` isn't defined:
@@ -6979,7 +5182,7 @@ The analyzer produces this diagnostic when a method or function invocation
 has a named argument, but the method or function being invoked doesn't
 define a parameter with the same name.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `m` doesn't declare a
 named parameter named `a`:
@@ -7040,14 +5243,14 @@ void f(C c) {
 
 ### undefined_operator
 
-_The operator '{0}' isn't defined for the type '{1}'._
+_The operator '{0}' isn't defined for the class '{1}'._
 
 #### Description
 
 The analyzer produces this diagnostic when a user-definable operator is
 invoked on an object for which the operator isn't defined.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the class `C` doesn't
 define the operator `+`:
@@ -7081,7 +5284,7 @@ The analyzer produces this diagnostic when a prefixed identifier is found
 where the prefix is valid, but the identifier isn't declared in any of the
 libraries imported using that prefix.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `dart:core` doesn't
 define anything named `a`:
@@ -7104,7 +5307,7 @@ the imported libraries.
 
 ### undefined_setter
 
-_The setter '{0}' isn't defined for the type '{1}'._
+_The setter '{0}' isn't defined for the class '{1}'._
 
 #### Description
 
@@ -7112,7 +5315,7 @@ The analyzer produces this diagnostic when it encounters an identifier that
 appears to be the name of a setter but either isn't defined or isn't
 visible in the scope in which the identifier is being referenced.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because there isn't a setter
 named `z`:
@@ -7141,37 +5344,6 @@ class C {
 }
 {% endprettify %}
 
-### undefined_shown_name
-
-_The library '{0}' doesn't export a member with the shown name '{1}'._
-
-#### Description
-
-The analyzer produces this diagnostic when a show combinator includes a
-name that isn't defined by the library being imported.
-
-#### Examples
-
-The following code produces this diagnostic because `dart:math` doesn't
-define the name `String`:
-
-{% prettify dart %}
-import 'dart:math' show min, [!String!];
-
-var x = min(0, 1);
-{% endprettify %}
-
-#### Common fixes
-
-If a different name should be shown, then correct the name. Otherwise,
-remove the name from the list:
-
-{% prettify dart %}
-import 'dart:math' show min;
-
-var x = min(0, 1);
-{% endprettify %}
-
 ### undefined_super_method
 
 _The method '{0}' isn't defined in a superclass of '{1}'._
@@ -7182,7 +5354,7 @@ The analyzer produces this diagnostic when an inherited method is
 referenced using `super`, but there’s no method with that name in the
 superclass chain.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `Object` doesn't define
 a member named `n`:
@@ -7206,127 +5378,6 @@ remove the `super.`.
 If not, then either add the method to one of the superclasses or remove the
 invocation.
 
-### unnecessary_cast
-
-_Unnecessary cast._
-
-#### Description
-
-The analyzer produces this diagnostic when the value being cast is already
-known to be of the type that it's being cast to.
-
-#### Examples
-
-The following code produces this diagnostic because `n` is already known to
-be an `int` as a result of the `is` test:
-
-{% prettify dart %}
-void f(num n) {
-  if (n is int) {
-    ([!n as int!]).isEven;
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the unnecessary cast:
-
-{% prettify dart %}
-void f(num n) {
-  if (n is int) {
-    n.isEven;
-  }
-}
-{% endprettify %}
-
-### unnecessary_non_null_assertion
-
-_The '!' will have no effect because the target expression can't be null._
-
-#### Description
-
-The analyzer produces this diagnostic when the operand of the `!` operator
-can't be `null`.
-
-#### Example
-
-The following code produces this diagnostic because `x` can't be `null`:
-
-{% prettify dart %}
-int f(int x) {
-  return x[!!!];
-}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the null check operator (`!`):
-
-{% prettify dart %}
-int f(int x) {
-  return x;
-}
-{% endprettify %}
-
-### unnecessary_null_comparison
-
-_The operand can't be null, so the condition is always false._
-
-_The operand can't be null, so the condition is always true._
-
-#### Description
-
-The analyzer produces this diagnostic when it finds an equality comparison
-(either `==` or `!=`) with one operand of `null` and the other operand
-can't be `null`. Such comparisons are always either `true` or `false`, so
-they serve no purpose.
-
-#### Example
-
-The following code produces this diagnostic because `x` can never be
-`null`, so the comparison always evaluates to `true`:
-
-{% prettify dart %}
-void f(int x) {
-  if (x [!!= null!]) {
-    print(x);
-  }
-}
-{% endprettify %}
-
-The following code produces this diagnostic because `x` can never be
-`null`, so the comparison always evaluates to `false`:
-
-{% prettify dart %}
-void f(int x) {
-  if (x [!== null!]) {
-    throw ArgumentError("x can't be null");
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the other operand should be able to be `null`, then change the type of
-the operand:
-
-{% prettify dart %}
-void f(int? x) {
-  if (x != null) {
-    print(x);
-  }
-}
-{% endprettify %}
-
-If the other operand really can't be `null`, then remove the condition:
-
-{% prettify dart %}
-void f(int x) {
-  print(x);
-}
-{% endprettify %}
-
 ### unqualified_reference_to_static_member_of_extended_type
 
 _Static members from the extended type or one of its superclasses must be
@@ -7338,7 +5389,7 @@ The analyzer produces this diagnostic when an undefined name is found, and
 the name is the same as a static member of the extended type or one of its
 superclasses.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `m` is a static member
 of the extended type `C`:
@@ -7389,83 +5440,6 @@ extension E on C {
 }
 {% endprettify %}
 
-### unused_catch_clause
-
-_The exception variable '{0}' isn't used, so the 'catch' clause can be removed._
-
-#### Description
-
-The analyzer produces this diagnostic when a catch clause is found, and
-neither the exception parameter nor the optional stack trace parameter are
-used in the catch block.
-
-#### Examples
-
-The following code produces this diagnostic because `e` isn't referenced:
-
-{% prettify dart %}
-void f() {
-  try {
-    int.parse(';');
-  } on FormatException catch ([!e!]) {
-    // ignored
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-Remove the unused catch clause:
-
-{% prettify dart %}
-void f() {
-  try {
-    int.parse(';');
-  } on FormatException {
-    // ignored
-  }
-}
-{% endprettify %}
-
-### unused_catch_stack
-
-_The stack trace variable '{0}' isn't used and can be removed._
-
-#### Description
-
-The analyzer produces this diagnostic when the stack trace parameter in a
-catch clause isn't referenced within the body of the catch block.
-
-#### Examples
-
-The following code produces this diagnostic because `stackTrace` isn't
-referenced:
-
-{% prettify dart %}
-void f() {
-  try {
-    // ...
-  } catch (exception, [!stackTrace!]) {
-    // ...
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If you need to reference the stack trace parameter, then add a reference to
-it. Otherwise, remove it:
-
-{% prettify dart %}
-void f() {
-  try {
-    // ...
-  } catch (exception) {
-    // ...
-  }
-}
-{% endprettify %}
-
 ### unused_element
 
 _The declaration '{0}' isn't referenced._
@@ -7476,7 +5450,7 @@ The analyzer produces this diagnostic when a private class, enum, mixin,
 typedef, top level variable, top level function, or method is declared but
 never referenced.
 
-#### Examples
+#### Example
 
 Assuming that no code in the library references `_C`, the following code
 produces this diagnostic:
@@ -7500,7 +5474,7 @@ _The value of the field '{0}' isn't used._
 The analyzer produces this diagnostic when a private field is declared but
 never read, even if it's written in one or more places.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `_x` isn't referenced
 anywhere in the library:
@@ -7527,7 +5501,7 @@ The analyzer produces this diagnostic when an import isn't needed because
 none of the names that are imported are referenced within the importing
 library.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because nothing defined in
 `dart:async` is referenced in the library:
@@ -7545,51 +5519,6 @@ If the import isn't needed, then remove it.
 If some of the imported names are intended to be used, then add the missing
 code.
 
-### unused_label
-
-_The label '{0}' isn't used._
-
-#### Description
-
-The analyzer produces this diagnostic when a label that isn't used is
-found.
-
-#### Examples
-
-The following code produces this diagnostic because the label `loop` isn't
-referenced anywhere in the method:
-
-{% prettify dart %}
-void f(int limit) {
-  [!loop:!] for (int i = 0; i < limit; i++) {
-    print(i);
-  }
-}
-{% endprettify %}
-
-#### Common fixes
-
-If the label isn't needed, then remove it:
-
-{% prettify dart %}
-void f(int limit) {
-  for (int i = 0; i < limit; i++) {
-    print(i);
-  }
-}
-{% endprettify %}
-
-If the label is needed, then use it:
-
-{% prettify dart %}
-void f(int limit) {
-  loop: for (int i = 0; i < limit; i++) {
-    print(i);
-    break loop;
-  }
-}
-{% endprettify %}
-
 ### unused_local_variable
 
 _The value of the local variable '{0}' isn't used._
@@ -7599,7 +5528,7 @@ _The value of the local variable '{0}' isn't used._
 The analyzer produces this diagnostic when a local variable is declared but
 never read, even if it's written in one or more places.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the value of `count` is
 never read:
@@ -7616,37 +5545,6 @@ If the variable isn't needed, then remove it.
 
 If the variable was intended to be used, then add the missing code.
 
-### unused_shown_name
-
-_The name {0} is shown, but isn’t used._
-
-#### Description
-
-The analyzer produces this diagnostic when a show combinator includes a
-name that isn't used within the library. Because it isn't referenced, the
-name can be removed.
-
-#### Examples
-
-The following code produces this diagnostic because the function `max`
-isn't used:
-
-{% prettify dart %}
-import 'dart:math' show min, [!max!];
-
-var x = min(0, 1);
-{% endprettify %}
-
-#### Common fixes
-
-Either use the name or remove it:
-
-{% prettify dart %}
-import 'dart:math' show min;
-
-var x = min(0, 1);
-{% endprettify %}
-
 ### uri_does_not_exist
 
 _Target of URI doesn't exist: '{0}'._
@@ -7656,7 +5554,7 @@ _Target of URI doesn't exist: '{0}'._
 The analyzer produces this diagnostic when an import, export, or part
 directive is found where the URI refers to a file that doesn't exist.
 
-#### Examples
+#### Example
 
 If the file `lib.dart` doesn't exist, the following code produces this
 diagnostic:
@@ -7688,7 +5586,7 @@ generators, such as one of the following:
 - `.pbjson.dart`
 - `.template.dart`
 
-#### Examples
+#### Example
 
 If the file `lib.g.dart` doesn't exist, the following code produces this
 diagnostic:
@@ -7716,7 +5614,7 @@ type is `void`, and the expression is used in a place where a value is
 expected, such as before a member access or on the right-hand side of an
 assignment.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `f` doesn't produce an
 object on which `toString` can be invoked:
@@ -7743,7 +5641,7 @@ _A value of type '{0}' can't be assigned to a variable of type '{1}'._
 The analyzer produces this diagnostic when the evaluation of a constant
 expression would result in a `CastException`.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the value of `x` is an
 `int`, which can't be assigned to `y` because an `int` isn't a `String`:
@@ -7780,7 +5678,7 @@ _Operator '{0}' should declare exactly {1} parameters, but {2} found._
 The analyzer produces this diagnostic when a declaration of an operator has
 the wrong number of parameters.
 
-#### Examples
+#### Example
 
 The following code produces this diagnostic because the operator `+` must
 have a single parameter corresponding to the right operand:
@@ -7801,46 +5699,6 @@ class C {
 }
 {% endprettify %}
 
-### wrong_number_of_parameters_for_setter
-
-_Setters must declare exactly one required positional parameter._
-
-#### Description
-
-The analyzer produces this diagnostic when a setter is found that doesn't
-declare exactly one required positional parameter.
-
-#### Examples
-
-The following code produces this diagnostic because the setter `s` declares
-two required parameters:
-
-{% prettify dart %}
-class C {
-  set [!s!](int x, int y) {}
-}
-{% endprettify %}
-
-The following code produces this diagnostic because the setter `s` declares
-one optional parameter:
-
-{% prettify dart %}
-class C {
-  set [!s!]([int x]) {}
-}
-{% endprettify %}
-
-#### Common fixes
-
-Change the declaration so that there's exactly one required positional
-parameter:
-
-{% prettify dart %}
-class C {
-  set s(int x) {}
-}
-{% endprettify %}
-
 ### wrong_number_of_type_arguments
 
 _The type '{0}' is declared with {1} type parameters, but {2} type arguments
@@ -7852,29 +5710,15 @@ The analyzer produces this diagnostic when a type that has type parameters
 is used and type arguments are provided, but the number of type arguments
 isn't the same as the number of type parameters.
 
-The analyzer also produces this diagnostic when a constructor is invoked
-and the number of type arguments doesn't match the number of type
-parameters declared for the class.
-
-#### Examples
+#### Example
 
 The following code produces this diagnostic because `C` has one type
-parameter but two type arguments are provided when it is used as a type
-annotation:
+parameter but two type arguments are provided:
 
 {% prettify dart %}
 class C<E> {}
 
 void f([!C<int, int>!] x) {}
-{% endprettify %}
-
-The following code produces this diagnostic because `C` declares one type
-parameter, but two type arguments are provided when creating an instance:
-
-{% prettify dart %}
-class C<E> {}
-
-var c = [!C<int, int>!]();
 {% endprettify %}
 
 #### Common fixes

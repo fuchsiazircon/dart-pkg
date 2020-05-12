@@ -4,14 +4,14 @@
 
 import 'dart:convert';
 
-import 'chunked_coding/decoder.dart';
 import 'chunked_coding/encoder.dart';
+import 'chunked_coding/decoder.dart';
 
-export 'chunked_coding/decoder.dart' hide chunkedCodingDecoder;
 export 'chunked_coding/encoder.dart' hide chunkedCodingEncoder;
+export 'chunked_coding/decoder.dart' hide chunkedCodingDecoder;
 
 /// The canonical instance of [ChunkedCodingCodec].
-const chunkedCoding = ChunkedCodingCodec._();
+const chunkedCoding = const ChunkedCodingCodec._();
 
 /// A codec that encodes and decodes the [chunked transfer coding][].
 ///
@@ -32,10 +32,7 @@ const chunkedCoding = ChunkedCodingCodec._();
 /// Currently, [decoder] will fail to parse chunk extensions and trailing
 /// headers. It may be updated to silently ignore them in the future.
 class ChunkedCodingCodec extends Codec<List<int>, List<int>> {
-  @override
   ChunkedCodingEncoder get encoder => chunkedCodingEncoder;
-
-  @override
   ChunkedCodingDecoder get decoder => chunkedCodingDecoder;
 
   const ChunkedCodingCodec._();

@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-@Deprecated("Use the package_config.json based API")
 library package_config.packages;
 
 import "src/packages_impl.dart";
@@ -17,13 +16,12 @@ import "src/packages_impl.dart";
 /// in which case [packages] and [asMap] will throw if used.
 /// One such case is if the packages are resolved relative to a
 /// `packages/` directory available over HTTP.
-@Deprecated("Use the package_config.json based API")
 abstract class Packages {
   /// A [Packages] resolver containing no packages.
   ///
   /// This constant object is returned by [find] above if no
   /// package resolution strategy is found.
-  static const Packages noPackages = NoPackages();
+  static const Packages noPackages = const NoPackages();
 
   /// Resolve a package URI into a non-package URI.
   ///

@@ -424,23 +424,15 @@ class LibraryImportScope extends Scope {
 
   @override
   Element internalLookup(String name) {
-    return localLookup(name);
-  }
-
-  @override
-  Element localLookup(String name) {
-    var element = super.localLookup(name);
+    Element element = localLookup(name);
     if (element != null) {
       return element;
     }
-
-    element = _lookupInImportedNamespaces((namespace) {
-      return namespace.get(name);
-    });
+    element = _lookupInImportedNamespaces(
+        (Namespace namespace) => namespace.get(name));
     if (element != null) {
       defineNameWithoutChecking(name, element);
     }
-
     return element;
   }
 

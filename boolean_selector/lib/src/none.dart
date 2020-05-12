@@ -8,23 +8,17 @@ import '../boolean_selector.dart';
 class None implements BooleanSelector {
   // TODO(nweiz): Stop explicitly providing a type argument when sdk#32412 is
   // fixed.
-  @override
   final variables = const <String>[];
 
   const None();
 
-  @override
-  bool evaluate(bool Function(String variable) semantics) => false;
+  bool evaluate(semantics) => false;
 
-  @override
   BooleanSelector intersection(BooleanSelector other) => this;
 
-  @override
   BooleanSelector union(BooleanSelector other) => other;
 
-  @override
-  void validate(bool Function(String) isDefined) {}
+  void validate(bool isDefined(String variable)) {}
 
-  @override
-  String toString() => '<none>';
+  String toString() => "<none>";
 }

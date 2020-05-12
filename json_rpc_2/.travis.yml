@@ -2,11 +2,9 @@ language: dart
 
 dart:
   - dev
-  - 2.2.0
-
 dart_task:
   - test
-  - dartanalyzer: --fatal-infos --fatal-warnings .
+  - dartanalyzer
 
 matrix:
   include:

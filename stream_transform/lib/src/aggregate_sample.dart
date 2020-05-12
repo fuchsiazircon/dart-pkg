@@ -32,13 +32,13 @@ class AggregateSample<S, T> extends StreamTransformerBase<S, T> {
     StreamSubscription<S> valueSub;
     StreamSubscription<void> triggerSub;
 
-    void emit() {
+    emit() {
       controller.add(currentResults);
       currentResults = null;
       waitingForTrigger = true;
     }
 
-    void onValue(S value) {
+    onValue(S value) {
       currentResults = _aggregate(value, currentResults);
 
       if (!waitingForTrigger) emit();
@@ -49,7 +49,7 @@ class AggregateSample<S, T> extends StreamTransformerBase<S, T> {
       }
     }
 
-    void onValuesDone() {
+    onValuesDone() {
       isValueDone = true;
       if (currentResults == null) {
         triggerSub?.cancel();
@@ -57,7 +57,7 @@ class AggregateSample<S, T> extends StreamTransformerBase<S, T> {
       }
     }
 
-    void onTrigger(_) {
+    onTrigger(_) {
       waitingForTrigger = false;
 
       if (currentResults != null) emit();
@@ -68,7 +68,7 @@ class AggregateSample<S, T> extends StreamTransformerBase<S, T> {
       }
     }
 
-    void onTriggerDone() {
+    onTriggerDone() {
       isTriggerDone = true;
       if (waitingForTrigger) {
         valueSub?.cancel();
@@ -107,10 +107,8 @@ class AggregateSample<S, T> extends StreamTransformerBase<S, T> {
         } else {
           triggerSub.pause();
         }
-        var cancels =
-            toCancel.map((s) => s.cancel()).where((f) => f != null).toList();
-        if (cancels.isEmpty) return null;
-        return Future.wait(cancels).then((_) => null);
+        if (toCancel.isEmpty) return null;
+        return Future.wait(toCancel.map((s) => s.cancel()));
       };
     };
     return controller.stream;

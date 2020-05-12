@@ -119,15 +119,9 @@ abstract class ClassElement
 
   /// Return `true` if this class [isProxy], or if it inherits the proxy
   /// annotation from a supertype.
-  @Deprecated(
-    'The @proxy annotation is deprecated in the langauge, and will be removed',
-  )
   bool get isOrInheritsProxy;
 
   /// Return `true` if this element has an annotation of the form '@proxy'.
-  @Deprecated(
-    'The @proxy annotation is deprecated in the langauge, and will be removed',
-  )
   bool get isProxy;
 
   /// Return `true` if this class can validly be used as a mixin when defining
@@ -238,7 +232,6 @@ abstract class ClassElement
   /// Create the [InterfaceType] for this class with type arguments that
   /// correspond to the bounds of the type parameters, and the given
   /// [nullabilitySuffix].
-  @Deprecated('Use TypeSystem.instantiateToBounds2() instead')
   InterfaceType instantiateToBounds({
     @required NullabilitySuffix nullabilitySuffix,
   });
@@ -1054,7 +1047,7 @@ abstract class ExportElement implements Element, UriReferencedElement {
   List<NamespaceCombinator> get combinators;
 
   /// Return the library that is exported from this library by this export
-  /// directive, or `null` if the URI has invalid syntax or cannot be resolved.
+  /// directive.
   LibraryElement get exportedLibrary;
 }
 
@@ -1198,7 +1191,6 @@ abstract class FunctionTypeAliasElement
   /// generic function, with type formals. For example, if the typedef is:
   ///     typedef F<T> = void Function<U>(T, U);
   /// then `F<int>` will produce `void Function<U>(int, U)`.
-  @Deprecated('Use TypeSystem.instantiateToBounds2() instead')
   FunctionType instantiateToBounds({
     @required NullabilitySuffix nullabilitySuffix,
   });
@@ -1252,7 +1244,7 @@ abstract class ImportElement implements Element, UriReferencedElement {
   List<NamespaceCombinator> get combinators;
 
   /// Return the library that is imported into this library by this import
-  /// directive, or `null` if the URI has invalid syntax or cannot be resolved.
+  /// directive.
   LibraryElement get importedLibrary;
 
   /// Return `true` if this import is for a deferred library.
@@ -1338,12 +1330,6 @@ abstract class LibraryElement implements Element {
 
   bool get isNonNullableByDefault;
 
-  /// The major component of the language version for this library.
-  int get languageVersionMajor;
-
-  /// The minor component of the language version for this library.
-  int get languageVersionMinor;
-
   /// Return the element representing the synthetic function `loadLibrary` that
   /// is implicitly defined for this library if the library is imported using a
   /// deferred import.
@@ -1386,14 +1372,6 @@ abstract class LibraryElement implements Element {
   /// Return the class defined in this library that has the given [name], or
   /// `null` if this library does not define a class with the given name.
   ClassElement getType(String className);
-
-  /// If a legacy library, return the legacy view on the [element].
-  /// Otherwise, return the original element.
-  T toLegacyElementIfOptOut<T extends Element>(T element);
-
-  /// If a legacy library, return the legacy version of the [type].
-  /// Otherwise, return the original type.
-  DartType toLegacyTypeIfOptOut(DartType type);
 }
 
 /// An element that can be (but is not required to be) defined within a method
@@ -1735,7 +1713,6 @@ abstract class VariableElement implements Element, ConstantEvaluationTarget {
   /// Return `null` if either this variable was not declared with the 'const'
   /// modifier or if the value of this variable could not be computed because of
   /// errors.
-  @Deprecated('Use computeConstantValue() instead')
   DartObject get constantValue;
 
   @override

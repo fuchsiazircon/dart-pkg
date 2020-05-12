@@ -41,13 +41,10 @@ class InputFileStream extends InputStreamBase {
     _fileSize = 0;
   }
 
-  @override
   int get length => _fileSize;
 
-  @override
   int get position => _filePosition;
 
-  @override
   bool get isEOS =>
       (_filePosition >= _fileSize) && (_bufferPosition >= _bufferSize);
 
@@ -59,19 +56,17 @@ class InputFileStream extends InputStreamBase {
 
   int get fileRemaining => _fileSize - _filePosition;
 
-  @override
   void reset() {
     _filePosition = 0;
     _file.setPositionSync(0);
     _readBuffer();
   }
 
-  @override
   void skip(int length) {
     if ((_bufferPosition + length) < _bufferSize) {
       _bufferPosition += length;
     } else {
-      var remaining = length - (_bufferSize - _bufferPosition);
+      int remaining = length - (_bufferSize - _bufferPosition);
       while (!isEOS) {
         _readBuffer();
         if (remaining < _bufferSize) {
@@ -85,19 +80,18 @@ class InputFileStream extends InputStreamBase {
 
   /// Read [count] bytes from an [offset] of the current read position, without
   /// moving the read position.
-  @override
   InputStream peekBytes(int count, [int offset = 0]) {
-    var end = _bufferPosition + offset + count;
+    int end = _bufferPosition + offset + count;
     if (end > 0 && end < _bufferSize) {
-      final bytes = _buffer.sublist(_bufferPosition + offset, end);
+      List<int> bytes = _buffer.sublist(_bufferPosition + offset, end);
       return InputStream(bytes);
     }
 
-    final bytes = Uint8List(count);
+    Uint8List bytes = Uint8List(count);
 
-    var remaining = _bufferSize - (_bufferPosition + offset);
+    int remaining = _bufferSize - (_bufferPosition + offset);
     if (remaining > 0) {
-      final bytes1 = _buffer.sublist(_bufferPosition + offset, _bufferSize);
+      List<int> bytes1 = _buffer.sublist(_bufferPosition + offset, _bufferSize);
       bytes.setRange(0, remaining, bytes1);
     }
 
@@ -107,10 +101,9 @@ class InputFileStream extends InputStreamBase {
     return InputStream(bytes);
   }
 
-  @override
   void rewind([int count = 1]) {
     if (_bufferPosition - count < 0) {
-      var remaining = (_bufferPosition - count).abs();
+      int remaining = (_bufferPosition - count).abs();
       _filePosition = _filePosition - _bufferSize - remaining;
       if (_filePosition < 0) {
         _filePosition = 0;
@@ -122,7 +115,6 @@ class InputFileStream extends InputStreamBase {
     _bufferPosition -= count;
   }
 
-  @override
   int readByte() {
     if (isEOS) {
       return 0;
@@ -137,10 +129,9 @@ class InputFileStream extends InputStreamBase {
   }
 
   /// Read a 16-bit word from the stream.
-  @override
   int readUint16() {
-    var b1 = 0;
-    var b2 = 0;
+    int b1 = 0;
+    int b2 = 0;
     if ((_bufferPosition + 2) < _bufferSize) {
       b1 = _buffer[_bufferPosition++] & 0xff;
       b2 = _buffer[_bufferPosition++] & 0xff;
@@ -155,11 +146,10 @@ class InputFileStream extends InputStreamBase {
   }
 
   /// Read a 24-bit word from the stream.
-  @override
   int readUint24() {
-    var b1 = 0;
-    var b2 = 0;
-    var b3 = 0;
+    int b1 = 0;
+    int b2 = 0;
+    int b3 = 0;
     if ((_bufferPosition + 3) < _bufferSize) {
       b1 = _buffer[_bufferPosition++] & 0xff;
       b2 = _buffer[_bufferPosition++] & 0xff;
@@ -177,12 +167,11 @@ class InputFileStream extends InputStreamBase {
   }
 
   /// Read a 32-bit word from the stream.
-  @override
   int readUint32() {
-    var b1 = 0;
-    var b2 = 0;
-    var b3 = 0;
-    var b4 = 0;
+    int b1 = 0;
+    int b2 = 0;
+    int b3 = 0;
+    int b4 = 0;
     if ((_bufferPosition + 4) < _bufferSize) {
       b1 = _buffer[_bufferPosition++] & 0xff;
       b2 = _buffer[_bufferPosition++] & 0xff;
@@ -202,16 +191,15 @@ class InputFileStream extends InputStreamBase {
   }
 
   /// Read a 64-bit word form the stream.
-  @override
   int readUint64() {
-    var b1 = 0;
-    var b2 = 0;
-    var b3 = 0;
-    var b4 = 0;
-    var b5 = 0;
-    var b6 = 0;
-    var b7 = 0;
-    var b8 = 0;
+    int b1 = 0;
+    int b2 = 0;
+    int b3 = 0;
+    int b4 = 0;
+    int b5 = 0;
+    int b6 = 0;
+    int b7 = 0;
+    int b8 = 0;
     if ((_bufferPosition + 8) < _bufferSize) {
       b1 = _buffer[_bufferPosition++] & 0xff;
       b2 = _buffer[_bufferPosition++] & 0xff;
@@ -252,10 +240,9 @@ class InputFileStream extends InputStreamBase {
         b1;
   }
 
-  @override
   InputStream readBytes(int length) {
     if (isEOS) {
-      return InputStream(<int>[]);
+      return InputStream(List<int>());
     }
 
     if (_bufferPosition == _bufferSize) {
@@ -263,26 +250,26 @@ class InputFileStream extends InputStreamBase {
     }
 
     if (_remainingBufferSize >= length) {
-      final bytes =
+      List<int> bytes =
           _buffer.sublist(_bufferPosition, _bufferPosition + length);
       _bufferPosition += length;
       return InputStream(bytes);
     }
 
-    var total_remaining = fileRemaining + _remainingBufferSize;
+    int total_remaining = fileRemaining + _remainingBufferSize;
     if (length > total_remaining) {
       length = total_remaining;
     }
 
-    final bytes = Uint8List(length);
+    Uint8List bytes = Uint8List(length);
 
-    var offset = 0;
+    int offset = 0;
     while (length > 0) {
-      var remaining = _bufferSize - _bufferPosition;
-      var end = (length > remaining) ? _bufferSize : (_bufferPosition + length);
-      final l = _buffer.sublist(_bufferPosition, end);
+      int remaining = _bufferSize - _bufferPosition;
+      int end = (length > remaining) ? _bufferSize : (_bufferPosition + length);
+      List<int> l = _buffer.sublist(_bufferPosition, end);
       // TODO probably better to use bytes.setRange here.
-      for (var i = 0; i < l.length; ++i) {
+      for (int i = 0; i < l.length; ++i) {
         bytes[offset + i] = l[i];
       }
       offset += l.length;
@@ -299,7 +286,6 @@ class InputFileStream extends InputStreamBase {
     return InputStream(bytes);
   }
 
-  @override
   Uint8List toUint8List() {
     var bytes = readBytes(_fileSize);
     return bytes.toUint8List();
@@ -307,12 +293,11 @@ class InputFileStream extends InputStreamBase {
 
   /// Read a null-terminated string, or if [len] is provided, that number of
   /// bytes returned as a string.
-  @override
   String readString({int size, bool utf8 = true}) {
     if (size == null) {
-      final codes = <int>[];
+      List<int> codes = [];
       while (!isEOS) {
-        var c = readByte();
+        int c = readByte();
         if (c == 0) {
           return utf8
               ? Utf8Decoder().convert(codes)
@@ -324,9 +309,9 @@ class InputFileStream extends InputStreamBase {
           'EOF reached without finding string terminator');
     }
 
-    final s = readBytes(size);
-    final bytes = s.toUint8List();
-    final str = utf8
+    InputStream s = readBytes(size);
+    Uint8List bytes = s.toUint8List();
+    String str = utf8
         ? Utf8Decoder().convert(bytes)
         : String.fromCharCodes(bytes);
     return str;

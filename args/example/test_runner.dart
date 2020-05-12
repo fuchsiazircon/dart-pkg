@@ -11,7 +11,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 
-void main() {
+main() {
   var parser = ArgParser();
 
   parser.addSeparator('===== Platform');

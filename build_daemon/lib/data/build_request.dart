@@ -12,8 +12,7 @@ abstract class BuildRequest
     implements Built<BuildRequest, BuildRequestBuilder> {
   static Serializer<BuildRequest> get serializer => _$buildRequestSerializer;
 
-  factory BuildRequest([Function(BuildRequestBuilder b) updates]) =
-      _$BuildRequest;
+  factory BuildRequest([updates(BuildRequestBuilder b)]) = _$BuildRequest;
 
   BuildRequest._();
 }

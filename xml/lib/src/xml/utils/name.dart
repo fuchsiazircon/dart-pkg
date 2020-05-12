@@ -1,14 +1,13 @@
 library xml.utils.name;
 
-import '../builder.dart';
-import '../nodes/node.dart';
-import '../visitors/visitable.dart';
-import '../visitors/visitor.dart';
-import 'owned.dart';
-import 'prefix_name.dart';
-import 'simple_name.dart';
-import 'token.dart';
-import 'writable.dart';
+import 'package:xml/src/xml/builder.dart';
+import 'package:xml/src/xml/utils/owned.dart';
+import 'package:xml/src/xml/utils/prefix_name.dart';
+import 'package:xml/src/xml/utils/simple_name.dart';
+import 'package:xml/src/xml/utils/token.dart';
+import 'package:xml/src/xml/utils/writable.dart';
+import 'package:xml/src/xml/visitors/visitable.dart';
+import 'package:xml/src/xml/visitors/visitor.dart';
 
 // xml namespace declarations
 const String xml = 'xml';
@@ -17,8 +16,7 @@ const String xmlns = 'xmlns';
 final NamespaceData xmlData = NamespaceData(xml, true);
 
 /// XML entity name.
-abstract class XmlName extends Object
-    with XmlVisitable, XmlWritable, XmlOwnedMixin<XmlNode> {
+abstract class XmlName extends Object with XmlVisitable, XmlWritable, XmlOwned {
   /// Return the namespace prefix, or `null`.
   String get prefix;
 
@@ -56,13 +54,11 @@ abstract class XmlName extends Object
   dynamic accept(XmlVisitor visitor) => visitor.visitName(this);
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       other is XmlName &&
       other.local == local &&
       other.namespaceUri == namespaceUri;
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => qualified.hashCode;
 }

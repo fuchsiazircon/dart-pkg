@@ -801,13 +801,6 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void endInvalidYieldStatement(Token beginToken, Token starToken,
-      Token endToken, MessageCode errorCode) {
-    listener?.endInvalidYieldStatement(
-        beginToken, starToken, endToken, errorCode);
-  }
-
-  @override
   void endLabeledStatement(int labelCount) {
     listener?.endLabeledStatement(labelCount);
   }
@@ -1037,16 +1030,6 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void beginAsOperatorType(Token operator) {
-    listener?.beginAsOperatorType(operator);
-  }
-
-  @override
-  void endAsOperatorType(Token operator) {
-    listener?.endAsOperatorType(operator);
-  }
-
-  @override
   void handleAsOperator(Token operator) {
     listener?.handleAsOperator(operator);
   }
@@ -1231,9 +1214,8 @@ class ForwardingListener implements Listener {
 
   @override
   void handleIndexedExpression(
-      Token question, Token openSquareBracket, Token closeSquareBracket) {
-    listener?.handleIndexedExpression(
-        question, openSquareBracket, closeSquareBracket);
+      Token openSquareBracket, Token closeSquareBracket) {
+    listener?.handleIndexedExpression(openSquareBracket, closeSquareBracket);
   }
 
   @override
@@ -1283,16 +1265,6 @@ class ForwardingListener implements Listener {
   @override
   void handleInvalidTypeReference(Token token) {
     listener?.handleInvalidTypeReference(token);
-  }
-
-  @override
-  void beginIsOperatorType(Token operator) {
-    listener?.beginIsOperatorType(operator);
-  }
-
-  @override
-  void endIsOperatorType(Token operator) {
-    listener?.endIsOperatorType(operator);
   }
 
   @override
@@ -1519,8 +1491,8 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void handleStringJuxtaposition(Token startToken, int literalCount) {
-    listener?.handleStringJuxtaposition(startToken, literalCount);
+  void handleStringJuxtaposition(int literalCount) {
+    listener?.handleStringJuxtaposition(literalCount);
   }
 
   @override
@@ -1590,27 +1562,27 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void handleVoidKeywordWithTypeArguments(Token token) {
-    listener?.handleVoidKeywordWithTypeArguments(token);
-  }
-
-  @override
   void logEvent(String name) {
     listener?.logEvent(name);
   }
 
   @override
-  void reportVarianceModifierNotEnabled(Token variance) {
-    listener?.reportVarianceModifierNotEnabled(variance);
+  void reportErrorIfNullableType(Token questionMark) {
+    listener?.reportErrorIfNullableType(questionMark);
   }
-}
-
-class NullListener extends ForwardingListener {
-  bool hasErrors = false;
 
   @override
-  void handleRecoverableError(
-      Message message, Token startToken, Token endToken) {
-    hasErrors = true;
+  void reportNonNullableModifierError(Token modifierToken) {
+    listener?.reportNonNullableModifierError(modifierToken);
+  }
+
+  @override
+  void reportNonNullAssertExpressionNotEnabled(Token bang) {
+    listener?.reportNonNullAssertExpressionNotEnabled(bang);
+  }
+
+  @override
+  void reportVarianceModifierNotEnabled(Token variance) {
+    listener?.reportVarianceModifierNotEnabled(variance);
   }
 }

@@ -4,15 +4,14 @@
 
 /// Implementations of [Packages] that can only be used in server based
 /// applications.
-@Deprecated("Use the package_config.json based API")
 library package_config.packages_io_impl;
 
 import "dart:collection" show UnmodifiableMapView;
 import "dart:io" show Directory;
 
-import "packages_impl.dart";
+import "package:path/path.dart" as path;
 
-import "util_io.dart";
+import "packages_impl.dart";
 
 /// A [Packages] implementation based on a local directory.
 class FilePackagesDirectoryPackages extends PackagesBase {
@@ -23,15 +22,15 @@ class FilePackagesDirectoryPackages extends PackagesBase {
 
   Uri getBase(String packageName) {
     return _packageToBaseUriMap.putIfAbsent(packageName, () {
-      return Uri.file(pathJoin(_packageDir.path, packageName, '.'));
+      return new Uri.file(path.join(_packageDir.path, packageName, '.'));
     });
   }
 
   Iterable<String> _listPackageNames() {
     return _packageDir
         .listSync()
-        .whereType<Directory>()
-        .map((e) => fileName(e.path));
+        .where((e) => e is Directory)
+        .map((e) => path.basename(e.path));
   }
 
   Iterable<String> get packages => _listPackageNames();
@@ -41,6 +40,6 @@ class FilePackagesDirectoryPackages extends PackagesBase {
     for (var packageName in _listPackageNames()) {
       result[packageName] = getBase(packageName);
     }
-    return UnmodifiableMapView<String, Uri>(result);
+    return new UnmodifiableMapView<String, Uri>(result);
   }
 }

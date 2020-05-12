@@ -31,23 +31,23 @@ class TiffFaxDecoder {
 
   // One-dimensional decoding methods
   void decode1D(InputBuffer out, InputBuffer compData, int startX, int height) {
-    data = compData;
+    this.data = compData;
     bitPointer = 0;
     bytePointer = 0;
 
-    var lineOffset = 0;
-    var scanlineStride = (width + 7) ~/ 8;
+    int lineOffset = 0;
+    int scanlineStride = (width + 7) ~/ 8;
 
-    for (var i = 0; i < height; i++) {
+    for (int i = 0; i < height; i++) {
       _decodeNextScanline(out, lineOffset, startX);
       lineOffset += scanlineStride;
     }
   }
 
   void _decodeNextScanline(InputBuffer buffer, int lineOffset, int bitOffset) {
-    var bits = 0, code = 0, isT = 0;
+    int bits = 0, code = 0, isT = 0;
     int current, entry, twoBits;
-    var isWhite = true;
+    bool isWhite = true;
 
     // Initialize starting of the changing elements array
     changingElemSize = 0;
@@ -77,10 +77,10 @@ class TiffFaxDecoder {
           _updatePointer(4 - bits);
         } else if (bits == 0) {
           // ERROR
-          throw ImageException('TIFFFaxDecoder0');
+          throw ImageException("TIFFFaxDecoder0");
         } else if (bits == 15) {
           // EOL
-          throw ImageException('TIFFFaxDecoder1');
+          throw ImageException("TIFFFaxDecoder1");
         } else {
           // 11 bits - 0000 0111 1111 1111 = 0x07ff
           code = (entry >> 5) & 0x07ff;
@@ -136,7 +136,7 @@ class TiffFaxDecoder {
             _updatePointer(4 - bits);
           } else if (bits == 15) {
             // EOL code
-            throw ImageException('TIFFFaxDecoder2');
+            throw ImageException("TIFFFaxDecoder2");
           } else {
             _setToBlack(buffer, lineOffset, bitOffset, code);
             bitOffset += code;
@@ -186,19 +186,19 @@ class TiffFaxDecoder {
   // Two-dimensional decoding methods
   void decode2D(InputBuffer out, InputBuffer compData, int startX, int height,
       int tiffT4Options) {
-    data = compData;
+    this.data = compData;
     compression = 3;
 
     bitPointer = 0;
     bytePointer = 0;
 
-    var scanlineStride = (width + 7) ~/ 8;
+    int scanlineStride = (width + 7) ~/ 8;
 
     int a0, a1, b1, b2;
-    var b = List<int>(2);
+    List<int> b = List<int>(2);
     int entry, code, bits;
     bool isWhite;
-    var currIndex = 0;
+    int currIndex = 0;
     List<int> temp;
 
     // fillBits - dealt with this in readEOL
@@ -212,10 +212,10 @@ class TiffFaxDecoder {
 
     // The data must start with an EOL code
     if (_readEOL() != 1) {
-      throw ImageException('TIFFFaxDecoder3');
+      throw ImageException("TIFFFaxDecoder3");
     }
 
-    var lineOffset = 0;
+    int lineOffset = 0;
     int bitOffset;
 
     // Then the 1D encoded scanline data will occur, changing elements
@@ -223,7 +223,7 @@ class TiffFaxDecoder {
     _decodeNextScanline(out, lineOffset, startX);
     lineOffset += scanlineStride;
 
-    for (var lines = 1; lines < height; lines++) {
+    for (int lines = 1; lines < height; lines++) {
       // Every line must begin with an EOL followed by a bit which
       // indicates whether the following scanline is 1D or 2D encoded.
       if (_readEOL() == 0) {
@@ -311,7 +311,7 @@ class TiffFaxDecoder {
 
             _updatePointer(7 - bits);
           } else {
-            throw ImageException('TIFFFaxDecoder4');
+            throw ImageException("TIFFFaxDecoder4");
           }
         }
 
@@ -330,13 +330,13 @@ class TiffFaxDecoder {
 
   void decodeT6(InputBuffer out, InputBuffer compData, int startX, int height,
       int tiffT6Options) {
-    data = compData;
+    this.data = compData;
     compression = 4;
 
     bitPointer = 0;
     bytePointer = 0;
 
-    var scanlineStride = (width + 7) ~/ 8;
+    int scanlineStride = (width + 7) ~/ 8;
 
     int a0, a1, b1, b2;
     int entry, code, bits;
@@ -345,12 +345,12 @@ class TiffFaxDecoder {
     List<int> temp;
 
     // Return values from getNextChangingElement
-    var b = List<int>(2);
+    List<int> b = List<int>(2);
 
     uncompressedMode = ((tiffT6Options & 0x02) >> 1);
 
     // Local cached reference
-    var cce = currChangingElems;
+    List<int> cce = currChangingElems;
 
     // Assume invisible preceding row of all white pixels and insert
     // both black and white changing elements beyond the end of this
@@ -359,10 +359,10 @@ class TiffFaxDecoder {
     cce[changingElemSize++] = width;
     cce[changingElemSize++] = width;
 
-    var lineOffset = 0;
+    int lineOffset = 0;
     int bitOffset;
 
-    for (var lines = 0; lines < height; lines++) {
+    for (int lines = 0; lines < height; lines++) {
       // a0 has to be set just before the start of the scanline.
       a0 = -1;
       isWhite = true;
@@ -453,11 +453,11 @@ class TiffFaxDecoder {
           _updatePointer(7 - bits);
         } else if (code == 11) {
           if (_nextLesserThan8Bits(3) != 7) {
-            throw ImageException('TIFFFaxDecoder5');
+            throw ImageException("TIFFFaxDecoder5");
           }
 
-          var zeros = 0;
-          var exit = false;
+          int zeros = 0;
+          bool exit = false;
 
           while (!exit) {
             while (_nextLesserThan8Bits(1) != 1) {
@@ -518,7 +518,7 @@ class TiffFaxDecoder {
             }
           }
         } else {
-          throw ImageException('TIFFFaxDecoder5 $code');
+          throw ImageException("TIFFFaxDecoder5 $code");
         }
       }
 
@@ -536,8 +536,8 @@ class TiffFaxDecoder {
   // Returns run length
   int _decodeWhiteCodeWord() {
     int current, entry, bits, isT, twoBits, code = -1;
-    var runLength = 0;
-    var isWhite = true;
+    int runLength = 0;
+    bool isWhite = true;
 
     while (isWhite) {
       current = _nextNBits(10);
@@ -560,10 +560,10 @@ class TiffFaxDecoder {
         _updatePointer(4 - bits);
       } else if (bits == 0) {
         // ERROR
-        throw ImageException('TIFFFaxDecoder0');
+        throw ImageException("TIFFFaxDecoder0");
       } else if (bits == 15) {
         // EOL
-        throw ImageException('TIFFFaxDecoder1');
+        throw ImageException("TIFFFaxDecoder1");
       } else {
         // 11 bits - 0000 0111 1111 1111 = 0x07ff
         code = (entry >> 5) & 0x07ff;
@@ -581,8 +581,8 @@ class TiffFaxDecoder {
   // Returns run length
   int _decodeBlackCodeWord() {
     int current, entry, bits, isT, code = -1;
-    var runLength = 0;
-    var isWhite = false;
+    int runLength = 0;
+    bool isWhite = false;
 
     while (!isWhite) {
       current = _nextLesserThan8Bits(4);
@@ -614,7 +614,7 @@ class TiffFaxDecoder {
           _updatePointer(4 - bits);
         } else if (bits == 15) {
           // EOL code
-          throw ImageException('TIFFFaxDecoder2');
+          throw ImageException("TIFFFaxDecoder2");
         } else {
           runLength += code;
           _updatePointer(9 - bits);
@@ -645,16 +645,16 @@ class TiffFaxDecoder {
   int _readEOL() {
     if (fillBits == 0) {
       if (_nextNBits(12) != 1) {
-        throw ImageException('TIFFFaxDecoder6');
+        throw ImageException("TIFFFaxDecoder6");
       }
     } else if (fillBits == 1) {
       // First EOL code word xxxx 0000 0000 0001 will occur
       // As many fill bits will be present as required to make
       // the EOL code of 12 bits end on a byte boundary.
-      var bitsLeft = 8 - bitPointer;
+      int bitsLeft = 8 - bitPointer;
 
       if (_nextNBits(bitsLeft) != 0) {
-        throw ImageException('TIFFFaxDecoder8');
+        throw ImageException("TIFFFaxDecoder8");
       }
 
       // If the number of bitsLeft is less than 8, then to have a 12
@@ -663,7 +663,7 @@ class TiffFaxDecoder {
       // that.
       if (bitsLeft < 4) {
         if (_nextNBits(8) != 0) {
-          throw ImageException('TIFFFaxDecoder8');
+          throw ImageException("TIFFFaxDecoder8");
         }
       }
 
@@ -674,7 +674,7 @@ class TiffFaxDecoder {
       while ((n = _nextNBits(8)) != 1) {
         // If not all zeros
         if (n != 0) {
-          throw ImageException('TIFFFaxDecoder8');
+          throw ImageException("TIFFFaxDecoder8");
         }
       }
     }
@@ -691,22 +691,22 @@ class TiffFaxDecoder {
 
   void _getNextChangingElement(int a0, bool isWhite, List<int> ret) {
     // Local copies of instance variables
-    var pce = prevChangingElems;
-    var ces = changingElemSize;
+    List<int> pce = this.prevChangingElems;
+    int ces = this.changingElemSize;
 
     // If the previous match was at an odd element, we still
     // have to search the preceeding element.
     // int start = lastChangingElement & ~0x1;
-    var start = lastChangingElement > 0 ? lastChangingElement - 1 : 0;
+    int start = lastChangingElement > 0 ? lastChangingElement - 1 : 0;
     if (isWhite) {
       start &= ~0x1; // Search even numbered elements
     } else {
       start |= 0x1; // Search odd numbered elements
     }
 
-    var i = start;
+    int i = start;
     for (; i < ces; i += 2) {
-      var temp = pce[i];
+      int temp = pce[i];
       if (temp > a0) {
         lastChangingElement = i;
         ret[0] = temp;
@@ -721,16 +721,16 @@ class TiffFaxDecoder {
 
   void _setToBlack(
       InputBuffer buffer, int lineOffset, int bitOffset, int numBits) {
-    var bitNum = 8 * lineOffset + bitOffset;
-    var lastBit = bitNum + numBits;
+    int bitNum = 8 * lineOffset + bitOffset;
+    int lastBit = bitNum + numBits;
 
-    var byteNum = bitNum >> 3;
+    int byteNum = bitNum >> 3;
 
     // Handle bits in first byte
-    var shift = bitNum & 0x7;
+    int shift = bitNum & 0x7;
     if (shift > 0) {
-      var maskVal = 1 << (7 - shift);
-      var val = buffer[byteNum];
+      int maskVal = 1 << (7 - shift);
+      int val = buffer[byteNum];
       while (maskVal > 0 && bitNum < lastBit) {
         val |= maskVal;
         maskVal >>= 1;
@@ -756,8 +756,8 @@ class TiffFaxDecoder {
 
   int _nextNBits(int bitsToGet) {
     int b, next, next2next;
-    var l = data.length - 1;
-    var bp = bytePointer;
+    int l = data.length - 1;
+    int bp = this.bytePointer;
 
     if (fillOrder == 1) {
       b = data[bp];
@@ -786,12 +786,12 @@ class TiffFaxDecoder {
         next2next = FLIP_TABLE[data[bp + 2] & 0xff];
       }
     } else {
-      throw ImageException('TIFFFaxDecoder7');
+      throw ImageException("TIFFFaxDecoder7");
     }
 
-    var bitsLeft = 8 - bitPointer;
-    var bitsFromNextByte = bitsToGet - bitsLeft;
-    var bitsFromNext2NextByte = 0;
+    int bitsLeft = 8 - bitPointer;
+    int bitsFromNextByte = bitsToGet - bitsLeft;
+    int bitsFromNext2NextByte = 0;
     if (bitsFromNextByte > 8) {
       bitsFromNext2NextByte = bitsFromNextByte - 8;
       bitsFromNextByte = 8;
@@ -799,10 +799,10 @@ class TiffFaxDecoder {
 
     bytePointer++;
 
-    var i1 = (b & TABLE1[bitsLeft]) << (bitsToGet - bitsLeft);
-    var i2 = (next & TABLE2[bitsFromNextByte]) >> (8 - bitsFromNextByte);
+    int i1 = (b & TABLE1[bitsLeft]) << (bitsToGet - bitsLeft);
+    int i2 = (next & TABLE2[bitsFromNextByte]) >> (8 - bitsFromNextByte);
 
-    var i3 = 0;
+    int i3 = 0;
     if (bitsFromNext2NextByte != 0) {
       i2 <<= bitsFromNext2NextByte;
       i3 = (next2next & TABLE2[bitsFromNext2NextByte]) >>
@@ -824,8 +824,8 @@ class TiffFaxDecoder {
 
   int _nextLesserThan8Bits(int bitsToGet) {
     int b, next;
-    var l = data.length - 1;
-    var bp = bytePointer;
+    int l = data.length - 1;
+    int bp = this.bytePointer;
 
     if (fillOrder == 1) {
       b = data[bp];
@@ -842,13 +842,13 @@ class TiffFaxDecoder {
         next = FLIP_TABLE[data[bp + 1] & 0xff];
       }
     } else {
-      throw ImageException('TIFFFaxDecoder7');
+      throw ImageException("TIFFFaxDecoder7");
     }
 
-    var bitsLeft = 8 - bitPointer;
-    var bitsFromNextByte = bitsToGet - bitsLeft;
+    int bitsLeft = 8 - bitPointer;
+    int bitsFromNextByte = bitsToGet - bitsLeft;
 
-    var shift = bitsLeft - bitsToGet;
+    int shift = bitsLeft - bitsToGet;
     int i1, i2;
     if (shift >= 0) {
       i1 = (b & TABLE1[bitsLeft]) >> shift;
@@ -871,7 +871,7 @@ class TiffFaxDecoder {
 
   // Move pointer backwards by given amount of bits
   void _updatePointer(int bitsToMoveBack) {
-    var i = bitPointer - bitsToMoveBack;
+    int i = bitPointer - bitsToMoveBack;
 
     if (i < 0) {
       bytePointer--;
@@ -891,7 +891,7 @@ class TiffFaxDecoder {
     return true;
   }
 
-  static const List<int> TABLE1 = [
+  static const List<int> TABLE1 = const [
     0x00, // 0 bits are left in first byte - SHOULD NOT HAPPEN
     0x01, // 1 bits are left in first byte
     0x03, // 2 bits are left in first byte
@@ -903,7 +903,7 @@ class TiffFaxDecoder {
     0xff
   ]; // 8 bits are left in first byte
 
-  static const List<int> TABLE2 = [
+  static const List<int> TABLE2 = const [
     0x00, // 0
     0x80, // 1
     0xc0, // 2
@@ -916,7 +916,7 @@ class TiffFaxDecoder {
   ]; // 8
 
   // Table to be used when fillOrder = 2, for flipping bytes.
-  static const List<int> FLIP_TABLE = [
+  static const List<int> FLIP_TABLE = const [
     0,
     -128,
     64,
@@ -1176,7 +1176,7 @@ class TiffFaxDecoder {
   ];
 
   // The main 10 bit white runs lookup table
-  static const List<int> WHITE = [
+  static const List<int> WHITE = const [
     // 0 - 7
     6430, 6400, 6400, 6400, 3225, 3225, 3225, 3225,
     // 8 - 15
@@ -1436,7 +1436,7 @@ class TiffFaxDecoder {
   ];
 
   // Additional make up codes for both White and Black runs
-  static const List<int> ADDITIONAL_MAKEUP = [
+  static const List<int> ADDITIONAL_MAKEUP = const [
     28679,
     28679,
     31752,
@@ -1456,7 +1456,7 @@ class TiffFaxDecoder {
   ];
 
   // Initial black run look up table, uses the first 4 bits of a code
-  static const List<int> INIT_BLACK = [
+  static const List<int> INIT_BLACK = const [
     // 0 - 7
     3226, 6412, 200, 168, 38, 38, 134, 134,
     // 8 - 15
@@ -1464,10 +1464,10 @@ class TiffFaxDecoder {
   ];
 
   //
-  static const List<int> TWO_BIT_BLACK = [292, 260, 226, 226]; // 0 - 3
+  static const List<int> TWO_BIT_BLACK = const [292, 260, 226, 226]; // 0 - 3
 
   // Main black run table, using the last 9 bits of possible 13 bit code
-  static const List<int> BLACK = [
+  static const List<int> BLACK = const [
     // 0 - 7
     62, 62, 30, 30, 0, 0, 0, 0,
     // 8 - 15
@@ -1598,7 +1598,7 @@ class TiffFaxDecoder {
     390, 390, 390, 390, 390, 390, 390, 390
   ];
 
-  static const List<int> TWO_D_CODES = [
+  static const List<int> TWO_D_CODES = const [
     // 0 - 7
     80, 88, 23, 71, 30, 30, 62, 62,
     // 8 - 15

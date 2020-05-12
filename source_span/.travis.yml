@@ -2,7 +2,7 @@ language: dart
 
 dart:
   - dev
-  - 2.6.0
+  - stable
 
 dart_task:
   - test: --platform vm,chrome
@@ -13,8 +13,7 @@ matrix:
     - dart: dev
       dart_task: dartfmt
     - dart: dev
-      dart_task:
-        dartanalyzer: --fatal-warnings --fatal-infos .
+      dart_task: dartanalyzer
 
 # Only building master means that we don't run two builds for each pull request.
 branches:

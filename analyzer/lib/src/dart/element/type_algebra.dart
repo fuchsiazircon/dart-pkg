@@ -7,8 +7,8 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
-import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_visitor.dart';
+import 'package:analyzer/src/generated/type_system.dart';
 import 'package:analyzer/src/summary2/function_type_builder.dart';
 import 'package:analyzer/src/summary2/named_type_builder.dart';
 
@@ -28,7 +28,7 @@ FreshTypeParameters getFreshTypeParameters(
   var map = <TypeParameterElement, DartType>{};
   for (int i = 0; i < typeParameters.length; ++i) {
     map[typeParameters[i]] = TypeParameterTypeImpl(
-      element: freshParameters[i],
+      freshParameters[i],
       nullabilitySuffix: NullabilitySuffix.none,
     );
   }
@@ -124,7 +124,7 @@ class FreshTypeParameters {
           substitute(parameter.type),
           // ignore: deprecated_member_use_from_same_package
           parameter.parameterKind,
-        )..isExplicitlyCovariant = parameter.isCovariant;
+        );
       }).toList(),
       returnType: substitute(type.returnType),
       nullabilitySuffix: type.nullabilitySuffix,
@@ -132,6 +132,11 @@ class FreshTypeParameters {
   }
 
   DartType substitute(DartType type) => substitution.substituteType(type);
+}
+
+/// TODO(scheglov) Remove when add `ReplacementVisitor`.
+abstract class InternalTypeSubstitutor extends _TypeSubstitutor {
+  InternalTypeSubstitutor(_TypeSubstitutor outer) : super(outer);
 }
 
 /// Substitution that is based on the [map].
@@ -142,7 +147,7 @@ abstract class MapSubstitution extends Substitution {
 }
 
 abstract class Substitution {
-  static const MapSubstitution empty = _NullSubstitution.instance;
+  static const Substitution empty = _NullSubstitution.instance;
 
   const Substitution();
 
@@ -185,7 +190,7 @@ abstract class Substitution {
 
   /// Substitutes the Nth parameter in [parameters] with the Nth type in
   /// [types].
-  static MapSubstitution fromPairs(
+  static Substitution fromPairs(
     List<TypeParameterElement> parameters,
     List<DartType> types,
   ) {
@@ -307,10 +312,7 @@ class _NullSubstitution extends MapSubstitution {
 
   @override
   DartType getSubstitute(TypeParameterElement parameter, bool upperBound) {
-    return TypeParameterTypeImpl(
-      element: parameter,
-      nullabilitySuffix: NullabilitySuffix.star,
-    );
+    return TypeParameterTypeImpl(parameter);
   }
 
   @override
@@ -522,7 +524,7 @@ abstract class _TypeSubstitutor extends DartTypeVisitor<DartType> {
     }
 
     return NamedTypeBuilder(
-      type.typeSystem,
+      type.isNNBD,
       type.element,
       arguments,
       type.nullabilitySuffix,

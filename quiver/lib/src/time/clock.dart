@@ -15,10 +15,10 @@
 part of quiver.time;
 
 /// Returns current time.
-typedef TimeFunction = DateTime Function();
+typedef DateTime TimeFunction();
 
 /// Return current system time.
-DateTime systemTime() => DateTime.now();
+DateTime systemTime() => new DateTime.now();
 
 /// Provides points in time relative to the current point in time, for example:
 /// now, 2 days ago, 4 weeks from now, etc.
@@ -29,6 +29,8 @@ DateTime systemTime() => DateTime.now();
 /// exactly what time a [Clock] returns and base your test expectations on
 /// that. See specific constructors for how to supply time functions.
 class Clock {
+  final TimeFunction _time;
+
   /// Creates a clock based on the given [timeFunc].
   ///
   /// If [timeFunc] is not provided, creates [Clock] based on system clock.
@@ -40,8 +42,6 @@ class Clock {
 
   /// Creates [Clock] that returns fixed [time] value. Useful in unit-tests.
   Clock.fixed(DateTime time) : _time = (() => time);
-
-  final TimeFunction _time;
 
   /// Returns current time.
   DateTime now() => _time();
@@ -56,13 +56,13 @@ class Clock {
   /// amount of time is the sum of individual parts. Parts are compatible with
   /// ones defined in [Duration].
   DateTime ago(
-          {int days = 0,
-          int hours = 0,
-          int minutes = 0,
-          int seconds = 0,
-          int milliseconds = 0,
-          int microseconds = 0}) =>
-      agoBy(Duration(
+          {int days: 0,
+          int hours: 0,
+          int minutes: 0,
+          int seconds: 0,
+          int milliseconds: 0,
+          int microseconds: 0}) =>
+      agoBy(new Duration(
           days: days,
           hours: hours,
           minutes: minutes,
@@ -74,13 +74,13 @@ class Clock {
   /// amount of time is the sum of individual parts. Parts are compatible with
   /// ones defined in [Duration].
   DateTime fromNow(
-          {int days = 0,
-          int hours = 0,
-          int minutes = 0,
-          int seconds = 0,
-          int milliseconds = 0,
-          int microseconds = 0}) =>
-      fromNowBy(Duration(
+          {int days: 0,
+          int hours: 0,
+          int minutes: 0,
+          int seconds: 0,
+          int milliseconds: 0,
+          int microseconds: 0}) =>
+      fromNowBy(new Duration(
           days: days,
           hours: hours,
           minutes: minutes,
@@ -136,7 +136,7 @@ class Clock {
     var m = (time.month - months - 1) % 12 + 1;
     var y = time.year - (months + 12 - time.month) ~/ 12;
     var d = clampDayOfMonth(year: y, month: m, day: time.day);
-    return DateTime(
+    return new DateTime(
         y, m, d, time.hour, time.minute, time.second, time.millisecond);
   }
 
@@ -146,7 +146,7 @@ class Clock {
     var m = (time.month + months - 1) % 12 + 1;
     var y = time.year + (months + time.month - 1) ~/ 12;
     var d = clampDayOfMonth(year: y, month: m, day: time.day);
-    return DateTime(
+    return new DateTime(
         y, m, d, time.hour, time.minute, time.second, time.millisecond);
   }
 
@@ -155,7 +155,7 @@ class Clock {
     var time = now();
     var y = time.year - years;
     var d = clampDayOfMonth(year: y, month: time.month, day: time.day);
-    return DateTime(y, time.month, d, time.hour, time.minute, time.second,
+    return new DateTime(y, time.month, d, time.hour, time.minute, time.second,
         time.millisecond);
   }
 

@@ -1,13 +1,21 @@
 library xml.utils.writable;
 
-import '../entities/default_mapping.dart';
-import '../entities/entity_mapping.dart';
-import '../visitors/pretty_writer.dart';
-import '../visitors/visitable.dart';
-import '../visitors/writer.dart';
+import 'package:xml/src/xml/visitors/pretty_writer.dart';
+import 'package:xml/src/xml/visitors/visitable.dart';
+import 'package:xml/src/xml/visitors/writer.dart';
 
 /// Mixin to serialize XML to a [StringBuffer].
 mixin XmlWritable implements XmlVisitable {
+  /// Write this object to a `buffer`.
+  void writeTo(StringBuffer buffer) {
+    XmlWriter(buffer).visit(this);
+  }
+
+  /// Write this object in a 'pretty' format to a `buffer`.
+  void writePrettyTo(StringBuffer buffer, int level, String indent) {
+    XmlPrettyWriter(buffer, level, indent).visit(this);
+  }
+
   /// Return a default XML string of this object.
   @override
   String toString() => toXmlString();
@@ -19,15 +27,12 @@ mixin XmlWritable implements XmlVisitable {
   ///
   /// The option `indent` is only used when pretty formatting to customize the
   /// indention of nodes, by default nodes are indented with 2 spaces.
-  String toXmlString(
-      {bool pretty = false,
-      String indent = '  ',
-      XmlEntityMapping entityMapping = const XmlDefaultEntityMapping.xml()}) {
+  String toXmlString({bool pretty = false, String indent = '  '}) {
     final buffer = StringBuffer();
     if (pretty) {
-      XmlPrettyWriter(buffer, entityMapping, 0, indent).visit(this);
+      writePrettyTo(buffer, 0, indent);
     } else {
-      XmlWriter(buffer, entityMapping).visit(this);
+      writeTo(buffer);
     }
     return buffer.toString();
   }

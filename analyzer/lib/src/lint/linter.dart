@@ -17,20 +17,13 @@ import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/file_system/file_system.dart' as file_system;
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/token.dart';
-import 'package:analyzer/src/dart/constant/compute.dart';
 import 'package:analyzer/src/dart/constant/evaluation.dart';
 import 'package:analyzer/src/dart/constant/potentially_constant.dart';
-import 'package:analyzer/src/dart/constant/utilities.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/error/lint_codes.dart';
-import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/generated/engine.dart'
-    show
-        AnalysisErrorInfo,
-        AnalysisErrorInfoImpl,
-        AnalysisOptions,
-        AnalysisOptionsImpl;
+    show AnalysisErrorInfo, AnalysisErrorInfoImpl, AnalysisOptions;
 import 'package:analyzer/src/generated/resolver.dart'
     show ConstantVerifier, ScopedVisitor;
 import 'package:analyzer/src/generated/source.dart' show LineInfo;
@@ -91,6 +84,8 @@ class DartLinter implements AnalysisErrorListener {
   DartLinter(this.options, {this.reporter = const PrintingReporter()});
 
   Future<Iterable<AnalysisErrorInfo>> lintFiles(List<File> files) async {
+    // TODO(brianwilkerson) Determine whether this await is necessary.
+    await null;
     List<AnalysisErrorInfo> errors = [];
     final lintDriver = LintDriver(options);
     errors.addAll(await lintDriver.analyze(files.where((f) => isDartFile(f))));
@@ -245,15 +240,15 @@ abstract class LinterContext {
 
   TypeSystem get typeSystem;
 
-  /// Return `true` if it would be valid for the given [expression] to have
-  /// a keyword of `const`.
+  /// Return `true` if it would be valid for the given instance creation
+  /// [expression] to have a keyword of `const`.
   ///
   /// The [expression] is expected to be a node within one of the compilation
   /// units in [allUnits].
   ///
   /// Note that this method can cause constant evaluation to occur, which can be
   /// computationally expensive.
-  bool canBeConst(Expression expression);
+  bool canBeConst(InstanceCreationExpression expression);
 
   /// Return `true` if it would be valid for the given constructor declaration
   /// [node] to have a keyword of `const`.
@@ -313,13 +308,29 @@ class LinterContextImpl implements LinterContext {
   );
 
   @override
-  bool canBeConst(Expression expression) {
-    if (expression is InstanceCreationExpression) {
-      return _canBeConstInstanceCreation(expression);
-    } else if (expression is TypedLiteral) {
-      return _canBeConstTypedLiteral(expression);
-    } else {
+  bool canBeConst(InstanceCreationExpression expression) {
+    //
+    // Verify that the invoked constructor is a const constructor.
+    //
+    ConstructorElement element = expression.staticElement;
+    if (element == null || !element.isConst) {
       return false;
+    }
+
+    // Ensure that dependencies (e.g. default parameter values) are computed.
+    ConstructorElementImpl implElement = element.declaration;
+    implElement.computeConstantDependencies();
+
+    //
+    // Verify that the evaluation of the constructor would not produce an
+    // exception.
+    //
+    Token oldKeyword = expression.keyword;
+    try {
+      expression.keyword = KeywordToken(Keyword.CONST, expression.offset);
+      return !_hasConstantVerifierError(expression);
+    } finally {
+      expression.keyword = oldKeyword;
     }
   }
 
@@ -371,98 +382,46 @@ class LinterContextImpl implements LinterContext {
   LinterNameInScopeResolutionResult resolveNameInScope(
       String id, bool setter, AstNode node) {
     var idEq = '$id=';
-
-    Scope scope;
     for (var context = node; context != null; context = context.parent) {
-      scope = ScopedVisitor.getNodeNameScope(context);
+      var scope = ScopedVisitor.getNodeNameScope(context);
       if (scope != null) {
-        break;
-      }
-    }
+        Element idElement;
+        Element idEqElement;
 
-    if (scope != null) {
-      Element idElement;
-      Element idEqElement;
-
-      void lookupScopeAndEnclosing() {
-        while (scope != null && idElement == null && idEqElement == null) {
-          idElement = scope.localLookup(id);
-          idEqElement = scope.localLookup(idEq);
-          scope = scope.enclosingScope;
+        void lookupScopeAndEnclosing() {
+          while (scope != null && idElement == null && idEqElement == null) {
+            idElement = scope.localLookup(id);
+            idEqElement = scope.localLookup(idEq);
+            scope = scope.enclosingScope;
+          }
         }
-      }
 
-      lookupScopeAndEnclosing();
+        lookupScopeAndEnclosing();
 
-      var requestedElement = setter ? idEqElement : idElement;
-      var differentElement = setter ? idElement : idEqElement;
+        var requestedElement = setter ? idEqElement : idElement;
+        var differentElement = setter ? idElement : idEqElement;
 
-      if (requestedElement != null) {
-        return LinterNameInScopeResolutionResult._requestedName(
-          requestedElement,
-        );
-      }
+        if (requestedElement != null) {
+          return LinterNameInScopeResolutionResult._requestedName(
+            requestedElement,
+          );
+        }
 
-      if (differentElement != null) {
-        return LinterNameInScopeResolutionResult._differentName(
-          differentElement,
-        );
+        if (differentElement != null) {
+          return LinterNameInScopeResolutionResult._differentName(
+            differentElement,
+          );
+        }
       }
     }
 
     return const LinterNameInScopeResolutionResult._none();
   }
 
-  bool _canBeConstInstanceCreation(InstanceCreationExpression node) {
-    //
-    // Verify that the invoked constructor is a const constructor.
-    //
-    ConstructorElement element = node.staticElement;
-    if (element == null || !element.isConst) {
-      return false;
-    }
-
-    // Ensure that dependencies (e.g. default parameter values) are computed.
-    ConstructorElementImpl implElement = element.declaration;
-    implElement.computeConstantDependencies();
-
-    //
-    // Verify that the evaluation of the constructor would not produce an
-    // exception.
-    //
-    Token oldKeyword = node.keyword;
-    try {
-      node.keyword = KeywordToken(Keyword.CONST, node.offset);
-      return !_hasConstantVerifierError(node);
-    } finally {
-      node.keyword = oldKeyword;
-    }
-  }
-
-  bool _canBeConstTypedLiteral(TypedLiteral node) {
-    Token oldKeyword = node.constKeyword;
-    try {
-      node.constKeyword = KeywordToken(Keyword.CONST, node.offset);
-      return !_hasConstantVerifierError(node);
-    } finally {
-      node.constKeyword = oldKeyword;
-    }
-  }
-
   /// Return `true` if [ConstantVerifier] reports an error for the [node].
   bool _hasConstantVerifierError(AstNode node) {
     var unitElement = currentUnit.unit.declaredElement;
     var libraryElement = unitElement.library;
-
-    var dependenciesFinder = ConstantExpressionsDependenciesFinder();
-    node.accept(dependenciesFinder);
-    computeConstants(
-      typeProvider,
-      typeSystem,
-      declaredVariables,
-      dependenciesFinder.dependencies.toList(),
-      (analysisOptions as AnalysisOptionsImpl).experimentStatus,
-    );
 
     var listener = ConstantAnalysisErrorListener();
     var errorReporter = ErrorReporter(
@@ -475,6 +434,7 @@ class LinterContextImpl implements LinterContext {
       ConstantVerifier(
         errorReporter,
         libraryElement,
+        typeProvider,
         declaredVariables,
         featureSet: currentUnit.unit.featureSet,
       ),
@@ -737,6 +697,8 @@ class SourceLinter implements DartLinter, AnalysisErrorListener {
 
   @override
   Future<Iterable<AnalysisErrorInfo>> lintFiles(List<File> files) async {
+    // TODO(brianwilkerson) Determine whether this await is necessary.
+    await null;
     List<AnalysisErrorInfo> errors = [];
     final lintDriver = LintDriver(options);
     errors.addAll(await lintDriver.analyze(files.where((f) => isDartFile(f))));

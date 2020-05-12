@@ -13,8 +13,7 @@ abstract class ShutdownNotification
   static Serializer<ShutdownNotification> get serializer =>
       _$shutdownNotificationSerializer;
 
-  factory ShutdownNotification(
-          [Function(ShutdownNotificationBuilder b) updates]) =
+  factory ShutdownNotification([updates(ShutdownNotificationBuilder b)]) =
       _$ShutdownNotification;
 
   String get message;

@@ -73,15 +73,15 @@ Declarer get _declarer => Zone.current[#test.declarer] as Declarer;
 /// annotation classes: [Timeout], [Skip], or lists of those. These
 /// annotations apply only on the given platforms. For example:
 ///
-///     test('potentially slow test', () {
+///     test("potentially slow test", () {
 ///       // ...
 ///     }, onPlatform: {
 ///       // This test is especially slow on Windows.
-///       'windows': Timeout.factor(2),
-///       'browser': [
-///         Skip('TODO: add browser support'),
+///       "windows": new Timeout.factor(2),
+///       "browser": [
+///         new Skip("TODO: add browser support"),
 ///         // This will be slow on browsers once it works on them.
-///         Timeout.factor(2)
+///         new Timeout.factor(2)
 ///       ]
 ///     });
 ///
@@ -94,7 +94,7 @@ Declarer get _declarer => Zone.current[#test.declarer] as Declarer;
 /// avoid this flag if possible and instead use the test runner flag `-n` to
 /// filter tests by name.
 @isTest
-void test(description, dynamic Function() body,
+void test(description, body(),
     {String testOn,
     Timeout timeout,
     skip,
@@ -151,15 +151,15 @@ void test(description, dynamic Function() body,
 /// annotation classes: [Timeout], [Skip], or lists of those. These
 /// annotations apply only on the given platforms. For example:
 ///
-///     group('potentially slow tests', () {
+///     group("potentially slow tests", () {
 ///       // ...
 ///     }, onPlatform: {
 ///       // These tests are especially slow on Windows.
-///       'windows': Timeout.factor(2),
-///       'browser': [
-///         Skip('TODO: add browser support'),
+///       "windows": new Timeout.factor(2),
+///       "browser": [
+///         new Skip("TODO: add browser support"),
 ///         // They'll be slow on browsers once it works on them.
-///         Timeout.factor(2)
+///         new Timeout.factor(2)
 ///       ]
 ///     });
 ///
@@ -172,7 +172,7 @@ void test(description, dynamic Function() body,
 /// avoid this flag if possible, and instead use the test runner flag `-n` to
 /// filter tests by name.
 @isTestGroup
-void group(description, dynamic Function() body,
+void group(description, body(),
     {String testOn,
     Timeout timeout,
     skip,
@@ -207,7 +207,7 @@ void group(description, dynamic Function() body,
 ///
 /// Each callback at the top level or in a given group will be run in the order
 /// they were declared.
-void setUp(dynamic Function() callback) => _declarer.setUp(callback);
+void setUp(callback()) => _declarer.setUp(callback);
 
 /// Registers a function to be run after tests.
 ///
@@ -222,7 +222,7 @@ void setUp(dynamic Function() callback) => _declarer.setUp(callback);
 /// reverse of the order they were declared.
 ///
 /// See also [addTearDown], which adds tear-downs to a running test.
-void tearDown(dynamic Function() callback) => _declarer.tearDown(callback);
+void tearDown(callback()) => _declarer.tearDown(callback);
 
 /// Registers a function to be run after the current test.
 ///
@@ -235,9 +235,9 @@ void tearDown(dynamic Function() callback) => _declarer.tearDown(callback);
 ///
 /// If this is called from within a [setUpAll] or [tearDownAll] callback, it
 /// instead runs the function after *all* tests in the current test suite.
-void addTearDown(dynamic Function() callback) {
+void addTearDown(callback()) {
   if (Invoker.current == null) {
-    throw StateError('addTearDown() may only be called within a test.');
+    throw StateError("addTearDown() may only be called within a test.");
   }
 
   Invoker.current.addTearDown(callback);
@@ -256,7 +256,7 @@ void addTearDown(dynamic Function() callback) {
 /// dependencies between tests that should be isolated. In general, you should
 /// prefer [setUp], and only use [setUpAll] if the callback is prohibitively
 /// slow.
-void setUpAll(dynamic Function() callback) => _declarer.setUpAll(callback);
+void setUpAll(callback()) => _declarer.setUpAll(callback);
 
 /// Registers a function to be run once after all tests.
 ///
@@ -269,8 +269,7 @@ void setUpAll(dynamic Function() callback) => _declarer.setUpAll(callback);
 /// dependencies between tests that should be isolated. In general, you should
 /// prefer [tearDown], and only use [tearDownAll] if the callback is
 /// prohibitively slow.
-void tearDownAll(dynamic Function() callback) =>
-    _declarer.tearDownAll(callback);
+void tearDownAll(callback()) => _declarer.tearDownAll(callback);
 
 /// Registers an exception that was caught for the current test.
 void registerException(error, [StackTrace stackTrace]) {

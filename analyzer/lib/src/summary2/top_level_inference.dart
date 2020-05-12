@@ -9,7 +9,6 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
-import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:analyzer/src/generated/resolver.dart';
 import 'package:analyzer/src/summary/format.dart';
 import 'package:analyzer/src/summary/idl.dart';
@@ -20,7 +19,6 @@ import 'package:analyzer/src/summary2/lazy_ast.dart';
 import 'package:analyzer/src/summary2/link.dart';
 import 'package:analyzer/src/summary2/linking_node_scope.dart';
 import 'package:analyzer/src/task/strong_mode.dart';
-import 'package:meta/meta.dart';
 
 DartType _dynamicIfNull(DartType type) {
   if (type == null || type.isBottom || type.isDartCoreNull) {
@@ -201,8 +199,7 @@ class _ConstructorInferenceNode extends _InferenceNode {
   }
 }
 
-class _FunctionElementForLink_Initializer
-    implements FunctionElementImpl, ElementImplWithFunctionType {
+class _FunctionElementForLink_Initializer implements FunctionElementImpl {
   final _VariableInferenceNode _node;
 
   @override
@@ -211,11 +208,7 @@ class _FunctionElementForLink_Initializer
   _FunctionElementForLink_Initializer(this._node);
 
   @override
-  DartType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
-
-  @override
-  DartType get returnTypeInternal {
+  DartType get returnType {
     if (!_node.isEvaluated) {
       _node._walker.walk(_node);
     }
@@ -400,7 +393,7 @@ class _VariableInferenceNode extends _InferenceNode {
 
   @override
   List<_InferenceNode> computeDependencies() {
-    _resolveInitializer(forDependencies: true);
+    _resolveInitializer();
 
     var collector = _InferenceDependenciesCollector();
     _node.initializer.accept(collector);
@@ -428,7 +421,7 @@ class _VariableInferenceNode extends _InferenceNode {
 
   @override
   void evaluate() {
-    _resolveInitializer(forDependencies: false);
+    _resolveInitializer();
 
     if (LazyAst.getType(_node) == null) {
       var initializerType = _node.initializer.staticType;
@@ -459,13 +452,9 @@ class _VariableInferenceNode extends _InferenceNode {
     isEvaluated = true;
   }
 
-  void _resolveInitializer({@required bool forDependencies}) {
+  void _resolveInitializer() {
     var astResolver = AstResolver(_walker._linker, _unitElement, _scope);
-    astResolver.resolve(
-      _node.initializer,
-      () => _node.initializer,
-      buildElements: forDependencies,
-      isTopLevelVariableInitializer: true,
-    );
+    astResolver.flowAnalysis?.topLevelDeclaration_enter(_node, null, null);
+    astResolver.resolve(_node.initializer, () => _node.initializer);
   }
 }

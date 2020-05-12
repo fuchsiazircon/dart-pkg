@@ -23,13 +23,13 @@ class Parser {
   final Scanner _scanner;
 
   /// The stack of parse states for nested contexts.
-  final _states = <_State>[];
+  final _states = List<_State>();
 
   /// The current parse state.
   var _state = _State.STREAM_START;
 
   /// The custom tag directives, by tag handle.
-  final _tagDirectives = <String, TagDirective>{};
+  final _tagDirectives = Map<String, TagDirective>();
 
   /// Whether the parser has finished parsing.
   bool get isDone => _state == _State.END;
@@ -43,7 +43,7 @@ class Parser {
   /// Consumes and returns the next event.
   Event parse() {
     try {
-      if (isDone) throw StateError('No more events.');
+      if (isDone) throw StateError("No more events.");
       var event = _stateMachine();
       return event;
     } on StringScannerException catch (error) {
@@ -105,7 +105,7 @@ class Parser {
       case _State.FLOW_MAPPING_EMPTY_VALUE:
         return _parseFlowMappingValue(empty: true);
       default:
-        throw 'Unreachable';
+        throw "Unreachable";
     }
   }
 
@@ -116,10 +116,10 @@ class Parser {
   ///       ************
   Event _parseStreamStart() {
     var token = _scanner.scan();
-    assert(token.type == TokenType.streamStart);
+    assert(token.type == TokenType.STREAM_START);
 
     _state = _State.DOCUMENT_START;
-    return Event(EventType.streamStart, token.span);
+    return Event(EventType.STREAM_START, token.span);
   }
 
   /// Parses the productions:
@@ -137,14 +137,14 @@ class Parser {
     // as long as there was an end indicator.
 
     // Parse extra document end indicators.
-    while (token.type == TokenType.documentEnd) {
+    while (token.type == TokenType.DOCUMENT_END) {
       token = _scanner.advance();
     }
 
-    if (token.type != TokenType.versionDirective &&
-        token.type != TokenType.tagDirective &&
-        token.type != TokenType.documentStart &&
-        token.type != TokenType.streamEnd) {
+    if (token.type != TokenType.VERSION_DIRECTIVE &&
+        token.type != TokenType.TAG_DIRECTIVE &&
+        token.type != TokenType.DOCUMENT_START &&
+        token.type != TokenType.STREAM_END) {
       // Parse an implicit document.
       _processDirectives();
       _states.add(_State.DOCUMENT_END);
@@ -152,10 +152,10 @@ class Parser {
       return DocumentStartEvent(token.span.start.pointSpan());
     }
 
-    if (token.type == TokenType.streamEnd) {
+    if (token.type == TokenType.STREAM_END) {
       _state = _State.END;
       _scanner.scan();
-      return Event(EventType.streamEnd, token.span);
+      return Event(EventType.STREAM_END, token.span);
     }
 
     // Parse an explicit document.
@@ -164,8 +164,8 @@ class Parser {
     var versionDirective = pair.first;
     var tagDirectives = pair.last;
     token = _scanner.peek();
-    if (token.type != TokenType.documentStart) {
-      throw YamlException('Expected document start.', token.span);
+    if (token.type != TokenType.DOCUMENT_START) {
+      throw YamlException("Expected document start.", token.span);
     }
 
     _states.add(_State.DOCUMENT_END);
@@ -186,11 +186,11 @@ class Parser {
     var token = _scanner.peek();
 
     switch (token.type) {
-      case TokenType.versionDirective:
-      case TokenType.tagDirective:
-      case TokenType.documentStart:
-      case TokenType.documentEnd:
-      case TokenType.streamEnd:
+      case TokenType.VERSION_DIRECTIVE:
+      case TokenType.TAG_DIRECTIVE:
+      case TokenType.DOCUMENT_START:
+      case TokenType.DOCUMENT_END:
+      case TokenType.STREAM_END:
         _state = _states.removeLast();
         return _processEmptyScalar(token.span.start);
       default:
@@ -210,7 +210,7 @@ class Parser {
     _state = _State.DOCUMENT_START;
 
     var token = _scanner.peek();
-    if (token.type == TokenType.documentEnd) {
+    if (token.type == TokenType.DOCUMENT_END) {
       _scanner.scan();
       return DocumentEndEvent(token.span, isImplicit: false);
     } else {
@@ -284,14 +284,14 @@ class Parser {
       } else {
         var tagDirective = _tagDirectives[tagToken.handle];
         if (tagDirective == null) {
-          throw YamlException('Undefined tag handle.', tagToken.span);
+          throw YamlException("Undefined tag handle.", tagToken.span);
         }
 
         tag = tagDirective.prefix + tagToken.suffix;
       }
     }
 
-    if (indentlessSequence && token.type == TokenType.blockEntry) {
+    if (indentlessSequence && token.type == TokenType.BLOCK_ENTRY) {
       _state = _State.INDENTLESS_SEQUENCE_ENTRY;
       return SequenceStartEvent(span.expand(token.span), CollectionStyle.BLOCK,
           anchor: anchor, tag: tag);
@@ -299,7 +299,7 @@ class Parser {
 
     if (token is ScalarToken) {
       // All non-plain scalars have the "!" tag by default.
-      if (tag == null && token.style != ScalarStyle.PLAIN) tag = '!';
+      if (tag == null && token.style != ScalarStyle.PLAIN) tag = "!";
 
       _state = _states.removeLast();
       _scanner.scan();
@@ -307,25 +307,25 @@ class Parser {
           anchor: anchor, tag: tag);
     }
 
-    if (token.type == TokenType.flowSequenceStart) {
+    if (token.type == TokenType.FLOW_SEQUENCE_START) {
       _state = _State.FLOW_SEQUENCE_FIRST_ENTRY;
       return SequenceStartEvent(span.expand(token.span), CollectionStyle.FLOW,
           anchor: anchor, tag: tag);
     }
 
-    if (token.type == TokenType.flowMappingStart) {
+    if (token.type == TokenType.FLOW_MAPPING_START) {
       _state = _State.FLOW_MAPPING_FIRST_KEY;
       return MappingStartEvent(span.expand(token.span), CollectionStyle.FLOW,
           anchor: anchor, tag: tag);
     }
 
-    if (block && token.type == TokenType.blockSequenceStart) {
+    if (block && token.type == TokenType.BLOCK_SEQUENCE_START) {
       _state = _State.BLOCK_SEQUENCE_FIRST_ENTRY;
       return SequenceStartEvent(span.expand(token.span), CollectionStyle.BLOCK,
           anchor: anchor, tag: tag);
     }
 
-    if (block && token.type == TokenType.blockMappingStart) {
+    if (block && token.type == TokenType.BLOCK_MAPPING_START) {
       _state = _State.BLOCK_MAPPING_FIRST_KEY;
       return MappingStartEvent(span.expand(token.span), CollectionStyle.BLOCK,
           anchor: anchor, tag: tag);
@@ -336,7 +336,7 @@ class Parser {
       return ScalarEvent(span, '', ScalarStyle.PLAIN, anchor: anchor, tag: tag);
     }
 
-    throw YamlException('Expected node content.', span);
+    throw YamlException("Expected node content.", span);
   }
 
   /// Parses the productions:
@@ -347,24 +347,23 @@ class Parser {
   Event _parseBlockSequenceEntry() {
     var token = _scanner.peek();
 
-    if (token.type == TokenType.blockEntry) {
-      var start = token.span.start;
+    if (token.type == TokenType.BLOCK_ENTRY) {
       token = _scanner.advance();
 
-      if (token.type == TokenType.blockEntry ||
-          token.type == TokenType.blockEnd) {
+      if (token.type == TokenType.BLOCK_ENTRY ||
+          token.type == TokenType.BLOCK_END) {
         _state = _State.BLOCK_SEQUENCE_ENTRY;
-        return _processEmptyScalar(start);
+        return _processEmptyScalar(token.span.end);
       } else {
         _states.add(_State.BLOCK_SEQUENCE_ENTRY);
         return _parseNode(block: true);
       }
     }
 
-    if (token.type == TokenType.blockEnd) {
+    if (token.type == TokenType.BLOCK_END) {
       _scanner.scan();
       _state = _states.removeLast();
-      return Event(EventType.sequenceEnd, token.span);
+      return Event(EventType.SEQUENCE_END, token.span);
     }
 
     throw YamlException("While parsing a block collection, expected '-'.",
@@ -378,18 +377,18 @@ class Parser {
   Event _parseIndentlessSequenceEntry() {
     var token = _scanner.peek();
 
-    if (token.type != TokenType.blockEntry) {
+    if (token.type != TokenType.BLOCK_ENTRY) {
       _state = _states.removeLast();
-      return Event(EventType.sequenceEnd, token.span.start.pointSpan());
+      return Event(EventType.SEQUENCE_END, token.span.start.pointSpan());
     }
 
     var start = token.span.start;
     token = _scanner.advance();
 
-    if (token.type == TokenType.blockEntry ||
-        token.type == TokenType.key ||
-        token.type == TokenType.value ||
-        token.type == TokenType.blockEnd) {
+    if (token.type == TokenType.BLOCK_ENTRY ||
+        token.type == TokenType.KEY ||
+        token.type == TokenType.VALUE ||
+        token.type == TokenType.BLOCK_END) {
       _state = _State.INDENTLESS_SEQUENCE_ENTRY;
       return _processEmptyScalar(start);
     } else {
@@ -410,13 +409,13 @@ class Parser {
   ///                              *********
   Event _parseBlockMappingKey() {
     var token = _scanner.peek();
-    if (token.type == TokenType.key) {
+    if (token.type == TokenType.KEY) {
       var start = token.span.start;
       token = _scanner.advance();
 
-      if (token.type == TokenType.key ||
-          token.type == TokenType.value ||
-          token.type == TokenType.blockEnd) {
+      if (token.type == TokenType.KEY ||
+          token.type == TokenType.VALUE ||
+          token.type == TokenType.BLOCK_END) {
         _state = _State.BLOCK_MAPPING_VALUE;
         return _processEmptyScalar(start);
       } else {
@@ -428,18 +427,18 @@ class Parser {
     // libyaml doesn't allow empty keys without an explicit key indicator, but
     // the spec does. See example 8.18:
     // http://yaml.org/spec/1.2/spec.html#id2798896.
-    if (token.type == TokenType.value) {
+    if (token.type == TokenType.VALUE) {
       _state = _State.BLOCK_MAPPING_VALUE;
       return _processEmptyScalar(token.span.start);
     }
 
-    if (token.type == TokenType.blockEnd) {
+    if (token.type == TokenType.BLOCK_END) {
       _scanner.scan();
       _state = _states.removeLast();
-      return Event(EventType.mappingEnd, token.span);
+      return Event(EventType.MAPPING_END, token.span);
     }
 
-    throw YamlException('Expected a key while parsing a block mapping.',
+    throw YamlException("Expected a key while parsing a block mapping.",
         token.span.start.pointSpan());
   }
 
@@ -456,16 +455,16 @@ class Parser {
   Event _parseBlockMappingValue() {
     var token = _scanner.peek();
 
-    if (token.type != TokenType.value) {
+    if (token.type != TokenType.VALUE) {
       _state = _State.BLOCK_MAPPING_KEY;
       return _processEmptyScalar(token.span.start);
     }
 
     var start = token.span.start;
     token = _scanner.advance();
-    if (token.type == TokenType.key ||
-        token.type == TokenType.value ||
-        token.type == TokenType.blockEnd) {
+    if (token.type == TokenType.KEY ||
+        token.type == TokenType.VALUE ||
+        token.type == TokenType.BLOCK_END) {
       _state = _State.BLOCK_MAPPING_KEY;
       return _processEmptyScalar(start);
     } else {
@@ -491,9 +490,9 @@ class Parser {
     if (first) _scanner.scan();
     var token = _scanner.peek();
 
-    if (token.type != TokenType.flowSequenceEnd) {
+    if (token.type != TokenType.FLOW_SEQUENCE_END) {
       if (!first) {
-        if (token.type != TokenType.flowEntry) {
+        if (token.type != TokenType.FLOW_ENTRY) {
           throw YamlException(
               "While parsing a flow sequence, expected ',' or ']'.",
               token.span.start.pointSpan());
@@ -502,11 +501,11 @@ class Parser {
         token = _scanner.advance();
       }
 
-      if (token.type == TokenType.key) {
+      if (token.type == TokenType.KEY) {
         _state = _State.FLOW_SEQUENCE_ENTRY_MAPPING_KEY;
         _scanner.scan();
         return MappingStartEvent(token.span, CollectionStyle.FLOW);
-      } else if (token.type != TokenType.flowSequenceEnd) {
+      } else if (token.type != TokenType.FLOW_SEQUENCE_END) {
         _states.add(_State.FLOW_SEQUENCE_ENTRY);
         return _parseNode();
       }
@@ -514,7 +513,7 @@ class Parser {
 
     _scanner.scan();
     _state = _states.removeLast();
-    return Event(EventType.sequenceEnd, token.span);
+    return Event(EventType.SEQUENCE_END, token.span);
   }
 
   /// Parses the productions:
@@ -525,9 +524,9 @@ class Parser {
   Event _parseFlowSequenceEntryMappingKey() {
     var token = _scanner.peek();
 
-    if (token.type == TokenType.value ||
-        token.type == TokenType.flowEntry ||
-        token.type == TokenType.flowSequenceEnd) {
+    if (token.type == TokenType.VALUE ||
+        token.type == TokenType.FLOW_ENTRY ||
+        token.type == TokenType.FLOW_SEQUENCE_END) {
       // libyaml consumes the token here, but that seems like a bug, since it
       // always causes [_parseFlowSequenceEntryMappingValue] to emit an empty
       // scalar.
@@ -549,10 +548,10 @@ class Parser {
   Event _parseFlowSequenceEntryMappingValue() {
     var token = _scanner.peek();
 
-    if (token.type == TokenType.value) {
+    if (token.type == TokenType.VALUE) {
       token = _scanner.advance();
-      if (token.type != TokenType.flowEntry &&
-          token.type != TokenType.flowSequenceEnd) {
+      if (token.type != TokenType.FLOW_ENTRY &&
+          token.type != TokenType.FLOW_SEQUENCE_END) {
         _states.add(_State.FLOW_SEQUENCE_ENTRY_MAPPING_END);
         return _parseNode();
       }
@@ -569,7 +568,7 @@ class Parser {
   ///                                                   *
   Event _parseFlowSequenceEntryMappingEnd() {
     _state = _State.FLOW_SEQUENCE_ENTRY;
-    return Event(EventType.mappingEnd, _scanner.peek().span.start.pointSpan());
+    return Event(EventType.MAPPING_END, _scanner.peek().span.start.pointSpan());
   }
 
   /// Parses the productions:
@@ -589,9 +588,9 @@ class Parser {
     if (first) _scanner.scan();
     var token = _scanner.peek();
 
-    if (token.type != TokenType.flowMappingEnd) {
+    if (token.type != TokenType.FLOW_MAPPING_END) {
       if (!first) {
-        if (token.type != TokenType.flowEntry) {
+        if (token.type != TokenType.FLOW_ENTRY) {
           throw YamlException(
               "While parsing a flow mapping, expected ',' or '}'.",
               token.span.start.pointSpan());
@@ -600,18 +599,18 @@ class Parser {
         token = _scanner.advance();
       }
 
-      if (token.type == TokenType.key) {
+      if (token.type == TokenType.KEY) {
         token = _scanner.advance();
-        if (token.type != TokenType.value &&
-            token.type != TokenType.flowEntry &&
-            token.type != TokenType.flowMappingEnd) {
+        if (token.type != TokenType.VALUE &&
+            token.type != TokenType.FLOW_ENTRY &&
+            token.type != TokenType.FLOW_MAPPING_END) {
           _states.add(_State.FLOW_MAPPING_VALUE);
           return _parseNode();
         } else {
           _state = _State.FLOW_MAPPING_VALUE;
           return _processEmptyScalar(token.span.start);
         }
-      } else if (token.type != TokenType.flowMappingEnd) {
+      } else if (token.type != TokenType.FLOW_MAPPING_END) {
         _states.add(_State.FLOW_MAPPING_EMPTY_VALUE);
         return _parseNode();
       }
@@ -619,7 +618,7 @@ class Parser {
 
     _scanner.scan();
     _state = _states.removeLast();
-    return Event(EventType.mappingEnd, token.span);
+    return Event(EventType.MAPPING_END, token.span);
   }
 
   /// Parses the productions:
@@ -635,10 +634,10 @@ class Parser {
       return _processEmptyScalar(token.span.start);
     }
 
-    if (token.type == TokenType.value) {
+    if (token.type == TokenType.VALUE) {
       token = _scanner.advance();
-      if (token.type != TokenType.flowEntry &&
-          token.type != TokenType.flowMappingEnd) {
+      if (token.type != TokenType.FLOW_ENTRY &&
+          token.type != TokenType.FLOW_MAPPING_END) {
         _states.add(_State.FLOW_MAPPING_KEY);
         return _parseNode();
       }
@@ -658,22 +657,22 @@ class Parser {
 
     VersionDirective versionDirective;
     var tagDirectives = <TagDirective>[];
-    while (token.type == TokenType.versionDirective ||
-        token.type == TokenType.tagDirective) {
+    while (token.type == TokenType.VERSION_DIRECTIVE ||
+        token.type == TokenType.TAG_DIRECTIVE) {
       if (token is VersionDirectiveToken) {
         if (versionDirective != null) {
-          throw YamlException('Duplicate %YAML directive.', token.span);
+          throw YamlException("Duplicate %YAML directive.", token.span);
         }
 
         if (token.major != 1 || token.minor == 0) {
           throw YamlException(
-              'Incompatible YAML document. This parser only supports YAML 1.1 '
-              'and 1.2.',
+              "Incompatible YAML document. This parser only supports YAML 1.1 "
+              "and 1.2.",
               token.span);
         } else if (token.minor > 2) {
           // TODO(nweiz): Print to stderr when issue 6943 is fixed and dart:io
           // is available.
-          warn('Warning: this parser only supports YAML 1.1 and 1.2.',
+          warn("Warning: this parser only supports YAML 1.1 and 1.2.",
               token.span);
         }
 
@@ -687,10 +686,10 @@ class Parser {
       token = _scanner.advance();
     }
 
-    _appendTagDirective(TagDirective('!', '!'), token.span.start.pointSpan(),
+    _appendTagDirective(TagDirective("!", "!"), token.span.start.pointSpan(),
         allowDuplicates: true);
     _appendTagDirective(
-        TagDirective('!!', 'tag:yaml.org,2002:'), token.span.start.pointSpan(),
+        TagDirective("!!", "tag:yaml.org,2002:"), token.span.start.pointSpan(),
         allowDuplicates: true);
 
     return Pair(versionDirective, tagDirectives);
@@ -701,7 +700,7 @@ class Parser {
       {bool allowDuplicates = false}) {
     if (_tagDirectives.containsKey(newDirective.handle)) {
       if (allowDuplicates) return;
-      throw YamlException('Duplicate %TAG directive.', span);
+      throw YamlException("Duplicate %TAG directive.", span);
     }
 
     _tagDirectives[newDirective.handle] = newDirective;
@@ -710,84 +709,86 @@ class Parser {
 
 /// The possible states for the parser.
 class _State {
-  /// Expect [TokenType.streamStart].
-  static const STREAM_START = _State('STREAM_START');
+  /// Expect [TokenType.STREAM_START].
+  static const STREAM_START = _State("STREAM_START");
 
-  /// Expect [TokenType.documentStart].
-  static const DOCUMENT_START = _State('DOCUMENT_START');
+  /// Expect the beginning of an implicit document.
+  static const IMPLICIT_DOCUMENT_START = _State("IMPLICIT_DOCUMENT_START");
+
+  /// Expect [TokenType.DOCUMENT_START].
+  static const DOCUMENT_START = _State("DOCUMENT_START");
 
   /// Expect the content of a document.
-  static const DOCUMENT_CONTENT = _State('DOCUMENT_CONTENT');
+  static const DOCUMENT_CONTENT = _State("DOCUMENT_CONTENT");
 
-  /// Expect [TokenType.documentEnd].
-  static const DOCUMENT_END = _State('DOCUMENT_END');
+  /// Expect [TokenType.DOCUMENT_END].
+  static const DOCUMENT_END = _State("DOCUMENT_END");
 
   /// Expect a block node.
-  static const BLOCK_NODE = _State('BLOCK_NODE');
+  static const BLOCK_NODE = _State("BLOCK_NODE");
 
   /// Expect a block node or indentless sequence.
   static const BLOCK_NODE_OR_INDENTLESS_SEQUENCE =
-      _State('BLOCK_NODE_OR_INDENTLESS_SEQUENCE');
+      _State("BLOCK_NODE_OR_INDENTLESS_SEQUENCE");
 
   /// Expect a flow node.
-  static const FLOW_NODE = _State('FLOW_NODE');
+  static const FLOW_NODE = _State("FLOW_NODE");
 
   /// Expect the first entry of a block sequence.
   static const BLOCK_SEQUENCE_FIRST_ENTRY =
-      _State('BLOCK_SEQUENCE_FIRST_ENTRY');
+      _State("BLOCK_SEQUENCE_FIRST_ENTRY");
 
   /// Expect an entry of a block sequence.
-  static const BLOCK_SEQUENCE_ENTRY = _State('BLOCK_SEQUENCE_ENTRY');
+  static const BLOCK_SEQUENCE_ENTRY = _State("BLOCK_SEQUENCE_ENTRY");
 
   /// Expect an entry of an indentless sequence.
-  static const INDENTLESS_SEQUENCE_ENTRY = _State('INDENTLESS_SEQUENCE_ENTRY');
+  static const INDENTLESS_SEQUENCE_ENTRY = _State("INDENTLESS_SEQUENCE_ENTRY");
 
   /// Expect the first key of a block mapping.
-  static const BLOCK_MAPPING_FIRST_KEY = _State('BLOCK_MAPPING_FIRST_KEY');
+  static const BLOCK_MAPPING_FIRST_KEY = _State("BLOCK_MAPPING_FIRST_KEY");
 
   /// Expect a block mapping key.
-  static const BLOCK_MAPPING_KEY = _State('BLOCK_MAPPING_KEY');
+  static const BLOCK_MAPPING_KEY = _State("BLOCK_MAPPING_KEY");
 
   /// Expect a block mapping value.
-  static const BLOCK_MAPPING_VALUE = _State('BLOCK_MAPPING_VALUE');
+  static const BLOCK_MAPPING_VALUE = _State("BLOCK_MAPPING_VALUE");
 
   /// Expect the first entry of a flow sequence.
-  static const FLOW_SEQUENCE_FIRST_ENTRY = _State('FLOW_SEQUENCE_FIRST_ENTRY');
+  static const FLOW_SEQUENCE_FIRST_ENTRY = _State("FLOW_SEQUENCE_FIRST_ENTRY");
 
   /// Expect an entry of a flow sequence.
-  static const FLOW_SEQUENCE_ENTRY = _State('FLOW_SEQUENCE_ENTRY');
+  static const FLOW_SEQUENCE_ENTRY = _State("FLOW_SEQUENCE_ENTRY");
 
   /// Expect a key of an ordered mapping.
   static const FLOW_SEQUENCE_ENTRY_MAPPING_KEY =
-      _State('FLOW_SEQUENCE_ENTRY_MAPPING_KEY');
+      _State("FLOW_SEQUENCE_ENTRY_MAPPING_KEY");
 
   /// Expect a value of an ordered mapping.
   static const FLOW_SEQUENCE_ENTRY_MAPPING_VALUE =
-      _State('FLOW_SEQUENCE_ENTRY_MAPPING_VALUE');
+      _State("FLOW_SEQUENCE_ENTRY_MAPPING_VALUE");
 
   /// Expect the and of an ordered mapping entry.
   static const FLOW_SEQUENCE_ENTRY_MAPPING_END =
-      _State('FLOW_SEQUENCE_ENTRY_MAPPING_END');
+      _State("FLOW_SEQUENCE_ENTRY_MAPPING_END");
 
   /// Expect the first key of a flow mapping.
-  static const FLOW_MAPPING_FIRST_KEY = _State('FLOW_MAPPING_FIRST_KEY');
+  static const FLOW_MAPPING_FIRST_KEY = _State("FLOW_MAPPING_FIRST_KEY");
 
   /// Expect a key of a flow mapping.
-  static const FLOW_MAPPING_KEY = _State('FLOW_MAPPING_KEY');
+  static const FLOW_MAPPING_KEY = _State("FLOW_MAPPING_KEY");
 
   /// Expect a value of a flow mapping.
-  static const FLOW_MAPPING_VALUE = _State('FLOW_MAPPING_VALUE');
+  static const FLOW_MAPPING_VALUE = _State("FLOW_MAPPING_VALUE");
 
   /// Expect an empty value of a flow mapping.
-  static const FLOW_MAPPING_EMPTY_VALUE = _State('FLOW_MAPPING_EMPTY_VALUE');
+  static const FLOW_MAPPING_EMPTY_VALUE = _State("FLOW_MAPPING_EMPTY_VALUE");
 
   /// Expect nothing.
-  static const END = _State('END');
+  static const END = _State("END");
 
   final String name;
 
   const _State(this.name);
 
-  @override
   String toString() => name;
 }

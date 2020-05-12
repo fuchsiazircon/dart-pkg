@@ -5,26 +5,35 @@ import '../image.dart';
 import '../util/min_max.dart';
 import '../util/random.dart';
 
-enum NoiseType { gaussian, uniform, salt_pepper, poisson, rice }
+enum NoiseType {
+  gaussian,
+  uniform,
+  salt_pepper,
+  poisson,
+  rice
+}
 
 /// Add random noise to pixel values. [sigma] determines how strong the effect
 /// should be. [type] should be one of the following: [NoiseType.gaussian],
 /// [NoiseType.uniform], [NoiseType.salt_pepper], [NoiseType.poisson],
 /// or [NoiseType.rice].
 Image noise(Image image, num sigma,
-    {NoiseType type = NoiseType.gaussian, Random random}) {
-  random ??= Random();
+           {NoiseType type = NoiseType.gaussian,
+            Random random}) {
+  if (random == null) {
+    random = Random();
+  }
 
-  var nsigma = sigma;
-  var m = 0;
-  var M = 0;
+  num nsigma = sigma;
+  int m = 0;
+  int M = 0;
 
   if (nsigma == 0.0 && type != NoiseType.poisson) {
     return image;
   }
 
   if (nsigma < 0.0 || type == NoiseType.salt_pepper) {
-    var mM = minMax(image);
+    List<int> mM = minMax(image);
     m = mM[0];
     M = mM[1];
   }
@@ -33,25 +42,25 @@ Image noise(Image image, num sigma,
     nsigma = -nsigma * (M - m) / 100.0;
   }
 
-  final len = image.length;
+  final int len = image.length;
   switch (type) {
     case NoiseType.gaussian:
-      for (var i = 0; i < len; ++i) {
-        var c = image[i];
-        var r = (getRed(c) + nsigma * grand(random)).toInt();
-        var g = (getGreen(c) + nsigma * grand(random)).toInt();
-        var b = (getBlue(c) + nsigma * grand(random)).toInt();
-        var a = getAlpha(c);
+      for (int i = 0; i < len; ++i) {
+        int c = image[i];
+        int r = (getRed(c) + nsigma * grand(random)).toInt();
+        int g = (getGreen(c) + nsigma * grand(random)).toInt();
+        int b = (getBlue(c) + nsigma * grand(random)).toInt();
+        int a = getAlpha(c);
         image[i] = getColor(r, g, b, a);
       }
       break;
     case NoiseType.uniform:
-      for (var i = 0; i < len; ++i) {
-        var c = image[i];
-        var r = (getRed(c) + nsigma * crand(random)).toInt();
-        var g = (getGreen(c) + nsigma * crand(random)).toInt();
-        var b = (getBlue(c) + nsigma * crand(random)).toInt();
-        var a = getAlpha(c);
+      for (int i = 0; i < len; ++i) {
+        int c = image[i];
+        int r = (getRed(c) + nsigma * crand(random)).toInt();
+        int g = (getGreen(c) + nsigma * crand(random)).toInt();
+        int b = (getBlue(c) + nsigma * crand(random)).toInt();
+        int a = getAlpha(c);
         image[i] = getColor(r, g, b, a);
       }
       break;
@@ -63,51 +72,51 @@ Image noise(Image image, num sigma,
         m = 0;
         M = 255;
       }
-      for (var i = 0; i < len; ++i) {
-        var c = image[i];
+      for (int i = 0; i < len; ++i) {
+        int c = image[i];
         if (random.nextDouble() * 100.0 < nsigma) {
-          var r = (random.nextDouble() < 0.5 ? M : m);
-          var g = (random.nextDouble() < 0.5 ? M : m);
-          var b = (random.nextDouble() < 0.5 ? M : m);
-          var a = getAlpha(c);
+          int r = (random.nextDouble() < 0.5 ? M : m);
+          int g = (random.nextDouble() < 0.5 ? M : m);
+          int b = (random.nextDouble() < 0.5 ? M : m);
+          int a = getAlpha(c);
           image[i] = getColor(r, g, b, a);
         }
       }
       break;
     case NoiseType.poisson:
-      for (var i = 0; i < len; ++i) {
-        var c = image[i];
-        var r = prand(random, getRed(c).toDouble());
-        var g = prand(random, getGreen(c).toDouble());
-        var b = prand(random, getBlue(c).toDouble());
-        var a = getAlpha(c);
+      for (int i = 0; i < len; ++i) {
+        int c = image[i];
+        int r = prand(random, getRed(c).toDouble());
+        int g = prand(random, getGreen(c).toDouble());
+        int b = prand(random, getBlue(c).toDouble());
+        int a = getAlpha(c);
         image[i] = getColor(r, g, b, a);
       }
       break;
     case NoiseType.rice:
       num sqrt2 = sqrt(2.0);
-      for (var i = 0; i < len; ++i) {
-        var c = image[i];
+      for (int i = 0; i < len; ++i) {
+        int c = image[i];
 
-        var val0 = getRed(c) / sqrt2;
-        var re = (val0 + nsigma * grand(random));
-        var im = (val0 + nsigma * grand(random));
-        var val = sqrt(re * re + im * im);
-        var r = val.toInt();
+        num val0 = getRed(c) / sqrt2;
+        num re = (val0 + nsigma * grand(random));
+        num im = (val0 + nsigma * grand(random));
+        num val = sqrt(re * re + im * im);
+        int r = val.toInt();
 
         val0 = getGreen(c) / sqrt2;
         re = (val0 + nsigma * grand(random));
         im = (val0 + nsigma * grand(random));
         val = sqrt(re * re + im * im);
-        var g = val.toInt();
+        int g = val.toInt();
 
         val0 = getBlue(c) / sqrt2;
         re = (val0 + nsigma * grand(random));
         im = (val0 + nsigma * grand(random));
         val = sqrt(re * re + im * im);
-        var b = val.toInt();
+        int b = val.toInt();
 
-        var a = getAlpha(c);
+        int a = getAlpha(c);
         image[i] = getColor(r, g, b, a);
       }
       break;

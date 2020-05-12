@@ -5,7 +5,6 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/src/dart/analysis/session.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/generated/engine.dart' as engine;
@@ -19,9 +18,9 @@ class MockSdkElements {
 
   factory MockSdkElements(
     engine.AnalysisContext analysisContext,
-    AnalysisSessionImpl analysisSession,
+    NullabilitySuffix nullabilitySuffix,
   ) {
-    var builder = _MockSdkElementsBuilder(analysisContext, analysisSession);
+    var builder = _MockSdkElementsBuilder(analysisContext, nullabilitySuffix);
     var coreLibrary = builder._buildCore();
     var asyncLibrary = builder._buildAsync();
     return MockSdkElements._(coreLibrary, asyncLibrary);
@@ -32,7 +31,7 @@ class MockSdkElements {
 
 class _MockSdkElementsBuilder {
   final engine.AnalysisContext analysisContext;
-  final AnalysisSessionImpl analysisSession;
+  final NullabilitySuffix nullabilitySuffix;
 
   ClassElementImpl _boolElement;
   ClassElementImpl _comparableElement;
@@ -68,10 +67,7 @@ class _MockSdkElementsBuilder {
   InterfaceType _stringType;
   InterfaceType _typeType;
 
-  _MockSdkElementsBuilder(
-    this.analysisContext,
-    this.analysisSession,
-  );
+  _MockSdkElementsBuilder(this.analysisContext, this.nullabilitySuffix);
 
   ClassElementImpl get boolElement {
     if (_boolElement != null) return _boolElement;
@@ -819,11 +815,11 @@ class _MockSdkElementsBuilder {
   LibraryElementImpl _buildAsync() {
     var asyncLibrary = LibraryElementImpl(
       analysisContext,
-      analysisSession,
+      null,
       'dart.async',
       0,
       0,
-      true,
+      nullabilitySuffix == NullabilitySuffix.none,
     );
 
     var asyncUnit = CompilationUnitElementImpl();
@@ -912,11 +908,11 @@ class _MockSdkElementsBuilder {
 
     var coreLibrary = LibraryElementImpl(
       analysisContext,
-      analysisSession,
+      null,
       'dart.core',
       0,
       0,
-      true,
+      nullabilitySuffix == NullabilitySuffix.none,
     );
     coreLibrary.definingCompilationUnit = coreUnit;
 
@@ -980,7 +976,7 @@ class _MockSdkElementsBuilder {
       typeFormals: typeFormals,
       parameters: parameters,
       returnType: returnType,
-      nullabilitySuffix: NullabilitySuffix.none,
+      nullabilitySuffix: nullabilitySuffix,
     );
   }
 
@@ -1013,7 +1009,7 @@ class _MockSdkElementsBuilder {
     return InterfaceTypeImpl(
       element: element,
       typeArguments: typeArguments,
-      nullabilitySuffix: NullabilitySuffix.none,
+      nullabilitySuffix: nullabilitySuffix,
     );
   }
 
@@ -1080,8 +1076,8 @@ class _MockSdkElementsBuilder {
 
   TypeParameterType _typeParameterType(TypeParameterElement element) {
     return TypeParameterTypeImpl(
-      element: element,
-      nullabilitySuffix: NullabilitySuffix.none,
+      element,
+      nullabilitySuffix: nullabilitySuffix,
     );
   }
 }

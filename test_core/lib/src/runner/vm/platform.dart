@@ -7,23 +7,23 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:coverage/coverage.dart';
 import 'package:path/path.dart' as p;
 import 'package:stream_channel/isolate_channel.dart';
 import 'package:stream_channel/stream_channel.dart';
 import 'package:test_api/src/backend/runtime.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/configuration.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/load_exception.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/platform.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/plugin/environment.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/plugin/platform_helpers.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/runner_suite.dart'; // ignore: implementation_imports
+import 'package:test_core/src/runner/suite.dart'; // ignore: implementation_imports
+import 'package:test_core/src/util/dart.dart' // ignore: implementation_imports
+    as dart;
 import 'package:vm_service/vm_service.dart' hide Isolate;
 import 'package:vm_service/vm_service_io.dart';
 
-import '../../runner/configuration.dart';
-import '../../runner/environment.dart';
-import '../../runner/load_exception.dart';
-import '../../runner/platform.dart';
-import '../../runner/plugin/platform_helpers.dart';
-import '../../runner/runner_suite.dart';
-import '../../runner/suite.dart';
-import '../../util/dart.dart' as dart;
 import 'environment.dart';
 
 /// A platform that loads tests in isolates spawned within this Dart process.
@@ -33,11 +33,9 @@ class VMPlatform extends PlatformPlugin {
 
   VMPlatform();
 
-  @override
   StreamChannel loadChannel(String path, SuitePlatform platform) =>
       throw UnimplementedError();
 
-  @override
   Future<RunnerSuite> load(String path, SuitePlatform platform,
       SuiteConfiguration suiteConfig, Object message) async {
     assert(platform.runtime == Runtime.vm);
@@ -61,7 +59,7 @@ class VMPlatform extends PlatformPlugin {
       sink.close();
     }));
 
-    Environment environment;
+    VMEnvironment environment;
     IsolateRef isolateRef;
     if (_config.debug) {
       // Print an empty line because the VM prints an "Observatory listening on"
@@ -74,24 +72,21 @@ class VMPlatform extends PlatformPlugin {
 
       var libraryPath = p.toUri(p.absolute(path)).toString();
       client = await vmServiceConnectUri(_wsUriFor(info.serverUri.toString()));
-      var isolateNumber = int.parse(isolateID.split('/').last);
+      var isolateNumber = int.parse(isolateID.split("/").last);
       isolateRef = (await client.getVM())
           .isolates
           .firstWhere((isolate) => isolate.number == isolateNumber.toString());
       await client.setName(isolateRef.id, path);
       var libraryRef = (await client.getIsolate(isolateRef.id))
           .libraries
-          .firstWhere((library) => library.uri == libraryPath);
+          .firstWhere((library) => library.uri == libraryPath) as LibraryRef;
       var url = _observatoryUrlFor(
           info.serverUri.toString(), isolateRef.id, libraryRef.id);
       environment = VMEnvironment(url, isolateRef, client);
     }
 
-    environment ??= PluginEnvironment();
-
-    var controller = deserializeSuite(
-        path, platform, suiteConfig, environment, channel, message,
-        gatherCoverage: () => _gatherCoverage(environment));
+    var controller = deserializeSuite(path, platform, suiteConfig,
+        environment ?? PluginEnvironment(), channel, message);
 
     if (isolateRef != null) {
       await client.streamListen('Debug');
@@ -139,7 +134,7 @@ Future<Isolate> _spawnDataIsolate(String path, SendPort message) async {
       var channel = serializeSuite(() => test.main);
       IsolateChannel.connectSend(message).pipe(channel);
     }
-  ''', message);
+  ''', message, checked: true);
 }
 
 Future<Isolate> _spawnPrecompiledIsolate(
@@ -155,13 +150,6 @@ Future<Isolate> _spawnPrecompiledIsolate(
       checked: true);
 }
 
-Future<Map<String, dynamic>> _gatherCoverage(Environment environment) async {
-  final isolateId = Uri.parse(environment.observatoryUrl.fragment)
-      .queryParameters['isolateId'];
-  return await collect(environment.observatoryUrl, false, false, false, {},
-      isolateIds: {isolateId});
-}
-
 Future<Isolate> _spawnPubServeIsolate(
     String testPath, SendPort message, Uri pubServeUrl) async {
   var url = pubServeUrl.resolveUri(
@@ -170,16 +158,16 @@ Future<Isolate> _spawnPubServeIsolate(
   try {
     return await Isolate.spawnUri(url, [], message, checked: true);
   } on IsolateSpawnException catch (error) {
-    if (error.message.contains('OS Error: Connection refused') ||
-        error.message.contains('The remote computer refused')) {
+    if (error.message.contains("OS Error: Connection refused") ||
+        error.message.contains("The remote computer refused")) {
       throw LoadException(
           testPath,
-          'Error getting $url: Connection refused\n'
+          "Error getting $url: Connection refused\n"
           'Make sure "pub serve" is running.');
-    } else if (error.message.contains('404 Not Found')) {
+    } else if (error.message.contains("404 Not Found")) {
       throw LoadException(
           testPath,
-          'Error getting $url: 404 Not Found\n'
+          "Error getting $url: 404 Not Found\n"
           'Make sure "pub serve" is serving the test/ directory.');
     }
 
@@ -191,5 +179,5 @@ String _wsUriFor(String observatoryUrl) =>
     "ws:${observatoryUrl.split(':').sublist(1).join(':')}ws";
 
 Uri _observatoryUrlFor(String base, String isolateId, String id) =>
-    Uri.parse('$base#/inspect?isolateId=${Uri.encodeQueryComponent(isolateId)}&'
-        'objectId=${Uri.encodeQueryComponent(id)}');
+    Uri.parse("$base#/inspect?isolateId=${Uri.encodeQueryComponent(isolateId)}&"
+        "objectId=${Uri.encodeQueryComponent(id)}");

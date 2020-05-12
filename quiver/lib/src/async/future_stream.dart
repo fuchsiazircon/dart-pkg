@@ -30,9 +30,15 @@ part of quiver.async;
 /// then return a `Stream` from that object:
 ///
 ///     var futureOfStream = getResource().then((resource) => resource.stream);
-///     return FutureStream(futureOfStream);
+///     return new FutureStream(futureOfStream);
 class FutureStream<T> extends Stream<T> {
-  FutureStream(Future<Stream<T>> future, {bool broadcast = false}) {
+  static T _identity<T>(T t) => t;
+
+  Future<Stream<T>> _future;
+  StreamController<T> _controller;
+  StreamSubscription<T> _subscription;
+
+  FutureStream(Future<Stream<T>> future, {bool broadcast: false}) {
     _future = future.then(_identity, onError: (e, stackTrace) {
       // Since [controller] is synchronous, it's likely that emitting an error
       // will cause it to be cancelled before we call close.
@@ -44,21 +50,15 @@ class FutureStream<T> extends Stream<T> {
     });
 
     if (broadcast == true) {
-      _controller = StreamController.broadcast(
+      _controller = new StreamController.broadcast(
           sync: true, onListen: _onListen, onCancel: _onCancel);
     } else {
-      _controller = StreamController(
+      _controller = new StreamController(
           sync: true, onListen: _onListen, onCancel: _onCancel);
     }
   }
 
-  static T _identity<T>(T t) => t;
-
-  Future<Stream<T>> _future;
-  StreamController<T> _controller;
-  StreamSubscription<T> _subscription;
-
-  void _onListen() {
+  _onListen() {
     _future.then((stream) {
       if (_controller == null) return;
       _subscription = stream.listen(_controller.add,
@@ -66,19 +66,17 @@ class FutureStream<T> extends Stream<T> {
     });
   }
 
-  void _onCancel() {
+  _onCancel() {
     if (_subscription != null) _subscription.cancel();
     _subscription = null;
     _controller = null;
   }
 
-  @override
   StreamSubscription<T> listen(void onData(T event),
       {Function onError, void onDone(), bool cancelOnError}) {
     return _controller.stream.listen(onData,
         onError: onError, onDone: onDone, cancelOnError: cancelOnError);
   }
 
-  @override
   bool get isBroadcast => _controller.stream.isBroadcast;
 }

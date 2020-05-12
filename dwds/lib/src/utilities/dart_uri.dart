@@ -4,10 +4,8 @@
 
 import 'dart:io';
 
-import 'package:package_config/package_config.dart';
+import 'package:package_resolver/package_resolver.dart';
 import 'package:path/path.dart' as p;
-
-import '../loaders/strategy.dart';
 
 /// The URI for a particular Dart file, able to canonicalize from various
 /// different representations.
@@ -32,7 +30,7 @@ class DartUri {
   /// Load the .packages file associated with the running application so we can
   /// resolve file URLs into package: URLs appropriately.
   static Future<void> _loadPackageConfig(Uri uri) async {
-    _packageConfig ??= await loadPackageConfigUri(uri);
+    _packageResolver ??= await SyncPackageResolver.loadConfig(uri);
   }
 
   // Note that we join using the platform separator, since currentDirectory is a
@@ -46,7 +44,7 @@ class DartUri {
       _packagesExist ??= File.fromUri(_packagesUri).existsSync();
 
   /// The way we resolve file: URLs into package: URLs
-  static PackageConfig _packageConfig;
+  static SyncPackageResolver _packageResolver;
 
   /// All of the known libraries, indexed by their absolute file URL.
   static final Map<String, String> _libraryNamesByPath = {};
@@ -80,7 +78,7 @@ class DartUri {
           p.url.join('$currentDirectoryUri', uri.path.substring(1));
       _libraryNamesByPath[libraryPath] = libraryUri;
     } else if (uri.scheme == 'package') {
-      var libraryPath = _packageConfig.resolve(uri);
+      var libraryPath = _packageResolver.resolveUri(uri);
       _libraryNamesByPath['$libraryPath'] = libraryUri;
     } else {
       throw ArgumentError.value(libraryUri, 'URI scheme not allowed');
@@ -106,11 +104,11 @@ class DartUri {
   /// packages/path/src/path.dart. The optional [serverUri] is the full URI of the
   /// JS script. The dirname of that path should give us the missing prefix.
   factory DartUri(String uri, [String serverUri]) {
-    var serverPath = globalLoadStrategy.serverPathForAppUri(uri);
-    if (serverPath != null) return DartUri._(serverPath);
     if (uri.startsWith('package:')) {
       return DartUri._fromPackageUri(uri, serverUri: serverUri);
     }
+    if (uri.startsWith('org-dartlang-app:')) return DartUri._fromAppUri(uri);
+    if (uri.startsWith('google3:')) return DartUri._fromGoogleUri(uri);
     if (uri.startsWith('file:')) return DartUri._fromFileUri(uri);
     if (uri.startsWith('/packages/')) {
       return DartUri._fromRelativePath(uri, serverUri: serverUri);
@@ -142,6 +140,19 @@ class DartUri {
     if (libraryName != null) return DartUri(libraryName);
     // This is not one of our recorded libraries.
     throw ArgumentError.value(uri, 'uri', 'Unknown library');
+  }
+
+  /// Construct from an google3: URI.
+  factory DartUri._fromGoogleUri(String uri) {
+    return DartUri._(Uri.parse(uri).path.substring(1));
+  }
+
+  /// Construct from an org-dartlang-app: URI.
+  factory DartUri._fromAppUri(String uri) {
+    // We ignore the first segment of the path, which is the root
+    // from which we're serving.
+    var path = Uri.parse(uri).pathSegments.skip(1).join('/').toString();
+    return DartUri._(path);
   }
 
   DartUri._(this.serverPath);

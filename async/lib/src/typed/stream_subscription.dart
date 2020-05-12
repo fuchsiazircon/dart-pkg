@@ -7,39 +7,31 @@ import 'dart:async';
 class TypeSafeStreamSubscription<T> implements StreamSubscription<T> {
   final StreamSubscription _subscription;
 
-  @override
   bool get isPaused => _subscription.isPaused;
 
   TypeSafeStreamSubscription(this._subscription);
 
-  @override
-  void onData(void Function(T) handleData) {
+  void onData(void handleData(T data)) {
     _subscription.onData((data) => handleData(data as T));
   }
 
-  @override
   void onError(Function handleError) {
     _subscription.onError(handleError);
   }
 
-  @override
-  void onDone(void Function() handleDone) {
+  void onDone(void handleDone()) {
     _subscription.onDone(handleDone);
   }
 
-  @override
   void pause([Future resumeFuture]) {
     _subscription.pause(resumeFuture);
   }
 
-  @override
   void resume() {
     _subscription.resume();
   }
 
-  @override
   Future cancel() => _subscription.cancel();
 
-  @override
   Future<E> asFuture<E>([E futureValue]) => _subscription.asFuture(futureValue);
 }

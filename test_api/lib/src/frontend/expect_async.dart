@@ -18,6 +18,20 @@ typedef Func4<T, A, B, C, D> = T Function([A a, B b, C c, D d]);
 typedef Func5<T, A, B, C, D, E> = T Function([A a, B b, C c, D d, E e]);
 typedef Func6<T, A, B, C, D, E, F> = T Function([A a, B b, C c, D d, E e, F f]);
 
+// Functions used to check how many arguments a callback takes. We can't use the
+// previous functions for this, because (a) {} is not a subtype of
+// ([dynamic]) -> dynamic.
+
+typedef _Func0 = Function();
+typedef _Func1 = Function(Null a);
+typedef _Func2 = Function(Null a, Null b);
+typedef _Func3 = Function(Null a, Null b, Null c);
+typedef _Func4 = Function(Null a, Null b, Null c, Null d);
+typedef _Func5 = Function(Null a, Null b, Null c, Null d, Null e);
+typedef _Func6 = Function(Null a, Null b, Null c, Null d, Null e, Null f);
+
+typedef _IsDoneCallback = bool Function();
+
 /// A wrapper for a function that ensures that it's called the appropriate
 /// number of times.
 ///
@@ -48,7 +62,7 @@ class _ExpectedFunction<T> {
   ///
   /// This may be `null`. If so, the function is considered to be done after
   /// it's been run once.
-  final bool Function() _isDone;
+  final _IsDoneCallback _isDone;
 
   /// A descriptive name for the function.
   final String _id;
@@ -77,20 +91,20 @@ class _ExpectedFunction<T> {
   /// as a reason it's expected to be called. If [isDone] is passed, the test
   /// won't be allowed to complete until it returns `true`.
   _ExpectedFunction(Function callback, int minExpected, int maxExpected,
-      {String id, String reason, bool Function() isDone})
-      : _callback = callback,
+      {String id, String reason, bool isDone()})
+      : this._callback = callback,
         _minExpectedCalls = minExpected,
         _maxExpectedCalls =
             (maxExpected == 0 && minExpected > 0) ? minExpected : maxExpected,
-        _isDone = isDone,
-        _reason = reason == null ? '' : '\n$reason',
-        _zone = Zone.current,
-        _id = _makeCallbackId(id, callback) {
+        this._isDone = isDone,
+        this._reason = reason == null ? '' : '\n$reason',
+        this._zone = Zone.current,
+        this._id = _makeCallbackId(id, callback) {
     if (_invoker == null) {
-      throw StateError('[expectAsync] was called outside of a test.');
+      throw StateError("[expectAsync] was called outside of a test.");
     } else if (maxExpected > 0 && minExpected > maxExpected) {
-      throw ArgumentError('max ($maxExpected) may not be less than count '
-          '($minExpected).');
+      throw ArgumentError("max ($maxExpected) may not be less than count "
+          "($minExpected).");
     }
 
     if (isDone != null || minExpected > 0) {
@@ -106,7 +120,7 @@ class _ExpectedFunction<T> {
   /// If [id] is passed, uses that. Otherwise, tries to determine a name from
   /// calling `toString`. If no name can be found, returns the empty string.
   static String _makeCallbackId(String id, Function callback) {
-    if (id != null) return '$id ';
+    if (id != null) return "$id ";
 
     // If the callback is not an anonymous closure, try to get the
     // name.
@@ -118,19 +132,19 @@ class _ExpectedFunction<T> {
     start += prefix.length;
     var end = toString.indexOf("'", start);
     if (end == -1) return '';
-    return '${toString.substring(start, end)} ';
+    return "${toString.substring(start, end)} ";
   }
 
   /// Returns a function that has the same number of positional arguments as the
   /// wrapped function (up to a total of 6).
   Function get func {
-    if (_callback is Function(Null, Null, Null, Null, Null Nulll)) return max6;
-    if (_callback is Function(Null, Null, Null, Null, Null)) return max5;
-    if (_callback is Function(Null, Null, Null, Null)) return max4;
-    if (_callback is Function(Null, Null, Null)) return max3;
-    if (_callback is Function(Null, Null)) return max2;
-    if (_callback is Function(Null)) return max1;
-    if (_callback is Function()) return max0;
+    if (_callback is _Func6) return max6;
+    if (_callback is _Func5) return max5;
+    if (_callback is _Func4) return max4;
+    if (_callback is _Func3) return max3;
+    if (_callback is _Func2) return max2;
+    if (_callback is _Func1) return max1;
+    if (_callback is _Func0) return max0;
 
     _invoker.removeOutstandingCallback();
     throw ArgumentError(
@@ -213,11 +227,11 @@ class _ExpectedFunction<T> {
 /// Use [expectAsync0], [expectAsync1],
 /// [expectAsync2], [expectAsync3], [expectAsync4], [expectAsync5], or
 /// [expectAsync6] instead.
-@Deprecated('Will be removed in 0.13.0')
+@Deprecated("Will be removed in 0.13.0")
 Function expectAsync(Function callback,
     {int count = 1, int max = 0, String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync() may only be called within a test.');
+    throw StateError("expectAsync() may only be called within a test.");
   }
 
   return _ExpectedFunction(callback, count, max, id: id, reason: reason).func;
@@ -244,10 +258,10 @@ Function expectAsync(Function callback,
 /// This method takes callbacks with zero arguments. See also
 /// [expectAsync1], [expectAsync2], [expectAsync3], [expectAsync4],
 /// [expectAsync5], and [expectAsync6] for callbacks with different arity.
-Func0<T> expectAsync0<T>(T Function() callback,
+Func0<T> expectAsync0<T>(T callback(),
     {int count = 1, int max = 0, String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync0() may only be called within a test.');
+    throw StateError("expectAsync0() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -275,10 +289,10 @@ Func0<T> expectAsync0<T>(T Function() callback,
 /// This method takes callbacks with one argument. See also
 /// [expectAsync0], [expectAsync2], [expectAsync3], [expectAsync4],
 /// [expectAsync5], and [expectAsync6] for callbacks with different arity.
-Func1<T, A> expectAsync1<T, A>(T Function(A) callback,
+Func1<T, A> expectAsync1<T, A>(T callback(A a),
     {int count = 1, int max = 0, String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync1() may only be called within a test.');
+    throw StateError("expectAsync1() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -306,10 +320,10 @@ Func1<T, A> expectAsync1<T, A>(T Function(A) callback,
 /// This method takes callbacks with two arguments. See also
 /// [expectAsync0], [expectAsync1], [expectAsync3], [expectAsync4],
 /// [expectAsync5], and [expectAsync6] for callbacks with different arity.
-Func2<T, A, B> expectAsync2<T, A, B>(T Function(A, B) callback,
+Func2<T, A, B> expectAsync2<T, A, B>(T callback(A a, B b),
     {int count = 1, int max = 0, String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync2() may only be called within a test.');
+    throw StateError("expectAsync2() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -337,10 +351,10 @@ Func2<T, A, B> expectAsync2<T, A, B>(T Function(A, B) callback,
 /// This method takes callbacks with three arguments. See also
 /// [expectAsync0], [expectAsync1], [expectAsync2], [expectAsync4],
 /// [expectAsync5], and [expectAsync6] for callbacks with different arity.
-Func3<T, A, B, C> expectAsync3<T, A, B, C>(T Function(A, B, C) callback,
+Func3<T, A, B, C> expectAsync3<T, A, B, C>(T callback(A a, B b, C c),
     {int count = 1, int max = 0, String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync3() may only be called within a test.');
+    throw StateError("expectAsync3() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -368,14 +382,10 @@ Func3<T, A, B, C> expectAsync3<T, A, B, C>(T Function(A, B, C) callback,
 /// This method takes callbacks with four arguments. See also
 /// [expectAsync0], [expectAsync1], [expectAsync2], [expectAsync3],
 /// [expectAsync5], and [expectAsync6] for callbacks with different arity.
-Func4<T, A, B, C, D> expectAsync4<T, A, B, C, D>(
-    T Function(A, B, C, D) callback,
-    {int count = 1,
-    int max = 0,
-    String id,
-    String reason}) {
+Func4<T, A, B, C, D> expectAsync4<T, A, B, C, D>(T callback(A a, B b, C c, D d),
+    {int count = 1, int max = 0, String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync4() may only be called within a test.');
+    throw StateError("expectAsync4() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -404,13 +414,13 @@ Func4<T, A, B, C, D> expectAsync4<T, A, B, C, D>(
 /// [expectAsync0], [expectAsync1], [expectAsync2], [expectAsync3],
 /// [expectAsync4], and [expectAsync6] for callbacks with different arity.
 Func5<T, A, B, C, D, E> expectAsync5<T, A, B, C, D, E>(
-    T Function(A, B, C, D, E) callback,
+    T callback(A a, B b, C c, D d, E e),
     {int count = 1,
     int max = 0,
     String id,
     String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync5() may only be called within a test.');
+    throw StateError("expectAsync5() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -439,13 +449,13 @@ Func5<T, A, B, C, D, E> expectAsync5<T, A, B, C, D, E>(
 /// [expectAsync0], [expectAsync1], [expectAsync2], [expectAsync3],
 /// [expectAsync4], and [expectAsync5] for callbacks with different arity.
 Func6<T, A, B, C, D, E, F> expectAsync6<T, A, B, C, D, E, F>(
-    T Function(A, B, C, D, E, F) callback,
+    T callback(A a, B b, C c, D d, E e, F f),
     {int count = 1,
     int max = 0,
     String id,
     String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsync6() may only be called within a test.');
+    throw StateError("expectAsync6() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, count, max, id: id, reason: reason)
@@ -456,11 +466,11 @@ Func6<T, A, B, C, D, E, F> expectAsync6<T, A, B, C, D, E, F>(
 /// Use [expectAsyncUntil0], [expectAsyncUntil1],
 /// [expectAsyncUntil2], [expectAsyncUntil3], [expectAsyncUntil4],
 /// [expectAsyncUntil5], or [expectAsyncUntil6] instead.
-@Deprecated('Will be removed in 0.13.0')
-Function expectAsyncUntil(Function callback, bool Function() isDone,
+@Deprecated("Will be removed in 0.13.0")
+Function expectAsyncUntil(Function callback, bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil() may only be called within a test.');
+    throw StateError("expectAsyncUntil() may only be called within a test.");
   }
 
   return _ExpectedFunction(callback, 0, -1,
@@ -485,10 +495,10 @@ Function expectAsyncUntil(Function callback, bool Function() isDone,
 /// [expectAsyncUntil1], [expectAsyncUntil2], [expectAsyncUntil3],
 /// [expectAsyncUntil4], [expectAsyncUntil5], and [expectAsyncUntil6] for
 /// callbacks with different arity.
-Func0<T> expectAsyncUntil0<T>(T Function() callback, bool Function() isDone,
+Func0<T> expectAsyncUntil0<T>(T callback(), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil0() may only be called within a test.');
+    throw StateError("expectAsyncUntil0() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,
@@ -513,11 +523,10 @@ Func0<T> expectAsyncUntil0<T>(T Function() callback, bool Function() isDone,
 /// [expectAsyncUntil0], [expectAsyncUntil2], [expectAsyncUntil3],
 /// [expectAsyncUntil4], [expectAsyncUntil5], and [expectAsyncUntil6] for
 /// callbacks with different arity.
-Func1<T, A> expectAsyncUntil1<T, A>(
-    T Function(A) callback, bool Function() isDone,
+Func1<T, A> expectAsyncUntil1<T, A>(T callback(A a), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil1() may only be called within a test.');
+    throw StateError("expectAsyncUntil1() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,
@@ -542,11 +551,10 @@ Func1<T, A> expectAsyncUntil1<T, A>(
 /// [expectAsyncUntil0], [expectAsyncUntil1], [expectAsyncUntil3],
 /// [expectAsyncUntil4], [expectAsyncUntil5], and [expectAsyncUntil6] for
 /// callbacks with different arity.
-Func2<T, A, B> expectAsyncUntil2<T, A, B>(
-    T Function(A, B) callback, bool Function() isDone,
+Func2<T, A, B> expectAsyncUntil2<T, A, B>(T callback(A a, B b), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil2() may only be called within a test.');
+    throw StateError("expectAsyncUntil2() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,
@@ -572,10 +580,10 @@ Func2<T, A, B> expectAsyncUntil2<T, A, B>(
 /// [expectAsyncUntil4], [expectAsyncUntil5], and [expectAsyncUntil6] for
 /// callbacks with different arity.
 Func3<T, A, B, C> expectAsyncUntil3<T, A, B, C>(
-    T Function(A, B, C) callback, bool Function() isDone,
+    T callback(A a, B b, C c), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil3() may only be called within a test.');
+    throw StateError("expectAsyncUntil3() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,
@@ -601,10 +609,10 @@ Func3<T, A, B, C> expectAsyncUntil3<T, A, B, C>(
 /// [expectAsyncUntil3], [expectAsyncUntil5], and [expectAsyncUntil6] for
 /// callbacks with different arity.
 Func4<T, A, B, C, D> expectAsyncUntil4<T, A, B, C, D>(
-    T Function(A, B, C, D) callback, bool Function() isDone,
+    T callback(A a, B b, C c, D d), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil4() may only be called within a test.');
+    throw StateError("expectAsyncUntil4() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,
@@ -630,10 +638,10 @@ Func4<T, A, B, C, D> expectAsyncUntil4<T, A, B, C, D>(
 /// [expectAsyncUntil3], [expectAsyncUntil4], and [expectAsyncUntil6] for
 /// callbacks with different arity.
 Func5<T, A, B, C, D, E> expectAsyncUntil5<T, A, B, C, D, E>(
-    T Function(A, B, C, D, E) callback, bool Function() isDone,
+    T callback(A a, B b, C c, D d, E e), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil5() may only be called within a test.');
+    throw StateError("expectAsyncUntil5() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,
@@ -659,10 +667,10 @@ Func5<T, A, B, C, D, E> expectAsyncUntil5<T, A, B, C, D, E>(
 /// [expectAsyncUntil3], [expectAsyncUntil4], and [expectAsyncUntil5] for
 /// callbacks with different arity.
 Func6<T, A, B, C, D, E, F> expectAsyncUntil6<T, A, B, C, D, E, F>(
-    T Function(A, B, C, D, E, F) callback, bool Function() isDone,
+    T callback(A a, B b, C c, D d, E e, F f), bool isDone(),
     {String id, String reason}) {
   if (Invoker.current == null) {
-    throw StateError('expectAsyncUntil() may only be called within a test.');
+    throw StateError("expectAsyncUntil() may only be called within a test.");
   }
 
   return _ExpectedFunction<T>(callback, 0, -1,

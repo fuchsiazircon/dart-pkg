@@ -16,9 +16,6 @@ import 'tga_decoder.dart';
 import 'tga_encoder.dart';
 import 'tiff_decoder.dart';
 import 'webp_decoder.dart';
-import 'bmp_decoder.dart';
-import 'ico_encoder.dart';
-import 'cur_encoder.dart';
 
 /// Find a [Decoder] that is able to decode the given image [data].
 /// Use this is you don't know the type of image it is.
@@ -26,51 +23,41 @@ Decoder findDecoderForData(List<int> data) {
   // The various decoders will be creating a Uint8List for their InputStream
   // if the data isn't already that type, so do it once here to avoid having to
   // do it multiple times.
-  var bytes = data is Uint8List ? data : Uint8List.fromList(data);
+  Uint8List bytes = Uint8List.fromList(data);
 
-  var jpg = JpegDecoder();
+  JpegDecoder jpg = JpegDecoder();
   if (jpg.isValidFile(bytes)) {
     return jpg;
   }
 
-  var png = PngDecoder();
+  PngDecoder png = PngDecoder();
   if (png.isValidFile(bytes)) {
     return png;
   }
 
-  var gif = GifDecoder();
+  GifDecoder gif = GifDecoder();
   if (gif.isValidFile(bytes)) {
     return gif;
   }
 
-  var webp = WebPDecoder();
+  WebPDecoder webp = WebPDecoder();
   if (webp.isValidFile(bytes)) {
     return webp;
   }
 
-  var tiff = TiffDecoder();
+  TiffDecoder tiff = TiffDecoder();
   if (tiff.isValidFile(bytes)) {
     return tiff;
   }
 
-  var psd = PsdDecoder();
+  PsdDecoder psd = PsdDecoder();
   if (psd.isValidFile(bytes)) {
     return psd;
   }
 
-  var exr = ExrDecoder();
+  ExrDecoder exr = ExrDecoder();
   if (exr.isValidFile(bytes)) {
     return exr;
-  }
-
-  var bmp = BmpDecoder();
-  if (bmp.isValidFile(bytes)) {
-    return bmp;
-  }
-
-  var tga = TgaDecoder();
-  if (tga.isValidFile(bytes)) {
-    return tga;
   }
 
   return null;
@@ -79,7 +66,7 @@ Decoder findDecoderForData(List<int> data) {
 /// Decode the given image file bytes by first identifying the format of the
 /// file and using that decoder to decode the file into a single frame [Image].
 Image decodeImage(List<int> data) {
-  var decoder = findDecoderForData(data);
+  Decoder decoder = findDecoderForData(data);
   if (decoder == null) {
     return null;
   }
@@ -90,7 +77,7 @@ Image decodeImage(List<int> data) {
 /// file and using that decoder to decode the file into an [Animation]
 /// containing one or more [Image] frames.
 Animation decodeAnimation(List<int> data) {
-  var decoder = findDecoderForData(data);
+  Decoder decoder = findDecoderForData(data);
   if (decoder == null) {
     return null;
   }
@@ -101,33 +88,30 @@ Animation decodeAnimation(List<int> data) {
 /// by looking at the file extension. See also [findDecoderForData] to
 /// determine the decoder to use given the bytes of the file.
 Decoder getDecoderForNamedImage(String name) {
-  var n = name.toLowerCase();
+  String n = name.toLowerCase();
   if (n.endsWith('.jpg') || n.endsWith('.jpeg')) {
-    return JpegDecoder();
+    return new JpegDecoder();
   }
   if (n.endsWith('.png')) {
-    return PngDecoder();
+    return new PngDecoder();
   }
   if (n.endsWith('.tga')) {
-    return TgaDecoder();
+    return new TgaDecoder();
   }
   if (n.endsWith('.webp')) {
-    return WebPDecoder();
+    return new WebPDecoder();
   }
   if (n.endsWith('.gif')) {
-    return GifDecoder();
+    return new GifDecoder();
   }
   if (n.endsWith('.tif') || n.endsWith('.tiff')) {
-    return TiffDecoder();
+    return new TiffDecoder();
   }
   if (n.endsWith('.psd')) {
-    return PsdDecoder();
+    return new PsdDecoder();
   }
   if (n.endsWith('.exr')) {
-    return ExrDecoder();
-  }
-  if (n.endsWith('.bmp')) {
-    return BmpDecoder();
+    return new ExrDecoder();
   }
   return null;
 }
@@ -136,7 +120,7 @@ Decoder getDecoderForNamedImage(String name) {
 /// [name], and decode the given file [bytes] to an [Animation] with one or more
 /// [Image] frames. See also [decodeAnimation].
 Animation decodeNamedAnimation(List<int> bytes, String name) {
-  var decoder = getDecoderForNamedImage(name);
+  Decoder decoder = getDecoderForNamedImage(name);
   if (decoder == null) {
     return null;
   }
@@ -147,7 +131,7 @@ Animation decodeNamedAnimation(List<int> bytes, String name) {
 /// [name], and decode the given file [bytes] to a single frame [Image]. See
 /// also [decodeImage].
 Image decodeNamedImage(List<int> bytes, String name) {
-  var decoder = getDecoderForNamedImage(name);
+  Decoder decoder = getDecoderForNamedImage(name);
   if (decoder == null) {
     return null;
   }
@@ -157,7 +141,7 @@ Image decodeNamedImage(List<int> bytes, String name) {
 /// Identify the format of the image and encode it with the appropriate
 /// [Encoder].
 List<int> encodeNamedImage(Image image, String name) {
-  var n = name.toLowerCase();
+  String n = name.toLowerCase();
   if (n.endsWith('.jpg') || n.endsWith('.jpeg')) {
     return encodeJpg(image);
   }
@@ -170,18 +154,12 @@ List<int> encodeNamedImage(Image image, String name) {
   if (n.endsWith('.gif')) {
     return encodeGif(image);
   }
-  if (n.endsWith('.cur')) {
-    return encodeCur(image);
-  }
-  if (n.endsWith('.ico')) {
-    return encodeIco(image);
-  }
   return null;
 }
 
 /// Decode a JPG formatted image.
 Image decodeJpg(List<int> bytes) {
-  return JpegDecoder().decodeImage(bytes);
+  return new JpegDecoder().decodeImage(bytes);
 }
 
 /// Renamed to [decodeJpg], left for backward compatibility.
@@ -189,7 +167,7 @@ Image readJpg(List<int> bytes) => decodeJpg(bytes);
 
 /// Encode an image to the JPEG format.
 List<int> encodeJpg(Image image, {int quality = 100}) {
-  return JpegEncoder(quality: quality).encodeImage(image);
+  return new JpegEncoder(quality: quality).encodeImage(image);
 }
 
 /// Renamed to [encodeJpg], left for backward compatibility.
@@ -198,12 +176,12 @@ List<int> writeJpg(Image image, {int quality = 100}) =>
 
 /// Decode a PNG formatted image.
 Image decodePng(List<int> bytes) {
-  return PngDecoder().decodeImage(bytes);
+  return new PngDecoder().decodeImage(bytes);
 }
 
 /// Decode a PNG formatted animation.
 Animation decodePngAnimation(List<int> bytes) {
-  return PngDecoder().decodeAnimation(bytes);
+  return new PngDecoder().decodeAnimation(bytes);
 }
 
 /// Renamed to [decodePng], left for backward compatibility.
@@ -211,12 +189,12 @@ Image readPng(List<int> bytes) => decodePng(bytes);
 
 /// Encode an image to the PNG format.
 List<int> encodePng(Image image, {int level = 6}) {
-  return PngEncoder(level: level).encodeImage(image);
+  return new PngEncoder(level: level).encodeImage(image);
 }
 
 /// Encode an animation to the PNG format.
 List<int> encodePngAnimation(Animation anim, {int level = 6}) {
-  return PngEncoder(level: level).encodeAnimation(anim);
+  return new PngEncoder(level: level).encodeAnimation(anim);
 }
 
 /// Renamed to [encodePng], left for backward compatibility.
@@ -225,7 +203,7 @@ List<int> writePng(Image image, {int level = 6}) =>
 
 /// Decode a Targa formatted image.
 Image decodeTga(List<int> bytes) {
-  return TgaDecoder().decodeImage(bytes);
+  return new TgaDecoder().decodeImage(bytes);
 }
 
 /// Renamed to [decodeTga], left for backward compatibility.
@@ -233,7 +211,7 @@ Image readTga(List<int> bytes) => decodeTga(bytes);
 
 /// Encode an image to the Targa format.
 List<int> encodeTga(Image image) {
-  return TgaEncoder().encodeImage(image);
+  return new TgaEncoder().encodeImage(image);
 }
 
 /// Renamed to [encodeTga], left for backward compatibility.
@@ -241,102 +219,55 @@ List<int> writeTga(Image image) => encodeTga(image);
 
 /// Decode a WebP formatted image (first frame for animations).
 Image decodeWebP(List<int> bytes) {
-  return WebPDecoder().decodeImage(bytes);
+  return new WebPDecoder().decodeImage(bytes);
 }
 
 /// Decode an animated WebP file. If the webp isn't animated, the animation
 /// will contain a single frame with the webp's image.
 Animation decodeWebPAnimation(List<int> bytes) {
-  return WebPDecoder().decodeAnimation(bytes);
+  return new WebPDecoder().decodeAnimation(bytes);
 }
 
 /// Decode a GIF formatted image (first frame for animations).
 Image decodeGif(List<int> bytes) {
-  return GifDecoder().decodeImage(bytes);
+  return new GifDecoder().decodeImage(bytes);
 }
 
 /// Decode an animated GIF file. If the GIF isn't animated, the animation
 /// will contain a single frame with the GIF's image.
 Animation decodeGifAnimation(List<int> bytes) {
-  return GifDecoder().decodeAnimation(bytes);
+  return new GifDecoder().decodeAnimation(bytes);
 }
 
 /// Encode an image to the GIF format.
-///
-/// The [samplingFactor] specifies the sampling factor for
-/// NeuQuant image quantization. It is responsible for reducing
-/// the amount of unique colors in your images to 256.
-/// According to https://scientificgems.wordpress.com/stuff/neuquant-fast-high-quality-image-quantization/,
-/// a sampling factor of 10 gives you a reasonable trade-off between
-/// image quality and quantization speed.
-/// If you know that you have less than 256 colors in your frames
-/// anyway, you should supply a very large [samplingFactor] for maximum performance.
-List<int> encodeGif(Image image, {int samplingFactor = 10}) {
-  return GifEncoder(samplingFactor: samplingFactor).encodeImage(image);
+List<int> encodeGif(Image image) {
+  return new GifEncoder().encodeImage(image);
 }
 
 /// Encode an animation to the GIF format.
-///
-/// The [samplingFactor] specifies the sampling factor for
-/// NeuQuant image quantization. It is responsible for reducing
-/// the amount of unique colors in your images to 256.
-/// According to https://scientificgems.wordpress.com/stuff/neuquant-fast-high-quality-image-quantization/,
-/// a sampling factor of 10 gives you a reasonable trade-off between
-/// image quality and quantization speed.
-/// If you know that you have less than 256 colors in your frames
-/// anyway, you should supply a very large [samplingFactor] for maximum performance.
-///
-/// Here, `30` is used a default value for the [samplingFactor] as
-/// encoding animations is usually a process that takes longer than
-/// encoding a single image (see [encodeGif]).
-List<int> encodeGifAnimation(Animation anim, {int samplingFactor = 30}) {
-  return GifEncoder(samplingFactor: samplingFactor).encodeAnimation(anim);
+List<int> encodeGifAnimation(Animation anim) {
+  return new GifEncoder().encodeAnimation(anim);
 }
 
 /// Decode a TIFF formatted image.
 Image decodeTiff(List<int> bytes) {
-  return TiffDecoder().decodeImage(bytes);
+  return new TiffDecoder().decodeImage(bytes);
 }
 
 /// Decode an multi-image (animated) TIFF file. If the tiff doesn't have
 /// multiple images, the animation will contain a single frame with the tiff's
 /// image.
 Animation decodeTiffAnimation(List<int> bytes) {
-  return TiffDecoder().decodeAnimation(bytes);
+  return new TiffDecoder().decodeAnimation(bytes);
 }
 
 /// Decode a Photoshop PSD formatted image.
 Image decodePsd(List<int> bytes) {
-  return PsdDecoder().decodeImage(bytes);
+  return new PsdDecoder().decodeImage(bytes);
 }
 
 /// Decode an OpenEXR formatted image, tone-mapped using the
 /// given [exposure] to a low-dynamic-range [Image].
 Image decodeExr(List<int> bytes, {double exposure = 1.0}) {
-  return ExrDecoder(exposure: exposure).decodeImage(bytes);
-}
-
-/// Decode a BMP formatted image.
-Image decodeBmp(List<int> bytes) {
-  return BmpDecoder().decodeImage(bytes);
-}
-
-/// Encode an image to the CUR format.
-List<int> encodeCur(Image image) {
-  return CurEncoder().encodeImage(image);
-}
-
-/// Encode a list of images to the CUR format.
-List<int> encodeCurImages(List<Image> images) {
-  return CurEncoder().encodeImages(images);
-}
-
-/// Encode an image to the ICO format.
-List<int> encodeIco(Image image) {
-  return IcoEncoder().encodeImage(image);
-}
-
-/// Encode a list of images to the ICO format.
-List<int> encodeIcoImages(List<Image> images) {
-  return IcoEncoder().encodeImages(images);
+  return new ExrDecoder(exposure: exposure).decodeImage(bytes);
 }

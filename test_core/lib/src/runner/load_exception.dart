@@ -12,7 +12,6 @@ class LoadException implements Exception {
 
   LoadException(this.path, this.innerError);
 
-  @override
   String toString({bool color = false}) {
     var buffer = StringBuffer();
     if (color) buffer.write('\u001b[31m'); // red
@@ -23,10 +22,10 @@ class LoadException implements Exception {
     if (innerError is SourceSpanException) {
       innerString = (innerError as SourceSpanException)
           .toString(color: color)
-          .replaceFirst(' of $path', '');
+          .replaceFirst(" of $path", "");
     }
 
-    buffer.write(innerString.contains('\n') ? '\n' : ' ');
+    buffer.write(innerString.contains("\n") ? "\n" : " ");
     buffer.write(innerString);
     return buffer.toString();
   }

@@ -5,28 +5,29 @@
 import 'ast.dart';
 import 'visitor.dart';
 
+typedef _Semantics = bool Function(String variable);
+
 /// A visitor for evaluating boolean selectors against a specific set of
 /// semantics.
 class Evaluator implements Visitor<bool> {
-  final bool Function(String variable) _semantics;
+  /// The semantics to evaluate against.
+  final _Semantics _semantics;
 
-  Evaluator(this._semantics);
+  Evaluator(semantics)
+      : _semantics = semantics is Iterable
+            ? semantics.toSet().contains
+            : semantics as _Semantics;
 
-  @override
   bool visitVariable(VariableNode node) => _semantics(node.name);
 
-  @override
   bool visitNot(NotNode node) => !node.child.accept(this);
 
-  @override
   bool visitOr(OrNode node) =>
       node.left.accept(this) || node.right.accept(this);
 
-  @override
   bool visitAnd(AndNode node) =>
       node.left.accept(this) && node.right.accept(this);
 
-  @override
   bool visitConditional(ConditionalNode node) => node.condition.accept(this)
       ? node.whenTrue.accept(this)
       : node.whenFalse.accept(this);

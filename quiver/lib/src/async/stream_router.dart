@@ -27,28 +27,28 @@ part of quiver.async;
 ///    import 'dart:html';
 ///    import 'package:quiver/async.dart';
 ///
-///    var router = StreamRouter(window.onClick);
+///    var router = new StreamRouter(window.onClick);
 ///    var onRightClick = router.route((e) => e.button == 2);
 ///    var onAltClick = router.route((e) => e.altKey);
 ///    var onOtherClick router.defaultStream;
 class StreamRouter<T> {
-  /// Create a new StreamRouter that listens to the [incoming] stream.
-  StreamRouter(Stream<T> incoming) : _incoming = incoming {
-    _subscription = _incoming.listen(_handle, onDone: close);
-  }
-
   final Stream<T> _incoming;
   StreamSubscription<T> _subscription;
 
   final List<_Route<T>> _routes = <_Route<T>>[];
   final StreamController<T> _defaultController =
-      StreamController<T>.broadcast();
+      new StreamController<T>.broadcast();
+
+  /// Create a new StreamRouter that listens to the [incoming] stream.
+  StreamRouter(Stream<T> incoming) : _incoming = incoming {
+    _subscription = _incoming.listen(_handle, onDone: close);
+  }
 
   /// Events that match [predicate] are sent to the stream created by this
   /// method, and not sent to any other router streams.
   Stream<T> route(bool predicate(T event)) {
-    var controller = StreamController<T>.broadcast();
-    _routes.add(_Route(predicate, controller));
+    var controller = new StreamController<T>.broadcast();
+    _routes.add(new _Route(predicate, controller));
     return controller.stream;
   }
 
@@ -68,11 +68,11 @@ class StreamRouter<T> {
   }
 }
 
-typedef _Predicate<T> = bool Function(T event);
+typedef bool _Predicate<T>(T event);
 
 class _Route<T> {
-  _Route(this.predicate, this.controller);
-
   final _Predicate<T> predicate;
   final StreamController<T> controller;
+
+  _Route(this.predicate, this.controller);
 }

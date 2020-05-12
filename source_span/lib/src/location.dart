@@ -32,7 +32,7 @@ class SourceLocation implements Comparable<SourceLocation> {
   ///
   /// This prints 1-based lines and columns.
   String get toolString {
-    final source = sourceUrl ?? 'unknown source';
+    var source = sourceUrl == null ? 'unknown source' : sourceUrl;
     return '$source:${line + 1}:${column + 1}';
   }
 
@@ -42,56 +42,52 @@ class SourceLocation implements Comparable<SourceLocation> {
   /// means that [line] defaults to 0 and [column] defaults to [offset].
   ///
   /// [sourceUrl] may be either a [String], a [Uri], or `null`.
-  SourceLocation(this.offset, {sourceUrl, int line, int column})
-      : sourceUrl =
-            sourceUrl is String ? Uri.parse(sourceUrl) : sourceUrl as Uri,
-        line = line ?? 0,
-        column = column ?? offset {
+  SourceLocation(int offset, {sourceUrl, int line, int column})
+      : sourceUrl = sourceUrl is String ? Uri.parse(sourceUrl) : sourceUrl,
+        offset = offset,
+        line = line == null ? 0 : line,
+        column = column == null ? offset : column {
     if (offset < 0) {
-      throw RangeError('Offset may not be negative, was $offset.');
+      throw new RangeError("Offset may not be negative, was $offset.");
     } else if (line != null && line < 0) {
-      throw RangeError('Line may not be negative, was $line.');
+      throw new RangeError("Line may not be negative, was $line.");
     } else if (column != null && column < 0) {
-      throw RangeError('Column may not be negative, was $column.');
+      throw new RangeError("Column may not be negative, was $column.");
     }
   }
 
-  /// Returns the distance in characters between `this` and [other].
+  /// Returns the distance in characters between [this] and [other].
   ///
   /// This always returns a non-negative value.
   int distance(SourceLocation other) {
     if (sourceUrl != other.sourceUrl) {
-      throw ArgumentError('Source URLs \"$sourceUrl\" and '
+      throw new ArgumentError("Source URLs \"${sourceUrl}\" and "
           "\"${other.sourceUrl}\" don't match.");
     }
     return (offset - other.offset).abs();
   }
 
   /// Returns a span that covers only a single point: this location.
-  SourceSpan pointSpan() => SourceSpan(this, this, '');
+  SourceSpan pointSpan() => new SourceSpan(this, this, "");
 
   /// Compares two locations.
   ///
-  /// [other] must have the same source URL as `this`.
-  @override
+  /// [other] must have the same source URL as [this].
   int compareTo(SourceLocation other) {
     if (sourceUrl != other.sourceUrl) {
-      throw ArgumentError('Source URLs \"$sourceUrl\" and '
+      throw new ArgumentError("Source URLs \"${sourceUrl}\" and "
           "\"${other.sourceUrl}\" don't match.");
     }
     return offset - other.offset;
   }
 
-  @override
   bool operator ==(other) =>
       other is SourceLocation &&
       sourceUrl == other.sourceUrl &&
       offset == other.offset;
 
-  @override
   int get hashCode => sourceUrl.hashCode + offset;
 
-  @override
   String toString() => '<$runtimeType: $offset $toolString>';
 }
 

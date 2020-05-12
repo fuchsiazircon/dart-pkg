@@ -7,20 +7,20 @@ import '../transform/copy_into.dart';
 
 /// Create a drop-shadow effect for the image.
 Image dropShadow(Image src, int hShadow, int vShadow, int blur,
-    {int shadowColor = 0xa0000000}) {
+                 {int shadowColor = 0xa0000000}) {
   if (blur < 0) {
     blur = 0;
   }
 
-  var shadowWidth = src.width + blur * 2;
-  var shadowHeight = src.height + blur * 2;
-  var shadowOffsetX = -blur;
-  var shadowOffsetY = -blur;
+  int shadowWidth = src.width + blur * 2;
+  int shadowHeight = src.height + blur * 2;
+  int shadowOffsetX = -blur;
+  int shadowOffsetY = -blur;
 
-  var newImageWidth = shadowWidth;
-  var newImageHeight = shadowHeight;
-  var imageOffsetX = 0;
-  var imageOffsetY = 0;
+  int newImageWidth = shadowWidth;
+  int newImageHeight = shadowHeight;
+  int imageOffsetX = 0;
+  int imageOffsetY = 0;
 
   if (shadowOffsetX + hShadow < 0) {
     imageOffsetX = -(shadowOffsetX + hShadow);
@@ -42,13 +42,13 @@ Image dropShadow(Image src, int hShadow, int vShadow, int blur,
     newImageHeight = shadowHeight + shadowOffsetY + vShadow;
   }
 
-  var dst = Image(newImageWidth, newImageHeight);
+  Image dst = Image(newImageWidth, newImageHeight);
   dst.fill(0x00ffffff);
 
   copyInto(dst, src, dstX: shadowOffsetX, dstY: shadowOffsetY);
 
-  remapColors(dst,
-      red: Channel.alpha, green: Channel.alpha, blue: Channel.alpha);
+  remapColors(dst, red: Channel.alpha, green: Channel.alpha,
+      blue: Channel.alpha);
 
   scaleRgba(dst, getRed(shadowColor), getGreen(shadowColor),
       getBlue(shadowColor), getAlpha(shadowColor));

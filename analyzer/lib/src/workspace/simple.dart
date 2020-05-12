@@ -9,6 +9,7 @@ import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/source/package_map_resolver.dart';
 import 'package:analyzer/src/summary/package_bundle_reader.dart';
 import 'package:analyzer/src/workspace/workspace.dart';
+import 'package:package_config/packages.dart';
 
 /// An abstract class for simple workspaces which do not feature any build
 /// artifacts or generated files.
@@ -19,13 +20,28 @@ abstract class SimpleWorkspace extends Workspace {
   /// The [ResourceProvider] by which paths are converted into [Resource]s.
   final ResourceProvider provider;
 
-  Map<String, List<Folder>> packageMap;
-
   /// The absolute workspace root path.
   @override
   final String root;
 
-  SimpleWorkspace(this.provider, this.packageMap, this.root);
+  final ContextBuilder _builder;
+
+  Map<String, List<Folder>> _packageMap;
+
+  Packages _packages;
+
+  SimpleWorkspace(this.provider, this.root, this._builder);
+
+  @override
+  Map<String, List<Folder>> get packageMap {
+    _packageMap ??= _builder.convertPackagesToMap(packages);
+    return _packageMap;
+  }
+
+  Packages get packages {
+    _packages ??= _builder.createPackageMap(root);
+    return _packages;
+  }
 
   @override
   UriResolver get packageUriResolver =>

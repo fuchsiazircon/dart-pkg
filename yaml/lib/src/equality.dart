@@ -100,7 +100,7 @@ class _DeepEquals {
 int deepHashCode(obj) {
   var parents = [];
 
-  int _deepHashCode(value) {
+  _deepHashCode(value) {
     if (parents.any((parent) => identical(parent, value))) return -1;
 
     parents.add(value);

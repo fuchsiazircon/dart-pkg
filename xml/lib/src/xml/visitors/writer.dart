@@ -1,33 +1,32 @@
 library xml.visitors.writer;
 
-import '../entities/entity_mapping.dart';
-import '../nodes/attribute.dart';
-import '../nodes/cdata.dart';
-import '../nodes/comment.dart';
-import '../nodes/doctype.dart';
-import '../nodes/document.dart';
-import '../nodes/document_fragment.dart';
-import '../nodes/element.dart';
-import '../nodes/node.dart';
-import '../nodes/processing.dart';
-import '../nodes/text.dart';
-import '../utils/name.dart';
-import '../utils/token.dart';
-import 'visitor.dart';
+import 'package:xml/src/xml/nodes/attribute.dart';
+import 'package:xml/src/xml/nodes/cdata.dart';
+import 'package:xml/src/xml/nodes/comment.dart';
+import 'package:xml/src/xml/nodes/doctype.dart';
+import 'package:xml/src/xml/nodes/document.dart';
+import 'package:xml/src/xml/nodes/document_fragment.dart';
+import 'package:xml/src/xml/nodes/element.dart';
+import 'package:xml/src/xml/nodes/node.dart';
+import 'package:xml/src/xml/nodes/processing.dart';
+import 'package:xml/src/xml/nodes/text.dart';
+import 'package:xml/src/xml/utils/entities.dart';
+import 'package:xml/src/xml/utils/name.dart';
+import 'package:xml/src/xml/utils/token.dart';
+import 'package:xml/src/xml/visitors/visitor.dart';
 
 /// A visitor that writes XML nodes exactly as they were parsed.
 class XmlWriter with XmlVisitor {
   final StringBuffer buffer;
-  final XmlEntityMapping entityMapping;
 
-  XmlWriter(this.buffer, this.entityMapping);
+  XmlWriter(this.buffer);
 
   @override
   void visitAttribute(XmlAttribute node) {
     visit(node.name);
     buffer.write(XmlToken.equals);
-    buffer.write(entityMapping.encodeAttributeValueWithQuotes(
-        node.value, node.attributeType));
+    buffer.write(
+        encodeXmlAttributeValueWithQuotes(node.value, node.attributeType));
   }
 
   @override
@@ -96,7 +95,7 @@ class XmlWriter with XmlVisitor {
 
   @override
   void visitText(XmlText node) {
-    buffer.write(entityMapping.encodeText(node.text));
+    buffer.write(encodeXmlText(node.text));
   }
 
   void writeAttributes(XmlNode node) {

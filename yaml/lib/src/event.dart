@@ -9,20 +9,20 @@ import 'yaml_document.dart';
 
 /// An event emitted by a [Parser].
 class Event {
+  /// The event type.
   final EventType type;
+
+  /// The span associated with the event.
   final FileSpan span;
 
   Event(this.type, this.span);
 
-  @override
   String toString() => type.toString();
 }
 
 /// An event indicating the beginning of a YAML document.
 class DocumentStartEvent implements Event {
-  @override
-  EventType get type => EventType.documentStart;
-  @override
+  get type => EventType.DOCUMENT_START;
   final FileSpan span;
 
   /// The document's `%YAML` directive, or `null` if there was none.
@@ -39,17 +39,14 @@ class DocumentStartEvent implements Event {
       {this.versionDirective,
       List<TagDirective> tagDirectives,
       this.isImplicit = true})
-      : tagDirectives = tagDirectives ?? [];
+      : tagDirectives = tagDirectives == null ? [] : tagDirectives;
 
-  @override
-  String toString() => 'DOCUMENT_START';
+  String toString() => "DOCUMENT_START";
 }
 
 /// An event indicating the end of a YAML document.
 class DocumentEndEvent implements Event {
-  @override
-  EventType get type => EventType.documentEnd;
-  @override
+  get type => EventType.DOCUMENT_END;
   final FileSpan span;
 
   /// Whether the document ended implicitly (that is, without an explicit
@@ -58,27 +55,24 @@ class DocumentEndEvent implements Event {
 
   DocumentEndEvent(this.span, {this.isImplicit = true});
 
-  @override
-  String toString() => 'DOCUMENT_END';
+  String toString() => "DOCUMENT_END";
 }
 
 /// An event indicating that an alias was referenced.
 class AliasEvent implements Event {
-  @override
-  EventType get type => EventType.alias;
-  @override
+  get type => EventType.ALIAS;
   final FileSpan span;
 
-  /// The alias name.
+  /// The name of the anchor.
   final String name;
 
   AliasEvent(this.span, this.name);
 
-  @override
-  String toString() => 'ALIAS $name';
+  String toString() => "ALIAS $name";
 }
 
-/// An event that can have associated anchor and tag properties.
+/// A base class for events that can have anchor and tag properties associated
+/// with them.
 abstract class _ValueEvent implements Event {
   /// The name of the value's anchor, or `null` if it wasn't anchored.
   String get anchor;
@@ -86,24 +80,19 @@ abstract class _ValueEvent implements Event {
   /// The text of the value's tag, or `null` if it wasn't tagged.
   String get tag;
 
-  @override
   String toString() {
     var buffer = StringBuffer('$type');
-    if (anchor != null) buffer.write(' &$anchor');
-    if (tag != null) buffer.write(' $tag');
+    if (anchor != null) buffer.write(" &$anchor");
+    if (tag != null) buffer.write(" $tag");
     return buffer.toString();
   }
 }
 
 /// An event indicating a single scalar value.
 class ScalarEvent extends _ValueEvent {
-  @override
-  EventType get type => EventType.scalar;
-  @override
+  get type => EventType.SCALAR;
   final FileSpan span;
-  @override
   final String anchor;
-  @override
   final String tag;
 
   /// The contents of the scalar.
@@ -114,19 +103,14 @@ class ScalarEvent extends _ValueEvent {
 
   ScalarEvent(this.span, this.value, this.style, {this.anchor, this.tag});
 
-  @override
-  String toString() => '${super.toString()} "$value"';
+  String toString() => "${super.toString()} \"$value\"";
 }
 
 /// An event indicating the beginning of a sequence.
 class SequenceStartEvent extends _ValueEvent {
-  @override
-  EventType get type => EventType.sequenceStart;
-  @override
+  get type => EventType.SEQUENCE_START;
   final FileSpan span;
-  @override
   final String anchor;
-  @override
   final String tag;
 
   /// The style of the collection in the original source.
@@ -137,13 +121,9 @@ class SequenceStartEvent extends _ValueEvent {
 
 /// An event indicating the beginning of a mapping.
 class MappingStartEvent extends _ValueEvent {
-  @override
-  EventType get type => EventType.mappingStart;
-  @override
+  get type => EventType.MAPPING_START;
   final FileSpan span;
-  @override
   final String anchor;
-  @override
   final String tag;
 
   /// The style of the collection in the original source.
@@ -152,16 +132,26 @@ class MappingStartEvent extends _ValueEvent {
   MappingStartEvent(this.span, this.style, {this.anchor, this.tag});
 }
 
-/// The types of [Event] objects.
-enum EventType {
-  streamStart,
-  streamEnd,
-  documentStart,
-  documentEnd,
-  alias,
-  scalar,
-  sequenceStart,
-  sequenceEnd,
-  mappingStart,
-  mappingEnd
+/// An enum of types of [Event] object.
+class EventType {
+  static const STREAM_START = EventType._("STREAM_START");
+  static const STREAM_END = EventType._("STREAM_END");
+
+  static const DOCUMENT_START = EventType._("DOCUMENT_START");
+  static const DOCUMENT_END = EventType._("DOCUMENT_END");
+
+  static const ALIAS = EventType._("ALIAS");
+  static const SCALAR = EventType._("SCALAR");
+
+  static const SEQUENCE_START = EventType._("SEQUENCE_START");
+  static const SEQUENCE_END = EventType._("SEQUENCE_END");
+
+  static const MAPPING_START = EventType._("MAPPING_START");
+  static const MAPPING_END = EventType._("MAPPING_END");
+
+  final String name;
+
+  const EventType._(this.name);
+
+  String toString() => name;
 }

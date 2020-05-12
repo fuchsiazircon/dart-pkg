@@ -15,11 +15,11 @@
 part of quiver.async;
 
 /// An asynchronous callback that returns a value.
-typedef AsyncAction<T, E> = Future<T> Function(E e);
+typedef Future<T> AsyncAction<T, E>(E e);
 
 /// An asynchronous funcuntion that combines an element [e] with a previous
 /// value [previous], for use with [reduceAsync].
-typedef AsyncCombiner<T, E> = Future<T> Function(T previous, E e);
+typedef Future<T> AsyncCombiner<T, E>(T previous, E e);
 
 /// Calls [action] for each item in [iterable] in turn, waiting for the Future
 /// returned by action to complete.
@@ -28,7 +28,6 @@ typedef AsyncCombiner<T, E> = Future<T> Function(T previous, E e);
 ///
 /// The Future returned completes to [true] if the entire iterable was
 /// processed, otherwise [false].
-@Deprecated('Use Future.doWhile from dart:async. Will be removed in 3.0.0.')
 Future<bool> doWhileAsync<T>(
         Iterable<T> iterable, AsyncAction<bool, T> action) =>
     _doWhileAsync(iterable.iterator, action);
@@ -63,18 +62,18 @@ Future<S> _reduceAsync<S, T>(
 /// Schedules calls to [action] for each element in [iterable]. No more than
 /// [maxTasks] calls to [action] will be pending at once.
 Future<Null> forEachAsync<T>(Iterable<T> iterable, AsyncAction<Null, T> action,
-    {int maxTasks = 1}) {
+    {int maxTasks: 1}) {
   if (maxTasks == null || maxTasks < 1) {
-    throw ArgumentError('maxTasks must be greater than 0, was: $maxTasks');
+    throw new ArgumentError("maxTasks must be greater than 0, was: $maxTasks");
   }
 
   if (iterable == null) {
-    throw ArgumentError('iterable must not be null');
+    throw new ArgumentError("iterable must not be null");
   }
 
-  if (iterable.isEmpty) return Future.value();
+  if (iterable.isEmpty) return new Future.value();
 
-  var completer = Completer<Null>();
+  var completer = new Completer<Null>();
   var iterator = iterable.iterator;
   int pending = 0;
   bool failed = false;

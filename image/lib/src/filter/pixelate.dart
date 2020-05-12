@@ -5,7 +5,6 @@ import '../draw/fill_rect.dart';
 enum PixelateMode {
   /// Use the top-left pixel of a block for the block color.
   upperLeft,
-
   /// Use the average of the pixels within a block for the block color.
   average
 }
@@ -17,39 +16,39 @@ enum PixelateMode {
 /// will be used for the block color. Otherwise if [mode] is [PixelateMode.average],
 /// the average of all the pixels in the block will be used for the block color.
 Image pixelate(Image src, int blockSize,
-    {PixelateMode mode = PixelateMode.upperLeft}) {
+              {PixelateMode mode = PixelateMode.upperLeft}) {
   if (blockSize <= 1) {
     return src;
   }
 
-  var bs = blockSize - 1;
+  int bs = blockSize - 1;
 
   switch (mode) {
     case PixelateMode.upperLeft:
-      for (var y = 0; y < src.height; y += blockSize) {
-        for (var x = 0; x < src.width; x += blockSize) {
+      for (int y = 0; y < src.height; y += blockSize) {
+        for (int x = 0; x < src.width; x += blockSize) {
           if (src.boundsSafe(x, y)) {
-            var c = src.getPixel(x, y);
+            int c = src.getPixel(x, y);
             fillRect(src, x, y, x + bs, y + bs, c);
           }
         }
       }
       break;
     case PixelateMode.average:
-      for (var y = 0; y < src.height; y += blockSize) {
-        for (var x = 0; x < src.width; x += blockSize) {
-          var a = 0;
-          var r = 0;
-          var g = 0;
-          var b = 0;
-          var total = 0;
+      for (int y = 0; y < src.height; y += blockSize) {
+        for (int x = 0; x < src.width; x += blockSize) {
+          int a = 0;
+          int r = 0;
+          int g = 0;
+          int b = 0;
+          int total = 0;
 
-          for (var cy = 0; cy < blockSize; ++cy) {
-            for (var cx = 0; cx < blockSize; ++cx) {
+          for (int cy = 0; cy < blockSize; ++cy) {
+            for (int cx = 0; cx < blockSize; ++cx) {
               if (!src.boundsSafe(x + cx, y + cy)) {
                 continue;
               }
-              var c = src.getPixel(x + cx, y + cy);
+              int c = src.getPixel(x + cx, y + cy);
               a += getAlpha(c);
               r += getRed(c);
               g += getGreen(c);
@@ -59,7 +58,7 @@ Image pixelate(Image src, int blockSize,
           }
 
           if (total > 0) {
-            var c = getColor(r ~/ total, g ~/ total, b ~/ total, a ~/ total);
+            int c = getColor(r ~/ total, g ~/ total, b ~/ total, a ~/ total);
             fillRect(src, x, y, x + bs, y + bs, c);
           }
         }

@@ -7,13 +7,8 @@ import 'dart:async';
 import 'package:async/async.dart';
 import 'package:dwds/src/debugging/remote_debugger.dart';
 
-abstract class ExecutionContext {
-  /// Returns the context ID that contains the running Dart application.
-  Future<int> get id;
-}
-
 /// The execution context in which to do remote evaluations.
-class RemoteDebuggerExecutionContext extends ExecutionContext {
+class ExecutionContext {
   final RemoteDebugger _remoteDebugger;
 
   // Contexts that may contain a Dart application.
@@ -21,7 +16,7 @@ class RemoteDebuggerExecutionContext extends ExecutionContext {
 
   int _id;
 
-  @override
+  /// Returns the context ID that contains the running Dart application.
   Future<int> get id async {
     if (_id != null) return _id;
     while (await _contexts.hasNext
@@ -48,7 +43,7 @@ class RemoteDebuggerExecutionContext extends ExecutionContext {
     return _id;
   }
 
-  RemoteDebuggerExecutionContext(this._id, this._remoteDebugger) {
+  ExecutionContext(this._id, this._remoteDebugger) {
     var contextController = StreamController<int>();
     _remoteDebugger
         .eventStream('Runtime.executionContextsCleared', (e) => e)

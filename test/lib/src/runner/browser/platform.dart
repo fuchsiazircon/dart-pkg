@@ -9,6 +9,7 @@ import 'dart:isolate';
 
 import 'package:async/async.dart';
 import 'package:http_multi_server/http_multi_server.dart';
+import 'package:package_resolver/package_resolver.dart';
 import 'package:path/path.dart' as p;
 import 'package:pool/pool.dart';
 import 'package:shelf/shelf.dart' as shelf;
@@ -36,7 +37,6 @@ import 'package:test_core/src/runner/load_exception.dart'; // ignore: implementa
 import 'package:test_core/src/runner/plugin/customizable_platform.dart'; // ignore: implementation_imports
 
 import '../executable_settings.dart';
-import '../../util/package_map.dart';
 import '../../util/path_handler.dart';
 import '../../util/one_off_handler.dart';
 import 'browser_manager.dart';
@@ -55,8 +55,6 @@ class BrowserPlatform extends PlatformPlugin
         Configuration.current,
         p.fromUri(await Isolate.resolvePackageUri(
             Uri.parse('package:test/src/runner/browser/static/favicon.ico'))),
-        p.fromUri(await Isolate.resolvePackageUri(Uri.parse(
-            'package:test/src/runner/browser/static/default.html.tpl'))),
         root: root);
   }
 
@@ -73,7 +71,7 @@ class BrowserPlatform extends PlatformPlugin
   final _secret = Uri.encodeComponent(randomBase64(24));
 
   /// The URL for this server.
-  Uri get url => _server.url.resolve(_secret + '/');
+  Uri get url => _server.url.resolve(_secret + "/");
 
   /// A [OneOffHandler] for servicing WebSocket connections for
   /// [BrowserManager]s.
@@ -123,19 +121,15 @@ class BrowserPlatform extends PlatformPlugin
   ///
   /// This is used to make sure that a given test suite is only compiled once
   /// per run, rather than once per browser per run.
-  final _compileFutures = <String, Future>{};
+  final _compileFutures = Map<String, Future>();
 
   /// Mappers for Dartifying stack traces, indexed by test path.
-  final _mappers = <String, StackTraceMapper>{};
-
-  /// The default template for html tests.
-  final String _defaultTemplatePath;
+  final _mappers = Map<String, StackTraceMapper>();
 
   BrowserPlatform._(this._server, Configuration config, String faviconPath,
-      this._defaultTemplatePath,
       {String root})
       : _config = config,
-        _root = root ?? p.current,
+        _root = root == null ? p.current : root,
         _compiledDir = config.pubServeUrl == null ? createTempDir() : null,
         _http = config.pubServeUrl == null ? null : HttpClient() {
     var cascade = shelf.Cascade().add(_webSocketHandler.handler);
@@ -166,7 +160,7 @@ class BrowserPlatform extends PlatformPlugin
   shelf.Response _wrapperHandler(shelf.Request request) {
     var path = p.fromUri(request.url);
 
-    if (path.endsWith('.browser_test.dart')) {
+    if (path.endsWith(".browser_test.dart")) {
       var testPath = p.basename(p.withoutExtension(p.withoutExtension(path)));
       return shelf.Response.ok('''
         import "package:stream_channel/stream_channel.dart";
@@ -183,34 +177,36 @@ class BrowserPlatform extends PlatformPlugin
       ''', headers: {'Content-Type': 'application/dart'});
     }
 
-    if (path.endsWith('.html')) {
-      var test = p.withoutExtension(path) + '.dart';
+    if (path.endsWith(".html")) {
+      var test = p.withoutExtension(path) + ".dart";
+
+      // Link to the Dart wrapper on Dartium and the compiled JS version
+      // elsewhere.
       var scriptBase = htmlEscape.convert(p.basename(test));
       var link = '<link rel="x-dart-test" href="$scriptBase">';
-      var testName = htmlEscape.convert(test);
-      var template = _config.customHtmlTemplatePath ?? _defaultTemplatePath;
-      var contents = File(template).readAsStringSync();
-      var processedContents = contents
-          // Checked during loading phase that there is only one {{testScript}} placeholder.
-          .replaceFirst('{{testScript}}', link)
-          .replaceAll('{{testName}}', testName);
-      return shelf.Response.ok(processedContents,
-          headers: {'Content-Type': 'text/html'});
+
+      return shelf.Response.ok('''
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${htmlEscape.convert(test)} Test</title>
+          $link
+          <script src="packages/test/dart.js"></script>
+        </head>
+        </html>
+      ''', headers: {'Content-Type': 'text/html'});
     }
 
     return shelf.Response.notFound('Not found.');
   }
 
-  @override
   ExecutableSettings parsePlatformSettings(YamlMap settings) =>
       ExecutableSettings.parse(settings);
 
-  @override
   ExecutableSettings mergePlatformSettings(
           ExecutableSettings settings1, ExecutableSettings settings2) =>
       settings1.merge(settings2);
 
-  @override
   void customizePlatform(Runtime runtime, ExecutableSettings settings) {
     var oldSettings =
         _browserSettings[runtime] ?? _browserSettings[runtime.root];
@@ -222,40 +218,22 @@ class BrowserPlatform extends PlatformPlugin
   ///
   /// This will start a browser to load the suite if one isn't already running.
   /// Throws an [ArgumentError] if `platform.platform` isn't a browser.
-  @override
   Future<RunnerSuite> load(String path, SuitePlatform platform,
       SuiteConfiguration suiteConfig, Object message) async {
     var browser = platform.runtime;
     assert(suiteConfig.runtimes.contains(browser.identifier));
 
     if (!browser.isBrowser) {
-      throw ArgumentError('$browser is not a browser.');
+      throw ArgumentError("$browser is not a browser.");
     }
 
-    var htmlPathFromTestPath = p.withoutExtension(path) + '.html';
-    if (File(htmlPathFromTestPath).existsSync()) {
-      if (_config.customHtmlTemplatePath != null &&
-          p.basename(htmlPathFromTestPath) ==
-              p.basename(_config.customHtmlTemplatePath)) {
-        throw LoadException(
-            path,
-            'template file "${p.basename(_config.customHtmlTemplatePath)}" cannot be named '
-            'like the test file.');
-      }
-      _checkHtmlCorrectness(htmlPathFromTestPath, path);
-    } else if (_config.customHtmlTemplatePath != null) {
-      var htmlTemplatePath = _config.customHtmlTemplatePath;
-      if (!File(htmlTemplatePath).existsSync()) {
-        throw LoadException(
-            path, '"${htmlTemplatePath}" does not exist or is not readable');
-      }
-
-      final templateFileContents = File(htmlTemplatePath).readAsStringSync();
-      if ('{{testScript}}'.allMatches(templateFileContents).length != 1) {
-        throw LoadException(path,
-            '"${htmlTemplatePath}" must contain exactly one {{testScript}} placeholder');
-      }
-      _checkHtmlCorrectness(htmlTemplatePath, path);
+    var htmlPath = p.withoutExtension(path) + '.html';
+    if (File(htmlPath).existsSync() &&
+        !File(htmlPath).readAsStringSync().contains('packages/test/dart.js')) {
+      throw LoadException(
+          path,
+          '"${htmlPath}" must contain <script src="packages/test/dart.js">'
+          '</script>.');
     }
 
     Uri suiteUrl;
@@ -279,7 +257,7 @@ class BrowserPlatform extends PlatformPlugin
 
       if (_closed) return null;
       suiteUrl = url.resolveUri(
-          p.toUri(p.withoutExtension(p.relative(path, from: _root)) + '.html'));
+          p.toUri(p.withoutExtension(p.relative(path, from: _root)) + ".html"));
     }
 
     if (_closed) return null;
@@ -294,16 +272,6 @@ class BrowserPlatform extends PlatformPlugin
     return suite;
   }
 
-  void _checkHtmlCorrectness(String htmlPath, String path) {
-    if (!File(htmlPath).readAsStringSync().contains('packages/test/dart.js')) {
-      throw LoadException(
-          path,
-          '"${htmlPath}" must contain <script src="packages/test/dart.js">'
-          '</script>.');
-    }
-  }
-
-  @override
   StreamChannel loadChannel(String path, SuitePlatform platform) =>
       throw UnimplementedError();
 
@@ -340,17 +308,16 @@ class BrowserPlatform extends PlatformPlugin
 
           throw LoadException(
               path,
-              'Error getting $url: ${response.statusCode} '
-              '${response.reasonPhrase}\n'
+              "Error getting $url: ${response.statusCode} "
+              "${response.reasonPhrase}\n"
               'Make sure "pub serve" is serving the test/ directory.');
         }
 
         if (getSourceMap && !suiteConfig.jsTrace) {
           _mappers[path] = JSStackTraceMapper(await utf8.decodeStream(response),
               mapUrl: url,
-              sdkRoot: p.toUri('packages/\$sdk'),
-              packageMap:
-                  (await currentPackageConfig).toPackagesDirPackageMap());
+              packageResolver: SyncPackageResolver.root('packages'),
+              sdkRoot: p.toUri('packages/\$sdk'));
           return;
         }
 
@@ -359,13 +326,13 @@ class BrowserPlatform extends PlatformPlugin
       } on IOException catch (error) {
         var message = getErrorMessage(error);
         if (error is SocketException) {
-          message = '${error.osError.message} '
-              '(errno ${error.osError.errorCode})';
+          message = "${error.osError.message} "
+              "(errno ${error.osError.errorCode})";
         }
 
         throw LoadException(
             path,
-            'Error getting $url: $message\n'
+            "Error getting $url: $message\n"
             'Make sure "pub serve" is running.');
       } finally {
         timer.cancel();
@@ -380,7 +347,7 @@ class BrowserPlatform extends PlatformPlugin
   Future _compileSuite(String dartPath, SuiteConfiguration suiteConfig) {
     return _compileFutures.putIfAbsent(dartPath, () async {
       var dir = Directory(_compiledDir).createTempSync('test_').path;
-      var jsPath = p.join(dir, p.basename(dartPath) + '.browser_test.dart.js');
+      var jsPath = p.join(dir, p.basename(dartPath) + ".browser_test.dart.js");
 
       await _compilers.compile('''
         import "package:test/src/bootstrap/browser.dart";
@@ -411,8 +378,8 @@ class BrowserPlatform extends PlatformPlugin
       var mapPath = jsPath + '.map';
       _mappers[dartPath] = JSStackTraceMapper(File(mapPath).readAsStringSync(),
           mapUrl: p.toUri(mapPath),
-          sdkRoot: Uri.parse('org-dartlang-sdk:///sdk'),
-          packageMap: (await currentPackageConfig).toPackageMap());
+          packageResolver: await PackageResolver.current.asSync,
+          sdkRoot: p.toUri(sdkDir));
     });
   }
 
@@ -426,7 +393,7 @@ class BrowserPlatform extends PlatformPlugin
     var completer = Completer<WebSocketChannel>.sync();
     var path = _webSocketHandler.create(webSocketHandler(completer.complete));
     var webSocketUrl = url.replace(scheme: 'ws').resolve(path);
-    var hostUrl = (_config.pubServeUrl ?? url)
+    var hostUrl = (_config.pubServeUrl == null ? url : _config.pubServeUrl)
         .resolve('packages/test/src/runner/browser/static/index.html')
         .replace(queryParameters: {
       'managerUrl': webSocketUrl.toString(),
@@ -448,7 +415,6 @@ class BrowserPlatform extends PlatformPlugin
   ///
   /// Note that this doesn't close the server itself. Browser tests can still be
   /// loaded, they'll just spawn new browsers.
-  @override
   Future closeEphemeral() {
     var managers = _browserManagers.values.toList();
     _browserManagers.clear();
@@ -463,7 +429,6 @@ class BrowserPlatform extends PlatformPlugin
   ///
   /// Returns a [Future] that completes once the server is closed and its
   /// resources have been fully released.
-  @override
   Future close() => _closeMemo.runOnce(() async {
         var futures =
             _browserManagers.values.map<Future<dynamic>>((future) async {

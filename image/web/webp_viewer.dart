@@ -18,13 +18,13 @@ void main() {
           var bytes = req.responseText
               .split('')
               .map((e) {
-                return String.fromCharCode(e.codeUnitAt(0) & 0xff);
+                return new String.fromCharCode(e.codeUnitAt(0) & 0xff);
               })
               .join('')
               .codeUnits;
 
-          var image = decodeWebP(bytes);
-          var png = encodePng(image);
+          Image image = decodeWebP(bytes);
+          List<int> png = encodePng(image);
 
           var png64 = base64Encode(png);
           img.src = 'data:image/png;base64,${png64}';

@@ -8,20 +8,20 @@ import 'style.dart';
 
 /// A token emitted by a [Scanner].
 class Token {
+  /// The token type.
   final TokenType type;
+
+  /// The span associated with the token.
   final FileSpan span;
 
   Token(this.type, this.span);
 
-  @override
   String toString() => type.toString();
 }
 
 /// A token representing a `%YAML` directive.
 class VersionDirectiveToken implements Token {
-  @override
-  TokenType get type => TokenType.versionDirective;
-  @override
+  get type => TokenType.VERSION_DIRECTIVE;
   final FileSpan span;
 
   /// The declared major version of the document.
@@ -32,15 +32,12 @@ class VersionDirectiveToken implements Token {
 
   VersionDirectiveToken(this.span, this.major, this.minor);
 
-  @override
-  String toString() => 'VERSION_DIRECTIVE $major.$minor';
+  String toString() => "VERSION_DIRECTIVE $major.$minor";
 }
 
 /// A token representing a `%TAG` directive.
 class TagDirectiveToken implements Token {
-  @override
-  TokenType get type => TokenType.tagDirective;
-  @override
+  get type => TokenType.TAG_DIRECTIVE;
   final FileSpan span;
 
   /// The tag handle used in the document.
@@ -51,48 +48,41 @@ class TagDirectiveToken implements Token {
 
   TagDirectiveToken(this.span, this.handle, this.prefix);
 
-  @override
-  String toString() => 'TAG_DIRECTIVE $handle $prefix';
+  String toString() => "TAG_DIRECTIVE $handle $prefix";
 }
 
 /// A token representing an anchor (`&foo`).
 class AnchorToken implements Token {
-  @override
-  TokenType get type => TokenType.anchor;
-  @override
+  get type => TokenType.ANCHOR;
   final FileSpan span;
 
+  /// The name of the anchor.
   final String name;
 
   AnchorToken(this.span, this.name);
 
-  @override
-  String toString() => 'ANCHOR $name';
+  String toString() => "ANCHOR $name";
 }
 
 /// A token representing an alias (`*foo`).
 class AliasToken implements Token {
-  @override
-  TokenType get type => TokenType.alias;
-  @override
+  get type => TokenType.ALIAS;
   final FileSpan span;
 
+  /// The name of the anchor.
   final String name;
 
   AliasToken(this.span, this.name);
 
-  @override
-  String toString() => 'ALIAS $name';
+  String toString() => "ALIAS $name";
 }
 
 /// A token representing a tag (`!foo`).
 class TagToken implements Token {
-  @override
-  TokenType get type => TokenType.tag;
-  @override
+  get type => TokenType.TAG;
   final FileSpan span;
 
-  /// The tag handle for named tags.
+  /// The tag handle.
   final String handle;
 
   /// The tag suffix, or `null`.
@@ -100,18 +90,15 @@ class TagToken implements Token {
 
   TagToken(this.span, this.handle, this.suffix);
 
-  @override
-  String toString() => 'TAG $handle $suffix';
+  String toString() => "TAG $handle $suffix";
 }
 
-/// A scalar value.
+/// A tkoen representing a scalar value.
 class ScalarToken implements Token {
-  @override
-  TokenType get type => TokenType.scalar;
-  @override
+  get type => TokenType.SCALAR;
   final FileSpan span;
 
-  /// The unparsed contents of the value..
+  /// The contents of the scalar.
   final String value;
 
   /// The style of the scalar in the original source.
@@ -119,36 +106,41 @@ class ScalarToken implements Token {
 
   ScalarToken(this.span, this.value, this.style);
 
-  @override
-  String toString() => 'SCALAR $style "$value"';
+  String toString() => "SCALAR $style \"$value\"";
 }
 
-/// The types of [Token] objects.
-enum TokenType {
-  streamStart,
-  streamEnd,
+/// An enum of types of [Token] object.
+class TokenType {
+  static const STREAM_START = TokenType._("STREAM_START");
+  static const STREAM_END = TokenType._("STREAM_END");
 
-  versionDirective,
-  tagDirective,
-  documentStart,
-  documentEnd,
+  static const VERSION_DIRECTIVE = TokenType._("VERSION_DIRECTIVE");
+  static const TAG_DIRECTIVE = TokenType._("TAG_DIRECTIVE");
+  static const DOCUMENT_START = TokenType._("DOCUMENT_START");
+  static const DOCUMENT_END = TokenType._("DOCUMENT_END");
 
-  blockSequenceStart,
-  blockMappingStart,
-  blockEnd,
+  static const BLOCK_SEQUENCE_START = TokenType._("BLOCK_SEQUENCE_START");
+  static const BLOCK_MAPPING_START = TokenType._("BLOCK_MAPPING_START");
+  static const BLOCK_END = TokenType._("BLOCK_END");
 
-  flowSequenceStart,
-  flowSequenceEnd,
-  flowMappingStart,
-  flowMappingEnd,
+  static const FLOW_SEQUENCE_START = TokenType._("FLOW_SEQUENCE_START");
+  static const FLOW_SEQUENCE_END = TokenType._("FLOW_SEQUENCE_END");
+  static const FLOW_MAPPING_START = TokenType._("FLOW_MAPPING_START");
+  static const FLOW_MAPPING_END = TokenType._("FLOW_MAPPING_END");
 
-  blockEntry,
-  flowEntry,
-  key,
-  value,
+  static const BLOCK_ENTRY = TokenType._("BLOCK_ENTRY");
+  static const FLOW_ENTRY = TokenType._("FLOW_ENTRY");
+  static const KEY = TokenType._("KEY");
+  static const VALUE = TokenType._("VALUE");
 
-  alias,
-  anchor,
-  tag,
-  scalar
+  static const ALIAS = TokenType._("ALIAS");
+  static const ANCHOR = TokenType._("ANCHOR");
+  static const TAG = TokenType._("TAG");
+  static const SCALAR = TokenType._("SCALAR");
+
+  final String name;
+
+  const TokenType._(this.name);
+
+  String toString() => name;
 }

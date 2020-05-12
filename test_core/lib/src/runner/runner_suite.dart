@@ -6,13 +6,14 @@ import 'dart:async';
 
 import 'package:async/async.dart';
 import 'package:stream_channel/stream_channel.dart';
+
 import 'package:test_api/src/backend/group.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/suite.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementation_imports
 import 'package:test_api/src/backend/test.dart'; // ignore: implementation_imports
 
-import 'environment.dart';
 import 'suite.dart';
+import 'environment.dart';
 
 /// A suite produced and consumed by the test runner that has runner-specific
 /// logic and lifecycle management.
@@ -67,8 +68,7 @@ class RunnerSuite extends Suite {
       this._controller, Group group, String path, SuitePlatform platform)
       : super(group, platform, path: path);
 
-  @override
-  RunnerSuite filter(bool Function(Test) callback) {
+  RunnerSuite filter(bool callback(Test test)) {
     var filtered = group.filter(callback);
     filtered ??= Group.root([], metadata: metadata);
     return RunnerSuite._(_controller, filtered, path, platform);
@@ -76,13 +76,6 @@ class RunnerSuite extends Suite {
 
   /// Closes the suite and releases any resources associated with it.
   Future close() => _controller._close();
-
-  /// Collects a hit-map containing merged coverage.
-  ///
-  /// Result is suitable for input to the coverage formatters provided by
-  /// `package:coverage`.
-  Future<Map<String, dynamic>> gatherCoverage() async =>
-      (await _controller._gatherCoverage?.call()) ?? {};
 }
 
 /// A class that exposes and controls a [RunnerSuite].
@@ -110,18 +103,12 @@ class RunnerSuiteController {
   final _onDebuggingController = StreamController<bool>.broadcast();
 
   /// The channel names that have already been used.
-  final _channelNames = <String>{};
-
-  /// Collects a hit-map containing merged coverage.
-  final Future<Map<String, dynamic>> Function() _gatherCoverage;
+  final _channelNames = Set<String>();
 
   RunnerSuiteController(this._environment, this._config, this._suiteChannel,
       Future<Group> groupFuture, SuitePlatform platform,
-      {String path,
-      Function() onClose,
-      Future<Map<String, dynamic>> Function() gatherCoverage})
-      : _onClose = onClose,
-        _gatherCoverage = gatherCoverage {
+      {String path, Function() onClose})
+      : _onClose = onClose {
     _suite =
         groupFuture.then((group) => RunnerSuite._(this, group, path, platform));
   }
@@ -129,11 +116,9 @@ class RunnerSuiteController {
   /// Used by [new RunnerSuite] to create a runner suite that's not loaded from
   /// an external source.
   RunnerSuiteController._local(this._environment, this._config,
-      {Function() onClose,
-      Future<Map<String, dynamic>> Function() gatherCoverage})
+      {Function() onClose})
       : _suiteChannel = null,
-        _onClose = onClose,
-        _gatherCoverage = gatherCoverage;
+        _onClose = onClose;
 
   /// Sets whether the suite is paused for debugging.
   ///
@@ -161,7 +146,7 @@ class RunnerSuiteController {
 
     var channel = _suiteChannel.virtualChannel();
     _suiteChannel.sink
-        .add({'type': 'suiteChannel', 'name': name, 'id': channel.id});
+        .add({"type": "suiteChannel", "name": name, "id": channel.id});
     return channel;
   }
 

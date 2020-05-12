@@ -741,14 +741,13 @@ class ToSourceVisitor implements AstVisitor<void> {
   @override
   void visitIndexExpression(IndexExpression node) {
     if (node.isCascaded) {
-      safelyVisitToken(node.period);
+      sink.write(node.period.lexeme);
     } else {
       safelyVisitNode(node.target);
     }
-    safelyVisitToken(node.question);
-    safelyVisitToken(node.leftBracket);
+    sink.write('[');
     safelyVisitNode(node.index);
-    safelyVisitToken(node.rightBracket);
+    sink.write(']');
   }
 
   @override

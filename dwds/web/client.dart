@@ -42,9 +42,9 @@ Future<void> main() {
     await client.onOpen.first;
 
     Restarter restarter;
-    if (dartModuleStrategy == 'require-js') {
+    if (dartModuleStrategy == 'require') {
       restarter = await RequireRestarter.create();
-    } else if (dartModuleStrategy == 'legacy') {
+    } else if (dartModuleStrategy == 'dart_library.import') {
       restarter = LegacyRestarter();
     } else {
       throw StateError('Unknown module strategy: $dartModuleStrategy');
@@ -57,9 +57,8 @@ Future<void> main() {
     });
 
     launchDevToolsJs = allowInterop(() {
-      if (!_isChromium) {
-        window.alert(
-            'Dart DevTools is only supported on Chromium based browsers.');
+      if (!_isChrome) {
+        window.alert('Dart DevTools is only supported on Chrome');
         return;
       }
       client.sink.add(jsonEncode(serializers.serialize(DevToolsRequest((b) => b
@@ -110,12 +109,12 @@ Future<void> main() {
       }
     });
 
-    if (_isChromium) {
+    if (_isChrome) {
       client.sink.add(jsonEncode(serializers.serialize(ConnectRequest((b) => b
         ..appId = dartAppId
         ..instanceId = dartAppInstanceId))));
     } else {
-      // If not Chromium we just invoke main, devtools aren't supported.
+      // If not chrome we just invoke main, devtools aren't supported.
       runMain();
     }
   }, onError: (error, stackTrace) {
@@ -188,4 +187,8 @@ void runMain() {
   Future.microtask(scriptElement.remove);
 }
 
-bool get _isChromium => window.navigator.userAgent.contains('Chrome');
+bool get _isChrome =>
+    window.navigator.userAgent.contains('Chrome') &&
+    // Edge has `Chrome` in its user agent string, but it also has `Edg` which
+    // chrome doesn't.
+    !window.navigator.userAgent.contains('Edg');

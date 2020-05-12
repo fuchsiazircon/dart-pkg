@@ -21,65 +21,52 @@ abstract class Node {
   Iterable<String> get variables;
 
   /// Calls the appropriate [Visitor] method on [this] and returns the result.
-  T accept<T>(Visitor<T> visitor);
+  accept(Visitor visitor);
 }
 
 /// A single variable.
 class VariableNode implements Node {
-  @override
   final FileSpan span;
 
   /// The variable name.
   final String name;
 
-  @override
   Iterable<String> get variables => [name];
 
   VariableNode(this.name, [this.span]);
 
-  @override
-  T accept<T>(Visitor<T> visitor) => visitor.visitVariable(this);
+  accept(Visitor visitor) => visitor.visitVariable(this);
 
-  @override
   String toString() => name;
 
-  @override
   bool operator ==(other) => other is VariableNode && name == other.name;
 
-  @override
   int get hashCode => name.hashCode;
 }
 
 /// A negation expression.
 class NotNode implements Node {
-  @override
   final FileSpan span;
 
   /// The expression being negated.
   final Node child;
 
-  @override
   Iterable<String> get variables => child.variables;
 
   NotNode(this.child, [this.span]);
 
-  @override
-  T accept<T>(Visitor<T> visitor) => visitor.visitNot(this);
+  accept(Visitor visitor) => visitor.visitNot(this);
 
-  @override
   String toString() =>
-      child is VariableNode || child is NotNode ? '!$child' : '!($child)';
+      child is VariableNode || child is NotNode ? "!$child" : "!($child)";
 
-  @override
   bool operator ==(other) => other is NotNode && child == other.child;
 
-  @override
   int get hashCode => ~child.hashCode;
 }
 
 /// An or expression.
 class OrNode implements Node {
-  @override
   FileSpan get span => _expandSafe(left.span, right.span);
 
   /// The left-hand branch of the expression.
@@ -88,7 +75,6 @@ class OrNode implements Node {
   /// The right-hand branch of the expression.
   final Node right;
 
-  @override
   Iterable<String> get variables sync* {
     yield* left.variables;
     yield* right.variables;
@@ -96,29 +82,24 @@ class OrNode implements Node {
 
   OrNode(this.left, this.right);
 
-  @override
-  T accept<T>(Visitor<T> visitor) => visitor.visitOr(this);
+  accept(Visitor visitor) => visitor.visitOr(this);
 
-  @override
   String toString() {
-    var string1 = left is AndNode || left is ConditionalNode ? '($left)' : left;
+    var string1 = left is AndNode || left is ConditionalNode ? "($left)" : left;
     var string2 =
-        right is AndNode || right is ConditionalNode ? '($right)' : right;
+        right is AndNode || right is ConditionalNode ? "($right)" : right;
 
-    return '$string1 || $string2';
+    return "$string1 || $string2";
   }
 
-  @override
   bool operator ==(other) =>
       other is OrNode && left == other.left && right == other.right;
 
-  @override
   int get hashCode => left.hashCode ^ right.hashCode;
 }
 
 /// An and expression.
 class AndNode implements Node {
-  @override
   FileSpan get span => _expandSafe(left.span, right.span);
 
   /// The left-hand branch of the expression.
@@ -127,7 +108,6 @@ class AndNode implements Node {
   /// The right-hand branch of the expression.
   final Node right;
 
-  @override
   Iterable<String> get variables sync* {
     yield* left.variables;
     yield* right.variables;
@@ -135,29 +115,24 @@ class AndNode implements Node {
 
   AndNode(this.left, this.right);
 
-  @override
-  T accept<T>(Visitor<T> visitor) => visitor.visitAnd(this);
+  accept(Visitor visitor) => visitor.visitAnd(this);
 
-  @override
   String toString() {
-    var string1 = left is OrNode || left is ConditionalNode ? '($left)' : left;
+    var string1 = left is OrNode || left is ConditionalNode ? "($left)" : left;
     var string2 =
-        right is OrNode || right is ConditionalNode ? '($right)' : right;
+        right is OrNode || right is ConditionalNode ? "($right)" : right;
 
-    return '$string1 && $string2';
+    return "$string1 && $string2";
   }
 
-  @override
   bool operator ==(other) =>
       other is AndNode && left == other.left && right == other.right;
 
-  @override
   int get hashCode => left.hashCode ^ right.hashCode;
 }
 
 /// A ternary conditional expression.
 class ConditionalNode implements Node {
-  @override
   FileSpan get span => _expandSafe(condition.span, whenFalse.span);
 
   /// The condition expression to check.
@@ -169,7 +144,6 @@ class ConditionalNode implements Node {
   /// The branch to run if the condition is false.
   final Node whenFalse;
 
-  @override
   Iterable<String> get variables sync* {
     yield* condition.variables;
     yield* whenTrue.variables;
@@ -178,25 +152,21 @@ class ConditionalNode implements Node {
 
   ConditionalNode(this.condition, this.whenTrue, this.whenFalse);
 
-  @override
-  T accept<T>(Visitor<T> visitor) => visitor.visitConditional(this);
+  accept(Visitor visitor) => visitor.visitConditional(this);
 
-  @override
   String toString() {
     var conditionString =
-        condition is ConditionalNode ? '($condition)' : condition;
-    var trueString = whenTrue is ConditionalNode ? '($whenTrue)' : whenTrue;
-    return '$conditionString ? $trueString : $whenFalse';
+        condition is ConditionalNode ? "($condition)" : condition;
+    var trueString = whenTrue is ConditionalNode ? "($whenTrue)" : whenTrue;
+    return "$conditionString ? $trueString : $whenFalse";
   }
 
-  @override
   bool operator ==(other) =>
       other is ConditionalNode &&
       condition == other.condition &&
       whenTrue == other.whenTrue &&
       whenFalse == other.whenFalse;
 
-  @override
   int get hashCode =>
       condition.hashCode ^ whenTrue.hashCode ^ whenFalse.hashCode;
 }

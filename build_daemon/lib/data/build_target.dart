@@ -48,8 +48,7 @@ abstract class OutputLocation
   static Serializer<OutputLocation> get serializer =>
       _$outputLocationSerializer;
 
-  factory OutputLocation([Function(OutputLocationBuilder b) updates]) =
-      _$OutputLocation;
+  factory OutputLocation([updates(OutputLocationBuilder b)]) = _$OutputLocation;
 
   OutputLocation._();
 

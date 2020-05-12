@@ -446,14 +446,6 @@ class LinkedUnitContext {
     }
   }
 
-  int getLanguageVersionMajor(CompilationUnit node) {
-    return LazyCompilationUnit.getLanguageVersionMajor(node);
-  }
-
-  int getLanguageVersionMinor(CompilationUnit node) {
-    return LazyCompilationUnit.getLanguageVersionMinor(node);
-  }
-
   Comment getLibraryDocumentationComment(CompilationUnit unit) {
     for (var directive in unit.directives) {
       if (directive is LibraryDirective) {
@@ -999,7 +991,7 @@ class LinkedUnitContext {
       }
       var nullabilitySuffix = _nullabilitySuffix(linkedType.nullabilitySuffix);
       return TypeParameterTypeImpl(
-        element: element,
+        element,
         nullabilitySuffix: nullabilitySuffix,
       );
     } else if (kind == LinkedNodeTypeKind.void_) {

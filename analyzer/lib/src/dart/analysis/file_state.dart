@@ -5,8 +5,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:_fe_analyzer_shared/src/scanner/token_impl.dart'
-    show StringToken;
+import 'package:_fe_analyzer_shared/src/scanner/token_impl.dart';
 import 'package:analyzer/dart/analysis/declared_variables.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -21,7 +20,6 @@ import 'package:analyzer/src/dart/analysis/library_graph.dart';
 import 'package:analyzer/src/dart/analysis/performance_logger.dart';
 import 'package:analyzer/src/dart/analysis/referenced_names.dart';
 import 'package:analyzer/src/dart/analysis/unlinked_api_signature.dart';
-import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/scanner/reader.dart';
 import 'package:analyzer/src/dart/scanner/scanner.dart';
 import 'package:analyzer/src/generated/engine.dart';
@@ -110,14 +108,6 @@ class FileState {
    */
   final bool isInExternalSummaries;
 
-  /**
-   * The default [FeatureSet] for the file path and URI.
-   *
-   * The actual language version, and the feature set, of the file might be
-   * different, if `@dart` is specified in the file header.
-   */
-  final FeatureSet _featureSet;
-
   bool _exists;
   String _content;
   String _contentHash;
@@ -149,15 +139,14 @@ class FileState {
    */
   bool hasErrorOrWarning = false;
 
-  FileState._(this._fsState, this.path, this.uri, this.source, this._featureSet)
+  FileState._(this._fsState, this.path, this.uri, this.source)
       : isInExternalSummaries = false;
 
   FileState._external(this._fsState, this.uri)
       : isInExternalSummaries = true,
         path = null,
         source = null,
-        _exists = true,
-        _featureSet = null {
+        _exists = true {
     _apiSignature = Uint8List(16);
     _libraryCycle = LibraryCycle.external();
   }
@@ -379,7 +368,8 @@ class FileState {
         return _parse(errorListener);
       });
     } catch (_) {
-      return _createEmptyCompilationUnit();
+      AnalysisOptionsImpl analysisOptions = _fsState._analysisOptions;
+      return _createEmptyCompilationUnit(analysisOptions.contextFeatures);
     }
   }
 
@@ -415,7 +405,6 @@ class FileState {
     {
       var signature = ApiSignature();
       signature.addUint32List(_fsState._unlinkedSalt);
-      signature.addFeatureSet(_featureSet);
       signature.addString(_contentHash);
       signature.addBool(_exists);
       contentSignature = signature.toByteList();
@@ -533,13 +522,11 @@ class FileState {
   @override
   String toString() => path ?? '<unresolved>';
 
-  CompilationUnit _createEmptyCompilationUnit() {
+  CompilationUnit _createEmptyCompilationUnit(FeatureSet featureSet) {
     var token = Token.eof(0);
     return astFactory.compilationUnit(
-      beginToken: token,
-      endToken: token,
-      featureSet: _featureSet,
-    )..lineInfo = LineInfo(const <int>[0]);
+        beginToken: token, endToken: token, featureSet: featureSet)
+      ..lineInfo = LineInfo(const <int>[0]);
   }
 
   /**
@@ -581,13 +568,14 @@ class FileState {
 
   CompilationUnit _parse(AnalysisErrorListener errorListener) {
     AnalysisOptionsImpl analysisOptions = _fsState._analysisOptions;
+    var featureSet = _fsState.featureSetProvider.getFeatureSet(path, uri);
     if (source == null) {
-      return _createEmptyCompilationUnit();
+      return _createEmptyCompilationUnit(featureSet);
     }
 
     CharSequenceReader reader = CharSequenceReader(content);
     Scanner scanner = Scanner(source, reader, errorListener)
-      ..configureFeatures(_featureSet);
+      ..configureFeatures(featureSet);
     Token token = PerformanceStatistics.scan.makeCurrentWhile(() {
       return scanner.tokenize(reportScannerErrors: false);
     });
@@ -597,28 +585,11 @@ class FileState {
     // Pass the feature set from the scanner to the parser
     // because the scanner may have detected a language version comment
     // and downgraded the feature set it holds.
-    Parser parser = Parser(
-      source,
-      errorListener,
-      featureSet: scanner.featureSet,
-      useFasta: useFasta,
-    );
+    Parser parser = Parser(source, errorListener,
+        featureSet: scanner.featureSet, useFasta: useFasta);
     parser.enableOptionalNewAndConst = true;
-
-    // TODO(scheglov) https://github.com/dart-lang/sdk/issues/41023
-    CompilationUnit unit;
-    try {
-      unit = parser.parseCompilationUnit(token);
-      unit.lineInfo = lineInfo;
-      _setLanguageVersion(unit, scanner.languageVersion);
-    } catch (e) {
-      throw StateError('''
-Parser error.
-path: $path
-${'-' * 40}
-$content
-''');
-    }
+    CompilationUnit unit = parser.parseCompilationUnit(token);
+    unit.lineInfo = lineInfo;
 
     // StringToken uses a static instance of StringCanonicalizer, so we need
     // to clear it explicitly once we are done using it for this file.
@@ -639,22 +610,6 @@ $content
       }
     }
     return directive.uri;
-  }
-
-  /// Set the language version into the [unit], from the [languageVersionToken]
-  /// override, or the configured from the [FeatureSetProvider].
-  void _setLanguageVersion(
-    CompilationUnitImpl unit,
-    LanguageVersionToken languageVersionToken,
-  ) {
-    if (languageVersionToken != null) {
-      unit.languageVersionMajor = languageVersionToken.major;
-      unit.languageVersionMinor = languageVersionToken.minor;
-    } else {
-      var version = _fsState.featureSetProvider.getLanguageVersion(path, uri);
-      unit.languageVersionMajor = version.major;
-      unit.languageVersionMinor = version.minor;
-    }
   }
 
   static UnlinkedUnit2Builder serializeAstUnlinked2(CompilationUnit unit) {
@@ -864,8 +819,7 @@ class FileSystemState {
    */
   FileState get unresolvedFile {
     if (_unresolvedFile == null) {
-      var featureSet = FeatureSet.fromEnableFlags([]);
-      _unresolvedFile = FileState._(this, null, null, null, featureSet);
+      _unresolvedFile = FileState._(this, null, null, null);
       _unresolvedFile.refresh();
     }
     return _unresolvedFile;
@@ -893,8 +847,7 @@ class FileSystemState {
       }
       // Create a new file.
       FileSource uriSource = FileSource(resource, uri);
-      FeatureSet featureSet = featureSetProvider.getFeatureSet(path, uri);
-      file = FileState._(this, path, uri, uriSource, featureSet);
+      file = FileState._(this, path, uri, uriSource);
       _uriToFile[uri] = file;
       _addFileWithPath(path, file);
       _pathToCanonicalFile[path] = file;
@@ -935,8 +888,7 @@ class FileSystemState {
       String path = uriSource.fullName;
       File resource = _resourceProvider.getFile(path);
       FileSource source = FileSource(resource, uri);
-      FeatureSet featureSet = featureSetProvider.getFeatureSet(path, uri);
-      file = FileState._(this, path, uri, source, featureSet);
+      file = FileState._(this, path, uri, source);
       _uriToFile[uri] = file;
       _addFileWithPath(path, file);
       file.refresh(allowCached: true);

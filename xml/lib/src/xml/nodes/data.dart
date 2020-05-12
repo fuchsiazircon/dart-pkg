@@ -1,11 +1,9 @@
 library xml.nodes.data;
 
-import '../utils/owned.dart';
-import 'node.dart';
-import 'parent.dart';
+import 'package:xml/src/xml/nodes/node.dart';
 
 /// Abstract XML data node.
-abstract class XmlData extends XmlNode with XmlOwnedMixin<XmlParent> {
+abstract class XmlData extends XmlNode {
   String _text;
 
   /// Return the textual value of this node.

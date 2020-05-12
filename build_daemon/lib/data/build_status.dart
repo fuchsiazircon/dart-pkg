@@ -56,8 +56,7 @@ abstract class BuildResults
     implements Built<BuildResults, BuildResultsBuilder> {
   static Serializer<BuildResults> get serializer => _$buildResultsSerializer;
 
-  factory BuildResults([Function(BuildResultsBuilder b) updates]) =
-      _$BuildResults;
+  factory BuildResults([updates(BuildResultsBuilder b)]) = _$BuildResults;
 
   BuildResults._();
 

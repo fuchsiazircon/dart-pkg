@@ -786,11 +786,8 @@ class Parser {
       try {
         Expression index = parseExpression2();
         Token rightBracket = _expect(TokenType.CLOSE_SQUARE_BRACKET);
-        return astFactory.indexExpressionForTarget2(
-            target: prefix,
-            leftBracket: leftBracket,
-            index: index,
-            rightBracket: rightBracket);
+        return astFactory.indexExpressionForTarget(
+            prefix, leftBracket, index, rightBracket);
       } finally {
         _inInitializer = wasInInitializer;
       }
@@ -810,11 +807,8 @@ class Parser {
         Token leftBracket = getAndAdvance();
         Expression index = parseSimpleIdentifier();
         Token rightBracket = getAndAdvance();
-        return astFactory.indexExpressionForTarget2(
-            target: prefix,
-            leftBracket: leftBracket,
-            index: index,
-            rightBracket: rightBracket);
+        return astFactory.indexExpressionForTarget(
+            prefix, leftBracket, index, rightBracket);
       } else {
         if (!optional) {
           // Report the missing selector.
@@ -985,11 +979,8 @@ class Parser {
       try {
         Expression index = parseExpression2();
         Token rightBracket = _expect(TokenType.CLOSE_SQUARE_BRACKET);
-        expression = astFactory.indexExpressionForCascade2(
-            period: period,
-            leftBracket: leftBracket,
-            index: index,
-            rightBracket: rightBracket);
+        expression = astFactory.indexExpressionForCascade(
+            period, leftBracket, index, rightBracket);
         period;
       } finally {
         _inInitializer = wasInInitializer;
@@ -1899,10 +1890,7 @@ class Parser {
           _reportErrorForToken(ParserErrorCode.STACK_OVERFLOW, _currentToken);
           Token eof = Token.eof(0);
           return astFactory.compilationUnit(
-            beginToken: eof,
-            endToken: eof,
-            featureSet: _featureSet,
-          );
+              beginToken: eof, endToken: eof, featureSet: _featureSet);
         }
         if (member != null) {
           declarations.add(member);
@@ -1952,13 +1940,12 @@ class Parser {
       }
     }
     return astFactory.compilationUnit(
-      beginToken: firstToken,
-      scriptTag: scriptTag,
-      directives: directives,
-      declarations: declarations,
-      endToken: _currentToken,
-      featureSet: _featureSet,
-    );
+        beginToken: firstToken,
+        scriptTag: scriptTag,
+        directives: directives,
+        declarations: declarations,
+        endToken: _currentToken,
+        featureSet: _featureSet);
   }
 
   /// Parse a compilation unit member. The [commentAndMetadata] is the metadata
@@ -2409,21 +2396,19 @@ class Parser {
           _advance();
         }
         return astFactory.compilationUnit(
-          beginToken: firstToken,
-          scriptTag: scriptTag,
-          directives: directives,
-          endToken: _currentToken,
-          featureSet: _featureSet,
-        );
+            beginToken: firstToken,
+            scriptTag: scriptTag,
+            directives: directives,
+            endToken: _currentToken,
+            featureSet: _featureSet);
       }
     }
     return astFactory.compilationUnit(
-      beginToken: firstToken,
-      scriptTag: scriptTag,
-      directives: directives,
-      endToken: _currentToken,
-      featureSet: _featureSet,
-    );
+        beginToken: firstToken,
+        scriptTag: scriptTag,
+        directives: directives,
+        endToken: _currentToken,
+        featureSet: _featureSet);
   }
 
   /// Parse a documentation comment based on the given list of documentation

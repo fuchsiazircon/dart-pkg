@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:pedantic/pedantic.dart';
 import 'package:stack_trace/stack_trace.dart';
 import 'package:typed_data/typed_data.dart';
 
@@ -60,7 +61,7 @@ abstract class Browser {
   /// which asynchronously returns the browser process. Any errors in
   /// [startBrowser] (even those raised asynchronously after it returns) are
   /// piped to [onExit] and will cause the browser to be killed.
-  Browser(Future<Process> Function() startBrowser) {
+  Browser(Future<Process> startBrowser()) {
     // Don't return a Future here because there's no need for the caller to wait
     // for the process to actually start. They should just wait for the HTTP
     // request instead.
@@ -69,7 +70,7 @@ abstract class Browser {
       _processCompleter.complete(process);
 
       var output = Uint8Buffer();
-      void drainOutput(Stream<List<int>> stream) {
+      drainOutput(Stream<List<int>> stream) {
         try {
           _ioSubscriptions
               .add(stream.listen(output.addAll, cancelOnError: true));
@@ -98,9 +99,9 @@ abstract class Browser {
 
       if (!_closed && exitCode != 0) {
         var outputString = utf8.decode(output);
-        var message = '$name failed with exit code $exitCode.';
+        var message = "$name failed with exit code $exitCode.";
         if (outputString.isNotEmpty) {
-          message += '\nStandard output:\n$outputString';
+          message += "\nStandard output:\n$outputString";
         }
 
         throw ApplicationException(message);
@@ -114,11 +115,11 @@ abstract class Browser {
       // Make sure the process dies even if the error wasn't fatal.
       _process.then((process) => process.kill());
 
-      stackTrace ??= Trace.current();
+      if (stackTrace == null) stackTrace = Trace.current();
       if (_onExitCompleter.isCompleted) return;
       _onExitCompleter.completeError(
           ApplicationException(
-              'Failed to run $name: ${getErrorMessage(error)}.'),
+              "Failed to run $name: ${getErrorMessage(error)}."),
           stackTrace);
     });
   }

@@ -7,6 +7,5 @@
 class ClosedException implements Exception {
   ClosedException();
 
-  @override
-  String toString() => 'This test has been closed.';
+  String toString() => "This test has been closed.";
 }

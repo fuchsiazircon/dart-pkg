@@ -1,6 +1,6 @@
 library petitparser.reflection.iterable;
 
-import '../core/parser.dart';
+import 'package:petitparser/src/core/parser.dart';
 
 /// Returns a lazy iterable over all parsers reachable from a [root].
 ///

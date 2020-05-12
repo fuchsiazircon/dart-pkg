@@ -10,16 +10,10 @@ import 'runtime.dart';
 import 'suite_platform.dart';
 
 /// The set of variable names that are valid for all platform selectors.
-final _universalValidVariables = {
-  'posix',
-  'dart-vm',
-  'browser',
-  'js',
-  'blink',
-  'google',
-  for (var runtime in Runtime.builtIn) runtime.identifier,
-  for (var os in OperatingSystem.all) os.identifier,
-};
+final _universalValidVariables =
+    Set<String>.from(["posix", "dart-vm", "browser", "js", "blink", "google"])
+      ..addAll(Runtime.builtIn.map((runtime) => runtime.identifier))
+      ..addAll(OperatingSystem.all.map((os) => os.identifier));
 
 /// An expression for selecting certain platforms, including operating systems
 /// and browsers.
@@ -52,7 +46,7 @@ class PlatformSelector {
   /// [SourceSpanFormatException] using [span].
   ///
   /// If [span] is `null`, runs [body] as-is.
-  static T _wrapFormatException<T>(T Function() body, SourceSpan span) {
+  static T _wrapFormatException<T>(T body(), SourceSpan span) {
     if (span == null) return body();
 
     try {
@@ -84,17 +78,17 @@ class PlatformSelector {
       if (variable == platform.runtime.parent?.identifier) return true;
       if (variable == platform.os.identifier) return true;
       switch (variable) {
-        case 'dart-vm':
+        case "dart-vm":
           return platform.runtime.isDartVM;
-        case 'browser':
+        case "browser":
           return platform.runtime.isBrowser;
-        case 'js':
+        case "js":
           return platform.runtime.isJS;
-        case 'blink':
+        case "blink":
           return platform.runtime.isBlink;
-        case 'posix':
+        case "posix":
           return platform.os.isPosix;
-        case 'google':
+        case "google":
           return platform.inGoogle;
         default:
           return false;
@@ -109,13 +103,10 @@ class PlatformSelector {
     return PlatformSelector._(_inner.intersection(other._inner));
   }
 
-  @override
   String toString() => _inner.toString();
 
-  @override
   bool operator ==(other) =>
       other is PlatformSelector && _inner == other._inner;
 
-  @override
   int get hashCode => _inner.hashCode;
 }

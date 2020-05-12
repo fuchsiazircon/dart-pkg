@@ -18,15 +18,12 @@ import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/analysis/experiments.dart';
-import 'package:analyzer/src/dart/constant/from_environment_evaluator.dart';
-import 'package:analyzer/src/dart/constant/has_type_parameter_reference.dart';
 import 'package:analyzer/src/dart/constant/potentially_constant.dart';
 import 'package:analyzer/src/dart/constant/utilities.dart';
 import 'package:analyzer/src/dart/constant/value.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/error/codes.dart';
-import 'package:analyzer/src/generated/constant.dart';
 import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/engine.dart'
     show AnalysisEngine, RecordingErrorListener;
@@ -67,11 +64,10 @@ class ConstantEvaluationEngine {
 
   /// The type system.  This is used to guess the types of constants when their
   /// exact value is unknown.
-  final TypeSystemImpl typeSystem;
+  final TypeSystem typeSystem;
 
-  /// The helper for evaluating variables declared on the command line
-  /// using '-D', and represented as [DeclaredVariables].
-  FromEnvironmentEvaluator _fromEnvironmentEvaluator;
+  /// The set of variables declared on the command line using '-D'.
+  final DeclaredVariables _declaredVariables;
 
   /// Return the object representing the state of active experiments.
   final ExperimentStatus experimentStatus;
@@ -81,12 +77,11 @@ class ConstantEvaluationEngine {
   final ConstantEvaluationValidator validator;
 
   /// Initialize a newly created [ConstantEvaluationEngine].  The [typeProvider]
-  /// is used to access known types.  [_fromEnvironmentEvaluator] is the set of
+  /// is used to access known types.  [_declaredVariables] is the set of
   /// variables declared on the command line using '-D'.  The [validator], if
   /// given, is used to verify correct dependency analysis when running unit
   /// tests.
-  ConstantEvaluationEngine(
-      TypeProvider typeProvider, DeclaredVariables declaredVariables,
+  ConstantEvaluationEngine(TypeProvider typeProvider, this._declaredVariables,
       {ConstantEvaluationValidator validator,
       ExperimentStatus experimentStatus,
       TypeSystem typeSystem,
@@ -101,23 +96,10 @@ class ConstantEvaluationEngine {
               strictInference: false,
               typeProvider: typeProvider,
             ),
-        experimentStatus = experimentStatus ?? ExperimentStatus() {
-    _fromEnvironmentEvaluator = FromEnvironmentEvaluator(
-      typeSystem,
-      declaredVariables,
-    );
-  }
+        experimentStatus = experimentStatus ?? ExperimentStatus();
 
   bool get _isNonNullableByDefault {
-    return typeSystem.isNonNullableByDefault;
-  }
-
-  DartObjectImpl get _nullObject {
-    return DartObjectImpl(
-      typeSystem,
-      typeProvider.nullType,
-      NullState.NULL_STATE,
-    );
+    return (typeSystem as TypeSystemImpl).isNonNullableByDefault;
   }
 
   /// Check that the arguments to a call to fromEnvironment() are correct. The
@@ -186,12 +168,6 @@ class ConstantEvaluationEngine {
   /// Compute the constant value associated with the given [constant].
   void computeConstantValue(ConstantEvaluationTarget constant) {
     validator.beforeComputeValue(constant);
-
-    if (constant is Element) {
-      var element = constant as Element;
-      constant = element.declaration as ConstantEvaluationTarget;
-    }
-
     if (constant is ParameterElementImpl) {
       if (constant.isOptional) {
         Expression defaultValue = constant.constantInitializer;
@@ -207,7 +183,8 @@ class ConstantEvaluationEngine {
           constant.evaluationResult =
               EvaluationResultImpl(dartObject, errorListener.errors);
         } else {
-          constant.evaluationResult = EvaluationResultImpl(_nullObject);
+          constant.evaluationResult =
+              EvaluationResultImpl(typeProvider.nullObject);
         }
       }
     } else if (constant is VariableElementImpl) {
@@ -251,11 +228,11 @@ class ConstantEvaluationEngine {
       Annotation constNode = constant.annotationAst;
       Element element = constant.element;
       if (element is PropertyAccessorElement &&
-          element.variable is VariableElement) {
+          element.variable is VariableElementImpl) {
         // The annotation is a reference to a compile-time constant variable.
         // Just copy the evaluation result.
         VariableElementImpl variableElement =
-            element.variable.declaration as VariableElementImpl;
+            element.variable as VariableElementImpl;
         if (variableElement.evaluationResult != null) {
           constant.evaluationResult = variableElement.evaluationResult;
         } else {
@@ -313,9 +290,8 @@ class ConstantEvaluationEngine {
     if (constant is ConstructorElement) {
       constant = (constant as ConstructorElement).declaration;
     }
-    if (constant is VariableElement) {
-      VariableElementImpl declaration = constant.declaration;
-      Expression initializer = declaration.constantInitializer;
+    if (constant is VariableElementImpl) {
+      Expression initializer = constant.constantInitializer;
       if (initializer != null) {
         initializer.accept(referenceFinder);
       }
@@ -381,14 +357,14 @@ class ConstantEvaluationEngine {
       Annotation constNode = constant.annotationAst;
       Element element = constant.element;
       if (element is PropertyAccessorElement &&
-          element.variable is VariableElement) {
+          element.variable is VariableElementImpl) {
         // The annotation is a reference to a compile-time constant variable,
         // so it depends on the variable.
-        callback(element.variable.declaration);
-      } else if (element is ConstructorElement) {
+        callback(element.variable);
+      } else if (element is ConstructorElementImpl) {
         // The annotation is a constructor invocation, so it depends on the
         // constructor.
-        callback(element.declaration);
+        callback(element);
       } else {
         // This could happen in the event of invalid code.  The error will be
         // reported at constant evaluation time.
@@ -418,6 +394,41 @@ class ConstantEvaluationEngine {
     }
   }
 
+  /// Evaluate a call to fromEnvironment() on the bool, int, or String class.
+  /// The [environmentValue] is the value fetched from the environment. The
+  /// [builtInDefaultValue] is the value that should be used as the default if
+  /// no "defaultValue" argument appears in [namedArgumentValues]. The
+  /// [namedArgumentValues] are the values of the named parameters passed to
+  /// fromEnvironment(). Return a [DartObjectImpl] object corresponding to the
+  /// evaluated result.
+  DartObjectImpl computeValueFromEnvironment(
+      DartObject environmentValue,
+      DartObjectImpl builtInDefaultValue,
+      Map<String, DartObjectImpl> namedArgumentValues) {
+    DartObjectImpl value = environmentValue as DartObjectImpl;
+    if (value.isUnknown || value.isNull) {
+      // The name either doesn't exist in the environment or we couldn't parse
+      // the corresponding value.
+      // If the code supplied an explicit default, use it.
+      if (namedArgumentValues.containsKey(_DEFAULT_VALUE_PARAM)) {
+        value = namedArgumentValues[_DEFAULT_VALUE_PARAM];
+      } else if (value.isNull) {
+        // The code didn't supply an explicit default.
+        // The name exists in the environment but we couldn't parse the
+        // corresponding value.
+        // So use the built-in default value, because this is what the VM does.
+        value = builtInDefaultValue;
+      } else {
+        // The code didn't supply an explicit default.
+        // The name doesn't exist in the environment.
+        // The VM would use the built-in default value, but we don't want to do
+        // that for analysis because it's likely to lead to cascading errors.
+        // So just leave [value] in the unknown state.
+      }
+    }
+    return value;
+  }
+
   DartObjectImpl evaluateConstructorCall(
       AstNode node,
       List<Expression> arguments,
@@ -442,10 +453,7 @@ class ConstantEvaluationEngine {
       // in this case, as well as other cases involving constant expression
       // circularities (e.g. "compile-time constant expression depends on
       // itself")
-      return DartObjectImpl.validWithUnknownValue(
-        typeSystem,
-        constructor.returnType,
-      );
+      return DartObjectImpl.validWithUnknownValue(constructor.returnType);
     }
 
     int argumentCount = arguments.length;
@@ -492,19 +500,30 @@ class ConstantEvaluationEngine {
         String variableName =
             argumentCount < 1 ? null : argumentValues[0].toStringValue();
         if (definingClass == typeProvider.boolType) {
-          return _fromEnvironmentEvaluator.getBool2(
-              variableName, namedValues, constructor);
+          DartObject valueFromEnvironment;
+          valueFromEnvironment =
+              _declaredVariables.getBool(typeProvider, variableName);
+          return computeValueFromEnvironment(
+              valueFromEnvironment,
+              DartObjectImpl(typeProvider.boolType, BoolState.FALSE_STATE),
+              namedValues);
         } else if (definingClass == typeProvider.intType) {
-          return _fromEnvironmentEvaluator.getInt2(
-              variableName, namedValues, constructor);
+          DartObject valueFromEnvironment;
+          valueFromEnvironment =
+              _declaredVariables.getInt(typeProvider, variableName);
+          return computeValueFromEnvironment(
+              valueFromEnvironment,
+              DartObjectImpl(typeProvider.nullType, NullState.NULL_STATE),
+              namedValues);
         } else if (definingClass == typeProvider.stringType) {
-          return _fromEnvironmentEvaluator.getString2(
-              variableName, namedValues, constructor);
+          DartObject valueFromEnvironment;
+          valueFromEnvironment =
+              _declaredVariables.getString(typeProvider, variableName);
+          return computeValueFromEnvironment(
+              valueFromEnvironment,
+              DartObjectImpl(typeProvider.nullType, NullState.NULL_STATE),
+              namedValues);
         }
-      } else if (constructor.name == 'hasEnvironment' &&
-          definingClass == typeProvider.boolType) {
-        var name = argumentCount < 1 ? null : argumentValues[0].toStringValue();
-        return _fromEnvironmentEvaluator.hasEnvironment(name);
       } else if (constructor.name == "" &&
           definingClass == typeProvider.symbolType &&
           argumentCount == 1) {
@@ -514,11 +533,7 @@ class ConstantEvaluationEngine {
           return null;
         }
         String argumentValue = argumentValues[0].toStringValue();
-        return DartObjectImpl(
-          typeSystem,
-          definingClass,
-          SymbolState(argumentValue),
-        );
+        return DartObjectImpl(definingClass, SymbolState(argumentValue));
       }
       // Either it's an external const factory constructor that we can't
       // emulate, or an error occurred (a cycle, or a const constructor trying
@@ -526,7 +541,7 @@ class ConstantEvaluationEngine {
       // In the former case, the best we can do is consider it an unknown value.
       // In the latter case, the error has already been reported, so considering
       // it an unknown value will suppress further errors.
-      return DartObjectImpl.validWithUnknownValue(typeSystem, definingClass);
+      return DartObjectImpl.validWithUnknownValue(definingClass);
     }
     ConstructorElementImpl constructorBase = constructor.declaration;
     validator.beforeGetConstantInitializers(constructorBase);
@@ -538,7 +553,7 @@ class ConstantEvaluationEngine {
       // const instance using a non-const constructor, or the node we're
       // visiting is involved in a cycle).  The error has already been reported,
       // so consider it an unknown value to suppress further errors.
-      return DartObjectImpl.validWithUnknownValue(typeSystem, definingClass);
+      return DartObjectImpl.validWithUnknownValue(definingClass);
     }
 
     var fieldMap = HashMap<String, DartObjectImpl>();
@@ -617,7 +632,7 @@ class ConstantEvaluationEngine {
         EvaluationResultImpl evaluationResult = baseParameter.evaluationResult;
         if (evaluationResult == null) {
           // No default was provided, so the default value is null.
-          argumentValue = _nullObject;
+          argumentValue = typeProvider.nullObject;
         } else if (evaluationResult.value != null) {
           argumentValue = evaluationResult.value;
         }
@@ -753,10 +768,7 @@ class ConstantEvaluationEngine {
           CompileTimeErrorCode.CONST_EVAL_THROWS_EXCEPTION, node);
     }
     return DartObjectImpl(
-      typeSystem,
-      definingClass,
-      GenericState(fieldMap, invocation: invocation),
-    );
+        definingClass, GenericState(fieldMap, invocation: invocation));
   }
 
   void evaluateSuperConstructorCall(
@@ -877,7 +889,7 @@ class ConstantEvaluationEngine {
       return true;
     }
     var objType = obj.type;
-    return typeSystem.isSubtypeOf2(objType, type);
+    return typeSystem.isSubtypeOf(objType, type);
   }
 
   /// Determine whether the given string is a valid name for a public symbol
@@ -979,9 +991,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   ExperimentStatus get experimentStatus => evaluationEngine.experimentStatus;
 
   /// Convenience getter to gain access to the [evaluationEngine]'s type system.
-  TypeSystemImpl get typeSystem => evaluationEngine.typeSystem;
-
-  bool get _isNonNullableByDefault => typeSystem.isNonNullableByDefault;
+  TypeSystem get typeSystem => evaluationEngine.typeSystem;
 
   /// Convenience getter to gain access to the [evaluationEngine]'s type
   /// provider.
@@ -1088,13 +1098,8 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   }
 
   @override
-  DartObjectImpl visitBooleanLiteral(BooleanLiteral node) {
-    return DartObjectImpl(
-      typeSystem,
-      _typeProvider.boolType,
-      BoolState.from(node.value),
-    );
-  }
+  DartObjectImpl visitBooleanLiteral(BooleanLiteral node) =>
+      DartObjectImpl(_typeProvider.boolType, BoolState.from(node.value));
 
   @override
   DartObjectImpl visitConditionalExpression(ConditionalExpression node) {
@@ -1152,19 +1157,12 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
     ParameterizedType thenType = thenResult.type;
     ParameterizedType elseType = elseResult.type;
     return DartObjectImpl.validWithUnknownValue(
-      typeSystem,
-      typeSystem.getLeastUpperBound(thenType, elseType) as ParameterizedType,
-    );
+        typeSystem.leastUpperBound(thenType, elseType) as ParameterizedType);
   }
 
   @override
-  DartObjectImpl visitDoubleLiteral(DoubleLiteral node) {
-    return DartObjectImpl(
-      typeSystem,
-      _typeProvider.doubleType,
-      DoubleState(node.value),
-    );
-  }
+  DartObjectImpl visitDoubleLiteral(DoubleLiteral node) =>
+      DartObjectImpl(_typeProvider.doubleType, DoubleState(node.value));
 
   @override
   DartObjectImpl visitInstanceCreationExpression(
@@ -1189,16 +1187,9 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   DartObjectImpl visitIntegerLiteral(IntegerLiteral node) {
     if (node.staticType == _typeProvider.doubleType) {
       return DartObjectImpl(
-        typeSystem,
-        _typeProvider.doubleType,
-        DoubleState(node.value?.toDouble()),
-      );
+          _typeProvider.doubleType, DoubleState(node.value?.toDouble()));
     }
-    return DartObjectImpl(
-      typeSystem,
-      _typeProvider.intType,
-      IntState(node.value),
-    );
+    return DartObjectImpl(_typeProvider.intType, IntState(node.value));
   }
 
   @override
@@ -1212,13 +1203,8 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   }
 
   @override
-  DartObjectImpl visitInterpolationString(InterpolationString node) {
-    return DartObjectImpl(
-      typeSystem,
-      _typeProvider.stringType,
-      StringState(node.value),
-    );
-  }
+  DartObjectImpl visitInterpolationString(InterpolationString node) =>
+      DartObjectImpl(_typeProvider.stringType, StringState(node.value));
 
   @override
   DartObjectImpl visitIsExpression(IsExpression node) {
@@ -1253,7 +1239,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
             ? nodeType.typeArguments[0]
             : _typeProvider.dynamicType;
     InterfaceType listType = _typeProvider.listType2(elementType);
-    return DartObjectImpl(typeSystem, listType, ListState(list));
+    return DartObjectImpl(listType, ListState(list));
   }
 
   @override
@@ -1293,9 +1279,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   }
 
   @override
-  DartObjectImpl visitNullLiteral(NullLiteral node) {
-    return evaluationEngine._nullObject;
-  }
+  DartObjectImpl visitNullLiteral(NullLiteral node) => _typeProvider.nullObject;
 
   @override
   DartObjectImpl visitParenthesizedExpression(ParenthesizedExpression node) =>
@@ -1311,7 +1295,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
         prefixElement is! ExtensionElement) {
       DartObjectImpl prefixResult = prefixNode.accept(this);
       if (_isStringLength(prefixResult, node.identifier)) {
-        return prefixResult.stringLength(typeSystem);
+        return prefixResult.stringLength(_typeProvider);
       }
     }
     // importPrefix.CONST
@@ -1351,7 +1335,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
     if (node.target != null) {
       DartObjectImpl prefixResult = node.target.accept(this);
       if (_isStringLength(prefixResult, node.propertyName)) {
-        return prefixResult.stringLength(typeSystem);
+        return prefixResult.stringLength(_typeProvider);
       }
     }
     return _getConstantValue(node, node.propertyName.staticElement);
@@ -1391,7 +1375,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
         }
       }
       InterfaceType mapType = _typeProvider.mapType2(keyType, valueType);
-      return DartObjectImpl(typeSystem, mapType, MapState(map));
+      return DartObjectImpl(mapType, MapState(map));
     } else {
       if (!node.isConst) {
         _errorReporter.reportErrorForNode(
@@ -1412,7 +1396,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
               ? nodeType.typeArguments[0]
               : _typeProvider.dynamicType;
       InterfaceType setType = _typeProvider.setType2(elementType);
-      return DartObjectImpl(typeSystem, setType, SetState(set));
+      return DartObjectImpl(setType, SetState(set));
     }
   }
 
@@ -1426,13 +1410,8 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   }
 
   @override
-  DartObjectImpl visitSimpleStringLiteral(SimpleStringLiteral node) {
-    return DartObjectImpl(
-      typeSystem,
-      _typeProvider.stringType,
-      StringState(node.value),
-    );
-  }
+  DartObjectImpl visitSimpleStringLiteral(SimpleStringLiteral node) =>
+      DartObjectImpl(_typeProvider.stringType, StringState(node.value));
 
   @override
   DartObjectImpl visitStringInterpolation(StringInterpolation node) {
@@ -1461,23 +1440,16 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
       buffer.write(components[i].lexeme);
     }
     return DartObjectImpl(
-      typeSystem,
-      _typeProvider.symbolType,
-      SymbolState(buffer.toString()),
-    );
+        _typeProvider.symbolType, SymbolState(buffer.toString()));
   }
 
   @override
   DartObjectImpl visitTypeName(TypeName node) {
     var type = node.type;
-    if (!_isNonNullableByDefault && hasTypeParameterReference(type)) {
+    if (_hasTypeParameterReference(type)) {
       return super.visitTypeName(node);
     }
-    return DartObjectImpl(
-      typeSystem,
-      _typeProvider.typeType,
-      TypeState(type),
-    );
+    return DartObjectImpl(_typeProvider.typeType, TypeState(type));
   }
 
   /// Add the entries produced by evaluating the given collection [element] to
@@ -1521,9 +1493,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   /// failed.
   bool _addElementsToMap(
       Map<DartObjectImpl, DartObjectImpl> map, CollectionElement element) {
-    if (element is ForElement) {
-      _error(element, null);
-    } else if (element is IfElement) {
+    if (element is IfElement) {
       bool conditionValue = _evaluateCondition(element.condition);
       if (conditionValue == null) {
         return true;
@@ -1558,9 +1528,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   /// the given [set]. Return `true` if the evaluation of one or more of the
   /// elements failed.
   bool _addElementsToSet(Set<DartObject> set, CollectionElement element) {
-    if (element is ForElement) {
-      _error(element, null);
-    } else if (element is IfElement) {
+    if (element is IfElement) {
       bool conditionValue = _evaluateCondition(element.condition);
       if (conditionValue == null) {
         return true;
@@ -1618,7 +1586,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
         // TODO(brianwilkerson) Figure out why the static type is sometimes null.
         DartType staticType = condition.staticType;
         if (staticType == null ||
-            typeSystem.isAssignableTo2(staticType, _typeProvider.boolType)) {
+            typeSystem.isAssignableTo(staticType, _typeProvider.boolType)) {
           // If the static type is not assignable, then we will have already
           // reported this error.
           // TODO(mfairhurst) get the FeatureSet to suppress this for nnbd too.
@@ -1634,16 +1602,8 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   /// [element]. The [node] is the node to be used if an error needs to be
   /// reported.
   DartObjectImpl _getConstantValue(Expression node, Element element) {
-    element = element?.declaration;
     Element variableElement =
         element is PropertyAccessorElement ? element.variable : element;
-
-    if (node is SimpleIdentifier &&
-        (node.tearOffTypeArgumentTypes?.any(hasTypeParameterReference) ??
-            false)) {
-      _error(node, null);
-    }
-
     if (variableElement is VariableElementImpl) {
       // We access values of constant variables here in two cases: when we
       // compute values of other constant variables, or when we compute values
@@ -1658,11 +1618,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
       ExecutableElement function = element;
       if (function.isStatic) {
         var functionType = node.staticType;
-        return DartObjectImpl(
-          typeSystem,
-          functionType,
-          FunctionState(function),
-        );
+        return DartObjectImpl(functionType, FunctionState(function));
       }
     } else if (variableElement is ClassElement) {
       var type = variableElement.instantiate(
@@ -1671,14 +1627,9 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
             .toList(),
         nullabilitySuffix: NullabilitySuffix.star,
       );
-      return DartObjectImpl(
-        typeSystem,
-        _typeProvider.typeType,
-        TypeState(type),
-      );
+      return DartObjectImpl(_typeProvider.typeType, TypeState(type));
     } else if (variableElement is DynamicElementImpl) {
       return DartObjectImpl(
-        typeSystem,
         _typeProvider.typeType,
         TypeState(_typeProvider.dynamicType),
       );
@@ -1689,14 +1640,9 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
             .toList(),
         nullabilitySuffix: NullabilitySuffix.star,
       );
-      return DartObjectImpl(
-        typeSystem,
-        _typeProvider.typeType,
-        TypeState(type),
-      );
+      return DartObjectImpl(_typeProvider.typeType, TypeState(type));
     } else if (variableElement is NeverElementImpl) {
       return DartObjectImpl(
-        typeSystem,
         _typeProvider.typeType,
         TypeState(_typeProvider.neverType),
       );
@@ -1721,10 +1667,7 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
   }
 
   void _reportNotPotentialConstants(AstNode node) {
-    var notPotentiallyConstants = getNotPotentiallyConstants(
-      node,
-      isNonNullableByDefault: _isNonNullableByDefault,
-    );
+    var notPotentiallyConstants = getNotPotentiallyConstants(node);
     if (notPotentiallyConstants.isEmpty) return;
 
     for (var notConst in notPotentiallyConstants) {
@@ -1742,7 +1685,19 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
     if (expressionValue != null) {
       return expressionValue;
     }
-    return evaluationEngine._nullObject;
+    return _typeProvider.nullObject;
+  }
+
+  /// Return `true` if the [type] has a type parameter reference, so is not
+  /// valid in a constant context.
+  static bool _hasTypeParameterReference(DartType type) {
+    if (type is TypeParameterType) {
+      return true;
+    }
+    if (type is ParameterizedType) {
+      return type.typeArguments.any(_hasTypeParameterReference);
+    }
+    return false;
   }
 }
 
@@ -1757,6 +1712,10 @@ class DartObjectComputer {
 
   DartObjectComputer(this._errorReporter, this._evaluationEngine);
 
+  /// Convenience getter to gain access to the [evaluationEngine]'s type
+  /// provider.
+  TypeProvider get _typeProvider => _evaluationEngine.typeProvider;
+
   /// Convenience getter to gain access to the [evaluationEngine]'s type system.
   TypeSystem get _typeSystem => _evaluationEngine.typeSystem;
 
@@ -1764,7 +1723,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.add(_typeSystem, rightOperand);
+        return leftOperand.add(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
         return null;
@@ -1780,7 +1739,7 @@ class DartObjectComputer {
       AstNode node, DartObjectImpl evaluationResult) {
     if (evaluationResult != null) {
       try {
-        return evaluationResult.convertToBool(_typeSystem);
+        return evaluationResult.convertToBool(_typeProvider);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1791,7 +1750,7 @@ class DartObjectComputer {
   DartObjectImpl bitNot(Expression node, DartObjectImpl evaluationResult) {
     if (evaluationResult != null) {
       try {
-        return evaluationResult.bitNot(_typeSystem);
+        return evaluationResult.bitNot(_typeProvider);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1803,7 +1762,7 @@ class DartObjectComputer {
       AsExpression node, DartObjectImpl expression, DartObjectImpl type) {
     if (expression != null && type != null) {
       try {
-        return expression.castToType(_typeSystem, type);
+        return expression.castToType(_typeProvider, _typeSystem, type);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1815,7 +1774,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.concatenate(_typeSystem, rightOperand);
+        return leftOperand.concatenate(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1827,7 +1786,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.divide(_typeSystem, rightOperand);
+        return leftOperand.divide(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1839,7 +1798,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand, bool allowBool) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.eagerAnd(_typeSystem, rightOperand, allowBool);
+        return leftOperand.eagerAnd(_typeProvider, rightOperand, allowBool);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1851,7 +1810,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand, bool allowBool) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.eagerOr(_typeSystem, rightOperand, allowBool);
+        return leftOperand.eagerOr(_typeProvider, rightOperand, allowBool);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1874,7 +1833,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand, bool allowBool) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.eagerXor(_typeSystem, rightOperand, allowBool);
+        return leftOperand.eagerXor(_typeProvider, rightOperand, allowBool);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1886,7 +1845,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.equalEqual(_typeSystem, rightOperand);
+        return leftOperand.equalEqual(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1898,7 +1857,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.greaterThan(_typeSystem, rightOperand);
+        return leftOperand.greaterThan(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1910,7 +1869,7 @@ class DartObjectComputer {
       DartObjectImpl leftOperand, DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.greaterThanOrEqual(_typeSystem, rightOperand);
+        return leftOperand.greaterThanOrEqual(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1922,7 +1881,7 @@ class DartObjectComputer {
       DartObjectImpl leftOperand, DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.integerDivide(_typeSystem, rightOperand);
+        return leftOperand.integerDivide(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1934,7 +1893,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.isIdentical2(_typeSystem, rightOperand);
+        return leftOperand.isIdentical(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1946,7 +1905,7 @@ class DartObjectComputer {
       DartObjectImpl Function() rightOperandComputer) {
     if (leftOperand != null) {
       try {
-        return leftOperand.lazyAnd(_typeSystem, rightOperandComputer);
+        return leftOperand.lazyAnd(_typeProvider, rightOperandComputer);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1958,7 +1917,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.lazyEqualEqual(_typeSystem, rightOperand);
+        return leftOperand.lazyEqualEqual(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1970,7 +1929,7 @@ class DartObjectComputer {
       DartObjectImpl Function() rightOperandComputer) {
     if (leftOperand != null) {
       try {
-        return leftOperand.lazyOr(_typeSystem, rightOperandComputer);
+        return leftOperand.lazyOr(_typeProvider, rightOperandComputer);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -1995,7 +1954,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.lessThan(_typeSystem, rightOperand);
+        return leftOperand.lessThan(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2007,7 +1966,7 @@ class DartObjectComputer {
       DartObjectImpl leftOperand, DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.lessThanOrEqual(_typeSystem, rightOperand);
+        return leftOperand.lessThanOrEqual(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2018,7 +1977,7 @@ class DartObjectComputer {
   DartObjectImpl logicalNot(Expression node, DartObjectImpl evaluationResult) {
     if (evaluationResult != null) {
       try {
-        return evaluationResult.logicalNot(_typeSystem);
+        return evaluationResult.logicalNot(_typeProvider);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2030,7 +1989,7 @@ class DartObjectComputer {
       DartObjectImpl leftOperand, DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.logicalShiftRight(_typeSystem, rightOperand);
+        return leftOperand.logicalShiftRight(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2042,7 +2001,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.minus(_typeSystem, rightOperand);
+        return leftOperand.minus(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2053,7 +2012,7 @@ class DartObjectComputer {
   DartObjectImpl negated(Expression node, DartObjectImpl evaluationResult) {
     if (evaluationResult != null) {
       try {
-        return evaluationResult.negated(_typeSystem);
+        return evaluationResult.negated(_typeProvider);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2065,7 +2024,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.notEqual(_typeSystem, rightOperand);
+        return leftOperand.notEqual(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2077,7 +2036,7 @@ class DartObjectComputer {
       AstNode node, DartObjectImpl evaluationResult) {
     if (evaluationResult != null) {
       try {
-        return evaluationResult.performToString(_typeSystem);
+        return evaluationResult.performToString(_typeProvider);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2089,7 +2048,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.remainder(_typeSystem, rightOperand);
+        return leftOperand.remainder(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2101,7 +2060,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.shiftLeft(_typeSystem, rightOperand);
+        return leftOperand.shiftLeft(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2113,7 +2072,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.shiftRight(_typeSystem, rightOperand);
+        return leftOperand.shiftRight(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2129,7 +2088,7 @@ class DartObjectComputer {
     if (evaluationResult.value != null) {
       try {
         return EvaluationResultImpl(
-            evaluationResult.value.stringLength(_typeSystem));
+            evaluationResult.value.stringLength(_typeProvider));
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2141,7 +2100,7 @@ class DartObjectComputer {
       DartObjectImpl rightOperand) {
     if (leftOperand != null && rightOperand != null) {
       try {
-        return leftOperand.times(_typeSystem, rightOperand);
+        return leftOperand.times(_typeProvider, rightOperand);
       } on EvaluationException catch (exception) {
         _errorReporter.reportErrorForNode(exception.errorCode, node);
       }
@@ -2153,9 +2112,10 @@ class DartObjectComputer {
       IsExpression node, DartObjectImpl expression, DartObjectImpl type) {
     if (expression != null && type != null) {
       try {
-        DartObjectImpl result = expression.hasType(_typeSystem, type);
+        DartObjectImpl result =
+            expression.hasType(_typeProvider, _typeSystem, type);
         if (node.notOperator != null) {
-          return result.logicalNot(_typeSystem);
+          return result.logicalNot(_typeProvider);
         }
         return result;
       } on EvaluationException catch (exception) {

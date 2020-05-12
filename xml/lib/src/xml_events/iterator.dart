@@ -1,19 +1,13 @@
 library xml_events.iterator;
 
-import 'package:petitparser/petitparser.dart'
-    show Parser, Result, Success, Token;
-
-import '../../xml.dart' show XmlParserException;
-import '../xml/entities/entity_mapping.dart';
-import 'event.dart';
-import 'parser.dart';
+import 'package:petitparser/petitparser.dart' show Result, Success, Token;
+import 'package:xml/src/xml_events/event.dart';
+import 'package:xml/src/xml_events/parser.dart';
+import 'package:xml/xml.dart' show XmlParserException;
 
 class XmlEventIterator extends Iterator<XmlEvent> {
-  XmlEventIterator(String input, XmlEntityMapping entityMapping)
-      : eventParser = eventParserCache[entityMapping],
-        context = Success(input, 0, null);
+  XmlEventIterator(String input) : context = Success(input, 0, null);
 
-  final Parser eventParser;
   Result context;
 
   @override
@@ -24,7 +18,7 @@ class XmlEventIterator extends Iterator<XmlEvent> {
     if (context == null) {
       return false;
     }
-    final result = eventParser.parseOn(context);
+    final result = eventDefinitionParser.parseOn(context);
     if (result.isSuccess) {
       context = result;
       current = result.value;
@@ -34,13 +28,8 @@ class XmlEventIterator extends Iterator<XmlEvent> {
         // In case of an error, skip one character and throw an exception.
         context = context.failure(context.message, context.position + 1);
         current = null;
-        final lineAndColumn =
-            Token.lineAndColumnOf(result.buffer, result.position);
-        throw XmlParserException(result.message,
-            buffer: result.buffer,
-            position: result.position,
-            line: lineAndColumn[0],
-            column: lineAndColumn[1]);
+        final position = Token.lineAndColumnOf(result.buffer, result.position);
+        throw XmlParserException(result.message, position[0], position[1]);
       } else {
         // In case of reaching the end, terminate the iterator.
         context = null;

@@ -35,7 +35,6 @@ class YamlDocument {
       {this.startImplicit = false, this.endImplicit = false})
       : tagDirectives = UnmodifiableListView(tagDirectives);
 
-  @override
   String toString() => contents.toString();
 }
 
@@ -49,8 +48,7 @@ class VersionDirective {
 
   VersionDirective(this.major, this.minor);
 
-  @override
-  String toString() => '%YAML $major.$minor';
+  String toString() => "%YAML $major.$minor";
 }
 
 /// A directive describing a custom tag handle.
@@ -63,6 +61,5 @@ class TagDirective {
 
   TagDirective(this.handle, this.prefix);
 
-  @override
-  String toString() => '%TAG $handle $prefix';
+  String toString() => "%TAG $handle $prefix";
 }

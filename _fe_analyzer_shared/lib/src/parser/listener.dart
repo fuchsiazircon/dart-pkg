@@ -23,6 +23,8 @@ import 'declaration_kind.dart' show DeclarationKind;
 
 import 'member_kind.dart' show MemberKind;
 
+import 'util.dart' show optional;
+
 abstract class UnescapeErrorListener {
   void handleUnescapeError(
       Message message, covariant location, int offset, int length);
@@ -66,11 +68,6 @@ class Listener implements UnescapeErrorListener {
   void endInvalidAwaitExpression(
       Token beginToken, Token endToken, MessageCode errorCode) {
     logEvent("InvalidAwaitExpression");
-  }
-
-  void endInvalidYieldStatement(Token beginToken, Token starToken,
-      Token endToken, MessageCode errorCode) {
-    logEvent("InvalidYieldStatement");
   }
 
   void beginBlock(Token token, BlockKind blockKind) {}
@@ -806,7 +803,7 @@ class Listener implements UnescapeErrorListener {
     logEvent("LiteralString");
   }
 
-  void handleStringJuxtaposition(Token startToken, int literalCount) {
+  void handleStringJuxtaposition(int literalCount) {
     logEvent("StringJuxtaposition");
   }
 
@@ -1148,6 +1145,37 @@ class Listener implements UnescapeErrorListener {
     logEvent("NonNullAssertExpression");
   }
 
+  // TODO(danrubel): Remove this once all listeners have been updated
+  // to properly handle nullable types
+  void reportErrorIfNullableType(Token questionMark) {
+    if (questionMark != null) {
+      assert(optional('?', questionMark));
+      handleRecoverableError(
+          templateExperimentNotEnabled.withArguments('non-nullable'),
+          questionMark,
+          questionMark);
+    }
+  }
+
+  // TODO(danrubel): Remove this once all listeners have been updated
+  // to properly handle nullable types
+  void reportNonNullableModifierError(Token modifierToken) {
+    if (modifierToken != null) {
+      handleRecoverableError(
+          // TODO(johnniwinther): Update this to handle opt-out libraries
+          templateExperimentNotEnabled.withArguments('non-nullable'),
+          modifierToken,
+          modifierToken);
+    }
+  }
+
+  // TODO(danrubel): Remove this once all listeners have been updated
+  // to properly handle non-null assert expressions
+  void reportNonNullAssertExpressionNotEnabled(Token bang) {
+    handleRecoverableError(
+        templateExperimentNotEnabled.withArguments('non-nullable'), bang, bang);
+  }
+
   void handleNoName(Token token) {
     logEvent("NoName");
   }
@@ -1213,7 +1241,7 @@ class Listener implements UnescapeErrorListener {
   void reportVarianceModifierNotEnabled(Token variance) {
     if (variance != null) {
       handleRecoverableError(
-          templateExperimentNotEnabled.withArguments('variance', '2.9'),
+          templateExperimentNotEnabled.withArguments('variance'),
           variance,
           variance);
     }
@@ -1245,12 +1273,6 @@ class Listener implements UnescapeErrorListener {
 
   void endWhileStatement(Token whileKeyword, Token endToken) {
     logEvent("WhileStatement");
-  }
-
-  void beginAsOperatorType(Token operator) {}
-
-  void endAsOperatorType(Token operator) {
-    logEvent("AsOperatorType");
   }
 
   void handleAsOperator(Token operator) {
@@ -1360,14 +1382,8 @@ class Listener implements UnescapeErrorListener {
   }
 
   void handleIndexedExpression(
-      Token question, Token openSquareBracket, Token closeSquareBracket) {
+      Token openSquareBracket, Token closeSquareBracket) {
     logEvent("IndexedExpression");
-  }
-
-  void beginIsOperatorType(Token operator) {}
-
-  void endIsOperatorType(Token operator) {
-    logEvent("IsOperatorType");
   }
 
   void handleIsOperator(Token isOperator, Token not) {
@@ -1561,12 +1577,6 @@ class Listener implements UnescapeErrorListener {
 
   void handleVoidKeyword(Token token) {
     logEvent("VoidKeyword");
-  }
-
-  /// The parser saw a void with type arguments (e.g. void<int>).
-  /// This is not valid - an error has already been emitted.
-  void handleVoidKeywordWithTypeArguments(Token token) {
-    logEvent("handleVoidKeywordWithTypeArguments");
   }
 
   void beginYieldStatement(Token token) {}

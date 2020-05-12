@@ -365,13 +365,6 @@ vms.ClassList assertClassList(vms.ClassList obj) {
   return obj;
 }
 
-vms.ClientName assertClientName(vms.ClientName obj) {
-  assertNotNull(obj);
-  assertString(obj.type);
-  assertString(obj.name);
-  return obj;
-}
-
 vms.CodeRef assertCodeRef(vms.CodeRef obj) {
   assertNotNull(obj);
   assertString(obj.type);
@@ -618,8 +611,6 @@ vms.Func assertFunc(vms.Func obj) {
   } else {
     throw "Unexpected value: ${obj.owner}";
   }
-  assertBool(obj.isStatic);
-  assertBool(obj.isConst);
   return obj;
 }
 
@@ -678,33 +669,6 @@ vms.Isolate assertIsolate(vms.Isolate obj) {
   assertListOfLibraryRef(obj.libraries);
   assertListOfBreakpoint(obj.breakpoints);
   assertExceptionPauseMode(obj.exceptionPauseMode);
-  return obj;
-}
-
-vms.IsolateGroupRef assertIsolateGroupRef(vms.IsolateGroupRef obj) {
-  assertNotNull(obj);
-  assertString(obj.type);
-  assertString(obj.id);
-  assertString(obj.number);
-  assertString(obj.name);
-  return obj;
-}
-
-List<vms.IsolateGroupRef> assertListOfIsolateGroupRef(
-    List<vms.IsolateGroupRef> list) {
-  for (vms.IsolateGroupRef elem in list) {
-    assertIsolateGroupRef(elem);
-  }
-  return list;
-}
-
-vms.IsolateGroup assertIsolateGroup(vms.IsolateGroup obj) {
-  assertNotNull(obj);
-  assertString(obj.type);
-  assertString(obj.id);
-  assertString(obj.number);
-  assertString(obj.name);
-  assertListOfIsolateRef(obj.isolates);
   return obj;
 }
 
@@ -1144,6 +1108,5 @@ vms.VM assertVM(vms.VM obj) {
   assertInt(obj.pid);
   assertInt(obj.startTime);
   assertListOfIsolateRef(obj.isolates);
-  assertListOfIsolateGroupRef(obj.isolateGroups);
   return obj;
 }

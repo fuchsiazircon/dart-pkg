@@ -9,10 +9,9 @@ import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
+import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:analyzer/src/dart/constant/has_type_parameter_reference.dart';
 import 'package:analyzer/src/error/codes.dart';
-import 'package:analyzer/src/generated/type_system.dart';
 import 'package:analyzer/src/generated/utilities_general.dart';
 
 /// The state of an object representing a boolean value.
@@ -147,7 +146,11 @@ class ConstructorInvocation {
 
 /// A representation of an instance of a Dart class.
 class DartObjectImpl implements DartObject {
-  final TypeSystemImpl _typeSystem;
+  /// When `true`, `operator==` only compares constant values, ignoring types.
+  ///
+  /// This is a temporary hack to work around dartbug.com/35908.
+  // TODO(paulberry): when #35908 is fixed, remove this hack.
+  static bool _ignoreTypesInEqualityComparison = false;
 
   @override
   final ParameterizedType type;
@@ -156,25 +159,22 @@ class DartObjectImpl implements DartObject {
   final InstanceState _state;
 
   /// Initialize a newly created object to have the given [type] and [_state].
-  DartObjectImpl(this._typeSystem, this.type, this._state);
+  DartObjectImpl(this.type, this._state);
 
   /// Create an object to represent an unknown value.
-  factory DartObjectImpl.validWithUnknownValue(
-    TypeSystemImpl typeSystem,
-    ParameterizedType type,
-  ) {
+  factory DartObjectImpl.validWithUnknownValue(ParameterizedType type) {
     if (type.element.library.isDartCore) {
       if (type.isDartCoreBool) {
-        return DartObjectImpl(typeSystem, type, BoolState.UNKNOWN_VALUE);
+        return DartObjectImpl(type, BoolState.UNKNOWN_VALUE);
       } else if (type.isDartCoreDouble) {
-        return DartObjectImpl(typeSystem, type, DoubleState.UNKNOWN_VALUE);
+        return DartObjectImpl(type, DoubleState.UNKNOWN_VALUE);
       } else if (type.isDartCoreInt) {
-        return DartObjectImpl(typeSystem, type, IntState.UNKNOWN_VALUE);
+        return DartObjectImpl(type, IntState.UNKNOWN_VALUE);
       } else if (type.isDartCoreString) {
-        return DartObjectImpl(typeSystem, type, StringState.UNKNOWN_VALUE);
+        return DartObjectImpl(type, StringState.UNKNOWN_VALUE);
       }
     }
-    return DartObjectImpl(typeSystem, type, GenericState.UNKNOWN_VALUE);
+    return DartObjectImpl(type, GenericState.UNKNOWN_VALUE);
   }
 
   Map<String, DartObjectImpl> get fields => _state.fields;
@@ -208,71 +208,47 @@ class DartObjectImpl implements DartObject {
   @override
   bool operator ==(Object object) {
     if (object is DartObjectImpl) {
-      return _typeSystem.runtimeTypesEqual(type, object.type) &&
+      return (_ignoreTypesInEqualityComparison || type == object.type) &&
           _state == object._state;
     }
     return false;
   }
 
   /// Return the result of invoking the '+' operator on this object with the
-  /// given [rightOperand].
+  /// given [rightOperand]. The [typeProvider] is the type provider used to find
+  /// known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl add(TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+  DartObjectImpl add(TypeProvider typeProvider, DartObjectImpl rightOperand) {
     InstanceState result = _state.add(rightOperand._state);
     if (result is IntState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.intType, result);
     } else if (result is DoubleState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.doubleType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.doubleType, result);
     } else if (result is StringState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.stringType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.stringType, result);
     }
     // We should never get here.
     throw StateError("add returned a ${result.runtimeType}");
   }
 
-  /// Return the result of invoking the '~' operator on this object.
+  /// Return the result of invoking the '~' operator on this object. The
+  /// [typeProvider] is the type provider used to find known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl bitNot(TypeSystemImpl typeSystem) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.intType,
-      _state.bitNot(),
-    );
-  }
+  DartObjectImpl bitNot(TypeProvider typeProvider) =>
+      DartObjectImpl(typeProvider.intType, _state.bitNot());
 
   /// Return the result of casting this object to the given [castType].
-  DartObjectImpl castToType(
-      TypeSystemImpl typeSystem, DartObjectImpl castType) {
+  DartObjectImpl castToType(TypeProvider typeProvider, TypeSystem typeSystem,
+      DartObjectImpl castType) {
     _assertType(castType);
     if (isNull) {
       return this;
     }
-
-    var resultType = (castType._state as TypeState)._type;
-
-    // We don't know the actual value of a type parameter.
-    // So, the object type might be a subtype of the result type.
-    if (hasTypeParameterReference(resultType)) {
-      return this;
-    }
-
-    if (!typeSystem.isSubtypeOf2(type, resultType)) {
+    if (!typeSystem.isSubtypeOf(type, (castType._state as TypeState)._type)) {
       throw EvaluationException(
           CompileTimeErrorCode.CONST_EVAL_THROWS_EXCEPTION);
     }
@@ -280,147 +256,119 @@ class DartObjectImpl implements DartObject {
   }
 
   /// Return the result of invoking the ' ' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl concatenate(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.stringType,
-      _state.concatenate(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.stringType, _state.concatenate(rightOperand._state));
 
-  /// Return the result of applying boolean conversion to this object.
+  /// Return the result of applying boolean conversion to this object. The
+  /// [typeProvider] is the type provider used to find known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl convertToBool(TypeSystemImpl typeSystem) {
-    InterfaceType boolType = typeSystem.typeProvider.boolType;
+  DartObjectImpl convertToBool(TypeProvider typeProvider) {
+    InterfaceType boolType = typeProvider.boolType;
     if (identical(type, boolType)) {
       return this;
     }
-    return DartObjectImpl(typeSystem, boolType, _state.convertToBool());
+    return DartObjectImpl(boolType, _state.convertToBool());
   }
 
   /// Return the result of invoking the '/' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for
   /// an object of this kind.
   DartObjectImpl divide(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand) {
     InstanceState result = _state.divide(rightOperand._state);
     if (result is IntState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.intType, result);
     } else if (result is DoubleState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.doubleType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.doubleType, result);
     }
     // We should never get here.
     throw StateError("divide returned a ${result.runtimeType}");
   }
 
   /// Return the result of invoking the '&' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl eagerAnd(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand, bool allowBool) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand, bool allowBool) {
     if (allowBool && isBool && rightOperand.isBool) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        _state.logicalAnd(rightOperand._state),
-      );
+          typeProvider.boolType, _state.logicalAnd(rightOperand._state));
     } else if (isInt && rightOperand.isInt) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        _state.bitAnd(rightOperand._state),
-      );
+          typeProvider.intType, _state.bitAnd(rightOperand._state));
     }
     throw EvaluationException(CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL_INT);
   }
 
   /// Return the result of invoking the '|' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl eagerOr(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand, bool allowBool) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand, bool allowBool) {
     if (allowBool && isBool && rightOperand.isBool) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        _state.logicalOr(rightOperand._state),
-      );
+          typeProvider.boolType, _state.logicalOr(rightOperand._state));
     } else if (isInt && rightOperand.isInt) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        _state.bitOr(rightOperand._state),
-      );
+          typeProvider.intType, _state.bitOr(rightOperand._state));
     }
     throw EvaluationException(CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL_INT);
   }
 
   /// Return the result of invoking the '^' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl eagerXor(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand, bool allowBool) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand, bool allowBool) {
     if (allowBool && isBool && rightOperand.isBool) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        _state.logicalXor(rightOperand._state),
-      );
+          typeProvider.boolType, _state.logicalXor(rightOperand._state));
     } else if (isInt && rightOperand.isInt) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        _state.bitXor(rightOperand._state),
-      );
+          typeProvider.intType, _state.bitXor(rightOperand._state));
     }
     throw EvaluationException(CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL_INT);
   }
 
   /// Return the result of invoking the '==' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl equalEqual(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand) {
     if (isNull || rightOperand.isNull) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        isNull && rightOperand.isNull
-            ? BoolState.TRUE_STATE
-            : BoolState.FALSE_STATE,
-      );
+          typeProvider.boolType,
+          isNull && rightOperand.isNull
+              ? BoolState.TRUE_STATE
+              : BoolState.FALSE_STATE);
     }
     if (isBoolNumStringOrNull) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        _state.equalEqual(rightOperand._state),
-      );
+          typeProvider.boolType, _state.equalEqual(rightOperand._state));
     }
     throw EvaluationException(
         CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL_NUM_STRING);
@@ -446,373 +394,286 @@ class DartObjectImpl implements DartObject {
   }
 
   /// Return the result of invoking the '&gt;' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl greaterThan(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.greaterThan(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.boolType, _state.greaterThan(rightOperand._state));
 
   /// Return the result of invoking the '&gt;=' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl greaterThanOrEqual(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.greaterThanOrEqual(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(typeProvider.boolType,
+          _state.greaterThanOrEqual(rightOperand._state));
 
   /// Return the result of testing whether this object has the given
   /// [testedType].
-  DartObjectImpl hasType(TypeSystemImpl typeSystem, DartObjectImpl testedType) {
+  DartObjectImpl hasType(TypeProvider typeProvider, TypeSystem typeSystem,
+      DartObjectImpl testedType) {
     _assertType(testedType);
     DartType typeType = (testedType._state as TypeState)._type;
     BoolState state;
     if (isNull) {
-      if (typeType == typeSystem.typeProvider.objectType ||
-          typeType == typeSystem.typeProvider.dynamicType ||
-          typeType == typeSystem.typeProvider.nullType) {
+      if (typeType == typeProvider.objectType ||
+          typeType == typeProvider.dynamicType ||
+          typeType == typeProvider.nullType) {
         state = BoolState.TRUE_STATE;
       } else {
         state = BoolState.FALSE_STATE;
       }
     } else {
-      state = BoolState.from(typeSystem.isSubtypeOf2(type, typeType));
+      state = BoolState.from(typeSystem.isSubtypeOf(type, typeType));
     }
-    return DartObjectImpl(typeSystem, typeSystem.typeProvider.boolType, state);
+    return DartObjectImpl(typeProvider.boolType, state);
   }
 
   /// Return the result of invoking the '~/' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl integerDivide(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.intType,
-      _state.integerDivide(rightOperand._state),
-    );
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.intType, _state.integerDivide(rightOperand._state));
+
+  /// Indicates whether `this` is equal to [other], ignoring types both in this
+  /// object and sub-objects.
+  ///
+  /// This is a temporary hack to work around dartbug.com/35908.
+  // TODO(paulberry): when #35908 is fixed, remove this hack.
+  bool isEqualIgnoringTypesRecursively(Object other) {
+    bool oldIgnoreTypesInEqualityComparison = _ignoreTypesInEqualityComparison;
+    _ignoreTypesInEqualityComparison = true;
+    try {
+      return this == other;
+    } finally {
+      _ignoreTypesInEqualityComparison = oldIgnoreTypesInEqualityComparison;
+    }
   }
 
   /// Return the result of invoking the identical function on this object with
   /// the [rightOperand]. The [typeProvider] is the type provider used to find
   /// known types.
-  @Deprecated('Use isIdentical2() instead')
   DartObjectImpl isIdentical(
       TypeProvider typeProvider, DartObjectImpl rightOperand) {
-    var typeSystem = TypeSystemImpl(
-      implicitCasts: false,
-      isNonNullableByDefault: false,
-      strictInference: false,
-      typeProvider: typeProvider,
-    );
-    return isIdentical2(typeSystem, rightOperand);
-  }
-
-  /// Return the result of invoking the identical function on this object with
-  /// the [rightOperand].
-  DartObjectImpl isIdentical2(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    // Workaround for Flutter `const kIsWeb = identical(0, 0.0)`.
-    if (type.isDartCoreInt && rightOperand.type.isDartCoreDouble) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        BoolState(
-          toIntValue() == 0 && rightOperand.toDoubleValue() == 0.0,
-        ),
-      );
-    }
-
-    if (!_typeSystem.runtimeTypesEqual(type, rightOperand.type)) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        BoolState(false),
-      );
-    }
-
     return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.isIdentical(rightOperand._state),
-    );
+        typeProvider.boolType, _state.isIdentical(rightOperand._state));
   }
 
   /// Return the result of invoking the '&&' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl lazyAnd(TypeSystemImpl typeSystem,
-      DartObjectImpl Function() rightOperandComputer) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.lazyAnd(() => rightOperandComputer()?._state),
-    );
-  }
+  DartObjectImpl lazyAnd(TypeProvider typeProvider,
+          DartObjectImpl Function() rightOperandComputer) =>
+      DartObjectImpl(typeProvider.boolType,
+          _state.lazyAnd(() => rightOperandComputer()?._state));
 
   /// Return the result of invoking the '==' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl lazyEqualEqual(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand) {
     if (isNull || rightOperand.isNull) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        isNull && rightOperand.isNull
-            ? BoolState.TRUE_STATE
-            : BoolState.FALSE_STATE,
-      );
+          typeProvider.boolType,
+          isNull && rightOperand.isNull
+              ? BoolState.TRUE_STATE
+              : BoolState.FALSE_STATE);
     }
     if (isBoolNumStringOrNull) {
       return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        _state.lazyEqualEqual(rightOperand._state),
-      );
+          typeProvider.boolType, _state.lazyEqualEqual(rightOperand._state));
     }
     throw EvaluationException(
         CompileTimeErrorCode.CONST_EVAL_TYPE_BOOL_NUM_STRING);
   }
 
   /// Return the result of invoking the '||' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl lazyOr(TypeSystemImpl typeSystem,
+  DartObjectImpl lazyOr(TypeProvider typeProvider,
           DartObjectImpl Function() rightOperandComputer) =>
-      DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.boolType,
-        _state.lazyOr(() => rightOperandComputer()?._state),
-      );
+      DartObjectImpl(typeProvider.boolType,
+          _state.lazyOr(() => rightOperandComputer()?._state));
 
   /// Return the result of invoking the '&lt;' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl lessThan(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.lessThan(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.boolType, _state.lessThan(rightOperand._state));
 
   /// Return the result of invoking the '&lt;=' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl lessThanOrEqual(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.lessThanOrEqual(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.boolType, _state.lessThanOrEqual(rightOperand._state));
 
-  /// Return the result of invoking the '!' operator on this object.
+  /// Return the result of invoking the '!' operator on this object. The
+  /// [typeProvider] is the type provider used to find known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl logicalNot(TypeSystemImpl typeSystem) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.boolType,
-      _state.logicalNot(),
-    );
-  }
+  DartObjectImpl logicalNot(TypeProvider typeProvider) =>
+      DartObjectImpl(typeProvider.boolType, _state.logicalNot());
 
   /// Return the result of invoking the '&gt;&gt;&gt;' operator on this object
-  /// with the [rightOperand].
+  /// with the [rightOperand]. The [typeProvider] is the type provider used to
+  /// find known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl logicalShiftRight(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.intType,
-      _state.logicalShiftRight(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.intType, _state.logicalShiftRight(rightOperand._state));
 
   /// Return the result of invoking the '-' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl minus(TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+  DartObjectImpl minus(TypeProvider typeProvider, DartObjectImpl rightOperand) {
     InstanceState result = _state.minus(rightOperand._state);
     if (result is IntState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.intType, result);
     } else if (result is DoubleState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.doubleType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.doubleType, result);
     }
     // We should never get here.
     throw StateError("minus returned a ${result.runtimeType}");
   }
 
-  /// Return the result of invoking the '-' operator on this object.
+  /// Return the result of invoking the '-' operator on this object. The
+  /// [typeProvider] is the type provider used to find known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl negated(TypeSystemImpl typeSystem) {
+  DartObjectImpl negated(TypeProvider typeProvider) {
     InstanceState result = _state.negated();
     if (result is IntState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.intType, result);
     } else if (result is DoubleState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.doubleType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.doubleType, result);
     }
     // We should never get here.
     throw StateError("negated returned a ${result.runtimeType}");
   }
 
   /// Return the result of invoking the '!=' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl notEqual(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return equalEqual(typeSystem, rightOperand).logicalNot(typeSystem);
+      TypeProvider typeProvider, DartObjectImpl rightOperand) {
+    return equalEqual(typeProvider, rightOperand).logicalNot(typeProvider);
   }
 
-  /// Return the result of converting this object to a 'String'.
+  /// Return the result of converting this object to a 'String'. The
+  /// [typeProvider] is the type provider used to find known types.
   ///
   /// Throws an [EvaluationException] if the object cannot be converted to a
   /// 'String'.
-  DartObjectImpl performToString(TypeSystemImpl typeSystem) {
-    InterfaceType stringType = typeSystem.typeProvider.stringType;
+  DartObjectImpl performToString(TypeProvider typeProvider) {
+    InterfaceType stringType = typeProvider.stringType;
     if (identical(type, stringType)) {
       return this;
     }
-    return DartObjectImpl(typeSystem, stringType, _state.convertToString());
+    return DartObjectImpl(stringType, _state.convertToString());
   }
 
   /// Return the result of invoking the '%' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl remainder(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+      TypeProvider typeProvider, DartObjectImpl rightOperand) {
     InstanceState result = _state.remainder(rightOperand._state);
     if (result is IntState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.intType, result);
     } else if (result is DoubleState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.doubleType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.doubleType, result);
     }
     // We should never get here.
     throw StateError("remainder returned a ${result.runtimeType}");
   }
 
   /// Return the result of invoking the '&lt;&lt;' operator on this object with
-  /// the [rightOperand].
+  /// the [rightOperand]. The [typeProvider] is the type provider used to find
+  /// known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl shiftLeft(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.intType,
-      _state.shiftLeft(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.intType, _state.shiftLeft(rightOperand._state));
 
   /// Return the result of invoking the '&gt;&gt;' operator on this object with
-  /// the [rightOperand].
+  /// the [rightOperand]. The [typeProvider] is the type provider used to find
+  /// known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
   DartObjectImpl shiftRight(
-      TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.intType,
-      _state.shiftRight(rightOperand._state),
-    );
-  }
+          TypeProvider typeProvider, DartObjectImpl rightOperand) =>
+      DartObjectImpl(
+          typeProvider.intType, _state.shiftRight(rightOperand._state));
 
-  /// Return the result of invoking the 'length' getter on this object.
+  /// Return the result of invoking the 'length' getter on this object. The
+  /// [typeProvider] is the type provider used to find known types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl stringLength(TypeSystemImpl typeSystem) {
-    return DartObjectImpl(
-      typeSystem,
-      typeSystem.typeProvider.intType,
-      _state.stringLength(),
-    );
-  }
+  DartObjectImpl stringLength(TypeProvider typeProvider) =>
+      DartObjectImpl(typeProvider.intType, _state.stringLength());
 
   /// Return the result of invoking the '*' operator on this object with the
-  /// [rightOperand].
+  /// [rightOperand]. The [typeProvider] is the type provider used to find known
+  /// types.
   ///
   /// Throws an [EvaluationException] if the operator is not appropriate for an
   /// object of this kind.
-  DartObjectImpl times(TypeSystemImpl typeSystem, DartObjectImpl rightOperand) {
+  DartObjectImpl times(TypeProvider typeProvider, DartObjectImpl rightOperand) {
     InstanceState result = _state.times(rightOperand._state);
     if (result is IntState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.intType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.intType, result);
     } else if (result is DoubleState) {
-      return DartObjectImpl(
-        typeSystem,
-        typeSystem.typeProvider.doubleType,
-        result,
-      );
+      return DartObjectImpl(typeProvider.doubleType, result);
     }
     // We should never get here.
     throw StateError("times returned a ${result.runtimeType}");
@@ -2711,7 +2572,5 @@ class TypeState extends InstanceState {
   }
 
   @override
-  String toString() {
-    return _type?.getDisplayString(withNullability: true) ?? '-unknown-';
-  }
+  String toString() => _type?.toString() ?? "-unknown-";
 }

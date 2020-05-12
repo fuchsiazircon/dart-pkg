@@ -10,7 +10,6 @@ class TiffEntry {
 
   TiffEntry(this.tag, this.type, this.numValues);
 
-  @override
   String toString() {
     if (TiffImage.TAG_NAME.containsKey(tag)) {
       return '${TiffImage.TAG_NAME[tag]}: $type $numValues';
@@ -32,7 +31,7 @@ class TiffEntry {
   List<int> readValues(InputBuffer p) {
     p.offset = valueOffset;
     var values = <int>[];
-    for (var i = 0; i < numValues; ++i) {
+    for (int i = 0; i < numValues; ++i) {
       values.add(_readValue(p));
     }
     return values;
@@ -40,10 +39,10 @@ class TiffEntry {
 
   String readString(InputBuffer p) {
     if (type != TYPE_ASCII) {
-      throw ImageException('readString requires ASCII entity');
+      throw new ImageException('readString requires ASCII entity');
     }
     // TODO: ASCII fields can contain multiple strings, separated with a NULL.
-    return String.fromCharCodes(readValues(p));
+    return new String.fromCharCodes(readValues(p));
   }
 
   int _readValue(InputBuffer p) {
@@ -56,44 +55,44 @@ class TiffEntry {
       case TYPE_LONG:
         return p.readUint32();
       case TYPE_RATIONAL:
-        var num = p.readUint32();
-        var den = p.readUint32();
+        int num = p.readUint32();
+        int den = p.readUint32();
         if (den == 0) {
           return 0;
         }
         return num ~/ den;
       case TYPE_SBYTE:
-        throw ImageException('Unhandled value type: SBYTE');
+        throw new ImageException('Unhandled value type: SBYTE');
       case TYPE_UNDEFINED:
         return p.readByte();
       case TYPE_SSHORT:
-        throw ImageException('Unhandled value type: SSHORT');
+        throw new ImageException('Unhandled value type: SSHORT');
       case TYPE_SLONG:
-        throw ImageException('Unhandled value type: SLONG');
+        throw new ImageException('Unhandled value type: SLONG');
       case TYPE_SRATIONAL:
-        throw ImageException('Unhandled value type: SRATIONAL');
+        throw new ImageException('Unhandled value type: SRATIONAL');
       case TYPE_FLOAT:
-        throw ImageException('Unhandled value type: FLOAT');
+        throw new ImageException('Unhandled value type: FLOAT');
       case TYPE_DOUBLE:
-        throw ImageException('Unhandled value type: DOUBLE');
+        throw new ImageException('Unhandled value type: DOUBLE');
     }
     return 0;
   }
 
-  static const TYPE_BYTE = 1;
-  static const TYPE_ASCII = 2;
-  static const TYPE_SHORT = 3;
-  static const TYPE_LONG = 4;
-  static const TYPE_RATIONAL = 5;
-  static const TYPE_SBYTE = 6;
-  static const TYPE_UNDEFINED = 7;
-  static const TYPE_SSHORT = 8;
-  static const TYPE_SLONG = 9;
-  static const TYPE_SRATIONAL = 10;
-  static const TYPE_FLOAT = 11;
-  static const TYPE_DOUBLE = 12;
+  static const int TYPE_BYTE = 1;
+  static const int TYPE_ASCII = 2;
+  static const int TYPE_SHORT = 3;
+  static const int TYPE_LONG = 4;
+  static const int TYPE_RATIONAL = 5;
+  static const int TYPE_SBYTE = 6;
+  static const int TYPE_UNDEFINED = 7;
+  static const int TYPE_SSHORT = 8;
+  static const int TYPE_SLONG = 9;
+  static const int TYPE_SRATIONAL = 10;
+  static const int TYPE_FLOAT = 11;
+  static const int TYPE_DOUBLE = 12;
 
-  static const List<int> SIZE_OF_TYPE = [
+  static const List<int> SIZE_OF_TYPE = const [
     0, //  0 = n/a
     1, //  1 = byte
     1, //  2 = ascii

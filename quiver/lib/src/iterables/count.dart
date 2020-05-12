@@ -16,30 +16,27 @@ part of quiver.iterables;
 
 /// Returns an infinite [Iterable] of [num]s, starting from [start] and
 /// increasing by [step].
-Iterable<num> count([num start = 0, num step = 1]) => _Count(start, step);
+Iterable<num> count([num start = 0, num step = 1]) => new _Count(start, step);
 
 class _Count extends InfiniteIterable<num> {
-  _Count(this.start, this.step);
-
   final num start, step;
 
-  @override
-  Iterator<num> get iterator => _CountIterator(start, step);
+  _Count(num this.start, num this.step);
+
+  Iterator<num> get iterator => new _CountIterator(start, step);
 
   // TODO(justin): return an infinite list for toList() and a special Set
   // implmentation for toSet()?
 }
 
 class _CountIterator implements Iterator<num> {
-  _CountIterator(this._start, this._step);
-
   final num _start, _step;
   num _current;
 
-  @override
+  _CountIterator(num this._start, this._step);
+
   num get current => _current;
 
-  @override
   bool moveNext() {
     _current = (_current == null) ? _start : _current + _step;
     return true;

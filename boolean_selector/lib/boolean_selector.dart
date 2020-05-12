@@ -36,9 +36,11 @@ abstract class BooleanSelector {
 
   /// Returns whether the selector matches the given [semantics].
   ///
-  /// The [semantics] define which variables evaluate to `true` or `false`. When
-  /// passed a variable name it should return the value of that variable.
-  bool evaluate(bool Function(String variable) semantics);
+  /// The [semantics] define which variables evaluate to `true` or `false`. The
+  /// parameter can be either an `Iterable<String>` containing variables that
+  /// should evaluate to `true`, or a function `bool semantics(String variable)`
+  /// that returns a variable's value.
+  bool evaluate(semantics);
 
   /// Returns a new [BooleanSelector] that matches only inputs matched by both
   /// [this] and [other].
@@ -52,5 +54,5 @@ abstract class BooleanSelector {
   ///
   /// The [isDefined] function should return `true` for any variables that are
   /// considered valid, and `false` for any invalid or undefined variables.
-  void validate(bool Function(String variable) isDefined);
+  void validate(bool isDefined(String variable));
 }

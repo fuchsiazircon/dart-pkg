@@ -17,17 +17,15 @@ class ConstructorFieldsVerifier {
 
   bool _isInNativeClass = false;
 
-  /// When a new class or mixin is entered, [_initFieldsMap] initializes this
-  /// map, and [leaveClassOrMixin] resets it.
-  ///
-  /// [_InitState.notInit] or [_InitState.initInDeclaration] is set for each
-  /// field. Later [verify] is called to verify each constructor of the class.
+  /**
+   * When a new class or mixin is entered, [_initFieldsMap] initializes this
+   * map, and [leaveClassOrMixin] resets it.
+   *
+   * [_InitState.notInit] or [_InitState.initInDeclaration] is set for each
+   * field. Later [verify] is called to verify each constructor of the class.
+   */
   Map<FieldElement, _InitState> _initialFieldMap;
 
-  /// The state of fields in the current constructor.
-  Map<FieldElement, _InitState> _fieldMap = {};
-
-  /// Set to `true` if the current constructor redirects.
   bool _hasRedirectingConstructorInvocation = false;
 
   ConstructorFieldsVerifier({
@@ -41,7 +39,11 @@ class ConstructorFieldsVerifier {
     _initFieldsMap(node.declaredElement);
   }
 
-  void leaveClass() {
+  void enterMixin(MixinDeclaration node) {
+    _initFieldsMap(node.declaredElement);
+  }
+
+  void leaveClassOrMixin() {
     _isInNativeClass = false;
     _initialFieldMap = null;
   }
@@ -56,19 +58,13 @@ class ConstructorFieldsVerifier {
       return;
     }
 
-    if (node.parent is! ClassDeclaration) {
-      return;
-    }
-
     if (_isInNativeClass) {
       return;
     }
 
-    _fieldMap = Map.of(_initialFieldMap);
-    _hasRedirectingConstructorInvocation = false;
-
-    _updateWithParameters(node);
-    _updateWithInitializers(node);
+    var fieldMap = Map.of(_initialFieldMap);
+    _updateWithParameters(node, fieldMap);
+    _updateWithInitializers(node, fieldMap);
 
     if (_hasRedirectingConstructorInvocation) {
       return;
@@ -77,7 +73,7 @@ class ConstructorFieldsVerifier {
     // Prepare lists of not initialized fields.
     List<FieldElement> notInitFinalFields = <FieldElement>[];
     List<FieldElement> notInitNonNullableFields = <FieldElement>[];
-    _fieldMap.forEach((FieldElement field, _InitState state) {
+    fieldMap.forEach((FieldElement field, _InitState state) {
       if (state != _InitState.notInit) return;
       if (field.isLate) return;
 
@@ -157,7 +153,10 @@ class ConstructorFieldsVerifier {
     }
   }
 
-  void _updateWithInitializers(ConstructorDeclaration node) {
+  void _updateWithInitializers(
+    ConstructorDeclaration node,
+    Map<FieldElement, _InitState> fieldMap,
+  ) {
     for (var initializer in node.initializers) {
       if (initializer is RedirectingConstructorInvocation) {
         _hasRedirectingConstructorInvocation = true;
@@ -166,9 +165,9 @@ class ConstructorFieldsVerifier {
         SimpleIdentifier fieldName = initializer.fieldName;
         Element element = fieldName.staticElement;
         if (element is FieldElement) {
-          _InitState state = _fieldMap[element];
+          _InitState state = fieldMap[element];
           if (state == _InitState.notInit) {
-            _fieldMap[element] = _InitState.initInInitializer;
+            fieldMap[element] = _InitState.initInInitializer;
           } else if (state == _InitState.initInDeclaration) {
             if (element.isFinal || element.isConst) {
               _errorReporter.reportErrorForNode(
@@ -195,7 +194,10 @@ class ConstructorFieldsVerifier {
     }
   }
 
-  void _updateWithParameters(ConstructorDeclaration node) {
+  void _updateWithParameters(
+    ConstructorDeclaration node,
+    Map<FieldElement, _InitState> fieldMap,
+  ) {
     var formalParameters = node.parameters.parameters;
     for (FormalParameter parameter in formalParameters) {
       parameter = _baseParameter(parameter);
@@ -203,9 +205,9 @@ class ConstructorFieldsVerifier {
         FieldElement fieldElement =
             (parameter.declaredElement as FieldFormalParameterElementImpl)
                 .field;
-        _InitState state = _fieldMap[fieldElement];
+        _InitState state = fieldMap[fieldElement];
         if (state == _InitState.notInit) {
-          _fieldMap[fieldElement] = _InitState.initInFieldFormal;
+          fieldMap[fieldElement] = _InitState.initInFieldFormal;
         } else if (state == _InitState.initInDeclaration) {
           if (fieldElement.isFinal || fieldElement.isConst) {
             _errorReporter.reportErrorForNode(

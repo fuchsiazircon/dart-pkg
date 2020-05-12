@@ -12,9 +12,7 @@ class NoopInstrumentationService implements InstrumentationService {
   void logError(String message) {}
 
   @override
-  void logException(dynamic exception,
-      [StackTrace stackTrace,
-      List<InstrumentationServiceAttachment> attachments]) {}
+  void logException(dynamic exception, [StackTrace stackTrace]) {}
 
   @override
   void logInfo(String message, [dynamic exception]) {}

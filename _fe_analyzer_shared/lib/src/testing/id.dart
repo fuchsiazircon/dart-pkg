@@ -297,9 +297,7 @@ class NodeId implements Id {
   @override
   final IdKind kind;
 
-  const NodeId(this.value, this.kind)
-      : assert(value != null),
-        assert(value >= 0);
+  const NodeId(this.value, this.kind);
 
   @override
   bool get isGlobal => false;

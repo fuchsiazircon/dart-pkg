@@ -836,13 +836,9 @@ abstract class BreakStatement implements Statement {
 ///      | identifier
 ///
 /// Clients may not extend, implement or mix-in this class.
-abstract class CascadeExpression
-    implements Expression, NullShortableExpression {
+abstract class CascadeExpression implements Expression {
   /// Return the cascade sections sharing the common target.
   NodeList<Expression> get cascadeSections;
-
-  /// Whether this cascade is null aware (as opposed to non-null).
-  bool get isNullAware;
 
   /// Return the target of the cascade sections.
   Expression get target;
@@ -1235,10 +1231,6 @@ abstract class CompilationUnit implements AstNode {
   /// Might be `null` if, for example, this [CompilationUnit] has been
   /// resynthesized from a summary.
   FeatureSet get featureSet;
-
-  /// The language version override specified for this compilation unit using a
-  /// token like '// @dart = 2.7', or `null` if no override is specified.
-  LanguageVersionToken get languageVersionToken;
 
   /// Return the line information for this compilation unit.
   LineInfo get lineInfo;
@@ -3203,17 +3195,13 @@ abstract class IndexExpression
   /// Set the left square bracket to the given [token].
   set leftBracket(Token token);
 
-  /// Return the period (".." | "?..") before a cascaded index expression, or
-  /// `null` if this index expression is not part of a cascade expression.
+  /// Return the period ("..") before a cascaded index expression, or `null` if
+  /// this index expression is not part of a cascade expression.
   Token get period;
 
   /// Set the period ("..") before a cascaded index expression to the given
   /// [token].
   set period(Token token);
-
-  /// Return the question mark before the left bracket, or `null` if there is no
-  /// question mark.
-  Token get question;
 
   /// Return the expression used to compute the object being indexed.
   ///
@@ -3730,8 +3718,7 @@ abstract class MethodDeclaration implements ClassMember {
 ///        ([Expression] '.')? [SimpleIdentifier] [TypeArgumentList]? [ArgumentList]
 ///
 /// Clients may not extend, implement or mix-in this class.
-abstract class MethodInvocation
-    implements NullShortableExpression, InvocationExpression {
+abstract class MethodInvocation implements InvocationExpression {
   /// Set the list of arguments to the method to the given [argumentList].
   set argumentList(ArgumentList argumentList);
 
@@ -4194,7 +4181,7 @@ abstract class PartOfDirective implements Directive {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class PostfixExpression
-    implements Expression, NullShortableExpression, MethodReferenceExpression {
+    implements Expression, MethodReferenceExpression {
   /// Return the expression computing the operand for the operator.
   Expression get operand;
 
@@ -4254,7 +4241,7 @@ abstract class PrefixedIdentifier implements Identifier {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class PrefixExpression
-    implements Expression, NullShortableExpression, MethodReferenceExpression {
+    implements Expression, MethodReferenceExpression {
   /// Return the expression computing the operand for the operator.
   Expression get operand;
 

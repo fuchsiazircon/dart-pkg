@@ -26,33 +26,30 @@ part of quiver.pattern;
 ///   * '?' matches exactly one character except '/'
 ///   * '**' matches one or more characters including '/'
 class Glob implements Pattern {
-  Glob(this.pattern) : regex = _regexpFromGlobPattern(pattern);
-
   final RegExp regex;
   final String pattern;
 
-  @override
+  Glob(String pattern)
+      : pattern = pattern,
+        regex = _regexpFromGlobPattern(pattern);
+
   Iterable<Match> allMatches(String str, [int start = 0]) =>
       regex.allMatches(str, start);
 
-  @override
   Match matchAsPrefix(String string, [int start = 0]) =>
       regex.matchAsPrefix(string, start);
 
   bool hasMatch(String str) => regex.hasMatch(str);
 
-  @override
   String toString() => pattern;
 
-  @override
   int get hashCode => pattern.hashCode;
 
-  @override
   bool operator ==(other) => other is Glob && pattern == other.pattern;
 }
 
 RegExp _regexpFromGlobPattern(String pattern) {
-  var sb = StringBuffer();
+  var sb = new StringBuffer();
   sb.write('^');
   var chars = pattern.split('');
   for (var i = 0; i < chars.length; i++) {
@@ -73,5 +70,5 @@ RegExp _regexpFromGlobPattern(String pattern) {
     }
   }
   sb.write(r'$');
-  return RegExp(sb.toString());
+  return new RegExp(sb.toString());
 }

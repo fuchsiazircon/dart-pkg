@@ -53,14 +53,14 @@ class TiffImage {
   HdrImage hdrImage;
 
   TiffImage(InputBuffer p) {
-    var p3 = InputBuffer.from(p);
+    InputBuffer p3 = InputBuffer.from(p);
 
-    var numDirEntries = p.readUint16();
-    for (var i = 0; i < numDirEntries; ++i) {
-      var tag = p.readUint16();
-      var type = p.readUint16();
-      var numValues = p.readUint32();
-      var entry = TiffEntry(tag, type, numValues);
+    int numDirEntries = p.readUint16();
+    for (int i = 0; i < numDirEntries; ++i) {
+      int tag = p.readUint16();
+      int type = p.readUint16();
+      int numValues = p.readUint32();
+      TiffEntry entry = TiffEntry(tag, type, numValues);
 
       // The value for the tag is either stored in another location,
       // or within the tag itself (if the size fits in 4 bytes).
@@ -104,7 +104,7 @@ class TiffImage {
     }
 
     if (colorMap != null && bitsPerSample == 8) {
-      for (var i = 0, len = colorMap.length; i < len; ++i) {
+      for (int i = 0, len = colorMap.length; i < len; ++i) {
         colorMap[i] >>= 8;
       }
     }
@@ -127,8 +127,8 @@ class TiffImage {
       if (!hasTag(TAG_ROWS_PER_STRIP)) {
         tileHeight = _readTag(p3, TAG_TILE_LENGTH, height);
       } else {
-        var l = _readTag(p3, TAG_ROWS_PER_STRIP);
-        var infinity = 1;
+        int l = _readTag(p3, TAG_ROWS_PER_STRIP);
+        int infinity = 1;
         infinity = (infinity << 32) - 1;
         if (l == infinity) {
           // 2^32 - 1 (effectively infinity, entire image is 1 strip)
@@ -199,7 +199,7 @@ class TiffImage {
           imageType = TYPE_RGB;
         } else {
           if (hasTag(TAG_YCBCR_SUBSAMPLING)) {
-            var v = tags[TAG_YCBCR_SUBSAMPLING].readValues(p3);
+            List<int> v = tags[TAG_YCBCR_SUBSAMPLING].readValues(p3);
             chromaSubH = v[0];
             chromaSubV = v[1];
           } else {
@@ -231,8 +231,8 @@ class TiffImage {
 
   Image decode(InputBuffer p) {
     image = Image(width, height);
-    for (var tileY = 0, ti = 0; tileY < tilesY; ++tileY) {
-      for (var tileX = 0; tileX < tilesX; ++tileX, ++ti) {
+    for (int tileY = 0, ti = 0; tileY < tilesY; ++tileY) {
+      for (int tileX = 0; tileX < tilesX; ++tileX, ++ti) {
         _decodeTile(p, tileX, tileY);
       }
     }
@@ -241,8 +241,8 @@ class TiffImage {
 
   HdrImage decodeHdr(InputBuffer p) {
     hdrImage = HdrImage.create(width, height, 4, HdrImage.HALF);
-    for (var tileY = 0, ti = 0; tileY < tilesY; ++tileY) {
-      for (var tileX = 0; tileX < tilesX; ++tileX, ++ti) {
+    for (int tileY = 0, ti = 0; tileY < tilesY; ++tileY) {
+      for (int tileX = 0; tileX < tilesX; ++tileX, ++ti) {
         _decodeTile(p, tileX, tileY);
       }
     }
@@ -259,14 +259,14 @@ class TiffImage {
       return;
     }
 
-    var tileIndex = tileY * tilesX + tileX;
+    int tileIndex = tileY * tilesX + tileX;
     p.offset = tileOffsets[tileIndex];
 
-    var outX = tileX * tileWidth;
-    var outY = tileY * tileHeight;
+    int outX = tileX * tileWidth;
+    int outY = tileY * tileHeight;
 
-    var byteCount = tileByteCounts[tileIndex];
-    var bytesInThisTile = tileWidth * tileHeight * samplesPerPixel;
+    int byteCount = tileByteCounts[tileIndex];
+    int bytesInThisTile = tileWidth * tileHeight * samplesPerPixel;
     if (bitsPerSample == 16) {
       bytesInThisTile *= 2;
     }
@@ -276,20 +276,20 @@ class TiffImage {
       if (compression == COMPRESSION_NONE) {
         bdata = p;
       } else if (compression == COMPRESSION_LZW) {
-        bdata = InputBuffer(Uint8List(bytesInThisTile));
-        var decoder = LzwDecoder();
+        bdata = InputBuffer(new Uint8List(bytesInThisTile));
+        LzwDecoder decoder = LzwDecoder();
         try {
-          decoder.decode(
-              InputBuffer.from(p, offset: 0, length: byteCount), bdata.buffer);
+          decoder.decode(new InputBuffer.from(p, offset: 0, length: byteCount),
+              bdata.buffer);
         } catch (e) {
           print(e);
         }
         // Horizontal Differencing Predictor
         if (predictor == 2) {
           int count;
-          for (var j = 0; j < tileHeight; j++) {
+          for (int j = 0; j < tileHeight; j++) {
             count = samplesPerPixel * (j * tileWidth + 1);
-            for (var i = samplesPerPixel, len = tileWidth * samplesPerPixel;
+            for (int i = samplesPerPixel, len = tileWidth * samplesPerPixel;
                 i < len;
                 i++) {
               bdata[count] += bdata[count - samplesPerPixel];
@@ -298,39 +298,41 @@ class TiffImage {
           }
         }
       } else if (compression == COMPRESSION_PACKBITS) {
-        bdata = InputBuffer(Uint8List(bytesInThisTile));
+        bdata = InputBuffer(new Uint8List(bytesInThisTile));
         _decodePackbits(p, bytesInThisTile, bdata.buffer);
       } else if (compression == COMPRESSION_DEFLATE) {
-        var data = p.toList(0, byteCount);
-        var outData = Inflate(data).getBytes();
+        List<int> data = p.toList(0, byteCount);
+        List<int> outData = Inflate(data).getBytes();
         bdata = InputBuffer(outData);
       } else if (compression == COMPRESSION_ZIP) {
-        var data = p.toList(0, byteCount);
-        var outData = ZLibDecoder().decodeBytes(data);
+        List<int> data = p.toList(0, byteCount);
+        List<int> outData = ZLibDecoder().decodeBytes(data);
         bdata = InputBuffer(outData);
       } else if (compression == COMPRESSION_OLD_JPEG) {
-        image ??= Image(width, height);
-        var data = p.toList(0, byteCount);
-        var tile = JpegDecoder().decodeImage(data);
+        if (image == null) {
+          image = Image(width, height);
+        }
+        List<int> data = p.toList(0, byteCount);
+        Image tile = JpegDecoder().decodeImage(data);
         _jpegToImage(tile, image, outX, outY, tileWidth, tileHeight);
         if (hdrImage != null) {
           hdrImage = HdrImage.fromImage(image);
         }
         return;
       } else {
-        throw ImageException('Unsupported Compression Type: $compression');
+        throw new ImageException('Unsupported Compression Type: $compression');
       }
 
       if (bdata == null) {
         return;
       }
 
-      var pi = 0;
-      for (var y = 0, py = outY; y < tileHeight && py < height; ++y, ++py) {
-        for (var x = 0, px = outX; x < tileWidth && px < width; ++x, ++px) {
+      int pi = 0;
+      for (int y = 0, py = outY; y < tileHeight && py < height; ++y, ++py) {
+        for (int x = 0, px = outX; x < tileWidth && px < width; ++x, ++px) {
           if (samplesPerPixel == 1) {
-            var gray = bdata[pi++];
-            var gray16 = gray;
+            int gray = bdata[pi++];
+            int gray16 = gray;
             // down-sample 16-bit to 8-bit..
             if (bitsPerSample == 16) {
               if (!p.bigEndian) {
@@ -347,7 +349,7 @@ class TiffImage {
             }
 
             if (hdrImage != null) {
-              var fg = gray16 / 0xffff;
+              double fg = gray16 / 0xffff;
               hdrImage.setRed(px, py, fg);
               hdrImage.setGreen(px, py, fg);
               hdrImage.setBlue(px, py, fg);
@@ -368,20 +370,20 @@ class TiffImage {
               image.setPixel(px, py, c);
             }
           } else if (samplesPerPixel == 2) {
-            var gray = bdata[pi++];
-            var gray16 = gray;
+            int gray = bdata[pi++];
+            int gray16 = gray;
             if (bitsPerSample == 16) {
               gray16 = gray16 << 8 | bdata[pi++];
             }
-            var alpha = bdata[pi++];
-            var alpha16 = alpha;
+            int alpha = bdata[pi++];
+            int alpha16 = alpha;
             if (bitsPerSample == 16) {
               alpha16 = alpha16 << 8 | bdata[pi++];
             }
 
             if (hdrImage != null) {
-              var fg = gray16 / 0xffff;
-              var fa = alpha16 / 0xffff;
+              double fg = gray16 / 0xffff;
+              double fa = alpha16 / 0xffff;
               hdrImage.setRed(px, py, fg);
               hdrImage.setGreen(px, py, fg);
               hdrImage.setBlue(px, py, fg);
@@ -389,24 +391,24 @@ class TiffImage {
             }
 
             if (image != null) {
-              var c = getColor(gray, gray, gray, alpha);
+              int c = getColor(gray, gray, gray, alpha);
               image.setPixel(px, py, c);
             }
           } else if (samplesPerPixel == 3) {
-            var r = bdata[pi++];
-            var r16 = r;
+            int r = bdata[pi++];
+            int r16 = r;
             if (bitsPerSample == 16) {
               r16 = r16 << 8 | bdata[pi++];
             }
 
-            var g = bdata[pi++];
-            var g16 = r;
+            int g = bdata[pi++];
+            int g16 = r;
             if (bitsPerSample == 16) {
               g16 = g16 << 8 | bdata[pi++];
             }
 
-            var b = bdata[pi++];
-            var b16 = r;
+            int b = bdata[pi++];
+            int b16 = r;
             if (bitsPerSample == 16) {
               b16 = b16 << 8 | bdata[pi++];
             }
@@ -419,30 +421,30 @@ class TiffImage {
             }
 
             if (image != null) {
-              var c = getColor(r, g, b, 255);
+              int c = getColor(r, g, b, 255);
               image.setPixel(px, py, c);
             }
           } else if (samplesPerPixel >= 4) {
-            var r = bdata[pi++];
-            var r16 = r;
+            int r = bdata[pi++];
+            int r16 = r;
             if (bitsPerSample == 16) {
               r16 = r16 << 8 | bdata[pi++];
             }
 
-            var g = bdata[pi++];
-            var g16 = g;
+            int g = bdata[pi++];
+            int g16 = g;
             if (bitsPerSample == 16) {
               g16 = g16 << 8 | bdata[pi++];
             }
 
-            var b = bdata[pi++];
-            var b16 = b;
+            int b = bdata[pi++];
+            int b16 = b;
             if (bitsPerSample == 16) {
               b16 = b16 << 8 | bdata[pi++];
             }
 
-            var a = bdata[pi++];
-            var a16 = a;
+            int a = bdata[pi++];
+            int a16 = a;
             if (bitsPerSample == 16) {
               a16 = a16 << 8 | bdata[pi++];
             }
@@ -455,23 +457,23 @@ class TiffImage {
             }
 
             if (image != null) {
-              var c = getColor(r, g, b, a);
+              int c = getColor(r, g, b, a);
               image.setPixel(px, py, c);
             }
           }
         }
       }
     } else {
-      throw ImageException('Unsupported bitsPerSample: $bitsPerSample');
+      throw new ImageException('Unsupported bitsPerSample: $bitsPerSample');
     }
   }
 
   void _jpegToImage(Image tile, Image image, int outX, int outY, int tileWidth,
       int tileHeight) {
-    var width = tileWidth;
-    var height = tileHeight;
-    for (var y = 0; y < height; y++) {
-      for (var x = 0; x < width; x++) {
+    int width = tileWidth;
+    int height = tileHeight;
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
         image.setPixel(x + outX, y + outY, tile.getPixel(x, y));
       }
     }
@@ -527,13 +529,13 @@ class TiffImage {
   }*/
 
   void _decodeBilevelTile(InputBuffer p, int tileX, int tileY) {
-    var tileIndex = tileY * tilesX + tileX;
+    int tileIndex = tileY * tilesX + tileX;
     p.offset = tileOffsets[tileIndex];
 
-    var outX = tileX * tileWidth;
-    var outY = tileY * tileHeight;
+    int outX = tileX * tileWidth;
+    int outY = tileY * tileHeight;
 
-    var byteCount = tileByteCounts[tileIndex];
+    int byteCount = tileByteCounts[tileIndex];
 
     InputBuffer bdata;
     if (compression == COMPRESSION_PACKBITS) {
@@ -545,67 +547,67 @@ class TiffImage {
       } else {
         bytesInThisTile = (tileWidth ~/ 8 + 1) * tileHeight;
       }
-      bdata = InputBuffer(Uint8List(tileWidth * tileHeight));
+      bdata = InputBuffer(new Uint8List(tileWidth * tileHeight));
       _decodePackbits(p, bytesInThisTile, bdata.buffer);
     } else if (compression == COMPRESSION_LZW) {
-      bdata = InputBuffer(Uint8List(tileWidth * tileHeight));
+      bdata = InputBuffer(new Uint8List(tileWidth * tileHeight));
 
-      var decoder = LzwDecoder();
-      decoder.decode(InputBuffer.from(p, length: byteCount), bdata.buffer);
+      LzwDecoder decoder = LzwDecoder();
+      decoder.decode(new InputBuffer.from(p, length: byteCount), bdata.buffer);
 
       // Horizontal Differencing Predictor
       if (predictor == 2) {
         int count;
-        for (var j = 0; j < height; j++) {
+        for (int j = 0; j < height; j++) {
           count = samplesPerPixel * (j * width + 1);
-          for (var i = samplesPerPixel; i < width * samplesPerPixel; i++) {
+          for (int i = samplesPerPixel; i < width * samplesPerPixel; i++) {
             bdata[count] += bdata[count - samplesPerPixel];
             count++;
           }
         }
       }
     } else if (compression == COMPRESSION_CCITT_RLE) {
-      bdata = InputBuffer(Uint8List(tileWidth * tileHeight));
+      bdata = InputBuffer(new Uint8List(tileWidth * tileHeight));
       try {
-        TiffFaxDecoder(fillOrder, tileWidth, tileHeight)
+        new TiffFaxDecoder(fillOrder, tileWidth, tileHeight)
             .decode1D(bdata, p, 0, tileHeight);
       } catch (_) {}
     } else if (compression == COMPRESSION_CCITT_FAX3) {
-      bdata = InputBuffer(Uint8List(tileWidth * tileHeight));
+      bdata = InputBuffer(new Uint8List(tileWidth * tileHeight));
       try {
-        TiffFaxDecoder(fillOrder, tileWidth, tileHeight)
+        new TiffFaxDecoder(fillOrder, tileWidth, tileHeight)
             .decode2D(bdata, p, 0, tileHeight, t4Options);
       } catch (_) {}
     } else if (compression == COMPRESSION_CCITT_FAX4) {
-      bdata = InputBuffer(Uint8List(tileWidth * tileHeight));
+      bdata = InputBuffer(new Uint8List(tileWidth * tileHeight));
       try {
-        TiffFaxDecoder(fillOrder, tileWidth, tileHeight)
+        new TiffFaxDecoder(fillOrder, tileWidth, tileHeight)
             .decodeT6(bdata, p, 0, tileHeight, t6Options);
       } catch (_) {}
     } else if (compression == COMPRESSION_ZIP) {
-      var data = p.toList(0, byteCount);
-      var outData = ZLibDecoder().decodeBytes(data);
+      List<int> data = p.toList(0, byteCount);
+      List<int> outData = ZLibDecoder().decodeBytes(data);
       bdata = InputBuffer(outData);
     } else if (compression == COMPRESSION_DEFLATE) {
-      var data = p.toList(0, byteCount);
-      var outData = Inflate(data).getBytes();
+      List<int> data = p.toList(0, byteCount);
+      List<int> outData = Inflate(data).getBytes();
       bdata = InputBuffer(outData);
     } else if (compression == COMPRESSION_NONE) {
       bdata = p;
     } else {
-      throw ImageException('Unsupported Compression Type: $compression');
+      throw new ImageException('Unsupported Compression Type: $compression');
     }
 
     if (bdata == null) {
       return;
     }
 
-    var br = TiffBitReader(bdata);
-    final white = isWhiteZero ? 0xff000000 : 0xffffffff;
-    final black = isWhiteZero ? 0xffffffff : 0xff000000;
+    TiffBitReader br = TiffBitReader(bdata);
+    final int white = isWhiteZero ? 0xff000000 : 0xffffffff;
+    final int black = isWhiteZero ? 0xffffffff : 0xff000000;
 
-    for (var y = 0, py = outY; y < tileHeight; ++y, ++py) {
-      for (var x = 0, px = outX; x < tileWidth; ++x, ++px) {
+    for (int y = 0, py = outY; y < tileHeight; ++y, ++py) {
+      for (int x = 0, px = outX; x < tileWidth; ++x, ++px) {
         if (br.readBits(1) == 0) {
           image.setPixel(px, py, black);
         } else {
@@ -618,20 +620,20 @@ class TiffImage {
 
   // Uncompress packbits compressed image data.
   void _decodePackbits(InputBuffer data, int arraySize, List<int> dst) {
-    var srcCount = 0;
-    var dstCount = 0;
+    int srcCount = 0;
+    int dstCount = 0;
 
     while (dstCount < arraySize) {
-      var b = uint8ToInt8(data[srcCount++]);
+      int b = uint8ToInt8(data[srcCount++]);
       if (b >= 0 && b <= 127) {
         // literal run packet
-        for (var i = 0; i < (b + 1); ++i) {
+        for (int i = 0; i < (b + 1); ++i) {
           dst[dstCount++] = data[srcCount++];
         }
       } else if (b <= -1 && b >= -127) {
         // 2 byte encoded run packet
-        var repeat = data[srcCount++];
-        for (var i = 0; i < (-b + 1); ++i) {
+        int repeat = data[srcCount++];
+        for (int i = 0; i < (-b + 1); ++i) {
           dst[dstCount++] = repeat;
         }
       } else {
@@ -656,96 +658,96 @@ class TiffImage {
   }
 
   // Compression types
-  static const COMPRESSION_NONE = 1;
-  static const COMPRESSION_CCITT_RLE = 2;
-  static const COMPRESSION_CCITT_FAX3 = 3;
-  static const COMPRESSION_CCITT_FAX4 = 4;
-  static const COMPRESSION_LZW = 5;
-  static const COMPRESSION_OLD_JPEG = 6;
-  static const COMPRESSION_JPEG = 7;
-  static const COMPRESSION_NEXT = 32766;
-  static const COMPRESSION_CCITT_RLEW = 32771;
-  static const COMPRESSION_PACKBITS = 32773;
-  static const COMPRESSION_THUNDERSCAN = 32809;
-  static const COMPRESSION_IT8CTPAD = 32895;
-  static const COMPRESSION_IT8LW = 32896;
-  static const COMPRESSION_IT8MP = 32897;
-  static const COMPRESSION_IT8BL = 32898;
-  static const COMPRESSION_PIXARFILM = 32908;
-  static const COMPRESSION_PIXARLOG = 32909;
-  static const COMPRESSION_DEFLATE = 32946;
-  static const COMPRESSION_ZIP = 8;
-  static const COMPRESSION_DCS = 32947;
-  static const COMPRESSION_JBIG = 34661;
-  static const COMPRESSION_SGILOG = 34676;
-  static const COMPRESSION_SGILOG24 = 34677;
-  static const COMPRESSION_JP2000 = 34712;
+  static const int COMPRESSION_NONE = 1;
+  static const int COMPRESSION_CCITT_RLE = 2;
+  static const int COMPRESSION_CCITT_FAX3 = 3;
+  static const int COMPRESSION_CCITT_FAX4 = 4;
+  static const int COMPRESSION_LZW = 5;
+  static const int COMPRESSION_OLD_JPEG = 6;
+  static const int COMPRESSION_JPEG = 7;
+  static const int COMPRESSION_NEXT = 32766;
+  static const int COMPRESSION_CCITT_RLEW = 32771;
+  static const int COMPRESSION_PACKBITS = 32773;
+  static const int COMPRESSION_THUNDERSCAN = 32809;
+  static const int COMPRESSION_IT8CTPAD = 32895;
+  static const int COMPRESSION_IT8LW = 32896;
+  static const int COMPRESSION_IT8MP = 32897;
+  static const int COMPRESSION_IT8BL = 32898;
+  static const int COMPRESSION_PIXARFILM = 32908;
+  static const int COMPRESSION_PIXARLOG = 32909;
+  static const int COMPRESSION_DEFLATE = 32946;
+  static const int COMPRESSION_ZIP = 8;
+  static const int COMPRESSION_DCS = 32947;
+  static const int COMPRESSION_JBIG = 34661;
+  static const int COMPRESSION_SGILOG = 34676;
+  static const int COMPRESSION_SGILOG24 = 34677;
+  static const int COMPRESSION_JP2000 = 34712;
 
   // Image types
-  static const TYPE_UNSUPPORTED = -1;
-  static const TYPE_BILEVEL = 0;
-  static const TYPE_GRAY_4BIT = 1;
-  static const TYPE_GRAY = 2;
-  static const TYPE_GRAY_ALPHA = 3;
-  static const TYPE_PALETTE = 4;
-  static const TYPE_RGB = 5;
-  static const TYPE_RGB_ALPHA = 6;
-  static const TYPE_YCBCR_SUB = 7;
-  static const TYPE_GENERIC = 8;
+  static const int TYPE_UNSUPPORTED = -1;
+  static const int TYPE_BILEVEL = 0;
+  static const int TYPE_GRAY_4BIT = 1;
+  static const int TYPE_GRAY = 2;
+  static const int TYPE_GRAY_ALPHA = 3;
+  static const int TYPE_PALETTE = 4;
+  static const int TYPE_RGB = 5;
+  static const int TYPE_RGB_ALPHA = 6;
+  static const int TYPE_YCBCR_SUB = 7;
+  static const int TYPE_GENERIC = 8;
 
   // Tag types
-  static const TAG_ARTIST = 315;
-  static const TAG_BITS_PER_SAMPLE = 258;
-  static const TAG_CELL_LENGTH = 265;
-  static const TAG_CELL_WIDTH = 264;
-  static const TAG_COLOR_MAP = 320;
-  static const TAG_COMPRESSION = 259;
-  static const TAG_DATE_TIME = 306;
-  static const TAG_EXIF_IFD = 34665;
-  static const TAG_EXTRA_SAMPLES = 338;
-  static const TAG_FILL_ORDER = 266;
-  static const TAG_FREE_BYTE_COUNTS = 289;
-  static const TAG_FREE_OFFSETS = 288;
-  static const TAG_GRAY_RESPONSE_CURVE = 291;
-  static const TAG_GRAY_RESPONSE_UNIT = 290;
-  static const TAG_HOST_COMPUTER = 316;
-  static const TAG_ICC_PROFILE = 34675;
-  static const TAG_IMAGE_DESCRIPTION = 270;
-  static const TAG_IMAGE_LENGTH = 257;
-  static const TAG_IMAGE_WIDTH = 256;
-  static const TAG_IPTC = 33723;
-  static const TAG_MAKE = 271;
-  static const TAG_MAX_SAMPLE_VALUE = 281;
-  static const TAG_MIN_SAMPLE_VALUE = 280;
-  static const TAG_MODEL = 272;
-  static const TAG_NEW_SUBFILE_TYPE = 254;
-  static const TAG_ORIENTATION = 274;
-  static const TAG_PHOTOMETRIC_INTERPRETATION = 262;
-  static const TAG_PHOTOSHOP = 34377;
-  static const TAG_PLANAR_CONFIGURATION = 284;
-  static const TAG_PREDICTOR = 317;
-  static const TAG_RESOLUTION_UNIT = 296;
-  static const TAG_ROWS_PER_STRIP = 278;
-  static const TAG_SAMPLES_PER_PIXEL = 277;
-  static const TAG_SOFTWARE = 305;
-  static const TAG_STRIP_BYTE_COUNTS = 279;
-  static const TAG_STRIP_OFFSETS = 273;
-  static const TAG_SUBFILE_TYPE = 255;
-  static const TAG_T4_OPTIONS = 292;
-  static const TAG_T6_OPTIONS = 293;
-  static const TAG_THRESHOLDING = 263;
-  static const TAG_TILE_WIDTH = 322;
-  static const TAG_TILE_LENGTH = 323;
-  static const TAG_TILE_OFFSETS = 324;
-  static const TAG_TILE_BYTE_COUNTS = 325;
-  static const TAG_XMP = 700;
-  static const TAG_X_RESOLUTION = 282;
-  static const TAG_Y_RESOLUTION = 283;
-  static const TAG_YCBCR_COEFFICIENTS = 529;
-  static const TAG_YCBCR_SUBSAMPLING = 530;
-  static const TAG_YCBCR_POSITIONING = 531;
+  static const int TAG_ARTIST = 315;
+  static const int TAG_BITS_PER_SAMPLE = 258;
+  static const int TAG_CELL_LENGTH = 265;
+  static const int TAG_CELL_WIDTH = 264;
+  static const int TAG_COLOR_MAP = 320;
+  static const int TAG_COMPRESSION = 259;
+  static const int TAG_DATE_TIME = 306;
+  static const int TAG_EXIF_IFD = 34665;
+  static const int TAG_EXTRA_SAMPLES = 338;
+  static const int TAG_FILL_ORDER = 266;
+  static const int TAG_FREE_BYTE_COUNTS = 289;
+  static const int TAG_FREE_OFFSETS = 288;
+  static const int TAG_GRAY_RESPONSE_CURVE = 291;
+  static const int TAG_GRAY_RESPONSE_UNIT = 290;
+  static const int TAG_HOST_COMPUTER = 316;
+  static const int TAG_ICC_PROFILE = 34675;
+  static const int TAG_IMAGE_DESCRIPTION = 270;
+  static const int TAG_IMAGE_LENGTH = 257;
+  static const int TAG_IMAGE_WIDTH = 256;
+  static const int TAG_IPTC = 33723;
+  static const int TAG_MAKE = 271;
+  static const int TAG_MAX_SAMPLE_VALUE = 281;
+  static const int TAG_MIN_SAMPLE_VALUE = 280;
+  static const int TAG_MODEL = 272;
+  static const int TAG_NEW_SUBFILE_TYPE = 254;
+  static const int TAG_ORIENTATION = 274;
+  static const int TAG_PHOTOMETRIC_INTERPRETATION = 262;
+  static const int TAG_PHOTOSHOP = 34377;
+  static const int TAG_PLANAR_CONFIGURATION = 284;
+  static const int TAG_PREDICTOR = 317;
+  static const int TAG_RESOLUTION_UNIT = 296;
+  static const int TAG_ROWS_PER_STRIP = 278;
+  static const int TAG_SAMPLES_PER_PIXEL = 277;
+  static const int TAG_SOFTWARE = 305;
+  static const int TAG_STRIP_BYTE_COUNTS = 279;
+  static const int TAG_STRIP_OFFSETS = 273;
+  static const int TAG_SUBFILE_TYPE = 255;
+  static const int TAG_T4_OPTIONS = 292;
+  static const int TAG_T6_OPTIONS = 293;
+  static const int TAG_THRESHOLDING = 263;
+  static const int TAG_TILE_WIDTH = 322;
+  static const int TAG_TILE_LENGTH = 323;
+  static const int TAG_TILE_OFFSETS = 324;
+  static const int TAG_TILE_BYTE_COUNTS = 325;
+  static const int TAG_XMP = 700;
+  static const int TAG_X_RESOLUTION = 282;
+  static const int TAG_Y_RESOLUTION = 283;
+  static const int TAG_YCBCR_COEFFICIENTS = 529;
+  static const int TAG_YCBCR_SUBSAMPLING = 530;
+  static const int TAG_YCBCR_POSITIONING = 531;
 
-  static const Map<int, String> TAG_NAME = {
+  static const Map<int, String> TAG_NAME = const {
     TAG_ARTIST: 'artist',
     TAG_BITS_PER_SAMPLE: 'bitsPerSample',
     TAG_CELL_LENGTH: 'cellLength',

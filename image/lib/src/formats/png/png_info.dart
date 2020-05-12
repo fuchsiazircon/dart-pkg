@@ -13,19 +13,17 @@ class PngInfo extends DecodeInfo {
   List<int> transparency;
   List<int> colorLut;
   double gamma;
-  @override
   int backgroundColor = 0x00ffffff;
-  String iCCPName = '';
+  String iCCPName = "";
   int iCCPCompression = 0;
   Uint8List iCCPData;
 
   // APNG extensions
-  @override
   int numFrames = 1;
   int repeat = 0;
-  final frames = <PngFrame>[];
+  List<PngFrame> frames = [];
 
-  final _idat = <int>[];
+  List<int> _idat = [];
 
   bool get isAnimated => frames.isNotEmpty;
 }

@@ -12,7 +12,7 @@ bool _doNothing(String from, String to) {
     return true;
   }
   if (p.isWithin(from, to)) {
-    throw ArgumentError('Cannot copy from $from to $to');
+    throw new ArgumentError('Cannot copy from $from to $to');
   }
   return false;
 }
@@ -30,15 +30,15 @@ Future<Null> copyPath(String from, String to) async {
   if (_doNothing(from, to)) {
     return;
   }
-  await Directory(to).create(recursive: true);
-  await for (final file in Directory(from).list(recursive: true)) {
+  await new Directory(to).create(recursive: true);
+  await for (final file in new Directory(from).list(recursive: true)) {
     final copyTo = p.join(to, p.relative(file.path, from: from));
     if (file is Directory) {
-      await Directory(copyTo).create(recursive: true);
+      await new Directory(copyTo).create(recursive: true);
     } else if (file is File) {
-      await File(file.path).copy(copyTo);
+      await new File(file.path).copy(copyTo);
     } else if (file is Link) {
-      await Link(copyTo).create(await file.target(), recursive: true);
+      await new Link(copyTo).create(await file.target(), recursive: true);
     }
   }
 }
@@ -56,15 +56,15 @@ void copyPathSync(String from, String to) {
   if (_doNothing(from, to)) {
     return;
   }
-  Directory(to).createSync(recursive: true);
-  for (final file in Directory(from).listSync(recursive: true)) {
+  new Directory(to).createSync(recursive: true);
+  for (final file in new Directory(from).listSync(recursive: true)) {
     final copyTo = p.join(to, p.relative(file.path, from: from));
     if (file is Directory) {
-      Directory(copyTo).createSync(recursive: true);
+      new Directory(copyTo).createSync(recursive: true);
     } else if (file is File) {
-      File(file.path).copySync(copyTo);
+      new File(file.path).copySync(copyTo);
     } else if (file is Link) {
-      Link(copyTo).createSync(file.targetSync(), recursive: true);
+      new Link(copyTo).createSync(file.targetSync(), recursive: true);
     }
   }
 }

@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:pedantic/pedantic.dart';
 import 'package:stack_trace/stack_trace.dart';
 
 import '../frontend/expect.dart';
@@ -23,11 +24,8 @@ import 'test.dart';
 
 /// A test in this isolate.
 class LocalTest extends Test {
-  @override
   final String name;
-  @override
   final Metadata metadata;
-  @override
   final Trace trace;
 
   /// Whether this is a test defined using `setUpAll()` or `tearDownAll()`.
@@ -53,13 +51,11 @@ class LocalTest extends Test {
       this.isScaffoldAll);
 
   /// Loads a single runnable instance of this test.
-  @override
   LiveTest load(Suite suite, {Iterable<Group> groups}) {
     var invoker = Invoker._(suite, this, groups: groups, guarded: _guarded);
     return invoker.liveTest;
   }
 
-  @override
   Test forPlatform(SuitePlatform platform) {
     if (!metadata.testOn.evaluate(platform)) return null;
     return LocalTest._(name, metadata.forPlatform(platform), _body, trace,
@@ -115,7 +111,7 @@ class Invoker {
     var counter = Zone.current[_counterKey] as _AsyncCounter;
     if (counter != null) return counter;
     throw StateError("Can't add or remove outstanding callbacks outside "
-        'of a test body.');
+        "of a test body.");
   }
 
   /// All the zones created by [waitForOutstandingCallbacks], in the order they
@@ -144,7 +140,7 @@ class Invoker {
 
   /// Runs [callback] in a zone where unhandled errors from [LiveTest]s are
   /// caught and dispatched to the appropriate [Invoker].
-  static T guard<T>(T Function() callback) =>
+  static T guard<T>(T callback()) =>
       runZoned(callback, zoneSpecification: ZoneSpecification(
           // Use [handleUncaughtError] rather than [onError] so we can
           // capture [zone] and with it the outstanding callback counter for
@@ -187,7 +183,7 @@ class Invoker {
   ///
   /// The [callback] may return a [Future]. Like all tear-downs, callbacks are
   /// run in the reverse of the order they're declared.
-  void addTearDown(dynamic Function() callback) {
+  void addTearDown(callback()) {
     if (closed) throw ClosedException();
 
     if (_test.isScaffoldAll) {
@@ -271,20 +267,15 @@ class Invoker {
     if (liveTest.isComplete) return;
     if (_timeoutTimer != null) _timeoutTimer.cancel();
 
-    const defaultTimeout = Duration(seconds: 30);
-    var timeout = liveTest.test.metadata.timeout.apply(defaultTimeout);
+    var timeout = liveTest.test.metadata.timeout.apply(Duration(seconds: 30));
     if (timeout == null) return;
-    String message() {
-      var message = 'Test timed out after ${niceDuration(timeout)}.';
-      if (timeout == defaultTimeout) {
-        message += ' See https://pub.dev/packages/test#timeouts';
-      }
-      return message;
-    }
-
     _timeoutTimer = _invokerZone.createTimer(timeout, () {
       _outstandingCallbackZones.last.run(() {
-        _handleError(Zone.current, TimeoutException(message(), timeout));
+        if (liveTest.isComplete) return;
+        _handleError(
+            Zone.current,
+            TimeoutException(
+                "Test timed out after ${niceDuration(timeout)}.", timeout));
       });
     });
   }
@@ -300,9 +291,9 @@ class Invoker {
       // Set the state explicitly so we don't get an extra error about the test
       // failing after being complete.
       _controller.setState(const State(Status.complete, Result.error));
-      throw 'This test was marked as skipped after it had already completed. '
-          'Make sure to use\n'
-          '[expectAsync] or the [completes] matcher when testing async code.';
+      throw "This test was marked as skipped after it had already completed. "
+          "Make sure to use\n"
+          "[expectAsync] or the [completes] matcher when testing async code.";
     }
 
     if (message != null) _controller.message(Message.skip(message));
@@ -314,7 +305,7 @@ class Invoker {
   void printOnFailure(String message) {
     message = message.trim();
     if (liveTest.state.result.isFailing) {
-      print('\n$message');
+      print("\n$message");
     } else {
       _printsOnFailure.add(message);
     }
@@ -349,13 +340,13 @@ class Invoker {
     zone.run(() => _outstandingCallbacks.complete());
 
     if (!liveTest.test.metadata.chainStackTraces) {
-      _printsOnFailure.add('Consider enabling the flag chain-stack-traces to '
-          'receive more detailed exceptions.\n'
+      _printsOnFailure.add("Consider enabling the flag chain-stack-traces to "
+          "receive more detailed exceptions.\n"
           "For example, 'pub run test --chain-stack-traces'.");
     }
 
     if (_printsOnFailure.isNotEmpty) {
-      print(_printsOnFailure.join('\n\n'));
+      print(_printsOnFailure.join("\n\n"));
       _printsOnFailure.clear();
     }
 
@@ -369,9 +360,9 @@ class Invoker {
 
     _handleError(
         zone,
-        'This test failed after it had already completed. Make sure to use '
-        '[expectAsync]\n'
-        'or the [completes] matcher when testing async code.',
+        "This test failed after it had already completed. Make sure to use "
+        "[expectAsync]\n"
+        "or the [completes] matcher when testing async code.",
         stackTrace);
   }
 
@@ -395,7 +386,8 @@ class Invoker {
           // corresponding [onStateChange], which violates the timing
           // guarantees.
           //
-          // Use the event loop over the microtask queue to avoid starvation.
+          // Using [new Future] also avoids starving the DOM or other
+          // microtask-level events.
           unawaited(Future(() async {
             await _test._body();
             await unclosable(_runTearDowns);
@@ -407,7 +399,7 @@ class Invoker {
 
           if (liveTest.state.result != Result.success &&
               _runCount < liveTest.test.metadata.retry + 1) {
-            _controller.message(Message.print('Retry: ${liveTest.test.name}'));
+            _controller.message(Message.print("Retry: ${liveTest.test.name}"));
             _onRun();
             return;
           }

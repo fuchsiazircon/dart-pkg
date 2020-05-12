@@ -17,17 +17,16 @@ part of quiver.async;
 /// Underflow errors happen when the socket feeding a buffer is finished while
 /// there are still blocked readers. Each reader will complete with this error.
 class UnderflowError extends Error {
+  final message;
+
   /// The [message] describes the underflow.
   UnderflowError([this.message]);
 
-  final String message;
-
-  @override
   String toString() {
     if (message != null) {
-      return 'StreamBuffer Underflow: $message';
+      return "StreamBuffer Underflow: $message";
     }
-    return 'StreamBuffer Underflow';
+    return "StreamBuffer Underflow";
   }
 }
 
@@ -36,7 +35,7 @@ class UnderflowError extends Error {
 ///
 /// Example usage:
 ///
-///     StreamBuffer<int> buffer = StreamBuffer();
+///     StreamBuffer<int> buffer = new StreamBuffer();
 ///     Socket.connect('127.0.0.1', 5555).then((sock) => sock.pipe(buffer));
 ///     buffer.read(100).then((bytes) {
 ///       // do something with 100 bytes;
@@ -45,17 +44,10 @@ class UnderflowError extends Error {
 /// Throws [UnderflowError] if [throwOnError] is true. Useful for unexpected
 /// [Socket] disconnects.
 class StreamBuffer<T> implements StreamConsumer<List<T>> {
-  /// Create a stream buffer with optional, soft [limit] to the amount of data
-  /// the buffer will hold before pausing the underlying stream. A limit of 0
-  /// means no buffer limits.
-  StreamBuffer({bool throwOnError = false, int limit = 0})
-      : _throwOnError = throwOnError,
-        _limit = limit;
-
+  List<T> _chunks = [];
   int _offset = 0;
   int _counter = 0; // sum(_chunks[*].length) - _offset
-  final List<T> _chunks = [];
-  final List<_ReaderInWaiting<List<T>>> _readers = [];
+  List<_ReaderInWaiting<List<T>>> _readers = [];
   StreamSubscription<List<T>> _sub;
 
   final bool _throwOnError;
@@ -79,12 +71,19 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
 
   bool get limited => _limit > 0;
 
+  /// Create a stream buffer with optional, soft [limit] to the amount of data
+  /// the buffer will hold before pausing the underlying stream. A limit of 0
+  /// means no buffer limits.
+  StreamBuffer({bool throwOnError: false, int limit: 0})
+      : this._throwOnError = throwOnError,
+        this._limit = limit;
+
   /// The amount of unread data buffered.
   int get buffered => _counter;
 
   List<T> _consume(int size) {
     var follower = 0;
-    var ret = List<T>(size);
+    var ret = new List<T>(size);
     var leftToRead = size;
     while (leftToRead > 0) {
       var chunk = _chunks.first;
@@ -92,7 +91,7 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
       var subsize = leftToRead > listCap ? listCap : leftToRead;
       if (chunk is List) {
         ret.setRange(follower, follower + subsize,
-            chunk.getRange(_offset, _offset + subsize));
+            (chunk as List<T>).getRange(_offset, _offset + subsize));
       } else {
         ret[follower] = chunk;
       }
@@ -100,7 +99,7 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
       _offset += subsize;
       _counter -= subsize;
       leftToRead -= subsize;
-      if (!(chunk is List && _offset < chunk.length)) {
+      if (chunk is! List || _offset >= (chunk as List).length) {
         _offset = 0;
         _chunks.removeAt(0);
       }
@@ -116,27 +115,27 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
   /// Throws [ArgumentError] if size is larger than optional buffer [limit].
   Future<List<T>> read(int size) {
     if (limited && size > limit) {
-      throw ArgumentError('Cannot read $size with limit $limit');
+      throw new ArgumentError("Cannot read $size with limit $limit");
     }
 
     // If we have enough data to consume and there are no other readers, then
     // we can return immediately.
     if (size <= buffered && _readers.isEmpty) {
-      return Future.value(_consume(size));
+      return new Future.value(_consume(size));
     }
-    final completer = Completer<List<T>>();
-    _readers.add(_ReaderInWaiting<List<T>>(size, completer));
+    final completer = new Completer<List<T>>();
+    _readers.add(new _ReaderInWaiting<List<T>>(size, completer));
     return completer.future;
   }
 
   @override
   Future addStream(Stream<List<T>> stream) {
-    var lastStream = _currentStream ?? stream;
+    var lastStream = _currentStream == null ? stream : _currentStream;
     if (_sub != null) {
       _sub.cancel();
     }
     _currentStream = stream;
-    final streamDone = Completer<Null>();
+    final streamDone = new Completer<Null>();
     _sub = stream.listen((items) {
       _chunks.addAll(items);
       _counter += items is List ? items.length : 1;
@@ -151,7 +150,7 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
     }, onDone: () {
       // User is piping in a new stream
       if (stream == lastStream && _throwOnError) {
-        _closed(UnderflowError());
+        _closed(new UnderflowError());
       }
       streamDone.complete();
     }, onError: (e, stack) {
@@ -161,7 +160,7 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
   }
 
   void _closed(e, [StackTrace stack]) {
-    for (final reader in _readers) {
+    for (var reader in _readers) {
       if (!reader.completer.isCompleted) {
         reader.completer.completeError(e, stack);
       }
@@ -169,20 +168,18 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
     _readers.clear();
   }
 
-  @override
   Future close() {
-    Future ret;
+    var ret;
     if (_sub != null) {
       ret = _sub.cancel();
       _sub = null;
     }
-    return ret ?? Future.value();
+    return ret is Future ? ret : new Future.value();
   }
 }
 
 class _ReaderInWaiting<T> {
-  _ReaderInWaiting(this.size, this.completer);
-
   int size;
   Completer<T> completer;
+  _ReaderInWaiting(this.size, this.completer);
 }

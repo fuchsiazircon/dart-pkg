@@ -1,36 +1,24 @@
 library xml.grammar;
 
-import 'package:petitparser/petitparser.dart';
-
-import 'entities/entity_mapping.dart';
-import 'production.dart';
-import 'utils/attribute_type.dart';
-import 'utils/exceptions.dart';
-import 'utils/token.dart';
+import 'package:petitparser/petitparser.dart' show Parser, Token;
+import 'package:xml/src/xml/production.dart';
+import 'package:xml/src/xml/utils/attribute_type.dart';
+import 'package:xml/src/xml/utils/exceptions.dart';
+import 'package:xml/src/xml/utils/token.dart';
 
 /// XML grammar definition with [TNode] and [TName].
 abstract class XmlGrammarDefinition<TNode, TName>
     extends XmlProductionDefinition {
-  XmlGrammarDefinition(XmlEntityMapping entityMapping) : super(entityMapping);
-
   // Callbacks used to build the XML AST.
   TNode createAttribute(TName name, String text, XmlAttributeType type);
-
   TNode createComment(String text);
-
   TNode createCDATA(String text);
-
   TNode createDoctype(String text);
-
   TNode createDocument(Iterable<TNode> children);
-
   TNode createElement(TName name, Iterable<TNode> attributes,
       Iterable<TNode> children, bool isSelfClosing);
-
   TNode createProcessing(String target, String text);
-
   TName createQualified(String name);
-
   TNode createText(String text);
 
   // Connects the productions and the XML AST callbacks.
@@ -85,14 +73,10 @@ abstract class XmlGrammarDefinition<TNode, TName>
                 name, attributes, children, children.isNotEmpty);
           } else {
             final Token token = list[4][2];
-            final lineAndColumn =
-                Token.lineAndColumnOf(token.buffer, token.start);
             throw XmlParserException(
                 'Expected </${list[1]}>, but found </${list[4][3]}>',
-                buffer: token.buffer,
-                position: token.start,
-                line: lineAndColumn[0],
-                column: lineAndColumn[1]);
+                token.line,
+                token.column);
           }
         }
       });

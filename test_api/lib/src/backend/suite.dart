@@ -48,9 +48,9 @@ class Suite {
   ///
   /// Unlike [GroupEntry.filter], this never returns `null`. If all entries are
   /// filtered out, it returns an empty suite.
-  Suite filter(bool Function(Test) callback) {
+  Suite filter(bool callback(Test test)) {
     var filtered = group.filter(callback);
-    filtered ??= Group.root([], metadata: metadata);
+    if (filtered == null) filtered = Group.root([], metadata: metadata);
     return Suite(filtered, platform, path: path);
   }
 

@@ -9,31 +9,32 @@ Image copyResizeCropSquare(Image src, int size) {
     throw ImageException('Invalid size');
   }
 
-  var height = size;
-  var width = size;
-  if (src.width < src.height) {
+  int height = size;
+  int width = size;
+  if (src.width < src.height){
     height = (size * (src.height / src.width)).toInt();
-  } else if (src.width > src.height) {
+  }
+  else if (src.width > src.height){
     width = (size * (src.width / src.height)).toInt();
   }
 
-  final dst = Image(size, size,
-      channels: src.channels, exif: src.exif, iccp: src.iccProfile);
+  Image dst = Image(size, size, channels: src.channels, exif: src.exif,
+      iccp: src.iccProfile);
 
-  var dy = src.height / height;
-  var dx = src.width / width;
+  double dy = src.height / height;
+  double dx = src.width / width;
 
-  final xOffset = ((width - size) ~/ 2);
-  final yOffset = ((height - size) ~/ 2);
+  int xOffset = ((width - size) ~/ 2);
+  int yOffset = ((height - size) ~/ 2);
 
   final scaleX = Int32List(size);
-  for (var x = 0; x < size; ++x) {
+  for (int x = 0; x < size; ++x) {
     scaleX[x] = ((x + xOffset) * dx).toInt();
   }
 
-  for (var y = 0; y < size; ++y) {
-    final y2 = ((y + yOffset) * dy).toInt();
-    for (var x = 0; x < size; ++x) {
+  for (int y = 0; y < size; ++y) {
+    int y2 = ((y + yOffset) * dy).toInt();
+    for (int x = 0; x < size; ++x) {
       dst.setPixel(x, y, src.getPixel(scaleX[x], y2));
     }
   }

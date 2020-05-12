@@ -59,7 +59,7 @@ class Rule extends FastHash {
   ///
   /// This contains all direct as well as transitive relationships. If A
   /// contains B which contains C, C's outerRules contains both B and A.
-  final Set<Rule> _implied = <Rule>{};
+  final Set<Rule> _implied = Set<Rule>();
 
   /// Marks [other] as implied by this one.
   ///
@@ -165,14 +165,14 @@ class Rule extends FastHash {
   /// on, directly or indirectly, including itself.
   Set<Rule> get allConstrainedRules {
     if (_allConstrainedRules == null) {
-      void visit(Rule rule) {
+      visit(Rule rule) {
         if (_allConstrainedRules.contains(rule)) return;
 
         _allConstrainedRules.add(rule);
         rule.constrainedRules.forEach(visit);
       }
 
-      _allConstrainedRules = {};
+      _allConstrainedRules = Set();
       visit(this);
     }
 
@@ -181,6 +181,5 @@ class Rule extends FastHash {
 
   Set<Rule> _allConstrainedRules;
 
-  @override
-  String toString() => '$id';
+  String toString() => "$id";
 }

@@ -5,7 +5,6 @@
 library dart_style.src.source_visitor;
 
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/standard_ast_factory.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/src/generated/source.dart';
@@ -81,10 +80,10 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// letter (so that we can distinguish them from SCREAMING_CAPS constants).
   static bool _looksLikeClassName(String name) {
     // Handle the weird lowercase corelib names.
-    if (name == 'bool') return true;
-    if (name == 'double') return true;
-    if (name == 'int') return true;
-    if (name == 'num') return true;
+    if (name == "bool") return true;
+    if (name == "double") return true;
+    if (name == "int") return true;
+    if (name == "num") return true;
 
     // TODO(rnystrom): A simpler implementation is to test against the regex
     // "_?[A-Z].*?[a-z]". However, that currently has much worse performance on
@@ -117,16 +116,13 @@ class SourceVisitor extends ThrowingAstVisitor {
     return false;
   }
 
-  static bool _isControlFlowElement(AstNode node) =>
-      node is IfElement || node is ForElement;
-
   /// The builder for the block that is currently being visited.
   ChunkBuilder builder;
 
   final DartFormatter _formatter;
 
   /// Cached line info for calculating blank lines.
-  final LineInfo _lineInfo;
+  LineInfo _lineInfo;
 
   /// The source being formatted.
   final SourceCode _source;
@@ -194,10 +190,6 @@ class SourceVisitor extends ThrowingAstVisitor {
   final Map<Token, Rule> _blockRules = {};
   final Map<Token, Chunk> _blockPreviousChunks = {};
 
-  /// Comments and new lines attached to tokens added here are suppressed
-  /// from the output.
-  final Set<Token> _suppressPrecedingCommentsAndNewLines = {};
-
   /// Initialize a newly created visitor to write source code representing
   /// the visited nodes to the given [writer].
   SourceVisitor(this._formatter, this._lineInfo, this._source) {
@@ -217,14 +209,13 @@ class SourceVisitor extends ThrowingAstVisitor {
     // Output trailing comments.
     writePrecedingCommentsAndNewlines(node.endToken.next);
 
-    assert(_constNesting == 0, 'Should have exited all const contexts.');
+    assert(_constNesting == 0, "Should have exited all const contexts.");
 
     // Finish writing and return the complete result.
     return builder.end();
   }
 
-  @override
-  void visitAdjacentStrings(AdjacentStrings node) {
+  visitAdjacentStrings(AdjacentStrings node) {
     // We generally want to indent adjacent strings because it can be confusing
     // otherwise when they appear in a list of expressions, like:
     //
@@ -293,8 +284,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitAnnotation(Annotation node) {
+  visitAnnotation(Annotation node) {
     token(node.atSign);
     visit(node.name);
     token(node.period);
@@ -317,8 +307,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// 4. Split between one or more positional arguments, trying to keep as many
   ///    on earlier lines as possible.
   /// 5. Split the named arguments each onto their own line.
-  @override
-  void visitArgumentList(ArgumentList node, {bool nestExpression = true}) {
+  visitArgumentList(ArgumentList node, {bool nestExpression = true}) {
     // Corner case: handle empty argument lists.
     if (node.arguments.isEmpty) {
       token(node.leftParenthesis);
@@ -344,8 +333,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (nestExpression) builder.unnest();
   }
 
-  @override
-  void visitAsExpression(AsExpression node) {
+  visitAsExpression(AsExpression node) {
     builder.startSpan();
     builder.nestExpression();
     visit(node.expression);
@@ -357,8 +345,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitAssertInitializer(AssertInitializer node) {
+  visitAssertInitializer(AssertInitializer node) {
     token(node.assertKeyword);
 
     var arguments = <Expression>[node.condition];
@@ -380,8 +367,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitAssertStatement(AssertStatement node) {
+  visitAssertStatement(AssertStatement node) {
     _simpleStatement(node, () {
       token(node.assertKeyword);
 
@@ -403,8 +389,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitAssignmentExpression(AssignmentExpression node) {
+  visitAssignmentExpression(AssignmentExpression node) {
     builder.nestExpression();
 
     visit(node.leftHandSide);
@@ -413,15 +398,13 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitAwaitExpression(AwaitExpression node) {
+  visitAwaitExpression(AwaitExpression node) {
     token(node.awaitKeyword);
     space();
     visit(node.expression);
   }
 
-  @override
-  void visitBinaryExpression(BinaryExpression node) {
+  visitBinaryExpression(BinaryExpression node) {
     builder.startSpan();
 
     // If a binary operator sequence appears immediately after a `=>`, don't
@@ -443,8 +426,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // precedence level, we will break all of them.
     var precedence = node.operator.type.precedence;
 
-    @override
-    void traverse(Expression e) {
+    traverse(Expression e) {
       if (e is BinaryExpression && e.operator.type.precedence == precedence) {
         traverse(e.leftOperand);
 
@@ -471,8 +453,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endRule();
   }
 
-  @override
-  void visitBlock(Block node) {
+  visitBlock(Block node) {
     // Treat empty blocks specially. In most cases, they are not allowed to
     // split. However, an empty block as the then statement of an if with an
     // else is always split.
@@ -534,8 +515,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitBlockFunctionBody(BlockFunctionBody node) {
+  visitBlockFunctionBody(BlockFunctionBody node) {
     // Space after the parameter list.
     space();
 
@@ -549,21 +529,18 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.block);
   }
 
-  @override
-  void visitBooleanLiteral(BooleanLiteral node) {
+  visitBooleanLiteral(BooleanLiteral node) {
     token(node.literal);
   }
 
-  @override
-  void visitBreakStatement(BreakStatement node) {
+  visitBreakStatement(BreakStatement node) {
     _simpleStatement(node, () {
       token(node.breakKeyword);
       visit(node.label, before: space);
     });
   }
 
-  @override
-  void visitCascadeExpression(CascadeExpression node) {
+  visitCascadeExpression(CascadeExpression node) {
     var splitIfOperandsSplit =
         node.cascadeSections.length > 1 || _isCollectionLike(node.target);
 
@@ -694,8 +671,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     return true;
   }
 
-  @override
-  void visitCatchClause(CatchClause node) {
+  visitCatchClause(CatchClause node) {
     token(node.onKeyword, after: space);
     visit(node.exceptionType);
 
@@ -717,8 +693,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.body);
   }
 
-  @override
-  void visitClassDeclaration(ClassDeclaration node) {
+  visitClassDeclaration(ClassDeclaration node) {
     visitMetadata(node.metadata);
 
     builder.nestExpression();
@@ -743,8 +718,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _endBody(node.rightBracket);
   }
 
-  @override
-  void visitClassTypeAlias(ClassTypeAlias node) {
+  visitClassTypeAlias(ClassTypeAlias node) {
     visitMetadata(node.metadata);
 
     _simpleStatement(node, () {
@@ -766,14 +740,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitComment(Comment node) => null;
+  visitComment(Comment node) => null;
 
-  @override
-  void visitCommentReference(CommentReference node) => null;
+  visitCommentReference(CommentReference node) => null;
 
-  @override
-  void visitCompilationUnit(CompilationUnit node) {
+  visitCompilationUnit(CompilationUnit node) {
     visit(node.scriptTag);
 
     // Put a blank line between the library tag and the other directives.
@@ -819,8 +790,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitConditionalExpression(ConditionalExpression node) {
+  visitConditionalExpression(ConditionalExpression node) {
     builder.nestExpression();
 
     // Start lazily so we don't force the operator to split if a line comment
@@ -854,8 +824,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitConfiguration(Configuration node) {
+  visitConfiguration(Configuration node) {
     token(node.ifKeyword);
     space();
     token(node.leftParenthesis);
@@ -875,8 +844,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.uri);
   }
 
-  @override
-  void visitConstructorDeclaration(ConstructorDeclaration node) {
+  visitConstructorDeclaration(ConstructorDeclaration node) {
     visitMetadata(node.metadata);
 
     modifier(node.externalKeyword);
@@ -929,7 +897,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       //           super();
       space();
       if (node.initializers.length > 1) {
-        _writeText(node.parameters.parameters.last.isOptional ? ' ' : '  ',
+        _writeText(node.parameters.parameters.last.isOptional ? " " : "  ",
             node.separator.offset);
       }
 
@@ -987,8 +955,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endRule();
   }
 
-  @override
-  void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
+  visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     builder.nestExpression();
 
     token(node.thisKeyword);
@@ -1000,30 +967,26 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitConstructorName(ConstructorName node) {
+  visitConstructorName(ConstructorName node) {
     visit(node.type);
     token(node.period);
     visit(node.name);
   }
 
-  @override
-  void visitContinueStatement(ContinueStatement node) {
+  visitContinueStatement(ContinueStatement node) {
     _simpleStatement(node, () {
       token(node.continueKeyword);
       visit(node.label, before: space);
     });
   }
 
-  @override
-  void visitDeclaredIdentifier(DeclaredIdentifier node) {
+  visitDeclaredIdentifier(DeclaredIdentifier node) {
     modifier(node.keyword);
     visit(node.type, after: space);
     visit(node.identifier);
   }
 
-  @override
-  void visitDefaultFormalParameter(DefaultFormalParameter node) {
+  visitDefaultFormalParameter(DefaultFormalParameter node) {
     visit(node.parameter);
     if (node.separator != null) {
       builder.startSpan();
@@ -1033,7 +996,7 @@ class SourceVisitor extends ThrowingAstVisitor {
         // Change the separator to "=".
         space();
         writePrecedingCommentsAndNewlines(node.separator);
-        _writeText('=', node.separator.offset);
+        _writeText("=", node.separator.offset);
       } else {
         // The '=' separator is preceded by a space, ":" is not.
         if (node.separator.type == TokenType.EQ) space();
@@ -1048,8 +1011,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitDoStatement(DoStatement node) {
+  visitDoStatement(DoStatement node) {
     builder.nestExpression();
     token(node.doKeyword);
     space();
@@ -1068,8 +1030,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitDottedName(DottedName node) {
+  visitDottedName(DottedName node) {
     for (var component in node.components) {
       // Write the preceding ".".
       if (component != node.components.first) {
@@ -1080,29 +1041,24 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitDoubleLiteral(DoubleLiteral node) {
+  visitDoubleLiteral(DoubleLiteral node) {
     token(node.literal);
   }
 
-  @override
-  void visitEmptyFunctionBody(EmptyFunctionBody node) {
+  visitEmptyFunctionBody(EmptyFunctionBody node) {
     token(node.semicolon);
   }
 
-  @override
-  void visitEmptyStatement(EmptyStatement node) {
+  visitEmptyStatement(EmptyStatement node) {
     token(node.semicolon);
   }
 
-  @override
-  void visitEnumConstantDeclaration(EnumConstantDeclaration node) {
+  visitEnumConstantDeclaration(EnumConstantDeclaration node) {
     visitMetadata(node.metadata);
     visit(node.name);
   }
 
-  @override
-  void visitEnumDeclaration(EnumDeclaration node) {
+  visitEnumDeclaration(EnumDeclaration node) {
     visitMetadata(node.metadata);
 
     token(node.enumKeyword);
@@ -1121,8 +1077,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _endBody(node.rightBracket, space: true);
   }
 
-  @override
-  void visitExportDirective(ExportDirective node) {
+  visitExportDirective(ExportDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
       token(node.keyword);
@@ -1137,8 +1092,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitExpressionFunctionBody(ExpressionFunctionBody node) {
+  visitExpressionFunctionBody(ExpressionFunctionBody node) {
     // Space after the parameter list.
     space();
 
@@ -1180,215 +1134,19 @@ class SourceVisitor extends ThrowingAstVisitor {
     token(node.semicolon);
   }
 
-  /// Synthesize a token with [type] to replace the given [operator].
-  ///
-  /// Offset, comments, and previous/next links are all preserved.
-  static Token _synthesizeToken(TokenType type, Token operator) =>
-      Token(type, operator.offset, operator.precedingComments)
-        ..previous = operator.previous
-        ..next = operator.next;
-
-  static Expression _realTargetOf(Expression expression) {
-    if (expression is PropertyAccess) {
-      return expression.realTarget;
-    } else if (expression is MethodInvocation) {
-      return expression.realTarget;
-    } else if (expression is IndexExpression) {
-      return expression.realTarget;
-    }
-    throw UnimplementedError('Unhandled ${expression.runtimeType}'
-        '($expression)');
-  }
-
-  /// Recursively insert [cascadeTarget] (the LHS of the cascade) into the
-  /// LHS of the assignment expression that used to be the cascade's RHS.
-  static Expression _insertCascadeTargetIntoExpression(
-      Expression expression, Expression cascadeTarget) {
-    // Base case: We've recursed as deep as possible.
-    if (expression == cascadeTarget) return cascadeTarget;
-
-    // Otherwise, copy `expression` and recurse into its LHS.
-    var expressionTarget = _realTargetOf(expression);
-    if (expression is PropertyAccess) {
-      return astFactory.propertyAccess(
-          _insertCascadeTargetIntoExpression(expressionTarget, cascadeTarget),
-          // If we've reached the end, replace the `..` operator with `.`
-          expressionTarget == cascadeTarget
-              ? _synthesizeToken(TokenType.PERIOD, expression.operator)
-              : expression.operator,
-          expression.propertyName);
-    } else if (expression is MethodInvocation) {
-      return astFactory.methodInvocation(
-          _insertCascadeTargetIntoExpression(expressionTarget, cascadeTarget),
-          // If we've reached the end, replace the `..` operator with `.`
-          expressionTarget == cascadeTarget
-              ? _synthesizeToken(TokenType.PERIOD, expression.operator)
-              : expression.operator,
-          expression.methodName,
-          expression.typeArguments,
-          expression.argumentList);
-    } else if (expression is IndexExpression) {
-      var question = expression.question;
-
-      // A null-aware cascade treats the `?` in `?..` as part of the token, but
-      // for a non-cascade index, it is a separate `?` token.
-      if (expression.period != null &&
-          expression.period.type == TokenType.QUESTION_PERIOD_PERIOD) {
-        question = _synthesizeToken(TokenType.QUESTION, expression.period);
-      }
-
-      return astFactory.indexExpressionForTarget2(
-          target: _insertCascadeTargetIntoExpression(
-              expressionTarget, cascadeTarget),
-          question: question,
-          leftBracket: expression.leftBracket,
-          index: expression.index,
-          rightBracket: expression.rightBracket);
-    }
-    throw UnimplementedError('Unhandled ${expression.runtimeType}'
-        '($expression)');
-  }
-
-  /// Parenthesize the target of the given statement's expression (assumed to
-  /// be a CascadeExpression) before removing the cascade.
-  void _fixCascadeByParenthesizingTarget(ExpressionStatement statement) {
-    CascadeExpression cascade = statement.expression;
-    assert(cascade.cascadeSections.length == 1);
-
-    // Write any leading comments and whitespace immediately, as they should
-    // precede the new opening parenthesis, but then prevent them from being
-    // written again after the parenthesis.
-    writePrecedingCommentsAndNewlines(cascade.target.beginToken);
-    _suppressPrecedingCommentsAndNewLines.add(cascade.target.beginToken);
-
-    var newTarget = astFactory.parenthesizedExpression(
-        Token(TokenType.OPEN_PAREN, 0)
-          ..previous = statement.beginToken.previous
-          ..next = cascade.target.beginToken,
-        cascade.target,
-        Token(TokenType.CLOSE_PAREN, 0)
-          ..previous = cascade.target.endToken
-          ..next = statement.semicolon);
-
-    // Finally, we can revisit a clone of this ExpressionStatement to actually
-    // remove the cascade.
-    visit(astFactory.expressionStatement(
-        astFactory.cascadeExpression(newTarget, cascade.cascadeSections),
-        statement.semicolon));
-  }
-
-  void _removeCascade(ExpressionStatement statement) {
-    var cascade = statement.expression as CascadeExpression;
-    var subexpression = cascade.cascadeSections.single;
-    builder.nestExpression();
-
-    if (subexpression is AssignmentExpression) {
-      // CascadeExpression("leftHandSide", "..",
-      //     AssignmentExpression("target", "=", "rightHandSide"))
-      //
-      // transforms to
-      //
-      // AssignmentExpression(
-      //     PropertyAccess("leftHandSide", ".", "target"),
-      //     "=",
-      //     "rightHandSide")
-      visit(astFactory.assignmentExpression(
-          _insertCascadeTargetIntoExpression(
-              subexpression.leftHandSide, cascade.target),
-          subexpression.operator,
-          subexpression.rightHandSide));
-    } else if (subexpression is MethodInvocation ||
-        subexpression is PropertyAccess) {
-      // CascadeExpression("leftHandSide", "..",
-      //     MethodInvocation("target", ".", "methodName", ...))
-      //
-      // transforms to
-      //
-      // MethodInvocation(
-      //     PropertyAccess("leftHandSide", ".", "target"),
-      //     ".",
-      //     "methodName", ...)
-      //
-      // And similarly for PropertyAccess expressions.
-      visit(_insertCascadeTargetIntoExpression(subexpression, cascade.target));
-    } else {
-      throw UnsupportedError(
-          '--fix-single-cascade-statements: subexpression of cascade '
-          '"$cascade" has unsupported type ${subexpression.runtimeType}.');
-    }
-
-    token(statement.semicolon);
-    builder.unnest();
-  }
-
-  /// Remove any unnecessary single cascade from the given expression statement,
-  /// which is assumed to contain a [CascadeExpression].
-  ///
-  /// Returns true after applying the fix, which involves visiting the nested
-  /// expression. Callers must visit the nested expression themselves
-  /// if-and-only-if this method returns false.
-  bool _fixSingleCascadeStatement(ExpressionStatement statement) {
-    var cascade = statement.expression as CascadeExpression;
-    if (cascade.cascadeSections.length != 1) return false;
-
-    var target = cascade.target;
-    if (target is AsExpression ||
-        target is AwaitExpression ||
-        target is BinaryExpression ||
-        target is ConditionalExpression ||
-        target is IsExpression ||
-        target is PostfixExpression ||
-        target is PrefixExpression) {
-      // In these cases, the cascade target needs to be parenthesized before
-      // removing the cascade, otherwise the semantics will change.
-      _fixCascadeByParenthesizingTarget(statement);
-      return true;
-    } else if (target is BooleanLiteral ||
-        target is FunctionExpression ||
-        target is IndexExpression ||
-        target is InstanceCreationExpression ||
-        target is IntegerLiteral ||
-        target is ListLiteral ||
-        target is NullLiteral ||
-        target is MethodInvocation ||
-        target is ParenthesizedExpression ||
-        target is PrefixedIdentifier ||
-        target is PropertyAccess ||
-        target is SimpleIdentifier ||
-        target is StringLiteral ||
-        target is ThisExpression) {
-      // OK to simply remove the cascade.
-      _removeCascade(statement);
-      return true;
-    } else {
-      // If we get here, some new syntax was added to the language that the fix
-      // does not yet support. Leave it as is.
-      return false;
-    }
-  }
-
-  @override
-  void visitExpressionStatement(ExpressionStatement node) {
-    if (_formatter.fixes.contains(StyleFix.singleCascadeStatements) &&
-        node.expression is CascadeExpression &&
-        _fixSingleCascadeStatement(node)) {
-      return;
-    }
-
+  visitExpressionStatement(ExpressionStatement node) {
     _simpleStatement(node, () {
       visit(node.expression);
     });
   }
 
-  @override
-  void visitExtendsClause(ExtendsClause node) {
+  visitExtendsClause(ExtendsClause node) {
     soloSplit();
     token(node.extendsKeyword);
     space();
     visit(node.superclass);
   }
 
-  @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
     visitMetadata(node.metadata);
 
@@ -1415,8 +1173,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _endBody(node.rightBracket);
   }
 
-  @override
-  void visitFieldDeclaration(FieldDeclaration node) {
+  visitFieldDeclaration(FieldDeclaration node) {
     visitMetadata(node.metadata);
 
     _simpleStatement(node, () {
@@ -1426,8 +1183,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitFieldFormalParameter(FieldFormalParameter node) {
+  visitFieldFormalParameter(FieldFormalParameter node) {
     visitParameterMetadata(node.metadata, () {
       _beginFormalParameter(node);
       token(node.keyword, after: space);
@@ -1440,8 +1196,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitFormalParameterList(FormalParameterList node,
+  visitFormalParameterList(FormalParameterList node,
       {bool nestExpression = true}) {
     // Corner case: empty parameter lists.
     if (node.parameters.isEmpty) {
@@ -1538,7 +1293,6 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (nestExpression) builder.unnest();
   }
 
-  @override
   void visitForElement(ForElement node) {
     // Treat a spread of a collection literal like a block in a for statement
     // and don't split after the for parts.
@@ -1575,16 +1329,10 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     if (!isSpreadBody) builder.endBlockArgumentNesting();
     builder.unnest();
-
-    // If a control flow element is nested inside another, force the outer one
-    // to split.
-    if (_isControlFlowElement(node.body)) builder.forceRules();
-
     builder.endRule();
   }
 
-  @override
-  void visitForStatement(ForStatement node) {
+  visitForStatement(ForStatement node) {
     builder.nestExpression();
     token(node.awaitKeyword, after: space);
     token(node.forKeyword);
@@ -1602,8 +1350,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _visitLoopBody(node.body);
   }
 
-  @override
-  void visitForEachPartsWithDeclaration(ForEachPartsWithDeclaration node) {
+  visitForEachPartsWithDeclaration(ForEachPartsWithDeclaration node) {
     // TODO(rnystrom): The formatting logic here is slightly different from
     // how parameter metadata is handled and from how variable metadata is
     // handled. I think what it does works better in the context of a for-in
@@ -1648,14 +1395,12 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.iterable);
   }
 
-  @override
-  void visitForEachPartsWithIdentifier(ForEachPartsWithIdentifier node) {
+  visitForEachPartsWithIdentifier(ForEachPartsWithIdentifier node) {
     visit(node.identifier);
     _visitForEachPartsFromIn(node);
   }
 
-  @override
-  void visitForPartsWithDeclarations(ForPartsWithDeclarations node) {
+  visitForPartsWithDeclarations(ForPartsWithDeclarations node) {
     // Nest split variables more so they aren't at the same level
     // as the rest of the loop clauses.
     builder.nestExpression();
@@ -1678,8 +1423,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _visitForPartsFromLeftSeparator(node);
   }
 
-  @override
-  void visitForPartsWithExpression(ForPartsWithExpression node) {
+  visitForPartsWithExpression(ForPartsWithExpression node) {
     visit(node.initialization);
     _visitForPartsFromLeftSeparator(node);
   }
@@ -1705,18 +1449,15 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitFunctionDeclaration(FunctionDeclaration node) {
+  visitFunctionDeclaration(FunctionDeclaration node) {
     _visitMemberDeclaration(node, node.functionExpression);
   }
 
-  @override
-  void visitFunctionDeclarationStatement(FunctionDeclarationStatement node) {
+  visitFunctionDeclarationStatement(FunctionDeclarationStatement node) {
     visit(node.functionDeclaration);
   }
 
-  @override
-  void visitFunctionExpression(FunctionExpression node) {
+  visitFunctionExpression(FunctionExpression node) {
     // Inside a function body is no longer in the surrounding const context.
     var oldConstNesting = _constNesting;
     _constNesting = 0;
@@ -1739,8 +1480,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _constNesting = oldConstNesting;
   }
 
-  @override
-  void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
+  visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
     // Try to keep the entire invocation one line.
     builder.startSpan();
     builder.nestExpression();
@@ -1753,8 +1493,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitFunctionTypeAlias(FunctionTypeAlias node) {
+  visitFunctionTypeAlias(FunctionTypeAlias node) {
     visitMetadata(node.metadata);
 
     if (_formatter.fixes.contains(StyleFix.functionTypedefs)) {
@@ -1784,8 +1523,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitFunctionTypedFormalParameter(FunctionTypedFormalParameter node) {
+  visitFunctionTypedFormalParameter(FunctionTypedFormalParameter node) {
     visitParameterMetadata(node.metadata, () {
       if (!_insideNewTypedefFix) {
         modifier(node.requiredKeyword);
@@ -1809,15 +1547,13 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitGenericFunctionType(GenericFunctionType node) {
+  visitGenericFunctionType(GenericFunctionType node) {
     _visitGenericFunctionType(node.returnType, node.functionKeyword, null,
         node.typeParameters, node.parameters);
     token(node.question);
   }
 
-  @override
-  void visitGenericTypeAlias(GenericTypeAlias node) {
+  visitGenericTypeAlias(GenericTypeAlias node) {
     visitNodes(node.metadata, between: newline, after: newline);
     _simpleStatement(node, () {
       _visitGenericTypeAliasHeader(node.typedefKeyword, node.name,
@@ -1829,12 +1565,10 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitHideCombinator(HideCombinator node) {
+  visitHideCombinator(HideCombinator node) {
     _visitCombinator(node.keyword, node.hiddenNames);
   }
 
-  @override
   void visitIfElement(IfElement node) {
     // Treat a chain of if-else elements as a single unit so that we don't
     // unnecessarily indent each subsequent section of the chain.
@@ -1886,7 +1620,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       beforeBlock(elseSpreadBracket, spreadRule, null);
     }
 
-    void visitChild(CollectionElement element, CollectionElement child) {
+    visitChild(CollectionElement element, CollectionElement child) {
       builder.nestExpression(indent: 2, now: true);
 
       // Treat a spread of a collection literal like a block in an if statement
@@ -1910,9 +1644,8 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     // Wrap the whole thing in a single rule. If a split happens inside the
     // condition or the then clause, we want the then and else clauses to split.
-    builder.startLazyRule();
+    builder.startRule();
 
-    var hasInnerControlFlow = false;
     for (var element in ifElements) {
       // The condition.
       token(element.ifKeyword);
@@ -1922,9 +1655,6 @@ class SourceVisitor extends ThrowingAstVisitor {
       token(element.rightParenthesis);
 
       visitChild(element, element.thenElement);
-      if (_isControlFlowElement(element.thenElement)) {
-        hasInnerControlFlow = true;
-      }
 
       // Handle this element's "else" keyword and prepare to write the element,
       // but don't write it. It will either be the next element in [ifElements]
@@ -1946,22 +1676,12 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     // Handle the final trailing else if there is one.
     var lastElse = ifElements.last.elseElement;
-    if (lastElse != null) {
-      visitChild(lastElse, lastElse);
+    if (lastElse != null) visitChild(lastElse, lastElse);
 
-      if (_isControlFlowElement(lastElse)) {
-        hasInnerControlFlow = true;
-      }
-    }
-
-    // If a control flow element is nested inside another, force the outer one
-    // to split.
-    if (hasInnerControlFlow) builder.forceRules();
     builder.endRule();
   }
 
-  @override
-  void visitIfStatement(IfStatement node) {
+  visitIfStatement(IfStatement node) {
     builder.nestExpression();
     token(node.ifKeyword);
     space();
@@ -1970,8 +1690,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     token(node.rightParenthesis);
     builder.unnest();
 
-    @override
-    void visitClause(Statement clause) {
+    visitClause(Statement clause) {
       if (clause is Block || clause is IfStatement) {
         space();
         visit(clause);
@@ -2014,13 +1733,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitImplementsClause(ImplementsClause node) {
+  visitImplementsClause(ImplementsClause node) {
     _visitCombinator(node.implementsKeyword, node.interfaces);
   }
 
-  @override
-  void visitImportDirective(ImportDirective node) {
+  visitImportDirective(ImportDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
       token(node.keyword);
@@ -2043,8 +1760,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitIndexExpression(IndexExpression node) {
+  visitIndexExpression(IndexExpression node) {
     builder.nestExpression();
 
     if (node.isCascaded) {
@@ -2072,7 +1788,6 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
 
     builder.startSpan(Cost.index);
-    token(node.question);
     token(node.leftBracket);
     soloZeroSplit();
     visit(node.index);
@@ -2080,8 +1795,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+  visitInstanceCreationExpression(InstanceCreationExpression node) {
     builder.startSpan();
 
     var includeKeyword = true;
@@ -2123,13 +1837,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitIntegerLiteral(IntegerLiteral node) {
+  visitIntegerLiteral(IntegerLiteral node) {
     token(node.literal);
   }
 
-  @override
-  void visitInterpolationExpression(InterpolationExpression node) {
+  visitInterpolationExpression(InterpolationExpression node) {
     builder.preventSplit();
     token(node.leftBracket);
     builder.startSpan();
@@ -2139,13 +1851,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endPreventSplit();
   }
 
-  @override
-  void visitInterpolationString(InterpolationString node) {
+  visitInterpolationString(InterpolationString node) {
     _writeStringLiteral(node.contents);
   }
 
-  @override
-  void visitIsExpression(IsExpression node) {
+  visitIsExpression(IsExpression node) {
     builder.startSpan();
     builder.nestExpression();
     visit(node.expression);
@@ -2158,20 +1868,17 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitLabel(Label node) {
+  visitLabel(Label node) {
     visit(node.label);
     token(node.colon);
   }
 
-  @override
-  void visitLabeledStatement(LabeledStatement node) {
+  visitLabeledStatement(LabeledStatement node) {
     _visitLabels(node.labels);
     visit(node.statement);
   }
 
-  @override
-  void visitLibraryDirective(LibraryDirective node) {
+  visitLibraryDirective(LibraryDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
       token(node.keyword);
@@ -2180,8 +1887,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitLibraryIdentifier(LibraryIdentifier node) {
+  visitLibraryIdentifier(LibraryIdentifier node) {
     visit(node.components.first);
     for (var component in node.components.skip(1)) {
       token(component.beginToken.previous); // "."
@@ -2189,8 +1895,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitListLiteral(ListLiteral node) {
+  visitListLiteral(ListLiteral node) {
     // Corner case: Splitting inside a list looks bad if there's only one
     // element, so make those more costly.
     var cost = node.elements.length <= 1 ? Cost.singleElementList : Cost.normal;
@@ -2198,8 +1903,7 @@ class SourceVisitor extends ThrowingAstVisitor {
         node, node.leftBracket, node.elements, node.rightBracket, cost);
   }
 
-  @override
-  void visitMapLiteralEntry(MapLiteralEntry node) {
+  visitMapLiteralEntry(MapLiteralEntry node) {
     builder.nestExpression();
     visit(node.key);
     token(node.separator);
@@ -2208,13 +1912,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unnest();
   }
 
-  @override
-  void visitMethodDeclaration(MethodDeclaration node) {
+  visitMethodDeclaration(MethodDeclaration node) {
     _visitMemberDeclaration(node, node);
   }
 
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
+  visitMethodInvocation(MethodInvocation node) {
     // If there's no target, this is a "bare" function call like "foo(1, 2)",
     // or a section in a cascade.
     //
@@ -2268,8 +1970,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     CallChainVisitor(this, node).visit();
   }
 
-  @override
-  void visitMixinDeclaration(MixinDeclaration node) {
+  visitMixinDeclaration(MixinDeclaration node) {
     visitMetadata(node.metadata);
 
     builder.nestExpression();
@@ -2308,19 +2009,16 @@ class SourceVisitor extends ThrowingAstVisitor {
     _endBody(node.rightBracket);
   }
 
-  @override
-  void visitNamedExpression(NamedExpression node) {
+  visitNamedExpression(NamedExpression node) {
     visitNamedArgument(node);
   }
 
-  @override
-  void visitNativeClause(NativeClause node) {
+  visitNativeClause(NativeClause node) {
     token(node.nativeKeyword);
     visit(node.name, before: space);
   }
 
-  @override
-  void visitNativeFunctionBody(NativeFunctionBody node) {
+  visitNativeFunctionBody(NativeFunctionBody node) {
     _simpleStatement(node, () {
       builder.nestExpression(now: true);
       soloSplit();
@@ -2330,18 +2028,15 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitNullLiteral(NullLiteral node) {
+  visitNullLiteral(NullLiteral node) {
     token(node.literal);
   }
 
-  @override
-  void visitOnClause(OnClause node) {
+  visitOnClause(OnClause node) {
     _visitCombinator(node.onKeyword, node.superclassConstraints);
   }
 
-  @override
-  void visitParenthesizedExpression(ParenthesizedExpression node) {
+  visitParenthesizedExpression(ParenthesizedExpression node) {
     builder.nestExpression();
     token(node.leftParenthesis);
     visit(node.expression);
@@ -2349,8 +2044,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     token(node.rightParenthesis);
   }
 
-  @override
-  void visitPartDirective(PartDirective node) {
+  visitPartDirective(PartDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
       token(node.keyword);
@@ -2359,8 +2053,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitPartOfDirective(PartOfDirective node) {
+  visitPartOfDirective(PartOfDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
       token(node.keyword);
@@ -2375,34 +2068,30 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitPostfixExpression(PostfixExpression node) {
+  visitPostfixExpression(PostfixExpression node) {
     visit(node.operand);
     token(node.operator);
   }
 
-  @override
-  void visitPrefixedIdentifier(PrefixedIdentifier node) {
+  visitPrefixedIdentifier(PrefixedIdentifier node) {
     CallChainVisitor(this, node).visit();
   }
 
-  @override
-  void visitPrefixExpression(PrefixExpression node) {
+  visitPrefixExpression(PrefixExpression node) {
     token(node.operator);
 
     // Edge case: put a space after "-" if the operand is "-" or "--" so we
     // don't merge the operators.
     var operand = node.operand;
     if (operand is PrefixExpression &&
-        (operand.operator.lexeme == '-' || operand.operator.lexeme == '--')) {
+        (operand.operator.lexeme == "-" || operand.operator.lexeme == "--")) {
       space();
     }
 
     visit(node.operand);
   }
 
-  @override
-  void visitPropertyAccess(PropertyAccess node) {
+  visitPropertyAccess(PropertyAccess node) {
     if (node.isCascaded) {
       token(node.operator);
       visit(node.propertyName);
@@ -2412,9 +2101,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     CallChainVisitor(this, node).visit();
   }
 
-  @override
-  void visitRedirectingConstructorInvocation(
-      RedirectingConstructorInvocation node) {
+  visitRedirectingConstructorInvocation(RedirectingConstructorInvocation node) {
     builder.startSpan();
 
     token(node.thisKeyword);
@@ -2425,69 +2112,52 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitRethrowExpression(RethrowExpression node) {
+  visitRethrowExpression(RethrowExpression node) {
     token(node.rethrowKeyword);
   }
 
-  @override
-  void visitReturnStatement(ReturnStatement node) {
+  visitReturnStatement(ReturnStatement node) {
     _simpleStatement(node, () {
       token(node.returnKeyword);
       visit(node.expression, before: space);
     });
   }
 
-  @override
-  void visitScriptTag(ScriptTag node) {
+  visitScriptTag(ScriptTag node) {
     // The lexeme includes the trailing newline. Strip it off since the
     // formatter ensures it gets a newline after it. Since the script tag must
     // come at the top of the file, we don't have to worry about preceding
     // comments or whitespace.
     _writeText(node.scriptTag.lexeme.trim(), node.offset);
-    twoNewlines();
+    newline();
   }
 
-  @override
-  void visitSetOrMapLiteral(SetOrMapLiteral node) {
+  visitSetOrMapLiteral(SetOrMapLiteral node) {
     _visitCollectionLiteral(
         node, node.leftBracket, node.elements, node.rightBracket);
   }
 
-  @override
-  void visitShowCombinator(ShowCombinator node) {
+  visitShowCombinator(ShowCombinator node) {
     _visitCombinator(node.keyword, node.shownNames);
   }
 
-  @override
-  void visitSimpleFormalParameter(SimpleFormalParameter node) {
+  visitSimpleFormalParameter(SimpleFormalParameter node) {
     visitParameterMetadata(node.metadata, () {
       _beginFormalParameter(node);
 
+      modifier(node.keyword);
       var hasType = node.type != null;
       if (_insideNewTypedefFix && !hasType) {
-        // Parameters can use "var" instead of "dynamic". Since we are inserting
-        // "dynamic" in that case, remove the "var".
-        if (node.keyword != null) {
-          if (node.keyword.type != Keyword.VAR) {
-            modifier(node.keyword);
-          } else {
-            // Keep any comment attached to "var".
-            writePrecedingCommentsAndNewlines(node.keyword);
-          }
-        }
-
         // In function declarations and the old typedef syntax, you can have a
         // parameter name without a type. In the new syntax, you can have a type
         // without a name. Add "dynamic" in that case.
 
         // Ensure comments on the identifier comes before the inserted type.
         token(node.identifier.token, before: () {
-          _writeText('dynamic', node.identifier.offset);
+          _writeText("dynamic", node.identifier.offset);
           split();
         });
       } else {
-        modifier(node.keyword);
         visit(node.type);
 
         if (hasType && node.identifier != null) split();
@@ -2499,31 +2169,26 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
+  visitSimpleIdentifier(SimpleIdentifier node) {
     token(node.token);
   }
 
-  @override
-  void visitSimpleStringLiteral(SimpleStringLiteral node) {
+  visitSimpleStringLiteral(SimpleStringLiteral node) {
     _writeStringLiteral(node.literal);
   }
 
-  @override
-  void visitSpreadElement(SpreadElement node) {
+  visitSpreadElement(SpreadElement node) {
     token(node.spreadOperator);
     visit(node.expression);
   }
 
-  @override
-  void visitStringInterpolation(StringInterpolation node) {
+  visitStringInterpolation(StringInterpolation node) {
     for (var element in node.elements) {
       visit(element);
     }
   }
 
-  @override
-  void visitSuperConstructorInvocation(SuperConstructorInvocation node) {
+  visitSuperConstructorInvocation(SuperConstructorInvocation node) {
     builder.startSpan();
 
     token(node.superKeyword);
@@ -2534,13 +2199,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
   }
 
-  @override
-  void visitSuperExpression(SuperExpression node) {
+  visitSuperExpression(SuperExpression node) {
     token(node.superKeyword);
   }
 
-  @override
-  void visitSwitchCase(SwitchCase node) {
+  visitSwitchCase(SwitchCase node) {
     _visitLabels(node.labels);
     token(node.keyword);
     space();
@@ -2555,8 +2218,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unindent();
   }
 
-  @override
-  void visitSwitchDefault(SwitchDefault node) {
+  visitSwitchDefault(SwitchDefault node) {
     _visitLabels(node.labels);
     token(node.keyword);
     token(node.colon);
@@ -2569,8 +2231,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.unindent();
   }
 
-  @override
-  void visitSwitchStatement(SwitchStatement node) {
+  visitSwitchStatement(SwitchStatement node) {
     builder.nestExpression();
     token(node.switchKeyword);
     space();
@@ -2591,8 +2252,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitSymbolLiteral(SymbolLiteral node) {
+  visitSymbolLiteral(SymbolLiteral node) {
     token(node.poundSign);
     var components = node.components;
     for (var component in components) {
@@ -2604,20 +2264,17 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
   }
 
-  @override
-  void visitThisExpression(ThisExpression node) {
+  visitThisExpression(ThisExpression node) {
     token(node.thisKeyword);
   }
 
-  @override
-  void visitThrowExpression(ThrowExpression node) {
+  visitThrowExpression(ThrowExpression node) {
     token(node.throwKeyword);
     space();
     visit(node.expression);
   }
 
-  @override
-  void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
+  visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
     visitMetadata(node.metadata);
 
     _simpleStatement(node, () {
@@ -2625,8 +2282,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitTryStatement(TryStatement node) {
+  visitTryStatement(TryStatement node) {
     token(node.tryKeyword);
     space();
     visit(node.body);
@@ -2635,20 +2291,17 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.finallyBlock);
   }
 
-  @override
-  void visitTypeArgumentList(TypeArgumentList node) {
+  visitTypeArgumentList(TypeArgumentList node) {
     _visitGenericList(node.leftBracket, node.rightBracket, node.arguments);
   }
 
-  @override
-  void visitTypeName(TypeName node) {
+  visitTypeName(TypeName node) {
     visit(node.name);
     visit(node.typeArguments);
     token(node.question);
   }
 
-  @override
-  void visitTypeParameter(TypeParameter node) {
+  visitTypeParameter(TypeParameter node) {
     visitParameterMetadata(node.metadata, () {
       visit(node.name);
       token(node.extendsKeyword, before: space, after: space);
@@ -2656,8 +2309,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     });
   }
 
-  @override
-  void visitTypeParameterList(TypeParameterList node) {
+  visitTypeParameterList(TypeParameterList node) {
     _metadataRules.add(MetadataRule());
 
     _visitGenericList(node.leftBracket, node.rightBracket, node.typeParameters);
@@ -2665,8 +2317,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _metadataRules.removeLast();
   }
 
-  @override
-  void visitVariableDeclaration(VariableDeclaration node) {
+  visitVariableDeclaration(VariableDeclaration node) {
     visit(node.name);
     if (node.initializer == null) return;
 
@@ -2690,8 +2341,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     _visitAssignment(node.equals, node.initializer, nest: hasMultipleVariables);
   }
 
-  @override
-  void visitVariableDeclarationList(VariableDeclarationList node) {
+  visitVariableDeclarationList(VariableDeclarationList node) {
     visitMetadata(node.metadata);
 
     // Allow but try to avoid splitting between the type and name.
@@ -2710,28 +2360,19 @@ class SourceVisitor extends ThrowingAstVisitor {
     // possible, we split after *every* declaration so that each is on its own
     // line.
     builder.startRule();
-
-    // If there are multiple declarations split across lines, then we want any
-    // blocks in the initializers to indent past the variables.
-    if (node.variables.length > 1) builder.startBlockArgumentNesting();
-
     visitCommaSeparatedNodes(node.variables, between: split);
-
-    if (node.variables.length > 1) builder.endBlockArgumentNesting();
-
     builder.endRule();
+
     _endPossibleConstContext(node.keyword);
   }
 
-  @override
-  void visitVariableDeclarationStatement(VariableDeclarationStatement node) {
+  visitVariableDeclarationStatement(VariableDeclarationStatement node) {
     _simpleStatement(node, () {
       visit(node.variables);
     });
   }
 
-  @override
-  void visitWhileStatement(WhileStatement node) {
+  visitWhileStatement(WhileStatement node) {
     builder.nestExpression();
     token(node.whileKeyword);
     space();
@@ -2744,13 +2385,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     _visitLoopBody(node.body);
   }
 
-  @override
-  void visitWithClause(WithClause node) {
+  visitWithClause(WithClause node) {
     _visitCombinator(node.withKeyword, node.mixinTypes);
   }
 
-  @override
-  void visitYieldStatement(YieldStatement node) {
+  visitYieldStatement(YieldStatement node) {
     _simpleStatement(node, () {
       token(node.yieldKeyword);
       token(node.star);
@@ -2761,7 +2400,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   /// Visit a [node], and if not null, optionally preceded or followed by the
   /// specified functions.
-  void visit(AstNode node, {void Function() before, void Function() after}) {
+  void visit(AstNode node, {void before(), void after()}) {
     if (node == null) return;
 
     if (before != null) before();
@@ -2797,7 +2436,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// Unlike other annotations, these are allowed to stay on the same line as
   /// the parameter.
   void visitParameterMetadata(
-      NodeList<Annotation> metadata, void Function() visitParameter) {
+      NodeList<Annotation> metadata, void visitParameter()) {
     if (metadata == null || metadata.isEmpty) {
       visitParameter();
       return;
@@ -2980,7 +2619,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// If [beforeBody] is provided, it is invoked before the body is visited.
   void _visitBody(TypeParameterList typeParameters,
       FormalParameterList parameters, FunctionBody body,
-      [void Function() beforeBody]) {
+      [beforeBody()]) {
     // If the body is "=>", add an extra level of indentation around the
     // parameters and a rule that spans the parameters and the "=>". This
     // ensures that if the parameters wrap, they wrap more deeply than the "=>"
@@ -3060,10 +2699,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   /// Visit a list of [nodes] if not null, optionally separated and/or preceded
   /// and followed by the given functions.
-  void visitNodes(Iterable<AstNode> nodes,
-      {void Function() before,
-      void Function() between,
-      void Function() after}) {
+  void visitNodes(Iterable<AstNode> nodes, {before(), between(), after()}) {
     if (nodes == null || nodes.isEmpty) return;
 
     if (before != null) before();
@@ -3078,11 +2714,10 @@ class SourceVisitor extends ThrowingAstVisitor {
   }
 
   /// Visit a comma-separated list of [nodes] if not null.
-  void visitCommaSeparatedNodes(Iterable<AstNode> nodes,
-      {void Function() between}) {
+  void visitCommaSeparatedNodes(Iterable<AstNode> nodes, {between()}) {
     if (nodes == null || nodes.isEmpty) return;
 
-    between ??= space;
+    if (between == null) between = space;
 
     var first = true;
     for (var node in nodes) {
@@ -3092,7 +2727,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       visit(node);
 
       // The comma after the node.
-      if (node.endToken.next.lexeme == ',') token(node.endToken.next);
+      if (node.endToken.next.lexeme == ",") token(node.endToken.next);
     }
   }
 
@@ -3295,7 +2930,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (functionKeyword != null) {
       token(functionKeyword);
     } else {
-      _writeText('Function', functionKeywordPosition);
+      _writeText("Function", functionKeywordPosition);
     }
 
     builder.unnest();
@@ -3326,7 +2961,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (equals != null) {
       token(equals);
     } else {
-      _writeText('=', equalsPosition);
+      _writeText("=", equalsPosition);
     }
 
     builder.endRule();
@@ -3413,7 +3048,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// This only looks for comments at the element boundary. Comments within an
   /// element are ignored.
   bool _containsLineComments(Iterable<AstNode> elements, Token rightBracket) {
-    bool hasLineCommentBefore(token) {
+    hasLineCommentBefore(token) {
       var comment = token.precedingComments;
       for (; comment != null; comment = comment.next) {
         if (comment.type == TokenType.SINGLE_LINE_COMMENT) return true;
@@ -3466,7 +3101,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// split.
   void _endLiteralBody(Token rightBracket,
       {Rule ignoredRule, bool forceSplit}) {
-    forceSplit ??= false;
+    if (forceSplit == null) forceSplit = false;
 
     // Put comments before the closing delimiter inside the block.
     var hasLeadingNewline = writePrecedingCommentsAndNewlines(rightBracket);
@@ -3534,7 +3169,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   ///
   /// Handles nesting if a line break occurs in the statement and writes the
   /// terminating semicolon. Invokes [body] which should write statement itself.
-  void _simpleStatement(AstNode node, void Function() body) {
+  void _simpleStatement(AstNode node, body()) {
     builder.nestExpression();
     body();
 
@@ -3708,7 +3343,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// Does nothing if [token] is `null`. If [before] is given, it will be
   /// executed before the token is outout. Likewise, [after] will be called
   /// after the token is output.
-  void token(Token token, {void Function() before, void Function() after}) {
+  void token(Token token, {before(), after()}) {
     if (token == null) return;
 
     writePrecedingCommentsAndNewlines(token);
@@ -3734,9 +3369,6 @@ class SourceVisitor extends ThrowingAstVisitor {
       return false;
     }
 
-    // If the token's comments are being moved by a fix, do not write them here.
-    if (_suppressPrecedingCommentsAndNewLines.contains(token)) return false;
-
     var previousLine = _endLine(token.previous);
     var tokenLine = _startLine(token);
 
@@ -3760,7 +3392,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       var linesBefore = commentLine - previousLine;
       var flushLeft = _startColumn(comment) == 1;
 
-      if (text.startsWith('///') && !text.startsWith('////')) {
+      if (text.startsWith("///") && !text.startsWith("////")) {
         // Line doc comments are always indented even if they were flush left.
         flushLeft = false;
 

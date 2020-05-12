@@ -23,7 +23,7 @@ class Deflate {
   Deflate(List<int> bytes,
       {int level = DEFAULT_COMPRESSION, int flush = FINISH, dynamic output})
       : _input = InputStream(bytes),
-        _output = output ?? OutputStream() {
+        _output = output != null ? output : OutputStream() {
     crc32 = 0;
     _init(level);
     _deflate(flush);
@@ -31,7 +31,7 @@ class Deflate {
 
   Deflate.buffer(this._input,
       {int level = DEFAULT_COMPRESSION, int flush = FINISH, dynamic output})
-      : _output = output ?? OutputStream() {
+      : _output = output != null ? output : OutputStream() {
     crc32 = 0;
     _init(level);
     _deflate(flush);
@@ -44,14 +44,14 @@ class Deflate {
   /// Get the resulting compressed bytes.
   List<int> getBytes() {
     _flushPending();
-    return _output.getBytes() as List<int>;
+    return _output.getBytes();
   }
 
   /// Get the resulting compressed bytes without storing the resulting data to
   /// minimize memory usage.
   List<int> takeBytes() {
     _flushPending();
-    final bytes = _output.getBytes() as List<int>;
+    List<int> bytes = _output.getBytes();
     _output.clear();
     return bytes;
   }
@@ -160,7 +160,7 @@ class Deflate {
     if (!_input.isEOS ||
         _lookAhead != 0 ||
         (flush != NO_FLUSH && _status != FINISH_STATE)) {
-      var bstate = -1;
+      int bstate = -1;
       switch (_config.function) {
         case STORED:
           bstate = _deflateStored(flush);
@@ -198,7 +198,7 @@ class Deflate {
           // For a full flush, this empty block will be recognized
           // as a special marker by inflate_sync().
           if (flush == FULL_FLUSH) {
-            for (var i = 0; i < _hashSize; i++) {
+            for (int i = 0; i < _hashSize; i++) {
               // forget history
               _head[i] = 0;
             }
@@ -220,7 +220,7 @@ class Deflate {
     _actualWindowSize = 2 * _windowSize;
 
     _head[_hashSize - 1] = 0;
-    for (var i = 0; i < _hashSize - 1; i++) {
+    for (int i = 0; i < _hashSize - 1; i++) {
       _head[i] = 0;
     }
 
@@ -253,13 +253,13 @@ class Deflate {
 
   void _initBlock() {
     // Initialize the trees.
-    for (var i = 0; i < L_CODES; i++) {
+    for (int i = 0; i < L_CODES; i++) {
       _dynamicLengthTree[i * 2] = 0;
     }
-    for (var i = 0; i < D_CODES; i++) {
+    for (int i = 0; i < D_CODES; i++) {
       _dynamicDistTree[i * 2] = 0;
     }
-    for (var i = 0; i < BL_CODES; i++) {
+    for (int i = 0; i < BL_CODES; i++) {
       _bitLengthTree[i * 2] = 0;
     }
 
@@ -273,8 +273,8 @@ class Deflate {
   /// when the heap property is re-established (each father smaller than its
   /// two sons).
   void _pqdownheap(Uint16List tree, int k) {
-    var v = _heap[k];
-    var j = k << 1; // left son of k
+    int v = _heap[k];
+    int j = k << 1; // left son of k
     while (j <= _heapLen) {
       // Set j to the smallest of the two sons:
       if (j < _heapLen && _smaller(tree, _heap[j + 1], _heap[j], _depth)) {
@@ -303,12 +303,12 @@ class Deflate {
   /// in the bit length tree.
   void _scanTree(Uint16List tree, int max_code) {
     int n; // iterates over all tree elements
-    var prevlen = -1; // last emitted length
+    int prevlen = -1; // last emitted length
     int curlen; // length of current code
-    var nextlen = tree[0 * 2 + 1]; // length of next code
-    var count = 0; // repeat count of the current code
-    var max_count = 7; // max repeat count
-    var min_count = 4; // min repeat count
+    int nextlen = tree[0 * 2 + 1]; // length of next code
+    int count = 0; // repeat count of the current code
+    int max_count = 7; // max repeat count
+    int min_count = 4; // min repeat count
 
     if (nextlen == 0) {
       max_count = 138;
@@ -397,12 +397,12 @@ class Deflate {
   /// bl_tree.
   void _sendTree(Uint16List tree, int max_code) {
     int n; // iterates over all tree elements
-    var prevlen = -1; // last emitted length
+    int prevlen = -1; // last emitted length
     int curlen; // length of current code
-    var nextlen = tree[0 * 2 + 1]; // length of next code
-    var count = 0; // repeat count of the current code
-    var max_count = 7; // max repeat count
-    var min_count = 4; // min repeat count
+    int nextlen = tree[0 * 2 + 1]; // length of next code
+    int count = 0; // repeat count of the current code
+    int max_count = 7; // max repeat count
+    int min_count = 4; // min repeat count
 
     if (nextlen == 0) {
       max_count = 138;
@@ -471,9 +471,9 @@ class Deflate {
   }
 
   void _sendBits(int value_Renamed, int length) {
-    var len = length;
+    int len = length;
     if (_numValidBits > BUF_SIZE - len) {
-      var val = value_Renamed;
+      int val = value_Renamed;
       _bitBuffer = (_bitBuffer | (((val << _numValidBits) & 0xffff)));
       _putShort(_bitBuffer);
       _bitBuffer = (_rshift(val, (BUF_SIZE - _numValidBits)));
@@ -535,8 +535,8 @@ class Deflate {
 
     if ((_lastLit & 0x1fff) == 0 && _level > 2) {
       // Compute an upper bound for the compressed length
-      var out_length = _lastLit * 8;
-      var in_length = _strStart - _blockStart;
+      int out_length = _lastLit * 8;
+      int in_length = _strStart - _blockStart;
       int dcode;
       for (dcode = 0; dcode < D_CODES; dcode++) {
         out_length = (out_length +
@@ -559,7 +559,7 @@ class Deflate {
   void _compressBlock(List<int> ltree, List<int> dtree) {
     int dist; // distance of matched string
     int lc; // match length or unmatched char (if dist == 0)
-    var lx = 0; // running index in l_buf
+    int lx = 0; // running index in l_buf
     int code; // the code to send
     int extra; // number of extra bits to send
 
@@ -606,9 +606,9 @@ class Deflate {
   /// IN assertion: the fields freq of dyn_ltree are set and the total of all
   /// frequencies does not exceed 64K (to fit in an int on 16 bit machines).
   void setDataType() {
-    var n = 0;
-    var ascii_freq = 0;
-    var bin_freq = 0;
+    int n = 0;
+    int ascii_freq = 0;
+    int bin_freq = 0;
     while (n < 7) {
       bin_freq += _dynamicLengthTree[n * 2];
       n++;
@@ -679,7 +679,7 @@ class Deflate {
   int _deflateStored(int flush) {
     // Stored blocks are limited to 0xffff bytes, pending_buf is limited
     // to pending_buf_size, and each stored block has a 5 byte header:
-    var maxBlockSize = 0xffff;
+    int maxBlockSize = 0xffff;
 
     if (maxBlockSize > _pendingBufferSize - 5) {
       maxBlockSize = _pendingBufferSize - 5;
@@ -704,7 +704,7 @@ class Deflate {
       _lookAhead = 0;
 
       // Emit a stored block if pendingBuffer will be full:
-      var maxStart = _blockStart + maxBlockSize;
+      int maxStart = _blockStart + maxBlockSize;
 
       if (_strStart >= maxStart) {
         _lookAhead = (_strStart - maxStart);
@@ -735,7 +735,7 @@ class Deflate {
   void _trFlushBlock(int buf, int storedLen, bool eof) {
     int optLenb;
     int staticLenb;
-    var max_blindex = 0; // index of last bit length code of non zero freq
+    int max_blindex = 0; // index of last bit length code of non zero freq
 
     // Build the Huffman trees unless a stored block is forced
     if (_level > 0) {
@@ -804,7 +804,7 @@ class Deflate {
   void _fillWindow() {
     do {
       // Amount of free space at the end of the window.
-      var more = (_actualWindowSize - _lookAhead - _strStart);
+      int more = (_actualWindowSize - _lookAhead - _strStart);
 
       // Deal with 64K limit:
       if (more == 0 && _strStart == 0 && _lookAhead == 0) {
@@ -825,17 +825,17 @@ class Deflate {
         // later. (Using level 0 permanently is not an optimal usage of
         // zlib, so we don't care about this pathological case.)
 
-        var n = _hashSize;
-        var p = n;
+        int n = _hashSize;
+        int p = n;
         do {
-          var m = (_head[--p] & 0xffff);
+          int m = (_head[--p] & 0xffff);
           _head[p] = (m >= _windowSize ? (m - _windowSize) : 0);
         } while (--n != 0);
 
         n = _windowSize;
         p = n;
         do {
-          var m = (_prev[--p] & 0xffff);
+          int m = (_prev[--p] & 0xffff);
           _prev[p] = (m >= _windowSize ? (m - _windowSize) : 0);
           // If n is not on any hash chain, prev[n] is garbage but
           // its value will never be used.
@@ -859,7 +859,7 @@ class Deflate {
       // Otherwise, window_size == 2*WSIZE so more >= 2.
       // If there was sliding, more >= WSIZE. So in all cases, more >= 2.
 
-      var n = _readBuf(_window, _strStart + _lookAhead, more);
+      int n = _readBuf(_window, _strStart + _lookAhead, more);
       _lookAhead += n;
 
       // Initialize the hash value now that we have some input:
@@ -881,7 +881,7 @@ class Deflate {
   /// strings in the dictionary only for unmatched strings or for short
   /// matches. It is used only for the fast compression options.
   int _deflateFast(int flush) {
-    var hash_head = 0; // head of the hash chain
+    int hash_head = 0; // head of the hash chain
     bool bflush; // set if current block must be flushed
 
     while (true) {
@@ -983,7 +983,7 @@ class Deflate {
   /// evaluation for matches: a match is finally adopted only if there is
   /// no better match at the next window position.
   int _deflateSlow(int flush) {
-    var hash_head = 0; // head of hash chain
+    int hash_head = 0; // head of hash chain
     bool bflush; // set if current block must be flushed
 
     // Process the input block.
@@ -1046,7 +1046,7 @@ class Deflate {
       // If there was a match at the previous step and the current
       // match is not better, output the previous match:
       if (_prevLength >= MIN_MATCH && _matchLength <= _prevLength) {
-        var max_insert = _strStart + _lookAhead - MIN_MATCH;
+        int max_insert = _strStart + _lookAhead - MIN_MATCH;
         // Do not insert strings in hash table beyond this.
 
         bflush = _trTally(_strStart - 1 - _prevMatch, _prevLength - MIN_MATCH);
@@ -1107,24 +1107,24 @@ class Deflate {
   }
 
   int _longestMatch(int cur_match) {
-    var chain_length = _config.maxChain; // max hash chain length
-    var scan = _strStart; // current string
+    int chain_length = _config.maxChain; // max hash chain length
+    int scan = _strStart; // current string
     int match; // matched string
     int len; // length of current match
-    var best_len = _prevLength; // best match length so far
-    var limit = _strStart > (_windowSize - MIN_LOOKAHEAD)
+    int best_len = _prevLength; // best match length so far
+    int limit = _strStart > (_windowSize - MIN_LOOKAHEAD)
         ? _strStart - (_windowSize - MIN_LOOKAHEAD)
         : 0;
-    var nice_match = _config.niceLength;
+    int nice_match = _config.niceLength;
 
     // Stop when cur_match becomes <= limit. To simplify the code,
     // we prevent matches with the string of window index 0.
 
-    var wmask = _windowMask;
+    int wmask = _windowMask;
 
-    var strend = _strStart + MAX_MATCH;
-    var scan_end1 = _window[scan + best_len - 1];
-    var scan_end = _window[scan + best_len];
+    int strend = _strStart + MAX_MATCH;
+    int scan_end1 = _window[scan + best_len - 1];
+    int scan_end = _window[scan + best_len];
 
     // The code is optimized for HASH_BITS >= 8 and MAX_MATCH-2 multiple of 16.
     // It is easy to get rid of this optimization if necessary.
@@ -1205,13 +1205,13 @@ class Deflate {
       return 0;
     }
 
-    final data = _input.readBytes(size);
-    var len = data.length;
+    InputStream data = _input.readBytes(size);
+    int len = data.length;
     if (len == 0) {
       return 0;
     }
 
-    final bytes = data.toUint8List();
+    Uint8List bytes = data.toUint8List();
     if (len > bytes.length) {
       len = bytes.length;
     }
@@ -1226,7 +1226,7 @@ class Deflate {
   /// through this function so some applications may wish to modify it
   /// to avoid allocating a large strm->next_out buffer and copying into it.
   void _flushPending() {
-    final len = _pending;
+    int len = _pending;
     _output.writeBytes(_pendingBuffer, len);
 
     _pendingOut += len;
@@ -1344,8 +1344,8 @@ class Deflate {
 
   static const int END_BLOCK = 256;
 
-  InputStreamBase _input;
-  final dynamic _output;
+  dynamic _input;
+  dynamic _output;
 
   int _status;
 
@@ -1462,19 +1462,19 @@ class Deflate {
   Uint16List _bitLengthTree;
 
   /// desc for literal tree
-  final _lDesc = _HuffmanTree();
+  _HuffmanTree _lDesc = _HuffmanTree();
 
   /// desc for distance tree
-  final _dDesc = _HuffmanTree();
+  _HuffmanTree _dDesc = _HuffmanTree();
 
   /// desc for bit length tree
-  final _blDesc = _HuffmanTree();
+  _HuffmanTree _blDesc = _HuffmanTree();
 
   /// number of codes at each bit length for an optimal tree
-  final _bitLengthCount = Uint16List(MAX_BITS + 1);
+  Uint16List _bitLengthCount = Uint16List(MAX_BITS + 1);
 
   /// heap used to build the Huffman trees
-  final _heap = Uint32List(2 * L_CODES + 1);
+  Uint32List _heap = Uint32List(2 * L_CODES + 1);
 
   /// number of elements in the heap
   int _heapLen;
@@ -1485,7 +1485,7 @@ class Deflate {
   // The same heap array is used to build all trees.
 
   /// Depth of each subtree used as tie breaker for trees of equal frequency
-  final _depth = Uint8List(2 * L_CODES + 1);
+  Uint8List _depth = Uint8List(2 * L_CODES + 1);
 
   /// index for literals or lengths
   int _lbuf;
@@ -1588,7 +1588,7 @@ class _HuffmanTree {
   static const int REPZ_11_138 = 18;
 
   /// extra bits for each length code
-  static const List<int> EXTRA_L_BITS = [
+  static const List<int> EXTRA_L_BITS = const [
     0,
     0,
     0,
@@ -1621,7 +1621,7 @@ class _HuffmanTree {
   ];
 
   /// extra bits for each distance code
-  static const List<int> EXTRA_D_BITS = [
+  static const List<int> EXTRA_D_BITS = const [
     0,
     0,
     0,
@@ -1655,7 +1655,7 @@ class _HuffmanTree {
   ];
 
   /// extra bits for each bit length code
-  static const List<int> EXTRA_BL_BITS = [
+  static const List<int> EXTRA_BL_BITS = const [
     0,
     0,
     0,
@@ -1677,7 +1677,7 @@ class _HuffmanTree {
     7
   ];
 
-  static const List<int> BL_ORDER = [
+  static const List<int> BL_ORDER = const [
     16,
     17,
     18,
@@ -1707,7 +1707,7 @@ class _HuffmanTree {
   /// see definition of array dist_code below
   static const int DIST_CODE_LEN = 512;
 
-  static const List<int> _DIST_CODE = [
+  static const List<int> _DIST_CODE = const [
     0,
     1,
     2,
@@ -2222,7 +2222,7 @@ class _HuffmanTree {
     29
   ];
 
-  static const List<int> LENGTH_CODE = [
+  static const List<int> LENGTH_CODE = const [
     0,
     1,
     2,
@@ -2481,7 +2481,7 @@ class _HuffmanTree {
     28
   ];
 
-  static const List<int> BASE_LENGTH = [
+  static const List<int> BASE_LENGTH = const [
     0,
     1,
     2,
@@ -2513,7 +2513,7 @@ class _HuffmanTree {
     0
   ];
 
-  static const List<int> BASE_DIST = [
+  static const List<int> BASE_DIST = const [
     0,
     1,
     2,
@@ -2564,17 +2564,17 @@ class _HuffmanTree {
   ///     The length opt_len is updated; static_len is also updated if stree is
   ///     not null.
   void _genBitlen(Deflate s) {
-    final tree = dynamicTree;
-    final stree = staticDesc.staticTree;
-    final extra = staticDesc.extraBits;
-    final base_Renamed = staticDesc.extraBase;
-    final max_length = staticDesc.maxLength;
+    Uint16List tree = dynamicTree;
+    List<int> stree = staticDesc.staticTree;
+    List<int> extra = staticDesc.extraBits;
+    int base_Renamed = staticDesc.extraBase;
+    int max_length = staticDesc.maxLength;
     int h; // heap index
     int n, m; // iterate over the tree elements
     int bits; // bit length
     int xbits; // extra bits
     int f; // frequency
-    var overflow = 0; // number of elements with bit length too large
+    int overflow = 0; // number of elements with bit length too large
 
     for (bits = 0; bits <= MAX_BITS; bits++) {
       s._bitLengthCount[bits] = 0;
@@ -2653,11 +2653,11 @@ class _HuffmanTree {
   ///     and corresponding code. The length opt_len is updated; static_len is
   ///     also updated if stree is not null. The field max_code is set.
   void _buildTree(Deflate s) {
-    final tree = dynamicTree;
-    final stree = staticDesc.staticTree;
-    final elems = staticDesc.numElements;
+    Uint16List tree = dynamicTree;
+    List<int> stree = staticDesc.staticTree;
+    int elems = staticDesc.numElements;
     int n, m; // iterate over heap elements
-    var max_code = -1; // largest code with non zero frequency
+    int max_code = -1; // largest code with non zero frequency
     int node; // node being created
 
     // Construct the initial heap, with least frequent element in
@@ -2689,7 +2689,7 @@ class _HuffmanTree {
       }
       // node is 0 or 1 so it does not have extra bits
     }
-    maxCode = max_code;
+    this.maxCode = max_code;
 
     // The elements heap[heap_len/2+1 .. heap_len] are leaves of the tree,
     // establish sub-heaps of increasing lengths:
@@ -2742,8 +2742,8 @@ class _HuffmanTree {
   /// OUT assertion: the field code is set for all tree elements of non
   ///     zero code length.
   static void _genCodes(Uint16List tree, int max_code, Uint16List bl_count) {
-    final next_code = Uint16List(MAX_BITS + 1);
-    var code = 0; // running code value
+    Uint16List next_code = Uint16List(MAX_BITS + 1);
+    int code = 0; // running code value
     int bits; // bit index
     int n; // code index
 
@@ -2754,7 +2754,7 @@ class _HuffmanTree {
     }
 
     for (n = 0; n <= max_code; n++) {
-      final len = tree[n * 2 + 1];
+      int len = tree[n * 2 + 1];
       if (len == 0) {
         continue;
       }
@@ -2768,7 +2768,7 @@ class _HuffmanTree {
   /// method would use a table)
   /// IN assertion: 1 <= len <= 15
   static int _reverseBits(int code, int len) {
-    var res = 0;
+    int res = 0;
     do {
       res |= code & 1;
       code = _rshift(code, 1);
@@ -2799,7 +2799,7 @@ class _StaticTree {
   // Bit length codes must not exceed MAX_BL_BITS bits
   static const int MAX_BL_BITS = 7;
 
-  static const List<int> STATIC_LTREE = [
+  static const List<int> STATIC_LTREE = const [
     12,
     8,
     140,
@@ -3378,7 +3378,7 @@ class _StaticTree {
     8
   ];
 
-  static const List<int> STATIC_DTREE = [
+  static const List<int> STATIC_DTREE = const [
     0,
     5,
     16,
@@ -3441,13 +3441,13 @@ class _StaticTree {
     5
   ];
 
-  static final staticLDesc = _StaticTree(
+  static _StaticTree staticLDesc = _StaticTree(
       STATIC_LTREE, _HuffmanTree.EXTRA_L_BITS, LITERALS + 1, L_CODES, MAX_BITS);
 
-  static final staticDDesc = _StaticTree(
+  static _StaticTree staticDDesc = _StaticTree(
       STATIC_DTREE, _HuffmanTree.EXTRA_D_BITS, 0, D_CODES, MAX_BITS);
 
-  static final staticBlDesc = _StaticTree(
+  static _StaticTree staticBlDesc = _StaticTree(
       null, _HuffmanTree.EXTRA_BL_BITS, 0, BL_CODES, MAX_BL_BITS);
 
   List<int> staticTree; // static tree or null
@@ -3464,7 +3464,7 @@ int _rshift(int number, int bits) {
   if (number >= 0) {
     return number >> bits;
   } else {
-    final nbits = (~bits + 0x10000) & 0xffff;
+    int nbits = (~bits + 0x10000) & 0xffff;
     return (number >> bits) + (2 << nbits);
   }
 }

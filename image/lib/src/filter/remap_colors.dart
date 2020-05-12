@@ -10,13 +10,13 @@ import '../image.dart';
 /// remapColors(src, alpha: Channel.luminance)
 /// will set the alpha channel to the luminance (grayscale) of the image.
 Image remapColors(Image src,
-    {Channel red = Channel.red,
-    Channel green = Channel.green,
-    Channel blue = Channel.blue,
-    Channel alpha = Channel.alpha}) {
-  var l = [0, 0, 0, 0, 0];
+    { Channel red = Channel.red,
+      Channel green = Channel.green,
+      Channel blue = Channel.blue,
+      Channel alpha = Channel.alpha}) {
+  List<int> l = [0, 0, 0, 0, 0];
   var p = src.getBytes();
-  for (var i = 0, len = p.length; i < len; i += 4) {
+  for (int i = 0, len = p.length; i < len; i += 4) {
     l[0] = p[i];
     l[1] = p[i + 1];
     l[2] = p[i + 2];

@@ -5,9 +5,7 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_system.dart';
-import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/member.dart';
-import 'package:analyzer/src/error/correct_override.dart';
 import 'package:analyzer/src/generated/type_system.dart' show TypeSystemImpl;
 import 'package:analyzer/src/generated/utilities_general.dart';
 import 'package:meta/meta.dart';
@@ -72,10 +70,9 @@ class InheritanceManager3 {
     if (interface._inheritedMap == null) {
       interface._inheritedMap = {};
       _findMostSpecificFromNamedCandidates(
-        type.element,
+        type.element.library.typeSystem,
         interface._inheritedMap,
         interface._overridden,
-        doTopMerge: false,
       );
     }
     return interface._inheritedMap;
@@ -101,17 +98,27 @@ class InheritanceManager3 {
 
     var classLibrary = classElement.library;
     var isNonNullableByDefault = classLibrary.isNonNullableByDefault;
+    var typeSystem = classLibrary.typeSystem;
 
     Map<Name, List<ExecutableElement>> namedCandidates = {};
     List<Map<Name, ExecutableElement>> superImplemented = [];
     Map<Name, ExecutableElement> declared;
     Interface superInterface;
     Map<Name, ExecutableElement> implemented;
-    List<List<Conflict>> mixinsConflicts = [];
+    Map<Name, ExecutableElement> implementedForMixing;
     try {
       // If a class declaration has a member declaration, the signature of that
       // member declaration becomes the signature in the interface.
       declared = _getTypeMembers(type);
+
+      for (var interface in type.interfaces) {
+        var interfaceObj = getInterface(interface);
+        _addCandidates(
+          namedCandidates,
+          interfaceObj,
+          isNonNullableByDefault: isNonNullableByDefault,
+        );
+      }
 
       if (classElement.isMixin) {
         var superClassCandidates = <Name, List<ExecutableElement>>{};
@@ -135,10 +142,9 @@ class InheritanceManager3 {
         // from its superclass constraints, whether it is abstract or concrete.
         var superClass = <Name, ExecutableElement>{};
         _findMostSpecificFromNamedCandidates(
-          classElement,
+          typeSystem,
           superClass,
           superClassCandidates,
-          doTopMerge: true,
         );
         superImplemented.add(superClass);
       } else {
@@ -150,111 +156,39 @@ class InheritanceManager3 {
             isNonNullableByDefault: isNonNullableByDefault,
           );
 
-          if (isNonNullableByDefault) {
-            implemented = superInterface.implemented;
-          } else {
-            implemented = {};
-            for (var entry in superInterface.implemented.entries) {
-              implemented[entry.key] = Member.legacy(entry.value);
-            }
-          }
-
+          implemented = superInterface.implemented;
           superImplemented.add(implemented);
         } else {
           implemented = {};
         }
 
-        // TODO(scheglov) Handling of members for super and mixins is not
-        // optimal. We always have just one member for each name in super,
-        // multiple candidates happen only when we merge super and multiple
-        // interfaces. Consider using `Map<Name, ExecutableElement>` here.
+        implementedForMixing = {};
         for (var mixin in type.mixins) {
-          var mixinElement = mixin.element;
           var interfaceObj = getInterface(mixin);
-          // `class X extends S with M1, M2 {}` is semantically a sequence of:
-          //     class S&M1 extends S implements M1 {
-          //       // declared M1 members
-          //     }
-          //     class S&M2 extends S&M1 implements M2 {
-          //       // declared M2 members
-          //     }
-          //     class X extends S&M2 {
-          //       // declared X members
-          //     }
-          // So, each mixin always replaces members in the interface.
-          // And there are individual override conflicts for each mixin.
-          var candidatesFromSuperAndMixin = <Name, List<ExecutableElement>>{};
-          var mixinConflicts = <Conflict>[];
-          for (var name in interfaceObj.map.keys) {
-            var candidate = interfaceObj.map[name];
+          _addCandidates(
+            namedCandidates,
+            interfaceObj,
+            isNonNullableByDefault: isNonNullableByDefault,
+          );
 
-            var currentList = namedCandidates[name];
-            if (currentList == null) {
-              namedCandidates[name] = [
-                isNonNullableByDefault ? candidate : Member.legacy(candidate),
-              ];
-              continue;
-            }
-
-            var current = currentList.single;
-            if (candidate.enclosingElement == mixinElement) {
-              namedCandidates[name] = [
-                isNonNullableByDefault ? candidate : Member.legacy(candidate),
-              ];
-              if (current.kind != candidate.kind) {
-                var currentIsGetter = current.kind == ElementKind.GETTER;
-                mixinConflicts.add(
-                  Conflict(
-                    name,
-                    [current, candidate],
-                    currentIsGetter ? current : candidate,
-                    currentIsGetter ? candidate : current,
-                  ),
-                );
-              }
-            } else {
-              candidatesFromSuperAndMixin[name] = [current, candidate];
-            }
-          }
-
-          // Merge members from the superclass and the mixin interface.
-          {
-            var map = <Name, ExecutableElement>{};
-            _findMostSpecificFromNamedCandidates(
-              classElement,
-              map,
-              candidatesFromSuperAndMixin,
-              doTopMerge: true,
-            );
-            for (var entry in map.entries) {
-              namedCandidates[entry.key] = [
-                isNonNullableByDefault
-                    ? entry.value
-                    : Member.legacy(entry.value),
-              ];
-            }
-          }
-
-          mixinsConflicts.add(mixinConflicts);
-
-          implemented = <Name, ExecutableElement>{}..addAll(implemented);
-          _addMixinMembers(implemented, interfaceObj,
-              isNonNullableByDefault: isNonNullableByDefault);
-
+          implemented = <Name, ExecutableElement>{}
+            ..addAll(implemented)
+            ..addAll(interfaceObj._implementedForMixing);
           superImplemented.add(implemented);
+          implementedForMixing.addAll(interfaceObj._implementedForMixing);
         }
-      }
-
-      for (var interface in type.interfaces) {
-        var interfaceObj = getInterface(interface);
-        _addCandidates(
-          namedCandidates,
-          interfaceObj,
-          isNonNullableByDefault: isNonNullableByDefault,
-        );
       }
     } finally {
       _processingClasses.remove(classElement);
+    }
+
+    var thisImplemented = <Name, ExecutableElement>{};
+    _addImplemented(thisImplemented, type);
+
+    if (classElement.isMixin) {
+      implementedForMixing = thisImplemented;
+    } else {
+      implementedForMixing.addAll(thisImplemented);
     }
 
     implemented = <Name, ExecutableElement>{}..addAll(implemented);
@@ -268,10 +202,9 @@ class InheritanceManager3 {
     // signature becomes the signature of the class's interface.
     Map<Name, ExecutableElement> map = Map.of(declared);
     List<Conflict> conflicts = _findMostSpecificFromNamedCandidates(
-      classElement,
+      typeSystem,
       map,
       namedCandidates,
-      doTopMerge: true,
     );
 
     var noSuchMethodForwarders = <Name>{};
@@ -293,50 +226,18 @@ class InheritanceManager3 {
       }
     }
 
-    /// TODO(scheglov) Instead of merging conflicts we could report them on
-    /// the corresponding mixins applied in the class.
-    for (var mixinConflicts in mixinsConflicts) {
-      if (mixinConflicts.isNotEmpty) {
-        conflicts ??= [];
-        conflicts.addAll(mixinConflicts);
-      }
-    }
-
     var interface = Interface._(
       map,
       declared,
       implemented,
       noSuchMethodForwarders,
+      implementedForMixing,
       namedCandidates,
       superImplemented,
       conflicts ?? const [],
     );
     _interfaces[type] = interface;
     return interface;
-  }
-
-  void _addMixinMembers(
-    Map<Name, ExecutableElement> implemented,
-    Interface mixin, {
-    @required bool isNonNullableByDefault,
-  }) {
-    for (var entry in mixin.implemented.entries) {
-      var executable = entry.value;
-      if (executable.isAbstract) {
-        continue;
-      }
-
-      var class_ = executable.enclosingElement;
-      if (class_ is ClassElement && class_.isDartCoreObject) {
-        continue;
-      }
-
-      if (!isNonNullableByDefault) {
-        executable = Member.legacy(executable);
-      }
-
-      implemented[entry.key] = executable;
-    }
   }
 
   /// Return the member with the given [name].
@@ -482,13 +383,9 @@ class InheritanceManager3 {
   /// such single most specific signature (i.e. no valid override), then add a
   /// new conflict description.
   List<Conflict> _findMostSpecificFromNamedCandidates(
-    ClassElement targetClass,
-    Map<Name, ExecutableElement> map,
-    Map<Name, List<ExecutableElement>> namedCandidates, {
-    @required bool doTopMerge,
-  }) {
-    TypeSystemImpl typeSystem = targetClass.library.typeSystem;
-
+      TypeSystemImpl typeSystem,
+      Map<Name, ExecutableElement> map,
+      Map<Name, List<ExecutableElement>> namedCandidates) {
     List<Conflict> conflicts;
 
     for (var name in namedCandidates.keys) {
@@ -511,35 +408,32 @@ class InheritanceManager3 {
         conflicts.add(conflict);
       }
 
-      var validOverrides = <ExecutableElement>[];
-      for (var i = 0; i < candidates.length; i++) {
-        var validOverride = candidates[i];
-        var overrideHelper = CorrectOverrideHelper(
-          library: targetClass.library,
-          thisMember: validOverride,
-        );
+      // Candidates are recorded in forward order, so
+      // `class X extends S with M1, M2 implements I1, I2 {}` will record
+      // candidates from [I1, I2, S, M1, M2]. But during method lookup
+      // candidates should be considered in backward order, i.e. from `M2`,
+      // then from `M1`, then from `S`.
+      ExecutableElement validOverride;
+      for (var i = candidates.length - 1; i >= 0; i--) {
+        validOverride = candidates[i];
         for (var j = 0; j < candidates.length; j++) {
           var candidate = candidates[j];
-          if (!overrideHelper.isCorrectOverrideOf(superMember: candidate)) {
+          if (!typeSystem.isOverrideSubtypeOf(
+              validOverride.type, candidate.type)) {
             validOverride = null;
             break;
           }
         }
         if (validOverride != null) {
-          validOverrides.add(validOverride);
+          break;
         }
       }
 
-      if (validOverrides.isEmpty) {
+      if (validOverride != null) {
+        map[name] = validOverride;
+      } else {
         conflicts ??= <Conflict>[];
         conflicts.add(Conflict(name, candidates));
-        continue;
-      }
-
-      if (doTopMerge) {
-        map[name] = _topMerge(typeSystem, targetClass, validOverrides);
-      } else {
-        map[name] = validOverrides.first;
       }
     }
 
@@ -571,72 +465,6 @@ class InheritanceManager3 {
     return declared;
   }
 
-  /// Given one or more [validOverrides], merge them into a single resulting
-  /// signature. This signature always exists.
-  ExecutableElement _topMerge(
-    TypeSystemImpl typeSystem,
-    ClassElement targetClass,
-    List<ExecutableElement> validOverrides,
-  ) {
-    var first = validOverrides[0];
-
-    if (validOverrides.length == 1) {
-      return first;
-    }
-
-    if (!typeSystem.isNonNullableByDefault) {
-      return first;
-    }
-
-    var firstType = first.type;
-    var allTypesEqual = true;
-    for (var executable in validOverrides) {
-      if (executable.type != firstType) {
-        allTypesEqual = false;
-        break;
-      }
-    }
-
-    if (allTypesEqual) {
-      return first;
-    }
-
-    FunctionType resultType;
-    for (var executable in validOverrides) {
-      var type = executable.type;
-      var normalizedType = typeSystem.normalize(type);
-      if (resultType == null) {
-        resultType = normalizedType;
-      } else {
-        resultType = typeSystem.topMerge(resultType, normalizedType);
-      }
-    }
-
-    for (var executable in validOverrides) {
-      if (executable.type == resultType) {
-        return executable;
-      }
-    }
-
-    if (first is MethodElement) {
-      var firstMethod = first;
-      var result = MethodElementImpl(firstMethod.name, -1);
-      result.enclosingElement = targetClass;
-      result.typeParameters = resultType.typeFormals;
-      result.returnType = resultType.returnType;
-      result.parameters = resultType.parameters;
-      return result;
-    } else {
-      var firstAccessor = first as PropertyAccessorElement;
-      var result = PropertyAccessorElementImpl(firstAccessor.name, -1);
-      result.enclosingElement = targetClass;
-      result.getter = firstAccessor.isGetter;
-      result.returnType = resultType.returnType;
-      result.parameters = resultType.parameters;
-      return result;
-    }
-  }
-
   static bool _isDeclaredInObject(ExecutableElement element) {
     var enclosing = element.enclosingElement;
     return enclosing is ClassElement &&
@@ -653,6 +481,7 @@ class Interface {
     const {},
     <Name>{},
     const {},
+    const {},
     const [{}],
     const [],
   );
@@ -668,6 +497,10 @@ class Interface {
 
   /// The set of names that are `noSuchMethod` forwarders in [implemented].
   final Set<Name> _noSuchMethodForwarders;
+
+  /// The map of names to their concrete implementations that can be mixed
+  /// when this type is used as a mixin.
+  final Map<Name, ExecutableElement> _implementedForMixing;
 
   /// The map of names to their signatures from the mixins, superclasses,
   /// or interfaces.
@@ -693,6 +526,7 @@ class Interface {
     this.declared,
     this.implemented,
     this._noSuchMethodForwarders,
+    this._implementedForMixing,
     this._overridden,
     this._superImplemented,
     this.conflicts,

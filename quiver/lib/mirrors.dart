@@ -27,6 +27,7 @@ bool implements(Object o, Type type) =>
 /// represented by [interfaceMirror].
 bool classImplements(ClassMirror classMirror, ClassMirror interfaceMirror) {
   if (classMirror == null) return false;
+  // TODO: change to comparing mirrors when dartbug.com/19781 is fixed
   if (classMirror.qualifiedName == interfaceMirror.qualifiedName) return true;
   if (classImplements(classMirror.superclass, interfaceMirror)) return true;
   if (classMirror.superinterfaces
@@ -49,7 +50,7 @@ DeclarationMirror getDeclaration(ClassMirror classMirror, Symbol name) {
       return mirror;
     }
   }
-  for (final ClassMirror supe in classMirror.superinterfaces) {
+  for (ClassMirror supe in classMirror.superinterfaces) {
     var mirror = getDeclaration(supe, name);
     if (mirror != null) {
       return mirror;
@@ -60,24 +61,21 @@ DeclarationMirror getDeclaration(ClassMirror classMirror, Symbol name) {
 
 /// Closurizes a method reflectively.
 class Method /* implements Function */ {
-  Method(this.mirror, this.symbol);
-
   final InstanceMirror mirror;
   final Symbol symbol;
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.isMethod && invocation.memberName == const Symbol('call')) {
-      if (invocation.namedArguments != null &&
-          invocation.namedArguments.isNotEmpty) {
+  Method(this.mirror, this.symbol);
+
+  dynamic noSuchMethod(Invocation i) {
+    if (i.isMethod && i.memberName == const Symbol('call')) {
+      if (i.namedArguments != null && i.namedArguments.isNotEmpty) {
         // this will fail until named argument support is implemented
         return mirror
-            .invoke(symbol, invocation.positionalArguments,
-                invocation.namedArguments)
+            .invoke(symbol, i.positionalArguments, i.namedArguments)
             .reflectee;
       }
-      return mirror.invoke(symbol, invocation.positionalArguments).reflectee;
+      return mirror.invoke(symbol, i.positionalArguments).reflectee;
     }
-    return super.noSuchMethod(invocation);
+    return super.noSuchMethod(i);
   }
 }

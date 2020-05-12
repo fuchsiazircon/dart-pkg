@@ -59,74 +59,31 @@ class Features {
 
   /// Returns a string containing all features in a comma-separated list sorted
   /// by feature names.
-  String getText([String indent]) {
-    if (indent == null) {
-      StringBuffer sb = new StringBuffer();
-      bool needsComma = false;
-      for (String name in _features.keys.toList()..sort()) {
-        dynamic value = _features[name];
-        if (value != null) {
-          if (needsComma) {
-            sb.write(',');
-          }
-          sb.write(name);
-          if (value is List<String>) {
-            if (_unsorted.contains(name)) {
-              value = '[${value.join(',')}]';
-            } else {
-              value = '[${(value..sort()).join(',')}]';
-            }
-          }
-          if (value != '') {
-            sb.write('=');
-            sb.write(value);
-          }
-          needsComma = true;
+  String getText() {
+    StringBuffer sb = new StringBuffer();
+    bool needsComma = false;
+    for (String name in _features.keys.toList()..sort()) {
+      dynamic value = _features[name];
+      if (value != null) {
+        if (needsComma) {
+          sb.write(',');
         }
-      }
-      return sb.toString();
-    } else {
-      StringBuffer sb = new StringBuffer();
-      Map<String, dynamic> values = {};
-      for (String name in _features.keys.toList()..sort()) {
-        dynamic value = _features[name];
-        if (value != null) {
-          values[name] = value;
-        }
-      }
-      String comma = '';
-      if (values.length > 1) {
-        comma = '\n$indent ';
-      }
-      values.forEach((String name, dynamic value) {
-        sb.write(comma);
         sb.write(name);
         if (value is List<String>) {
-          if (value.length > 1) {
-            if (_unsorted.contains(name)) {
-              value = '[\n$indent  ${value.join(',\n$indent  ')}]';
-            } else {
-              value = '[\n$indent  ${(value..sort()).join(',\n$indent  ')}]';
-            }
+          if (_unsorted.contains(name)) {
+            value = '[${value.join(',')}]';
           } else {
-            if (_unsorted.contains(name)) {
-              value = '[${value.join(',')}]';
-            } else {
-              value = '[${(value..sort()).join(',')}]';
-            }
+            value = '[${(value..sort()).join(',')}]';
           }
         }
         if (value != '') {
           sb.write('=');
           sb.write(value);
         }
-        comma = ',\n$indent ';
-      });
-      if (values.length > 1) {
-        sb.write('\n$indent');
+        needsComma = true;
       }
-      return sb.toString();
     }
+    return sb.toString();
   }
 
   @override
@@ -317,8 +274,8 @@ class FeaturesDataInterpreter implements DataInterpreter<Features> {
   }
 
   @override
-  String getText(Features actualData, [String indentation]) {
-    return actualData.getText(indentation);
+  String getText(Features actualData) {
+    return actualData.getText();
   }
 
   @override

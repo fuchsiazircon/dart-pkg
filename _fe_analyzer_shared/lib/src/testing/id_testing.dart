@@ -11,14 +11,12 @@ import '../util/colors.dart' as colors;
 const String cfeMarker = 'cfe';
 const String cfeWithNnbdMarker = '$cfeMarker:nnbd';
 const String dart2jsMarker = 'dart2js';
-const String dart2jsWithNnbdSdkMarker = '$dart2jsMarker:nnbd-sdk';
 const String analyzerMarker = 'analyzer';
 
 /// Markers used in annotated tests shared by CFE, analyzer and dart2js.
 const List<String> sharedMarkers = [
   cfeMarker,
   dart2jsMarker,
-  dart2jsWithNnbdSdkMarker,
   analyzerMarker,
 ];
 
@@ -33,7 +31,6 @@ const List<String> sharedMarkersWithNnbd = [
   cfeMarker,
   cfeWithNnbdMarker,
   dart2jsMarker,
-  dart2jsWithNnbdSdkMarker,
   analyzerMarker,
 ];
 
@@ -111,48 +108,6 @@ String colorizeDiff(String expected, String delimiter, String actual) {
 /// ANSI colors are supported.
 String colorizeAnnotation(String start, String text, String end) {
   return '${colorizeDelimiter(start)}$text${colorizeDelimiter(end)}';
-}
-
-/// Creates an annotation that shows the difference between [expected] and
-/// [actual].
-Annotation createAnnotationsDiff(Annotation expected, Annotation actual) {
-  if (identical(expected, actual)) return null;
-  if (expected != null && actual != null) {
-    return new Annotation(
-        expected.index,
-        expected.lineNo,
-        expected.columnNo,
-        expected.offset,
-        expected.prefix,
-        '${colorizeExpected(expected.text)}'
-        '${colorizeDelimiter(' | ')}'
-        '${colorizeActual(actual.text)}',
-        expected.suffix);
-  } else if (expected != null) {
-    return new Annotation(
-        expected.index,
-        expected.lineNo,
-        expected.columnNo,
-        expected.offset,
-        expected.prefix,
-        '${colorizeExpected(expected.text)}'
-        '${colorizeDelimiter(' | ')}'
-        '${colorizeActual('---')}',
-        expected.suffix);
-  } else if (actual != null) {
-    return new Annotation(
-        actual.index,
-        actual.lineNo,
-        actual.columnNo,
-        actual.offset,
-        actual.prefix,
-        '${colorizeExpected('---')}'
-        '${colorizeDelimiter(' | ')}'
-        '${colorizeActual(actual.text)}',
-        actual.suffix);
-  } else {
-    return null;
-  }
 }
 
 /// Encapsulates the member data computed for each source file of interest.
@@ -437,10 +392,7 @@ abstract class DataInterpreter<T> {
   bool isEmpty(T actualData);
 
   /// Returns a textual representation of [actualData].
-  ///
-  /// If [indentation] is provided a multiline pretty printing can be returned
-  /// using [indentation] for additional lines.
-  String getText(T actualData, [String indentation]);
+  String getText(T actualData);
 }
 
 /// Default data interpreter for string data.
@@ -463,7 +415,7 @@ class StringDataInterpreter implements DataInterpreter<String> {
   }
 
   @override
-  String getText(String actualData, [String indentation]) {
+  String getText(String actualData) {
     return actualData;
   }
 }
@@ -490,6 +442,72 @@ String withAnnotations(String sourceCode, Map<int, List<String>> annotations) {
   return sb.toString();
 }
 
+/// Computed and expected data for an annotated test. This is used for checking
+/// and displaying results of an annotated test.
+class IdData<T> {
+  final Map<Uri, AnnotatedCode> code;
+  final MemberAnnotations<IdValue> expectedMaps;
+  final CompiledData<T> _compiledData;
+  final MemberAnnotations<ActualData<T>> _actualMaps = new MemberAnnotations();
+
+  IdData(this.code, this.expectedMaps, this._compiledData) {
+    for (Uri uri in code.keys) {
+      _actualMaps[uri] = _compiledData.actualMaps[uri] ?? <Id, ActualData<T>>{};
+    }
+    _actualMaps.globalData.addAll(_compiledData.globalData);
+  }
+
+  Uri get mainUri => _compiledData.mainUri;
+  MemberAnnotations<ActualData<T>> get actualMaps => _actualMaps;
+
+  String actualCode(Uri uri) {
+    Map<int, List<String>> annotations = <int, List<String>>{};
+    actualMaps[uri].forEach((Id id, ActualData<T> data) {
+      annotations.putIfAbsent(data.offset, () => []).add('${data.value}');
+    });
+    return withAnnotations(code[uri].sourceCode, annotations);
+  }
+
+  String diffCode(Uri uri, DataInterpreter<T> dataValidator) {
+    Map<int, List<String>> annotations = <int, List<String>>{};
+    actualMaps[uri].forEach((Id id, ActualData<T> data) {
+      IdValue expectedValue = expectedMaps[uri][id];
+      T actualValue = data.value;
+      String unexpectedMessage =
+          dataValidator.isAsExpected(actualValue, expectedValue?.value);
+      if (unexpectedMessage != null) {
+        String expected = expectedValue?.toString() ?? '';
+        String actual = dataValidator.getText(actualValue);
+        int offset = getOffsetFromId(id, uri);
+        if (offset != null) {
+          String value1 = '${expected}';
+          String value2 = IdValue.idToString(id, '${actual}');
+          annotations
+              .putIfAbsent(offset, () => [])
+              .add(colorizeDiff(value1, ' | ', value2));
+        }
+      }
+    });
+    expectedMaps[uri].forEach((Id id, IdValue expected) {
+      if (!actualMaps[uri].containsKey(id)) {
+        int offset = getOffsetFromId(id, uri);
+        if (offset != null) {
+          String value1 = '${expected}';
+          String value2 = '---';
+          annotations
+              .putIfAbsent(offset, () => [])
+              .add(colorizeDiff(value1, ' | ', value2));
+        }
+      }
+    });
+    return withAnnotations(code[uri].sourceCode, annotations);
+  }
+
+  int getOffsetFromId(Id id, Uri uri) {
+    return _compiledData.getOffsetFromId(id, uri);
+  }
+}
+
 /// Checks [compiledData] against the expected data in [expectedMaps] derived
 /// from [code].
 Future<TestResult<T>> checkCode<T>(
@@ -503,14 +521,15 @@ Future<TestResult<T>> checkCode<T>(
     bool fatalErrors: true,
     bool succinct: false,
     void onFailure(String message)}) async {
+  IdData<T> data = new IdData<T>(code, expectedMaps, compiledData);
   bool hasFailure = false;
   Set<Uri> neededDiffs = new Set<Uri>();
 
   void checkActualMap(
-      Map<Id, ActualData<T>> actualMap, Map<Id, IdValue> expectedMap, Uri uri) {
-    expectedMap ??= {};
+      Map<Id, ActualData<T>> actualMap, Map<Id, IdValue> expectedMap,
+      [Uri uri]) {
     bool hasLocalFailure = false;
-    actualMap?.forEach((Id id, ActualData<T> actualData) {
+    actualMap.forEach((Id id, ActualData<T> actualData) {
       T actual = actualData.value;
       String actualText = dataInterpreter.getText(actual);
 
@@ -563,18 +582,16 @@ Future<TestResult<T>> checkCode<T>(
     }
   }
 
-  compiledData.actualMaps.forEach((Uri uri, Map<Id, ActualData<T>> actualMap) {
-    checkActualMap(actualMap, expectedMaps[uri], uri);
+  data.actualMaps.forEach((Uri uri, Map<Id, ActualData<T>> actualMap) {
+    checkActualMap(actualMap, data.expectedMaps[uri], uri);
   });
-  checkActualMap(compiledData.globalData, expectedMaps.globalData,
-      Uri.parse("global:data"));
+  checkActualMap(data.actualMaps.globalData, data.expectedMaps.globalData);
 
   Set<Id> missingIds = new Set<Id>();
   void checkMissing(
       Map<Id, IdValue> expectedMap, Map<Id, ActualData<T>> actualMap,
       [Uri uri]) {
-    actualMap ??= {};
-    expectedMap?.forEach((Id id, IdValue expected) {
+    expectedMap.forEach((Id id, IdValue expected) {
       if (!actualMap.containsKey(id)) {
         missingIds.add(id);
         String message = 'MISSING $modeName DATA for ${id.descriptor}: '
@@ -593,27 +610,15 @@ Future<TestResult<T>> checkCode<T>(
     }
   }
 
-  expectedMaps.forEach((Uri uri, Map<Id, IdValue> expectedMap) {
-    checkMissing(expectedMap, compiledData.actualMaps[uri], uri);
+  data.expectedMaps.forEach((Uri uri, Map<Id, IdValue> expectedMap) {
+    checkMissing(expectedMap, data.actualMaps[uri], uri);
   });
-  checkMissing(expectedMaps.globalData, compiledData.globalData);
+  checkMissing(data.expectedMaps.globalData, data.actualMaps.globalData);
   if (!succinct) {
-    if (neededDiffs.isNotEmpty) {
-      Map<Uri, List<Annotation>> annotations = computeAnnotationsPerUri(
-          code,
-          {'dummyMarker': expectedMaps},
-          compiledData.mainUri,
-          {'dummyMarker': compiledData.actualMaps},
-          dataInterpreter,
-          createDiff: createAnnotationsDiff);
-      for (Uri uri in neededDiffs) {
-        print('--annotations diff [${uri.pathSegments.last}]-------------');
-        AnnotatedCode annotatedCode = code[uri];
-        print(new AnnotatedCode(annotatedCode?.annotatedCode ?? "",
-                annotatedCode?.sourceCode ?? "", annotations[uri])
-            .toText());
-        print('----------------------------------------------------------');
-      }
+    for (Uri uri in neededDiffs) {
+      print('--annotations diff [${uri.pathSegments.last}]-------------');
+      print(data.diffCode(uri, dataInterpreter));
+      print('----------------------------------------------------------');
     }
   }
   if (missingIds.isNotEmpty) {
@@ -631,77 +636,7 @@ typedef Future<Map<String, TestResult<T>>> RunTestFunction<T>(TestData testData,
     bool verbose,
     bool succinct,
     bool printCode,
-    Map<String, List<String>> skipMap,
-    Uri nullUri});
-
-class MarkerOptions {
-  final Map<String, Uri> markers;
-
-  MarkerOptions.internal(this.markers);
-
-  factory MarkerOptions.fromDataDir(Directory dataDir,
-      {bool shouldFindScript: true}) {
-    File file = new File.fromUri(dataDir.uri.resolve('marker.options'));
-    File script = new File.fromUri(Platform.script);
-    if (!file.existsSync()) {
-      throw new ArgumentError("Marker option file '$file' doesn't exist.");
-    }
-
-    Map<String, Uri> markers = {};
-    String text = file.readAsStringSync();
-    bool isScriptFound = false;
-    for (String line in text.split('\n')) {
-      line = line.trim();
-      if (line.isEmpty || line.startsWith('#')) continue;
-      int eqPos = line.indexOf('=');
-      if (eqPos == -1) {
-        throw new ArgumentError(
-            "Unsupported marker option '$line' in ${file.uri}");
-      }
-      String marker = line.substring(0, eqPos);
-      String tester = line.substring(eqPos + 1);
-      File testerFile = new File(tester);
-      if (!testerFile.existsSync()) {
-        throw new ArgumentError(
-            "Tester '$tester' does not exist for marker '$marker' in "
-            "${file.uri}");
-      }
-      if (markers.containsKey(marker)) {
-        throw new ArgumentError("Duplicate marker '$marker' in ${file.uri}");
-      }
-      markers[marker] = testerFile.uri;
-      if (testerFile.absolute.uri == script.absolute.uri) {
-        isScriptFound = true;
-      }
-    }
-    if (shouldFindScript && !isScriptFound) {
-      throw new ArgumentError(
-          "Script '${script.uri}' not found in ${file.uri}");
-    }
-    return new MarkerOptions.internal(markers);
-  }
-
-  Iterable<String> get supportedMarkers => markers.keys;
-
-  Future<void> runAll(List<String> args) async {
-    Set<Uri> testers = markers.values.toSet();
-    bool allOk = true;
-    for (Uri tester in testers) {
-      print('================================================================');
-      print('Running tester: $tester ${args.join(' ')}');
-      print('================================================================');
-      Process process = await Process.start(
-          Platform.resolvedExecutable, [tester.toString(), ...args],
-          mode: ProcessStartMode.inheritStdio);
-      if (await process.exitCode != 0) {
-        allOk = false;
-      }
-    }
-    if (!allOk) {
-      throw "Error(s) occurred.";
-    }
-  }
-}
+    Map<String, List<String>> skipMap});
 
 /// Check code for all tests in [dataDir] using [runTest].
 Future<void> runTests<T>(Directory dataDir,
@@ -709,20 +644,14 @@ Future<void> runTests<T>(Directory dataDir,
     int shards: 1,
     int shardIndex: 0,
     void onTest(Uri uri),
+    Iterable<String> supportedMarkers,
     Uri createUriForFileName(String fileName),
     void onFailure(String message),
     RunTestFunction<T> runTest,
     List<String> skipList,
     Map<String, List<String>> skipMap}) async {
-  MarkerOptions markerOptions =
-      new MarkerOptions.fromDataDir(dataDir, shouldFindScript: shards == 1);
   // TODO(johnniwinther): Support --show to show actual data for an input.
   args = args.toList();
-  bool runAll = args.remove('--run-all');
-  if (runAll) {
-    await markerOptions.runAll(args);
-    return;
-  }
   bool verbose = args.remove('-v');
   bool succinct = args.remove('-s');
   bool shouldContinue = args.remove('-c');
@@ -731,15 +660,11 @@ Future<void> runTests<T>(Directory dataDir,
   bool continued = false;
   bool hasFailures = false;
   bool generateAnnotations = args.remove('-g');
-  bool forceUpdate = args.remove('-f');
 
   String relativeDir = dataDir.uri.path.replaceAll(Uri.base.path, '');
   print('Data dir: ${relativeDir}');
-  List<FileSystemEntity> entities = dataDir
-      .listSync()
-      .where((entity) =>
-          !entity.path.endsWith('~') && !entity.path.endsWith('marker.options'))
-      .toList();
+  List<FileSystemEntity> entities =
+      dataDir.listSync().where((entity) => !entity.path.endsWith('~')).toList();
   if (shards > 1) {
     int start = entities.length * shardIndex ~/ shards;
     int end = entities.length * (shardIndex + 1) ~/ shards;
@@ -765,17 +690,13 @@ Future<void> runTests<T>(Directory dataDir,
     print('----------------------------------------------------------------');
 
     Map<Uri, Uri> testToFileUri = {};
-
-    Uri createTestUri(Uri fileUri, String fileName) {
+    TestData testData =
+        computeTestData(entity, supportedMarkers: supportedMarkers,
+            createTestUri: (Uri fileUri, String fileName) {
       Uri testUri = createUriForFileName(fileName);
       testToFileUri[testUri] = fileUri;
       return testUri;
-    }
-
-    TestData testData = computeTestData(entity,
-        supportedMarkers: markerOptions.supportedMarkers,
-        createTestUri: createTestUri,
-        onFailure: onFailure);
+    }, onFailure: onFailure);
     print('Test: ${testData.testFileUri}');
 
     Map<String, TestResult<T>> results = await runTest(testData,
@@ -783,8 +704,7 @@ Future<void> runTests<T>(Directory dataDir,
         verbose: verbose,
         succinct: succinct,
         printCode: printCode,
-        skipMap: skipMap,
-        nullUri: createTestUri(entity.uri.resolve("null"), "null"));
+        skipMap: skipMap);
 
     bool hasMismatches = false;
     bool hasErrors = false;
@@ -798,7 +718,7 @@ Future<void> runTests<T>(Directory dataDir,
     if (hasErrors) {
       // Cannot generate annotations for erroneous tests.
       hasFailures = true;
-    } else if (hasMismatches || (forceUpdate && generateAnnotations)) {
+    } else if (hasMismatches) {
       if (generateAnnotations) {
         DataInterpreter dataInterpreter;
         Map<String, Map<Uri, Map<Id, ActualData<T>>>> actualData = {};
@@ -830,15 +750,14 @@ Future<void> runTests<T>(Directory dataDir,
             testData.expectedMaps,
             testData.entryPoint,
             actualData,
-            dataInterpreter,
-            forceUpdate: forceUpdate);
+            dataInterpreter);
         annotations.forEach((Uri uri, List<Annotation> annotations) {
           assert(uri != null, "Annotations without uri: $annotations");
           AnnotatedCode code = testData.code[uri];
           assert(code != null,
               "No annotated code for $uri with annotations: $annotations");
           AnnotatedCode generated = new AnnotatedCode(
-              code?.annotatedCode ?? "", code?.sourceCode ?? "", annotations);
+              code.annotatedCode, code.sourceCode, annotations);
           Uri fileUri = testToFileUri[uri];
           new File.fromUri(fileUri).writeAsStringSync(generated.toText());
           print('Generated annotations for ${fileUri}');
@@ -873,23 +792,4 @@ bool skipForConfig(
     }
   }
   return false;
-}
-
-/// Updates all id tests in [relativeTestPaths].
-///
-/// This assumes that the current working directory is the repository root.
-Future<void> updateAllTests(List<String> relativeTestPaths) async {
-  for (String testPath in relativeTestPaths) {
-    List<String> arguments = [
-      '--packages=${Platform.packageConfig}',
-      testPath,
-      '-g',
-      '--run-all'
-    ];
-    print('Running: ${Platform.resolvedExecutable} ${arguments.join(' ')}');
-    Process process = await Process.start(
-        Platform.resolvedExecutable, arguments,
-        mode: ProcessStartMode.inheritStdio);
-    await process.exitCode;
-  }
 }

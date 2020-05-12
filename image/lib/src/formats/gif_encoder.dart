@@ -7,24 +7,17 @@ import '../util/output_buffer.dart';
 import 'encoder.dart';
 
 class GifEncoder extends Encoder {
-  int delay, repeat, samplingFactor;
+  GifEncoder({this.delay = 80}) : _encodedFrames = 0;
 
-  GifEncoder({this.delay = 80, this.repeat = 0, this.samplingFactor = 10})
-      : _encodedFrames = 0;
-
-  /// This adds the frame passed to [image].
-  /// After the last frame has been added, [finish] is required to be called.
   void addFrame(Image image, {int duration}) {
-    if (duration != null) {
-      delay = duration;
-    }
-
     if (output == null) {
       output = OutputBuffer();
 
-      _lastColorMap = NeuralQuantizer(image, samplingFactor: samplingFactor);
+      if (duration != null) {
+        this.delay = duration;
+      }
+      _lastColorMap = NeuralQuantizer(image);
       _lastImage = _lastColorMap.getIndexMap(image);
-
       _width = image.width;
       _height = image.height;
       return;
@@ -32,25 +25,20 @@ class GifEncoder extends Encoder {
 
     if (_encodedFrames == 0) {
       _writeHeader(_width, _height);
-      _writeApplicationExt();
     }
 
     _writeGraphicsCtrlExt();
-
     _addImage(_lastImage, _width, _height, _lastColorMap.colorMap, 256);
     _encodedFrames++;
 
-    _lastColorMap = NeuralQuantizer(image, samplingFactor: samplingFactor);
+    if (duration != null) {
+      this.delay = duration;
+    }
+    _lastColorMap = NeuralQuantizer(image);
     _lastImage = _lastColorMap.getIndexMap(image);
   }
 
   /// Encode the images that were added with [addFrame].
-  /// After this has been called (returning the finishes GIF),
-  /// calling [addFrame] for a new animation or image is safe again.
-  ///
-  /// [addFrame] will not encode the first image passed and after that
-  /// always encode the previous image. Hence, the last image needs to be
-  /// encoded here.
   List<int> finish() {
     List<int> bytes;
     if (output == null) {
@@ -59,8 +47,8 @@ class GifEncoder extends Encoder {
 
     if (_encodedFrames == 0) {
       _writeHeader(_width, _height);
-      _writeApplicationExt();
     } else {
+      _writeApplicationExt();
       _writeGraphicsCtrlExt();
     }
 
@@ -78,21 +66,18 @@ class GifEncoder extends Encoder {
   }
 
   /// Encode a single frame image.
-  @override
   List<int> encodeImage(Image image) {
     addFrame(image);
     return finish();
   }
 
   /// Does this encoder support animation?
-  @override
   bool get supportsAnimation => true;
 
   /// Encode an animation.
-  @override
   List<int> encodeAnimation(Animation anim) {
     repeat = anim.loopCount;
-    for (var f in anim) {
+    for (Image f in anim) {
       addFrame(f, duration: f.duration);
     }
     return finish();
@@ -111,7 +96,7 @@ class GifEncoder extends Encoder {
     // (0x80: Use LCM, 0x07: Palette Size (7 = 8-bit))
     output.writeByte(0x87);
     output.writeBytes(colorMap);
-    for (var i = numColors; i < 256; ++i) {
+    for (int i = numColors; i < 256; ++i) {
       output.writeByte(0);
       output.writeByte(0);
       output.writeByte(0);
@@ -126,13 +111,13 @@ class GifEncoder extends Encoder {
     _blockSize = 0;
     _block = Uint8List(256);
 
-    const initCodeSize = 8;
+    const int initCodeSize = 8;
     output.writeByte(initCodeSize);
 
-    var hTab = Int32List(HSIZE);
-    var codeTab = Int32List(HSIZE);
-    var remaining = width * height;
-    var curPixel = 0;
+    Int32List hTab = Int32List(HSIZE);
+    Int32List codeTab = Int32List(HSIZE);
+    int remaining = width * height;
+    int curPixel = 0;
 
     _initBits = initCodeSize + 1;
     _nBits = _initBits;
@@ -150,29 +135,29 @@ class GifEncoder extends Encoder {
       return image[curPixel++] & 0xff;
     }
 
-    var ent = _nextPixel();
+    int ent = _nextPixel();
 
-    var hshift = 0;
-    for (var fcode = HSIZE; fcode < 65536; fcode *= 2) {
+    int hshift = 0;
+    for (int fcode = HSIZE; fcode < 65536; fcode *= 2) {
       hshift++;
     }
     hshift = 8 - hshift;
 
-    var hSizeReg = HSIZE;
+    int hSizeReg = HSIZE;
     for (var i = 0; i < hSizeReg; ++i) {
       hTab[i] = -1;
     }
 
     _output(_clearCode);
 
-    var outerLoop = true;
+    bool outerLoop = true;
     while (outerLoop) {
       outerLoop = false;
 
-      var c = _nextPixel();
+      int c = _nextPixel();
       while (c != EOF) {
-        var fcode = (c << BITS) + ent;
-        var i = (c << hshift) ^ ent; // xor hashing
+        int fcode = (c << BITS) + ent;
+        int i = (c << hshift) ^ ent; // xor hashing
 
         if (hTab[i] == fcode) {
           ent = codeTab[i];
@@ -180,7 +165,7 @@ class GifEncoder extends Encoder {
           continue;
         } else if (hTab[i] >= 0) {
           // non-empty slot
-          var disp = hSizeReg - i; // secondary hash (after G. Knott)
+          int disp = hSizeReg - i; // secondary hash (after G. Knott)
           if (i == 0) {
             disp = 1;
           }
@@ -203,11 +188,11 @@ class GifEncoder extends Encoder {
         _output(ent);
         ent = c;
 
-        if (_freeEnt < (1 << BITS)) {
+        if (_freeEnt < 1 << BITS) {
           codeTab[i] = _freeEnt++; // code -> hashtable
           hTab[i] = fcode;
         } else {
-          for (var i = 0; i < HSIZE; ++i) {
+          for (int i = 0; i < HSIZE; ++i) {
             hTab[i] = -1;
           }
           _freeEnt = _clearCode + 2;
@@ -289,7 +274,7 @@ class GifEncoder extends Encoder {
     output.writeByte(EXTENSION_RECORD_TYPE);
     output.writeByte(APPLICATION_EXT);
     output.writeByte(11); // data block size
-    output.writeBytes('NETSCAPE2.0'.codeUnits); // app identifier
+    output.writeBytes("NETSCAPE2.0".codeUnits); // app identifier
     output.writeBytes([0x03, 0x01]);
     output.writeUint16(repeat); // loop count
     output.writeByte(0); // block terminator
@@ -300,8 +285,8 @@ class GifEncoder extends Encoder {
     output.writeByte(GRAPHIC_CONTROL_EXT);
     output.writeByte(4); // data block size
 
-    var transparency = 0;
-    var dispose = 0; // dispose = no action
+    int transparency = 0;
+    int dispose = 0; // dispose = no action
 
     // packed fields
     output.writeByte(0 | // 1:3 reserved
@@ -323,6 +308,10 @@ class GifEncoder extends Encoder {
     output.writeByte(0); // background color index.
     output.writeByte(0); // aspect
   }
+
+  int background;
+  int delay;
+  int repeat;
 
   Uint8List _lastImage;
   NeuralQuantizer _lastColorMap;
@@ -346,17 +335,17 @@ class GifEncoder extends Encoder {
 
   static const String GIF89_STAMP = 'GIF89a';
 
-  static const IMAGE_DESC_RECORD_TYPE = 0x2c;
-  static const EXTENSION_RECORD_TYPE = 0x21;
-  static const TERMINATE_RECORD_TYPE = 0x3b;
+  static const int IMAGE_DESC_RECORD_TYPE = 0x2c;
+  static const int EXTENSION_RECORD_TYPE = 0x21;
+  static const int TERMINATE_RECORD_TYPE = 0x3b;
 
-  static const APPLICATION_EXT = 0xff;
-  static const GRAPHIC_CONTROL_EXT = 0xf9;
+  static const int APPLICATION_EXT = 0xff;
+  static const int GRAPHIC_CONTROL_EXT = 0xf9;
 
-  static const EOF = -1;
-  static const BITS = 12;
-  static const HSIZE = 5003; // 80% occupancy
-  static const List<int> MASKS = [
+  static const int EOF = -1;
+  static const int BITS = 12;
+  static const int HSIZE = 5003; // 80% occupancy
+  static const List<int> MASKS = const [
     0x0000,
     0x0001,
     0x0003,

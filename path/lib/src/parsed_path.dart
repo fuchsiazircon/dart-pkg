@@ -33,20 +33,20 @@ class ParsedPath {
 
   /// The file extension of the last non-empty part, or "" if it doesn't have
   /// one.
-  String extension([int level]) => _splitExtension(level)[1];
+  String get extension => _splitExtension()[1];
 
   /// `true` if this is an absolute path.
   bool get isAbsolute => root != null;
 
   factory ParsedPath.parse(String path, InternalStyle style) {
     // Remove the root prefix, if any.
-    final root = style.getRoot(path);
-    final isRootRelative = style.isRootRelative(path);
+    var root = style.getRoot(path);
+    var isRootRelative = style.isRootRelative(path);
     if (root != null) path = path.substring(root.length);
 
     // Split the parts on path separators.
-    final parts = <String>[];
-    final separators = <String>[];
+    var parts = <String>[];
+    var separators = <String>[];
 
     var start = 0;
 
@@ -78,9 +78,9 @@ class ParsedPath {
       this.style, this.root, this.isRootRelative, this.parts, this.separators);
 
   String get basename {
-    final copy = clone();
+    var copy = this.clone();
     copy.removeTrailingSeparators();
-    if (copy.parts.isEmpty) return root ?? '';
+    if (copy.parts.isEmpty) return root == null ? '' : root;
     return copy.parts.last;
   }
 
@@ -100,7 +100,7 @@ class ParsedPath {
   void normalize({bool canonicalize = false}) {
     // Handle '.', '..', and empty parts.
     var leadingDoubles = 0;
-    final newParts = <String>[];
+    var newParts = <String>[];
     for (var part in parts) {
       if (part == '.' || part == '') {
         // Do nothing. Ignore it.
@@ -128,7 +128,7 @@ class ParsedPath {
     }
 
     // Canonicalize separators.
-    final newSeparators = List<String>.generate(
+    var newSeparators = List<String>.generate(
         newParts.length, (_) => style.separator,
         growable: true);
     newSeparators.insert(
@@ -148,9 +148,8 @@ class ParsedPath {
     removeTrailingSeparators();
   }
 
-  @override
   String toString() {
-    final builder = StringBuffer();
+    var builder = StringBuffer();
     if (root != null) builder.write(root);
     for (var i = 0; i < parts.length; i++) {
       builder.write(separators[i]);
@@ -161,47 +160,18 @@ class ParsedPath {
     return builder.toString();
   }
 
-  /// Returns k-th last index of the `character` in the `path`.
-  ///
-  /// If `k` exceeds the count of `character`s in `path`, the left most index
-  /// of the `character` is returned.
-  int _kthLastIndexOf(String path, String character, int k) {
-    var count = 0, leftMostIndexedCharacter = 0;
-    for (var index = path.length - 1; index >= 0; --index) {
-      if (path[index] == character) {
-        leftMostIndexedCharacter = index;
-        ++count;
-        if (count == k) {
-          return index;
-        }
-      }
-    }
-    return leftMostIndexedCharacter;
-  }
-
-  /// Splits the last non-empty part of the path into a `[basename, extension]`
+  /// Splits the last non-empty part of the path into a `[basename, extension`]
   /// pair.
-  ///
-  /// Takes an optional parameter `level` which makes possible to return
-  /// multiple extensions having `level` number of dots. If `level` exceeds the
-  /// number of dots, the path is split at the first most dot. The value of
-  /// `level` must be greater than 0, else `RangeError` is thrown.
   ///
   /// Returns a two-element list. The first is the name of the file without any
   /// extension. The second is the extension or "" if it has none.
-  List<String> _splitExtension([int level = 1]) {
-    if (level == null) throw ArgumentError.notNull('level');
-    if (level <= 0) {
-      throw RangeError.value(
-          level, 'level', "level's value must be greater than 0");
-    }
-
-    final file = parts.lastWhere((p) => p != '', orElse: () => null);
+  List<String> _splitExtension() {
+    var file = parts.lastWhere((p) => p != '', orElse: () => null);
 
     if (file == null) return ['', ''];
     if (file == '..') return ['..', ''];
 
-    final lastDot = _kthLastIndexOf(file, '.', level);
+    var lastDot = file.lastIndexOf('.');
 
     // If there is no dot, or it's the first character, like '.bashrc', it
     // doesn't count.

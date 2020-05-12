@@ -75,17 +75,17 @@ class _FollowedBy<T> extends StreamTransformerBase<T, T> {
 
     Function currentDoneHandler;
 
-    void listen() {
+    listen() {
       subscription = currentStream.listen(controller.add,
           onError: controller.addError, onDone: () => currentDoneHandler());
     }
 
-    void onSecondDone() {
+    onSecondDone() {
       secondDone = true;
       controller.close();
     }
 
-    void onFirstDone() {
+    onFirstDone() {
       firstDone = true;
       currentStream = next;
       currentDoneHandler = onSecondDone;

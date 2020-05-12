@@ -30,7 +30,7 @@ part of quiver.testing.async;
 /// Example:
 ///
 ///     test('testedFunc', () {
-///       FakeAsync().run((async) {
+///       new FakeAsync().run((async) {
 ///         testedFunc(clock: async.getClock(initialTime));
 ///         async.elapse(duration);
 ///         expect(...)
@@ -104,8 +104,8 @@ abstract class FakeAsync {
   /// Throws a [StateError] if the [timeout] is exceeded. The default timeout
   /// is 1 hour. [timeout] is relative to the elapsed time.
   void flushTimers(
-      {Duration timeout = const Duration(hours: 1),
-      bool flushPeriodicTimers = true});
+      {Duration timeout: const Duration(hours: 1),
+      bool flushPeriodicTimers: true});
 
   /// Debugging information for all pending timers.
   ///
@@ -127,20 +127,20 @@ abstract class FakeAsync {
 class _FakeAsync implements FakeAsync {
   Duration _elapsed = Duration.zero;
   Duration _elapsingTo;
-  final Queue<Function> _microtasks = Queue();
-  final Set<_FakeTimer> _timers = Set<_FakeTimer>();
+  Queue<Function> _microtasks = new Queue();
+  Set<_FakeTimer> _timers = new Set<_FakeTimer>();
 
   @override
   Clock getClock(DateTime initialTime) =>
-      Clock(() => initialTime.add(_elapsed));
+      new Clock(() => initialTime.add(_elapsed));
 
   @override
   void elapse(Duration duration) {
     if (duration.inMicroseconds < 0) {
-      throw ArgumentError('Cannot call elapse with negative duration');
+      throw new ArgumentError('Cannot call elapse with negative duration');
     }
     if (_elapsingTo != null) {
-      throw StateError('Cannot elapse until previous elapse is complete.');
+      throw new StateError('Cannot elapse until previous elapse is complete.');
     }
     _elapsingTo = _elapsed + duration;
     _drainTimersWhile((_FakeTimer next) => next._nextCall <= _elapsingTo);
@@ -151,7 +151,7 @@ class _FakeAsync implements FakeAsync {
   @override
   void elapseBlocking(Duration duration) {
     if (duration.inMicroseconds < 0) {
-      throw ArgumentError('Cannot call elapse with negative duration');
+      throw new ArgumentError('Cannot call elapse with negative duration');
     }
     _elapsed += duration;
     if (_elapsingTo != null && _elapsed > _elapsingTo) {
@@ -166,12 +166,13 @@ class _FakeAsync implements FakeAsync {
 
   @override
   void flushTimers(
-      {Duration timeout = const Duration(hours: 1),
-      bool flushPeriodicTimers = true}) {
+      {Duration timeout: const Duration(hours: 1),
+      bool flushPeriodicTimers: true}) {
     final absoluteTimeout = _elapsed + timeout;
     _drainTimersWhile((_FakeTimer timer) {
       if (timer._nextCall > absoluteTimeout) {
-        throw StateError('Exceeded timeout $timeout while flushing timers');
+        throw new StateError(
+            'Exceeded timeout ${timeout} while flushing timers');
       }
       if (flushPeriodicTimers) {
         return _timers.isNotEmpty;
@@ -189,9 +190,11 @@ class _FakeAsync implements FakeAsync {
       _timers.map((timer) => '${timer.debugInfo}').toList(growable: false);
 
   @override
-  dynamic run(callback(FakeAsync self)) {
-    _zone ??= Zone.current.fork(specification: _zoneSpec);
-    dynamic result;
+  run(callback(FakeAsync self)) {
+    if (_zone == null) {
+      _zone = Zone.current.fork(specification: _zoneSpec);
+    }
+    var result;
     _zone.runGuarded(() {
       result = callback(this);
     });
@@ -211,7 +214,7 @@ class _FakeAsync implements FakeAsync {
   @override
   int get microtaskCount => _microtasks.length;
 
-  ZoneSpecification get _zoneSpec => ZoneSpecification(
+  ZoneSpecification get _zoneSpec => new ZoneSpecification(
           createTimer: (_, __, ___, Duration duration, Function callback) {
         return _createTimer(duration, callback, false);
       }, createPeriodicTimer:
@@ -221,7 +224,7 @@ class _FakeAsync implements FakeAsync {
         _microtasks.add(microtask);
       });
 
-  void _drainTimersWhile(bool predicate(_FakeTimer timer)) {
+  _drainTimersWhile(bool predicate(_FakeTimer timer)) {
     _drainMicrotasks();
     _FakeTimer next;
     while ((next = _getNextTimer()) != null && predicate(next)) {
@@ -230,14 +233,14 @@ class _FakeAsync implements FakeAsync {
     }
   }
 
-  void _elapseTo(Duration to) {
+  _elapseTo(Duration to) {
     if (to > _elapsed) {
       _elapsed = to;
     }
   }
 
   Timer _createTimer(Duration duration, Function callback, bool isPeriodic) {
-    var timer = _FakeTimer._(duration, callback, isPeriodic, this);
+    var timer = new _FakeTimer._(duration, callback, isPeriodic, this);
     _timers.add(timer);
     return timer;
   }
@@ -248,7 +251,7 @@ class _FakeAsync implements FakeAsync {
         : _timers.reduce((t1, t2) => t1._nextCall <= t2._nextCall ? t1 : t2);
   }
 
-  void _runTimer(_FakeTimer timer) {
+  _runTimer(_FakeTimer timer) {
     assert(timer.isActive);
     _elapseTo(timer._nextCall);
     if (timer._isPeriodic) {
@@ -260,24 +263,18 @@ class _FakeAsync implements FakeAsync {
     }
   }
 
-  void _drainMicrotasks() {
+  _drainMicrotasks() {
     while (_microtasks.isNotEmpty) {
       _microtasks.removeFirst()();
     }
   }
 
-  bool _hasTimer(_FakeTimer timer) => _timers.contains(timer);
+  _hasTimer(_FakeTimer timer) => _timers.contains(timer);
 
-  void _cancelTimer(_FakeTimer timer) => _timers.remove(timer);
+  _cancelTimer(_FakeTimer timer) => _timers.remove(timer);
 }
 
 class _FakeTimer implements Timer {
-  _FakeTimer._(Duration duration, this._callback, this._isPeriodic, this._time)
-      : _duration = duration < _minDuration ? _minDuration : duration,
-        _creationStackTrace = StackTrace.current {
-    _nextCall = _time._elapsed + _duration;
-  }
-
   final Duration _duration;
   final Function _callback;
   final bool _isPeriodic;
@@ -285,23 +282,28 @@ class _FakeTimer implements Timer {
   final StackTrace _creationStackTrace;
   Duration _nextCall;
 
-  // TODO(yjbanov): In browser JavaScript, timers can only run every 4
-  // milliseconds once sufficiently nested:
+  // TODO: In browser JavaScript, timers can only run every 4 milliseconds once
+  // sufficiently nested:
   //     http://www.w3.org/TR/html5/webappapis.html#timer-nesting-level
   // Without some sort of delay this can lead to infinitely looping timers.
   // What do the dart VM and dart2js timers do here?
   static const _minDuration = Duration.zero;
 
-  @override
+  _FakeTimer._(Duration duration, this._callback, this._isPeriodic, this._time)
+      : _duration = duration < _minDuration ? _minDuration : duration,
+        _creationStackTrace = StackTrace.current {
+    _nextCall = _time._elapsed + _duration;
+  }
+
   bool get isActive => _time._hasTimer(this);
 
-  @override
-  void cancel() => _time._cancelTimer(this);
+  cancel() => _time._cancelTimer(this);
 
   @override
+  // TODO: Dart 2.0 requires this method to be implemented.
+  // ignore: override_on_non_overriding_getter
   int get tick {
-    // TODO(yjbanov): Dart 2.0 requires this method to be implemented.
-    throw UnimplementedError('tick');
+    throw new UnimplementedError("tick");
   }
 
   /// Returns debugging information to try to identify the source of the

@@ -8,23 +8,17 @@ import '../boolean_selector.dart';
 class All implements BooleanSelector {
   // TODO(nweiz): Stop explicitly providing a type argument when sdk#32412 is
   // fixed.
-  @override
   final variables = const <String>[];
 
   const All();
 
-  @override
-  bool evaluate(bool Function(String variable) semantics) => true;
+  bool evaluate(semantics) => true;
 
-  @override
   BooleanSelector intersection(BooleanSelector other) => other;
 
-  @override
   BooleanSelector union(BooleanSelector other) => this;
 
-  @override
-  void validate(bool Function(String variable) isDefined) {}
+  void validate(bool isDefined(String variable)) {}
 
-  @override
-  String toString() => '<all>';
+  String toString() => "<all>";
 }

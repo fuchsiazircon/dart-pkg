@@ -6,10 +6,10 @@ import 'webp_frame.dart';
 // Features gathered from the bitstream
 class WebPInfo extends DecodeInfo {
   // enum Format
-  static const FORMAT_UNDEFINED = 0;
-  static const FORMAT_LOSSY = 1;
-  static const FORMAT_LOSSLESS = 2;
-  static const FORMAT_ANIMATED = 3;
+  static const int FORMAT_UNDEFINED = 0;
+  static const int FORMAT_LOSSY = 1;
+  static const int FORMAT_LOSSLESS = 2;
+  static const int FORMAT_ANIMATED = 3;
 
   // True if the bitstream contains an alpha channel.
   bool hasAlpha = false;
@@ -35,16 +35,15 @@ class WebPInfo extends DecodeInfo {
   // Information about each animation frame.
   List<WebPFrame> frames = [];
 
-  @override
   int get numFrames => frames.length;
 
-  int _frame = 0;
-  int _numFrames = 0;
+  int _frame;
+  int _numFrames;
 
   InputBuffer _alphaData;
-  int _alphaSize = 0;
-  int _vp8Position = 0;
-  int _vp8Size = 0;
+  int _alphaSize;
+  int _vp8Position;
+  int _vp8Size;
 }
 
 @internal
@@ -52,7 +51,6 @@ class InternalWebPInfo extends WebPInfo {
   int get frame => _frame;
   set frame(int value) => _frame = value;
 
-  @override
   int get numFrames => _numFrames;
   set numFrames(int value) => _numFrames = value;
 

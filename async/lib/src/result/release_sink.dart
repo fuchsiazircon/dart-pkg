@@ -8,23 +8,20 @@ import 'result.dart';
 
 /// Used by [Result.releaseSink].
 class ReleaseSink<T> implements EventSink<Result<T>> {
-  final EventSink<T> _sink;
+  final EventSink _sink;
 
-  ReleaseSink(this._sink);
+  ReleaseSink(EventSink<T> sink) : _sink = sink;
 
-  @override
   void add(Result<T> result) {
     result.addTo(_sink);
   }
 
-  @override
   void addError(Object error, [StackTrace stackTrace]) {
     // Errors may be added by intermediate processing, even if it is never
     // added by CaptureSink.
     _sink.addError(error, stackTrace);
   }
 
-  @override
   void close() {
     _sink.close();
   }

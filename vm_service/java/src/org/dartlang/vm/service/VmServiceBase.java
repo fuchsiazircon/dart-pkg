@@ -618,13 +618,11 @@ abstract class VmServiceBase implements VmServiceConst {
         Logging.getLogger().logError("Response has invalid " + RESULT, e);
         return;
       }
-      String responseType = "";
-      if (result.has(TYPE)) {
+      String responseType;
+      try {
         responseType = result.get(TYPE).getAsString();
-      }
-      // ServiceExtensionConsumers do not care about the response type.
-      else if (!(consumer instanceof ServiceExtensionConsumer)) {
-        Logging.getLogger().logError("Response missing " + TYPE + ": " + result.toString());
+      } catch (Exception e) {
+        Logging.getLogger().logError("Response missing " + TYPE, e);
         return;
       }
       forwardResponse(consumer, responseType, result);

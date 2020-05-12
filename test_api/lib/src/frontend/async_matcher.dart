@@ -27,14 +27,13 @@ abstract class AsyncMatcher extends Matcher {
   ///
   /// If this returns a [String] synchronously, [expect] will synchronously
   /// throw a [TestFailure] and [matches] will synchronusly return `false`.
-  dynamic /*FutureOr<String>*/ matchAsync(item);
+  /*FutureOr<String>*/ matchAsync(item);
 
-  @override
   bool matches(item, Map matchState) {
     var result = matchAsync(item);
     expect(result,
         anyOf([equals(null), TypeMatcher<Future>(), TypeMatcher<String>()]),
-        reason: 'matchAsync() may only return a String, a Future, or null.');
+        reason: "matchAsync() may only return a String, a Future, or null.");
 
     if (result is Future) {
       Invoker.current.addOutstandingCallback();
@@ -52,7 +51,6 @@ abstract class AsyncMatcher extends Matcher {
     return true;
   }
 
-  @override
   Description describeMismatch(
           item, Description description, Map matchState, bool verbose) =>
       StringDescription(matchState[this] as String);

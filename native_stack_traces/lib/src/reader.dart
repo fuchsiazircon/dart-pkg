@@ -12,10 +12,8 @@ String paddedHex(int value, [int bytes = 0]) {
 
 class Reader {
   final ByteData bdata;
-  // These are mutable so we can update them, in case the endianness and
-  // wordSize are read using the reader (e.g., ELF files).
-  Endian endian;
-  int wordSize;
+  final Endian endian;
+  final int wordSize;
 
   int _offset = 0;
 
@@ -26,10 +24,25 @@ class Reader {
             ByteData.view(data.buffer, data.offsetInBytes, data.lengthInBytes);
 
   Reader.fromFile(String path, {this.wordSize, this.endian})
-      : bdata = ByteData.sublistView(File(path).readAsBytesSync());
+      // TODO(sstrickl): Once Dart > 2.7.1 has been released, rewrite
+      // ByteData.view(<x>.buffer) => ByteData.sublistView(<x>).
+      : bdata = ByteData.view(File(path).readAsBytesSync().buffer);
 
-  /// Returns a reader focused on a different portion of the underlying buffer.
-  Reader refocusedCopy(int pos, int size) {
+  Reader copy() =>
+      Reader.fromTypedData(bdata, wordSize: wordSize, endian: endian);
+
+  Reader shrink(int offset, [int size = -1]) {
+    if (size < 0) size = bdata.lengthInBytes - offset;
+    assert(offset >= 0 && offset < bdata.lengthInBytes);
+    assert(size >= 0 && (offset + size) <= bdata.lengthInBytes);
+    return Reader.fromTypedData(
+        ByteData.view(bdata.buffer, bdata.offsetInBytes + offset, size),
+        wordSize: wordSize,
+        endian: endian);
+  }
+
+  Reader refocus(int pos, [int size = -1]) {
+    if (size < 0) size = bdata.lengthInBytes - pos;
     assert(pos >= 0 && pos < bdata.buffer.lengthInBytes);
     assert(size >= 0 && (pos + size) <= bdata.buffer.lengthInBytes);
     return Reader.fromTypedData(ByteData.view(bdata.buffer, pos, size),
@@ -47,33 +60,37 @@ class Reader {
     _offset = newOffset;
   }
 
+  void reset() {
+    seek(0, absolute: true);
+  }
+
   int readBytes(int size, {bool signed = false}) {
-    if (_offset + size > length) {
-      throw ArgumentError("attempt to read ${size} bytes with only "
-          "${length - _offset} bytes remaining in the reader");
-    }
-    final start = _offset;
-    _offset += size;
+    assert(_offset + size < length);
+    int ret;
     switch (size) {
       case 1:
-        return signed ? bdata.getInt8(start) : bdata.getUint8(start);
+        ret = signed ? bdata.getInt8(_offset) : bdata.getUint8(_offset);
+        break;
       case 2:
-        return signed
-            ? bdata.getInt16(start, endian)
-            : bdata.getUint16(start, endian);
+        ret = signed
+            ? bdata.getInt16(_offset, endian)
+            : bdata.getUint16(_offset, endian);
+        break;
       case 4:
-        return signed
-            ? bdata.getInt32(start, endian)
-            : bdata.getUint32(start, endian);
+        ret = signed
+            ? bdata.getInt32(_offset, endian)
+            : bdata.getUint32(_offset, endian);
         break;
       case 8:
-        return signed
-            ? bdata.getInt64(start, endian)
-            : bdata.getUint64(start, endian);
+        ret = signed
+            ? bdata.getInt64(_offset, endian)
+            : bdata.getUint64(_offset, endian);
+        break;
       default:
-        _offset -= size;
         throw ArgumentError("invalid request to read $size bytes");
     }
+    _offset += size;
+    return ret;
   }
 
   int readByte({bool signed = false}) => readBytes(1, signed: signed);
@@ -106,32 +123,13 @@ class Reader {
     return ret;
   }
 
-  /// Repeatedly calls [callback] with this reader to retrieve items.
-  ///
-  /// The key of the returned [MapEntry]s are the offsets of the items. If
-  /// absolute is false, the offsets are from the reader position when
-  /// [readRepeated] was invoked, otherwise they are absolute offsets from
-  /// the start of the reader.
-  ///
-  /// Stops either when the reader is empty or when a null item is returned
-  /// from the callback.
-  Iterable<MapEntry<int, S>> readRepeatedWithOffsets<S>(
-      S Function(Reader) callback,
-      {bool absolute = false}) sync* {
-    final start = offset;
+  Iterable<S> readRepeated<S>(S Function(Reader) callback) sync* {
     while (!done) {
-      final itemStart = offset;
-      final item = callback(this);
-      if (item == null) break;
-      yield MapEntry(absolute ? itemStart : itemStart - start, item);
+      yield callback(this);
     }
   }
 
-  Iterable<S> readRepeated<S>(S Function(Reader) callback) =>
-      readRepeatedWithOffsets(callback).map((kv) => kv.value);
-
-  void writeCurrentReaderPosition(StringBuffer buffer,
-      {int maxSize = 0, int bytesPerLine = 16}) {
+  String dumpCurrentReaderPosition({int maxSize = 0, int bytesPerLine = 16}) {
     var baseData = ByteData.view(bdata.buffer, 0, bdata.buffer.lengthInBytes);
     var startOffset = 0;
     var endOffset = baseData.lengthInBytes;
@@ -144,48 +142,18 @@ class Reader {
       startOffset = max(startOffset, lowerWindow);
       endOffset = min(endOffset, upperWindow);
     }
+    var ret = "";
     for (int i = startOffset; i < endOffset; i += bytesPerLine) {
-      buffer..write("0x")..write(paddedHex(i, 8))..write(" ");
+      ret += "0x" + paddedHex(i, 8) + " ";
       for (int j = 0; j < bytesPerLine && i + j < endOffset; j++) {
         var byte = baseData.getUint8(i + j);
-        buffer
-          ..write(i + j == currentOffset ? "|" : " ")
-          ..write(paddedHex(byte, 1));
+        ret += (i + j == currentOffset) ? "|" : " ";
+        ret += paddedHex(byte, 1);
       }
-      buffer.writeln();
+      ret += "\n";
     }
+    return ret;
   }
 
-  String toString() {
-    final buffer = StringBuffer();
-    buffer
-      ..write("Word size: ")
-      ..write(wordSize)
-      ..writeln();
-    buffer
-      ..write("Endianness: ")
-      ..write(endian)
-      ..writeln();
-    buffer
-      ..write("Start:  0x")
-      ..write(paddedHex(start, wordSize ?? 0))
-      ..write(" (")
-      ..write(start)
-      ..writeln(")");
-    buffer
-      ..write("Offset: 0x")
-      ..write(paddedHex(offset, wordSize ?? 0))
-      ..write(" (")
-      ..write(offset)
-      ..writeln(")");
-    buffer
-      ..write("Length: 0x")
-      ..write(paddedHex(length, wordSize ?? 0))
-      ..write(" (")
-      ..write(length)
-      ..writeln(")");
-    buffer..writeln("Bytes around current position:");
-    writeCurrentReaderPosition(buffer, maxSize: 256);
-    return buffer.toString();
-  }
+  String toString() => dumpCurrentReaderPosition();
 }

@@ -1,7 +1,7 @@
 import 'package:logging/logging.dart' as logging;
 
 class Tag {
-  static const getArgsCompletions = Tag._('getArgsCompletions');
+  static const getArgsCompletions = const Tag._('getArgsCompletions');
 
   final String name;
 
@@ -27,7 +27,9 @@ void log(Object o, [Tag tag]) {
 
   final loggerName = startArgs.join('.');
 
-  logging.Logger(loggerName)..info(safe);
+  final logger = new logging.Logger(loggerName);
+
+  logger.info(safe);
 }
 
 String helpfulToString(Object input) {

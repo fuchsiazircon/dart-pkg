@@ -36,17 +36,27 @@ abstract class LruMap<K, V> implements Map<K, V> {
 /// Simple implementation of a linked-list entry that contains a [key] and
 /// [value].
 class _LinkedEntry<K, V> {
+  _LinkedEntry([this.key, this.value]);
+
   K key;
   V value;
 
   _LinkedEntry<K, V> next;
   _LinkedEntry<K, V> previous;
-
-  _LinkedEntry([this.key, this.value]);
 }
 
 /// A linked hash-table based implementation of [LruMap].
 class LinkedLruHashMap<K, V> implements LruMap<K, V> {
+  /// Create a new LinkedLruHashMap with a [maximumSize].
+  factory LinkedLruHashMap({int maximumSize}) =>
+      LinkedLruHashMap._fromMap(HashMap<K, _LinkedEntry<K, V>>(),
+          maximumSize: maximumSize);
+
+  LinkedLruHashMap._fromMap(this._entries, {int maximumSize})
+      // This pattern is used instead of a default value because we want to
+      // be able to respect null values coming in from MapCache.lru.
+      : _maximumSize = firstNonNull(maximumSize, _DEFAULT_MAXIMUM_SIZE);
+
   static const _DEFAULT_MAXIMUM_SIZE = 100;
 
   final Map<K, _LinkedEntry<K, V>> _entries;
@@ -55,16 +65,6 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
 
   _LinkedEntry<K, V> _head;
   _LinkedEntry<K, V> _tail;
-
-  /// Create a new LinkedLruHashMap with a [maximumSize].
-  factory LinkedLruHashMap({int maximumSize}) =>
-      new LinkedLruHashMap._fromMap(new HashMap<K, _LinkedEntry<K, V>>(),
-          maximumSize: maximumSize);
-
-  LinkedLruHashMap._fromMap(this._entries, {int maximumSize})
-      // This pattern is used instead of a default value because we want to
-      // be able to respect null values coming in from MapCache.lru.
-      : _maximumSize = firstNonNull(maximumSize, _DEFAULT_MAXIMUM_SIZE);
 
   /// Adds all key-value pairs of [other] to this map.
   ///
@@ -80,14 +80,16 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
   void addAll(Map<K, V> other) => other.forEach((k, v) => this[k] = v);
 
   @override
-  void addEntries(Iterable<MapEntry<K, V>> entries) =>
-      entries.forEach((entry) => this[entry.key] = entry.value);
+  void addEntries(Iterable<MapEntry<K, V>> entries) {
+    for (final entry in entries) {
+      this[entry.key] = entry.value;
+    }
+  }
 
   @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
   LinkedLruHashMap<K2, V2> cast<K2, V2>() {
-    throw new UnimplementedError("cast");
+    // TODO(cbracken): Dart 2.0 requires this method to be implemented.
+    throw UnimplementedError('cast');
   }
 
   @override
@@ -103,8 +105,8 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
   bool containsValue(Object value) => values.contains(value);
 
   @override
-  Iterable<MapEntry<K, V>> get entries => _entries.values
-      .map((entry) => new MapEntry<K, V>(entry.key, entry.value));
+  Iterable<MapEntry<K, V>> get entries =>
+      _entries.values.map((entry) => MapEntry<K, V>(entry.key, entry.value));
 
   /// Applies [action] to each key-value pair of the map in order of MRU to
   /// LRU.
@@ -130,8 +132,7 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
 
   /// Creates an [Iterable] around the entries of the map.
   Iterable<_LinkedEntry<K, V>> _iterable() {
-    return new GeneratingIterable<_LinkedEntry<K, V>>(
-        () => _head, (n) => n.next);
+    return GeneratingIterable<_LinkedEntry<K, V>>(() => _head, (n) => n.next);
   }
 
   /// The keys of [this] - in order of MRU to LRU.
@@ -147,20 +148,19 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
   Iterable<V> get values => _iterable().map((e) => e.value);
 
   @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
   Map<K2, V2> map<K2, V2>(Object transform(K key, V value)) {
+    // TODO(cbracken): Dart 2.0 requires this method to be implemented.
     // Change Object to MapEntry<K2, V2> when
     // the MapEntry class has been added.
-    throw new UnimplementedError("map");
+    throw UnimplementedError('map');
   }
 
   @override
   int get maximumSize => _maximumSize;
 
   @override
-  void set maximumSize(int maximumSize) {
-    if (maximumSize == null) throw new ArgumentError.notNull('maximumSize');
+  set maximumSize(int maximumSize) {
+    if (maximumSize == null) throw ArgumentError.notNull('maximumSize');
     while (length > maximumSize) {
       _removeLru();
     }
@@ -246,28 +246,19 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
     _entries.forEach((key, entry) {
       if (test(key, entry.value)) keysToRemove.add(key);
     });
-    for (var key in keysToRemove) {
-      remove(key);
-    }
+    keysToRemove.forEach(remove);
   }
 
   @override
-  // TODO: Dart 2.0 requires this method to be implemented.
-  // ignore: override_on_non_overriding_method
-  LinkedLruHashMap<K2, V2> retype<K2, V2>() {
-    throw new UnimplementedError("retype");
-  }
-
-  @override
-  // TODO: Use the `MapBase.mapToString()` static method when the minimum SDK
-  // version of this package has been bumped to 2.0.0 or greater.
+  // TODO(cbracken): Use the `MapBase.mapToString()` static method when the
+  // minimum SDK version of this package has been bumped to 2.0.0 or greater.
   String toString() {
     // Detect toString() cycles.
     if (_isToStringVisiting(this)) {
       return '{...}';
     }
 
-    var result = new StringBuffer();
+    var result = StringBuffer();
     try {
       _toStringVisiting.add(this);
       result.write('{');
@@ -294,8 +285,9 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
     if (containsKey(key)) {
       newValue = update(this[key]);
     } else {
-      if (ifAbsent == null)
-        throw new ArgumentError.value(key, 'key', 'Key not in map');
+      if (ifAbsent == null) {
+        throw ArgumentError.value(key, 'key', 'Key not in map');
+      }
       newValue = ifAbsent();
     }
 
@@ -356,7 +348,7 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
 
   /// Creates and returns an entry from [key] and [value].
   _LinkedEntry<K, V> _createEntry(K key, V value) {
-    return new _LinkedEntry<K, V>(key, value);
+    return _LinkedEntry<K, V>(key, value);
   }
 
   /// If [entry] does not exist, inserts it into the backing map.  If it does,
@@ -376,7 +368,12 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
 
     // Remove the tail element itself.
     _tail = _tail.previous;
-    _tail.next = null;
+    _tail?.next = null;
+
+    // If we removed the last element, clear the head too.
+    if (_tail == null) {
+      _head = null;
+    }
   }
 }
 

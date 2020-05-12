@@ -10,12 +10,13 @@ import 'package:meta/meta.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart'
     hide StackTrace;
 
+import '../loaders/strategy.dart';
 import '../readers/asset_reader.dart';
 import '../services/chrome_proxy_service.dart';
 import '../utilities/conversions.dart';
 import '../utilities/dart_uri.dart';
 import '../utilities/domain.dart';
-import '../utilities/objects.dart';
+import '../utilities/objects.dart' show Property;
 import '../utilities/shared.dart';
 import '../utilities/wrapped_service.dart';
 import 'dart_scope.dart';
@@ -81,6 +82,8 @@ class Debugger extends Domain {
   // TODO(alanknight): It would be nice to keep these as CallFrame instances,
   // but they don't map enough of the data yet.
   List<Map<String, dynamic>> _pausedJsStack;
+
+  List<Map<String, dynamic>> getJsStack() => _pausedJsStack;
 
   bool _isStepping = false;
 
@@ -358,11 +361,13 @@ class Debugger extends Domain {
     // properties that are getter/setter pairs.
     // TODO(alanknight): Handle these properly.
     if (instanceRef == null) return null;
-    return BoundVariable()
-      ..name = property.name
-      ..value = instanceRef
-      // TODO(grouma) - Provide an actual token position.
-      ..declarationTokenPos = -1;
+    return BoundVariable(
+        name: property.name,
+        value: instanceRef,
+        // TODO(grouma) - Provide actual token positions.
+        declarationTokenPos: -1,
+        scopeStartTokenPos: -1,
+        scopeEndTokenPos: -1);
   }
 
   /// Find a sub-range of the entries for a Map/List when offset and/or count
@@ -386,7 +391,7 @@ class Debugger extends Domain {
     // want. To make those alternatives easier in JS, pass both count and end.
     var expression = '''
         function (offset, count, end) {
-          const sdk = $loadModule("dart_sdk");
+          const sdk = ${globalLoadStrategy.loadModuleSnippet}("dart_sdk");
           if (sdk.core.Map.is(this)) {
             const entries = sdk.dart.dload(this, "entries");
             const skipped = sdk.dart.dsend(entries, "skip", [offset])
@@ -449,11 +454,12 @@ class Debugger extends Domain {
     // Just drop the frame.
     // TODO(#700): Understand when this can happen and have a better fix.
     if (script == null) return null;
-    return Frame()
+    return Frame(
+        // TODO(grouma) - What's the proper value here?
+        index: null)
       ..code = (CodeRef(id: createId(), name: 'DartCode', kind: CodeKind.kDart))
-      ..location = (SourceLocation()
-        ..tokenPos = bestLocation.tokenPos
-        ..script = script)
+      ..location =
+          SourceLocation(tokenPos: bestLocation.tokenPos, script: script)
       ..kind = FrameKind.kRegular;
   }
 
@@ -627,12 +633,12 @@ class _Breakpoints extends Domain {
   /// Create a Dart breakpoint at [location] in [dartScript] with [id].
   Breakpoint _dartBreakpoint(
       ScriptRef dartScript, Location location, String id) {
-    var breakpoint = Breakpoint()
-      ..resolved = true
-      ..id = id
-      ..location = (SourceLocation()
-        ..script = dartScript
-        ..tokenPos = location.tokenPos);
+    var breakpoint = Breakpoint(
+        breakpointNumber: int.parse(createId()),
+        resolved: true,
+        location:
+            SourceLocation(script: dartScript, tokenPos: location.tokenPos))
+      ..id = id;
     return breakpoint;
   }
 

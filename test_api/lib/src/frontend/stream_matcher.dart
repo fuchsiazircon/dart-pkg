@@ -6,14 +6,10 @@ import 'dart:async';
 
 import 'package:async/async.dart';
 import 'package:matcher/matcher.dart';
-import 'package:pedantic/pedantic.dart';
 
 import '../utils.dart';
 import 'async_matcher.dart';
 import 'format_stack_trace.dart';
-
-/// The type for [_StreamMatcher._matchQueue].
-typedef _MatchQueue = Future<String> Function(StreamQueue queue);
 
 /// A matcher that matches events from [Stream]s or [StreamQueue]s.
 ///
@@ -46,17 +42,17 @@ typedef _MatchQueue = Future<String> Function(StreamQueue queue);
 /// at different times:
 ///
 /// ```dart
-/// var stdout = new StreamQueue(stdoutLineStream);
+/// var stdout = StreamQueue(stdoutLineStream);
 ///
 /// // Ignore lines from the process until it's about to emit the URL.
-/// await expect(stdout, emitsThrough("WebSocket URL:"));
+/// await expectLater(stdout, emitsThrough('WebSocket URL:'));
 ///
 /// // Parse the next line as a URL.
 /// var url = Uri.parse(await stdout.next);
 /// expect(url.host, equals('localhost'));
 ///
 /// // You can match against the same StreamQueue multiple times.
-/// await expect(stdout, emits("Waiting for connection..."));
+/// await expectLater(stdout, emits('Waiting for connection...'));
 /// ```
 ///
 /// Users can call [new StreamMatcher] to create custom matchers.
@@ -89,7 +85,7 @@ abstract class StreamMatcher extends Matcher {
   /// should be grammatically valid when used after the word "should". For
   /// example, it might be "emit the right events".
   factory StreamMatcher(
-          Future<String> matchQueue(StreamQueue queue), String description) =
+          Future<String> Function(StreamQueue) matchQueue, String description) =
       _StreamMatcher;
 
   /// Tries to match events emitted by [queue].
@@ -116,23 +112,28 @@ abstract class StreamMatcher extends Matcher {
 /// This is separate from the original type to hide the private [AsyncMatcher]
 /// interface.
 class _StreamMatcher extends AsyncMatcher implements StreamMatcher {
+  @override
   final String description;
 
   /// The callback used to implement [matchQueue].
-  final _MatchQueue _matchQueue;
+  final Future<String> Function(StreamQueue) _matchQueue;
 
   _StreamMatcher(this._matchQueue, this.description);
 
+  @override
   Future<String> matchQueue(StreamQueue queue) => _matchQueue(queue);
 
-  /*FutureOr<String>*/ matchAsync(item) {
+  @override
+  dynamic /*FutureOr<String>*/ matchAsync(item) {
     StreamQueue queue;
+    var shouldCancelQueue = false;
     if (item is StreamQueue) {
       queue = item;
     } else if (item is Stream) {
       queue = StreamQueue(item);
+      shouldCancelQueue = true;
     } else {
-      return "was not a Stream or a StreamQueue";
+      return 'was not a Stream or a StreamQueue';
     }
 
     // Avoid async/await in the outer method so that we synchronously error out
@@ -161,30 +162,34 @@ class _StreamMatcher extends AsyncMatcher implements StreamMatcher {
 
       var eventsString = events.map((event) {
         if (event == null) {
-          return "x Stream closed.";
+          return 'x Stream closed.';
         } else if (event.isValue) {
           return addBullet(event.asValue.value.toString());
         } else {
           var error = event.asError;
           var chain = formatStackTrace(error.stackTrace);
-          var text = "${error.error}\n$chain";
-          return prefixLines(text, "  ", first: "! ");
+          var text = '${error.error}\n$chain';
+          return prefixLines(text, '  ', first: '! ');
         }
-      }).join("\n");
-      if (eventsString.isEmpty) eventsString = "no events";
+      }).join('\n');
+      if (eventsString.isEmpty) eventsString = 'no events';
 
       transaction.reject();
 
       var buffer = StringBuffer();
-      buffer.writeln(indent(eventsString, first: "emitted "));
-      if (result.isNotEmpty) buffer.writeln(indent(result, first: "  which "));
+      buffer.writeln(indent(eventsString, first: 'emitted '));
+      if (result.isNotEmpty) buffer.writeln(indent(result, first: '  which '));
       return buffer.toString().trimRight();
     }, onError: (error) {
       transaction.reject();
       throw error;
+    }).then((result) {
+      if (shouldCancelQueue) queue.cancel();
+      return result;
     });
   }
 
+  @override
   Description describe(Description description) =>
-      description.add("should ").add(this.description);
+      description.add('should ').add(this.description);
 }

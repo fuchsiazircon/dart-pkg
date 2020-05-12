@@ -108,12 +108,21 @@ class GatherUsedLocalElementsVisitor extends RecursiveAstVisitor {
       }
     } else {
       _useIdentifierElement(node);
+      var enclosingElement = element?.enclosingElement;
       if (element == null) {
         if (isIdentifierRead) {
           usedElements.unresolvedReadMembers.add(node.name);
         }
-      } else if ((element.enclosingElement is ClassElement ||
-              element.enclosingElement is ExtensionElement) &&
+      } else if (enclosingElement is ClassElement &&
+          enclosingElement.isEnum &&
+          element.name == 'values') {
+        // If the 'values' static accessor of the enum is accessed, then all of
+        // the enum values have been read.
+        for (var value in enclosingElement.fields) {
+          usedElements.readMembers.add(value.getter);
+        }
+      } else if ((enclosingElement is ClassElement ||
+              enclosingElement is ExtensionElement) &&
           !identical(element, _enclosingExec)) {
         usedElements.members.add(element);
         if (isIdentifierRead) {
@@ -264,11 +273,23 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor {
     return false;
   }
 
+  bool _isPrivateClassOrExtension(Element element) =>
+      (element is ClassElement || element is ExtensionElement) &&
+      element.isPrivate;
+
   /// Returns whether [element] is a private element which is read somewhere in
   /// the library.
   bool _isReadMember(Element element) {
+    bool elementIsStaticVariable =
+        element is VariableElement && element.isStatic;
     if (element.isPublic) {
-      return true;
+      if (_isPrivateClassOrExtension(element.enclosingElement) &&
+          elementIsStaticVariable) {
+        // Public static fields of private classes, mixins, and extensions are
+        // inaccessible from outside the library in which they are declared.
+      } else {
+        return true;
+      }
     }
     if (element.isSynthetic) {
       return true;
@@ -281,6 +302,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor {
       return true;
     }
 
+    if (elementIsStaticVariable) {
+      return false;
+    }
     return _overridesUsedElement(element);
   }
 
@@ -301,7 +325,14 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor {
 
   bool _isUsedMember(Element element) {
     if (element.isPublic) {
-      return true;
+      if (_isPrivateClassOrExtension(element.enclosingElement) &&
+          element is ExecutableElement &&
+          element.isStatic) {
+        // Public static members of private classes, mixins, and extensions are
+        // inaccessible from outside the library in which they are declared.
+      } else {
+        return true;
+      }
     }
     if (element.isSynthetic) {
       return true;
@@ -350,7 +381,12 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor {
   }
 
   _visitConstructorElement(ConstructorElement element) {
-    if (!_isUsedMember(element)) {
+    // Only complain about an unused constructor if it is not the only
+    // constructor in the class. A single unused, private constructor may serve
+    // the purpose of preventing the class from being extended. In serving this
+    // purpose, the constructor is "used."
+    if (element.enclosingElement.constructors.length > 1 &&
+        !_isUsedMember(element)) {
       _reportErrorForElement(
           HintCode.UNUSED_ELEMENT, element, [element.displayName]);
     }

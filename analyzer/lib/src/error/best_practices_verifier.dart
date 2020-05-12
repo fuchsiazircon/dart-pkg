@@ -4,8 +4,8 @@
 
 import 'dart:collection';
 
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -84,21 +84,14 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
     this._currentLibrary,
     CompilationUnit unit,
     String content, {
-    TypeSystemImpl typeSystem,
+    @required TypeSystemImpl typeSystem,
     @required InheritanceManager3 inheritanceManager,
-    ResourceProvider resourceProvider,
-    DeclaredVariables declaredVariables,
-    AnalysisOptions analysisOptions,
+    @required ResourceProvider resourceProvider,
+    @required DeclaredVariables declaredVariables,
+    @required AnalysisOptions analysisOptions,
   })  : _nullType = typeProvider.nullType,
-        _typeSystem = typeSystem ??
-            TypeSystemImpl(
-              implicitCasts: true,
-              isNonNullableByDefault: false,
-              strictInference: false,
-              typeProvider: typeProvider,
-            ),
-        _isNonNullableByDefault =
-            unit.featureSet.isEnabled(Feature.non_nullable),
+        _typeSystem = typeSystem,
+        _isNonNullableByDefault = typeSystem.isNonNullableByDefault,
         _strictInference =
             (analysisOptions as AnalysisOptionsImpl).strictInference,
         _inheritanceManager = inheritanceManager,
@@ -217,7 +210,9 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
 
   @override
   void visitAsExpression(AsExpression node) {
-    _checkForUnnecessaryCast(node);
+    if (isUnnecessaryCast(node, _typeSystem)) {
+      _errorReporter.reportErrorForNode(HintCode.UNNECESSARY_CAST, node);
+    }
     super.visitAsExpression(node);
   }
 
@@ -234,7 +229,14 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
   void visitBinaryExpression(BinaryExpression node) {
     _checkForDivisionOptimizationHint(node);
     _checkForDeprecatedMemberUse(node.staticElement, node);
+    _checkForInvariantNullComparison(node);
     super.visitBinaryExpression(node);
+  }
+
+  @override
+  void visitCatchClause(CatchClause node) {
+    super.visitCatchClause(node);
+    _checkForNullableTypeInCatchClause(node);
   }
 
   @override
@@ -562,6 +564,12 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitSetOrMapLiteral(SetOrMapLiteral node) {
+    _checkForDuplications(node);
+    super.visitSetOrMapLiteral(node);
+  }
+
+  @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     _checkForDeprecatedMemberUseAtIdentifier(node);
     _invalidAccessVerifier.verify(node);
@@ -820,6 +828,31 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
     return false;
   }
 
+  /// Generate hints related to duplicate elements (keys) in sets (maps).
+  void _checkForDuplications(SetOrMapLiteral node) {
+    // This only checks for top-level elements. If, for, and spread elements
+    // that contribute duplicate values are not detected.
+    if (node.isConst) {
+      // This case is covered by the ErrorVerifier.
+      return;
+    }
+    final expressions = node.isSet
+        ? node.elements.whereType<Expression>()
+        : node.elements.whereType<MapLiteralEntry>().map((entry) => entry.key);
+    final alreadySeen = <DartObject>{};
+    for (final expression in expressions) {
+      final constEvaluation = _linterContext.evaluateConstant(expression);
+      if (constEvaluation.errors.isEmpty) {
+        if (!alreadySeen.add(constEvaluation.value)) {
+          var errorCode = node.isSet
+              ? HintCode.EQUAL_ELEMENTS_IN_SET
+              : HintCode.EQUAL_KEYS_IN_MAP;
+          _errorReporter.reportErrorForNode(errorCode, expression);
+        }
+      }
+    }
+  }
+
   /// Checks whether [node] violates the rules of [immutable].
   ///
   /// If [node] is marked with [immutable] or inherits from a class or mixin
@@ -971,6 +1004,45 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
     }
   }
 
+  void _checkForInvariantNullComparison(BinaryExpression node) {
+    if (!_isNonNullableByDefault) return;
+
+    void reportStartEnd(
+      HintCode errorCode,
+      SyntacticEntity startEntity,
+      SyntacticEntity endEntity,
+    ) {
+      var offset = startEntity.offset;
+      _errorReporter.reportErrorForOffset(
+        errorCode,
+        offset,
+        endEntity.end - offset,
+      );
+    }
+
+    void checkLeftRight(HintCode errorCode) {
+      if (node.leftOperand is NullLiteral) {
+        var rightType = node.rightOperand.staticType;
+        if (_typeSystem.isStrictlyNonNullable(rightType)) {
+          reportStartEnd(errorCode, node.leftOperand, node.operator);
+        }
+      }
+
+      if (node.rightOperand is NullLiteral) {
+        var leftType = node.leftOperand.staticType;
+        if (_typeSystem.isStrictlyNonNullable(leftType)) {
+          reportStartEnd(errorCode, node.operator, node.rightOperand);
+        }
+      }
+    }
+
+    if (node.operator.type == TokenType.BANG_EQ) {
+      checkLeftRight(HintCode.UNNECESSARY_NULL_COMPARISON_TRUE);
+    } else if (node.operator.type == TokenType.EQ_EQ) {
+      checkLeftRight(HintCode.UNNECESSARY_NULL_COMPARISON_FALSE);
+    }
+  }
+
   /// Check that the instance creation node is const if the constructor is
   /// marked with [literal].
   void _checkForLiteralConstructorUse(InstanceCreationExpression node) {
@@ -1032,6 +1104,10 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
   /// See [HintCode.MISSING_RETURN].
   void _checkForMissingReturn(TypeAnnotation returnNode, FunctionBody body,
       ExecutableElement element, AstNode functionNode) {
+    if (_isNonNullableByDefault) {
+      return;
+    }
+
     if (body is BlockFunctionBody) {
       // Prefer the type from the element model, in case we've inferred one.
       DartType returnType = element?.returnType ?? returnNode?.type;
@@ -1082,6 +1158,24 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
         _errorReporter.reportErrorForNode(
             HintCode.MISSING_RETURN, errorNode, [returnType]);
       }
+    }
+  }
+
+  void _checkForNullableTypeInCatchClause(CatchClause node) {
+    if (!_isNonNullableByDefault) {
+      return;
+    }
+
+    var type = node.exceptionType;
+    if (type == null) {
+      return;
+    }
+
+    if (_typeSystem.isPotentiallyNullable(type.type)) {
+      _errorReporter.reportErrorForNode(
+        HintCode.NULLABLE_TYPE_IN_CATCH_CLAUSE,
+        type,
+      );
     }
   }
 
@@ -1158,54 +1252,6 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
           HintCode.NULL_AWARE_BEFORE_OPERATOR, childOfParent);
       return;
     }
-  }
-
-  /// Check for the passed as expression for the [HintCode.UNNECESSARY_CAST]
-  /// hint code.
-  ///
-  /// @param node the as expression to check
-  /// @return `true` if and only if a hint code is generated on the passed node
-  /// See [HintCode.UNNECESSARY_CAST].
-  bool _checkForUnnecessaryCast(AsExpression node) {
-    // TODO(jwren) After dartbug.com/13732, revisit this, we should be able to
-    // remove the (x is! TypeParameterType) checks.
-    AstNode parent = node.parent;
-    if (parent is ConditionalExpression &&
-        (node == parent.thenExpression || node == parent.elseExpression)) {
-      Expression thenExpression = parent.thenExpression;
-      DartType thenType;
-      if (thenExpression is AsExpression) {
-        thenType = thenExpression.expression.staticType;
-      } else {
-        thenType = thenExpression.staticType;
-      }
-      Expression elseExpression = parent.elseExpression;
-      DartType elseType;
-      if (elseExpression is AsExpression) {
-        elseType = elseExpression.expression.staticType;
-      } else {
-        elseType = elseExpression.staticType;
-      }
-      if (thenType != null &&
-          elseType != null &&
-          !thenType.isDynamic &&
-          !elseType.isDynamic &&
-          !_typeSystem.isSubtypeOf(thenType, elseType) &&
-          !_typeSystem.isSubtypeOf(elseType, thenType)) {
-        return false;
-      }
-    }
-    DartType lhsType = node.expression.staticType;
-    DartType rhsType = node.type.type;
-    if (lhsType != null &&
-        rhsType != null &&
-        !lhsType.isDynamic &&
-        !rhsType.isDynamic &&
-        _typeSystem.isSubtypeOf(lhsType, rhsType)) {
-      _errorReporter.reportErrorForNode(HintCode.UNNECESSARY_CAST, node);
-      return true;
-    }
-    return false;
   }
 
   /// Generate a hint for `noSuchMethod` methods that do nothing except of
@@ -1346,6 +1392,52 @@ class BestPracticesVerifier extends RecursiveAstVisitor<void> {
     return _workspacePackage.contains(library.source);
   }
 
+  /// Checks for the passed as expression for the [HintCode.UNNECESSARY_CAST]
+  /// hint code.
+  ///
+  /// Returns `true` if and only if an unnecessary cast hint should be generated
+  /// on [node].  See [HintCode.UNNECESSARY_CAST].
+  static bool isUnnecessaryCast(AsExpression node, TypeSystemImpl typeSystem) {
+    // TODO(jwren) After dartbug.com/13732, revisit this, we should be able to
+    // remove the (x is! TypeParameterType) checks.
+    AstNode parent = node.parent;
+    if (parent is ConditionalExpression &&
+        (node == parent.thenExpression || node == parent.elseExpression)) {
+      Expression thenExpression = parent.thenExpression;
+      DartType thenType;
+      if (thenExpression is AsExpression) {
+        thenType = thenExpression.expression.staticType;
+      } else {
+        thenType = thenExpression.staticType;
+      }
+      Expression elseExpression = parent.elseExpression;
+      DartType elseType;
+      if (elseExpression is AsExpression) {
+        elseType = elseExpression.expression.staticType;
+      } else {
+        elseType = elseExpression.staticType;
+      }
+      if (thenType != null &&
+          elseType != null &&
+          !thenType.isDynamic &&
+          !elseType.isDynamic &&
+          !typeSystem.isSubtypeOf2(thenType, elseType) &&
+          !typeSystem.isSubtypeOf2(elseType, thenType)) {
+        return false;
+      }
+    }
+    DartType lhsType = node.expression.staticType;
+    DartType rhsType = node.type.type;
+    if (lhsType != null &&
+        rhsType != null &&
+        !lhsType.isDynamic &&
+        !rhsType.isDynamic &&
+        typeSystem.isSubtypeOf2(lhsType, rhsType)) {
+      return true;
+    }
+    return false;
+  }
+
   /// Return the message in the deprecated annotation on the given [element], or
   /// `null` if the element doesn't have a deprecated annotation or if the
   /// annotation does not have a message.
@@ -1450,9 +1542,21 @@ class _InvalidAccessVerifier {
       return;
     }
     AstNode grandparent = parent?.parent;
-    Element element = grandparent is ConstructorName
-        ? grandparent.staticElement
-        : identifier.staticElement;
+
+    var element;
+    var name;
+    var node;
+
+    if (grandparent is ConstructorName) {
+      element = grandparent.staticElement;
+      name = grandparent.toSource();
+      node = grandparent;
+    } else {
+      element = identifier.staticElement;
+      name = identifier.name;
+      node = identifier;
+    }
+
     if (element == null || _inCurrentLibrary(element)) {
       return;
     }
@@ -1486,20 +1590,21 @@ class _InvalidAccessVerifier {
     if (hasProtected) {
       _errorReporter.reportErrorForNode(
           HintCode.INVALID_USE_OF_PROTECTED_MEMBER,
-          identifier,
-          [identifier.name, definingClass.source.uri]);
+          node,
+          [name, definingClass.source.uri]);
     }
     if (hasVisibleForTemplate) {
       _errorReporter.reportErrorForNode(
           HintCode.INVALID_USE_OF_VISIBLE_FOR_TEMPLATE_MEMBER,
-          identifier,
-          [identifier.name, definingClass.source.uri]);
+          node,
+          [name, definingClass.source.uri]);
     }
+
     if (hasVisibleForTesting) {
       _errorReporter.reportErrorForNode(
           HintCode.INVALID_USE_OF_VISIBLE_FOR_TESTING_MEMBER,
-          identifier,
-          [identifier.name, definingClass.source.uri]);
+          node,
+          [name, definingClass.source.uri]);
     }
   }
 

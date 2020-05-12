@@ -15,6 +15,7 @@ import 'package:dwds/src/debugging/execution_context.dart';
 import 'package:dwds/src/debugging/remote_debugger.dart';
 import 'package:dwds/src/debugging/webkit_debugger.dart';
 import 'package:dwds/src/servers/extension_backend.dart';
+import 'package:dwds/src/services/expression_compiler.dart';
 import 'package:logging/logging.dart';
 import 'package:pedantic/pedantic.dart';
 import 'package:shelf/shelf.dart';
@@ -36,7 +37,8 @@ import '../services/debug_service.dart';
 /// opening DevTools.
 class DevHandler {
   StreamSubscription _sub;
-  final SseHandler _sseHandler = SseHandler(Uri.parse(r'/$sseHandler'));
+  final SseHandler _sseHandler = SseHandler(Uri.parse(r'/$sseHandler'),
+      keepAlive: const Duration(seconds: 30));
   final _injectedConnections = <SseConnection>{};
   final DevTools _devTools;
   final AssetReader _assetReader;
@@ -55,6 +57,7 @@ class DevHandler {
   final bool _restoreBreakpoints;
   final bool _useSseForDebugProxy;
   final bool _serveDevTools;
+  final ExpressionCompiler _expressionCompiler;
 
   /// Null until [close] is called.
   ///
@@ -64,19 +67,19 @@ class DevHandler {
   Stream<AppConnection> get connectedApps => _connectedApps.stream;
 
   DevHandler(
-    this._chromeConnection,
-    this.buildResults,
-    this._devTools,
-    this._assetReader,
-    this._hostname,
-    this._verbose,
-    this._logWriter,
-    this._extensionBackend,
-    this._urlEncoder,
-    this._restoreBreakpoints,
-    this._useSseForDebugProxy,
-    this._serveDevTools,
-  ) {
+      this._chromeConnection,
+      this.buildResults,
+      this._devTools,
+      this._assetReader,
+      this._hostname,
+      this._verbose,
+      this._logWriter,
+      this._extensionBackend,
+      this._urlEncoder,
+      this._restoreBreakpoints,
+      this._useSseForDebugProxy,
+      this._serveDevTools,
+      this._expressionCompiler) {
     _sub = buildResults.listen(_emitBuildResults);
     _listen();
     if (_extensionBackend != null) {
@@ -88,11 +91,7 @@ class DevHandler {
 
   Future<void> close() => _closed ??= () async {
         await _sub.cancel();
-        // We listen for connections to close and remove them from the connections
-        // set. Therefore we shouldn't asynchronously iterate through the
-        // connections.
-        await Future.wait(_injectedConnections
-            .map((injectedConnection) => injectedConnection.sink.close()));
+        _sseHandler.shutdown();
         await Future.wait(_servicesByAppId.values.map((service) async {
           await service.close();
         }));
@@ -123,7 +122,7 @@ class DevHandler {
       // before events are received.
       unawaited(Future.microtask(() => tabConnection.runtime.enable()));
       // There is no way to calculate the number of existing execution contexts
-      // so we wait for a short while to recieve a context.
+      // so we wait for a short while to receive a context.
       while (await contextQueue.hasNext
           .timeout(const Duration(milliseconds: 50), onTimeout: () => false)) {
         var context = await contextQueue.next;
@@ -134,7 +133,7 @@ class DevHandler {
         var evaluatedAppId = result.result['result']['value'];
         if (evaluatedAppId == appInstanceId) {
           appTab = tab;
-          executionContext = ExecutionContext(
+          executionContext = RemoteDebuggerExecutionContext(
               context, WebkitDebugger(WipDebugger(tabConnection)));
           break;
         }
@@ -151,28 +150,28 @@ class DevHandler {
     var webkitDebugger = WebkitDebugger(WipDebugger(tabConnection));
 
     return DebugService.start(
-      // We assume the user will connect to the debug service on the same
-      // machine. This allows consumers of DWDS to provide a `hostname` for
-      // debugging through the Dart Debug Extension without impacting the local
-      // debug workflow.
-      'localhost',
-      webkitDebugger,
-      executionContext,
-      appTab.url,
-      _assetReader,
-      appConnection,
-      _logWriter,
-      _restoreBreakpoints,
-      onResponse: _verbose
-          ? (response) {
-              if (response['error'] == null) return;
-              _logWriter(Level.WARNING,
-                  'VmService proxy responded with an error:\n$response');
-            }
-          : null,
-      // This will provide a websocket based service.
-      useSse: false,
-    );
+        // We assume the user will connect to the debug service on the same
+        // machine. This allows consumers of DWDS to provide a `hostname` for
+        // debugging through the Dart Debug Extension without impacting the local
+        // debug workflow.
+        'localhost',
+        webkitDebugger,
+        executionContext,
+        appTab.url,
+        _assetReader,
+        appConnection,
+        _logWriter,
+        _restoreBreakpoints,
+        onResponse: _verbose
+            ? (response) {
+                if (response['error'] == null) return;
+                _logWriter(Level.WARNING,
+                    'VmService proxy responded with an error:\n$response');
+              }
+            : null,
+        // This will provide a websocket based service.
+        useSse: false,
+        expressionCompiler: _expressionCompiler);
   }
 
   Future<AppDebugServices> loadAppServices(AppConnection appConnection) async {
@@ -306,8 +305,24 @@ class DevHandler {
     // After a page refresh, reconnect to the same app services if they
     // were previously launched and create the new isolate.
     var services = _servicesByAppId[message.appId];
+    var existingAppConection = _appConnectionByAppId[message.appId];
     var connection = AppConnection(message, sseConnection);
-    if (services != null && services.connectedInstanceId == null) {
+
+    // We can take over a connection if there is no connectedInstanceId (this
+    // means the client completely disconnected), or if the existing
+    // AppConnection is in the KeepAlive state (this means it disconnected but
+    // is still waiting for a possible reconnect - this happens during a page
+    // reload).
+    var canReuseConnection = services != null &&
+        (services.connectedInstanceId == null ||
+            existingAppConection?.isInKeepAlivePeriod == true);
+
+    if (canReuseConnection) {
+      // Disconnect any old connection (eg. those in the keep-alive waiting
+      // state when reloading the page).
+      existingAppConection.shutDown();
+      services.chromeProxyService?.destroyIsolate();
+
       // Reconnect to existing service.
       services.connectedInstanceId = message.instanceId;
       await services.chromeProxyService.createIsolate(connection);
@@ -373,23 +388,23 @@ class DevHandler {
       var appId = devToolsRequest.appId;
       if (_servicesByAppId[appId] == null) {
         var debugService = await DebugService.start(
-          _hostname,
-          extensionDebugger,
-          extensionDebugger.executionContext,
-          devToolsRequest.tabUrl,
-          _assetReader,
-          connection,
-          _logWriter,
-          _restoreBreakpoints,
-          onResponse: _verbose
-              ? (response) {
-                  if (response['error'] == null) return;
-                  _logWriter(Level.WARNING,
-                      'VmService proxy responded with an error:\n$response');
-                }
-              : null,
-          useSse: _useSseForDebugProxy,
-        );
+            _hostname,
+            extensionDebugger,
+            extensionDebugger.executionContext,
+            devToolsRequest.tabUrl,
+            _assetReader,
+            connection,
+            _logWriter,
+            _restoreBreakpoints,
+            onResponse: _verbose
+                ? (response) {
+                    if (response['error'] == null) return;
+                    _logWriter(Level.WARNING,
+                        'VmService proxy responded with an error:\n$response');
+                  }
+                : null,
+            useSse: _useSseForDebugProxy,
+            expressionCompiler: _expressionCompiler);
         var appServices =
             await _createAppDebugServices(devToolsRequest.appId, debugService);
         unawaited(appServices.chromeProxyService.remoteDebugger.onClose.first

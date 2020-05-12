@@ -60,7 +60,7 @@ abstract class Result<T> {
   /// This generates either a [ValueResult] with the value returned by
   /// calling `computation`, or an [ErrorResult] with an error thrown by
   /// the call.
-  factory Result(T computation()) {
+  factory Result(T Function() computation) {
     try {
       return ValueResult<T>(computation());
     } catch (e, s) {
@@ -85,7 +85,8 @@ abstract class Result<T> {
   /// Errors have been converted to an [ErrorResult] value.
   static Future<Result<T>> capture<T>(Future<T> future) {
     return future.then((value) => ValueResult(value),
-        onError: (error, stackTrace) => ErrorResult(error, stackTrace));
+        onError: (error, StackTrace stackTrace) =>
+            ErrorResult(error, stackTrace));
   }
 
   /// Captures each future in [elements],
@@ -97,11 +98,11 @@ abstract class Result<T> {
   /// The returned future will never have an error.
   static Future<List<Result<T>>> captureAll<T>(Iterable<FutureOr<T>> elements) {
     var results = <Result<T>>[];
-    int pending = 0;
+    var pending = 0;
     Completer<List<Result<T>>> completer;
     for (var element in elements) {
       if (element is Future<T>) {
-        int i = results.length;
+        var i = results.length;
         results.add(null);
         pending++;
         Result.capture<T>(element).then((result) {
@@ -111,7 +112,7 @@ abstract class Result<T> {
           }
         });
       } else {
-        results.add(Result<T>.value(element));
+        results.add(Result<T>.value(element as T));
       }
     }
     if (pending == 0) {

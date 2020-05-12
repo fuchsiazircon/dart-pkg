@@ -39,7 +39,7 @@ bool isNotEmpty(String s) => s != null && s.isNotEmpty;
 /// use. No replacement is provided.
 String _reverse(String s) {
   if (s == null || s == '') return s;
-  StringBuffer sb = new StringBuffer();
+  StringBuffer sb = StringBuffer();
   var runes = s.runes.iterator..reset(s.length);
   while (runes.movePrevious()) {
     sb.writeCharCode(runes.current);
@@ -69,7 +69,7 @@ String _reverse(String s) {
 /// loop('ldwor', -3, 2) == 'world'
 String loop(String s, int from, [int to]) {
   if (s == null || s == '') {
-    throw new ArgumentError('Input string cannot be null or empty');
+    throw ArgumentError('Input string cannot be null or empty');
   }
   if (to != null && to < from) {
     // TODO(cbracken): throw ArgumentError in this case.
@@ -77,15 +77,13 @@ String loop(String s, int from, [int to]) {
   }
   int len = s.length;
   int leftFrag = from >= 0 ? from ~/ len : ((from - len) ~/ len);
-  if (to == null) {
-    to = (leftFrag + 1) * len;
-  }
+  to ??= (leftFrag + 1) * len;
   int rightFrag = to - 1 >= 0 ? to ~/ len : ((to - len) ~/ len);
   int fragOffset = rightFrag - leftFrag - 1;
   if (fragOffset == -1) {
     return s.substring(from - leftFrag * len, to - rightFrag * len);
   }
-  StringBuffer sink = new StringBuffer(s.substring(from - leftFrag * len));
+  StringBuffer sink = StringBuffer(s.substring(from - leftFrag * len));
   _repeat(sink, s, fragOffset);
   sink.write(s.substring(0, to - rightFrag * len));
   return sink.toString();
@@ -109,7 +107,8 @@ bool isDigit(int rune) => rune ^ 0x30 <= 9;
 /// based on Unicode 6.2. This maybe be a different set of characters than the
 /// environment's [RegExp] definition for whitespace, which is given by the
 /// ECMAScript standard: http://ecma-international.org/ecma-262/5.1/#sec-15.10
-bool isWhitespace(int rune) => ((rune >= 0x0009 && rune <= 0x000D) ||
+bool isWhitespace(int rune) =>
+    (rune >= 0x0009 && rune <= 0x000D) ||
     rune == 0x0020 ||
     rune == 0x0085 ||
     rune == 0x00A0 ||
@@ -121,7 +120,7 @@ bool isWhitespace(int rune) => ((rune >= 0x0009 && rune <= 0x000D) ||
     rune == 0x202F ||
     rune == 0x205F ||
     rune == 0x3000 ||
-    rune == 0xFEFF);
+    rune == 0xFEFF;
 
 /// Returns a [String] of length [width] padded with the same number of
 /// characters on the left and right from [fill].  On the right, characters are
@@ -135,10 +134,10 @@ bool isWhitespace(int rune) => ((rune >= 0x0009 && rune <= 0x000D) ||
 /// If there are an odd number of characters to pad, then the right will be
 /// padded with one more than the left.
 String center(String input, int width, String fill) {
-  if (fill == null || fill.length == 0) {
-    throw new ArgumentError('fill cannot be null or empty');
+  if (fill == null || fill.isEmpty) {
+    throw ArgumentError('fill cannot be null or empty');
   }
-  if (input == null) input = '';
+  input ??= '';
   if (input.length >= width) return input;
 
   var padding = width - input.length;

@@ -12,7 +12,7 @@ const _funcNameReplacement = '{{funcName}}';
  * Can contain letters, numbers, '_', '-', '.'
  * Must end with letter or number
  */
-final _binNameMatch = new RegExp(r'^[a-zA-Z0-9]((\w|-|\.)*[a-zA-Z0-9])?$');
+final _binNameMatch = RegExp(r'^[a-zA-Z0-9]((\w|-|\.)*[a-zA-Z0-9])?$');
 
 /*
  * Format for unified bash and zsh completion script:
@@ -26,32 +26,32 @@ final _binNameMatch = new RegExp(r'^[a-zA-Z0-9]((\w|-|\.)*[a-zA-Z0-9])?$');
 
 String generateCompletionScript(List<String> binaryNames) {
   if (binaryNames.isEmpty) {
-    throw new ArgumentError('Provide the name of at least of one command');
+    throw ArgumentError('Provide the name of at least of one command');
   }
 
   for (final binName in binaryNames) {
     if (!_binNameMatch.hasMatch(binName)) {
       final msg = 'The provided name - "$binName" - is invalid\n'
           'It must match regex: ${_binNameMatch.pattern}';
-      throw new StateError(msg);
+      throw StateError(msg);
     }
   }
 
-  var buffer = new StringBuffer();
+  final buffer = StringBuffer();
 
   final prefix =
       LineSplitter.split(_prefix).map((l) => '# $l'.trim()).join('\n');
-  buffer.writeln(prefix);
-
-  // empty line
-  buffer.writeln('');
+  buffer
+    ..writeln(prefix)
+    // empty line
+    ..writeln('');
 
   for (final binName in binaryNames) {
     buffer.writeln(_printBinName(binName));
   }
 
   final detailLines = [
-    'Generated ${new DateTime.now().toUtc()}',
+    'Generated ${DateTime.now().toUtc()}',
   ];
 
   if (Platform.script.scheme == 'file') {
@@ -68,14 +68,11 @@ String generateCompletionScript(List<String> binaryNames) {
 }
 
 String _printBinName(String binName) {
-  var templateContents = _template.replaceAll(_binNameReplacement, binName);
+  final templateContents = _template.replaceAll(_binNameReplacement, binName);
 
   var funcName = binName.replaceAll('.', '_');
   funcName = '__${funcName}_completion';
-  templateContents =
-      templateContents.replaceAll(_funcNameReplacement, funcName);
-
-  return templateContents;
+  return templateContents.replaceAll(_funcNameReplacement, funcName);
 }
 
 const _prefix = '''

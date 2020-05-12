@@ -21,6 +21,20 @@ part of quiver.async;
 /// timer you can get the [remaining] and [elapsed] time, or [cancel] the
 /// timer.
 class CountdownTimer extends Stream<CountdownTimer> {
+  /// Creates a new [CountdownTimer] that fires events in increments of
+  /// [increment], until the [duration] has passed.
+  ///
+  /// [stopwatch] is for testing purposes. If you're using CountdownTimer and
+  /// need to control time in a test, pass a mock or a fake. See [FakeAsync]
+  /// and [FakeStopwatch].
+  CountdownTimer(Duration duration, this.increment, {Stopwatch stopwatch})
+      : _duration = duration,
+        _stopwatch = stopwatch ?? Stopwatch(),
+        _controller = StreamController<CountdownTimer>.broadcast(sync: true) {
+    _timer = Timer.periodic(increment, _tick);
+    _stopwatch.start();
+  }
+
   static const _THRESHOLD_MS = 4;
 
   final Duration _duration;
@@ -31,22 +45,7 @@ class CountdownTimer extends Stream<CountdownTimer> {
   final StreamController<CountdownTimer> _controller;
   Timer _timer;
 
-  /// Creates a new [CountdownTimer] that fires events in increments of
-  /// [increment], until the [duration] has passed.
-  ///
-  /// [stopwatch] is for testing purposes. If you're using CountdownTimer and
-  /// need to control time in a test, pass a mock or a fake. See [FakeAsync]
-  /// and [FakeStopwatch].
-  CountdownTimer(Duration duration, Duration increment, {Stopwatch stopwatch})
-      : _duration = duration,
-        increment = increment,
-        _stopwatch = stopwatch == null ? new Stopwatch() : stopwatch,
-        _controller =
-            new StreamController<CountdownTimer>.broadcast(sync: true) {
-    _timer = new Timer.periodic(increment, _tick);
-    _stopwatch.start();
-  }
-
+  @override
   StreamSubscription<CountdownTimer> listen(void onData(CountdownTimer event),
           {Function onError, void onDone(), bool cancelOnError}) =>
       _controller.stream.listen(onData, onError: onError, onDone: onDone);
@@ -57,13 +56,13 @@ class CountdownTimer extends Stream<CountdownTimer> {
 
   bool get isRunning => _stopwatch.isRunning;
 
-  cancel() {
+  void cancel() {
     _stopwatch.stop();
     _timer.cancel();
     _controller.close();
   }
 
-  _tick(Timer timer) {
+  void _tick(Timer timer) {
     var t = remaining;
     _controller.add(this);
     // timers may have a 4ms resolution

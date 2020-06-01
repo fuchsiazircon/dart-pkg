@@ -1,12 +1,12 @@
 language: dart
 
 dart:
-  - 2.1.0
+  - 2.3.0
   - stable 
 
 dart_task:
   - test: -p vm
-  - test: -p firefox -j 1
+  - test: -p chrome
   - dartanalyzer: --fatal-warnings --fatal-infos .
 
 matrix:

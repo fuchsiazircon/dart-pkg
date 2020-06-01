@@ -1058,7 +1058,7 @@ class DartCallInfo extends CallInfo {
   DartCallInfo({this.inlined = false, this.function, this.filename, this.line});
 
   @override
-  bool get isInternal => line <= 0;
+  bool get isInternal => false;
 
   @override
   int get hashCode => _hashFinish(_hashCombine(
@@ -1079,8 +1079,7 @@ class DartCallInfo extends CallInfo {
   }
 
   @override
-  String toString() =>
-      "${function} (${filename}:${isInternal ? "??" : line.toString()})";
+  String toString() => "${function} (${filename}${line <= 0 ? '' : ':$line'})";
 }
 
 /// Represents the information for a call site located in a Dart stub.
@@ -1107,7 +1106,7 @@ class StubCallInfo extends CallInfo {
 }
 
 /// The instructions section in which a program counter address is located.
-enum InstructionsSection { vm, isolate }
+enum InstructionsSection { none, vm, isolate }
 
 /// A program counter address viewed as an offset into the appropriate
 /// instructions section of a Dart snapshot.
@@ -1225,10 +1224,7 @@ class Dwarf {
       {bool includeInternalFrames = false}) {
     var calls = _debugInfo.callInfo(_lineNumberInfo, address);
     if (calls == null) {
-      // Since we're dealing with return addresses in stack frames, subtract
-      // one in case the return address is just off the end of the stub (since
-      // the calling instruction is before the return address).
-      final symbol = _elf.staticSymbolAt(address - 1);
+      final symbol = _elf.staticSymbolAt(address);
       if (symbol != null) {
         final offset = address - symbol.value;
         calls = <CallInfo>[StubCallInfo(name: symbol.name, offset: offset)];
@@ -1243,6 +1239,9 @@ class Dwarf {
   /// The virtual address in this DWARF information for the given [PCOffset].
   int virtualAddressOf(PCOffset pcOffset) {
     switch (pcOffset.section) {
+      case InstructionsSection.none:
+        // This address is already virtualized, so we don't need to change it.
+        return pcOffset.offset;
       case InstructionsSection.vm:
         return pcOffset.offset + vmStartAddress;
       case InstructionsSection.isolate:

@@ -1,5 +1,7 @@
 [English](https://github.com/rrousselGit/provider/blob/master/README.md) | [Português](https://github.com/rrousselGit/provider/blob/master/resources/translations/pt_br/README.md)
 
+# Black Lives Matter. [Support the Equal Justice Initiative.](https://support.eji.org/give/153413/#!/donation/checkout)
+
 [![Build Status](https://travis-ci.org/rrousselGit/provider.svg?branch=master)](https://travis-ci.org/rrousselGit/provider)
 [![pub package](https://img.shields.io/pub/v/provider.svg)](https://pub.dev/packages/provider) [![codecov](https://codecov.io/gh/rrousselGit/provider/branch/master/graph/badge.svg)](https://codecov.io/gh/rrousselGit/provider) [![Gitter](https://badges.gitter.im/flutter_provider/community.svg)](https://gitter.im/flutter_provider/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
 
@@ -14,11 +16,11 @@ By using `provider` instead of manually writing [InheritedWidget], you get:
 - lazy-loading
 - a largely reduced boilerplate over making a new class every time
 - devtools friendly
-- a common way to consume these [InheritedWidgets] (See [Provider.of]/[Consumer]/[Selector])
+- a common way to consume these [InheritedWidget]s (See [Provider.of]/[Consumer]/[Selector])
 - increased scalability for classes with a listening mechanism that grows exponentially
   in complexity (such as [ChangeNotifier], which is O(N²) for dispatching notifications).
 
-To read more about `provider`, see its [documentation](https://pub.dev/documentation/provider/latest/).
+To read more about `provider`, see its [documentation](https://pub.dev/documentation/provider/latest/provider/provider-library.html).
 
 See also:
 
@@ -610,6 +612,33 @@ Provider<Country>(
     create: (_) => City('London'),
     child: ...,
   ),
+),
+```
+
+#### Can I consume an interface and provide an implementation?
+
+Yes, a type hint must be given to the compiler to indicate the interface will be consumed, with the implementation provided in create.
+
+```dart
+abstract class ProviderInterface with ChangeNotifier {
+  ...
+}
+
+class ProviderImplementation with ChangeNotifier implements ProviderInterface {
+  ...
+}
+
+class Foo extends StatelessWidget {
+  @override
+  build(context) {
+    final provider = Provider.of<ProviderInterface>(context);
+    return ...
+  }
+}
+
+ChangeNotifierProvider<ProviderInterface>(
+  create: (_) => ProviderImplementation(),
+  child: Foo(),
 ),
 ```
 

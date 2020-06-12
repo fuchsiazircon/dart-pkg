@@ -22,9 +22,8 @@ abstract class Parser<T> {
 
   /// Primitive method doing the actual parsing.
   ///
-  /// This method is an optimized version of [Parser.parseOn(Context)] that is
-  /// getting its speed advantage by avoiding any unnecessary memory
-  /// allocations.
+  /// This method is an optimized version of [Parser.parseOn] that is getting
+  /// its speed advantage by avoiding any unnecessary memory allocations.
   ///
   /// The method is overridden in most concrete subclasses to implement the
   /// optimized logic. As an input the method takes a [buffer] and the current
@@ -59,9 +58,10 @@ abstract class Parser<T> {
 
   /// Recursively tests for structural equality of two parsers.
   ///
-  /// The code can automatically deals with recursive parsers and parsers that
-  /// refer to other parsers. This code is supposed to be overridden by parsers
-  /// that add other state.
+  /// The code automatically deals with recursive parsers and parsers that
+  /// refer to other parsers. Do not override this method, instead customize
+  /// [Parser.hasEqualProperties] and [Parser.hasEqualChildren].
+  @nonVirtual
   bool isEqualTo(Parser other, [Set<Parser> seen]) {
     seen ??= {};
     if (this == other || seen.contains(this)) {
@@ -73,18 +73,20 @@ abstract class Parser<T> {
         hasEqualChildren(other, seen);
   }
 
-  /// Compare the properties of two parsers. Normally this method should not be
-  /// called directly, instead use [Parser#equals].
+  /// Compare the properties of two parsers.
   ///
   /// Override this method in all subclasses that add new state.
+  @protected
+  @mustCallSuper
   bool hasEqualProperties(covariant Parser<T> other) => true;
 
-  /// Compare the children of two parsers. Normally this method should not be
-  /// called directly, instead use [Parser#equals].
+  /// Compare the children of two parsers.
   ///
   /// Normally this method does not need to be overridden, as this method works
-  /// generically on the returned [Parser#children].
-  bool hasEqualChildren(Parser other, Set<Parser> seen) {
+  /// generically on the returned [Parser.children].
+  @protected
+  @mustCallSuper
+  bool hasEqualChildren(covariant Parser<T> other, Set<Parser> seen) {
     final thisChildren = children, otherChildren = other.children;
     if (thisChildren.length != otherChildren.length) {
       return false;

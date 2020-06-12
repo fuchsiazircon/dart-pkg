@@ -24,6 +24,7 @@ import 'reloader/legacy_restarter.dart';
 import 'reloader/manager.dart';
 import 'reloader/require_restarter.dart';
 import 'reloader/restarter.dart';
+import 'run_main.dart';
 
 // GENERATE:
 // pub run build_runner build web
@@ -33,9 +34,7 @@ Future<void> main() {
     // Test apps may already have this set.
     dartAppInstanceId ??= Uuid().v1();
 
-    var client = SseClient(_fixProtocol(dartUriBase.endsWith('/')
-        ? '$dartUriBase\$sseHandler'
-        : '$dartUriBase/\$sseHandler'));
+    var client = SseClient(_fixProtocol(dwdsDevHandlerPath));
     // Ensure the SSE connection is established before proceeding.
     // Note that `onOpen` is a broadcast stream so we must listen for this
     // immediately.
@@ -79,7 +78,12 @@ Future<void> main() {
         }
       } else if (event is DevToolsResponse) {
         if (!event.success) {
-          window.alert('DevTools failed to open with: ${event.error}');
+          var alert = 'DevTools failed to open with:\n${event.error}';
+          if (event.promptExtension && window.confirm(alert)) {
+            window.open('https://goo.gle/dart-debug-extension', '_blank');
+          } else {
+            window.alert(alert);
+          }
         }
       } else if (event is RunRequest) {
         runMain();
@@ -136,19 +140,17 @@ $stackTrace
 }
 
 /// Returns [url] modified if necessary so that, if the current page is served
-/// over `https`, then the URL is converted to `https`. Localhost is treated
-/// as a special case and not modified.
+/// over `https`, then the URL is converted to `https`.
 String _fixProtocol(String url) {
-  if (window.location.protocol == 'https:' && !url.startsWith('https://')) {
-    // Chrome seems to allow mixed content from localhost.
-    if (url.startsWith('http://localhost')) {
-      return url;
-    } else {
-      return url.replaceFirst('http://', 'https://');
-    }
-  } else {
-    return url;
+  var uri = Uri.parse(url);
+  if (window.location.protocol == 'https:' &&
+      uri.scheme == 'http' &&
+      // Chrome allows mixed content on localhost. It is not safe to assume the
+      // server is also listening on https.
+      uri.host != 'localhost') {
+    uri = uri.replace(scheme: 'https');
   }
+  return uri.toString();
 }
 
 @JS(r'$dartAppId')
@@ -157,8 +159,8 @@ external String get dartAppId;
 @JS(r'$dartAppInstanceId')
 external String get dartAppInstanceId;
 
-@JS(r'$dartUriBase')
-external String get dartUriBase;
+@JS(r'$dwdsDevHandlerPath')
+external String get dwdsDevHandlerPath;
 
 @JS(r'$dartAppInstanceId')
 external set dartAppInstanceId(String id);
@@ -177,15 +179,5 @@ external set launchDevToolsJs(void Function() cb);
 
 @JS(r'$dartReloadConfiguration')
 external String get reloadConfiguration;
-
-/// Runs `window.$dartRunMain()` by injecting a script tag.
-///
-/// We do this so that we don't see user exceptions bubble up in our own error
-/// handling zone.
-void runMain() {
-  var scriptElement = ScriptElement()..innerHtml = r'window.$dartRunMain();';
-  document.body.append(scriptElement);
-  Future.microtask(scriptElement.remove);
-}
 
 bool get _isChromium => window.navigator.userAgent.contains('Chrome');

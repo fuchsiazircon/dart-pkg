@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.import 'dart:async';
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:path/path.dart' as p;
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
@@ -20,10 +19,10 @@ import '../utilities/shared.dart';
 import '../utilities/wrapped_service.dart';
 import 'classes.dart';
 import 'debugger.dart';
-import 'exceptions.dart';
 import 'execution_context.dart';
 import 'instance.dart';
 import 'libraries.dart';
+import 'metadata/provider.dart';
 
 /// An inspector for a running Dart application contained in the
 /// [WipConnection].
@@ -49,8 +48,9 @@ class AppInspector extends Domain {
   final Isolate isolate;
   final IsolateRef isolateRef;
   final AppConnection appConnection;
-  final ExecutionContext __executionContext;
+  final ExecutionContext _executionContext;
 
+  final MetadataProvider metadataProvider;
   final LibraryHelper libraryHelper;
   final ClassHelper classHelper;
   final InstanceHelper instanceHelper;
@@ -66,29 +66,34 @@ class AppInspector extends Domain {
     this.isolate,
     this.remoteDebugger,
     this.debugger,
+    this.metadataProvider,
     this.libraryHelper,
     this.classHelper,
     this.instanceHelper,
     this._assetReader,
     this._locations,
     this._root,
-    this.__executionContext,
+    this._executionContext,
   )   : isolateRef = _toIsolateRef(isolate),
         super.forInspector();
 
-  @override
-
   /// We are the inspector, so this getter is trivial.
+  @override
   AppInspector get inspector => this;
 
   Future<void> _initialize() async {
     var libraries = await libraryHelper.libraryRefs;
     isolate.libraries.addAll(libraries);
+
     await DartUri.recordAbsoluteUris(libraries.map((lib) => lib.uri));
 
-    // TODO: Something more robust here, right now we rely on the 2nd to last
-    // library being the root one (the last library is the bootstrap lib).
-    isolate.rootLib = isolate.libraries[isolate.libraries.length - 1];
+    // This relies on the convention that the 2nd to last library is the root
+    // library (and the last one is the bootstrap library).
+    if (libraries.length >= 2) {
+      isolate.rootLib = libraries[libraries.length - 2];
+    } else {
+      isolate.rootLib = libraries.last;
+    }
 
     isolate.extensionRPCs.addAll(await _getExtensionRpcs());
   }
@@ -99,6 +104,7 @@ class AppInspector extends Domain {
   static Future<AppInspector> initialize(
     AppConnection appConnection,
     RemoteDebugger remoteDebugger,
+    MetadataProvider metadataProvider,
     AssetReader assetReader,
     Locations locations,
     String root,
@@ -134,6 +140,7 @@ class AppInspector extends Domain {
       isolate,
       remoteDebugger,
       debugger,
+      metadataProvider,
       libraryHelper,
       classHelper,
       instanceHelper,
@@ -146,7 +153,7 @@ class AppInspector extends Domain {
     return appInspector;
   }
 
-  Future<int> get contextId => __executionContext.id;
+  Future<int> get contextId => _executionContext.id;
 
   /// Get the value of the field named [fieldName] from [receiver].
   Future<RemoteObject> loadField(RemoteObject receiver, String fieldName) {
@@ -222,7 +229,7 @@ class AppInspector extends Domain {
   /// for non-Dart JS objects.)
   Future<RemoteObject> invoke(String isolateId, String targetId,
       String selector, List<dynamic> arguments) async {
-    checkIsolate(isolateId);
+    checkIsolate('invoke', isolateId);
     var remoteArguments =
         arguments.cast<String>().map(remoteObjectFor).toList();
     // We special case the Dart library, where invokeMethod won't work because
@@ -328,13 +335,29 @@ function($argsString) {
     var libraryId = _scriptIdToLibraryId[scriptRef.id];
     var serverPath = DartUri(scriptRef.uri, _root).serverPath;
     var source = await _assetReader.dartSourceContents(serverPath);
-    if (source == null) throw ScriptNotFound(serverPath);
+    if (source == null) {
+      throw RPCError('getObject', RPCError.kInvalidParams,
+          'Failed to load script at path: $serverPath');
+    }
     return Script(
         uri: scriptRef.uri,
         library: await libraryHelper.libraryRefFor(libraryId),
         id: scriptRef.id)
       ..tokenPosTable = await _locations.tokenPosTableFor(serverPath)
       ..source = source;
+  }
+
+  Future<MemoryUsage> getMemoryUsage(String isolateId) async {
+    checkIsolate('getMemoryUsage', isolateId);
+
+    final response = await remoteDebugger.sendCommand('Runtime.getHeapUsage');
+
+    final jsUsage = HeapUsage(response.result);
+    return MemoryUsage.parse({
+      'heapUsage': jsUsage.usedSize,
+      'heapCapacity': jsUsage.totalSize,
+      'externalUsage': 0,
+    });
   }
 
   /// Returns the [ScriptRef] for the provided Dart server path [uri].
@@ -351,25 +374,24 @@ function($argsString) {
   /// Currently this implements the 'PossibleBreakpoints' report kind.
   Future<SourceReport> getSourceReport(String isolateId, List<String> reports,
       {String scriptId, int tokenPos, int endTokenPos, bool forceCompile}) {
-    checkIsolate(isolateId);
+    checkIsolate('getSourceReport', isolateId);
 
     if (reports.contains(SourceReportKind.kCoverage)) {
-      throw RPCError('getSourceReport', -32602,
+      throwInvalidParam('getSourceReport',
           'Source report kind ${SourceReportKind.kCoverage} not supported');
     }
 
     if (reports.isEmpty) {
-      throw RPCError('getSourceReport', -32602,
+      throwInvalidParam('getSourceReport',
           'Invalid parameter: no value for source report kind provided.');
     }
 
-    if (reports.length == 1 &&
-        reports.first == SourceReportKind.kPossibleBreakpoints) {
-      return _getPossibleBreakpoints(isolateId, scriptId);
+    if (reports.length > 1 ||
+        reports.first != SourceReportKind.kPossibleBreakpoints) {
+      throwInvalidParam('getSourceReport', 'Unsupported source report kind.');
     }
 
-    throw RPCError(
-        'getSourceReport', -32602, 'Unsupported source report kind.');
+    return _getPossibleBreakpoints(isolateId, scriptId);
   }
 
   Future<SourceReport> _getPossibleBreakpoints(
@@ -378,7 +400,7 @@ function($argsString) {
 
     final scriptRef = scriptWithId(vmScriptId);
     if (scriptRef == null) {
-      throw ArgumentError.value(vmScriptId, 'scriptId', 'not found');
+      throwInvalidParam('getSourceReport', 'scriptId not found: $vmScriptId');
     }
 
     final dartUri = DartUri(scriptRef.uri, _root);
@@ -423,7 +445,7 @@ function($argsString) {
 
   /// All the scripts in the isolate.
   Future<ScriptList> getScripts(String isolateId) async {
-    checkIsolate(isolateId);
+    checkIsolate('getScripts', isolateId);
     return ScriptList(scripts: await scriptRefs);
   }
 
@@ -439,35 +461,13 @@ function($argsString) {
   /// reload the inspector will get re-created.
   Future<void> _populateScriptCaches() async {
     var libraryUris = [for (var library in isolate.libraries) library.uri];
-    // We can't pass parameters to an eval, so encode the list and inline it in
-    // the expression.
-    var listAsJson = jsonEncode(libraryUris);
-    var expression = '''
-    (function() {
-      var uris = JSON.parse('$listAsJson');
-      var allScripts = {};
-      var sdkUtils = ${globalLoadStrategy.loadModuleSnippet}('dart_sdk').dart;
-      for (var uri of uris) {
-        var parts = sdkUtils.getParts(uri);
-        allScripts[uri] = parts;
-      }
-      return allScripts;
-    })()
-    ''';
-    var result = await remoteDebugger.sendCommand('Runtime.evaluate', params: {
-      'expression': expression,
-      'returnByValue': true,
-      'contextId': await contextId,
-    });
-    handleErrorIfPresent(result, evalContents: expression);
-    var allScripts = result.result['result']['value'];
-
+    var scripts = await metadataProvider.scripts;
     // For all the non-dart: libraries, find their parts and create scriptRefs
     // for them.
     var userLibraries = libraryUris.where((uri) => !uri.startsWith('dart:'));
     for (var uri in userLibraries) {
       var parent = uri.substring(0, uri.lastIndexOf('/'));
-      var parts = (allScripts[uri] as List).cast<String>();
+      var parts = scripts[uri];
       var scriptRefs = [
         ScriptRef(uri: uri, id: createId()),
         for (var part in parts)

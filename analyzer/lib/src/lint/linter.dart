@@ -417,7 +417,7 @@ class LinterContextImpl implements LinterContext {
     //
     // Verify that the invoked constructor is a const constructor.
     //
-    ConstructorElement element = node.staticElement;
+    ConstructorElement element = node.constructorName.staticElement;
     if (element == null || !element.isConst) {
       return false;
     }
@@ -626,6 +626,12 @@ abstract class LintRule extends Linter implements Comparable<LintRule> {
     if (node != null && (!node.isSynthetic || !ignoreSyntheticNodes)) {
       reporter.reportErrorForNode(errorCode ?? lintCode, node, arguments);
     }
+  }
+
+  void reportLintForOffset(int offset, int length,
+      {List<Object> arguments = const [], ErrorCode errorCode}) {
+    reporter.reportErrorForOffset(
+        errorCode ?? lintCode, offset, length, arguments);
   }
 
   void reportLintForToken(Token token,

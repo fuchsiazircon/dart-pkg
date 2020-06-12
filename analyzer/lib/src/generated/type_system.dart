@@ -374,7 +374,9 @@ abstract class TypeSystem implements public.TypeSystem {
           operator == TokenType.PERCENT_EQ ||
           operator == TokenType.PLUS_EQ ||
           operator == TokenType.STAR_EQ ||
-          operator == TokenType.TILDE_SLASH_EQ) {
+          operator == TokenType.TILDE_SLASH_EQ ||
+          operator == TokenType.PLUS_PLUS ||
+          operator == TokenType.MINUS_MINUS) {
         if (rightType.isDartCoreInt) {
           InterfaceTypeImpl intType = typeProvider.intType;
           if (isNonNullableByDefault) {
@@ -476,12 +478,12 @@ class TypeSystemImpl extends TypeSystem {
    *
    * This affects the behavior of [isAssignableTo].
    */
-  final bool implicitCasts;
+  bool implicitCasts;
 
   /// A flag indicating whether inference failures are allowed, off by default.
   ///
   /// This option is experimental and subject to change.
-  final bool strictInference;
+  bool strictInference;
 
   @override
   final TypeProvider typeProvider;
@@ -562,7 +564,7 @@ class TypeSystemImpl extends TypeSystem {
    * at compile time, as `T` is unknown).
    *
    * Conceptually this is similar to the "least closure", except instead of
-   * eliminating `?` ([UnknownInferredType]) it eliminates all type variables
+   * eliminating `_` ([UnknownInferredType]) it eliminates all type variables
    * ([TypeParameterType]).
    *
    * The equivalent CFE code can be found in the `TypeVariableEliminator` class.
@@ -632,6 +634,41 @@ class TypeSystemImpl extends TypeSystem {
     return T;
   }
 
+  /// Compute "future value type" of [T].
+  ///
+  /// https://github.com/dart-lang/language/
+  /// See `nnbd/feature-specification.md`
+  /// See `#the-future-value-type-of-an-asynchronous-non-generator-function`
+  DartType futureValueType(DartType T) {
+    // futureValueType(`S?`) = futureValueType(`S`), for all `S`.
+    // futureValueType(`S*`) = futureValueType(`S`), for all `S`.
+    if (T.nullabilitySuffix != NullabilitySuffix.none) {
+      var S = (T as TypeImpl).withNullability(NullabilitySuffix.none);
+      return futureValueType(S);
+    }
+
+    // futureValueType(Future<`S`>) = `S`, for all `S`.
+    // futureValueType(FutureOr<`S`>) = `S`, for all `S`.
+    if (T is InterfaceType) {
+      if (T.isDartAsyncFuture || T.isDartAsyncFutureOr) {
+        return T.typeArguments[0];
+      }
+    }
+
+    // futureValueType(`dynamic`) = `dynamic`.
+    if (identical(T, DynamicTypeImpl.instance)) {
+      return T;
+    }
+
+    // futureValueType(`void`) = `void`.
+    if (identical(T, VoidTypeImpl.instance)) {
+      return T;
+    }
+
+    // Otherwise, for all `S`, futureValueType(`S`) = `Object?`.
+    return objectQuestion;
+  }
+
   /// Given a type t, if t is an interface type with a call method
   /// defined, return the function type for the call method, otherwise
   /// return null.
@@ -658,13 +695,13 @@ class TypeSystemImpl extends TypeSystem {
     return _leastUpperBoundHelper.getLeastUpperBound(T1, T2);
   }
 
-  /// Returns the greatest closure of the given type [schema] with respect to `?`.
+  /// Returns the greatest closure of the given type [schema] with respect to `_`.
   ///
-  /// The greatest closure of a type schema `P` with respect to `?` is defined as
-  /// `P` with every covariant occurrence of `?` replaced with `Null`, and every
-  /// contravariant occurrence of `?` replaced with `Object`.
+  /// The greatest closure of a type schema `P` with respect to `_` is defined as
+  /// `P` with every covariant occurrence of `_` replaced with `Null`, and every
+  /// contravariant occurrence of `_` replaced with `Object`.
   ///
-  /// If the schema contains no instances of `?`, the original schema object is
+  /// If the schema contains no instances of `_`, the original schema object is
   /// returned to avoid unnecessary allocation.
   ///
   /// Note that the closure of a type schema is a proper type.
@@ -1351,13 +1388,13 @@ class TypeSystemImpl extends TypeSystem {
     return false;
   }
 
-  /// Returns the least closure of the given type [schema] with respect to `?`.
+  /// Returns the least closure of the given type [schema] with respect to `_`.
   ///
-  /// The least closure of a type schema `P` with respect to `?` is defined as
-  /// `P` with every covariant occurrence of `?` replaced with `Object`, an
-  /// every contravariant occurrence of `?` replaced with `Null`.
+  /// The least closure of a type schema `P` with respect to `_` is defined as
+  /// `P` with every covariant occurrence of `_` replaced with `Object`, an
+  /// every contravariant occurrence of `_` replaced with `Null`.
   ///
-  /// If the schema contains no instances of `?`, the original schema object is
+  /// If the schema contains no instances of `_`, the original schema object is
   /// returned to avoid unnecessary allocation.
   ///
   /// Note that the closure of a type schema is a proper type.
@@ -1402,7 +1439,9 @@ class TypeSystemImpl extends TypeSystem {
             operator == TokenType.STAR ||
             operator == TokenType.PLUS_EQ ||
             operator == TokenType.MINUS_EQ ||
-            operator == TokenType.STAR_EQ) {
+            operator == TokenType.STAR_EQ ||
+            operator == TokenType.PLUS_PLUS ||
+            operator == TokenType.MINUS_MINUS) {
           if (isNonNullableByDefault) {
             return promoteToNonNull(leftType as TypeImpl);
           }
@@ -1480,6 +1519,14 @@ class TypeSystemImpl extends TypeSystem {
     }
 
     return null;
+  }
+
+  void updateOptions({
+    @required bool implicitCasts,
+    @required bool strictInference,
+  }) {
+    this.implicitCasts = implicitCasts;
+    this.strictInference = strictInference;
   }
 
   List<DartType> _defaultTypeArguments(

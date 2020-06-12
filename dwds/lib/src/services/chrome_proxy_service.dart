@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:logging/logging.dart';
+import 'package:logging/logging.dart' hide LogRecord;
 import 'package:pedantic/pedantic.dart';
 import 'package:pub_semver/pub_semver.dart' as semver;
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
@@ -15,7 +15,9 @@ import '../connections/app_connection.dart';
 import '../debugging/debugger.dart';
 import '../debugging/execution_context.dart';
 import '../debugging/inspector.dart';
+import '../debugging/instance.dart';
 import '../debugging/location.dart';
+import '../debugging/metadata/provider.dart';
 import '../debugging/modules.dart';
 import '../debugging/remote_debugger.dart';
 import '../loaders/strategy.dart';
@@ -63,6 +65,8 @@ class ChromeProxyService implements VmServiceInterface {
 
   final Locations _locations;
 
+  final MetadataProvider _metadataProvider;
+
   final Modules _modules;
 
   final _debuggerCompleter = Completer<Debugger>();
@@ -89,6 +93,7 @@ class ChromeProxyService implements VmServiceInterface {
       this.uri,
       this._assetReader,
       this.remoteDebugger,
+      this._metadataProvider,
       this._modules,
       this._locations,
       this._restoreBreakpoints,
@@ -126,14 +131,39 @@ class ChromeProxyService implements VmServiceInterface {
       architectureBits: -1,
       pid: -1,
     );
-    var modules = Modules(remoteDebugger, tabUrl, executionContext);
+    // TODO(grouma) - Make this configurable when the FileMetadataProvider is
+    // complete.
+    var metadataProvider =
+        ChromeMetadataProvider(remoteDebugger, executionContext);
+    var modules = Modules(metadataProvider, tabUrl);
     var locations = Locations(assetReader, modules, tabUrl);
-    var service = ChromeProxyService._(vm, tabUrl, assetReader, remoteDebugger,
-        modules, locations, restoreBreakpoints, executionContext, logWriter);
-
+    var service = ChromeProxyService._(
+        vm,
+        tabUrl,
+        assetReader,
+        remoteDebugger,
+        metadataProvider,
+        modules,
+        locations,
+        restoreBreakpoints,
+        executionContext,
+        logWriter);
     unawaited(service.createIsolate(appConnection));
     await service.createEvaluator(expressionCompiler);
     return service;
+  }
+
+  /// The `getSupportedProtocols` RPC is used to determine which protocols are
+  /// supported by the current server.
+  @override
+  Future<ProtocolList> getSupportedProtocols() async {
+    var version = semver.Version.parse(vmServiceVersion);
+    return ProtocolList(protocols: [
+      Protocol(
+          protocolName: 'VM Service',
+          major: version.major,
+          minor: version.minor)
+    ]);
   }
 
   /// Creates expression evaluator to use in [evaluateInFrame]
@@ -166,6 +196,7 @@ class ChromeProxyService implements VmServiceInterface {
     _inspector = await AppInspector.initialize(
       appConnection,
       remoteDebugger,
+      _metadataProvider,
       _assetReader,
       _locations,
       uri,
@@ -360,7 +391,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
                 'to file a bug.');
           }
           return ErrorRef(
-              kind: 'error', message: '${result.type}: ${result.value}');
+              kind: 'error',
+              message: '${result.type}: ${result.value}',
+              id: result.objectId);
         }
         return _inspector?.instanceHelper?.instanceRefFor(result);
       } catch (e, s) {
@@ -374,7 +407,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
             'https://github.com/dart-lang/webdev/issues/956 '
             'to file a bug.');
         _logWriter(Level.INFO, '$e:$s');
-        return ErrorRef(kind: 'error', message: '<unknown>');
+        return ErrorRef(kind: 'error', message: '<unknown>', id: createId());
       }
     }
 
@@ -393,7 +426,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     // See dart-lang/webdev/issues/971.
     return Future.error(RPCError(
       'getClassList',
-      -32601,
+      RPCError.kMethodNotFound,
       'Not supported on web devices',
     ));
   }
@@ -423,8 +456,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   Future<Isolate> getIsolate(String isolateId) async => _getIsolate(isolateId);
 
   @override
-  Future<MemoryUsage> getMemoryUsage(String isolateId) async {
-    throw UnimplementedError();
+  Future<MemoryUsage> getMemoryUsage(String isolateId) {
+    return _inspector.getMemoryUsage(isolateId);
   }
 
   @override
@@ -499,28 +532,37 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   Stream<Event> onEvent(String streamId) {
     return _streamControllers.putIfAbsent(streamId, () {
       switch (streamId) {
-        case 'Extension':
-        // TODO: right now we only support the `ServiceExtensionAdded` event for
-        // the Isolate stream.
-        case 'Isolate':
-        case 'VM':
-        // TODO: https://github.com/dart-lang/webdev/issues/168
-        case 'GC':
-        // TODO: https://github.com/dart-lang/webdev/issues/168
-        case 'Timeline':
-        case '_Service':
+        case EventStreams.kExtension:
           return StreamController<Event>.broadcast();
-        case 'Debug':
+        case EventStreams.kIsolate:
+          // TODO: right now we only support the `ServiceExtensionAdded` event
+          // for the Isolate stream.
           return StreamController<Event>.broadcast();
-        case 'Stdout':
+        case EventStreams.kVM:
+          return StreamController<Event>.broadcast();
+        case EventStreams.kGC:
+          return StreamController<Event>.broadcast();
+        case EventStreams.kTimeline:
+          return StreamController<Event>.broadcast();
+        case EventStreams.kService:
+          return StreamController<Event>.broadcast();
+        case EventStreams.kDebug:
+          return StreamController<Event>.broadcast();
+        case EventStreams.kLogging:
+          return StreamController<Event>.broadcast();
+        case EventStreams.kStdout:
           return _chromeConsoleStreamController(
               (e) => _stdoutTypes.contains(e.type));
-        case 'Stderr':
+        case EventStreams.kStderr:
           return _chromeConsoleStreamController(
               (e) => _stderrTypes.contains(e.type),
               includeExceptions: true);
         default:
-          throw UnimplementedError('The stream `$streamId` is not supported.');
+          throw RPCError(
+            'streamListen',
+            RPCError.kMethodNotFound,
+            'The stream `$streamId` is not supported on web devices',
+          );
       }
     }).stream;
   }
@@ -538,7 +580,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       {bool force, bool pause, String rootLibUri, String packagesUri}) {
     return Future.error(RPCError(
       'reloadSources',
-      -32601,
+      RPCError.kMethodNotFound,
       'Hot reload not supported on web devices',
     ));
   }
@@ -676,16 +718,18 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   void _setUpChromeConsoleListeners(IsolateRef isolateRef) {
     _consoleSubscription =
         remoteDebugger.onConsoleAPICalled.listen((event) async {
+      if (event.type != 'debug') return;
+
       var isolate = _inspector?.isolate;
       if (isolate == null) return;
-      if (event.type != 'debug') return;
+
       var firstArgValue = event.args[0].value as String;
       switch (firstArgValue) {
         case 'dart.developer.registerExtension':
           var service = event.args[1].value as String;
           isolate.extensionRPCs.add(service);
           _streamNotify(
-              'Isolate',
+              EventStreams.kIsolate,
               Event(
                   kind: EventKind.kServiceExtensionAdded,
                   timestamp: DateTime.now().millisecondsSinceEpoch,
@@ -694,7 +738,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
           break;
         case 'dart.developer.postEvent':
           _streamNotify(
-              'Extension',
+              EventStreams.kExtension,
               Event(
                   kind: EventKind.kExtension,
                   timestamp: DateTime.now().millisecondsSinceEpoch,
@@ -710,13 +754,16 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
           var inspectee =
               await _inspector.instanceHelper.instanceRefFor(event.args[1]);
           _streamNotify(
-              'Debug',
+              EventStreams.kDebug,
               Event(
                   kind: EventKind.kInspect,
                   timestamp: DateTime.now().millisecondsSinceEpoch,
                   isolate: isolateRef)
                 ..inspectee = inspectee
                 ..timestamp = event.timestamp.toInt());
+          break;
+        case 'dart.developer.log':
+          _handleDeveloperLog(isolateRef, event);
           break;
         default:
           break;
@@ -728,6 +775,41 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     var controller = _streamControllers[streamId];
     if (controller == null) return;
     controller.add(event);
+  }
+
+  void _handleDeveloperLog(IsolateRef isolateRef, ConsoleAPIEvent event) async {
+    var logObject = event.params['args'][1] as Map;
+    var logParams = <String, RemoteObject>{};
+    for (dynamic obj in logObject['preview']['properties']) {
+      if (obj['name'] != null && obj is Map<String, dynamic>) {
+        logParams[obj['name'] as String] = RemoteObject(obj);
+      }
+    }
+
+    var logRecord = LogRecord(
+      message: await _instanceRef(logParams['message']),
+      loggerName: await _instanceRef(logParams['name']),
+      level: logParams['level'] != null
+          ? int.tryParse(logParams['level'].value.toString())
+          : 0,
+      error: await _instanceRef(logParams['error']),
+      time: event.timestamp.toInt(),
+      sequenceNumber: logParams['sequenceNumber'] != null
+          ? int.tryParse(logParams['sequenceNumber'].value.toString())
+          : 0,
+      stackTrace: await _instanceRef(logParams['stackTrace']),
+      zone: await _instanceRef(logParams['zone']),
+    );
+
+    _streamNotify(
+      EventStreams.kLogging,
+      Event(
+          kind: EventKind.kLogging,
+          timestamp: DateTime.now().millisecondsSinceEpoch,
+          isolate: isolateRef)
+        ..logRecord = logRecord
+        ..timestamp = event.timestamp.toInt(),
+    );
   }
 
   @override
@@ -766,12 +848,20 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   Future<ClientName> getClientName() => throw UnimplementedError();
 
   @override
+  Future<Success> setClientName(String name) => throw UnimplementedError();
+
+  @override
   Future<Success> requirePermissionToResume(
           {bool onPauseStart, bool onPauseReload, bool onPauseExit}) =>
       throw UnimplementedError();
 
-  @override
-  Future<Success> setClientName(String name) => throw UnimplementedError();
+  Future<InstanceRef> _instanceRef(RemoteObject obj) async {
+    if (obj == null) {
+      return InstanceHelper.kNullInstanceRef;
+    } else {
+      return _inspector.instanceHelper.instanceRefFor(obj);
+    }
+  }
 }
 
 /// The `type`s of [ConsoleAPIEvent]s that are treated as `stderr` logs.

@@ -1,3 +1,36 @@
+## 4.0.1
+
+- Fixed issue where `getSupportedProtocols` would return the wrong protocol.
+
+## 4.0.0
+
+- Pin the `package:vm_service` version to prevent uninteded breaks.
+
+## 3.1.3
+
+- Fix an issue where the injected client served under `https` assumed the
+  corresponding SSE handler was also under `https`.
+
+
+## 3.1.2
+
+- Gracefully handle multiple injected clients on a single page.
+- Update to the latest `package:vm_service` and use more RPCError error
+  codes on call failures.
+- Update the `require_restarter` to rerun main after a hot restart to align with
+  the legacy strategy. We therefore no longer send a `RunRequest` after a hot
+  restart.
+- Compute only the required top frame for a paused event. 
+- Change `streamListen` to return an `RPCError` / error code `-32601` for streams
+  that are not handled.
+- Populate information about async Dart frames.
+- Populate the `exception` field in debugger pause event when we break as a result
+  of an exception.
+- Prompt users to install the Dart Debug Extension if local debugging does not work.
+- Allow for the injected client to run with CSP enforced.
+- Implement the `getMemoryUsage()` call.
+- Fix an issue where the injected client could cause a mixed content error.
+
 ## 3.1.1
 
 - Change the reported names for isolates to be more terse.

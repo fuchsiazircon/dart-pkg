@@ -7,10 +7,9 @@ import 'dart:math' as math;
 
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
+import 'package:vm_service/vm_service.dart' as vm_service;
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart'
     hide StackTrace;
-
-import 'package:vm_service/vm_service.dart' as vm_service;
 
 import '../loaders/strategy.dart';
 import '../readers/asset_reader.dart';
@@ -22,6 +21,7 @@ import '../utilities/objects.dart' show Property;
 import '../utilities/shared.dart';
 import '../utilities/wrapped_service.dart';
 import 'dart_scope.dart';
+import 'frame_computer.dart';
 import 'location.dart';
 import 'modules.dart';
 import 'remote_debugger.dart';
@@ -68,24 +68,18 @@ class Debugger extends Domain {
   /// Dart or JS ID.
   final _Breakpoints _breakpoints;
 
-  Stack _pausedStack;
-
   PauseState _pauseState = PauseState.none;
 
   String get pauseState => _pauseModePauseStates.entries
       .firstWhere((entry) => entry.value == _pauseState)
       .key;
 
-  /// The JS frames corresponding to [_pausedStack].
+  /// The JS frames at the current paused location.
   ///
   /// The most important thing here is that frames are identified by
   /// frameIndex in the Dart API, but by frame Id in Chrome, so we need
   /// to keep the JS frames and their Ids around.
-  // TODO(alanknight): It would be nice to keep these as CallFrame instances,
-  // but they don't map enough of the data yet.
-  List<Map<String, dynamic>> _pausedJsStack;
-
-  List<Map<String, dynamic>> getJsStack() => _pausedJsStack;
+  FrameComputer stackComputer;
 
   bool _isStepping = false;
 
@@ -97,9 +91,12 @@ class Debugger extends Domain {
   }
 
   Future<Success> setExceptionPauseMode(String isolateId, String mode) async {
-    checkIsolate(isolateId);
-    _pauseState = _pauseModePauseStates[mode.toLowerCase()] ??
-        (throw ArgumentError.value('mode', 'Unsupported mode `$mode`'));
+    checkIsolate('setExceptionPauseMode', isolateId);
+    mode = mode?.toLowerCase();
+    if (!_pauseModePauseStates.containsKey(mode)) {
+      throwInvalidParam('setExceptionPauseMode', 'Unsupported mode: $mode');
+    }
+    _pauseState = _pauseModePauseStates[mode];
     await _remoteDebugger.setPauseOnExceptions(_pauseState);
     return Success();
   }
@@ -119,7 +116,7 @@ class Debugger extends Domain {
   /// a location for which we have source information.
   Future<Success> resume(String isolateId,
       {String step, int frameIndex}) async {
-    checkIsolate(isolateId);
+    checkIsolate('resume', isolateId);
     if (frameIndex != null) {
       throw ArgumentError('FrameIndex is currently unsupported.');
     }
@@ -137,7 +134,7 @@ class Debugger extends Domain {
           result = await _remoteDebugger.stepInto();
           break;
         default:
-          throw ArgumentError('Unexpected value for step: $step');
+          throwInvalidParam('resume', 'Unexpected value for step: $step');
       }
     } else {
       _isStepping = false;
@@ -151,8 +148,11 @@ class Debugger extends Domain {
   ///
   /// Returns null if the debugger is not paused.
   Future<Stack> getStack(String isolateId) async {
-    checkIsolate(isolateId);
-    return _pausedStack;
+    checkIsolate('getStack', isolateId);
+    if (stackComputer == null) return null;
+
+    var frames = await stackComputer.calculateFrames();
+    return Stack(frames: frames, messages: []);
   }
 
   static Future<Debugger> create(
@@ -194,6 +194,12 @@ class Debugger extends Domain {
 
     handleErrorIfPresent(await _remoteDebugger?.enablePage());
     handleErrorIfPresent(await _remoteDebugger?.enable() as WipResponse);
+
+    // Enable collecting information about async frames when paused.
+    handleErrorIfPresent(await _remoteDebugger
+        ?.sendCommand('Debugger.setAsyncCallStackDepth', params: {
+      'maxDepth': 128,
+    }));
   }
 
   /// Black boxes the Dart SDK and paths in [_pathsToBlackBox].
@@ -250,7 +256,7 @@ class Debugger extends Domain {
 
   /// Notify the debugger the [Isolate] is paused at the application start.
   void notifyPausedAtStart() async {
-    _pausedStack = Stack(frames: [], messages: []);
+    stackComputer = FrameComputer(this, []);
   }
 
   /// Add a breakpoint at the given position.
@@ -262,7 +268,7 @@ class Debugger extends Domain {
     int line, {
     int column,
   }) async {
-    checkIsolate(isolateId);
+    checkIsolate('addBreakpoint', isolateId);
 
     final breakpoint = await _breakpoints.add(scriptId, line);
 
@@ -280,9 +286,9 @@ class Debugger extends Domain {
   /// Remove a Dart breakpoint.
   Future<Success> removeBreakpoint(
       String isolateId, String breakpointId) async {
-    checkIsolate(isolateId);
+    checkIsolate('removeBreakpoint', isolateId);
     if (breakpointId == null) {
-      throw ArgumentError.notNull('breakpointId');
+      throwInvalidParam('removeBreakpoint', 'breakpointId not provided');
     }
 
     final jsId = _breakpoints.jsId(breakpointId);
@@ -325,50 +331,21 @@ class Debugger extends Domain {
     return _locations.locationForJs(jsLocation.scriptId, jsLocation.line);
   }
 
-  /// Translates Chrome callFrames contained in [DebuggerPausedEvent] into Dart
-  /// [Frame]s.
-  Future<List<Frame>> dartFramesFor(List<Map<String, dynamic>> frames) async {
-    var dartFrames = <Frame>[];
-    var index = 0;
-    for (var frame in frames) {
-      var location = frame['location'];
-      var functionName = frame['functionName'] as String ?? '';
-      functionName = _prettifyMember(functionName.split('.').last);
-      // Chrome is 0 based. Account for this.
-      var jsLocation = JsLocation.fromZeroBased(location['scriptId'] as String,
-          location['lineNumber'] as int, location['columnNumber'] as int);
-      var dartFrame = await _frameFor(jsLocation);
-      if (dartFrame != null) {
-        dartFrame.code.name = functionName.isEmpty ? '<closure>' : functionName;
-        dartFrame.index = index++;
-        dartFrame.vars = await variablesFor(
-            frame['scopeChain'] as List<dynamic>,
-            frame['callFrameId'] as String);
-        dartFrames.add(dartFrame);
-      }
-    }
-    return dartFrames;
-  }
-
   /// The variables visible in a frame in Dart protocol [BoundVariable] form.
-  Future<List<BoundVariable>> variablesFor(
-      List<dynamic> scopeChain, String callFrameId) async {
+  Future<List<BoundVariable>> variablesFor(WipCallFrame frame) async {
     // TODO(alanknight): Can these be moved to dart_scope.dart?
-    var properties = await visibleProperties(
-        scopeList: scopeChain.cast<Map<String, dynamic>>().toList(),
-        debugger: this,
-        callFrameId: callFrameId);
+    var properties = await visibleProperties(debugger: this, frame: frame);
     var boundVariables = await Future.wait(
-        properties.map((property) async => await _boundVariable(property)));
-    // Filter out variables that do not come from dart code,
-    // such as native JavaScript objects
-    boundVariables = boundVariables
+      properties.map((property) async => await _boundVariable(property)),
+    );
+
+    // Filter out variables that do not come from dart code, such as native
+    // JavaScript objects
+    return boundVariables
         .where((bv) =>
             bv != null &&
             !_isNativeJsObject(bv.value as vm_service.InstanceRef))
         .toList();
-    boundVariables.sort((a, b) => a.name.compareTo(b.name));
-    return boundVariables;
   }
 
   bool _isNativeJsObject(vm_service.InstanceRef instanceRef) =>
@@ -383,13 +360,15 @@ class Debugger extends Domain {
     // properties that are getter/setter pairs.
     // TODO(alanknight): Handle these properly.
     if (instanceRef == null) return null;
+
     return BoundVariable(
-        name: property.name,
-        value: instanceRef,
-        // TODO(grouma) - Provide actual token positions.
-        declarationTokenPos: -1,
-        scopeStartTokenPos: -1,
-        scopeEndTokenPos: -1);
+      name: property.name,
+      value: instanceRef,
+      // TODO(grouma) - Provide actual token positions.
+      declarationTokenPos: -1,
+      scopeStartTokenPos: -1,
+      scopeEndTokenPos: -1,
+    );
   }
 
   /// Find a sub-range of the entries for a Map/List when offset and/or count
@@ -429,18 +408,18 @@ class Debugger extends Domain {
     return await inspector.jsCallFunctionOn(receiver, expression, args);
   }
 
-  /// Calls the Chrome Runtime.getProperties API for the object with [id].
+  /// Calls the Chrome Runtime.getProperties API for the object with [objectId].
   ///
   /// Note that the property names are JS names, e.g.
   /// Symbol(DartClass.actualName) and will need to be converted. For a system
   /// List or Map, [offset] and/or [count] can be provided to indicate a desired
   /// range of entries. If those are provided, then [length] should also be
   /// provided to indicate the total length of the List/Map.
-  Future<List<Property>> getProperties(String id,
+  Future<List<Property>> getProperties(String objectId,
       {int offset, int count, int length}) async {
-    var rangeId = id;
+    var rangeId = objectId;
     if (offset != null || count != null) {
-      var range = await _subrange(id, offset ?? 0, count, length);
+      var range = await _subrange(objectId, offset ?? 0, count, length);
       rangeId = range.objectId;
     }
     var response =
@@ -455,8 +434,16 @@ class Debugger extends Domain {
     return properties;
   }
 
-  /// Returns a Dart [Frame] for a [JsLocation].
-  Future<Frame> _frameFor(JsLocation jsLocation) async {
+  /// Returns a Dart [Frame] for a JS [frame].
+  Future<Frame> calculateDartFrameFor(
+    WipCallFrame frame,
+    int frameIndex, {
+    bool populateVariables = true,
+  }) async {
+    var location = frame.location;
+    // Chrome is 0 based. Account for this.
+    var jsLocation = JsLocation.fromZeroBased(
+        location.scriptId, location.lineNumber, location.columnNumber);
     // TODO(sdk/issues/37240) - ideally we look for an exact location instead
     // of the closest location on a given line.
     Location bestLocation;
@@ -470,30 +457,47 @@ class Debugger extends Domain {
       }
     }
     if (bestLocation == null) return null;
+
     var script =
         await inspector?.scriptRefFor(bestLocation.dartLocation.uri.serverPath);
-    // We think we found a location, but for some reason we can't find the script.
-    // Just drop the frame.
+    // We think we found a location, but for some reason we can't find the
+    // script. Just drop the frame.
     // TODO(#700): Understand when this can happen and have a better fix.
     if (script == null) return null;
-    return Frame(
-        // TODO(grouma) - What's the proper value here?
-        index: null)
-      ..code = (CodeRef(id: createId(), name: 'DartCode', kind: CodeKind.kDart))
-      ..location =
-          SourceLocation(tokenPos: bestLocation.tokenPos, script: script)
-      ..kind = FrameKind.kRegular;
+
+    var functionName =
+        _prettifyMember((frame.functionName ?? '').split('.').last);
+    var codeRefName = functionName.isEmpty ? '<closure>' : functionName;
+
+    var dartFrame = Frame(
+      index: frameIndex,
+      code: CodeRef(
+        name: codeRefName,
+        kind: CodeKind.kDart,
+        id: createId(),
+      ),
+      location: SourceLocation(tokenPos: bestLocation.tokenPos, script: script),
+      kind: FrameKind.kRegular,
+    );
+
+    // Don't populate variables for async frames.
+    if (populateVariables) {
+      dartFrame.vars = await variablesFor(frame);
+    }
+
+    return dartFrame;
   }
 
   /// Handles pause events coming from the Chrome connection.
   Future<void> _pauseHandler(DebuggerPausedEvent e) async {
     if (inspector == null) return;
+
     var isolate = inspector.isolate;
     if (isolate == null) return;
+
     Event event;
     var timestamp = DateTime.now().millisecondsSinceEpoch;
-    var params = e.params;
-    var jsBreakpointIds = (params['hitBreakpoints'] as List).toSet();
+    var jsBreakpointIds = e.hitBreakpoints ?? [];
     if (jsBreakpointIds.isNotEmpty) {
       var breakpointIds = jsBreakpointIds
           .map((id) => _breakpoints._dartIdByJsId[id])
@@ -510,10 +514,35 @@ class Debugger extends Domain {
           isolate: inspector.isolateRef)
         ..pauseBreakpoints = pauseBreakpoints;
     } else if (e.reason == 'exception' || e.reason == 'assert') {
+      InstanceRef exception;
+
+      if (e.data is Map<String, dynamic>) {
+        var map = e.data as Map<String, dynamic>;
+        if (map['type'] == 'object') {
+          // The className here is generally 'DartError'.
+          var obj = RemoteObject(map);
+          exception = await inspector.instanceHelper.instanceRefFor(obj);
+
+          // TODO: The exception object generally doesn't get converted to a
+          // Dart object (and instead has a classRef name of 'NativeJavaScriptObject').
+          if (_isNativeJsObject(exception)) {
+            if (obj.description != null) {
+              // Create a string exception object.
+              exception = await inspector.instanceHelper
+                  .instanceRefFor(obj.description);
+            } else {
+              exception = null;
+            }
+          }
+        }
+      }
+
       event = Event(
-          kind: EventKind.kPauseException,
-          timestamp: timestamp,
-          isolate: inspector.isolateRef);
+        kind: EventKind.kPauseException,
+        timestamp: timestamp,
+        isolate: inspector.isolateRef,
+        exception: exception,
+      );
     } else {
       // If we don't have source location continue stepping.
       if (_isStepping && (await _sourceLocation(e)) == null) {
@@ -525,35 +554,33 @@ class Debugger extends Domain {
           timestamp: timestamp,
           isolate: inspector.isolateRef);
     }
-    var jsFrames =
-        (e.params['callFrames'] as List).cast<Map<String, dynamic>>();
+
+    // Calculate the frames (and handle any exceptions that may occur).
+    stackComputer = FrameComputer(
+      this,
+      e.getCallFrames().toList(),
+      asyncFrames: e.asyncStackTrace,
+    );
+
     try {
-      var frames = await dartFramesFor(jsFrames);
-      _pausedStack = Stack(frames: frames, messages: []);
-      _pausedJsStack = jsFrames;
-      if (frames.isNotEmpty) event.topFrame = frames.first;
-      isolate.pauseEvent = event;
-      _streamNotify('Debug', event);
-    } on ChromeDebugException catch (e, s) {
-      if (e.exception.description.contains('require is not defined')) {
-        logger.warning(
-            'Error handling pause event, app does not appear to be loaded',
-            e,
-            s);
-      } else {
-        rethrow;
-      }
+      event.topFrame = await stackComputer.calculateTopFrame();
+    } catch (e, s) {
+      // TODO: Return information about the error to the user.
+      logger.warning('Error calculating Dart frames', e, s);
     }
+
+    isolate.pauseEvent = event;
+    _streamNotify('Debug', event);
   }
 
   /// Handles resume events coming from the Chrome connection.
   Future<void> _resumeHandler(DebuggerResumedEvent _) async {
-    // We can receive a resume event in the middle of a reload which will
-    // result in a null isolate.
+    // We can receive a resume event in the middle of a reload which will result
+    // in a null isolate.
     var isolate = inspector?.isolate;
     if (isolate == null) return;
-    _pausedStack = null;
-    _pausedJsStack = null;
+
+    stackComputer = null;
     var event = Event(
         kind: EventKind.kResume,
         timestamp: DateTime.now().millisecondsSinceEpoch,
@@ -569,12 +596,12 @@ class Debugger extends Domain {
   /// [StateError].
   Future<RemoteObject> evaluateJsOnCallFrameIndex(
       int frameIndex, String expression) {
-    if (_pausedJsStack == null) {
-      throw StateError(
+    if (stackComputer == null) {
+      throw RPCError('evaluateInFrame', 106,
           'Cannot evaluate on a call frame when the program is not paused');
     }
     return evaluateJsOnCallFrame(
-        _pausedJsStack[frameIndex]['callFrameId'] as String, expression);
+        stackComputer.jsFrameForIndex(frameIndex).callFrameId, expression);
   }
 
   /// Evaluate [expression] by calling Chrome's Runtime.evaluateOnCallFrame on
@@ -651,8 +678,6 @@ class _Breakpoints extends Domain {
       _note(jsId: jsBreakpointId, bp: dartBreakpoint);
       return dartBreakpoint;
     } on WipError catch (wipError) {
-      print('caught WipError ($wipError)');
-
       throw RPCError('addBreakpoint', 102, '$wipError');
     }
   }
@@ -661,6 +686,7 @@ class _Breakpoints extends Domain {
   Breakpoint _dartBreakpoint(
       ScriptRef dartScript, Location location, String id) {
     var breakpoint = Breakpoint(
+        id: id,
         breakpointNumber: int.parse(createId()),
         resolved: true,
         location:
@@ -718,7 +744,14 @@ final escapedPound = '\$35';
 /// DDC stack trace deobfuscation is overhauled.
 String _prettifyMember(String member) {
   member = member.replaceAll(escapedPipe, '|');
-  return member.contains('|') ? _prettifyExtension(member) : member;
+  if (member.contains('|')) {
+    return _prettifyExtension(member);
+  } else {
+    if (member.startsWith('[') && member.endsWith(']')) {
+      member = member.substring(1, member.length - 1);
+    }
+    return member;
+  }
 }
 
 /// Reformats a JS member name as an extension method invocation.

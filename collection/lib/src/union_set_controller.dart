@@ -12,7 +12,7 @@ import 'union_set.dart';
 /// ```dart
 /// class Engine {
 ///   Set<Test> get activeTests => _activeTestsGroup.set;
-///   final _activeTestsGroup = new UnionSetController<Test>();
+///   final _activeTestsGroup = UnionSetController<Test>();
 ///
 ///   void addSuite(Suite suite) {
 ///     _activeTestsGroup.add(suite.tests);
@@ -27,7 +27,7 @@ class UnionSetController<E> {
   UnionSet<E> _set;
 
   /// The sets whose union is exposed through [set].
-  final _sets = Set<Set<E>>();
+  final _sets = <Set<E>>{};
 
   /// Creates a set of sets that provides a view of the union of those sets.
   ///

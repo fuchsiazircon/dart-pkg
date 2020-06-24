@@ -1,3 +1,17 @@
+#### 5.2.1
+
+* systemTemp directories created by `MemoryFileSystem` will allot names
+  based on the file system instance instead of globally.
+* `MemoryFile.readAsLines()`/`readAsLinesSync()` no longer treat a final newline
+  in the file as the start of a new, empty line.
+* `RecordingFile.readAsLine()`/`readAsLinesSync()` now always record a final
+  newline.
+
+#### 5.2.0
+
+* Added a `MemoryRandomAccessFile` class and implemented
+  `MemoryFile.open()`/`openSync()`.
+
 #### 5.1.0
 
 * Added a new `MemoryFileSystem` constructor to use a test clock
@@ -12,7 +26,7 @@
 
 #### 5.0.8
 
-* Return Uint8List rather than List<int>.
+* Return `Uint8List` rather than `List<int>`.
 
 #### 5.0.7
 

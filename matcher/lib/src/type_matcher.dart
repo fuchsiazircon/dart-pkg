@@ -19,7 +19,7 @@ TypeMatcher<T> isA<T>() => TypeMatcher<T>();
 /// object.
 ///
 /// ```dart
-/// expect(shouldBeDuration, new TypeMatcher<Duration>());
+/// expect(shouldBeDuration, TypeMatcher<Duration>());
 /// ```
 ///
 /// If you want to further validate attributes of the specified [Type], use the
@@ -27,7 +27,7 @@ TypeMatcher<T> isA<T>() => TypeMatcher<T>();
 ///
 /// ```dart
 /// void shouldThrowRangeError(int value) {
-///   throw new RangeError.range(value, 10, 20);
+///   throw RangeError.range(value, 10, 20);
 /// }
 ///
 /// expect(
@@ -80,13 +80,20 @@ class TypeMatcher<T> extends Matcher {
   ///    .having((e) => e.end, 'end', isNull);
   /// ```
   TypeMatcher<T> having(
-          Object feature(T source), String description, Object matcher) =>
+          Object Function(T) feature, String description, Object matcher) =>
       HavingMatcher(this, description, feature, matcher);
 
   @override
   Description describe(Description description) {
     var name = _name ?? _stripDynamic(T);
     return description.add("<Instance of '$name'>");
+  }
+
+  @override
+  Description describeMismatch(
+      item, Description mismatchDescription, Map matchState, bool verbose) {
+    var name = _name ?? _stripDynamic(T);
+    return mismatchDescription.add("is not an instance of '$name'");
   }
 
   @override

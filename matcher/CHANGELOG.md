@@ -1,3 +1,12 @@
+## 0.12.8
+
+- Add a mismatch description to `TypeMatcher`.
+
+## 0.12.7
+
+- Deprecate the `mirror_matchers.dart` library.
+- Update minimum Dart SDK to `2.4.0`.
+
 ## 0.12.6
 
 - Update minimum Dart SDK to `2.2.0`.

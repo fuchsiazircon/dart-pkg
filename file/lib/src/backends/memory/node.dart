@@ -153,6 +153,7 @@ abstract class RealNode extends Node {
     accessed = now;
   }
 
+  /// See [NodeBasedFileSystem.clock].
   Clock get clock => parent.clock;
 
   /// Last changed time in milliseconds since the Epoch.
@@ -252,6 +253,15 @@ class FileNode extends RealNode {
     _content = Uint8List(existing.length + bytes.length);
     _content.setRange(0, existing.length, existing);
     _content.setRange(existing.length, _content.length, bytes);
+  }
+
+  /// Truncates this node's [content] to the specified length.
+  ///
+  /// [length] must be in the range \[0, [size]\].
+  void truncate(int length) {
+    assert(length >= 0);
+    assert(length <= _content.length);
+    _content = _content.sublist(0, length);
   }
 
   /// Clears the [content] of the node.

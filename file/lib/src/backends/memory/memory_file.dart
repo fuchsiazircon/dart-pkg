@@ -4,7 +4,7 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' show min;
+import 'dart:math' as math show min;
 import 'dart:typed_data';
 
 import 'package:file/file.dart';
@@ -14,6 +14,7 @@ import 'package:meta/meta.dart';
 
 import 'common.dart';
 import 'memory_file_system_entity.dart';
+import 'memory_random_access_file.dart';
 import 'node.dart';
 import 'utils.dart' as utils;
 
@@ -173,8 +174,15 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
       openSync(mode: mode);
 
   @override
-  io.RandomAccessFile openSync({io.FileMode mode = io.FileMode.read}) =>
-      throw UnimplementedError('TODO');
+  io.RandomAccessFile openSync({io.FileMode mode = io.FileMode.read}) {
+    if (utils.isWriteMode(mode) && !existsSync()) {
+      // [resolvedBacking] requires that the file already exists, so we must
+      // create it here first.
+      createSync();
+    }
+
+    return MemoryRandomAccessFile(this, resolvedBacking as FileNode, mode);
+  }
 
   @override
   Stream<Uint8List> openRead([int start, int end]) {
@@ -184,7 +192,7 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
       if (start != null) {
         content = end == null
             ? content.sublist(start)
-            : content.sublist(start, min(end, content.length));
+            : content.sublist(start, math.min(end, content.length));
       }
       return Stream<Uint8List>.fromIterable(<Uint8List>[content]);
     } catch (e) {
@@ -226,7 +234,18 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
   @override
   List<String> readAsLinesSync({Encoding encoding = utf8}) {
     String str = readAsStringSync(encoding: encoding);
-    return str.isEmpty ? <String>[] : str.split('\n');
+
+    if (str.isEmpty) {
+      return <String>[];
+    }
+
+    final List<String> lines = str.split('\n');
+    if (str.endsWith('\n')) {
+      // A final newline should not create an additional line.
+      lines.removeLast();
+    }
+
+    return lines;
   }
 
   @override
@@ -322,9 +341,11 @@ class _FileSink implements io.IOSink {
   @override
   void add(List<int> data) {
     _checkNotStreaming();
-    if (!_isClosed) {
-      _addData(data);
+    if (_isClosed) {
+      throw StateError('StreamSink is closed');
     }
+
+    _addData(data);
   }
 
   @override
@@ -379,8 +400,7 @@ class _FileSink implements io.IOSink {
   }
 
   @override
-  // TODO(tvolkert): Change to Future<Null> once Dart 1.22 is stable
-  Future<dynamic> flush() {
+  Future<void> flush() {
     _checkNotStreaming();
     return _pendingWrites;
   }

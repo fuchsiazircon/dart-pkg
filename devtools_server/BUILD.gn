@@ -13,7 +13,7 @@ dart_library("devtools_server") {
 
   deps = [
     "//third_party/dart-pkg/pub/shelf_static",
-    "//third_party/dart/third_party/pkg/intl",
+    "//third_party/dart-pkg/pub/intl",
     "//third_party/dart-pkg/pub/args",
     "//third_party/dart-pkg/pub/http_multi_server",
     "//third_party/dart-pkg/pub/sse",

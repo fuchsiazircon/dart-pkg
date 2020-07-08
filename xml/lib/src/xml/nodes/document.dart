@@ -1,17 +1,63 @@
 library xml.nodes.document;
 
+import 'package:petitparser/petitparser.dart';
+
+import '../entities/default_mapping.dart';
+import '../entities/entity_mapping.dart';
+import '../mixins/has_children.dart';
+import '../parser.dart';
+import '../utils/cache.dart';
+import '../utils/exceptions.dart';
 import '../utils/node_type.dart';
 import '../visitors/visitor.dart';
+import 'declaration.dart';
 import 'doctype.dart';
 import 'element.dart';
 import 'node.dart';
-import 'parent.dart';
 
 /// XML document node.
-class XmlDocument extends XmlParent {
+class XmlDocument extends XmlNode with XmlHasChildren {
+  /// Return an [XmlDocument] for the given [input] string, or throws an
+  /// [XmlParserException] if the input is invalid.
+  ///
+  /// For example, the following code prints `Hello World`:
+  ///
+  ///    final document = new XmlDocument.parse('<?xml?><root message="Hello World" />');
+  ///    print(document.rootElement.getAttribute('message'));
+  ///
+  /// Note: It is the responsibility of the caller to provide a standard Dart
+  /// [String] using the default UTF-16 encoding.
+  factory XmlDocument.parse(String input,
+      {XmlEntityMapping entityMapping = const XmlDefaultEntityMapping.xml()}) {
+    final result = documentParserCache[entityMapping].parse(input);
+    if (result.isFailure) {
+      final lineAndColumn =
+          Token.lineAndColumnOf(result.buffer, result.position);
+      throw XmlParserException(result.message,
+          buffer: result.buffer,
+          position: result.position,
+          line: lineAndColumn[0],
+          column: lineAndColumn[1]);
+    }
+    return result.value;
+  }
+
   /// Create a document node with `children`.
-  XmlDocument([Iterable<XmlNode> children = const []])
-      : super(childrenNodeTypes, children);
+  XmlDocument([Iterable<XmlNode> childrenIterable = const []]) {
+    children.initialize(this, childrenNodeTypes);
+    children.addAll(childrenIterable);
+  }
+
+  /// Return the [XmlDeclaration] element, or `null` if not defined.
+  ///
+  /// For example the following code prints `<?xml version="1.0">`:
+  ///
+  ///    var xml = '<?xml version="1.0">'
+  ///              '<shelf></shelf>';
+  ///    print(parse(xml).doctypeElement);
+  ///
+  XmlDeclaration get declaration =>
+      children.firstWhere((node) => node is XmlDeclaration, orElse: () => null);
 
   /// Return the [XmlDoctype] element, or `null` if not defined.
   ///
@@ -38,12 +84,6 @@ class XmlDocument extends XmlParent {
           orElse: () => throw StateError('Empty XML document'));
 
   @override
-  XmlDocument get document => this;
-
-  @override
-  String get text => null;
-
-  @override
   XmlNodeType get nodeType => XmlNodeType.DOCUMENT;
 
   @override
@@ -54,8 +94,13 @@ class XmlDocument extends XmlParent {
 const Set<XmlNodeType> childrenNodeTypes = {
   XmlNodeType.CDATA,
   XmlNodeType.COMMENT,
+  XmlNodeType.DECLARATION,
   XmlNodeType.DOCUMENT_TYPE,
   XmlNodeType.ELEMENT,
   XmlNodeType.PROCESSING,
   XmlNodeType.TEXT,
 };
+
+/// Internal cache of parsers for a specific entity mapping.
+final XmlCache<XmlEntityMapping, Parser> documentParserCache =
+    XmlCache((entityMapping) => XmlParserDefinition(entityMapping).build(), 5);

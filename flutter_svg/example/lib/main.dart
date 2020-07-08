@@ -1,3 +1,4 @@
+/// ignore_for_file: public_member_api_docs
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -5,8 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/avd.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-const List<String> assetNames = const <String>[
-  // // 'assets/notfound.svg',
+/// Assets that will be rendered.
+const List<String> assetNames = <String>[
+  // 'assets/notfound.svg', // uncomment to test an asset that doesn't exist.
   'assets/flutter_logo.svg',
   'assets/dart.svg',
   'assets/simple/clip_path_3.svg',
@@ -16,6 +18,7 @@ const List<String> assetNames = const <String>[
   'assets/simple/group_fill_opacity.svg',
   'assets/simple/group_opacity.svg',
   'assets/simple/text.svg',
+  'assets/simple/text_2.svg',
   'assets/simple/linear_gradient.svg',
   'assets/simple/linear_gradient_2.svg',
   'assets/simple/male.svg',
@@ -29,12 +32,15 @@ const List<String> assetNames = const <String>[
   'assets/simple/dash_path.svg',
   'assets/simple/nested_group.svg',
   'assets/simple/stroke_inherit_circles.svg',
+  'assets/simple/use_circles.svg',
+  'assets/simple/use_opacity_grid.svg',
   'assets/wikimedia/chess_knight.svg',
   'assets/wikimedia/Ghostscript_Tiger.svg',
   'assets/wikimedia/Firefox_Logo_2017.svg',
 ];
 
-const List<String> iconNames = const <String>[
+/// Assets treated as "icons" - using a color filter to render differently.
+const List<String> iconNames = <String>[
   'assets/deborah_ufw/new-action-expander.svg',
   'assets/deborah_ufw/new-camera.svg',
   'assets/deborah_ufw/new-gif-button.svg',
@@ -47,23 +53,23 @@ const List<String> iconNames = const <String>[
   'assets/deborah_ufw/numeric_25.svg',
 ];
 
-const List<String> uriNames = const <String>[
+/// Assets to test network access.
+const List<String> uriNames = <String>[
   'http://upload.wikimedia.org/wikipedia/commons/0/02/SVG_logo.svg',
   'https://dev.w3.org/SVG/tools/svgweb/samples/svg-files/410.svg',
   'https://upload.wikimedia.org/wikipedia/commons/b/b4/Chess_ndd45.svg',
 ];
 
 void main() {
-  runApp(new MyApp());
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return new MaterialApp(
+    return MaterialApp(
       title: 'Flutter Demo',
-      theme: new ThemeData(
+      theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
       home: const MyHomePage(title: 'Flutter SVG Demo'),
@@ -76,7 +82,7 @@ class MyHomePage extends StatefulWidget {
   final String title;
 
   @override
-  _MyHomePageState createState() => new _MyHomePageState();
+  _MyHomePageState createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
@@ -86,19 +92,18 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
-    _dimension = 250.0;
-
+    _dimension = 203.0;
     for (String assetName in assetNames) {
       _painters.add(
-        new SvgPicture.asset(assetName),
+        SvgPicture.asset(assetName),
       );
     }
 
     for (int i = 0; i < iconNames.length; i++) {
       _painters.add(
-        new Directionality(
+        Directionality(
           textDirection: TextDirection.ltr,
-          child: new SvgPicture.asset(
+          child: SvgPicture.asset(
             iconNames[i],
             color: Colors.blueGrey[(i + 1) * 100],
             matchTextDirection: true,
@@ -107,20 +112,22 @@ class _MyHomePageState extends State<MyHomePage> {
       );
     }
 
-    // _painters.add(new SvgPicture.asset(iconNames[0], color: Colors.red));
-
     for (String uriName in uriNames) {
       _painters.add(
-        new SvgPicture.network(
+        SvgPicture.network(
           uriName,
-          placeholderBuilder: (BuildContext context) => new Container(
+          placeholderBuilder: (BuildContext context) => Container(
               padding: const EdgeInsets.all(30.0),
               child: const CircularProgressIndicator()),
         ),
       );
     }
-    _painters
-        .add(new AvdPicture.asset('assets/android_vd/battery_charging.xml'));
+    // Shows an example of an SVG image that will fetch a raster image from a URL.
+    _painters.add(SvgPicture.string('''<svg viewBox="0 0 200 200"
+  xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <image xlink:href="https://mdn.mozillademos.org/files/6457/mdn_logo_only_color.png" height="200" width="200"/>
+</svg>'''));
+    _painters.add(AvdPicture.asset('assets/android_vd/battery_charging.xml'));
   }
 
   @override
@@ -128,26 +135,20 @@ class _MyHomePageState extends State<MyHomePage> {
     if (_dimension > MediaQuery.of(context).size.width - 10.0) {
       _dimension = MediaQuery.of(context).size.width - 10.0;
     }
-    return new Scaffold(
-      appBar: new AppBar(
-        title: new Text(widget.title),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
       ),
-      body: new Column(children: <Widget>[
-        new Slider(
+      body: Column(children: <Widget>[
+        Slider(
             min: 5.0,
             max: MediaQuery.of(context).size.width - 10.0,
             value: _dimension,
             onChanged: (double val) {
               setState(() => _dimension = val);
             }),
-        // new FlutterLogo(size: _dimension),
-        // new Container(
-        //   padding: const EdgeInsets.all(12.0),
-        // child:
-
-        // )
-        new Expanded(
-          child: new GridView.extent(
+        Expanded(
+          child: GridView.extent(
             shrinkWrap: true,
             maxCrossAxisExtent: _dimension,
             padding: const EdgeInsets.all(4.0),

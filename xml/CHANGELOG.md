@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.2.0
+
+* Deprecate standalone `XmlDocument parse(String input)` method, and introduce factory methods in the respective nodes `XmlDocument.parse(String input)` and `XmlDocumentFragment.parse(String input)`.
+* Introduce getters and setters for `XmlNode.innerText` (in most cases an alias to `XmlNode.text`), `XmlNode.innerXml` and `XmlNode.outerXml`.
+* Improved support for `XmlDocumentFragment` across the library.
+* Remove the `XmlDocument.text` override, which returned `null`.
+* Add `XmlNode.replace(XmlNode other)` to make it easier to replace nodes in an existing tree.
+* Add `XmlNode.getElement(String name)` as a shortcut to find the first child element with a given name.
+* Add `XmlNode.firstElementChild` and `XmlNode.lastElementChild` to easy access the first/last child element.
+* Add support to selectively disable whitespace normalization while pretty-printing, for example `document.toXmlString(pretty: true, preserveWhitespace: (node) => node is XmlElement && node.name.local == 'pre')` would keep everything within `<pre>` tags as-is.
+
+## 4.1.0
+
+* Improve the pretty printing and the customization of the pretty printing:
+  * `XmlWriter` and `XmlPrettyWriter` are now initialized with optional arguments.
+  * Pretty printing now also supports to customize the newline support.
+  * Example is updated to also syntax highlight / colorize the output.
+* Add full namespace support to attribute accessors `setAttribute` and `removeAttribute`.
+* Improved documentation, particularly started a section on `xml_events` package.
+
+## 4.0.0
+
+* Cleanup the node hierarchy. Specifically removed `XmlOwned` and `XmlParent` that added a lot of complexity and confusion. Instead introduced dedicated mixins for nodes with attributes (`XmlHasAttributes`), children (`XmlHasChildren`), names (`XmlHasName`) or parents (`XmlHasParent`).
+* Introduce `XmlDeclaration` nodes, events and builder to make accessing XML version and encoding simpler.
+
 ## 3.7.0
 
 * Update to PetitParser 3.0.0.

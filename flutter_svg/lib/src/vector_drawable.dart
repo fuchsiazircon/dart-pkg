@@ -1,13 +1,24 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:flutter/widgets.dart' hide TextStyle;
 import 'package:meta/meta.dart';
 import 'package:path_drawing/path_drawing.dart';
+import 'package:vector_math/vector_math_64.dart';
 
 import 'render_picture.dart' as render_picture;
+import 'svg/parsers.dart' show affineMatrix;
+import 'svg/xml_parsers.dart';
 
-typedef Shader PaintServer(Rect bounds);
+/// Paint used in masks.
+final Paint _grayscaleDstInPaint = Paint()
+  ..blendMode = BlendMode.dstIn
+  ..colorFilter = const ColorFilter.matrix(<double>[
+    0, 0, 0, 0, 0, //
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
+    0.2126, 0.7152, 0.0722, 0, 0,
+  ]); //convert to grayscale (https://www.w3.org/Graphics/Color/sRGB) and use them as transparency
 
 /// Base interface for vector drawing.
 @immutable
@@ -17,7 +28,30 @@ abstract class Drawable {
 
   /// Draws the contents or children of this [Drawable] to the `canvas`, using
   /// the `parentPaint` to optionally override the child's paint.
-  void draw(Canvas canvas, ColorFilter colorFilter);
+  ///
+  /// The `bounds` specify the area to draw in.
+  void draw(Canvas canvas, Rect bounds);
+}
+
+/// A [Drawable] that can have a [DrawableStyle] applied to it.
+@immutable
+abstract class DrawableStyleable extends Drawable {
+  /// The [DrawableStyle] for this object.
+  DrawableStyle get style;
+
+  /// The 4x4 transform to apply to this [Drawable], if any.
+  Float64List get transform;
+
+  /// Creates an instance with merged style information.
+  DrawableStyleable mergeStyle(DrawableStyle newStyle);
+}
+
+/// A [Drawable] that can have child [Drawables] and [DrawableStyle].
+abstract class DrawableParent implements DrawableStyleable {
+  /// The child [Drawables] of this [DrawableParent].
+  ///
+  /// Each child may itself have children.
+  List<Drawable> get children;
 }
 
 /// Styling information for vector drawing.
@@ -25,23 +59,26 @@ abstract class Drawable {
 /// Contains [Paint], [Path], dashing, transform, and text styling information.
 @immutable
 class DrawableStyle {
-  const DrawableStyle(
-      {this.stroke,
-      this.dashArray,
-      this.dashOffset,
-      this.fill,
-      this.transform,
-      this.textStyle,
-      this.pathFillType,
-      this.groupOpacity,
-      this.clipPath});
+  /// Creates a new [DrawableStyle].
+  const DrawableStyle({
+    this.stroke,
+    this.dashArray,
+    this.dashOffset,
+    this.fill,
+    this.textStyle,
+    this.pathFillType,
+    this.groupOpacity,
+    this.clipPath,
+    this.mask,
+    this.blendMode,
+  });
 
   /// Used where 'dasharray' is 'none'
   ///
   /// This will not result in a drawing operation, but will clear out
-  /// inheritence.
+  /// inheritance.
   static final CircularIntervalList<double> emptyDashArray =
-      new CircularIntervalList<double>(const <double>[]);
+      CircularIntervalList<double>(const <double>[]);
 
   /// If not `null` and not `identical` with [DrawablePaint.empty], will result in a stroke
   /// for the rendered [DrawableShape]. Drawn __after__ the [fill].
@@ -57,9 +94,7 @@ class DrawableStyle {
   /// for the rendered [DrawableShape].  Drawn __before__ the [stroke].
   final DrawablePaint fill;
 
-  /// The 4x4 matrix ([Matrix4]) for a transform, if any.
-  final Float64List transform;
-
+  /// The style to apply to text elements of this drawable or its chidlren.
   final DrawableTextStyle textStyle;
 
   /// The fill rule to use for this path.
@@ -68,36 +103,47 @@ class DrawableStyle {
   /// The clip to apply, if any.
   final List<Path> clipPath;
 
-  /// Controls inheriting opacity.  Will be averaged with child opacity.
+  /// The mask to apply, if any.
+  final DrawableStyleable mask;
+
+  /// Controls group level opacity. Will be [BlendMode.dstIn] blended with any
+  /// children.
   final double groupOpacity;
 
-  /// Creates a new [DrawableStyle] if `parent` is not null, filling in any null properties on
-  /// this with the properties from other (except [groupOpacity], which is averaged).
-  static DrawableStyle mergeAndBlend(DrawableStyle parent,
-      {DrawablePaint fill,
-      DrawablePaint stroke,
-      CircularIntervalList<double> dashArray,
-      DashOffset dashOffset,
-      Float64List transform,
-      DrawableTextStyle textStyle,
-      PathFillType pathFillType,
-      double groupOpacity,
-      List<Path> clipPath}) {
-    groupOpacity = mergeOpacity(groupOpacity, parent?.groupOpacity);
-    return new DrawableStyle(
-      fill: new DrawablePaint.merge(fill, parent?.fill, groupOpacity),
-      stroke: new DrawablePaint.merge(stroke, parent?.stroke, groupOpacity),
+  /// The blend mode to apply, if any.
+  ///
+  /// Setting this will result in at least one [Canvas.saveLayer] call.
+  final BlendMode blendMode;
+
+  /// Creates a new [DrawableStyle] if `parent` is not null, filling in any null
+  /// properties on this with the properties from other (except [groupOpacity],
+  /// is not inherited).
+  static DrawableStyle mergeAndBlend(
+    DrawableStyle parent, {
+    DrawablePaint fill,
+    DrawablePaint stroke,
+    CircularIntervalList<double> dashArray,
+    DashOffset dashOffset,
+    DrawableTextStyle textStyle,
+    PathFillType pathFillType,
+    double groupOpacity,
+    List<Path> clipPath,
+    DrawableStyleable mask,
+    BlendMode blendMode,
+  }) {
+    return DrawableStyle(
+      fill: DrawablePaint.merge(fill, parent?.fill),
+      stroke: DrawablePaint.merge(stroke, parent?.stroke),
       dashArray: dashArray ?? parent?.dashArray,
       dashOffset: dashOffset ?? parent?.dashOffset,
-      // transforms aren't inherited because they're applied to canvas with save/restore
-      // that wraps any potential children
-      transform: transform,
-      textStyle: new DrawableTextStyle.merge(textStyle, parent?.textStyle),
+      textStyle: DrawableTextStyle.merge(textStyle, parent?.textStyle),
       pathFillType: pathFillType ?? parent?.pathFillType,
       groupOpacity: groupOpacity,
       // clips don't make sense to inherit - applied to canvas with save/restore
       // that wraps any potential children
       clipPath: clipPath,
+      mask: mask,
+      blendMode: blendMode,
     );
   }
 
@@ -115,7 +161,7 @@ class DrawableStyle {
 
   @override
   String toString() {
-    return 'DrawableStyle{$stroke,$dashArray,$dashOffset,$fill,$transform,$textStyle,$pathFillType,$groupOpacity,$clipPath}';
+    return 'DrawableStyle{$stroke,$dashArray,$dashOffset,$fill,$textStyle,$pathFillType,$groupOpacity,$clipPath,$mask}';
   }
 }
 
@@ -124,6 +170,7 @@ class DrawableStyle {
 /// Provides non-opaque access to painting properties.
 @immutable
 class DrawablePaint {
+  /// Creates a new [DrawablePaint] object.
   const DrawablePaint(
     this.style, {
     this.color,
@@ -141,37 +188,32 @@ class DrawablePaint {
 
   /// Will merge two DrawablePaints, preferring properties defined in `a` if they're not null.
   ///
-  /// If `a` is `identical` wiht [DrawablePaint.empty], `b` will be ignored.
-  factory DrawablePaint.merge(DrawablePaint a, DrawablePaint b,
-      [double groupOpacity]) {
+  /// If `a` is `identical` with [DrawablePaint.empty], `b` will be ignored.
+  factory DrawablePaint.merge(DrawablePaint a, DrawablePaint b) {
     if (a == null && b == null) {
       return null;
     }
 
     if (b == null && a != null) {
-      return a._withGroupOpacity(groupOpacity);
+      return a;
     }
 
     if (identical(a, DrawablePaint.empty) ||
         identical(b, DrawablePaint.empty)) {
-      return (a ?? b)._withGroupOpacity(groupOpacity);
+      return a ?? b;
     }
 
     if (a == null) {
-      return b._withGroupOpacity(groupOpacity);
+      return b;
     }
 
     // If we got here, the styles should not be null.
     assert(a.style == b.style,
         'Cannot merge Paints with different PaintStyles; got:\na: $a\nb: $b.');
 
-    final Color mergedColor = a.color ?? b.color;
-
-    return new DrawablePaint(
+    return DrawablePaint(
       a.style ?? b.style,
-      color: mergedColor.withOpacity(mergedColor.opacity == 1.0
-          ? groupOpacity ?? 1.0
-          : DrawableStyle.mergeOpacity(groupOpacity, mergedColor.opacity)),
+      color: a.color ?? b.color,
       shader: a.shader ?? b.shader,
       blendMode: a.blendMode ?? b.blendMode,
       colorFilter: a.colorFilter ?? b.colorFilter,
@@ -185,56 +227,74 @@ class DrawablePaint {
     );
   }
 
-  static const DrawablePaint empty = const DrawablePaint(null);
+  /// An empty [DrawablePaint].
+  ///
+  /// Used to assist with inheritance of painting properties.
+  static const DrawablePaint empty = DrawablePaint(null);
 
   /// Returns whether this paint is null or equivalent to SVG's "none".
   static bool isEmpty(DrawablePaint paint) {
     return paint == null || paint == empty;
   }
 
+  /// The color to use for this paint when stroking or filling a shape.
   final Color color;
+
+  /// The [Shader] to use  when stroking or filling a shape.
   final Shader shader;
+
+  /// The [BlendMode] to use when stroking or filling a shape.
   final BlendMode blendMode;
+
+  /// A color filter to apply when a shape is drawn or layer is composited.
   final ColorFilter colorFilter;
+
+  /// Whether to apply anti-aliasing to the lines and images drawn.
+  ///
+  /// Defaults to true.
   final bool isAntiAlias;
+
+  /// Controls the performance vs quality trade-off to use when applying
+  /// filters, such as [maskFilter], or when drawing images, as with
+  /// [Canvas.drawImageRect] or [Canvas.drawImageNine].
+  ///
+  /// Defaults to [FilterQuality.none].
   final FilterQuality filterQuality;
+
+  /// A mask filter (for example, a blur) to apply to a shape after it has been
+  /// drawn but before it has been composited into the image.
+  ///
+  /// See [MaskFilter] for details.
   final MaskFilter maskFilter;
+
+  /// Whehter to fill or stroke when drawing this shape.
   final PaintingStyle style;
+
+  /// The [StrokeCap] for this shape.
   final StrokeCap strokeCap;
+
+  /// The [StrokeJoin] for this shape.
   final StrokeJoin strokeJoin;
+
+  /// The stroke miter limit.  See [Paint.strokeMiterLimit].
   final double strokeMiterLimit;
+
+  /// The width of strokes for this paint.
   final double strokeWidth;
 
-  DrawablePaint _withGroupOpacity(double groupOpacity) {
-    if (color == null || groupOpacity == null) {
-      return this;
-    }
-    return new DrawablePaint.merge(
-      new DrawablePaint(
-        style,
-        color: color.withOpacity(
-          color.opacity == 1.0
-              ? groupOpacity ?? 1.0
-              : DrawableStyle.mergeOpacity(groupOpacity, color.opacity),
-        ),
-      ),
-      this,
-    );
-  }
+  /// Creates a [Paint] object from this [DrawablePaint].
+  Paint toFlutterPaint() {
+    final Paint paint = Paint();
 
-  @virtual
-  Paint toFlutterPaint([ColorFilter colorFilterOverride]) {
-    final Paint paint = new Paint();
-
-    // unfortunately,  need to nullcheck all of these
+    // Null chekcs are needed here because the setters assert.
     if (blendMode != null) {
       paint.blendMode = blendMode;
     }
     if (color != null) {
       paint.color = color;
     }
-    if (colorFilterOverride != null || colorFilter != null) {
-      paint.colorFilter = colorFilterOverride ?? colorFilter;
+    if (colorFilter != null) {
+      paint.colorFilter = colorFilter;
     }
     if (filterQuality != null) {
       paint.filterQuality = filterQuality;
@@ -281,6 +341,7 @@ class DrawablePaint {
 /// Provides non-opaque access to text styling properties.
 @immutable
 class DrawableTextStyle {
+  /// Creates a new [DrawableTextStyle].
   const DrawableTextStyle({
     this.decoration,
     this.decorationColor,
@@ -296,8 +357,10 @@ class DrawableTextStyle {
     this.height,
     this.locale,
     this.textBaseline,
+    this.anchor,
   });
 
+  /// Merges two drawable text styles together, prefering set properties from [b].
   factory DrawableTextStyle.merge(DrawableTextStyle a, DrawableTextStyle b) {
     if (b == null) {
       return a;
@@ -305,7 +368,7 @@ class DrawableTextStyle {
     if (a == null) {
       return b;
     }
-    return new DrawableTextStyle(
+    return DrawableTextStyle(
       decoration: a.decoration ?? b.decoration,
       decorationColor: a.decorationColor ?? b.decorationColor,
       decorationStyle: a.decorationStyle ?? b.decorationStyle,
@@ -320,26 +383,58 @@ class DrawableTextStyle {
       locale: a.locale ?? b.locale,
       background: a.background ?? b.background,
       foreground: a.foreground ?? b.foreground,
+      anchor: a.anchor ?? b.anchor,
     );
   }
 
+  /// The [TextDecoration] to draw with this text.
   final TextDecoration decoration;
+
+  /// The color to use when drawing the decoration.
   final Color decorationColor;
+
+  /// The [TextDecorationStyle] of the decoration.
   final TextDecorationStyle decorationStyle;
+
+  /// The weight of the font.
   final FontWeight fontWeight;
+
+  /// The style of the font.
   final FontStyle fontStyle;
+
+  /// The [TextBaseline] to use when drawing this text.
   final TextBaseline textBaseline;
+
+  /// The font family to use when drawing this text.
   final String fontFamily;
+
+  /// The font size to use when drawing this text.
   final double fontSize;
+
+  /// The letter spacing to use when drawing this text.
   final double letterSpacing;
+
+  /// The word spacing to use when drawing this text.
   final double wordSpacing;
+
+  /// The height of the text.
   final double height;
+
+  /// The [Locale] to use when drawing this text.
   final Locale locale;
+
+  /// The background to use when drawing this text.
   final DrawablePaint background;
+
+  /// The foreground to use when drawing this text.
   final DrawablePaint foreground;
 
+  /// The [DrawableTextAnchorPosition] to use when drawing this text.
+  final DrawableTextAnchorPosition anchor;
+
+  /// Creates a Flutter [TextStyle], overriding the foreground if specified.
   TextStyle toFlutterTextStyle({DrawablePaint foregroundOverride}) {
-    return new TextStyle(
+    return TextStyle(
       decoration: decoration,
       decorationColor: decorationColor,
       decorationStyle: decorationStyle,
@@ -359,31 +454,66 @@ class DrawableTextStyle {
   }
 
   @override
-  String toString() {
-    return 'DrawableTextStyle{$decoration,$decorationColor,$decorationStyle,$fontWeight,$fontFamily,$fontSize,$fontStyle,$foreground,$background,$letterSpacing,$wordSpacing,$height,$locale,$textBaseline}';
-  }
+  String toString() =>
+      'DrawableTextStyle{$decoration,$decorationColor,$decorationStyle,$fontWeight,'
+      '$fontFamily,$fontSize,$fontStyle,$foreground,$background,$letterSpacing,$wordSpacing,$height,'
+      '$locale,$textBaseline,$anchor}';
 }
 
-enum DrawableTextAnchorPosition { start, middle, end }
+/// How to anchor text.
+enum DrawableTextAnchorPosition {
+  /// The offset specifies the start of the text.
+  start,
 
-// WIP.  This only handles very, very minimal use cases right now.
+  /// The offset specifies the midpoint of the text.
+  middle,
+
+  /// The offset specifies the end of the text.
+  end,
+}
+
+/// A [Drawable] for text objects.
 class DrawableText implements Drawable {
-  DrawableText(this.fill, this.stroke, this.offset, this.anchor)
-      : assert(fill != null || stroke != null);
+  /// Creates a new [DrawableText] object.
+  ///
+  /// One of fill or stroke must be specified.
+  DrawableText(
+    this.fill,
+    this.stroke,
+    this.offset,
+    this.anchor, {
+    this.transform,
+  }) : assert(fill != null || stroke != null);
 
+  /// The offset for positioning the text. The [anchor] property controls
+  /// how this offset is interpreted.
   final Offset offset;
+
+  /// The anchor for the offset, i.e. whether it is the start, middle, or end
+  /// of the text.
   final DrawableTextAnchorPosition anchor;
+
+  /// If specified, how to draw the interior portion of the text.
   final Paragraph fill;
+
+  /// If specified, how to draw the outline of the text.
   final Paragraph stroke;
+
+  /// A transform to apply when drawing the text.
+  final Float64List transform;
 
   @override
   bool get hasDrawableContent =>
       (fill?.width ?? 0.0) + (stroke?.width ?? 0.0) > 0.0;
 
   @override
-  void draw(Canvas canvas, ColorFilter colorFilter) {
+  void draw(Canvas canvas, Rect bounds) {
     if (!hasDrawableContent) {
       return;
+    }
+    if (transform != null) {
+      canvas.save();
+      canvas.transform(transform);
     }
     if (fill != null) {
       canvas.drawParagraph(fill, resolveOffset(fill, anchor, offset));
@@ -391,22 +521,40 @@ class DrawableText implements Drawable {
     if (stroke != null) {
       canvas.drawParagraph(stroke, resolveOffset(stroke, anchor, offset));
     }
+    if (transform != null) {
+      canvas.restore();
+    }
   }
 
+  /// Determines the correct location for an [Offset] given laid-out
+  /// [paragraph] and a [DrawableTextPosition].
   static Offset resolveOffset(
-      Paragraph paragraph, DrawableTextAnchorPosition anchor, Offset offset) {
+    Paragraph paragraph,
+    DrawableTextAnchorPosition anchor,
+    Offset offset,
+  ) {
     assert(paragraph != null);
     assert(anchor != null);
     assert(offset != null);
     switch (anchor) {
       case DrawableTextAnchorPosition.middle:
-        return new Offset(
-            offset.dx - paragraph.minIntrinsicWidth / 2, offset.dy);
+        return Offset(
+          offset.dx - paragraph.minIntrinsicWidth / 2,
+          offset.dy - paragraph.alphabeticBaseline,
+        );
         break;
       case DrawableTextAnchorPosition.end:
-        return new Offset(offset.dx - paragraph.minIntrinsicWidth, offset.dy);
+        return Offset(
+          offset.dx - paragraph.minIntrinsicWidth,
+          offset.dy - paragraph.alphabeticBaseline,
+        );
         break;
       case DrawableTextAnchorPosition.start:
+        return Offset(
+          offset.dx,
+          offset.dy - paragraph.alphabeticBaseline,
+        );
+        break;
       default:
         return offset;
         break;
@@ -416,33 +564,238 @@ class DrawableText implements Drawable {
 
 /// Contains reusable drawing elements that can be referenced by a String ID.
 class DrawableDefinitionServer {
-  final Map<String, PaintServer> _paintServers = <String, PaintServer>{};
+  final Map<String, DrawableGradient> _gradients = <String, DrawableGradient>{};
   final Map<String, List<Path>> _clipPaths = <String, List<Path>>{};
+  final Map<String, DrawableStyleable> _drawables =
+      <String, DrawableStyleable>{};
 
-  /// Attempt to lookup a pre-defined [Paint] by [id].
+  /// Attempt to lookup a [Drawable] by [id].
+  DrawableStyleable getDrawable(String id, {bool nullOk = false}) {
+    assert(id != null);
+    final DrawableStyleable value = _drawables[id];
+    if (value == null && nullOk != true) {
+      throw StateError('Expected to find Drawable with id $id.\n'
+          'Have ids: ${_drawables.keys}');
+    }
+    return value;
+  }
+
+  /// Add a [Drawable] that can later be referred to by [id].
+  void addDrawable(String id, DrawableStyleable drawable) {
+    assert(id != null);
+    assert(drawable != null);
+    assert(id != emptyUrlIri);
+    _drawables[id] = drawable;
+  }
+
+  /// Attempt to lookup a pre-defined [Shader] by [id].
   ///
   /// [id] and [bounds] must not be null.
-  Shader getPaint(String id, Rect bounds) {
+  Shader getShader(String id, Rect bounds) {
     assert(id != null);
     assert(bounds != null);
-    final PaintServer srv = _paintServers[id];
-
-    return srv != null ? srv(bounds) : null;
+    final DrawableGradient srv = _gradients[id];
+    return srv != null ? srv.createShader(bounds) : null;
   }
 
-  void addPaintServer(String id, PaintServer server) {
+  /// Retreive a gradient from the pre-defined [DrawableGradient] collection.
+  T getGradient<T extends DrawableGradient>(String id) {
     assert(id != null);
-    _paintServers[id] = server;
+    return _gradients[id] as T;
   }
 
+  /// Add a [DrawableGradient] to the pre-defined collection by [id].
+  void addGradient(String id, DrawableGradient gradient) {
+    assert(id != null);
+    assert(gradient != null);
+    _gradients[id] = gradient;
+  }
+
+  /// Get a [List<Path>] of clip paths by [id].
   List<Path> getClipPath(String id) {
     assert(id != null);
     return _clipPaths[id];
   }
 
+  /// Add a [List<Path>] of clip paths by [id].
   void addClipPath(String id, List<Path> paths) {
     assert(id != null);
+    assert(paths != null);
     _clipPaths[id] = paths;
+  }
+}
+
+/// Determines how to transform the points given for a gradient.
+enum GradientUnitMode {
+  /// The gradient vector(s) are transformed by the space in the object containing the gradient.
+  objectBoundingBox,
+
+  /// The gradient vector(s) are taken as is.
+  userSpaceOnUse,
+}
+
+/// Basic information describing a gradient.
+@immutable
+abstract class DrawableGradient {
+  /// Initializes basic values.
+  const DrawableGradient(
+    this.offsets,
+    this.colors, {
+    this.spreadMethod = TileMode.clamp,
+    this.unitMode = GradientUnitMode.objectBoundingBox,
+    this.transform,
+  });
+
+  /// Specifies where `colors[i]` begins in the gradient.
+  ///
+  /// Number of elements must equal the number of elements in [colors].
+  final List<double> offsets;
+
+  /// The colors to use for the gradient.
+  final List<Color> colors;
+
+  /// The [TileMode] to use for this gradient.
+  final TileMode spreadMethod;
+
+  /// The [GradientUnitMode] for any vectors specified by this gradient.
+  final GradientUnitMode unitMode;
+
+  /// The transform to apply to this gradient.
+  final Float64List transform;
+
+  /// Creates a [Shader] (i.e. a [Gradient]) from this object.
+  Shader createShader(Rect bounds);
+}
+
+/// Represents the data needed to create a [Gradient.linear].
+@immutable
+class DrawableLinearGradient extends DrawableGradient {
+  /// Creates a new [DrawableLinearGradient].
+  const DrawableLinearGradient({
+    @required this.from,
+    @required this.to,
+    @required List<double> offsets,
+    @required List<Color> colors,
+    @required TileMode spreadMethod,
+    @required GradientUnitMode unitMode,
+    Float64List transform,
+  }) : super(
+          offsets,
+          colors,
+          spreadMethod: spreadMethod,
+          unitMode: unitMode,
+          transform: transform,
+        );
+
+  /// The starting offset of this gradient.
+  final Offset from;
+
+  /// The ending offset of this gradient.
+  final Offset to;
+
+  @override
+  Shader createShader(Rect bounds) {
+    final bool isObjectBoundingBox =
+        unitMode == GradientUnitMode.objectBoundingBox;
+
+    Matrix4 m4transform = transform == null
+        ? Matrix4.identity()
+        : Matrix4.fromFloat64List(transform);
+
+    if (isObjectBoundingBox) {
+      final Matrix4 scale =
+          affineMatrix(bounds.width, 0.0, 0.0, bounds.height, 0.0, 0.0);
+      final Matrix4 translate =
+          affineMatrix(1.0, 0.0, 0.0, 1.0, bounds.left, bounds.top);
+      m4transform = translate.multiplied(scale)..multiply(m4transform);
+    }
+
+    final Vector3 v3from = m4transform.transform3(
+      Vector3(
+        from.dx,
+        from.dy,
+        0.0,
+      ),
+    );
+    final Vector3 v3to = m4transform.transform3(
+      Vector3(
+        to.dx,
+        to.dy,
+        0.0,
+      ),
+    );
+
+    return Gradient.linear(
+      Offset(v3from.x, v3from.y),
+      Offset(v3to.x, v3to.y),
+      colors,
+      offsets,
+      spreadMethod,
+    );
+  }
+}
+
+/// Represents the information needed to create a [Gradient.radial].
+@immutable
+class DrawableRadialGradient extends DrawableGradient {
+  /// Creates a [DrawableRadialGradient].
+  const DrawableRadialGradient({
+    @required this.center,
+    @required this.radius,
+    @required this.focal,
+    this.focalRadius = 0.0,
+    @required List<double> offsets,
+    @required List<Color> colors,
+    @required TileMode spreadMethod,
+    @required GradientUnitMode unitMode,
+    Float64List transform,
+  }) : super(
+          offsets,
+          colors,
+          spreadMethod: spreadMethod,
+          unitMode: unitMode,
+          transform: transform,
+        );
+
+  /// The center of the radial gradient.
+  final Offset center;
+
+  /// The radius of the radial gradient.
+  final double radius;
+
+  /// The focal point, if any, for a two point conical gradient.
+  final Offset focal;
+
+  /// The radius of the focal point.
+  final double focalRadius;
+
+  @override
+  Shader createShader(Rect bounds) {
+    final bool isObjectBoundingBox =
+        unitMode == GradientUnitMode.objectBoundingBox;
+
+    Matrix4 m4transform = transform == null
+        ? Matrix4.identity()
+        : Matrix4.fromFloat64List(transform);
+
+    if (isObjectBoundingBox) {
+      final Matrix4 scale =
+          affineMatrix(bounds.width, 0.0, 0.0, bounds.height, 0.0, 0.0);
+      final Matrix4 translate =
+          affineMatrix(1.0, 0.0, 0.0, 1.0, bounds.left, bounds.top);
+      m4transform = translate.multiplied(scale)..multiply(m4transform);
+    }
+
+    return Gradient.radial(
+      center,
+      radius,
+      colors,
+      offsets,
+      spreadMethod,
+      m4transform.storage,
+      focal,
+      0.0,
+    );
   }
 }
 
@@ -454,57 +807,63 @@ class DrawableViewport {
   ///
   /// Both `rect` and `offset` must not be null.
   const DrawableViewport(
-    this.rect, {
-    this.offset = Offset.zero,
-  })  : assert(rect != null),
-        assert(offset != null);
+    this.size,
+    this.viewBox, {
+    this.viewBoxOffset = Offset.zero,
+  })  : assert(size != null),
+        assert(viewBox != null),
+        assert(viewBoxOffset != null);
 
   /// The offset for all drawing commands in this Drawable.
-  final Offset offset;
+  final Offset viewBoxOffset;
 
-  /// The viewport size for the drawable.
-  final Rect rect;
+  /// A [Rect] representing the viewBox of this DrawableViewport.
+  Rect get viewBoxRect => Offset.zero & viewBox;
 
-  /// The top of the viewport rect.
-  double get top => rect.top;
+  /// The viewBox size for the drawable.
+  final Size viewBox;
 
-  /// The bottom of the viewport rect.
-  double get bottom => rect.bottom;
-
-  /// The left side of the viewport rect.
-  double get left => rect.left;
-
-  /// The right side of the viewport rect.
-  double get right => rect.right;
+  /// The viewport size of the drawable.
+  ///
+  /// This may or may not be identical to the
+  final Size size;
 
   /// The width of the viewport rect.
-  double get width => rect.width;
+  double get width => size.width;
 
   /// The height of the viewport rect.
-  double get height => rect.height;
+  double get height => size.height;
 
   @override
-  String toString() => 'DrawableViewport{$rect, $offset}';
+  String toString() => 'DrawableViewport{$size, viewBox: $viewBox, '
+      'viewBoxOffset: $viewBoxOffset}';
 }
 
 /// The root element of a drawable.
-class DrawableRoot implements Drawable {
+class DrawableRoot implements DrawableParent {
+  /// Creates a new [DrawableRoot].
   const DrawableRoot(
-      this.viewport, this.children, this.definitions, this.style);
+    this.viewport,
+    this.children,
+    this.definitions,
+    this.style, {
+    this.transform,
+  });
 
   /// The expected coordinates used by child paths for drawing.
   final DrawableViewport viewport;
 
-  /// The actual child or group to draw.
+  @override
+  final Float64List transform;
+
+  @override
   final List<Drawable> children;
 
   /// Contains reusable definitions such as gradients and clipPaths.
   final DrawableDefinitionServer definitions;
-  // /// Contains [Paint]s that are used by multiple children, e.g.
-  // /// gradient shaders that are referenced by an identifier.
-  // final Map<String, PaintServer> paintServers;
 
   /// The [DrawableStyle] for inheritence.
+  @override
   final DrawableStyle style;
 
   /// Scales the `canvas` so that the drawing units in this [Drawable]
@@ -514,49 +873,72 @@ class DrawableRoot implements Drawable {
   /// the smaller dimension and translate to center the image along the larger
   /// dimension.
   void scaleCanvasToViewBox(Canvas canvas, Size desiredSize) {
-    render_picture.scaleCanvasToViewBox(canvas, desiredSize, viewport.rect);
+    render_picture.scaleCanvasToViewBox(
+      canvas,
+      desiredSize,
+      viewport.viewBoxRect,
+      viewport.size,
+    );
   }
 
   /// Clips the canvas to a rect corresponding to the `viewBox`.
   void clipCanvasToViewBox(Canvas canvas) {
-    canvas.clipRect(
-        viewport.rect.translate(viewport.rect.left, viewport.rect.top));
+    canvas.clipRect(viewport.viewBoxRect);
   }
 
   @override
   bool get hasDrawableContent =>
-      children.isNotEmpty == true && viewport != null && !viewport.rect.isEmpty;
+      children.isNotEmpty == true &&
+      viewport != null &&
+      !viewport.viewBox.isEmpty;
 
   @override
-  void draw(Canvas canvas, ColorFilter colorFilter) {
+  void draw(Canvas canvas, Rect bounds) {
     if (!hasDrawableContent) {
       return;
     }
-    if (viewport.offset != Offset.zero) {
-      canvas.translate(viewport.offset.dx, viewport.offset.dy);
+
+    if (transform != null) {
+      canvas.save();
+      canvas.transform(transform);
+    }
+
+    if (viewport.viewBoxOffset != Offset.zero) {
+      canvas.translate(viewport.viewBoxOffset.dx, viewport.viewBoxOffset.dy);
     }
     for (Drawable child in children) {
-      child.draw(canvas, colorFilter);
+      child.draw(canvas, viewport.viewBoxRect);
+    }
+
+    if (transform != null) {
+      canvas.restore();
+    }
+    if (viewport.viewBoxOffset != Offset.zero) {
+      canvas.restore();
     }
   }
-
-  static CircularIntervalList<BlendMode> bms =
-      new CircularIntervalList<BlendMode>(BlendMode.values);
 
   /// Creates a [Picture] from this [DrawableRoot].
   ///
   /// Be cautious about not clipping to the ViewBox - you will be
   /// allowing your drawing to take more memory than it otherwise would,
   /// particularly when it is eventually rasterized.
-  Picture toPicture(
-      {Size size, bool clipToViewBox = true, ColorFilter colorFilter}) {
-    if (viewport == null || viewport.rect.size.width == 0) {
+  Picture toPicture({
+    Size size,
+    bool clipToViewBox = true,
+    ColorFilter colorFilter,
+  }) {
+    if (viewport == null || viewport.viewBox.width == 0) {
       return null;
     }
 
-    final PictureRecorder recorder = new PictureRecorder();
-    final Canvas canvas = new Canvas(recorder, viewport.rect);
-    canvas.save();
+    final PictureRecorder recorder = PictureRecorder();
+    final Canvas canvas = Canvas(recorder, viewport.viewBoxRect);
+    if (colorFilter != null) {
+      canvas.saveLayer(null, Paint()..colorFilter = colorFilter);
+    } else {
+      canvas.save();
+    }
     if (size != null) {
       scaleCanvasToViewBox(canvas, size);
     }
@@ -564,52 +946,103 @@ class DrawableRoot implements Drawable {
       clipCanvasToViewBox(canvas);
     }
 
-    draw(canvas, colorFilter);
+    draw(canvas, viewport.viewBoxRect);
     canvas.restore();
     return recorder.endRecording();
   }
-}
-
-/// Represents an element that is not rendered and has no chidlren, e.g.
-/// a descriptive element.
-// TODO: tie some of this into semantics/accessibility
-class DrawableNoop implements Drawable {
-  const DrawableNoop(this.name);
-
-  final String name;
 
   @override
-  bool get hasDrawableContent => false;
+  DrawableRoot mergeStyle(DrawableStyle newStyle) {
+    assert(newStyle != null);
+    final DrawableStyle mergedStyle = DrawableStyle.mergeAndBlend(
+      style,
+      fill: newStyle.fill,
+      stroke: newStyle.stroke,
+      clipPath: newStyle.clipPath,
+      mask: newStyle.mask,
+      dashArray: newStyle.dashArray,
+      dashOffset: newStyle.dashOffset,
+      pathFillType: newStyle.pathFillType,
+      textStyle: newStyle.textStyle,
+    );
 
-  @override
-  void draw(Canvas canvas, ColorFilter colorFilter) {}
+    final List<Drawable> mergedChildren =
+        children.map<Drawable>((Drawable child) {
+      if (child is DrawableStyleable) {
+        return child.mergeStyle(mergedStyle);
+      }
+      return child;
+    }).toList();
+
+    return DrawableRoot(
+      viewport,
+      mergedChildren,
+      definitions,
+      mergedStyle,
+      transform: transform,
+    );
+  }
 }
 
-/// Represents a group of drawing elements that may share a common `transform`, `stroke`, or `fill`.
-class DrawableGroup implements Drawable {
-  const DrawableGroup(this.children, this.style);
+/// Represents a group of drawing elements that may share a common `transform`,
+/// `stroke`, or `fill`.
+class DrawableGroup implements DrawableStyleable, DrawableParent {
+  /// Creates a new DrawableGroup.
+  const DrawableGroup(this.children, this.style, {this.transform});
 
+  @override
   final List<Drawable> children;
+  @override
   final DrawableStyle style;
+  @override
+  final Float64List transform;
 
   @override
   bool get hasDrawableContent => children != null && children.isNotEmpty;
 
   @override
-  void draw(Canvas canvas, ColorFilter colorFilter) {
+  void draw(Canvas canvas, Rect bounds) {
     if (!hasDrawableContent) {
       return;
     }
 
     final Function innerDraw = () {
-      if (style?.transform != null) {
+      if (style.groupOpacity == 0) {
+        return;
+      }
+      if (transform != null) {
         canvas.save();
-        canvas.transform(style?.transform);
+        canvas.transform(transform);
       }
+
+      bool needsSaveLayer = style.mask != null;
+
+      final Paint blendingPaint = Paint();
+      if (style.groupOpacity != null && style.groupOpacity != 1.0) {
+        blendingPaint.color = Color.fromRGBO(0, 0, 0, style.groupOpacity);
+        needsSaveLayer = true;
+      }
+      if (style.blendMode != null) {
+        blendingPaint.blendMode = style.blendMode;
+        needsSaveLayer = true;
+      }
+      if (needsSaveLayer) {
+        canvas.saveLayer(null, blendingPaint);
+      }
+
       for (Drawable child in children) {
-        child.draw(canvas, colorFilter);
+        child.draw(canvas, bounds);
       }
-      if (style?.transform != null) {
+
+      if (style.mask != null) {
+        canvas.saveLayer(null, _grayscaleDstInPaint);
+        style.mask.draw(canvas, bounds);
+        canvas.restore();
+      }
+      if (needsSaveLayer) {
+        canvas.restore();
+      }
+      if (transform != null) {
         canvas.restore();
       }
     };
@@ -618,9 +1051,8 @@ class DrawableGroup implements Drawable {
       for (Path clipPath in style.clipPath) {
         canvas.save();
         canvas.clipPath(clipPath);
-
         if (children.length > 1) {
-          canvas.saveLayer(clipPath.getBounds(), new Paint());
+          canvas.saveLayer(null, Paint());
         }
 
         innerDraw();
@@ -634,54 +1066,203 @@ class DrawableGroup implements Drawable {
       innerDraw();
     }
   }
+
+  @override
+  DrawableGroup mergeStyle(DrawableStyle newStyle) {
+    assert(newStyle != null);
+    final DrawableStyle mergedStyle = DrawableStyle.mergeAndBlend(
+      style,
+      fill: newStyle.fill,
+      stroke: newStyle.stroke,
+      clipPath: newStyle.clipPath,
+      dashArray: newStyle.dashArray,
+      dashOffset: newStyle.dashOffset,
+      pathFillType: newStyle.pathFillType,
+      textStyle: newStyle.textStyle,
+    );
+
+    final List<Drawable> mergedChildren =
+        children.map<Drawable>((Drawable child) {
+      if (child is DrawableStyleable) {
+        return child.mergeStyle(mergedStyle);
+      }
+      return child;
+    }).toList();
+
+    return DrawableGroup(
+      mergedChildren,
+      mergedStyle,
+      transform: transform,
+    );
+  }
+}
+
+/// A raster image (e.g. PNG, JPEG, or GIF) embedded in the drawable.
+class DrawableRasterImage implements DrawableStyleable {
+  /// Creates a new [DrawableRasterImage].
+  const DrawableRasterImage(
+    this.image,
+    this.offset,
+    this.style, {
+    this.size,
+    this.transform,
+  })  : assert(image != null),
+        assert(offset != null);
+
+  /// The [Image] to draw.
+  final Image image;
+
+  /// The position for the top-left corner of the image.
+  final Offset offset;
+
+  /// The size to scale the image to.
+  final Size size;
+
+  @override
+  final Float64List transform;
+
+  @override
+  final DrawableStyle style;
+
+  @override
+  void draw(Canvas canvas, Rect bounds) {
+    final Size imageSize = Size(
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    Size desiredSize = imageSize;
+    double scale = 1.0;
+    if (size != null) {
+      desiredSize = size;
+      scale = math.min(
+        size.width / image.width,
+        size.height / image.height,
+      );
+    }
+    if (scale != 1.0 || offset != Offset.zero || transform != null) {
+      final Size halfDesiredSize = desiredSize / 2.0;
+      final Size scaledHalfImageSize = imageSize * scale / 2.0;
+      final Offset shift = Offset(
+        halfDesiredSize.width - scaledHalfImageSize.width,
+        halfDesiredSize.height - scaledHalfImageSize.height,
+      );
+      canvas.save();
+      canvas.translate(offset.dx + shift.dx, offset.dy + shift.dy);
+      canvas.scale(scale, scale);
+      if (transform != null) {
+        canvas.transform(transform);
+      }
+    }
+    canvas.drawImage(image, Offset.zero, Paint());
+    if (scale != 1.0 || offset != Offset.zero || transform != null) {
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool get hasDrawableContent => image.height > 0 && image.width > 0;
+
+  @override
+  DrawableRasterImage mergeStyle(DrawableStyle newStyle) {
+    assert(newStyle != null);
+    return DrawableRasterImage(
+      image,
+      offset,
+      DrawableStyle.mergeAndBlend(
+        style,
+        fill: newStyle.fill,
+        stroke: newStyle.stroke,
+        clipPath: newStyle.clipPath,
+        mask: newStyle.mask,
+        dashArray: newStyle.dashArray,
+        dashOffset: newStyle.dashOffset,
+        pathFillType: newStyle.pathFillType,
+        textStyle: newStyle.textStyle,
+      ),
+      size: size,
+      transform: transform,
+    );
+  }
 }
 
 /// Represents a drawing element that will be rendered to the canvas.
-class DrawableShape implements Drawable {
-  const DrawableShape(this.path, this.style)
+class DrawableShape implements DrawableStyleable {
+  /// Creates a new [DrawableShape].
+  const DrawableShape(this.path, this.style, {this.transform})
       : assert(path != null),
         assert(style != null);
 
+  @override
+  final Float64List transform;
+
+  @override
   final DrawableStyle style;
+
+  /// The [Path] describing this shape.
   final Path path;
 
+  /// The bounds of this shape.
   Rect get bounds => path.getBounds();
 
   // can't use bounds.isEmpty here because some paths give a 0 width or height
   // see https://skia.org/user/api/SkPath_Reference#SkPath_getBounds
   // can't rely on style because parent style may end up filling or stroking
-  // TODO: implement display properties - but that should really be done on style.
+  // TODO(dnfield): implement display properties - but that should really be done on style.
   @override
   bool get hasDrawableContent => bounds.width + bounds.height > 0;
 
   @override
-  void draw(Canvas canvas, ColorFilter colorFilter) {
+  void draw(Canvas canvas, Rect bounds) {
     if (!hasDrawableContent || style == null) {
       return;
     }
 
     path.fillType = style.pathFillType ?? PathFillType.nonZero;
-
     // if we have multiple clips to apply, need to wrap this in a loop.
     final Function innerDraw = () {
+      if (transform != null) {
+        canvas.save();
+        canvas.transform(transform);
+      }
+      if (style.blendMode != null) {
+        canvas.saveLayer(null, Paint()..blendMode = style.blendMode);
+      }
+      if (style.mask != null) {
+        canvas.saveLayer(null, Paint());
+      }
       if (style.fill?.style != null) {
         assert(style.fill.style == PaintingStyle.fill);
-        // style.fill.colorFilter = colorFilter;
-        canvas.drawPath(path, style.fill.toFlutterPaint(colorFilter));
+        canvas.drawPath(path, style.fill.toFlutterPaint());
       }
 
       if (style.stroke?.style != null) {
         assert(style.stroke.style == PaintingStyle.stroke);
-        // style.stroke.colorFilter = colorFilter;
         if (style.dashArray != null &&
             !identical(style.dashArray, DrawableStyle.emptyDashArray)) {
           canvas.drawPath(
-              dashPath(path,
-                  dashArray: style.dashArray, dashOffset: style.dashOffset),
-              style.stroke.toFlutterPaint(colorFilter));
+              dashPath(
+                path,
+                dashArray: style.dashArray,
+                dashOffset: style.dashOffset,
+              ),
+              style.stroke.toFlutterPaint());
         } else {
-          canvas.drawPath(path, style.stroke.toFlutterPaint(colorFilter));
+          canvas.drawPath(path, style.stroke.toFlutterPaint());
         }
+      }
+
+      if (style.mask != null) {
+        canvas.saveLayer(null, _grayscaleDstInPaint);
+        style.mask.draw(canvas, bounds);
+        canvas.restore();
+        canvas.restore();
+      }
+
+      if (style.blendMode != null) {
+        canvas.restore();
+      }
+      if (transform != null) {
+        canvas.restore();
       }
     };
 
@@ -695,5 +1276,25 @@ class DrawableShape implements Drawable {
     } else {
       innerDraw();
     }
+  }
+
+  @override
+  DrawableShape mergeStyle(DrawableStyle newStyle) {
+    assert(newStyle != null);
+    return DrawableShape(
+      path,
+      DrawableStyle.mergeAndBlend(
+        style,
+        fill: newStyle.fill,
+        stroke: newStyle.stroke,
+        clipPath: newStyle.clipPath,
+        mask: newStyle.mask,
+        dashArray: newStyle.dashArray,
+        dashOffset: newStyle.dashOffset,
+        pathFillType: newStyle.pathFillType,
+        textStyle: newStyle.textStyle,
+      ),
+      transform: transform,
+    );
   }
 }

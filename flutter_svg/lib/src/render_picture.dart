@@ -5,8 +5,10 @@ import 'package:meta/meta.dart';
 
 import 'picture_stream.dart';
 
+/// A widget that displays a [dart:ui.Picture] directly.
 @immutable
 class RawPicture extends LeafRenderObjectWidget {
+  /// Creates a new [RawPicture] object.
   const RawPicture(
     this.picture, {
     Key key,
@@ -14,18 +16,25 @@ class RawPicture extends LeafRenderObjectWidget {
     this.allowDrawingOutsideViewBox = false,
   }) : super(key: key);
 
+  /// The picture to paint.
   final PictureInfo picture;
+
+  /// Whether this picture should match the ambient [TextDirection] or not.
   final bool matchTextDirection;
 
+  /// Whether to allow this picture to draw outside of its specified
+  /// [PictureInfo.viewport]. Caution should be used here, as this may lead to
+  /// greater memory usage than intended.
   final bool allowDrawingOutsideViewBox;
 
   @override
   RenderPicture createRenderObject(BuildContext context) {
-    return new RenderPicture(
-        picture: picture,
-        matchTextDirection: matchTextDirection,
-        textDirection: matchTextDirection ? Directionality.of(context) : null,
-        allowDrawingOutsideViewBox: allowDrawingOutsideViewBox);
+    return RenderPicture(
+      picture: picture,
+      matchTextDirection: matchTextDirection,
+      textDirection: matchTextDirection ? Directionality.of(context) : null,
+      allowDrawingOutsideViewBox: allowDrawingOutsideViewBox,
+    );
   }
 
   @override
@@ -49,15 +58,21 @@ class RawPicture extends LeafRenderObjectWidget {
 /// flag should be used with care, as it may result in unexpected effects or
 /// additional memory usage.
 class RenderPicture extends RenderBox {
+  /// Creates a new [RenderPicture].
   RenderPicture({
     PictureInfo picture,
-    bool matchTextDirection: false,
+    bool matchTextDirection = false,
     TextDirection textDirection,
     bool allowDrawingOutsideViewBox,
   })  : _picture = picture,
         _matchTextDirection = matchTextDirection,
         _textDirection = textDirection,
         _allowDrawingOutsideViewBox = allowDrawingOutsideViewBox;
+
+  /// Optional color to use to draw a thin rectangle around the canvas.
+  ///
+  /// Only applied if asserts are enabled (e.g. debug mode).
+  static Color debugRectColor;
 
   /// Whether to paint the picture in the direction of the [TextDirection].
   ///
@@ -102,8 +117,9 @@ class RenderPicture extends RenderBox {
     markNeedsPaint();
   }
 
-  PictureInfo _picture;
+  /// The information about the picture to draw.
   PictureInfo get picture => _picture;
+  PictureInfo _picture;
   set picture(PictureInfo val) {
     if (val == picture) {
       return;
@@ -112,8 +128,13 @@ class RenderPicture extends RenderBox {
     markNeedsPaint();
   }
 
-  bool _allowDrawingOutsideViewBox;
+  /// Whether to allow the rendering of this picture to exceed the
+  /// [PictureInfo.viewport] bounds.
+  ///
+  /// Caution should be used around setting this parameter to true, as it
+  /// may result in greater memory usage during rasterization.
   bool get allowDrawingOutsideViewBox => _allowDrawingOutsideViewBox;
+  bool _allowDrawingOutsideViewBox;
   set allowDrawingOutsideViewBox(bool val) {
     if (val == _allowDrawingOutsideViewBox) {
       return;
@@ -146,27 +167,54 @@ class RenderPicture extends RenderBox {
       context.canvas.scale(-1.0, 1.0);
     }
 
-    // this is sometimes useful for debugging, will remove
-    // creates a red border around the drawing
-    // context.canvas.drawRect(
-    //     Offset.zero & size,
-    //     new Paint()
-    //       ..color = const Color(0xFFFA0000)
-    //       ..style = PaintingStyle.stroke);
-
-    scaleCanvasToViewBox(context.canvas, size, picture.viewBox);
+    // this is sometimes useful for debugging, e.g. to draw
+    // a thin red border around the drawing.
+    assert(() {
+      if (RenderPicture.debugRectColor != null &&
+          RenderPicture.debugRectColor.alpha > 0) {
+        context.canvas.drawRect(
+            Offset.zero & size,
+            Paint()
+              ..color = debugRectColor
+              ..style = PaintingStyle.stroke);
+      }
+      return true;
+    }());
+    scaleCanvasToViewBox(
+      context.canvas,
+      size,
+      _picture.viewport,
+      _picture.size,
+    );
+    final Rect viewportRect = Offset.zero & _picture.viewport.size;
     if (allowDrawingOutsideViewBox != true) {
-      context.canvas.clipRect(picture.viewBox);
+      context.canvas.clipRect(viewportRect);
     }
     context.canvas.drawPicture(picture.picture);
     context.canvas.restore();
   }
 }
 
-void scaleCanvasToViewBox(Canvas canvas, Size desiredSize, Rect viewBox) {
-  final double scale = math.min(
-      desiredSize.width / viewBox.width, desiredSize.height / viewBox.height);
-  final Offset shift = desiredSize / 2.0 - viewBox.size * scale / 2.0;
-  canvas.translate(shift.dx, shift.dy);
-  canvas.scale(scale, scale);
+/// Scales a [Canvas] to a given [viewBox] based on the [desiredSize]
+/// of the widget.
+void scaleCanvasToViewBox(
+  Canvas canvas,
+  Size desiredSize,
+  Rect viewBox,
+  Size pictureSize,
+) {
+  if (desiredSize != viewBox.size) {
+    final double scale = math.min(
+      desiredSize.width / viewBox.width,
+      desiredSize.height / viewBox.height,
+    );
+    final Size scaledHalfViewBoxSize = viewBox.size * scale / 2.0;
+    final Size halfDesiredSize = desiredSize / 2.0;
+    final Offset shift = Offset(
+      halfDesiredSize.width - scaledHalfViewBoxSize.width,
+      halfDesiredSize.height - scaledHalfViewBoxSize.height,
+    );
+    canvas.translate(shift.dx, shift.dy);
+    canvas.scale(scale, scale);
+  }
 }

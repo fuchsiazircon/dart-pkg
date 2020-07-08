@@ -15,8 +15,9 @@ import 'package:flutter/widgets.dart'
 
 import 'picture_cache.dart';
 import 'picture_stream.dart';
+import 'utilities/http.dart';
 
-typedef FutureOr<PictureInfo> PictureInfoDecoder<T>(
+typedef PictureInfoDecoder<T> = Future<PictureInfo> Function(
     T data, ColorFilter colorFilter, String key);
 
 /// Creates an [PictureConfiguration] based on the given [BuildContext] (and
@@ -32,15 +33,25 @@ typedef FutureOr<PictureInfo> PictureInfoDecoder<T>(
 /// See also:
 ///
 ///  * [PictureProvider], which has an example showing how this might be used.
-PictureConfiguration createLocalPictureConfiguration(BuildContext context,
-    {Rect viewBox, Color color, BlendMode colorBlendMode}) {
-  return new PictureConfiguration(
-    bundle: DefaultAssetBundle.of(context),
-    locale: Localizations.localeOf(context, nullOk: true),
-    textDirection: Directionality.of(context),
+PictureConfiguration createLocalPictureConfiguration(
+  BuildContext context, {
+  Rect viewBox,
+  ColorFilter colorFilterOverride,
+  Color color,
+  BlendMode colorBlendMode,
+}) {
+  ColorFilter filter = colorFilterOverride;
+  if (filter == null && color != null) {
+    filter = ColorFilter.mode(color, colorBlendMode ?? BlendMode.srcIn);
+  }
+  return PictureConfiguration(
+    bundle: context != null ? DefaultAssetBundle.of(context) : rootBundle,
+    locale:
+        context != null ? Localizations.localeOf(context, nullOk: true) : null,
+    textDirection: context != null ? Directionality.of(context) : null,
     viewBox: viewBox,
     platform: defaultTargetPlatform,
-    colorFilter: ColorFilter.mode(color, colorBlendMode ?? BlendMode.srcIn),
+    colorFilter: filter,
   );
 }
 
@@ -77,10 +88,10 @@ class PictureConfiguration {
     Locale locale,
     TextDirection textDirection,
     Rect viewBox,
-    String platform,
+    TargetPlatform platform,
     ColorFilter colorFilter,
   }) {
-    return new PictureConfiguration(
+    return PictureConfiguration(
       bundle: bundle ?? this.bundle,
       locale: locale ?? this.locale,
       textDirection: textDirection ?? this.textDirection,
@@ -115,20 +126,20 @@ class PictureConfiguration {
   /// a picture configuration that provides no additional information.
   ///
   /// Useful when resolving an [PictureProvider] without any context.
-  static const PictureConfiguration empty = const PictureConfiguration();
+  static const PictureConfiguration empty = PictureConfiguration();
 
   @override
   bool operator ==(dynamic other) {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final PictureConfiguration typedOther = other;
-    return typedOther.bundle == bundle &&
-        typedOther.locale == locale &&
-        typedOther.textDirection == textDirection &&
-        typedOther.viewBox == viewBox &&
-        typedOther.platform == platform &&
-        typedOther.colorFilter == colorFilter;
+    return other is PictureConfiguration &&
+        other.bundle == bundle &&
+        other.locale == locale &&
+        other.textDirection == textDirection &&
+        other.viewBox == viewBox &&
+        other.platform == platform &&
+        other.colorFilter == colorFilter;
   }
 
   @override
@@ -137,7 +148,7 @@ class PictureConfiguration {
 
   @override
   String toString() {
-    final StringBuffer result = new StringBuffer();
+    final StringBuffer result = StringBuffer();
     result.write('PictureConfiguration(');
     bool hasArguments = false;
     if (bundle != null) {
@@ -187,8 +198,8 @@ class PictureConfiguration {
   }
 }
 
-// TODO: allow other people to implement this.
-PictureCache _cache = new PictureCache();
+// TODO(dnfield): allow other people to implement this.
+PictureCache _cache = PictureCache();
 
 /// Identifies a picture without committing to the precise final asset. This
 /// allows a set of pictures to be identified and for the precise picture to later
@@ -227,7 +238,7 @@ PictureCache _cache = new PictureCache();
 ///   final PictureProvider PictureProvider;
 ///
 ///   @override
-///   _MyPictureState createState() => new _MyPictureState();
+///   _MyPictureState createState() => _MyPictureState();
 /// }
 ///
 /// class _MyPictureState extends State<MyPicture> {
@@ -277,7 +288,7 @@ PictureCache _cache = new PictureCache();
 ///
 ///   @override
 ///   Widget build(BuildContext context) {
-///     return new RawPicture(
+///     return RawPicture(
 ///       picture: _pictureInfo?.picture, // this is a dart:ui Picture object
 ///       scale: _pictureInfo?.scale ?? 1.0,
 ///     );
@@ -290,6 +301,12 @@ abstract class PictureProvider<T> {
   /// const constructors so that they can be used in const expressions.
   const PictureProvider();
 
+  /// The number of items in the [PictureCache].
+  static int get cacheCount => _cache.count;
+
+  /// Clears the [PictureCache].
+  static void clearCache() => _cache.clear();
+
   /// Resolves this Picture provider using the given `configuration`, returning
   /// an [PictureStream].
   ///
@@ -297,24 +314,35 @@ abstract class PictureProvider<T> {
   ///
   /// Subclasses should implement [obtainKey] and [load], which are used by this
   /// method.
-  PictureStream resolve(PictureConfiguration picture) {
-    // assert(picture != null);
-    final PictureStream stream = new PictureStream();
+  PictureStream resolve(PictureConfiguration picture,
+      {PictureErrorListener onError}) {
+    assert(picture != null);
+    final PictureStream stream = PictureStream();
     T obtainedKey;
-    obtainKey().then<void>((T key) {
+    obtainKey(picture).then<void>((T key) {
       obtainedKey = key;
-      stream.setCompleter(_cache.putIfAbsent(key, () => load(key)));
+      stream.setCompleter(
+        _cache.putIfAbsent(
+          key,
+          () => load(key, onError: onError),
+        ),
+      );
     }).catchError((dynamic exception, StackTrace stack) async {
-      FlutterError.reportError(new FlutterErrorDetails(
+      if (onError != null) {
+        onError(exception, stack);
+        return null;
+      }
+      FlutterError.reportError(FlutterErrorDetails(
           exception: exception,
           stack: stack,
-          library: 'services library',
-          context: 'while resolving a picture',
+          library: 'SVG',
+          context: ErrorDescription('while resolving a picture'),
           silent: true, // could be a network error or whatnot
-          informationCollector: (StringBuffer information) {
-            information.writeln('Picture provider: $this');
-            if (obtainedKey != null)
-              information.writeln('Picture key: $obtainedKey');
+          informationCollector: () sync* {
+            yield DiagnosticsProperty<PictureProvider>(
+                'Picture provider', this);
+            yield DiagnosticsProperty<T>('Picture key', obtainedKey,
+                defaultValue: null);
           }));
       return null;
     });
@@ -330,13 +358,12 @@ abstract class PictureProvider<T> {
   /// arguments and [PictureConfiguration] objects should return keys that are
   /// '==' to each other (possibly by using a class for the key that itself
   /// implements [==]).
-  @protected
-  Future<T> obtainKey();
+  Future<T> obtainKey(PictureConfiguration picture);
 
   /// Converts a key into an [PictureStreamCompleter], and begins fetching the
   /// picture.
   @protected
-  PictureStreamCompleter load(T key);
+  PictureStreamCompleter load(T key, {PictureErrorListener onError});
 
   @override
   String toString() => '$runtimeType()';
@@ -373,10 +400,10 @@ class AssetBundlePictureKey {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final AssetBundlePictureKey typedOther = other;
-    return bundle == typedOther.bundle &&
-        name == typedOther.name &&
-        colorFilter == typedOther.colorFilter;
+    return other is AssetBundlePictureKey &&
+        bundle == other.bundle &&
+        name == other.name &&
+        colorFilter == other.colorFilter;
   }
 
   @override
@@ -397,16 +424,18 @@ abstract class AssetBundlePictureProvider
   /// const constructors so that they can be used in const expressions.
   const AssetBundlePictureProvider(this.decoder) : assert(decoder != null);
 
-  final PictureInfoDecoder<Uint8List> decoder;
+  /// The decoder to use to turn a string into a [PictureInfo] object.
+  final PictureInfoDecoder<String> decoder;
 
   /// Converts a key into an [PictureStreamCompleter], and begins fetching the
   /// picture using [_loadAsync].
   @override
-  PictureStreamCompleter load(AssetBundlePictureKey key) {
-    return new OneFramePictureStreamCompleter(_loadAsync(key),
-        informationCollector: (StringBuffer information) {
-      information.writeln('Picture provider: $this');
-      information.write('Picture key: $key');
+  PictureStreamCompleter load(AssetBundlePictureKey key,
+      {PictureErrorListener onError}) {
+    return OneFramePictureStreamCompleter(_loadAsync(key, onError),
+        informationCollector: () sync* {
+      yield DiagnosticsProperty<PictureProvider>('Picture provider', this);
+      yield DiagnosticsProperty<AssetBundlePictureKey>('Picture key', key);
     });
   }
 
@@ -415,18 +444,19 @@ abstract class AssetBundlePictureProvider
   ///
   /// This function is used by [load].
   @protected
-  Future<PictureInfo> _loadAsync(AssetBundlePictureKey key) async {
-    final ByteData data = await key.bundle.load(key.name);
+  Future<PictureInfo> _loadAsync(
+      AssetBundlePictureKey key, PictureErrorListener onError) async {
+    final String data = await key.bundle.loadString(key.name);
     if (data == null) {
       throw 'Unable to read data';
     }
-
-    return await decoder(
-        data.buffer.asUint8List(), key.colorFilter, key.toString());
+    if (onError != null) {
+      return decoder(data, key.colorFilter, key.toString())
+        ..catchError(onError);
+    }
+    return decoder(data, key.colorFilter, key.toString());
   }
 }
-
-final HttpClient _httpClient = new HttpClient();
 
 /// Fetches the given URL from the network, associating it with the given scale.
 ///
@@ -445,6 +475,7 @@ class NetworkPicture extends PictureProvider<NetworkPicture> {
   const NetworkPicture(this.decoder, this.url, {this.headers, this.colorFilter})
       : assert(url != null);
 
+  /// The decoder to use to turn a [Uint8List] into a [PictureInfo] object.
   final PictureInfoDecoder<Uint8List> decoder;
 
   /// The URL from which the picture will be fetched.
@@ -457,36 +488,28 @@ class NetworkPicture extends PictureProvider<NetworkPicture> {
   final ColorFilter colorFilter;
 
   @override
-  Future<NetworkPicture> obtainKey() {
-    return new SynchronousFuture<NetworkPicture>(this);
+  Future<NetworkPicture> obtainKey(PictureConfiguration picture) {
+    return SynchronousFuture<NetworkPicture>(this);
   }
 
   @override
-  PictureStreamCompleter load(NetworkPicture key) {
-    return new OneFramePictureStreamCompleter(_loadAsync(key),
-        informationCollector: (StringBuffer information) {
-      information.writeln('Picture provider: $this');
-      information.write('Picture key: $key');
+  PictureStreamCompleter load(NetworkPicture key,
+      {PictureErrorListener onError}) {
+    return OneFramePictureStreamCompleter(_loadAsync(key, onError: onError),
+        informationCollector: () sync* {
+      yield DiagnosticsProperty<PictureProvider>('Picture provider', this);
+      yield DiagnosticsProperty<NetworkPicture>('Picture key', key);
     });
   }
 
-  Future<PictureInfo> _loadAsync(NetworkPicture key) async {
+  Future<PictureInfo> _loadAsync(NetworkPicture key,
+      {PictureErrorListener onError}) async {
     assert(key == this);
-    final Uri uri = Uri.base.resolve(url);
-    final HttpClientRequest request = await _httpClient.getUrl(uri);
-    if (headers != null) {
-      headers.forEach((String key, String value) {
-        request.headers.add(key, value);
-      });
+    final Uint8List bytes = await httpGet(url);
+    if (onError != null) {
+      return decoder(bytes, colorFilter, key.toString())..catchError(onError);
     }
-    final HttpClientResponse response = await request.close();
-
-    if (response.statusCode != HttpStatus.ok) {
-      throw new HttpException('Could not get network asset', uri: uri);
-    }
-    final Uint8List bytes = await consolidateHttpClientResponseBytes(response);
-
-    return await decoder(bytes, colorFilter, key.toString());
+    return decoder(bytes, colorFilter, key.toString());
   }
 
   @override
@@ -494,8 +517,9 @@ class NetworkPicture extends PictureProvider<NetworkPicture> {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final NetworkPicture typedOther = other;
-    return url == typedOther.url && colorFilter == typedOther.colorFilter;
+    return other is NetworkPicture &&
+        url == other.url &&
+        colorFilter == other.colorFilter;
   }
 
   @override
@@ -530,27 +554,30 @@ class FilePicture extends PictureProvider<FilePicture> {
   final ColorFilter colorFilter;
 
   @override
-  Future<FilePicture> obtainKey() {
-    return new SynchronousFuture<FilePicture>(this);
+  Future<FilePicture> obtainKey(PictureConfiguration picture) {
+    return SynchronousFuture<FilePicture>(this);
   }
 
   @override
-  PictureStreamCompleter load(FilePicture key) {
-    return new OneFramePictureStreamCompleter(_loadAsync(key),
-        informationCollector: (StringBuffer information) {
-      information.writeln('Path: ${file?.path}');
+  PictureStreamCompleter load(FilePicture key, {PictureErrorListener onError}) {
+    return OneFramePictureStreamCompleter(_loadAsync(key, onError: onError),
+        informationCollector: () sync* {
+      yield DiagnosticsProperty<String>('Path', file?.path);
     });
   }
 
-  Future<PictureInfo> _loadAsync(FilePicture key) async {
+  Future<PictureInfo> _loadAsync(FilePicture key,
+      {PictureErrorListener onError}) async {
     assert(key == this);
 
     final Uint8List data = await file.readAsBytes();
     if (data == null || data.isEmpty) {
       return null;
     }
-
-    return await decoder(data, colorFilter, key.toString());
+    if (onError != null) {
+      return decoder(data, colorFilter, key.toString())..catchError(onError);
+    }
+    return decoder(data, colorFilter, key.toString());
   }
 
   @override
@@ -558,9 +585,9 @@ class FilePicture extends PictureProvider<FilePicture> {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final FilePicture typedOther = other;
-    return file?.path == typedOther.file?.path &&
-        typedOther.colorFilter == colorFilter;
+    return other is FilePicture &&
+        file?.path == other.file?.path &&
+        other.colorFilter == colorFilter;
   }
 
   @override
@@ -600,18 +627,23 @@ class MemoryPicture extends PictureProvider<MemoryPicture> {
   final Uint8List bytes;
 
   @override
-  Future<MemoryPicture> obtainKey() {
-    return new SynchronousFuture<MemoryPicture>(this);
+  Future<MemoryPicture> obtainKey(PictureConfiguration picture) {
+    return SynchronousFuture<MemoryPicture>(this);
   }
 
   @override
-  PictureStreamCompleter load(MemoryPicture key) {
-    return new OneFramePictureStreamCompleter(_loadAsync(key));
+  PictureStreamCompleter load(MemoryPicture key,
+      {PictureErrorListener onError}) {
+    return OneFramePictureStreamCompleter(_loadAsync(key, onError: onError));
   }
 
-  Future<PictureInfo> _loadAsync(MemoryPicture key) async {
+  Future<PictureInfo> _loadAsync(MemoryPicture key,
+      {PictureErrorListener onError}) async {
     assert(key == this);
-    return await decoder(bytes, colorFilter, key.toString());
+    if (onError != null) {
+      return decoder(bytes, colorFilter, key.toString())..catchError(onError);
+    }
+    return decoder(bytes, colorFilter, key.toString());
   }
 
   @override
@@ -619,8 +651,9 @@ class MemoryPicture extends PictureProvider<MemoryPicture> {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final MemoryPicture typedOther = other;
-    return bytes == typedOther.bytes && colorFilter == typedOther.colorFilter;
+    return other is MemoryPicture &&
+        bytes == other.bytes &&
+        colorFilter == other.colorFilter;
   }
 
   @override
@@ -630,6 +663,18 @@ class MemoryPicture extends PictureProvider<MemoryPicture> {
   String toString() => '$runtimeType(${describeIdentity(bytes)})';
 }
 
+/// Decodes the given [String] as a picture, associating it with the
+/// given scale.
+///
+/// The provided [String] should not be changed after it is provided
+/// to a [StringPicture]. To provide an [PictureStream] that represents a picture
+/// that changes over time, consider creating a new subclass of [PictureProvider]
+/// whose [load] method returns a subclass of [PictureStreamCompleter] that can
+/// handle providing multiple pictures.
+///
+/// See also:
+///
+///  * [SvgPicture.string] for a shorthand of an [SvgPicture] widget backed by [StringPicture].
 class StringPicture extends PictureProvider<StringPicture> {
   /// Creates an object that decodes a [Uint8List] buffer as a picture.
   ///
@@ -647,18 +692,25 @@ class StringPicture extends PictureProvider<StringPicture> {
   final String string;
 
   @override
-  Future<StringPicture> obtainKey() {
-    return new SynchronousFuture<StringPicture>(this);
+  Future<StringPicture> obtainKey(PictureConfiguration picture) {
+    return SynchronousFuture<StringPicture>(this);
   }
 
   @override
-  PictureStreamCompleter load(StringPicture key) {
-    return new OneFramePictureStreamCompleter(_loadAsync(key));
+  PictureStreamCompleter load(StringPicture key,
+      {PictureErrorListener onError}) {
+    return OneFramePictureStreamCompleter(_loadAsync(key, onError: onError));
   }
 
-  Future<PictureInfo> _loadAsync(StringPicture key) async {
+  Future<PictureInfo> _loadAsync(
+    StringPicture key, {
+    PictureErrorListener onError,
+  }) {
     assert(key == this);
-    return await decoder(string, colorFilter, key.toString());
+    if (onError != null) {
+      return decoder(string, colorFilter, key.toString())..catchError(onError);
+    }
+    return decoder(string, colorFilter, key.toString());
   }
 
   @override
@@ -666,8 +718,9 @@ class StringPicture extends PictureProvider<StringPicture> {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final StringPicture typedOther = other;
-    return string == typedOther.string && colorFilter == typedOther.colorFilter;
+    return other is StringPicture &&
+        string == other.string &&
+        colorFilter == other.colorFilter;
   }
 
   @override
@@ -702,7 +755,7 @@ class StringPicture extends PictureProvider<StringPicture> {
 /// Then, to fetch the picture and associate it with scale `1.5`, use
 ///
 /// ```dart
-/// new AssetPicture('icons/heart.png', scale: 1.5)
+/// AssetPicture('icons/heart.png', scale: 1.5)
 /// ```
 ///
 ///## Assets in packages
@@ -712,7 +765,7 @@ class StringPicture extends PictureProvider<StringPicture> {
 /// `my_icons`. Then to fetch the picture, use:
 ///
 /// ```dart
-/// new AssetPicture('icons/heart.png', scale: 1.5, package: 'my_icons')
+/// AssetPicture('icons/heart.png', scale: 1.5, package: 'my_icons')
 /// ```
 ///
 /// Assets used by the package itself should also be fetched using the [package]
@@ -760,7 +813,7 @@ class ExactAssetPicture extends AssetBundlePictureProvider {
   /// included in a package. See the documentation for the [ExactAssetPicture] class
   /// itself for details.
   const ExactAssetPicture(
-    PictureInfoDecoder<Uint8List> decoder,
+    PictureInfoDecoder<String> decoder,
     this.assetName, {
     this.bundle,
     this.package,
@@ -794,12 +847,14 @@ class ExactAssetPicture extends AssetBundlePictureProvider {
   final String package;
 
   @override
-  Future<AssetBundlePictureKey> obtainKey() {
-    return new SynchronousFuture<AssetBundlePictureKey>(
-        new AssetBundlePictureKey(
-            bundle: bundle ?? rootBundle,
-            name: keyName,
-            colorFilter: colorFilter));
+  Future<AssetBundlePictureKey> obtainKey(PictureConfiguration picture) {
+    return SynchronousFuture<AssetBundlePictureKey>(
+      AssetBundlePictureKey(
+        bundle: bundle ?? picture.bundle ?? rootBundle,
+        name: keyName,
+        colorFilter: colorFilter,
+      ),
+    );
   }
 
   @override
@@ -807,10 +862,10 @@ class ExactAssetPicture extends AssetBundlePictureProvider {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final ExactAssetPicture typedOther = other;
-    return keyName == typedOther.keyName &&
-        bundle == typedOther.bundle &&
-        colorFilter == typedOther.colorFilter;
+    return other is ExactAssetPicture &&
+        keyName == other.keyName &&
+        bundle == other.bundle &&
+        colorFilter == other.colorFilter;
   }
 
   @override

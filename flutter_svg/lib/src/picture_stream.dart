@@ -3,37 +3,57 @@
 // found in the LICENSE file.
 
 import 'dart:async';
-import 'dart:ui' show Picture, Rect, hashValues;
+import 'dart:ui' show Picture, Rect, hashValues, Size;
 
 import 'package:flutter/foundation.dart';
 
+/// The signature of a method that listens for errors on picture stream resolution.
+typedef PictureErrorListener = void Function(
+    dynamic exception, StackTrace stackTrace);
+
+@immutable
+class _PictureListenerPair {
+  const _PictureListenerPair(this.listener, this.errorListener);
+  final PictureListener listener;
+  final PictureErrorListener errorListener;
+}
+
+/// Represents information about a ui.Picture to be drawn on a canvas.
 @immutable
 class PictureInfo {
-  const PictureInfo({@required this.picture, @required this.viewBox})
-      : assert(picture != null),
-        assert(viewBox != null);
+  /// Creates a new PictureInfo object.
+  const PictureInfo({
+    @required this.picture,
+    @required this.viewport,
+    this.size = Size.infinite,
+  })  : assert(picture != null),
+        assert(viewport != null),
+        assert(size != null);
 
   /// The raw picture.
   ///
   /// This is the object to pass to the [Canvas.drawPicture] when painting.
   final Picture picture;
 
-  /// The viewBox enclosing the coordinates used in the picture.
-  final Rect viewBox;
+  /// The viewport enclosing the coordinates used in the picture.
+  final Rect viewport;
+
+  /// The requested size for this picture, which may be different than the
+  /// [viewport.size].
+  final Size size;
 
   @override
-  String toString() => '$picture $viewBox';
-
-  @override
-  int get hashCode => hashValues(picture, viewBox);
+  int get hashCode => hashValues(picture, viewport, size);
 
   @override
   bool operator ==(Object other) {
     if (other.runtimeType != runtimeType) {
       return false;
     }
-    final PictureInfo typedOther = other;
-    return typedOther.picture == picture && typedOther.viewBox == viewBox;
+    return other is PictureInfo &&
+        other.picture == picture &&
+        other.viewport == viewport &&
+        other.size == size;
   }
 }
 
@@ -47,7 +67,7 @@ class PictureInfo {
 /// frame is requested if the call was asynchronous (after the current frame)
 /// and no rendering frame is requested if the call was synchronous (within the
 /// same stack frame as the call to [PictureStream.addListener]).
-typedef void PictureListener(PictureInfo image, bool synchronousCall);
+typedef PictureListener = Function(PictureInfo image, bool synchronousCall);
 
 /// A handle to an image resource.
 ///
@@ -65,7 +85,7 @@ typedef void PictureListener(PictureInfo image, bool synchronousCall);
 ///
 ///  * [PictureProvider], which has an example that includes the use of an
 ///    [PictureStream] in a [Widget].
-class PictureStream extends Diagnosticable {
+class PictureStream with Diagnosticable {
   /// Create an initially unbound image stream.
   ///
   /// Once an [PictureStreamCompleter] is available, call [setCompleter].
@@ -77,7 +97,7 @@ class PictureStream extends Diagnosticable {
   PictureStreamCompleter get completer => _completer;
   PictureStreamCompleter _completer;
 
-  List<PictureListener> _listeners;
+  List<_PictureListenerPair> _listeners;
 
   /// Assigns a particular [PictureStreamCompleter] to this [PictureStream].
   ///
@@ -91,9 +111,11 @@ class PictureStream extends Diagnosticable {
     assert(_completer == null);
     _completer = value;
     if (_listeners != null) {
-      final List<PictureListener> initialListeners = _listeners;
+      final List<_PictureListenerPair> initialListeners = _listeners;
       _listeners = null;
-      initialListeners.forEach(_completer.addListener);
+      for (_PictureListenerPair pair in initialListeners) {
+        _completer.addListener(pair.listener, onError: pair.errorListener);
+      }
     }
   }
 
@@ -108,21 +130,23 @@ class PictureStream extends Diagnosticable {
   /// occurred. If the listener is added within a render object paint function,
   /// then use this flag to avoid calling [RenderObject.markNeedsPaint] during
   /// a paint.
-  void addListener(PictureListener listener) {
+  void addListener(PictureListener listener, {PictureErrorListener onError}) {
     if (_completer != null) {
-      return _completer.addListener(listener);
+      return _completer.addListener(listener, onError: onError);
     }
-    _listeners ??= <PictureListener>[];
-    _listeners.add(listener);
+    _listeners ??= <_PictureListenerPair>[];
+    _listeners.add(_PictureListenerPair(listener, onError));
   }
 
-  /// Stop listening for new concrete [ImageInfo] objects.
+  /// Stop listening for new concrete [PictureInfo] objects.
   void removeListener(PictureListener listener) {
     if (_completer != null) {
       return _completer.removeListener(listener);
     }
     assert(_listeners != null);
-    _listeners.remove(listener);
+    _listeners.removeWhere(
+      (_PictureListenerPair pair) => pair.listener == listener,
+    );
   }
 
   /// Returns an object which can be used with `==` to determine if this
@@ -141,13 +165,13 @@ class PictureStream extends Diagnosticable {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(new ObjectFlagProperty<PictureStreamCompleter>(
+    properties.add(ObjectFlagProperty<PictureStreamCompleter>(
       'completer',
       _completer,
       ifPresent: _completer?.toStringShort(),
       ifNull: 'unresolved',
     ));
-    properties.add(new ObjectFlagProperty<List<PictureListener>>(
+    properties.add(ObjectFlagProperty<List<_PictureListenerPair>>(
       'listeners',
       _listeners,
       ifPresent:
@@ -165,11 +189,11 @@ class PictureStream extends Diagnosticable {
 /// [PictureStreamListener] objects are rarely constructed directly. Generally, an
 /// [PictureProvider] subclass will return an [PictureStream] and automatically
 /// configure it with the right [PictureStreamCompleter] when possible.
-abstract class PictureStreamCompleter extends Diagnosticable {
-  final List<PictureListener> _listeners = <PictureListener>[];
+abstract class PictureStreamCompleter with Diagnosticable {
+  final List<_PictureListenerPair> _listeners = <_PictureListenerPair>[];
   PictureInfo _current;
 
-  /// Adds a listener callback that is called whenever a new concrete [ImageInfo]
+  /// Adds a listener callback that is called whenever a new concrete [PictureInfo]
   /// object is available. If a concrete image is already available, this object
   /// will call the listener synchronously.
   ///
@@ -180,47 +204,59 @@ abstract class PictureStreamCompleter extends Diagnosticable {
   /// occurred. If the listener is added within a render object paint function,
   /// then use this flag to avoid calling [RenderObject.markNeedsPaint] during
   /// a paint.
-  void addListener(PictureListener listener) {
-    _listeners.add(listener);
+  void addListener(PictureListener listener, {PictureErrorListener onError}) {
+    _listeners.add(_PictureListenerPair(listener, onError));
     if (_current != null) {
       try {
         listener(_current, true);
       } catch (exception, stack) {
         _handleImageError(
-            'by a synchronously-called image listener', exception, stack);
+          ErrorDescription('by a synchronously-called image listener'),
+          exception,
+          stack,
+        );
       }
     }
   }
 
-  /// Stop listening for new concrete [ImageInfo] objects.
+  /// Stop listening for new concrete [PictureInfo] objects.
   void removeListener(PictureListener listener) {
-    _listeners.remove(listener);
+    _listeners.removeWhere(
+      (_PictureListenerPair pair) => pair.listener == listener,
+    );
   }
 
-  /// Calls all the registered listeners to notify them of a new image.
+  /// Calls all the registered listeners to notify them of a new picture.
   @protected
-  void setImage(PictureInfo image) {
-    _current = image;
+  void setPicture(PictureInfo picture) {
+    _current = picture;
     if (_listeners.isEmpty) {
       return;
     }
-    final List<PictureListener> localListeners =
-        new List<PictureListener>.from(_listeners);
-    for (PictureListener listener in localListeners) {
+    final List<_PictureListenerPair> localListeners =
+        List<_PictureListenerPair>.from(_listeners);
+    for (_PictureListenerPair listenerPair in localListeners) {
       try {
-        listener(image, false);
+        listenerPair.listener(picture, false);
       } catch (exception, stack) {
-        _handleImageError('by an image listener', exception, stack);
+        if (listenerPair.errorListener != null) {
+          listenerPair.errorListener(exception, stack);
+        } else {
+          _handleImageError(
+              ErrorDescription('by a picture listener'), exception, stack);
+        }
       }
     }
   }
 
-  void _handleImageError(String context, dynamic exception, dynamic stack) {
-    FlutterError.reportError(new FlutterErrorDetails(
-        exception: exception,
-        stack: stack,
-        library: 'image resource service',
-        context: context));
+  void _handleImageError(
+      DiagnosticsNode context, dynamic exception, dynamic stack) {
+    FlutterError.reportError(FlutterErrorDetails(
+      exception: exception,
+      stack: stack as StackTrace,
+      library: 'SVG',
+      context: context,
+    ));
   }
 
   /// Accumulates a list of strings describing the object's state. Subclasses
@@ -228,9 +264,9 @@ abstract class PictureStreamCompleter extends Diagnosticable {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder description) {
     super.debugFillProperties(description);
-    description.add(new DiagnosticsProperty<PictureInfo>('current', _current,
+    description.add(DiagnosticsProperty<PictureInfo>('current', _current,
         ifNull: 'unresolved', showName: false));
-    description.add(new ObjectFlagProperty<List<PictureListener>>(
+    description.add(ObjectFlagProperty<List<_PictureListenerPair>>(
       'listeners',
       _listeners,
       ifPresent:
@@ -259,12 +295,12 @@ class OneFramePictureStreamCompleter extends PictureStreamCompleter {
   OneFramePictureStreamCompleter(Future<PictureInfo> picture,
       {InformationCollector informationCollector})
       : assert(picture != null) {
-    picture.then<void>(setImage, onError: (dynamic error, StackTrace stack) {
-      FlutterError.reportError(new FlutterErrorDetails(
+    picture.then<void>(setPicture, onError: (dynamic error, StackTrace stack) {
+      FlutterError.reportError(FlutterErrorDetails(
         exception: error,
         stack: stack,
         library: 'SVG',
-        context: 'resolving a single-frame picture stream',
+        context: ErrorDescription('resolving a single-frame picture stream'),
         informationCollector: informationCollector,
         silent: true,
       ));

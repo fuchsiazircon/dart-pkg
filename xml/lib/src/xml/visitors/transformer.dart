@@ -3,14 +3,21 @@ library xml.visitors.transformer;
 import '../nodes/attribute.dart';
 import '../nodes/cdata.dart';
 import '../nodes/comment.dart';
+import '../nodes/declaration.dart';
 import '../nodes/doctype.dart';
 import '../nodes/document.dart';
 import '../nodes/document_fragment.dart';
 import '../nodes/element.dart';
+import '../nodes/node.dart';
 import '../nodes/processing.dart';
 import '../nodes/text.dart';
 import '../utils/name.dart';
 import 'visitor.dart';
+
+extension XmlTransformerExtension on XmlNode {
+  /// Return a copy of this node and its subtree.
+  XmlNode copy() => XmlTransformer.defaultInstance.visit(this);
+}
 
 /// Transformer that creates an identical copy of the visited nodes.
 ///
@@ -28,6 +35,10 @@ class XmlTransformer with XmlVisitor {
 
   @override
   XmlComment visitComment(XmlComment node) => XmlComment(node.text);
+
+  @override
+  XmlDeclaration visitDeclaration(XmlDeclaration node) =>
+      XmlDeclaration(node.attributes.map(visit));
 
   @override
   XmlDoctype visitDoctype(XmlDoctype node) => XmlDoctype(node.text);

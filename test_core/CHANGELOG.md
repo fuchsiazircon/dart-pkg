@@ -1,3 +1,7 @@
+## 0.3.10
+
+* Prepare for `unawaited` from `package:meta`.
+
 ## 0.3.9
 
 * Ignore a null `RunnerSuite` rather than throw an error.

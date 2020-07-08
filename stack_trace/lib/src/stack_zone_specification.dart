@@ -10,9 +10,6 @@ import 'lazy_trace.dart';
 import 'trace.dart';
 import 'utils.dart';
 
-/// A function that handles errors in the zone wrapped by [Chain.capture].
-typedef void _ChainHandler(error, Chain chain);
-
 /// A class encapsulating the zone specification for a [Chain.capture] zone.
 ///
 /// Until they're materialized and exposed to the user, stack chains are tracked
@@ -37,7 +34,7 @@ class StackZoneSpecification {
   /// zone.
   ///
   /// If `Zone.current[disableKey]` is `true`, no stack chains will be tracked.
-  static final disableKey = new Object();
+  static final disableKey = Object();
 
   /// Whether chain-tracking is disabled in the current zone.
   bool get _disabled => Zone.current[disableKey] == true;
@@ -50,13 +47,13 @@ class StackZoneSpecification {
   ///
   /// The chain associated with a given stack trace doesn't contain a node for
   /// that stack trace.
-  final _chains = new Expando<_Node>("stack chains");
+  final _chains = Expando<_Node>('stack chains');
 
   /// The error handler for the zone.
   ///
   /// If this is null, that indicates that any unhandled errors should be passed
   /// to the parent zone.
-  final _ChainHandler _onError;
+  final void Function(Object error, Chain) _onError;
 
   /// The most recent node of the current stack chain.
   _Node _currentNode;
@@ -64,12 +61,12 @@ class StackZoneSpecification {
   /// Whether this is an error zone.
   final bool _errorZone;
 
-  StackZoneSpecification(this._onError, {bool errorZone: true})
+  StackZoneSpecification(this._onError, {bool errorZone = true})
       : _errorZone = errorZone;
 
   /// Converts [this] to a real [ZoneSpecification].
   ZoneSpecification toSpec() {
-    return new ZoneSpecification(
+    return ZoneSpecification(
         handleUncaughtError: _errorZone ? _handleUncaughtError : null,
         registerCallback: _registerCallback,
         registerUnaryCallback: _registerUnaryCallback,
@@ -98,22 +95,22 @@ class StackZoneSpecification {
       // If there's no [_currentNode], we're running synchronously beneath
       // [Chain.capture] and we should fall back to the VM's stack chaining. We
       // can't use [Chain.from] here because it'll just call [chainFor] again.
-      if (trace is Trace) return new Chain([trace]);
-      return new LazyChain(() => new Chain.parse(trace.toString()));
+      if (trace is Trace) return Chain([trace]);
+      return LazyChain(() => Chain.parse(trace.toString()));
     } else {
       if (trace is! Trace) {
         var original = trace;
-        trace = new LazyTrace(() => new Trace.parse(_trimVMChain(original)));
+        trace = LazyTrace(() => Trace.parse(_trimVMChain(original)));
       }
 
-      return new _Node(trace, previous).toChain();
+      return _Node(trace, previous).toChain();
     }
   }
 
   /// Tracks the current stack chain so it can be set to [_currentChain] when
   /// [f] is run.
   ZoneCallback<R> _registerCallback<R>(
-      Zone self, ZoneDelegate parent, Zone zone, R f()) {
+      Zone self, ZoneDelegate parent, Zone zone, R Function() f) {
     if (f == null || _disabled) return parent.registerCallback(zone, f);
     var node = _createNode(1);
     return parent.registerCallback(zone, () => _run(f, node));
@@ -122,7 +119,7 @@ class StackZoneSpecification {
   /// Tracks the current stack chain so it can be set to [_currentChain] when
   /// [f] is run.
   ZoneUnaryCallback<R, T> _registerUnaryCallback<R, T>(
-      Zone self, ZoneDelegate parent, Zone zone, R f(T arg)) {
+      Zone self, ZoneDelegate parent, Zone zone, R Function(T) f) {
     if (f == null || _disabled) return parent.registerUnaryCallback(zone, f);
     var node = _createNode(1);
     return parent.registerUnaryCallback(zone, (arg) {
@@ -133,7 +130,7 @@ class StackZoneSpecification {
   /// Tracks the current stack chain so it can be set to [_currentChain] when
   /// [f] is run.
   ZoneBinaryCallback<R, T1, T2> _registerBinaryCallback<R, T1, T2>(
-      Zone self, ZoneDelegate parent, Zone zone, Function f) {
+      Zone self, ZoneDelegate parent, Zone zone, R Function(T1, T2) f) {
     if (f == null || _disabled) return parent.registerBinaryCallback(zone, f);
 
     var node = _createNode(1);
@@ -184,7 +181,7 @@ class StackZoneSpecification {
     }
 
     var asyncError = parent.errorCallback(zone, error, stackTrace);
-    return asyncError == null ? new AsyncError(error, stackTrace) : asyncError;
+    return asyncError ?? AsyncError(error, stackTrace);
   }
 
   /// Creates a [_Node] with the current stack trace and linked to
@@ -194,7 +191,7 @@ class StackZoneSpecification {
   /// [_createNode] is called. If [level] is passed, the first trace will start
   /// that many frames up instead.
   _Node _createNode([int level = 0]) =>
-      new _Node(_currentTrace(level + 1), _currentNode);
+      _Node(_currentTrace(level + 1), _currentNode);
 
   // TODO(nweiz): use a more robust way of detecting and tracking errors when
   // issue 15105 is fixed.
@@ -202,7 +199,7 @@ class StackZoneSpecification {
   ///
   /// If [f] throws an error, this associates [node] with that error's stack
   /// trace.
-  T _run<T>(T f(), _Node node) {
+  T _run<T>(T Function() f, _Node node) {
     var previousNode = _currentNode;
     _currentNode = node;
     try {
@@ -223,13 +220,12 @@ class StackZoneSpecification {
   Trace _currentTrace([int level]) {
     level ??= 0;
     var stackTrace = StackTrace.current;
-    return new LazyTrace(() {
+    return LazyTrace(() {
       var text = _trimVMChain(stackTrace);
-      var trace = new Trace.parse(text);
+      var trace = Trace.parse(text);
       // JS includes a frame for the call to StackTrace.current, but the VM
       // doesn't, so we skip an extra frame in a JS context.
-      return new Trace(trace.frames.skip(level + (inJS ? 2 : 1)),
-          original: text);
+      return Trace(trace.frames.skip(level + (inJS ? 2 : 1)), original: text);
     });
   }
 
@@ -250,7 +246,7 @@ class _Node {
   /// The previous node in the chain.
   final _Node previous;
 
-  _Node(StackTrace trace, [this.previous]) : trace = new Trace.from(trace);
+  _Node(StackTrace trace, [this.previous]) : trace = Trace.from(trace);
 
   /// Converts this to a [Chain].
   Chain toChain() {
@@ -260,6 +256,6 @@ class _Node {
       nodes.add(node.trace);
       node = node.previous;
     }
-    return new Chain(nodes);
+    return Chain(nodes);
   }
 }

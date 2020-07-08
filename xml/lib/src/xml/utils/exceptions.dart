@@ -1,8 +1,8 @@
 library xml.utils.exceptions;
 
+import '../mixins/has_parent.dart';
 import '../nodes/node.dart';
 import 'node_type.dart';
-import 'owned.dart';
 
 /// Abstract exception class.
 abstract class XmlException implements Exception {
@@ -67,11 +67,20 @@ class XmlNodeTypeException extends XmlException {
 
 /// Exception thrown when the parent relationship between nodes is invalid.
 class XmlParentException extends XmlException {
-  /// Ensure that [owned] has no parent.
-  static void checkNoParent(XmlOwned owned) {
-    if (owned.hasParent) {
+  /// Ensure that [node] has no parent.
+  static void checkNoParent(XmlParentBase node) {
+    if (node.parent != null) {
       throw XmlParentException(
-          'Node already has a parent, copy or remove it first: $owned');
+          'Node already has a parent, copy or remove it first: $node');
+    }
+  }
+
+  /// Ensure that [node] has a matching parent.
+  static void checkMatchingParent(XmlParentBase node, XmlNode parent) {
+    if (node.parent != parent) {
+      // If this exception is ever thrown, this is likely a bug in the internal
+      // code of the library.
+      throw XmlParentException('Node already has a non-matching parent: $node');
     }
   }
 

@@ -5,8 +5,10 @@ import 'grammar.dart';
 import 'nodes/attribute.dart';
 import 'nodes/cdata.dart';
 import 'nodes/comment.dart';
+import 'nodes/declaration.dart';
 import 'nodes/doctype.dart';
 import 'nodes/document.dart';
+import 'nodes/document_fragment.dart';
 import 'nodes/element.dart';
 import 'nodes/node.dart';
 import 'nodes/processing.dart';
@@ -30,6 +32,10 @@ class XmlParserDefinition extends XmlGrammarDefinition<XmlNode, XmlName> {
   XmlCDATA createCDATA(String text) => XmlCDATA(text);
 
   @override
+  XmlDeclaration createDeclaration(Iterable<XmlNode> attributes) =>
+      XmlDeclaration(attributes.cast<XmlAttribute>());
+
+  @override
   XmlDoctype createDoctype(String text) => XmlDoctype(text);
 
   @override
@@ -37,10 +43,14 @@ class XmlParserDefinition extends XmlGrammarDefinition<XmlNode, XmlName> {
       XmlDocument(children);
 
   @override
+  XmlNode createDocumentFragment(Iterable<XmlNode> children) =>
+      XmlDocumentFragment(children);
+
+  @override
   XmlElement createElement(XmlName name, Iterable<XmlNode> attributes,
           Iterable<XmlNode> children, [bool isSelfClosing = true]) =>
       XmlElement(
-          name, List<XmlAttribute>.from(attributes), children, isSelfClosing);
+          name, attributes.cast<XmlAttribute>(), children, isSelfClosing);
 
   @override
   XmlProcessing createProcessing(String target, String text) =>

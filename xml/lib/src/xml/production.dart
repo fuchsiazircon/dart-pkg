@@ -64,6 +64,12 @@ class XmlProductionDefinition extends GrammarDefinition {
       .or(ref(cdata))
       .star();
 
+  Parser declaration() => XmlToken.openDeclaration
+      .toParser()
+      .seq(ref(attributes))
+      .seq(ref(spaceOptional))
+      .seq(XmlToken.closeDeclaration.toParser());
+
   Parser doctype() => XmlToken.openDoctype
       .toParser()
       .seq(ref(space))
@@ -79,11 +85,22 @@ class XmlProductionDefinition extends GrammarDefinition {
       .seq(ref(spaceOptional))
       .seq(XmlToken.closeDoctype.toParser());
 
-  Parser document() => ref(misc)
+  Parser document() => ref(declaration)
+      .optional()
+      .seq(ref(misc))
       .seq(ref(doctype).optional())
       .seq(ref(misc))
       .seq(ref(element))
       .seq(ref(misc));
+
+  Parser documentFragment() => ref(characterData)
+      .or(ref(element))
+      .or(ref(comment))
+      .or(ref(cdata))
+      .or(ref(declaration))
+      .or(ref(processing))
+      .or(ref(doctype))
+      .star();
 
   Parser element() => XmlToken.openElement
       .toParser()

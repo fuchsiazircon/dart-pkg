@@ -1,25 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show File;
 import 'dart:typed_data';
 import 'dart:ui' show Picture;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show AssetBundle;
 import 'package:flutter/widgets.dart';
-import 'package:xml/xml.dart' hide parse;
-import 'package:xml/xml.dart' as xml show parse;
 
+import 'parser.dart';
 import 'src/picture_provider.dart';
 import 'src/picture_stream.dart';
 import 'src/render_picture.dart';
-import 'src/svg/xml_parsers.dart';
-import 'src/svg_parser.dart';
 import 'src/vector_drawable.dart';
 
 /// Instance for [Svg]'s utility methods, which can produce a [DrawableRoot]
 /// or [PictureInfo] from [String] or [Uint8List].
-final Svg svg = new Svg._();
+final Svg svg = Svg._();
 
 /// A utility class for decoding SVG data to a [DrawableRoot] or a [PictureInfo].
 ///
@@ -39,16 +36,22 @@ class Svg {
   /// The `colorFilter` property will be applied to any [Paint] objects used during drawing.
   ///
   /// The [key] will be used for debugging purposes.
-  FutureOr<PictureInfo> svgPictureDecoder(
-      Uint8List raw,
-      bool allowDrawingOutsideOfViewBox,
-      ColorFilter colorFilter,
-      String key) async {
+  Future<PictureInfo> svgPictureDecoder(
+    Uint8List raw,
+    bool allowDrawingOutsideOfViewBox,
+    ColorFilter colorFilter,
+    String key,
+  ) async {
     final DrawableRoot svgRoot = await fromSvgBytes(raw, key);
     final Picture pic = svgRoot.toPicture(
-        clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
-        colorFilter: colorFilter);
-    return new PictureInfo(picture: pic, viewBox: svgRoot.viewport.rect);
+      clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
+      colorFilter: colorFilter,
+    );
+    return PictureInfo(
+      picture: pic,
+      viewport: svgRoot.viewport.viewBoxRect,
+      size: svgRoot.viewport.size,
+    );
   }
 
   /// Produces a [PictureInfo] from a [String] of SVG data.
@@ -61,21 +64,28 @@ class Svg {
   /// The `colorFilter` property will be applied to any [Paint] objects used during drawing.
   ///
   /// The [key] will be used for debugging purposes.
-  FutureOr<PictureInfo> svgPictureStringDecoder(String raw,
-      bool allowDrawingOutsideOfViewBox, ColorFilter colorFilter, String key) {
-    final DrawableRoot svg = fromSvgString(raw, key);
-    return new PictureInfo(
-        picture: svg.toPicture(
-            clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
-            colorFilter: colorFilter),
-        viewBox: svg.viewport.rect);
+  Future<PictureInfo> svgPictureStringDecoder(
+      String raw,
+      bool allowDrawingOutsideOfViewBox,
+      ColorFilter colorFilter,
+      String key) async {
+    final DrawableRoot svg = await fromSvgString(raw, key);
+    return PictureInfo(
+      picture: svg.toPicture(
+        clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
+        colorFilter: colorFilter,
+        size: svg.viewport.viewBox,
+      ),
+      viewport: svg.viewport.viewBoxRect,
+      size: svg.viewport.size,
+    );
   }
 
   /// Produces a [Drawableroot] from a [Uint8List] of SVG byte data (assumes UTF8 encoding).
   ///
   /// The [key] will be used for debugging purposes.
-  FutureOr<DrawableRoot> fromSvgBytes(Uint8List raw, String key) async {
-    // TODO - do utf decoding in another thread?
+  Future<DrawableRoot> fromSvgBytes(Uint8List raw, String key) async {
+    // TODO(dnfield): do utf decoding in another thread?
     // Might just have to live with potentially slow(ish) decoding, this is causing errors.
     // See: https://github.com/dart-lang/sdk/issues/31954
     // See: https://github.com/flutter/flutter/blob/bf3bd7667f07709d0b817ebfcb6972782cfef637/packages/flutter/lib/src/services/asset_bundle.dart#L66
@@ -95,33 +105,70 @@ class Svg {
   /// Creates a [DrawableRoot] from a string of SVG data.
   ///
   /// The `key` is used for debugging purposes.
-  DrawableRoot fromSvgString(String rawSvg, String key) {
-    final XmlElement svg = xml.parse(rawSvg).rootElement;
-    final DrawableViewport viewBox = parseViewBox(svg);
-    //final Map<String, PaintServer> paintServers = <String, PaintServer>{};
-    final DrawableDefinitionServer definitions = new DrawableDefinitionServer();
-    final DrawableStyle style =
-        parseStyle(svg, definitions, viewBox.rect, null);
-
-    final List<Drawable> children = svg.children
-        .where((XmlNode child) => child is XmlElement)
-        .map(
-          (XmlNode child) => parseSvgElement(
-                child,
-                definitions,
-                viewBox.rect,
-                style,
-                key,
-              ),
-        )
-        .toList();
-    return new DrawableRoot(
-      viewBox,
-      children,
-      definitions,
-      parseStyle(svg, definitions, viewBox.rect, null),
-    );
+  Future<DrawableRoot> fromSvgString(String rawSvg, String key) async {
+    final SvgParser parser = SvgParser();
+    return await parser.parse(rawSvg, key: key);
   }
+}
+
+/// Prefetches an SVG Picture into the picture cache.
+///
+/// Returns a [Future] that will complete when the first image yielded by the
+/// [PictureProvider] is available or failed to load.
+///
+/// If the image is later used by an [SvgPicture], it will probably be loaded
+/// faster. The consumer of the image does not need to use the same
+/// [PictureProvider] instance. The [PictureCache] will find the picture
+/// as long as both pictures share the same key.
+///
+/// The `onError` argument can be used to manually handle errors while precaching.
+///
+/// See also:
+///
+///  * [PictureCache], which holds images that may be reused.
+Future<void> precachePicture(
+  PictureProvider provider,
+  BuildContext context, {
+  Rect viewBox,
+  ColorFilter colorFilterOverride,
+  Color color,
+  BlendMode colorBlendMode,
+  PictureErrorListener onError,
+}) {
+  final PictureConfiguration config = createLocalPictureConfiguration(
+    context,
+    viewBox: viewBox,
+    colorFilterOverride: colorFilterOverride,
+    color: color,
+    colorBlendMode: colorBlendMode,
+  );
+  final Completer<void> completer = Completer<void>();
+  PictureStream stream;
+
+  void listener(PictureInfo picture, bool synchronous) {
+    completer.complete();
+    stream?.removeListener(listener);
+  }
+
+  void errorListener(dynamic exception, StackTrace stackTrace) {
+    if (onError != null) {
+      onError(exception, stackTrace);
+    } else {
+      FlutterError.reportError(FlutterErrorDetails(
+        context: ErrorDescription('picture failed to precache'),
+        library: 'SVG',
+        exception: exception,
+        stack: stackTrace,
+        silent: true,
+      ));
+    }
+    completer.complete();
+    stream?.removeListener(listener);
+  }
+
+  stream = provider.resolve(config, onError: errorListener)
+    ..addListener(listener, onError: errorListener);
+  return completer.future;
 }
 
 /// A widget that will parse SVG data into a [Picture] using a [PictureProvider].
@@ -147,16 +194,24 @@ class SvgPicture extends StatefulWidget {
   ///
   /// A custom `placeholderBuilder` can be specified for cases where decoding or
   /// acquiring data may take a noticeably long time, e.g. for a network picture.
-  const SvgPicture(this.pictureProvider,
-      {Key key,
-      this.width,
-      this.height,
-      this.fit = BoxFit.contain,
-      this.alignment = Alignment.center,
-      this.matchTextDirection = false,
-      this.allowDrawingOutsideViewBox = false,
-      this.placeholderBuilder})
-      : super(key: key);
+  ///
+  /// The `semanticsLabel` can be used to identify the purpose of this picture for
+  /// screen reading software.
+  ///
+  /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
+  const SvgPicture(
+    this.pictureProvider, {
+    Key key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+    this.matchTextDirection = false,
+    this.allowDrawingOutsideViewBox = false,
+    this.placeholderBuilder,
+    this.semanticsLabel,
+    this.excludeFromSemantics = false,
+  }) : super(key: key);
 
   /// Instantiates a widget that renders an SVG picture from an [AssetBundle].
   ///
@@ -193,7 +248,7 @@ class SvgPicture extends StatefulWidget {
   /// Then to display the image, use:
   ///
   /// ```dart
-  /// new SvgPicture.asset('icons/heart.svg', package: 'my_icons')
+  /// SvgPicture.asset('icons/heart.svg', package: 'my_icons')
   /// ```
   ///
   /// Assets used by the package itself should also be displayed using the
@@ -233,23 +288,28 @@ class SvgPicture extends StatefulWidget {
   ///    scale is present.
   ///  * <https://flutter.io/assets-and-images/>, an introduction to assets in
   ///    Flutter.
-  SvgPicture.asset(String assetName,
-      {Key key,
-      this.matchTextDirection = false,
-      AssetBundle bundle,
-      String package,
-      this.width,
-      this.height,
-      this.fit = BoxFit.contain,
-      this.alignment = Alignment.center,
-      this.allowDrawingOutsideViewBox = false,
-      this.placeholderBuilder,
-      Color color,
-      BlendMode colorBlendMode = BlendMode.srcIn})
-      : pictureProvider = new ExactAssetPicture(
+  ///
+  /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
+  SvgPicture.asset(
+    String assetName, {
+    Key key,
+    this.matchTextDirection = false,
+    AssetBundle bundle,
+    String package,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+    this.allowDrawingOutsideViewBox = false,
+    this.placeholderBuilder,
+    Color color,
+    BlendMode colorBlendMode = BlendMode.srcIn,
+    this.semanticsLabel,
+    this.excludeFromSemantics = false,
+  })  : pictureProvider = ExactAssetPicture(
             allowDrawingOutsideViewBox == true
-                ? svgByteDecoderOutsideViewBox
-                : svgByteDecoder,
+                ? svgStringDecoderOutsideViewBox
+                : svgStringDecoder,
             assetName,
             bundle: bundle,
             package: package,
@@ -283,19 +343,24 @@ class SvgPicture extends StatefulWidget {
   ///
   /// An optional `headers` argument can be used to send custom HTTP headers
   /// with the image request.
-  SvgPicture.network(String url,
-      {Key key,
-      Map<String, String> headers,
-      this.width,
-      this.height,
-      this.fit = BoxFit.contain,
-      this.alignment = Alignment.center,
-      this.matchTextDirection = false,
-      this.allowDrawingOutsideViewBox = false,
-      this.placeholderBuilder,
-      Color color,
-      BlendMode colorBlendMode = BlendMode.srcIn})
-      : pictureProvider = new NetworkPicture(
+  ///
+  /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
+  SvgPicture.network(
+    String url, {
+    Key key,
+    Map<String, String> headers,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+    this.matchTextDirection = false,
+    this.allowDrawingOutsideViewBox = false,
+    this.placeholderBuilder,
+    Color color,
+    BlendMode colorBlendMode = BlendMode.srcIn,
+    this.semanticsLabel,
+    this.excludeFromSemantics = false,
+  })  : pictureProvider = NetworkPicture(
             allowDrawingOutsideViewBox == true
                 ? svgByteDecoderOutsideViewBox
                 : svgByteDecoder,
@@ -329,18 +394,23 @@ class SvgPicture extends StatefulWidget {
   ///
   /// On Android, this may require the
   /// `android.permission.READ_EXTERNAL_STORAGE` permission.
-  SvgPicture.file(File file,
-      {Key key,
-      this.width,
-      this.height,
-      this.fit = BoxFit.contain,
-      this.alignment = Alignment.center,
-      this.matchTextDirection = false,
-      this.allowDrawingOutsideViewBox = false,
-      this.placeholderBuilder,
-      Color color,
-      BlendMode colorBlendMode = BlendMode.srcIn})
-      : pictureProvider = new FilePicture(
+  ///
+  /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
+  SvgPicture.file(
+    File file, {
+    Key key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+    this.matchTextDirection = false,
+    this.allowDrawingOutsideViewBox = false,
+    this.placeholderBuilder,
+    Color color,
+    BlendMode colorBlendMode = BlendMode.srcIn,
+    this.semanticsLabel,
+    this.excludeFromSemantics = false,
+  })  : pictureProvider = FilePicture(
             allowDrawingOutsideViewBox == true
                 ? svgByteDecoderOutsideViewBox
                 : svgByteDecoder,
@@ -370,18 +440,23 @@ class SvgPicture extends StatefulWidget {
   ///
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
-  SvgPicture.memory(Uint8List bytes,
-      {Key key,
-      this.width,
-      this.height,
-      this.fit = BoxFit.contain,
-      this.alignment = Alignment.center,
-      this.matchTextDirection = false,
-      this.allowDrawingOutsideViewBox = false,
-      this.placeholderBuilder,
-      Color color,
-      BlendMode colorBlendMode = BlendMode.srcIn})
-      : pictureProvider = new MemoryPicture(
+  ///
+  /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
+  SvgPicture.memory(
+    Uint8List bytes, {
+    Key key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+    this.matchTextDirection = false,
+    this.allowDrawingOutsideViewBox = false,
+    this.placeholderBuilder,
+    Color color,
+    BlendMode colorBlendMode = BlendMode.srcIn,
+    this.semanticsLabel,
+    this.excludeFromSemantics = false,
+  })  : pictureProvider = MemoryPicture(
             allowDrawingOutsideViewBox == true
                 ? svgByteDecoderOutsideViewBox
                 : svgByteDecoder,
@@ -411,18 +486,23 @@ class SvgPicture extends StatefulWidget {
   ///
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
-  SvgPicture.string(String bytes,
-      {Key key,
-      this.width,
-      this.height,
-      this.fit = BoxFit.contain,
-      this.alignment = Alignment.center,
-      this.matchTextDirection = false,
-      this.allowDrawingOutsideViewBox = false,
-      this.placeholderBuilder,
-      Color color,
-      BlendMode colorBlendMode = BlendMode.srcIn})
-      : pictureProvider = new StringPicture(
+  ///
+  /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
+  SvgPicture.string(
+    String bytes, {
+    Key key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+    this.matchTextDirection = false,
+    this.allowDrawingOutsideViewBox = false,
+    this.placeholderBuilder,
+    Color color,
+    BlendMode colorBlendMode = BlendMode.srcIn,
+    this.semanticsLabel,
+    this.excludeFromSemantics = false,
+  })  : pictureProvider = StringPicture(
             allowDrawingOutsideViewBox == true
                 ? svgStringDecoderOutsideViewBox
                 : svgStringDecoder,
@@ -438,7 +518,7 @@ class SvgPicture extends StatefulWidget {
   static ColorFilter _getColorFilter(Color color, BlendMode colorBlendMode) =>
       color == null
           ? null
-          : new ColorFilter.mode(color, colorBlendMode ?? BlendMode.srcIn);
+          : ColorFilter.mode(color, colorBlendMode ?? BlendMode.srcIn);
 
   /// A [PictureInfoDecoder] for [Uint8List]s that will clip to the viewBox.
   static final PictureInfoDecoder<Uint8List> svgByteDecoder =
@@ -509,8 +589,20 @@ class SvgPicture extends StatefulWidget {
   /// viewBox.
   final bool allowDrawingOutsideViewBox;
 
+  /// The [Semantics.label] for this picture.
+  ///
+  /// The value indicates the purpose of the picture, and will be
+  /// read out by screen readers.
+  final String semanticsLabel;
+
+  /// Whether to exclude this picture from semantics.
+  ///
+  /// Useful for pictures which do not contribute meaningful information to an
+  /// application.
+  final bool excludeFromSemantics;
+
   @override
-  State<SvgPicture> createState() => new _SvgPictureState();
+  State<SvgPicture> createState() => _SvgPictureState();
 }
 
 class _SvgPictureState extends State<SvgPicture> {
@@ -599,40 +691,63 @@ class _SvgPictureState extends State<SvgPicture> {
 
   @override
   Widget build(BuildContext context) {
-    if (_picture != null) {
-      Widget picture = new RawPicture(
-        _picture,
-        matchTextDirection: widget.matchTextDirection,
-        allowDrawingOutsideViewBox: widget.allowDrawingOutsideViewBox,
+    Widget _maybeWrapWithSemantics(Widget child) {
+      if (widget.excludeFromSemantics) {
+        return child;
+      }
+      return Semantics(
+        container: widget.semanticsLabel != null,
+        image: true,
+        label: widget.semanticsLabel == null ? '' : widget.semanticsLabel,
+        child: child,
       );
-      picture =
-          new SizedBox.fromSize(size: _picture.viewBox.size, child: picture);
-      picture = new FittedBox(
-          fit: widget.fit, alignment: widget.alignment, child: picture);
+    }
+
+    if (_picture != null) {
+      final Rect viewport = Offset.zero & _picture.viewport.size;
 
       double width = widget.width;
       double height = widget.height;
       if (width == null && height == null) {
-        width = _picture.viewBox.width;
-        height = _picture.viewBox.height;
+        width = viewport.width;
+        height = viewport.height;
       } else if (height != null) {
-        width = height / _picture.viewBox.height * _picture.viewBox.width;
+        width = height / viewport.height * viewport.width;
       } else if (width != null) {
-        height = width / _picture.viewBox.width * _picture.viewBox.height;
+        height = width / viewport.width * viewport.height;
       }
 
-      return new SizedBox(width: width, height: height, child: picture);
+      return _maybeWrapWithSemantics(
+        SizedBox(
+          width: width,
+          height: height,
+          child: FittedBox(
+            fit: widget.fit,
+            alignment: widget.alignment,
+            child: SizedBox.fromSize(
+              size: viewport.size,
+              child: RawPicture(
+                _picture,
+                matchTextDirection: widget.matchTextDirection,
+                allowDrawingOutsideViewBox: widget.allowDrawingOutsideViewBox,
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
-    return widget.placeholderBuilder == null
-        ? _getDefaultPlaceholder(context, widget.width, widget.height)
-        : widget.placeholderBuilder(context);
+    return _maybeWrapWithSemantics(
+      widget.placeholderBuilder == null
+          ? _getDefaultPlaceholder(context, widget.width, widget.height)
+          : widget.placeholderBuilder(context),
+    );
   }
 
   Widget _getDefaultPlaceholder(
       BuildContext context, double width, double height) {
     if (width != null || height != null) {
-      return new SizedBox(width: width, height: height);
+      return SizedBox(width: width, height: height);
     }
 
     return SvgPicture.defaultPlaceholderBuilder(context);
@@ -641,7 +756,8 @@ class _SvgPictureState extends State<SvgPicture> {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder description) {
     super.debugFillProperties(description);
-    description
-        .add(new DiagnosticsProperty<PictureStream>('stream', _pictureStream));
+    description.add(
+      DiagnosticsProperty<PictureStream>('stream', _pictureStream),
+    );
   }
 }

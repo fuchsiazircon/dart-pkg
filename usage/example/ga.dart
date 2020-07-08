@@ -7,8 +7,8 @@ library usage_ga;
 
 import 'package:usage/usage_io.dart';
 
-main(List args) async {
-  final String defaultUA = 'UA-55029513-1';
+void main(List args) async {
+  final defaultUA = 'UA-55029513-1';
 
   if (args.isEmpty) {
     print('usage: dart ga <GA tracking ID>');
@@ -19,7 +19,7 @@ main(List args) async {
 
   String ua = args.isEmpty ? defaultUA : args.first;
 
-  Analytics ga = new AnalyticsIO(ua, 'ga_test', '3.0');
+  Analytics ga = AnalyticsIO(ua, 'ga_test', '3.0');
 
   await ga.sendScreenView('home');
   await ga.sendScreenView('files');

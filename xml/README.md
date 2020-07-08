@@ -1,7 +1,7 @@
 Dart XML
 ========
 
-[![Pub Package](https://img.shields.io/pub/v/xml.svg)](https://pub.dartlang.org/packages/xml)
+[![Pub Package](https://img.shields.io/pub/v/xml.svg)](https://pub.dev/packages/xml)
 [![Build Status](https://travis-ci.org/renggli/dart-xml.svg)](https://travis-ci.org/renggli/dart-xml)
 [![Coverage Status](https://coveralls.io/repos/renggli/dart-xml/badge.svg)](https://coveralls.io/r/renggli/dart-xml)
 [![GitHub Issues](https://img.shields.io/github/issues/renggli/dart-xml.svg)](https://github.com/renggli/dart-xml/issues)
@@ -13,7 +13,7 @@ Dart XML is a lightweight library for parsing, traversing, querying, transformin
 
 This library is open source, stable and well tested. Development happens on [GitHub](http://github.com/renggli/dart-xml). Feel free to report issues or create a pull-request there. General questions are best asked on [StackOverflow](http://stackoverflow.com/questions/tagged/xml+dart).
 
-The package is hosted on [dart packages](https://pub.dartlang.org/packages/xml). Up-to-date [class documentation](https://pub.dartlang.org/documentation/xml/latest/) is created with every release.
+The package is hosted on [dart packages](https://pub.dev/packages/xml). Up-to-date [class documentation](https://pub.dev/documentation/xml/latest/) is created with every release.
 
 
 Tutorial
@@ -21,20 +21,20 @@ Tutorial
 
 ### Installation
 
-Follow the installation instructions on [dart packages](https://pub.dartlang.org/packages/xml#-installing-tab-).
+Follow the installation instructions on [dart packages](https://pub.dev/packages/xml#-installing-tab-).
 
-Import the package into your Dart code using:
+Import the library into your Dart code using:
 
 ```dart
-import 'package:xml/xml.dart' as xml;
+import 'package:xml/xml.dart';
 ```
 
 ### Reading and Writing
 
-To read XML input use the top-level function `parse(String input)`:
+To read XML input use the factory method `XmlDocument.parse(String input)`:
 
 ```dart
-var bookshelfXml = '''<?xml version="1.0"?>
+final bookshelfXml = '''<?xml version="1.0"?>
     <bookshelf>
       <book>
         <title lang="english">Growing a Language</title>
@@ -46,12 +46,12 @@ var bookshelfXml = '''<?xml version="1.0"?>
       </book>
       <price>132.00</price>
     </bookshelf>''';
-var document = xml.parse(bookshelfXml);
+final document = XmlDocument.parse(bookshelfXml);
 ```
 
 The resulting object is an instance of `XmlDocument`. In case the document cannot be parsed, a `XmlParserException` is thrown.
 
-To write back the parsed XML document simply call `toString()`, if you need more control `toXmlString(petty: true, indent: '\t')`:
+To write back the parsed XML document, simply call `toString()` or `toXmlString(...)` if you need more control:
 
 ```dart
 print(document.toString());
@@ -77,21 +77,22 @@ There are various methods to traverse the XML tree along its axes:
 For example, the `descendants` iterator could be used to extract all textual contents from an XML tree:
 
 ```dart
-var textual = document.descendants
-    .where((node) => node is xml.XmlText && !node.text.trim().isEmpty)
+final textual = document.descendants
+    .where((node) => node is XmlText && !node.text.trim().isEmpty)
     .join('\n');
 print(textual);
 ```
 
 Additionally, there are helpers to find elements with a specific tag:
 
+- `getElement(String name)` finds the first direct child with the provided tag `name`, or `null`.
 - `findElements(String name)` finds direct children of the current node with the provided tag `name`.
 - `findAllElements(String name)` finds direct and indirect children of the current node with the provided tag `name`.
 
 For example, to find all the nodes with the _&lt;title&gt;_ tag you could write:
 
 ```dart
-var titles = document.findAllElements('title');
+final titles = document.findAllElements('title');
 ```
 
 The above code returns a lazy iterator that recursively walks the XML document and yields all the element nodes with the requested tag name. To extract the textual contents call `text`:
@@ -107,7 +108,7 @@ This prints _Growing a Language_ and _Learning XML_.
 Similarly, to compute the total price of all the books one could write the following expression:
 
 ```dart
-var total = document.findAllElements('book')
+final total = document.findAllElements('book')
     .map((node) => double.parse(node.findElements('price').single.text))
     .reduce((a, b) => a + b);
 print(total);
@@ -117,10 +118,10 @@ Note that this first finds all the books, and then extracts the price to avoid c
 
 ### Building
 
-To build a new XML document use an `XmlBuilder`. The builder implements a small set of methods to build complete XML trees. To create the above bookshelf example one would write:
+While it is possible to instantiate and compose `XmlDocument`, `XmlElement` and `XmlText` nodes manually, the `XmlBuilder` provides a simple fluent API to build complete XML trees. To create the above bookshelf example one would write:
 
 ```dart
-var builder = new xml.XmlBuilder();
+final builder = XmlBuilder();
 builder.processing('xml', 'version="1.0"');
 builder.element('bookshelf', nest: () {
   builder.element('book', nest: () {
@@ -139,7 +140,7 @@ builder.element('bookshelf', nest: () {
   });
   builder.element('price', nest: 132.00);
 });
-var bookshelfXml = builder.build();
+final bookshelfXml = builder.build();
 ```
 
 Note the `element` method. It is quite sophisticated and supports many different optional named arguments:
@@ -151,7 +152,7 @@ Note the `element` method. It is quite sophisticated and supports many different
 The builder pattern allows you to easily extract repeated parts into specific methods. In the example above, one could put the part that writes a book into a separate method as follows:
 
 ```dart
-buildBook(xml.XmlBuilder builder, String title, String language, num price) {
+buildBook(XmlBuilder builder, String title, String language, num price) {
   builder.element('book', nest: () {
     builder.element('title', nest: () {
       builder.attribute('lang', 'english');
@@ -160,6 +161,48 @@ buildBook(xml.XmlBuilder builder, String title, String language, num price) {
     builder.element('price', nest: price);
   });
 }
+```
+
+### Streaming
+
+Reading large XML files and instantiating their DOM into the memory can be expensive. As an alternative this library provides the possibility to read and transform XML documents as a sequence of events using [Dart Streams](https://dart.dev/tutorials/language/streams). This approach is comparable to event-driven SAX parsing known from other libraries.
+
+```dart
+import 'package:xml/xml_events.dart';
+```
+
+In the most simple case you can get a `Iterable<XmlEvent>` over the input string using the following code. This parses the input lazily, and only parses input when requested:
+
+```dart
+parseEvents(bookshelfXml)
+    .whereType<XmlTextEvent>()
+    .map((event) => event.text.trim())
+    .where((text) => text.isNotEmpty)
+    .forEach(print);
+```
+
+To asynchronously parse and process events directly from a file or HTTP stream use the provided codecs, encoders and decoders:
+
+1. `XmlEventCodec` converts between `String` and `XmlEvent` sequences:
+    - `XmlEventDecoder` decodes a `String` to a sequence of `XmlEvent` objects.
+    - `XmlEventEncoder` encodes a sequence of `XmlEvent` objects to a `String`.
+2. `XmlNodeCodec` converts between `XmlEvent` sequences and `XmlNode` trees.
+    - `XmlNodeDecoder` decodes a sequence of `XmlEvent` objects to a forest of `XmlNode` objects.
+    - `XmlNodeEncoder` decodes a forest of `XmlNode` objects to a sequence of `XmlEvent` objects.
+3. `XmlNormalizer` normalizes a sequence of `XmlEvent`, namely combines adjacent and removes empty text events.
+
+For example the following snippet downloads data from the Internet, converts the UTF-8 input to a Dart `String`, decodes the stream of characters to `XmlEvent`s, and finally normalizes and prints the events:
+
+```dart
+final url = Uri.parse('http://ip-api.com/xml/');
+final request = await httpClient.getUrl(url);
+final response = await request.close();
+final stream = response
+    .transform(utf8.decoder)
+    .transform(const XmlEventDecoder())
+    .transform(const XmlNormalizer())
+    .expand((events) => events)
+    .forEach((event) => print(event));
 ```
 
 Misc
@@ -174,7 +217,7 @@ There are numerous packages depending on this package:
 - [Extensible Resource Descriptors](https://github.com/stevenroose/dart-xrd) is a library to read Extensible Resource Descriptors.
 - [xml2json](https://github.com/shamblett/xml2json) is an XML to JSON conversion package.
 - [spreadsheet_decoder](https://github.com/sestegra/spreadsheet_decoder) is a library for decoding and updating spreadsheets for ODS and XLSX files.
-- [and many more](https://pub.dartlang.org/packages?q=dependency%3Axml) ...
+- [and many more](https://pub.dev/packages?q=dependency%3Axml) ...
 
 ### Supports
 
@@ -189,6 +232,12 @@ There are numerous packages depending on this package:
 - Doesn't validate namespace declarations.
 - Doesn't validate schema declarations.
 - Doesn't parse and enforce DTD.
+
+### Standards
+
+- [Extensible Markup Language (XML) 1.0](https://www.w3.org/TR/xml/)
+- [Namespaces in XML 1.0](https://www.w3.org/TR/xml-names/)
+- [W3C DOM4](https://www.w3.org/TR/domcore/)
 
 ### History
 

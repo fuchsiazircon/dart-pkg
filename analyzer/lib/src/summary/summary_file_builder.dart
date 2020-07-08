@@ -2,18 +2,18 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:collection';
-
 import 'package:_fe_analyzer_shared/src/sdk/allowed_experiments.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
+import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/sdk/sdk.dart';
 import 'package:analyzer/src/generated/engine.dart';
-import 'package:analyzer/src/generated/sdk.dart';
 import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/summary/format.dart';
 import 'package:analyzer/src/summary/summarize_elements.dart';
@@ -21,48 +21,44 @@ import 'package:analyzer/src/summary2/link.dart' as summary2;
 import 'package:analyzer/src/summary2/linked_element_factory.dart' as summary2;
 import 'package:analyzer/src/summary2/reference.dart' as summary2;
 import 'package:meta/meta.dart';
+import 'package:yaml/yaml.dart';
 
+/// Build summary for SDK the at the given [sdkPath].
+///
+/// If [embedderYamlPath] is provided, then libraries from this file are
+/// appended to the libraries of the specified SDK.
 List<int> buildSdkSummary({
   @required ResourceProvider resourceProvider,
   @required String sdkPath,
+  String embedderYamlPath,
 }) {
-  //
-  // Prepare SDK.
-  //
-  FolderBasedDartSdk sdk =
-      FolderBasedDartSdk(resourceProvider, resourceProvider.getFolder(sdkPath));
-  sdk.useSummary = false;
+  var sdk = FolderBasedDartSdk(
+    resourceProvider,
+    resourceProvider.getFolder(sdkPath),
+  );
   sdk.analysisOptions = AnalysisOptionsImpl();
 
-  //
-  // Prepare 'dart:' URIs to serialize.
-  //
-  Set<String> uriSet =
-      sdk.sdkLibraries.map((SdkLibrary library) => library.shortName).toSet();
-  // TODO(scheglov) Why do we need it?
-  uriSet.add('dart:html_common/html_common_dart2js.dart');
-
-  Set<Source> librarySources = HashSet<Source>();
-  for (String uri in uriSet) {
-    var source = sdk.mapDartUri(uri);
-    // TODO(scheglov) Fix the previous TODO and remove this check.
-    if (source != null) {
-      librarySources.add(source);
+  // Append libraries from the embedder.
+  if (embedderYamlPath != null) {
+    var file = resourceProvider.getFile(embedderYamlPath);
+    var content = file.readAsStringSync();
+    var map = loadYaml(content) as YamlMap;
+    var embedderSdk = EmbedderSdk(resourceProvider, {file.parent: map});
+    for (var library in embedderSdk.sdkLibraries) {
+      var uriStr = library.shortName;
+      if (sdk.libraryMap.getLibrary(uriStr) == null) {
+        sdk.libraryMap.setLibrary(uriStr, library);
+      }
     }
   }
 
-  String allowedExperimentsJson;
-  try {
-    allowedExperimentsJson = sdk.directory
-        .getChildAssumingFolder('lib')
-        .getChildAssumingFolder('_internal')
-        .getChildAssumingFile('allowed_experiments.json')
-        .readAsStringSync();
-  } catch (_) {}
+  var librarySources = sdk.sdkLibraries.map((e) {
+    return sdk.mapDartUri(e.shortName);
+  }).toList();
 
   return _Builder(
     sdk.context,
-    allowedExperimentsJson,
+    sdk.allowedExperimentsJson,
     librarySources,
   ).build();
 }
@@ -82,9 +78,7 @@ class SummaryBuilder {
   /// TODO(scheglov) Remove it.
   AnalysisContext _context;
 
-  /**
-   * Create a summary builder for these [librarySources] and [context].
-   */
+  /// Create a summary builder for these [librarySources] and [context].
   SummaryBuilder(Iterable<Source> librarySources, AnalysisContext context)
       : _librarySources = librarySources,
         _context = context,
@@ -103,9 +97,7 @@ class SummaryBuilder {
     @required this.sdkPath,
   });
 
-  /**
-   * Build the linked bundle and return its bytes.
-   */
+  /// Build the linked bundle and return its bytes.
   List<int> build({@deprecated FeatureSet featureSet}) {
     if (_librarySources != null) {
       return _build();
@@ -160,9 +152,7 @@ class _Builder {
     allowedExperiments = _parseAllowedExperiments(allowedExperimentsJson);
   }
 
-  /**
-   * Build the linked bundle and return its bytes.
-   */
+  /// Build the linked bundle and return its bytes.
   List<int> build() {
     librarySources.forEach(_addLibrary);
 
@@ -245,6 +235,12 @@ class _Builder {
         'Unexpected diagnostics:\n$errorsStr',
       );
     }
+
+    var unit = result.unit as CompilationUnitImpl;
+    unit.languageVersion = LibraryLanguageVersion(
+      package: ExperimentStatus.currentVersion,
+      override: null,
+    );
 
     return result.unit;
   }

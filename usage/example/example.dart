@@ -24,7 +24,7 @@ String _ua() => (querySelector('#ua') as InputElement).value.trim();
 Analytics getAnalytics() {
   if (_analytics == null || _lastUa != _ua()) {
     _lastUa = _ua();
-    _analytics = new AnalyticsHtml(_lastUa, 'Test app', '1.0');
+    _analytics = AnalyticsHtml(_lastUa, 'Test app', '1.0');
     _analytics.sendScreenView(window.location.pathname);
   }
 
@@ -32,17 +32,17 @@ Analytics getAnalytics() {
 }
 
 void _handleFoo() {
-  Analytics analytics = getAnalytics();
+  var analytics = getAnalytics();
   analytics.sendEvent('main', 'foo');
 }
 
 void _handleBar() {
-  Analytics analytics = getAnalytics();
+  var analytics = getAnalytics();
   analytics.sendEvent('main', 'bar');
 }
 
 void _changePage() {
-  Analytics analytics = getAnalytics();
+  var analytics = getAnalytics();
   window.history.pushState(null, 'new page', '${++_count}.html');
   analytics.sendScreenView(window.location.pathname);
 }

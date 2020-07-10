@@ -35,20 +35,20 @@ class Vector2 implements Vector {
   }
 
   /// Construct a new vector with the specified values.
-  factory Vector2(double x, double y) => new Vector2.zero()..setValues(x, y);
+  factory Vector2(double x, double y) => Vector2.zero()..setValues(x, y);
 
   /// Initialized with values from [array] starting at [offset].
   factory Vector2.array(List<double> array, [int offset = 0]) =>
-      new Vector2.zero()..copyFromArray(array, offset);
+      Vector2.zero()..copyFromArray(array, offset);
 
   /// Zero vector.
-  Vector2.zero() : _v2storage = new Float32List(2);
+  Vector2.zero() : _v2storage = Float32List(2);
 
   /// Splat [value] into all lanes of the vector.
-  factory Vector2.all(double value) => new Vector2.zero()..splat(value);
+  factory Vector2.all(double value) => Vector2.zero()..splat(value);
 
   /// Copy of [other].
-  factory Vector2.copy(Vector2 other) => new Vector2.zero()..setFrom(other);
+  factory Vector2.copy(Vector2 other) => Vector2.zero()..setFrom(other);
 
   /// Constructs Vector2 with a given [Float32List] as [storage].
   Vector2.fromFloat32List(this._v2storage);
@@ -56,13 +56,13 @@ class Vector2 implements Vector {
   /// Constructs Vector2 with a [storage] that views given [buffer] starting at
   /// [offset]. [offset] has to be multiple of [Float32List.bytesPerElement].
   Vector2.fromBuffer(ByteBuffer buffer, int offset)
-      : _v2storage = new Float32List.view(buffer, offset, 2);
+      : _v2storage = Float32List.view(buffer, offset, 2);
 
   /// Generate random vector in the range (0, 0) to (1, 1). You can
   /// optionally pass your own random number generator.
-  factory Vector2.random([math.Random rng]) {
-    rng ??= new math.Random();
-    return new Vector2(rng.nextDouble(), rng.nextDouble());
+  factory Vector2.random([math.Random? rng]) {
+    rng ??= math.Random();
+    return Vector2(rng.nextDouble(), rng.nextDouble());
   }
 
   /// Set the values of the vector.
@@ -79,7 +79,7 @@ class Vector2 implements Vector {
 
   /// Set the values by copying them from [other].
   void setFrom(Vector2 other) {
-    final Float32List otherStorage = other._v2storage;
+    final otherStorage = other._v2storage;
     _v2storage[1] = otherStorage[1];
     _v2storage[0] = otherStorage[0];
   }
@@ -96,7 +96,7 @@ class Vector2 implements Vector {
 
   /// Check if two vectors are the same.
   @override
-  bool operator ==(Object other) =>
+  bool operator ==(Object? other) =>
       (other is Vector2) &&
       (_v2storage[0] == other._v2storage[0]) &&
       (_v2storage[1] == other._v2storage[1]);
@@ -133,7 +133,7 @@ class Vector2 implements Vector {
     if (value == 0.0) {
       setZero();
     } else {
-      double l = length;
+      var l = length;
       if (l == 0.0) {
         return;
       }
@@ -149,29 +149,29 @@ class Vector2 implements Vector {
   /// Length squared.
   double get length2 {
     double sum;
-    sum = (_v2storage[0] * _v2storage[0]);
-    sum += (_v2storage[1] * _v2storage[1]);
+    sum = _v2storage[0] * _v2storage[0];
+    sum += _v2storage[1] * _v2storage[1];
     return sum;
   }
 
-  /// Normalize [this].
+  /// Normalize this.
   double normalize() {
-    final double l = length;
+    final l = length;
     if (l == 0.0) {
       return 0.0;
     }
-    final double d = 1.0 / l;
+    final d = 1.0 / l;
     _v2storage[0] *= d;
     _v2storage[1] *= d;
     return l;
   }
 
-  /// Normalize [this]. Returns length of vector before normalization.
+  /// Normalize this. Returns length of vector before normalization.
   /// DEPRECATED: Use [normalize].
-  @deprecated
+  @Deprecated('Use normalize() insteaed.')
   double normalizeLength() => normalize();
 
-  /// Normalized copy of [this].
+  /// Normalized copy of this.
   Vector2 normalized() => clone()..normalize();
 
   /// Normalize vector into [out].
@@ -182,45 +182,45 @@ class Vector2 implements Vector {
     return out;
   }
 
-  /// Distance from [this] to [arg]
+  /// Distance from this to [arg]
   double distanceTo(Vector2 arg) => math.sqrt(distanceToSquared(arg));
 
-  /// Squared distance from [this] to [arg]
+  /// Squared distance from this to [arg]
   double distanceToSquared(Vector2 arg) {
-    final double dx = x - arg.x;
-    final double dy = y - arg.y;
+    final dx = x - arg.x;
+    final dy = y - arg.y;
 
     return dx * dx + dy * dy;
   }
 
-  /// Returns the angle between [this] vector and [other] in radians.
+  /// Returns the angle between this vector and [other] in radians.
   double angleTo(Vector2 other) {
-    final Float32List otherStorage = other._v2storage;
+    final otherStorage = other._v2storage;
     if (_v2storage[0] == otherStorage[0] && _v2storage[1] == otherStorage[1]) {
       return 0.0;
     }
 
-    final double d = dot(other) / (length * other.length);
+    final d = dot(other) / (length * other.length);
 
     return math.acos(d.clamp(-1.0, 1.0));
   }
 
-  /// Returns the signed angle between [this] and [other] in radians.
+  /// Returns the signed angle between this and [other] in radians.
   double angleToSigned(Vector2 other) {
-    final Float32List otherStorage = other._v2storage;
+    final otherStorage = other._v2storage;
     if (_v2storage[0] == otherStorage[0] && _v2storage[1] == otherStorage[1]) {
       return 0.0;
     }
 
-    final double s = cross(other);
-    final double c = dot(other);
+    final s = cross(other);
+    final c = dot(other);
 
     return math.atan2(s, c);
   }
 
   /// Inner product.
   double dot(Vector2 other) {
-    final Float32List otherStorage = other._v2storage;
+    final otherStorage = other._v2storage;
     double sum;
     sum = _v2storage[0] * otherStorage[0];
     sum += _v2storage[1] * otherStorage[1];
@@ -228,52 +228,52 @@ class Vector2 implements Vector {
   }
 
   ///
-  /// Transforms [this] into the product of [this] as a row vector,
+  /// Transforms this into the product of this as a row vector,
   /// postmultiplied by matrix, [arg].
   /// If [arg] is a rotation matrix, this is a computational shortcut for applying,
   /// the inverse of the transformation.
   ///
   void postmultiply(Matrix2 arg) {
-    final Float32List argStorage = arg.storage;
-    final double v0 = _v2storage[0];
-    final double v1 = _v2storage[1];
+    final argStorage = arg.storage;
+    final v0 = _v2storage[0];
+    final v1 = _v2storage[1];
     _v2storage[0] = v0 * argStorage[0] + v1 * argStorage[1];
     _v2storage[1] = v0 * argStorage[2] + v1 * argStorage[3];
   }
 
   /// Cross product.
   double cross(Vector2 other) {
-    final Float32List otherStorage = other._v2storage;
+    final otherStorage = other._v2storage;
     return _v2storage[0] * otherStorage[1] - _v2storage[1] * otherStorage[0];
   }
 
-  /// Rotate [this] by 90 degrees then scale it. Store result in [out]. Return [out].
+  /// Rotate this by 90 degrees then scale it. Store result in [out]. Return [out].
   Vector2 scaleOrthogonalInto(double scale, Vector2 out) {
     out.setValues(-scale * _v2storage[1], scale * _v2storage[0]);
     return out;
   }
 
-  /// Reflect [this].
+  /// Reflect this.
   void reflect(Vector2 normal) {
     sub(normal.scaled(2.0 * normal.dot(this)));
   }
 
-  /// Reflected copy of [this].
+  /// Reflected copy of this.
   Vector2 reflected(Vector2 normal) => clone()..reflect(normal);
 
-  /// Relative error between [this] and [correct]
+  /// Relative error between this and [correct]
   double relativeError(Vector2 correct) {
-    final double correct_norm = correct.length;
-    final double diff_norm = (this - correct).length;
+    final correct_norm = correct.length;
+    final diff_norm = (this - correct).length;
     return diff_norm / correct_norm;
   }
 
-  /// Absolute error between [this] and [correct]
+  /// Absolute error between this and [correct]
   double absoluteError(Vector2 correct) => (this - correct).length;
 
   /// True if any component is infinite.
   bool get isInfinite {
-    bool is_infinite = false;
+    var is_infinite = false;
     is_infinite = is_infinite || _v2storage[0].isInfinite;
     is_infinite = is_infinite || _v2storage[1].isInfinite;
     return is_infinite;
@@ -281,54 +281,54 @@ class Vector2 implements Vector {
 
   /// True if any component is NaN.
   bool get isNaN {
-    bool is_nan = false;
+    var is_nan = false;
     is_nan = is_nan || _v2storage[0].isNaN;
     is_nan = is_nan || _v2storage[1].isNaN;
     return is_nan;
   }
 
-  /// Add [arg] to [this].
+  /// Add [arg] to this.
   void add(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[0] = _v2storage[0] + argStorage[0];
     _v2storage[1] = _v2storage[1] + argStorage[1];
   }
 
-  /// Add [arg] scaled by [factor] to [this].
+  /// Add [arg] scaled by [factor] to this.
   void addScaled(Vector2 arg, double factor) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[0] = _v2storage[0] + argStorage[0] * factor;
     _v2storage[1] = _v2storage[1] + argStorage[1] * factor;
   }
 
-  /// Subtract [arg] from [this].
+  /// Subtract [arg] from this.
   void sub(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[0] = _v2storage[0] - argStorage[0];
     _v2storage[1] = _v2storage[1] - argStorage[1];
   }
 
-  /// Multiply entries in [this] with entries in [arg].
+  /// Multiply entries in this with entries in [arg].
   void multiply(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[0] = _v2storage[0] * argStorage[0];
     _v2storage[1] = _v2storage[1] * argStorage[1];
   }
 
-  /// Divide entries in [this] with entries in [arg].
+  /// Divide entries in this with entries in [arg].
   void divide(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[0] = _v2storage[0] / argStorage[0];
     _v2storage[1] = _v2storage[1] / argStorage[1];
   }
 
-  /// Scale [this] by [arg].
+  /// Scale this by [arg].
   void scale(double arg) {
     _v2storage[1] = _v2storage[1] * arg;
     _v2storage[0] = _v2storage[0] * arg;
   }
 
-  /// Return a copy of [this] scaled by [arg].
+  /// Return a copy of this scaled by [arg].
   Vector2 scaled(double arg) => clone()..scale(arg);
 
   /// Negate.
@@ -343,41 +343,41 @@ class Vector2 implements Vector {
     _v2storage[0] = _v2storage[0].abs();
   }
 
-  /// Clamp each entry n in [this] in the range [min[n]]-[max[n]].
+  /// Clamp each entry n in this in the range [min[n]]-[max[n]].
   void clamp(Vector2 min, Vector2 max) {
-    final Float32List minStorage = min.storage;
-    final Float32List maxStorage = max.storage;
+    final minStorage = min.storage;
+    final maxStorage = max.storage;
     _v2storage[0] =
         _v2storage[0].clamp(minStorage[0], maxStorage[0]).toDouble();
     _v2storage[1] =
         _v2storage[1].clamp(minStorage[1], maxStorage[1]).toDouble();
   }
 
-  /// Clamp entries [this] in the range [min]-[max].
+  /// Clamp entries this in the range [min]-[max].
   void clampScalar(double min, double max) {
     _v2storage[0] = _v2storage[0].clamp(min, max).toDouble();
     _v2storage[1] = _v2storage[1].clamp(min, max).toDouble();
   }
 
-  /// Floor entries in [this].
+  /// Floor entries in this.
   void floor() {
     _v2storage[0] = _v2storage[0].floorToDouble();
     _v2storage[1] = _v2storage[1].floorToDouble();
   }
 
-  /// Ceil entries in [this].
+  /// Ceil entries in this.
   void ceil() {
     _v2storage[0] = _v2storage[0].ceilToDouble();
     _v2storage[1] = _v2storage[1].ceilToDouble();
   }
 
-  /// Round entries in [this].
+  /// Round entries in this.
   void round() {
     _v2storage[0] = _v2storage[0].roundToDouble();
     _v2storage[1] = _v2storage[1].roundToDouble();
   }
 
-  /// Round entries in [this] towards zero.
+  /// Round entries in this towards zero.
   void roundToZero() {
     _v2storage[0] = _v2storage[0] < 0.0
         ? _v2storage[0].ceilToDouble()
@@ -387,37 +387,37 @@ class Vector2 implements Vector {
         : _v2storage[1].floorToDouble();
   }
 
-  /// Clone of [this].
-  Vector2 clone() => new Vector2.copy(this);
+  /// Clone of this.
+  Vector2 clone() => Vector2.copy(this);
 
-  /// Copy [this] into [arg]. Returns [arg].
+  /// Copy this into [arg]. Returns [arg].
   Vector2 copyInto(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     argStorage[1] = _v2storage[1];
     argStorage[0] = _v2storage[0];
     return arg;
   }
 
-  /// Copies [this] into [array] starting at [offset].
+  /// Copies this into [array] starting at [offset].
   void copyIntoArray(List<double> array, [int offset = 0]) {
     array[offset + 1] = _v2storage[1];
     array[offset + 0] = _v2storage[0];
   }
 
-  /// Copies elements from [array] into [this] starting at [offset].
+  /// Copies elements from [array] into this starting at [offset].
   void copyFromArray(List<double> array, [int offset = 0]) {
     _v2storage[1] = array[offset + 1];
     _v2storage[0] = array[offset + 0];
   }
 
   set xy(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[0] = argStorage[0];
     _v2storage[1] = argStorage[1];
   }
 
   set yx(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v2storage[1] = argStorage[0];
     _v2storage[0] = argStorage[1];
   }
@@ -432,50 +432,50 @@ class Vector2 implements Vector {
   set gr(Vector2 arg) => yx = arg;
   set st(Vector2 arg) => xy = arg;
   set ts(Vector2 arg) => yx = arg;
-  Vector2 get xx => new Vector2(_v2storage[0], _v2storage[0]);
-  Vector2 get xy => new Vector2(_v2storage[0], _v2storage[1]);
-  Vector2 get yx => new Vector2(_v2storage[1], _v2storage[0]);
-  Vector2 get yy => new Vector2(_v2storage[1], _v2storage[1]);
-  Vector3 get xxx => new Vector3(_v2storage[0], _v2storage[0], _v2storage[0]);
-  Vector3 get xxy => new Vector3(_v2storage[0], _v2storage[0], _v2storage[1]);
-  Vector3 get xyx => new Vector3(_v2storage[0], _v2storage[1], _v2storage[0]);
-  Vector3 get xyy => new Vector3(_v2storage[0], _v2storage[1], _v2storage[1]);
-  Vector3 get yxx => new Vector3(_v2storage[1], _v2storage[0], _v2storage[0]);
-  Vector3 get yxy => new Vector3(_v2storage[1], _v2storage[0], _v2storage[1]);
-  Vector3 get yyx => new Vector3(_v2storage[1], _v2storage[1], _v2storage[0]);
-  Vector3 get yyy => new Vector3(_v2storage[1], _v2storage[1], _v2storage[1]);
+  Vector2 get xx => Vector2(_v2storage[0], _v2storage[0]);
+  Vector2 get xy => Vector2(_v2storage[0], _v2storage[1]);
+  Vector2 get yx => Vector2(_v2storage[1], _v2storage[0]);
+  Vector2 get yy => Vector2(_v2storage[1], _v2storage[1]);
+  Vector3 get xxx => Vector3(_v2storage[0], _v2storage[0], _v2storage[0]);
+  Vector3 get xxy => Vector3(_v2storage[0], _v2storage[0], _v2storage[1]);
+  Vector3 get xyx => Vector3(_v2storage[0], _v2storage[1], _v2storage[0]);
+  Vector3 get xyy => Vector3(_v2storage[0], _v2storage[1], _v2storage[1]);
+  Vector3 get yxx => Vector3(_v2storage[1], _v2storage[0], _v2storage[0]);
+  Vector3 get yxy => Vector3(_v2storage[1], _v2storage[0], _v2storage[1]);
+  Vector3 get yyx => Vector3(_v2storage[1], _v2storage[1], _v2storage[0]);
+  Vector3 get yyy => Vector3(_v2storage[1], _v2storage[1], _v2storage[1]);
   Vector4 get xxxx =>
-      new Vector4(_v2storage[0], _v2storage[0], _v2storage[0], _v2storage[0]);
+      Vector4(_v2storage[0], _v2storage[0], _v2storage[0], _v2storage[0]);
   Vector4 get xxxy =>
-      new Vector4(_v2storage[0], _v2storage[0], _v2storage[0], _v2storage[1]);
+      Vector4(_v2storage[0], _v2storage[0], _v2storage[0], _v2storage[1]);
   Vector4 get xxyx =>
-      new Vector4(_v2storage[0], _v2storage[0], _v2storage[1], _v2storage[0]);
+      Vector4(_v2storage[0], _v2storage[0], _v2storage[1], _v2storage[0]);
   Vector4 get xxyy =>
-      new Vector4(_v2storage[0], _v2storage[0], _v2storage[1], _v2storage[1]);
+      Vector4(_v2storage[0], _v2storage[0], _v2storage[1], _v2storage[1]);
   Vector4 get xyxx =>
-      new Vector4(_v2storage[0], _v2storage[1], _v2storage[0], _v2storage[0]);
+      Vector4(_v2storage[0], _v2storage[1], _v2storage[0], _v2storage[0]);
   Vector4 get xyxy =>
-      new Vector4(_v2storage[0], _v2storage[1], _v2storage[0], _v2storage[1]);
+      Vector4(_v2storage[0], _v2storage[1], _v2storage[0], _v2storage[1]);
   Vector4 get xyyx =>
-      new Vector4(_v2storage[0], _v2storage[1], _v2storage[1], _v2storage[0]);
+      Vector4(_v2storage[0], _v2storage[1], _v2storage[1], _v2storage[0]);
   Vector4 get xyyy =>
-      new Vector4(_v2storage[0], _v2storage[1], _v2storage[1], _v2storage[1]);
+      Vector4(_v2storage[0], _v2storage[1], _v2storage[1], _v2storage[1]);
   Vector4 get yxxx =>
-      new Vector4(_v2storage[1], _v2storage[0], _v2storage[0], _v2storage[0]);
+      Vector4(_v2storage[1], _v2storage[0], _v2storage[0], _v2storage[0]);
   Vector4 get yxxy =>
-      new Vector4(_v2storage[1], _v2storage[0], _v2storage[0], _v2storage[1]);
+      Vector4(_v2storage[1], _v2storage[0], _v2storage[0], _v2storage[1]);
   Vector4 get yxyx =>
-      new Vector4(_v2storage[1], _v2storage[0], _v2storage[1], _v2storage[0]);
+      Vector4(_v2storage[1], _v2storage[0], _v2storage[1], _v2storage[0]);
   Vector4 get yxyy =>
-      new Vector4(_v2storage[1], _v2storage[0], _v2storage[1], _v2storage[1]);
+      Vector4(_v2storage[1], _v2storage[0], _v2storage[1], _v2storage[1]);
   Vector4 get yyxx =>
-      new Vector4(_v2storage[1], _v2storage[1], _v2storage[0], _v2storage[0]);
+      Vector4(_v2storage[1], _v2storage[1], _v2storage[0], _v2storage[0]);
   Vector4 get yyxy =>
-      new Vector4(_v2storage[1], _v2storage[1], _v2storage[0], _v2storage[1]);
+      Vector4(_v2storage[1], _v2storage[1], _v2storage[0], _v2storage[1]);
   Vector4 get yyyx =>
-      new Vector4(_v2storage[1], _v2storage[1], _v2storage[1], _v2storage[0]);
+      Vector4(_v2storage[1], _v2storage[1], _v2storage[1], _v2storage[0]);
   Vector4 get yyyy =>
-      new Vector4(_v2storage[1], _v2storage[1], _v2storage[1], _v2storage[1]);
+      Vector4(_v2storage[1], _v2storage[1], _v2storage[1], _v2storage[1]);
   double get r => x;
   double get g => y;
   double get s => x;

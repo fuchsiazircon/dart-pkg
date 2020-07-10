@@ -10,7 +10,7 @@ class GeometryGeneratorFlags {
   final bool tangents;
 
   GeometryGeneratorFlags(
-      {this.texCoords: true, this.normals: true, this.tangents: true});
+      {this.texCoords = true, this.normals = true, this.tangents = true});
 }
 
 abstract class GeometryGenerator {
@@ -18,54 +18,54 @@ abstract class GeometryGenerator {
   int get indexCount;
 
   MeshGeometry createGeometry(
-      {GeometryGeneratorFlags flags, List<GeometryFilter> filters}) {
-    flags ??= new GeometryGeneratorFlags();
+      {GeometryGeneratorFlags? flags, List<GeometryFilter>? filters}) {
+    flags ??= GeometryGeneratorFlags();
 
     VertexAttrib positionAttrib;
     VertexAttrib texCoordAttrib;
     VertexAttrib normalAttrib;
     VertexAttrib tangentAttrib;
 
-    Vector2List texCoordView;
-    Vector3List positionView;
-    Vector3List normalView;
+    Vector2List? texCoordView;
+    Vector3List? positionView;
+    Vector3List? normalView;
     Vector4List tangentView;
 
-    final List<VertexAttrib> attribs = <VertexAttrib>[];
+    final attribs = <VertexAttrib>[];
 
-    positionAttrib = new VertexAttrib('POSITION', 3, 'float');
+    positionAttrib = VertexAttrib('POSITION', 3, 'float');
     attribs.add(positionAttrib);
 
     if (flags.texCoords || flags.tangents) {
-      texCoordAttrib = new VertexAttrib('TEXCOORD0', 2, 'float');
+      texCoordAttrib = VertexAttrib('TEXCOORD0', 2, 'float');
       attribs.add(texCoordAttrib);
     }
 
     if (flags.normals || flags.tangents) {
-      normalAttrib = new VertexAttrib('NORMAL', 3, 'float');
+      normalAttrib = VertexAttrib('NORMAL', 3, 'float');
       attribs.add(normalAttrib);
     }
 
     if (flags.tangents) {
-      tangentAttrib = new VertexAttrib('TANGENT', 4, 'float');
+      tangentAttrib = VertexAttrib('TANGENT', 4, 'float');
       attribs.add(tangentAttrib);
     }
 
-    MeshGeometry mesh = new MeshGeometry(vertexCount, attribs)
-      ..indices = new Uint16List(indexCount);
-    generateIndices(mesh.indices);
+    var mesh = MeshGeometry(vertexCount, attribs)
+      ..indices = Uint16List(indexCount);
+    generateIndices(mesh.indices!);
 
-    VectorList<Vector> view = mesh.getViewForAttrib('POSITION');
+    var view = mesh.getViewForAttrib('POSITION');
     if (view is Vector3List) {
       positionView = view;
-      generateVertexPositions(positionView, mesh.indices);
+      generateVertexPositions(positionView, mesh.indices!);
     }
 
     if (flags.texCoords || flags.tangents) {
       view = mesh.getViewForAttrib('TEXCOORD0');
       if (view is Vector2List) {
         texCoordView = view;
-        generateVertexTexCoords(texCoordView, positionView, mesh.indices);
+        generateVertexTexCoords(texCoordView, positionView!, mesh.indices!);
       }
     }
 
@@ -73,7 +73,7 @@ abstract class GeometryGenerator {
       view = mesh.getViewForAttrib('NORMAL');
       if (view is Vector3List) {
         normalView = view;
-        generateVertexNormals(normalView, positionView, mesh.indices);
+        generateVertexNormals(normalView, positionView!, mesh.indices!);
       }
     }
 
@@ -81,13 +81,13 @@ abstract class GeometryGenerator {
       view = mesh.getViewForAttrib('TANGENT');
       if (view is Vector4List) {
         tangentView = view;
-        generateVertexTangents(
-            tangentView, positionView, normalView, texCoordView, mesh.indices);
+        generateVertexTangents(tangentView, positionView!, normalView!,
+            texCoordView!, mesh.indices!);
       }
     }
 
     if (filters != null) {
-      for (GeometryFilter filter in filters) {
+      for (var filter in filters) {
         if (filter.inplace && filter is InplaceGeometryFilter) {
           filter.filterInplace(mesh);
         } else {
@@ -105,12 +105,12 @@ abstract class GeometryGenerator {
 
   void generateVertexTexCoords(
       Vector2List texCoords, Vector3List positions, Uint16List indices) {
-    for (int i = 0; i < positions.length; ++i) {
-      final Vector3 p = positions[i];
+    for (var i = 0; i < positions.length; ++i) {
+      final p = positions[i];
 
       // These are TERRIBLE texture coords, but it's better than nothing.
       // Override this function and put better ones in place!
-      texCoords[i] = new Vector2(p.x + p.z, p.y + p.z);
+      texCoords[i] = Vector2(p.x + p.z, p.y + p.z);
     }
   }
 

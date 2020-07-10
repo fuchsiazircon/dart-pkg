@@ -1,4 +1,7 @@
-# Changelog - vector_math
+## v 2.1.0-nullsafety - June 2020
+
+- Migrate to null safety
+- Improve performance of Matrix4.decompose by reusing objects.
 
 ## v 2.0.8 - July 2018
 

@@ -8,15 +8,15 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-Future<Null> main() async {
+Future<void> main() async {
   await generateVectorMath64();
 
   print('Generated vector_math_64');
 }
 
-Future<Null> generateVectorMath64() async {
-  final Directory directory = new Directory('lib/src/vector_math_64/');
-  final File libraryFile = new File('lib/vector_math_64.dart');
+Future<void> generateVectorMath64() async {
+  final directory = Directory('lib/src/vector_math_64/');
+  final libraryFile = File('lib/vector_math_64.dart');
 
   if (await directory.exists()) {
     await directory.delete(recursive: true);
@@ -30,26 +30,26 @@ Future<Null> generateVectorMath64() async {
   await _processFile('lib/vector_math.dart');
 
   await for (FileSystemEntity f
-      in new Directory('lib/src/vector_math/').list(recursive: true)) {
+      in Directory('lib/src/vector_math/').list(recursive: true)) {
     if (f is File) {
       await _processFile(f.path);
     }
   }
 }
 
-Future<Null> _processFile(String inputFileName) async {
-  final File inputFile = new File(inputFileName);
+Future<void> _processFile(String inputFileName) async {
+  final inputFile = File(inputFileName);
 
-  final String input = await inputFile.readAsString();
-  final String output = _convertToVectorMath64(input);
+  final input = await inputFile.readAsString();
+  final output = _convertToVectorMath64(input);
 
-  final String outputFileName =
+  final outputFileName =
       inputFileName.replaceAll('vector_math', 'vector_math_64');
-  final Directory dir = new Directory(p.dirname(outputFileName));
+  final dir = Directory(p.dirname(outputFileName));
 
   await dir.create(recursive: true);
 
-  final File outputFile = new File(outputFileName);
+  final outputFile = File(outputFileName);
   await outputFile.writeAsString(output);
 }
 

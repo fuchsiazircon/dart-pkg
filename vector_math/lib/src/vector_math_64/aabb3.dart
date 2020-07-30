@@ -20,47 +20,47 @@ class Aabb3 {
 
   /// Create a new AABB with [min] and [max] set to the origin.
   Aabb3()
-      : _min = new Vector3.zero(),
-        _max = new Vector3.zero();
+      : _min = Vector3.zero(),
+        _max = Vector3.zero();
 
   /// Create a new AABB as a copy of [other].
   Aabb3.copy(Aabb3 other)
-      : _min = new Vector3.copy(other._min),
-        _max = new Vector3.copy(other._max);
+      : _min = Vector3.copy(other._min),
+        _max = Vector3.copy(other._max);
 
   /// Create a new AABB with a [min] and [max].
   Aabb3.minMax(Vector3 min, Vector3 max)
-      : _min = new Vector3.copy(min),
-        _max = new Vector3.copy(max);
+      : _min = Vector3.copy(min),
+        _max = Vector3.copy(max);
 
   /// Create a new AABB that encloses a [sphere].
-  factory Aabb3.fromSphere(Sphere sphere) => new Aabb3()..setSphere(sphere);
+  factory Aabb3.fromSphere(Sphere sphere) => Aabb3()..setSphere(sphere);
 
   /// Create a new AABB that encloses a [triangle].
   factory Aabb3.fromTriangle(Triangle triangle) =>
-      new Aabb3()..setTriangle(triangle);
+      Aabb3()..setTriangle(triangle);
 
   /// Create a new AABB that encloses a [quad].
-  factory Aabb3.fromQuad(Quad quad) => new Aabb3()..setQuad(quad);
+  factory Aabb3.fromQuad(Quad quad) => Aabb3()..setQuad(quad);
 
   /// Create a new AABB that encloses a [obb].
-  factory Aabb3.fromObb3(Obb3 obb) => new Aabb3()..setObb3(obb);
+  factory Aabb3.fromObb3(Obb3 obb) => Aabb3()..setObb3(obb);
 
   /// Create a new AABB that encloses a limited [ray] (or line segment) that has
   /// a minLimit and maxLimit.
   factory Aabb3.fromRay(Ray ray, double limitMin, double limitMax) =>
-      new Aabb3()..setRay(ray, limitMin, limitMax);
+      Aabb3()..setRay(ray, limitMin, limitMax);
 
   /// Create a new AABB with a [center] and [halfExtents].
   factory Aabb3.centerAndHalfExtents(Vector3 center, Vector3 halfExtents) =>
-      new Aabb3()..setCenterAndHalfExtents(center, halfExtents);
+      Aabb3()..setCenterAndHalfExtents(center, halfExtents);
 
-  /// Constructs [Aabb3] with a min/max [storage] that views given [buffer]
+  /// Constructs [Aabb3] with a min/max storage that views given [buffer]
   /// starting at [offset]. [offset] has to be multiple of
   /// [Float64List.bytesPerElement].
   Aabb3.fromBuffer(ByteBuffer buffer, int offset)
-      : _min = new Vector3.fromBuffer(buffer, offset),
-        _max = new Vector3.fromBuffer(
+      : _min = Vector3.fromBuffer(buffer, offset),
+        _max = Vector3.fromBuffer(
             buffer, offset + Float64List.bytesPerElement * 3);
 
   /// Set the AABB by a [center] and [halfExtents].
@@ -76,10 +76,10 @@ class Aabb3 {
   /// Set the AABB to enclose a [sphere].
   void setSphere(Sphere sphere) {
     _min
-      ..splat(-sphere._radius)
+      ..splat(-sphere.radius)
       ..add(sphere._center);
     _max
-      ..splat(sphere._radius)
+      ..splat(sphere.radius)
       ..add(sphere._center);
   }
 
@@ -125,7 +125,7 @@ class Aabb3 {
 
   /// Set the AABB to enclose a [obb].
   void setObb3(Obb3 obb) {
-    final Vector3 corner = new Vector3.zero();
+    final corner = Vector3.zero();
 
     obb.copyCorner(0, corner);
     _min.setFrom(corner);
@@ -159,25 +159,25 @@ class Aabb3 {
     ray..copyAt(_min, limitMin)..copyAt(_max, limitMax);
 
     if (_max.x < _min.x) {
-      final double temp = _max.x;
+      final temp = _max.x;
       _max.x = _min.x;
       _min.x = temp;
     }
 
     if (_max.y < _min.y) {
-      final double temp = _max.y;
+      final temp = _max.y;
       _max.y = _min.y;
       _min.y = temp;
     }
 
     if (_max.z < _min.z) {
-      final double temp = _max.z;
+      final temp = _max.z;
       _max.z = _min.z;
       _min.z = temp;
     }
   }
 
-  /// Copy the [center] and the [halfExtends] of [this].
+  /// Copy the [center] and the [halfExtents] of this.
   void copyCenterAndHalfExtents(Vector3 center, Vector3 halfExtents) {
     center
       ..setFrom(_min)
@@ -189,7 +189,7 @@ class Aabb3 {
       ..scale(0.5);
   }
 
-  /// Copy the [center] of [this].
+  /// Copy the [center] of this.
   void copyCenter(Vector3 center) {
     center
       ..setFrom(_min)
@@ -197,49 +197,50 @@ class Aabb3 {
       ..scale(0.5);
   }
 
-  /// Copy the [min] and [max] from [other] into [this].
+  /// Copy the [min] and [max] from [other] into this.
   void copyFrom(Aabb3 other) {
     _min.setFrom(other._min);
     _max.setFrom(other._max);
   }
 
-  /// Transform [this] by the transform [t].
+  static final _center = Vector3.zero();
+  static final _halfExtents = Vector3.zero();
+  void _updateCenterAndHalfExtents() =>
+      copyCenterAndHalfExtents(_center, _halfExtents);
+
+  /// Transform this by the transform [t].
   void transform(Matrix4 t) {
-    final Vector3 center = new Vector3.zero();
-    final Vector3 halfExtents = new Vector3.zero();
-    copyCenterAndHalfExtents(center, halfExtents);
+    _updateCenterAndHalfExtents();
     t
-      ..transform3(center)
-      ..absoluteRotate(halfExtents);
+      ..transform3(_center)
+      ..absoluteRotate(_halfExtents);
     _min
-      ..setFrom(center)
-      ..sub(halfExtents);
+      ..setFrom(_center)
+      ..sub(_halfExtents);
     _max
-      ..setFrom(center)
-      ..add(halfExtents);
+      ..setFrom(_center)
+      ..add(_halfExtents);
   }
 
-  /// Rotate [this] by the rotation matrix [t].
+  /// Rotate this by the rotation matrix [t].
   void rotate(Matrix4 t) {
-    final Vector3 center = new Vector3.zero();
-    final Vector3 halfExtents = new Vector3.zero();
-    copyCenterAndHalfExtents(center, halfExtents);
-    t.absoluteRotate(halfExtents);
+    _updateCenterAndHalfExtents();
+    t.absoluteRotate(_halfExtents);
     _min
-      ..setFrom(center)
-      ..sub(halfExtents);
+      ..setFrom(_center)
+      ..sub(_halfExtents);
     _max
-      ..setFrom(center)
-      ..add(halfExtents);
+      ..setFrom(_center)
+      ..add(_halfExtents);
   }
 
-  /// Create a copy of [this] that is transformed by the transform [t] and store
+  /// Create a copy of this that is transformed by the transform [t] and store
   /// it in [out].
   Aabb3 transformed(Matrix4 t, Aabb3 out) => out
     ..copyFrom(this)
     ..transform(t);
 
-  /// Create a copy of [this] that is rotated by the rotation matrix [t] and
+  /// Create a copy of this that is rotated by the rotation matrix [t] and
   /// store it in [out].
   Aabb3 rotated(Matrix4 t, Aabb3 out) => out
     ..copyFrom(this)
@@ -271,23 +272,23 @@ class Aabb3 {
     }
   }
 
-  /// Set the min and max of [this] so that [this] is a hull of [this] and
+  /// Set the min and max of this so that this is a hull of this and
   /// [other].
   void hull(Aabb3 other) {
     Vector3.min(_min, other._min, _min);
     Vector3.max(_max, other._max, _max);
   }
 
-  /// Set the min and max of [this] so that [this] contains [point].
+  /// Set the min and max of this so that this contains [point].
   void hullPoint(Vector3 point) {
     Vector3.min(_min, point, _min);
     Vector3.max(_max, point, _max);
   }
 
-  /// Return if [this] contains [other].
+  /// Return if this contains [other].
   bool containsAabb3(Aabb3 other) {
-    final Vector3 otherMax = other._max;
-    final Vector3 otherMin = other._min;
+    final otherMax = other._max;
+    final otherMin = other._min;
 
     return (_min.x < otherMin.x) &&
         (_min.y < otherMin.y) &&
@@ -297,16 +298,15 @@ class Aabb3 {
         (_max.z > otherMax.z);
   }
 
-  /// Return if [this] contains [other].
+  /// Return if this contains [other].
   bool containsSphere(Sphere other) {
-    final Vector3 boxExtends = new Vector3.all(other._radius);
-    final Aabb3 sphereBox =
-        new Aabb3.centerAndHalfExtents(other._center, boxExtends);
+    final boxExtends = Vector3.all(other.radius);
+    final sphereBox = Aabb3.centerAndHalfExtents(other._center, boxExtends);
 
     return containsAabb3(sphereBox);
   }
 
-  /// Return if [this] contains [other].
+  /// Return if this contains [other].
   bool containsVector3(Vector3 other) =>
       (_min.x < other.x) &&
       (_min.y < other.y) &&
@@ -315,16 +315,16 @@ class Aabb3 {
       (_max.y > other.y) &&
       (_max.z > other.z);
 
-  /// Return if [this] contains [other].
+  /// Return if this contains [other].
   bool containsTriangle(Triangle other) =>
       containsVector3(other._point0) &&
       containsVector3(other._point1) &&
       containsVector3(other._point2);
 
-  /// Return if [this] intersects with [other].
+  /// Return if this intersects with [other].
   bool intersectsWithAabb3(Aabb3 other) {
-    final Vector3 otherMax = other._max;
-    final Vector3 otherMin = other._min;
+    final otherMax = other._max;
+    final otherMin = other._min;
 
     return (_min.x <= otherMax.x) &&
         (_min.y <= otherMax.y) &&
@@ -334,14 +334,14 @@ class Aabb3 {
         (_max.z >= otherMin.z);
   }
 
-  /// Return if [this] intersects with [other].
+  /// Return if this intersects with [other].
   bool intersectsWithSphere(Sphere other) {
-    final Vector3 center = other._center;
-    final double radius = other._radius;
-    double d = 0.0;
-    double e = 0.0;
+    final center = other._center;
+    final radius = other.radius;
+    var d = 0.0;
+    var e = 0.0;
 
-    for (int i = 0; i < 3; ++i) {
+    for (var i = 0; i < 3; ++i) {
       if ((e = center[i] - _min[i]) < 0.0) {
         if (e < -radius) {
           return false;
@@ -362,7 +362,7 @@ class Aabb3 {
     return d <= radius * radius;
   }
 
-  /// Return if [this] intersects with [other].
+  /// Return if this intersects with [other].
   bool intersectsWithVector3(Vector3 other) =>
       (_min.x <= other.x) &&
       (_min.y <= other.y) &&
@@ -372,27 +372,27 @@ class Aabb3 {
       (_max.z >= other.z);
 
   // Avoid allocating these instance on every call to intersectsWithTriangle
-  static final Vector3 _aabbCenter = new Vector3.zero();
-  static final Vector3 _aabbHalfExtents = new Vector3.zero();
-  static final Vector3 _v0 = new Vector3.zero();
-  static final Vector3 _v1 = new Vector3.zero();
-  static final Vector3 _v2 = new Vector3.zero();
-  static final Vector3 _f0 = new Vector3.zero();
-  static final Vector3 _f1 = new Vector3.zero();
-  static final Vector3 _f2 = new Vector3.zero();
-  static final Plane _trianglePlane = new Plane();
+  static final _aabbCenter = Vector3.zero();
+  static final _aabbHalfExtents = Vector3.zero();
+  static final _v0 = Vector3.zero();
+  static final _v1 = Vector3.zero();
+  static final _v2 = Vector3.zero();
+  static final _f0 = Vector3.zero();
+  static final _f1 = Vector3.zero();
+  static final _f2 = Vector3.zero();
+  static final _trianglePlane = Plane();
 
-  static final Vector3 _u0 = new Vector3(1.0, 0.0, 0.0);
-  static final Vector3 _u1 = new Vector3(0.0, 1.0, 0.0);
-  static final Vector3 _u2 = new Vector3(0.0, 0.0, 1.0);
+  static final _u0 = Vector3(1.0, 0.0, 0.0);
+  static final _u1 = Vector3(0.0, 1.0, 0.0);
+  static final _u2 = Vector3(0.0, 0.0, 1.0);
 
-  /// Return if [this] intersects with [other].
+  /// Return if this intersects with [other].
   /// [epsilon] allows the caller to specify a custum eplsilon value that should
   /// be used for the test. If [result] is specified and an intersection is
   /// found, result is modified to contain more details about the type of
   /// intersection.
   bool intersectsWithTriangle(Triangle other,
-      {double epsilon: 1e-3, IntersectionResult result}) {
+      {double epsilon = 1e-3, IntersectionResult? result}) {
     double p0, p1, p2, r, len;
     double a;
 
@@ -435,7 +435,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p2) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u0.crossInto(_f0, result.axis);
       }
@@ -453,7 +453,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p1) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u0.crossInto(_f1, result.axis);
       }
@@ -471,7 +471,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p1) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u0.crossInto(_f2, result.axis);
       }
@@ -489,7 +489,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p2) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u1.crossInto(_f0, result.axis);
       }
@@ -507,7 +507,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p1) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u1.crossInto(_f1, result.axis);
       }
@@ -525,7 +525,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p1) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u1.crossInto(_f2, result.axis);
       }
@@ -543,7 +543,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p2) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u2.crossInto(_f0, result.axis);
       }
@@ -561,7 +561,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p1) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u2.crossInto(_f1, result.axis);
       }
@@ -579,7 +579,7 @@ class Aabb3 {
       }
 
       a = math.min(p0, p1) - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         _u2.crossInto(_f2, result.axis);
       }
@@ -592,7 +592,7 @@ class Aabb3 {
       return false;
     }
     a = math.min(_v0.x, math.min(_v1.x, _v2.x)) - _aabbHalfExtents[0];
-    if (result != null && (result._depth == null || result._depth < a)) {
+    if (result != null && (result._depth == null || (result._depth!) < a)) {
       result._depth = a;
       result.axis.setFrom(_u0);
     }
@@ -602,7 +602,7 @@ class Aabb3 {
       return false;
     }
     a = math.min(_v0.y, math.min(_v1.y, _v2.y)) - _aabbHalfExtents[1];
-    if (result != null && (result._depth == null || result._depth < a)) {
+    if (result != null && (result._depth == null || (result._depth!) < a)) {
       result._depth = a;
       result.axis.setFrom(_u1);
     }
@@ -612,7 +612,7 @@ class Aabb3 {
       return false;
     }
     a = math.min(_v0.z, math.min(_v1.z, _v2.z)) - _aabbHalfExtents[2];
-    if (result != null && (result._depth == null || result._depth < a)) {
+    if (result != null && (result._depth == null || (result._depth!) < a)) {
       result._depth = a;
       result.axis.setFrom(_u2);
     }
@@ -627,21 +627,21 @@ class Aabb3 {
     return intersectsWithPlane(_trianglePlane, result: result);
   }
 
-  /// Return if [this] intersects with [other]
-  bool intersectsWithPlane(Plane other, {IntersectionResult result}) {
+  /// Return if this intersects with [other]
+  bool intersectsWithPlane(Plane other, {IntersectionResult? result}) {
     // This line is not necessary with a (center, extents) AABB representation
     copyCenterAndHalfExtents(_aabbCenter, _aabbHalfExtents);
 
     // Compute the projection interval radius of b onto L(t) = b.c + t * p.n
-    final double r = _aabbHalfExtents[0] * other.normal[0].abs() +
+    final r = _aabbHalfExtents[0] * other.normal[0].abs() +
         _aabbHalfExtents[1] * other.normal[1].abs() +
         _aabbHalfExtents[2] * other.normal[2].abs();
     // Compute distance of box center from plane
-    final double s = other.normal.dot(_aabbCenter) - other.constant;
+    final s = other.normal.dot(_aabbCenter) - other.constant;
     // Intersection occurs when distance s falls within [-r,+r] interval
     if (s.abs() <= r) {
-      final double a = s - r;
-      if (result != null && (result._depth == null || result._depth < a)) {
+      final a = s - r;
+      if (result != null && (result._depth == null || (result._depth!) < a)) {
         result._depth = a;
         result.axis.setFrom(other.normal);
       }
@@ -652,15 +652,15 @@ class Aabb3 {
   }
 
   // Avoid allocating these instance on every call to intersectsWithTriangle
-  static final Triangle _quadTriangle0 = new Triangle();
-  static final Triangle _quadTriangle1 = new Triangle();
+  static final _quadTriangle0 = Triangle();
+  static final _quadTriangle1 = Triangle();
 
-  /// Return if [this] intersects with [other].
-  /// [epsilon] allows the caller to specify a custum eplsilon value that should
-  /// be used for the test. If [result] is specified and an intersection is
+  /// Return `true` if this intersects with [other].
+  ///
+  /// If [result] is specified and an intersection is
   /// found, result is modified to contain more details about the type of
   /// intersection.
-  bool intersectsWithQuad(Quad other, {IntersectionResult result}) {
+  bool intersectsWithQuad(Quad other, {IntersectionResult? result}) {
     other.copyTriangles(_quadTriangle0, _quadTriangle1);
 
     return intersectsWithTriangle(_quadTriangle0, result: result) ||

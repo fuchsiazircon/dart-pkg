@@ -33,21 +33,20 @@ class Frustum {
 
   /// Create a new frustum without initializing its bounds.
   Frustum()
-      : _plane0 = new Plane(),
-        _plane1 = new Plane(),
-        _plane2 = new Plane(),
-        _plane3 = new Plane(),
-        _plane4 = new Plane(),
-        _plane5 = new Plane();
+      : _plane0 = Plane(),
+        _plane1 = Plane(),
+        _plane2 = Plane(),
+        _plane3 = Plane(),
+        _plane4 = Plane(),
+        _plane5 = Plane();
 
   /// Create a new frustum as a copy of [other].
-  factory Frustum.copy(Frustum other) => new Frustum()..copyFrom(other);
+  factory Frustum.copy(Frustum other) => Frustum()..copyFrom(other);
 
   /// Create a new furstum from a [matrix].
-  factory Frustum.matrix(Matrix4 matrix) =>
-      new Frustum()..setFromMatrix(matrix);
+  factory Frustum.matrix(Matrix4 matrix) => Frustum()..setFromMatrix(matrix);
 
-  /// Copy the [other] frustum into [this].
+  /// Copy the [other] frustum into this.
   void copyFrom(Frustum other) {
     _plane0.copyFrom(other._plane0);
     _plane1.copyFrom(other._plane1);
@@ -57,13 +56,13 @@ class Frustum {
     _plane5.copyFrom(other._plane5);
   }
 
-  /// Set [this] from [matrix].
+  /// Set this from [matrix].
   void setFromMatrix(Matrix4 matrix) {
-    final Float64List me = matrix.storage;
-    final double me0 = me[0], me1 = me[1], me2 = me[2], me3 = me[3];
-    final double me4 = me[4], me5 = me[5], me6 = me[6], me7 = me[7];
-    final double me8 = me[8], me9 = me[9], me10 = me[10], me11 = me[11];
-    final double me12 = me[12], me13 = me[13], me14 = me[14], me15 = me[15];
+    final me = matrix.storage;
+    final me0 = me[0], me1 = me[1], me2 = me[2], me3 = me[3];
+    final me4 = me[4], me5 = me[5], me6 = me[6], me7 = me[7];
+    final me8 = me[8], me9 = me[9], me10 = me[10], me11 = me[11];
+    final me12 = me[12], me13 = me[13], me14 = me[14], me15 = me[15];
 
     _plane0
       ..setFromComponents(me3 - me0, me7 - me4, me11 - me8, me15 - me12)
@@ -85,7 +84,7 @@ class Frustum {
       ..normalize();
   }
 
-  /// Check if [this] contains a [point].
+  /// Check if this contains a [point].
   bool containsVector3(Vector3 point) {
     if (_plane0.distanceToVector3(point) < 0.0) {
       return false;
@@ -114,7 +113,7 @@ class Frustum {
     return true;
   }
 
-  /// Check if [this] intersects with [aabb].
+  /// Check if this intersects with [aabb].
   bool intersectsWithAabb3(Aabb3 aabb) {
     if (_intersectsWithAabb3CheckPlane(aabb, _plane0)) {
       return false;
@@ -143,10 +142,10 @@ class Frustum {
     return true;
   }
 
-  /// Check if [this] intersects with [sphere].
+  /// Check if this intersects with [sphere].
   bool intersectsWithSphere(Sphere sphere) {
-    final double negativeRadius = -sphere._radius;
-    final Vector3 center = sphere.center;
+    final negativeRadius = -sphere.radius;
+    final center = sphere.center;
 
     if (_plane0.distanceToVector3(center) < negativeRadius) {
       return false;
@@ -175,7 +174,7 @@ class Frustum {
     return true;
   }
 
-  /// Calculate the corners of a [frustum] at write them into [corner0] to
+  /// Calculate the corners of this and write them into [corner0] to
   // [corner7].
   void calculateCorners(
       Vector3 corner0,
@@ -223,14 +222,14 @@ class Frustum {
       outNz = aabb.min.z;
     }
 
-    final double d1 = plane._normal.x * outPx +
+    final d1 = plane._normal.x * outPx +
         plane._normal.y * outPy +
         plane._normal.z * outPz +
-        plane._constant;
-    final double d2 = plane._normal.x * outNx +
+        plane.constant;
+    final d2 = plane._normal.x * outNx +
         plane._normal.y * outNy +
         plane._normal.z * outNz +
-        plane._constant;
+        plane.constant;
 
     return d1 < 0 && d2 < 0;
   }

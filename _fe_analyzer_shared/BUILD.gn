@@ -5,6 +5,8 @@ import("//build/dart/dart_library.gni")
 dart_library("_fe_analyzer_shared") {
   package_name = "_fe_analyzer_shared"
 
+  language_version = "2.2"
+
   # This parameter is left empty as we don't care about analysis or exporting
   # these sources outside of the tree.
   sources = []

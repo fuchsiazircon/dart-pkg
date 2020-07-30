@@ -5,26 +5,26 @@
 part of vector_math_geometry;
 
 class RingGenerator extends GeometryGenerator {
-  double _innerRadius;
-  double _outerRadius;
-  int _segments;
-  double _thetaStart;
-  double _thetaLength;
-  bool _stripTextureCoordinates;
+  late double _innerRadius;
+  late double _outerRadius;
+  late int _segments;
+  late double _thetaStart;
+  late double _thetaLength;
+  late bool _stripTextureCoordinates;
 
   @override
   int get vertexCount => (_segments + 1) * 2;
 
   @override
-  int get indexCount => (_segments) * 3 * 2;
+  int get indexCount => _segments * 3 * 2;
 
   MeshGeometry createRing(double innerRadius, double outerRadius,
-      {GeometryGeneratorFlags flags,
-      List<GeometryFilter> filters,
-      int segments: 64,
-      double thetaStart: 0.0,
-      double thetaLength: math.pi * 2.0,
-      bool stripTextureCoordinates: true}) {
+      {GeometryGeneratorFlags? flags,
+      List<GeometryFilter>? filters,
+      int segments = 64,
+      double thetaStart = 0.0,
+      double thetaLength = math.pi * 2.0,
+      bool stripTextureCoordinates = true}) {
     _innerRadius = innerRadius;
     _outerRadius = outerRadius;
     _segments = segments;
@@ -36,10 +36,10 @@ class RingGenerator extends GeometryGenerator {
 
   @override
   void generateVertexPositions(Vector3List positions, Uint16List indices) {
-    final Vector3 v = new Vector3.zero();
-    int index = 0;
-    for (int i = 0; i <= _segments; i++) {
-      final double percent = i / _segments;
+    final v = Vector3.zero();
+    var index = 0;
+    for (var i = 0; i <= _segments; i++) {
+      final percent = i / _segments;
       v
         ..x = _innerRadius * math.cos(_thetaStart + percent * _thetaLength)
         ..z = _innerRadius * math.sin(_thetaStart + percent * _thetaLength);
@@ -58,10 +58,10 @@ class RingGenerator extends GeometryGenerator {
   void generateVertexTexCoords(
       Vector2List texCoords, Vector3List positions, Uint16List indices) {
     if (_stripTextureCoordinates) {
-      final Vector2 v = new Vector2.zero();
-      int index = 0;
-      for (int i = 0; i <= _segments; i++) {
-        final double percent = i / _segments;
+      final v = Vector2.zero();
+      var index = 0;
+      for (var i = 0; i <= _segments; i++) {
+        final percent = i / _segments;
         v
           ..x = 0.0
           ..y = percent;
@@ -74,12 +74,12 @@ class RingGenerator extends GeometryGenerator {
         index++;
       }
     } else {
-      final Vector2 v = new Vector2.zero();
-      int index = 0;
-      for (int i = 0; i <= _segments; i++) {
-        Vector3 position = positions[index];
-        double x = (position.x / (_outerRadius + 1.0)) * 0.5;
-        double y = (position.z / (_outerRadius + 1.0)) * 0.5;
+      final v = Vector2.zero();
+      var index = 0;
+      for (var i = 0; i <= _segments; i++) {
+        var position = positions[index];
+        var x = (position.x / (_outerRadius + 1.0)) * 0.5;
+        var y = (position.z / (_outerRadius + 1.0)) * 0.5;
         v
           ..x = x + 0.5
           ..y = y + 0.5;
@@ -100,9 +100,9 @@ class RingGenerator extends GeometryGenerator {
 
   @override
   void generateIndices(Uint16List indices) {
-    int index = 0;
-    final int length = _segments * 2;
-    for (int i = 0; i < length; i += 2) {
+    var index = 0;
+    final length = _segments * 2;
+    for (var i = 0; i < length; i += 2) {
       indices[index + 0] = i + 0;
       indices[index + 1] = i + 1;
       indices[index + 2] = i + 3;

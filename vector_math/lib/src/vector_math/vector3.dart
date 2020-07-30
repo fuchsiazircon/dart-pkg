@@ -39,20 +39,20 @@ class Vector3 implements Vector {
 
   /// Construct a new vector with the specified values.
   factory Vector3(double x, double y, double z) =>
-      new Vector3.zero()..setValues(x, y, z);
+      Vector3.zero()..setValues(x, y, z);
 
   /// Initialized with values from [array] starting at [offset].
   factory Vector3.array(List<double> array, [int offset = 0]) =>
-      new Vector3.zero()..copyFromArray(array, offset);
+      Vector3.zero()..copyFromArray(array, offset);
 
   /// Zero vector.
-  Vector3.zero() : _v3storage = new Float32List(3);
+  Vector3.zero() : _v3storage = Float32List(3);
 
   /// Splat [value] into all lanes of the vector.
-  factory Vector3.all(double value) => new Vector3.zero()..splat(value);
+  factory Vector3.all(double value) => Vector3.zero()..splat(value);
 
   /// Copy of [other].
-  factory Vector3.copy(Vector3 other) => new Vector3.zero()..setFrom(other);
+  factory Vector3.copy(Vector3 other) => Vector3.zero()..setFrom(other);
 
   /// Constructs Vector3 with given Float32List as [storage].
   Vector3.fromFloat32List(this._v3storage);
@@ -60,20 +60,20 @@ class Vector3 implements Vector {
   /// Constructs Vector3 with a [storage] that views given [buffer] starting at
   /// [offset]. [offset] has to be multiple of [Float32List.bytesPerElement].
   Vector3.fromBuffer(ByteBuffer buffer, int offset)
-      : _v3storage = new Float32List.view(buffer, offset, 3);
+      : _v3storage = Float32List.view(buffer, offset, 3);
 
   /// Generate random vector in the range (0, 0, 0) to (1, 1, 1). You can
   /// optionally pass your own random number generator.
-  factory Vector3.random([math.Random rng]) {
-    rng ??= new math.Random();
-    return new Vector3(rng.nextDouble(), rng.nextDouble(), rng.nextDouble());
+  factory Vector3.random([math.Random? rng]) {
+    rng ??= math.Random();
+    return Vector3(rng.nextDouble(), rng.nextDouble(), rng.nextDouble());
   }
 
   /// Set the values of the vector.
-  void setValues(double x_, double y_, double z_) {
-    _v3storage[0] = x_;
-    _v3storage[1] = y_;
-    _v3storage[2] = z_;
+  void setValues(double x, double y, double z) {
+    _v3storage[0] = x;
+    _v3storage[1] = y;
+    _v3storage[2] = z;
   }
 
   /// Zero vector.
@@ -85,7 +85,7 @@ class Vector3 implements Vector {
 
   /// Set the values by copying them from [other].
   void setFrom(Vector3 other) {
-    final Float32List otherStorage = other._v3storage;
+    final otherStorage = other._v3storage;
     _v3storage[0] = otherStorage[0];
     _v3storage[1] = otherStorage[1];
     _v3storage[2] = otherStorage[2];
@@ -104,7 +104,7 @@ class Vector3 implements Vector {
 
   /// Check if two vectors are the same.
   @override
-  bool operator ==(Object other) =>
+  bool operator ==(Object? other) =>
       (other is Vector3) &&
       (_v3storage[0] == other._v3storage[0]) &&
       (_v3storage[1] == other._v3storage[1]) &&
@@ -142,7 +142,7 @@ class Vector3 implements Vector {
     if (value == 0.0) {
       setZero();
     } else {
-      double l = length;
+      var l = length;
       if (l == 0.0) {
         return;
       }
@@ -159,32 +159,32 @@ class Vector3 implements Vector {
   /// Length squared.
   double get length2 {
     double sum;
-    sum = (_v3storage[0] * _v3storage[0]);
-    sum += (_v3storage[1] * _v3storage[1]);
-    sum += (_v3storage[2] * _v3storage[2]);
+    sum = _v3storage[0] * _v3storage[0];
+    sum += _v3storage[1] * _v3storage[1];
+    sum += _v3storage[2] * _v3storage[2];
     return sum;
   }
 
-  /// Normalizes [this].
+  /// Normalizes this.
   double normalize() {
-    final double l = length;
+    final l = length;
     if (l == 0.0) {
       return 0.0;
     }
-    final double d = 1.0 / l;
+    final d = 1.0 / l;
     _v3storage[0] *= d;
     _v3storage[1] *= d;
     _v3storage[2] *= d;
     return l;
   }
 
-  /// Normalize [this]. Returns length of vector before normalization.
+  /// Normalize this. Returns length of vector before normalization.
   /// DEPRCATED: Use [normalize].
-  @deprecated
+  @Deprecated('Use normalize() insteaed.')
   double normalizeLength() => normalize();
 
-  /// Normalizes copy of [this].
-  Vector3 normalized() => new Vector3.copy(this)..normalize();
+  /// Normalizes copy of this.
+  Vector3 normalized() => Vector3.copy(this)..normalize();
 
   /// Normalize vector into [out].
   Vector3 normalizeInto(Vector3 out) {
@@ -194,46 +194,46 @@ class Vector3 implements Vector {
     return out;
   }
 
-  /// Distance from [this] to [arg]
+  /// Distance from this to [arg]
   double distanceTo(Vector3 arg) => math.sqrt(distanceToSquared(arg));
 
-  /// Squared distance from [this] to [arg]
+  /// Squared distance from this to [arg]
   double distanceToSquared(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
-    final double dx = _v3storage[0] - argStorage[0];
-    final double dy = _v3storage[1] - argStorage[1];
-    final double dz = _v3storage[2] - argStorage[2];
+    final argStorage = arg._v3storage;
+    final dx = _v3storage[0] - argStorage[0];
+    final dy = _v3storage[1] - argStorage[1];
+    final dz = _v3storage[2] - argStorage[2];
 
     return dx * dx + dy * dy + dz * dz;
   }
 
-  /// Returns the angle between [this] vector and [other] in radians.
+  /// Returns the angle between this vector and [other] in radians.
   double angleTo(Vector3 other) {
-    final Float32List otherStorage = other._v3storage;
+    final otherStorage = other._v3storage;
     if (_v3storage[0] == otherStorage[0] &&
         _v3storage[1] == otherStorage[1] &&
         _v3storage[2] == otherStorage[2]) {
       return 0.0;
     }
 
-    final double d = dot(other) / (length * other.length);
+    final d = dot(other) / (length * other.length);
 
     return math.acos(d.clamp(-1.0, 1.0));
   }
 
-  /// Returns the signed angle between [this] and [other] around [normal]
+  /// Returns the signed angle between this and [other] around [normal]
   /// in radians.
   double angleToSigned(Vector3 other, Vector3 normal) {
-    final double angle = angleTo(other);
-    final Vector3 c = cross(other);
-    final double d = c.dot(normal);
+    final angle = angleTo(other);
+    final c = cross(other);
+    final d = c.dot(normal);
 
     return d < 0.0 ? -angle : angle;
   }
 
   /// Inner product.
   double dot(Vector3 other) {
-    final Float32List otherStorage = other._v3storage;
+    final otherStorage = other._v3storage;
     double sum;
     sum = _v3storage[0] * otherStorage[0];
     sum += _v3storage[1] * otherStorage[1];
@@ -241,15 +241,15 @@ class Vector3 implements Vector {
     return sum;
   }
 
-  /// Transforms [this] into the product of [this] as a row vector,
+  /// Transforms this into the product of this as a row vector,
   /// postmultiplied by matrix, [arg].
   /// If [arg] is a rotation matrix, this is a computational shortcut for applying,
   /// the inverse of the transformation.
   void postmultiply(Matrix3 arg) {
-    final Float32List argStorage = arg.storage;
-    final double v0 = _v3storage[0];
-    final double v1 = _v3storage[1];
-    final double v2 = _v3storage[2];
+    final argStorage = arg.storage;
+    final v0 = _v3storage[0];
+    final v1 = _v3storage[1];
+    final v2 = _v3storage[2];
 
     _v3storage[0] =
         v0 * argStorage[0] + v1 * argStorage[1] + v2 * argStorage[2];
@@ -261,47 +261,47 @@ class Vector3 implements Vector {
 
   /// Cross product.
   Vector3 cross(Vector3 other) {
-    final double _x = _v3storage[0];
-    final double _y = _v3storage[1];
-    final double _z = _v3storage[2];
-    final Float32List otherStorage = other._v3storage;
-    final double ox = otherStorage[0];
-    final double oy = otherStorage[1];
-    final double oz = otherStorage[2];
-    return new Vector3(_y * oz - _z * oy, _z * ox - _x * oz, _x * oy - _y * ox);
+    final _x = _v3storage[0];
+    final _y = _v3storage[1];
+    final _z = _v3storage[2];
+    final otherStorage = other._v3storage;
+    final ox = otherStorage[0];
+    final oy = otherStorage[1];
+    final oz = otherStorage[2];
+    return Vector3(_y * oz - _z * oy, _z * ox - _x * oz, _x * oy - _y * ox);
   }
 
   /// Cross product. Stores result in [out].
   Vector3 crossInto(Vector3 other, Vector3 out) {
-    final double x = _v3storage[0];
-    final double y = _v3storage[1];
-    final double z = _v3storage[2];
-    final Float32List otherStorage = other._v3storage;
-    final double ox = otherStorage[0];
-    final double oy = otherStorage[1];
-    final double oz = otherStorage[2];
-    final Float32List outStorage = out._v3storage;
+    final x = _v3storage[0];
+    final y = _v3storage[1];
+    final z = _v3storage[2];
+    final otherStorage = other._v3storage;
+    final ox = otherStorage[0];
+    final oy = otherStorage[1];
+    final oz = otherStorage[2];
+    final outStorage = out._v3storage;
     outStorage[0] = y * oz - z * oy;
     outStorage[1] = z * ox - x * oz;
     outStorage[2] = x * oy - y * ox;
     return out;
   }
 
-  /// Reflect [this].
+  /// Reflect this.
   void reflect(Vector3 normal) {
     sub(normal.scaled(2.0 * normal.dot(this)));
   }
 
-  /// Reflected copy of [this].
+  /// Reflected copy of this.
   Vector3 reflected(Vector3 normal) => clone()..reflect(normal);
 
-  /// Projects [this] using the projection matrix [arg]
+  /// Projects this using the projection matrix [arg]
   void applyProjection(Matrix4 arg) {
-    final Float32List argStorage = arg.storage;
-    final double x = _v3storage[0];
-    final double y = _v3storage[1];
-    final double z = _v3storage[2];
-    final double d = 1.0 /
+    final argStorage = arg.storage;
+    final x = _v3storage[0];
+    final y = _v3storage[1];
+    final z = _v3storage[2];
+    final d = 1.0 /
         (argStorage[3] * x +
             argStorage[7] * y +
             argStorage[11] * z +
@@ -325,34 +325,34 @@ class Vector3 implements Vector {
 
   /// Applies a rotation specified by [axis] and [angle].
   void applyAxisAngle(Vector3 axis, double angle) {
-    applyQuaternion(new Quaternion.axisAngle(axis, angle));
+    applyQuaternion(Quaternion.axisAngle(axis, angle));
   }
 
   /// Applies a quaternion transform.
   void applyQuaternion(Quaternion arg) {
-    final Float32List argStorage = arg._qStorage;
-    final double v0 = _v3storage[0];
-    final double v1 = _v3storage[1];
-    final double v2 = _v3storage[2];
-    final double qx = argStorage[0];
-    final double qy = argStorage[1];
-    final double qz = argStorage[2];
-    final double qw = argStorage[3];
-    final double ix = qw * v0 + qy * v2 - qz * v1;
-    final double iy = qw * v1 + qz * v0 - qx * v2;
-    final double iz = qw * v2 + qx * v1 - qy * v0;
-    final double iw = -qx * v0 - qy * v1 - qz * v2;
+    final argStorage = arg._qStorage;
+    final v0 = _v3storage[0];
+    final v1 = _v3storage[1];
+    final v2 = _v3storage[2];
+    final qx = argStorage[0];
+    final qy = argStorage[1];
+    final qz = argStorage[2];
+    final qw = argStorage[3];
+    final ix = qw * v0 + qy * v2 - qz * v1;
+    final iy = qw * v1 + qz * v0 - qx * v2;
+    final iz = qw * v2 + qx * v1 - qy * v0;
+    final iw = -qx * v0 - qy * v1 - qz * v2;
     _v3storage[0] = ix * qw + iw * -qx + iy * -qz - iz * -qy;
     _v3storage[1] = iy * qw + iw * -qy + iz * -qx - ix * -qz;
     _v3storage[2] = iz * qw + iw * -qz + ix * -qy - iy * -qx;
   }
 
-  /// Multiplies [this] by [arg].
+  /// Multiplies this by [arg].
   void applyMatrix3(Matrix3 arg) {
-    final Float32List argStorage = arg.storage;
-    final double v0 = _v3storage[0];
-    final double v1 = _v3storage[1];
-    final double v2 = _v3storage[2];
+    final argStorage = arg.storage;
+    final v0 = _v3storage[0];
+    final v1 = _v3storage[1];
+    final v2 = _v3storage[2];
     _v3storage[0] =
         argStorage[0] * v0 + argStorage[3] * v1 + argStorage[6] * v2;
     _v3storage[1] =
@@ -361,13 +361,13 @@ class Vector3 implements Vector {
         argStorage[2] * v0 + argStorage[5] * v1 + argStorage[8] * v2;
   }
 
-  /// Multiplies [this] by a 4x3 subset of [arg]. Expects [arg] to be an affine
+  /// Multiplies this by a 4x3 subset of [arg]. Expects [arg] to be an affine
   /// transformation matrix.
   void applyMatrix4(Matrix4 arg) {
-    final Float32List argStorage = arg.storage;
-    final double v0 = _v3storage[0];
-    final double v1 = _v3storage[1];
-    final double v2 = _v3storage[2];
+    final argStorage = arg.storage;
+    final v0 = _v3storage[0];
+    final v1 = _v3storage[1];
+    final v2 = _v3storage[2];
     _v3storage[0] = argStorage[0] * v0 +
         argStorage[4] * v1 +
         argStorage[8] * v2 +
@@ -382,19 +382,19 @@ class Vector3 implements Vector {
         argStorage[14];
   }
 
-  /// Relative error between [this] and [correct]
+  /// Relative error between this and [correct]
   double relativeError(Vector3 correct) {
-    final double correct_norm = correct.length;
-    final double diff_norm = (this - correct).length;
+    final correct_norm = correct.length;
+    final diff_norm = (this - correct).length;
     return diff_norm / correct_norm;
   }
 
-  /// Absolute error between [this] and [correct]
+  /// Absolute error between this and [correct]
   double absoluteError(Vector3 correct) => (this - correct).length;
 
   /// True if any component is infinite.
   bool get isInfinite {
-    bool is_infinite = false;
+    var is_infinite = false;
     is_infinite = is_infinite || _v3storage[0].isInfinite;
     is_infinite = is_infinite || _v3storage[1].isInfinite;
     is_infinite = is_infinite || _v3storage[2].isInfinite;
@@ -403,64 +403,64 @@ class Vector3 implements Vector {
 
   /// True if any component is NaN.
   bool get isNaN {
-    bool is_nan = false;
-    is_nan = is_nan || _v3storage[0].isNaN;
-    is_nan = is_nan || _v3storage[1].isNaN;
-    is_nan = is_nan || _v3storage[2].isNaN;
-    return is_nan;
+    var isNan = false;
+    isNan = isNan || _v3storage[0].isNaN;
+    isNan = isNan || _v3storage[1].isNaN;
+    isNan = isNan || _v3storage[2].isNaN;
+    return isNan;
   }
 
-  /// Add [arg] to [this].
+  /// Add [arg] to this.
   void add(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = _v3storage[0] + argStorage[0];
     _v3storage[1] = _v3storage[1] + argStorage[1];
     _v3storage[2] = _v3storage[2] + argStorage[2];
   }
 
-  /// Add [arg] scaled by [factor] to [this].
+  /// Add [arg] scaled by [factor] to this.
   void addScaled(Vector3 arg, double factor) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = _v3storage[0] + argStorage[0] * factor;
     _v3storage[1] = _v3storage[1] + argStorage[1] * factor;
     _v3storage[2] = _v3storage[2] + argStorage[2] * factor;
   }
 
-  /// Subtract [arg] from [this].
+  /// Subtract [arg] from this.
   void sub(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = _v3storage[0] - argStorage[0];
     _v3storage[1] = _v3storage[1] - argStorage[1];
     _v3storage[2] = _v3storage[2] - argStorage[2];
   }
 
-  /// Multiply entries in [this] with entries in [arg].
+  /// Multiply entries in this with entries in [arg].
   void multiply(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = _v3storage[0] * argStorage[0];
     _v3storage[1] = _v3storage[1] * argStorage[1];
     _v3storage[2] = _v3storage[2] * argStorage[2];
   }
 
-  /// Divide entries in [this] with entries in [arg].
+  /// Divide entries in this with entries in [arg].
   void divide(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = _v3storage[0] / argStorage[0];
     _v3storage[1] = _v3storage[1] / argStorage[1];
     _v3storage[2] = _v3storage[2] / argStorage[2];
   }
 
-  /// Scale [this].
+  /// Scale this.
   void scale(double arg) {
     _v3storage[2] = _v3storage[2] * arg;
     _v3storage[1] = _v3storage[1] * arg;
     _v3storage[0] = _v3storage[0] * arg;
   }
 
-  /// Create a copy of [this] and scale it by [arg].
+  /// Create a copy of this and scale it by [arg].
   Vector3 scaled(double arg) => clone()..scale(arg);
 
-  /// Negate [this].
+  /// Negate this.
   void negate() {
     _v3storage[2] = -_v3storage[2];
     _v3storage[1] = -_v3storage[1];
@@ -474,10 +474,10 @@ class Vector3 implements Vector {
     _v3storage[2] = _v3storage[2].abs();
   }
 
-  /// Clamp each entry n in [this] in the range [min[n]]-[max[n]].
+  /// Clamp each entry n in this in the range [min[n]]-[max[n]].
   void clamp(Vector3 min, Vector3 max) {
-    final Float32List minStorage = min.storage;
-    final Float32List maxStorage = max.storage;
+    final minStorage = min.storage;
+    final maxStorage = max.storage;
     _v3storage[0] =
         _v3storage[0].clamp(minStorage[0], maxStorage[0]).toDouble();
     _v3storage[1] =
@@ -486,35 +486,35 @@ class Vector3 implements Vector {
         _v3storage[2].clamp(minStorage[2], maxStorage[2]).toDouble();
   }
 
-  /// Clamp entries in [this] in the range [min]-[max].
+  /// Clamp entries in this in the range [min]-[max].
   void clampScalar(double min, double max) {
     _v3storage[0] = _v3storage[0].clamp(min, max).toDouble();
     _v3storage[1] = _v3storage[1].clamp(min, max).toDouble();
     _v3storage[2] = _v3storage[2].clamp(min, max).toDouble();
   }
 
-  /// Floor entries in [this].
+  /// Floor entries in this.
   void floor() {
     _v3storage[0] = _v3storage[0].floorToDouble();
     _v3storage[1] = _v3storage[1].floorToDouble();
     _v3storage[2] = _v3storage[2].floorToDouble();
   }
 
-  /// Ceil entries in [this].
+  /// Ceil entries in this.
   void ceil() {
     _v3storage[0] = _v3storage[0].ceilToDouble();
     _v3storage[1] = _v3storage[1].ceilToDouble();
     _v3storage[2] = _v3storage[2].ceilToDouble();
   }
 
-  /// Round entries in [this].
+  /// Round entries in this.
   void round() {
     _v3storage[0] = _v3storage[0].roundToDouble();
     _v3storage[1] = _v3storage[1].roundToDouble();
     _v3storage[2] = _v3storage[2].roundToDouble();
   }
 
-  /// Round entries in [this] towards zero.
+  /// Round entries in this towards zero.
   void roundToZero() {
     _v3storage[0] = _v3storage[0] < 0.0
         ? _v3storage[0].ceilToDouble()
@@ -527,26 +527,26 @@ class Vector3 implements Vector {
         : _v3storage[2].floorToDouble();
   }
 
-  /// Clone of [this].
-  Vector3 clone() => new Vector3.copy(this);
+  /// Clone of this.
+  Vector3 clone() => Vector3.copy(this);
 
-  /// Copy [this] into [arg].
+  /// Copy this into [arg].
   Vector3 copyInto(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     argStorage[0] = _v3storage[0];
     argStorage[1] = _v3storage[1];
     argStorage[2] = _v3storage[2];
     return arg;
   }
 
-  /// Copies [this] into [array] starting at [offset].
+  /// Copies this into [array] starting at [offset].
   void copyIntoArray(List<double> array, [int offset = 0]) {
     array[offset + 2] = _v3storage[2];
     array[offset + 1] = _v3storage[1];
     array[offset + 0] = _v3storage[0];
   }
 
-  /// Copies elements from [array] into [this] starting at [offset].
+  /// Copies elements from [array] into this starting at [offset].
   void copyFromArray(List<double> array, [int offset = 0]) {
     _v3storage[2] = array[offset + 2];
     _v3storage[1] = array[offset + 1];
@@ -554,78 +554,78 @@ class Vector3 implements Vector {
   }
 
   set xy(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v3storage[0] = argStorage[0];
     _v3storage[1] = argStorage[1];
   }
 
   set xz(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v3storage[0] = argStorage[0];
     _v3storage[2] = argStorage[1];
   }
 
   set yx(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v3storage[1] = argStorage[0];
     _v3storage[0] = argStorage[1];
   }
 
   set yz(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v3storage[1] = argStorage[0];
     _v3storage[2] = argStorage[1];
   }
 
   set zx(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v3storage[2] = argStorage[0];
     _v3storage[0] = argStorage[1];
   }
 
   set zy(Vector2 arg) {
-    final Float32List argStorage = arg._v2storage;
+    final argStorage = arg._v2storage;
     _v3storage[2] = argStorage[0];
     _v3storage[1] = argStorage[1];
   }
 
   set xyz(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = argStorage[0];
     _v3storage[1] = argStorage[1];
     _v3storage[2] = argStorage[2];
   }
 
   set xzy(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[0] = argStorage[0];
     _v3storage[2] = argStorage[1];
     _v3storage[1] = argStorage[2];
   }
 
   set yxz(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[1] = argStorage[0];
     _v3storage[0] = argStorage[1];
     _v3storage[2] = argStorage[2];
   }
 
   set yzx(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[1] = argStorage[0];
     _v3storage[2] = argStorage[1];
     _v3storage[0] = argStorage[2];
   }
 
   set zxy(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[2] = argStorage[0];
     _v3storage[0] = argStorage[1];
     _v3storage[1] = argStorage[2];
   }
 
   set zyx(Vector3 arg) {
-    final Float32List argStorage = arg._v3storage;
+    final argStorage = arg._v3storage;
     _v3storage[2] = argStorage[0];
     _v3storage[1] = argStorage[1];
     _v3storage[0] = argStorage[2];
@@ -664,204 +664,204 @@ class Vector3 implements Vector {
   set tps(Vector3 arg) => yzx = arg;
   set pst(Vector3 arg) => zxy = arg;
   set pts(Vector3 arg) => zyx = arg;
-  Vector2 get xx => new Vector2(_v3storage[0], _v3storage[0]);
-  Vector2 get xy => new Vector2(_v3storage[0], _v3storage[1]);
-  Vector2 get xz => new Vector2(_v3storage[0], _v3storage[2]);
-  Vector2 get yx => new Vector2(_v3storage[1], _v3storage[0]);
-  Vector2 get yy => new Vector2(_v3storage[1], _v3storage[1]);
-  Vector2 get yz => new Vector2(_v3storage[1], _v3storage[2]);
-  Vector2 get zx => new Vector2(_v3storage[2], _v3storage[0]);
-  Vector2 get zy => new Vector2(_v3storage[2], _v3storage[1]);
-  Vector2 get zz => new Vector2(_v3storage[2], _v3storage[2]);
-  Vector3 get xxx => new Vector3(_v3storage[0], _v3storage[0], _v3storage[0]);
-  Vector3 get xxy => new Vector3(_v3storage[0], _v3storage[0], _v3storage[1]);
-  Vector3 get xxz => new Vector3(_v3storage[0], _v3storage[0], _v3storage[2]);
-  Vector3 get xyx => new Vector3(_v3storage[0], _v3storage[1], _v3storage[0]);
-  Vector3 get xyy => new Vector3(_v3storage[0], _v3storage[1], _v3storage[1]);
-  Vector3 get xyz => new Vector3(_v3storage[0], _v3storage[1], _v3storage[2]);
-  Vector3 get xzx => new Vector3(_v3storage[0], _v3storage[2], _v3storage[0]);
-  Vector3 get xzy => new Vector3(_v3storage[0], _v3storage[2], _v3storage[1]);
-  Vector3 get xzz => new Vector3(_v3storage[0], _v3storage[2], _v3storage[2]);
-  Vector3 get yxx => new Vector3(_v3storage[1], _v3storage[0], _v3storage[0]);
-  Vector3 get yxy => new Vector3(_v3storage[1], _v3storage[0], _v3storage[1]);
-  Vector3 get yxz => new Vector3(_v3storage[1], _v3storage[0], _v3storage[2]);
-  Vector3 get yyx => new Vector3(_v3storage[1], _v3storage[1], _v3storage[0]);
-  Vector3 get yyy => new Vector3(_v3storage[1], _v3storage[1], _v3storage[1]);
-  Vector3 get yyz => new Vector3(_v3storage[1], _v3storage[1], _v3storage[2]);
-  Vector3 get yzx => new Vector3(_v3storage[1], _v3storage[2], _v3storage[0]);
-  Vector3 get yzy => new Vector3(_v3storage[1], _v3storage[2], _v3storage[1]);
-  Vector3 get yzz => new Vector3(_v3storage[1], _v3storage[2], _v3storage[2]);
-  Vector3 get zxx => new Vector3(_v3storage[2], _v3storage[0], _v3storage[0]);
-  Vector3 get zxy => new Vector3(_v3storage[2], _v3storage[0], _v3storage[1]);
-  Vector3 get zxz => new Vector3(_v3storage[2], _v3storage[0], _v3storage[2]);
-  Vector3 get zyx => new Vector3(_v3storage[2], _v3storage[1], _v3storage[0]);
-  Vector3 get zyy => new Vector3(_v3storage[2], _v3storage[1], _v3storage[1]);
-  Vector3 get zyz => new Vector3(_v3storage[2], _v3storage[1], _v3storage[2]);
-  Vector3 get zzx => new Vector3(_v3storage[2], _v3storage[2], _v3storage[0]);
-  Vector3 get zzy => new Vector3(_v3storage[2], _v3storage[2], _v3storage[1]);
-  Vector3 get zzz => new Vector3(_v3storage[2], _v3storage[2], _v3storage[2]);
+  Vector2 get xx => Vector2(_v3storage[0], _v3storage[0]);
+  Vector2 get xy => Vector2(_v3storage[0], _v3storage[1]);
+  Vector2 get xz => Vector2(_v3storage[0], _v3storage[2]);
+  Vector2 get yx => Vector2(_v3storage[1], _v3storage[0]);
+  Vector2 get yy => Vector2(_v3storage[1], _v3storage[1]);
+  Vector2 get yz => Vector2(_v3storage[1], _v3storage[2]);
+  Vector2 get zx => Vector2(_v3storage[2], _v3storage[0]);
+  Vector2 get zy => Vector2(_v3storage[2], _v3storage[1]);
+  Vector2 get zz => Vector2(_v3storage[2], _v3storage[2]);
+  Vector3 get xxx => Vector3(_v3storage[0], _v3storage[0], _v3storage[0]);
+  Vector3 get xxy => Vector3(_v3storage[0], _v3storage[0], _v3storage[1]);
+  Vector3 get xxz => Vector3(_v3storage[0], _v3storage[0], _v3storage[2]);
+  Vector3 get xyx => Vector3(_v3storage[0], _v3storage[1], _v3storage[0]);
+  Vector3 get xyy => Vector3(_v3storage[0], _v3storage[1], _v3storage[1]);
+  Vector3 get xyz => Vector3(_v3storage[0], _v3storage[1], _v3storage[2]);
+  Vector3 get xzx => Vector3(_v3storage[0], _v3storage[2], _v3storage[0]);
+  Vector3 get xzy => Vector3(_v3storage[0], _v3storage[2], _v3storage[1]);
+  Vector3 get xzz => Vector3(_v3storage[0], _v3storage[2], _v3storage[2]);
+  Vector3 get yxx => Vector3(_v3storage[1], _v3storage[0], _v3storage[0]);
+  Vector3 get yxy => Vector3(_v3storage[1], _v3storage[0], _v3storage[1]);
+  Vector3 get yxz => Vector3(_v3storage[1], _v3storage[0], _v3storage[2]);
+  Vector3 get yyx => Vector3(_v3storage[1], _v3storage[1], _v3storage[0]);
+  Vector3 get yyy => Vector3(_v3storage[1], _v3storage[1], _v3storage[1]);
+  Vector3 get yyz => Vector3(_v3storage[1], _v3storage[1], _v3storage[2]);
+  Vector3 get yzx => Vector3(_v3storage[1], _v3storage[2], _v3storage[0]);
+  Vector3 get yzy => Vector3(_v3storage[1], _v3storage[2], _v3storage[1]);
+  Vector3 get yzz => Vector3(_v3storage[1], _v3storage[2], _v3storage[2]);
+  Vector3 get zxx => Vector3(_v3storage[2], _v3storage[0], _v3storage[0]);
+  Vector3 get zxy => Vector3(_v3storage[2], _v3storage[0], _v3storage[1]);
+  Vector3 get zxz => Vector3(_v3storage[2], _v3storage[0], _v3storage[2]);
+  Vector3 get zyx => Vector3(_v3storage[2], _v3storage[1], _v3storage[0]);
+  Vector3 get zyy => Vector3(_v3storage[2], _v3storage[1], _v3storage[1]);
+  Vector3 get zyz => Vector3(_v3storage[2], _v3storage[1], _v3storage[2]);
+  Vector3 get zzx => Vector3(_v3storage[2], _v3storage[2], _v3storage[0]);
+  Vector3 get zzy => Vector3(_v3storage[2], _v3storage[2], _v3storage[1]);
+  Vector3 get zzz => Vector3(_v3storage[2], _v3storage[2], _v3storage[2]);
   Vector4 get xxxx =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[0], _v3storage[0]);
   Vector4 get xxxy =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[0], _v3storage[1]);
   Vector4 get xxxz =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[0], _v3storage[2]);
   Vector4 get xxyx =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[1], _v3storage[0]);
   Vector4 get xxyy =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[1], _v3storage[1]);
   Vector4 get xxyz =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[1], _v3storage[2]);
   Vector4 get xxzx =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[2], _v3storage[0]);
   Vector4 get xxzy =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[2], _v3storage[1]);
   Vector4 get xxzz =>
-      new Vector4(_v3storage[0], _v3storage[0], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[0], _v3storage[2], _v3storage[2]);
   Vector4 get xyxx =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[0], _v3storage[0]);
   Vector4 get xyxy =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[0], _v3storage[1]);
   Vector4 get xyxz =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[0], _v3storage[2]);
   Vector4 get xyyx =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[1], _v3storage[0]);
   Vector4 get xyyy =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[1], _v3storage[1]);
   Vector4 get xyyz =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[1], _v3storage[2]);
   Vector4 get xyzx =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[2], _v3storage[0]);
   Vector4 get xyzy =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[2], _v3storage[1]);
   Vector4 get xyzz =>
-      new Vector4(_v3storage[0], _v3storage[1], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[1], _v3storage[2], _v3storage[2]);
   Vector4 get xzxx =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[0], _v3storage[0]);
   Vector4 get xzxy =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[0], _v3storage[1]);
   Vector4 get xzxz =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[0], _v3storage[2]);
   Vector4 get xzyx =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[1], _v3storage[0]);
   Vector4 get xzyy =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[1], _v3storage[1]);
   Vector4 get xzyz =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[1], _v3storage[2]);
   Vector4 get xzzx =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[2], _v3storage[0]);
   Vector4 get xzzy =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[2], _v3storage[1]);
   Vector4 get xzzz =>
-      new Vector4(_v3storage[0], _v3storage[2], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[0], _v3storage[2], _v3storage[2], _v3storage[2]);
   Vector4 get yxxx =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[0], _v3storage[0]);
   Vector4 get yxxy =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[0], _v3storage[1]);
   Vector4 get yxxz =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[0], _v3storage[2]);
   Vector4 get yxyx =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[1], _v3storage[0]);
   Vector4 get yxyy =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[1], _v3storage[1]);
   Vector4 get yxyz =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[1], _v3storage[2]);
   Vector4 get yxzx =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[2], _v3storage[0]);
   Vector4 get yxzy =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[2], _v3storage[1]);
   Vector4 get yxzz =>
-      new Vector4(_v3storage[1], _v3storage[0], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[0], _v3storage[2], _v3storage[2]);
   Vector4 get yyxx =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[0], _v3storage[0]);
   Vector4 get yyxy =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[0], _v3storage[1]);
   Vector4 get yyxz =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[0], _v3storage[2]);
   Vector4 get yyyx =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[1], _v3storage[0]);
   Vector4 get yyyy =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[1], _v3storage[1]);
   Vector4 get yyyz =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[1], _v3storage[2]);
   Vector4 get yyzx =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[2], _v3storage[0]);
   Vector4 get yyzy =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[2], _v3storage[1]);
   Vector4 get yyzz =>
-      new Vector4(_v3storage[1], _v3storage[1], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[1], _v3storage[2], _v3storage[2]);
   Vector4 get yzxx =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[0], _v3storage[0]);
   Vector4 get yzxy =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[0], _v3storage[1]);
   Vector4 get yzxz =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[0], _v3storage[2]);
   Vector4 get yzyx =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[1], _v3storage[0]);
   Vector4 get yzyy =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[1], _v3storage[1]);
   Vector4 get yzyz =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[1], _v3storage[2]);
   Vector4 get yzzx =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[2], _v3storage[0]);
   Vector4 get yzzy =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[2], _v3storage[1]);
   Vector4 get yzzz =>
-      new Vector4(_v3storage[1], _v3storage[2], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[1], _v3storage[2], _v3storage[2], _v3storage[2]);
   Vector4 get zxxx =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[0], _v3storage[0]);
   Vector4 get zxxy =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[0], _v3storage[1]);
   Vector4 get zxxz =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[0], _v3storage[2]);
   Vector4 get zxyx =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[1], _v3storage[0]);
   Vector4 get zxyy =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[1], _v3storage[1]);
   Vector4 get zxyz =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[1], _v3storage[2]);
   Vector4 get zxzx =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[2], _v3storage[0]);
   Vector4 get zxzy =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[2], _v3storage[1]);
   Vector4 get zxzz =>
-      new Vector4(_v3storage[2], _v3storage[0], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[0], _v3storage[2], _v3storage[2]);
   Vector4 get zyxx =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[0], _v3storage[0]);
   Vector4 get zyxy =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[0], _v3storage[1]);
   Vector4 get zyxz =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[0], _v3storage[2]);
   Vector4 get zyyx =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[1], _v3storage[0]);
   Vector4 get zyyy =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[1], _v3storage[1]);
   Vector4 get zyyz =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[1], _v3storage[2]);
   Vector4 get zyzx =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[2], _v3storage[0]);
   Vector4 get zyzy =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[2], _v3storage[1]);
   Vector4 get zyzz =>
-      new Vector4(_v3storage[2], _v3storage[1], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[1], _v3storage[2], _v3storage[2]);
   Vector4 get zzxx =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[0], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[0], _v3storage[0]);
   Vector4 get zzxy =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[0], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[0], _v3storage[1]);
   Vector4 get zzxz =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[0], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[0], _v3storage[2]);
   Vector4 get zzyx =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[1], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[1], _v3storage[0]);
   Vector4 get zzyy =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[1], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[1], _v3storage[1]);
   Vector4 get zzyz =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[1], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[1], _v3storage[2]);
   Vector4 get zzzx =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[2], _v3storage[0]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[2], _v3storage[0]);
   Vector4 get zzzy =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[2], _v3storage[1]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[2], _v3storage[1]);
   Vector4 get zzzz =>
-      new Vector4(_v3storage[2], _v3storage[2], _v3storage[2], _v3storage[2]);
+      Vector4(_v3storage[2], _v3storage[2], _v3storage[2], _v3storage[2]);
   double get r => x;
   double get g => y;
   double get b => z;

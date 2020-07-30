@@ -5,6 +5,8 @@ import("//build/dart/dart_library.gni")
 dart_library("json_schema") {
   package_name = "json_schema"
 
+  language_version = "1.8"
+
   # This parameter is left empty as we don't care about analysis or exporting
   # these sources outside of the tree.
   sources = []

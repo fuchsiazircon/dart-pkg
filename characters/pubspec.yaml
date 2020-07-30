@@ -1,10 +1,13 @@
 name: characters
-version: 1.0.0
+version: 1.1.0-nullsafety
 description: String replacement with operations that are Unicode/grapheme cluster aware.
 homepage: https://www.github.com/dart-lang/characters
 
 environment:
-  sdk: ">=2.6.0 <3.0.0"
+  # This must remain a tight constraint (only allow dev versions) until nnbd is
+  # stable.
+  sdk: '>=2.9.0-18.0 <2.9.0'
+
 dev_dependencies:
   test: "^1.6.0"
   pedantic: ^1.9.0

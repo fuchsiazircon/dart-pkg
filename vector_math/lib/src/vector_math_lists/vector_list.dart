@@ -20,7 +20,7 @@ abstract class VectorList<T extends Vector> {
   Float32List get buffer => _buffer;
 
   static int _listLength(int offset, int stride, int vectorLength, int length) {
-    final int width = stride == 0 ? vectorLength : stride;
+    final width = stride == 0 ? vectorLength : stride;
     return offset + width * length;
   }
 
@@ -32,10 +32,10 @@ abstract class VectorList<T extends Vector> {
         _offset = offset,
         _stride = stride == 0 ? vectorLength : stride,
         _length = length,
-        _buffer = new Float32List(
+        _buffer = Float32List(
             VectorList._listLength(offset, stride, vectorLength, length)) {
     if (_stride < _vectorLength) {
-      throw new ArgumentError('Stride cannot be smaller than the vector size.');
+      throw ArgumentError('Stride cannot be smaller than the vector size.');
     }
   }
 
@@ -48,12 +48,12 @@ abstract class VectorList<T extends Vector> {
         _offset = offset,
         _stride = stride == 0 ? vectorLength : stride,
         _length = list.length,
-        _buffer = new Float32List(
+        _buffer = Float32List(
             offset + list.length * (stride == 0 ? vectorLength : stride)) {
     if (_stride < _vectorLength) {
-      throw new ArgumentError('Stride cannot be smaller than the vector size.');
+      throw ArgumentError('Stride cannot be smaller than the vector size.');
     }
-    for (int i = 0; i < _length; i++) {
+    for (var i = 0; i < _length; i++) {
       store(i, list[i]);
     }
   }
@@ -70,7 +70,7 @@ abstract class VectorList<T extends Vector> {
             (stride == 0 ? vectorLength : stride),
         _buffer = buffer {
     if (_stride < _vectorLength) {
-      throw new ArgumentError('Stride cannot be smaller than the vector size.');
+      throw ArgumentError('Stride cannot be smaller than the vector size.');
     }
   }
 
@@ -88,15 +88,15 @@ abstract class VectorList<T extends Vector> {
   /// Copy a range of [count] vectors beginning at [srcOffset] from [src] into
   /// this list starting at [offset].
   void copy(VectorList<T> src,
-      {int srcOffset: 0, int offset: 0, int count: 0}) {
+      {int srcOffset = 0, int offset = 0, int count = 0}) {
     if (count == 0) {
       count = math.min(length - offset, src.length - srcOffset);
     }
-    final int minVectorLength = math.min(_vectorLength, src._vectorLength);
-    for (int i = 0; i < count; i++) {
-      int index = _vectorIndexToBufferIndex(i + offset);
-      int srcIndex = src._vectorIndexToBufferIndex(i + srcOffset);
-      for (int j = 0; j < minVectorLength; j++) {
+    final minVectorLength = math.min(_vectorLength, src._vectorLength);
+    for (var i = 0; i < count; i++) {
+      var index = _vectorIndexToBufferIndex(i + offset);
+      var srcIndex = src._vectorIndexToBufferIndex(i + srcOffset);
+      for (var j = 0; j < minVectorLength; j++) {
         _buffer[index++] = src._buffer[srcIndex++];
       }
     }
@@ -104,7 +104,7 @@ abstract class VectorList<T extends Vector> {
 
   /// Retrieves the vector at [index].
   T operator [](int index) {
-    final T r = newVector();
+    final r = newVector();
     load(index, r);
     return r;
   }

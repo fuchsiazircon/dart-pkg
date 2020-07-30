@@ -1,3 +1,12 @@
+# 4.3.1
+
+- Fixed a bug where hot-reload forced all lazy-loaded providers to be computed.
+
+# 4.3.0
+
+- Added `ReassembleHandler` interface, for objects to implement so that
+  `provider` let them handle hot-reload.
+
 # 4.2.0
 
 - Added a `builder` parameter on `MultiProvider` (thansk to @joaomarcos96):

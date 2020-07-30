@@ -29,30 +29,30 @@ class Obb3 {
 
   /// Create a new OBB with erverything set to zero.
   Obb3()
-      : _center = new Vector3.zero(),
-        _halfExtents = new Vector3.zero(),
-        _axis0 = new Vector3(1.0, 0.0, 0.0),
-        _axis1 = new Vector3(0.0, 1.0, 0.0),
-        _axis2 = new Vector3(0.0, 0.0, 1.0);
+      : _center = Vector3.zero(),
+        _halfExtents = Vector3.zero(),
+        _axis0 = Vector3(1.0, 0.0, 0.0),
+        _axis1 = Vector3(0.0, 1.0, 0.0),
+        _axis2 = Vector3(0.0, 0.0, 1.0);
 
   /// Create a new OBB as a copy of [other].
   Obb3.copy(Obb3 other)
-      : _center = new Vector3.copy(other._center),
-        _halfExtents = new Vector3.copy(other._halfExtents),
-        _axis0 = new Vector3.copy(other._axis0),
-        _axis1 = new Vector3.copy(other._axis1),
-        _axis2 = new Vector3.copy(other._axis2);
+      : _center = Vector3.copy(other._center),
+        _halfExtents = Vector3.copy(other._halfExtents),
+        _axis0 = Vector3.copy(other._axis0),
+        _axis1 = Vector3.copy(other._axis1),
+        _axis2 = Vector3.copy(other._axis2);
 
   /// Create a new OBB using [center], [halfExtents] and axis.
   Obb3.centerExtentsAxes(Vector3 center, Vector3 halfExtents, Vector3 axis0,
       Vector3 axis1, Vector3 axis2)
-      : _center = new Vector3.copy(center),
-        _halfExtents = new Vector3.copy(halfExtents),
-        _axis0 = new Vector3.copy(axis0),
-        _axis1 = new Vector3.copy(axis1),
-        _axis2 = new Vector3.copy(axis2);
+      : _center = Vector3.copy(center),
+        _halfExtents = Vector3.copy(halfExtents),
+        _axis0 = Vector3.copy(axis0),
+        _axis1 = Vector3.copy(axis1),
+        _axis2 = Vector3.copy(axis2);
 
-  /// Copy from [other] into [this].
+  /// Copy from [other] into this.
   void copyFrom(Obb3 other) {
     _center.setFrom(other._center);
     _halfExtents.setFrom(other._halfExtents);
@@ -61,7 +61,7 @@ class Obb3 {
     _axis2.setFrom(other._axis2);
   }
 
-  /// Copy from [this] into [other].
+  /// Copy from this into [other].
   void copyInto(Obb3 other) {
     other._center.setFrom(_center);
     other._halfExtents.setFrom(_halfExtents);
@@ -70,19 +70,19 @@ class Obb3 {
     other._axis2.setFrom(_axis2);
   }
 
-  /// Reset the rotation of [this].
+  /// Reset the rotation of this.
   void resetRotation() {
     _axis0.setValues(1.0, 0.0, 0.0);
     _axis1.setValues(0.0, 1.0, 0.0);
     _axis2.setValues(0.0, 0.0, 1.0);
   }
 
-  /// Translate [this] by [offset].
+  /// Translate this by [offset].
   void translate(Vector3 offset) {
     _center.add(offset);
   }
 
-  /// Rotate [this] by the rotation matrix [t].
+  /// Rotate this by the rotation matrix [t].
   void rotate(Matrix3 t) {
     t
       ..transform(_axis0..scale(_halfExtents.x))
@@ -95,7 +95,7 @@ class Obb3 {
       ..z = _axis2.normalize();
   }
 
-  /// Transform [this] by the transform [t].
+  /// Transform this by the transform [t].
   void transform(Matrix4 t) {
     t
       ..transform3(_center)
@@ -169,11 +169,11 @@ class Obb3 {
 
   /// Find the closest point [q] on the OBB to the point [p] and store it in [q].
   void closestPointTo(Vector3 p, Vector3 q) {
-    final Vector3 d = p - _center;
+    final d = p - _center;
 
     q.setFrom(_center);
 
-    double dist = d.dot(_axis0);
+    var dist = d.dot(_axis0);
     dist = dist.clamp(-_halfExtents.x, _halfExtents.x).toDouble();
     q.addScaled(_axis0, dist);
 
@@ -187,11 +187,11 @@ class Obb3 {
   }
 
   // Avoid allocating these instance on every call to intersectsWithObb3
-  static final Matrix3 _r = new Matrix3.zero();
-  static final Matrix3 _absR = new Matrix3.zero();
-  static final Vector3 _t = new Vector3.zero();
+  static final _r = Matrix3.zero();
+  static final _absR = Matrix3.zero();
+  static final _t = Vector3.zero();
 
-  /// Check for intersection between [this] and [other].
+  /// Check for intersection between this and [other].
   bool intersectsWithObb3(Obb3 other, [double epsilon = 1e-3]) {
     // Compute rotation matrix expressing other in this's coordinate frame
     _r
@@ -216,8 +216,8 @@ class Obb3 {
     // Compute common subexpressions. Add in an epsilon term to
     // counteract arithmetic errors when two edges are parallel and
     // their cross product is (near) null.
-    for (int i = 0; i < 3; i++) {
-      for (int j = 0; j < 3; j++) {
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 3; j++) {
         _absR.setEntry(i, j, _r.entry(i, j).abs() + epsilon);
       }
     }
@@ -226,7 +226,7 @@ class Obb3 {
     double rb;
 
     // Test axes L = A0, L = A1, L = A2
-    for (int i = 0; i < 3; i++) {
+    for (var i = 0; i < 3; i++) {
       ra = _halfExtents[i];
       rb = other._halfExtents[0] * _absR.entry(i, 0) +
           other._halfExtents[1] * _absR.entry(i, 1) +
@@ -238,7 +238,7 @@ class Obb3 {
     }
 
     // Test axes L = B0, L = B1, L = B2
-    for (int i = 0; i < 3; i++) {
+    for (var i = 0; i < 3; i++) {
       ra = _halfExtents[0] * _absR.entry(0, i) +
           _halfExtents[1] * _absR.entry(1, i) +
           _halfExtents[2] * _absR.entry(2, i);
@@ -339,12 +339,12 @@ class Obb3 {
   }
 
   // Avoid allocating these instance on every call to intersectsWithTriangle
-  static final Triangle _triangle = new Triangle();
-  static final Aabb3 _aabb3 = new Aabb3();
-  static final Vector3 _zeroVector = new Vector3.zero();
+  static final _triangle = Triangle();
+  static final _aabb3 = Aabb3();
+  static final _zeroVector = Vector3.zero();
 
-  /// Return if [this] intersects with [other]
-  bool intersectsWithTriangle(Triangle other, {IntersectionResult result}) {
+  /// Return if this intersects with [other]
+  bool intersectsWithTriangle(Triangle other, {IntersectionResult? result}) {
     _triangle.copyFrom(other);
 
     _triangle.point0
@@ -366,9 +366,9 @@ class Obb3 {
   }
 
   // Avoid allocating these instance on every call to intersectsWithVector3
-  static final Vector3 _vector = new Vector3.zero();
+  static final _vector = Vector3.zero();
 
-  /// Return if [this] intersects with [other]
+  /// Return if this intersects with [other]
   bool intersectsWithVector3(Vector3 other) {
     _vector
       ..setFrom(other)
@@ -381,11 +381,11 @@ class Obb3 {
   }
 
   // Avoid allocating these instance on every call to intersectsWithTriangle
-  static final Triangle _quadTriangle0 = new Triangle();
-  static final Triangle _quadTriangle1 = new Triangle();
+  static final _quadTriangle0 = Triangle();
+  static final _quadTriangle1 = Triangle();
 
-  /// Return if [this] intersects with [other]
-  bool intersectsWithQuad(Quad other, {IntersectionResult result}) {
+  /// Return if this intersects with [other]
+  bool intersectsWithQuad(Quad other, {IntersectionResult? result}) {
     other.copyTriangles(_quadTriangle0, _quadTriangle1);
 
     return intersectsWithTriangle(_quadTriangle0, result: result) ||

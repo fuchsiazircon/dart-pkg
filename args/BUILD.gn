@@ -5,6 +5,8 @@ import("//build/dart/dart_library.gni")
 dart_library("args") {
   package_name = "args"
 
+  language_version = "2.3"
+
   # This parameter is left empty as we don't care about analysis or exporting
   # these sources outside of the tree.
   sources = []

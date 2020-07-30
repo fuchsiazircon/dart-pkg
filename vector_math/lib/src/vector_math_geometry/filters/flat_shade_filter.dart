@@ -7,53 +7,49 @@ part of vector_math_geometry;
 class FlatShadeFilter extends GeometryFilter {
   @override
   List<VertexAttrib> get requires =>
-      <VertexAttrib>[new VertexAttrib('POSITION', 3, 'float')];
+      <VertexAttrib>[VertexAttrib('POSITION', 3, 'float')];
 
   @override
   List<VertexAttrib> get generates =>
-      <VertexAttrib>[new VertexAttrib('NORMAL', 3, 'float')];
+      <VertexAttrib>[VertexAttrib('NORMAL', 3, 'float')];
 
   @override
   MeshGeometry filter(MeshGeometry mesh) {
-    final List<VertexAttrib> newAttribs =
-        new List<VertexAttrib>.from(mesh.attribs, growable: true);
+    final newAttribs = List<VertexAttrib>.from(mesh.attribs);
 
     if (mesh.getAttrib('NORMAL') == null) {
-      newAttribs.add(new VertexAttrib('NORMAL', 3, 'float'));
+      newAttribs.add(VertexAttrib('NORMAL', 3, 'float'));
     }
 
-    final MeshGeometry output =
-        new MeshGeometry(mesh.triangleVertexCount, newAttribs);
+    final output = MeshGeometry(mesh.triangleVertexCount, newAttribs);
 
-    final Vector3 p0 = new Vector3.zero(),
-        p1 = new Vector3.zero(),
-        p2 = new Vector3.zero();
+    final p0 = Vector3.zero(), p1 = Vector3.zero(), p2 = Vector3.zero();
 
-    final VectorList<Vector> srcPosition = mesh.getViewForAttrib('POSITION');
-    final VectorList<Vector> destPosition = output.getViewForAttrib('POSITION');
-    final VectorList<Vector> normals = output.getViewForAttrib('NORMAL');
+    final srcPosition = mesh.getViewForAttrib('POSITION');
+    final destPosition = output.getViewForAttrib('POSITION');
+    final normals = output.getViewForAttrib('NORMAL');
 
     if (srcPosition is! Vector3List ||
         destPosition is! Vector3List ||
         normals is! Vector3List) {
-      return null;
+      throw UnimplementedError();
     }
 
-    final List<VectorList<Vector>> srcAttribs = <VectorList<Vector>>[];
-    final List<VectorList<Vector>> destAttribs = <VectorList<Vector>>[];
-    for (VertexAttrib attrib in mesh.attribs) {
+    final srcAttribs = <VectorList<Vector>>[];
+    final destAttribs = <VectorList<Vector>>[];
+    for (var attrib in mesh.attribs) {
       if (attrib.name == 'POSITION' || attrib.name == 'NORMAL') {
         continue;
       }
 
-      srcAttribs.add(mesh.getViewForAttrib(attrib.name));
-      destAttribs.add(output.getViewForAttrib(attrib.name));
+      srcAttribs.add(mesh.getViewForAttrib(attrib.name)!);
+      destAttribs.add(output.getViewForAttrib(attrib.name)!);
     }
 
-    for (int i = 0; i < output.length; i += 3) {
-      final int i0 = mesh.indices[i];
-      final int i1 = mesh.indices[i + 1];
-      final int i2 = mesh.indices[i + 2];
+    for (var i = 0; i < output.length; i += 3) {
+      final i0 = mesh.indices![i];
+      final i1 = mesh.indices![i + 1];
+      final i2 = mesh.indices![i + 2];
 
       srcPosition..load(i0, p0)..load(i1, p1)..load(i2, p2);
 
@@ -71,7 +67,7 @@ class FlatShadeFilter extends GeometryFilter {
       normals[i + 2] = p0;
 
       // Copy the remaining attributes over
-      for (int j = 0; j < srcAttribs.length; ++j) {
+      for (var j = 0; j < srcAttribs.length; ++j) {
         destAttribs[j][i] = srcAttribs[j][i0];
         destAttribs[j][i + 1] = srcAttribs[j][i1];
         destAttribs[j][i + 2] = srcAttribs[j][i2];

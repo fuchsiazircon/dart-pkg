@@ -11,107 +11,108 @@ part 'src/tree_base.dart';
 part 'src/tree_printer.dart';
 
 abstract class VisitorBase {
-  visitCalcTerm(CalcTerm node);
-  visitCssComment(CssComment node);
-  visitCommentDefinition(CommentDefinition node);
-  visitStyleSheet(StyleSheet node);
-  visitNoOp(NoOp node);
-  visitTopLevelProduction(TopLevelProduction node);
-  visitDirective(Directive node);
-  visitDocumentDirective(DocumentDirective node);
-  visitSupportsDirective(SupportsDirective node);
-  visitSupportsConditionInParens(SupportsConditionInParens node);
-  visitSupportsNegation(SupportsNegation node);
-  visitSupportsConjunction(SupportsConjunction node);
-  visitSupportsDisjunction(SupportsDisjunction node);
-  visitViewportDirective(ViewportDirective node);
-  visitMediaExpression(MediaExpression node);
-  visitMediaQuery(MediaQuery node);
-  visitMediaDirective(MediaDirective node);
-  visitHostDirective(HostDirective node);
-  visitPageDirective(PageDirective node);
-  visitCharsetDirective(CharsetDirective node);
-  visitImportDirective(ImportDirective node);
-  visitKeyFrameDirective(KeyFrameDirective node);
-  visitKeyFrameBlock(KeyFrameBlock node);
-  visitFontFaceDirective(FontFaceDirective node);
-  visitStyletDirective(StyletDirective node);
-  visitNamespaceDirective(NamespaceDirective node);
-  visitVarDefinitionDirective(VarDefinitionDirective node);
-  visitMixinDefinition(MixinDefinition node);
-  visitMixinRulesetDirective(MixinRulesetDirective node);
-  visitMixinDeclarationDirective(MixinDeclarationDirective node);
-  visitIncludeDirective(IncludeDirective node);
-  visitContentDirective(ContentDirective node);
+  dynamic visitCalcTerm(CalcTerm node);
+  dynamic visitCssComment(CssComment node);
+  dynamic visitCommentDefinition(CommentDefinition node);
+  dynamic visitStyleSheet(StyleSheet node);
+  dynamic visitNoOp(NoOp node);
+  dynamic visitTopLevelProduction(TopLevelProduction node);
+  dynamic visitDirective(Directive node);
+  dynamic visitDocumentDirective(DocumentDirective node);
+  dynamic visitSupportsDirective(SupportsDirective node);
+  dynamic visitSupportsConditionInParens(SupportsConditionInParens node);
+  dynamic visitSupportsNegation(SupportsNegation node);
+  dynamic visitSupportsConjunction(SupportsConjunction node);
+  dynamic visitSupportsDisjunction(SupportsDisjunction node);
+  dynamic visitViewportDirective(ViewportDirective node);
+  dynamic visitMediaExpression(MediaExpression node);
+  dynamic visitMediaQuery(MediaQuery node);
+  dynamic visitMediaDirective(MediaDirective node);
+  dynamic visitHostDirective(HostDirective node);
+  dynamic visitPageDirective(PageDirective node);
+  dynamic visitCharsetDirective(CharsetDirective node);
+  dynamic visitImportDirective(ImportDirective node);
+  dynamic visitKeyFrameDirective(KeyFrameDirective node);
+  dynamic visitKeyFrameBlock(KeyFrameBlock node);
+  dynamic visitFontFaceDirective(FontFaceDirective node);
+  dynamic visitStyletDirective(StyletDirective node);
+  dynamic visitNamespaceDirective(NamespaceDirective node);
+  dynamic visitVarDefinitionDirective(VarDefinitionDirective node);
+  dynamic visitMixinDefinition(MixinDefinition node);
+  dynamic visitMixinRulesetDirective(MixinRulesetDirective node);
+  dynamic visitMixinDeclarationDirective(MixinDeclarationDirective node);
+  dynamic visitIncludeDirective(IncludeDirective node);
+  dynamic visitContentDirective(ContentDirective node);
 
-  visitRuleSet(RuleSet node);
-  visitDeclarationGroup(DeclarationGroup node);
-  visitMarginGroup(MarginGroup node);
-  visitDeclaration(Declaration node);
-  visitVarDefinition(VarDefinition node);
-  visitIncludeMixinAtDeclaration(IncludeMixinAtDeclaration node);
-  visitExtendDeclaration(ExtendDeclaration node);
-  visitSelectorGroup(SelectorGroup node);
-  visitSelector(Selector node);
-  visitSimpleSelectorSequence(SimpleSelectorSequence node);
-  visitSimpleSelector(SimpleSelector node);
-  visitElementSelector(ElementSelector node);
-  visitNamespaceSelector(NamespaceSelector node);
-  visitAttributeSelector(AttributeSelector node);
-  visitIdSelector(IdSelector node);
-  visitClassSelector(ClassSelector node);
-  visitPseudoClassSelector(PseudoClassSelector node);
-  visitPseudoElementSelector(PseudoElementSelector node);
-  visitPseudoClassFunctionSelector(PseudoClassFunctionSelector node);
-  visitPseudoElementFunctionSelector(PseudoElementFunctionSelector node);
-  visitNegationSelector(NegationSelector node);
-  visitSelectorExpression(SelectorExpression node);
+  dynamic visitRuleSet(RuleSet node);
+  dynamic visitDeclarationGroup(DeclarationGroup node);
+  dynamic visitMarginGroup(MarginGroup node);
+  dynamic visitDeclaration(Declaration node);
+  dynamic visitVarDefinition(VarDefinition node);
+  dynamic visitIncludeMixinAtDeclaration(IncludeMixinAtDeclaration node);
+  dynamic visitExtendDeclaration(ExtendDeclaration node);
+  dynamic visitSelectorGroup(SelectorGroup node);
+  dynamic visitSelector(Selector node);
+  dynamic visitSimpleSelectorSequence(SimpleSelectorSequence node);
+  dynamic visitSimpleSelector(SimpleSelector node);
+  dynamic visitElementSelector(ElementSelector node);
+  dynamic visitNamespaceSelector(NamespaceSelector node);
+  dynamic visitAttributeSelector(AttributeSelector node);
+  dynamic visitIdSelector(IdSelector node);
+  dynamic visitClassSelector(ClassSelector node);
+  dynamic visitPseudoClassSelector(PseudoClassSelector node);
+  dynamic visitPseudoElementSelector(PseudoElementSelector node);
+  dynamic visitPseudoClassFunctionSelector(PseudoClassFunctionSelector node);
+  dynamic visitPseudoElementFunctionSelector(
+      PseudoElementFunctionSelector node);
+  dynamic visitNegationSelector(NegationSelector node);
+  dynamic visitSelectorExpression(SelectorExpression node);
 
-  visitUnicodeRangeTerm(UnicodeRangeTerm node);
-  visitLiteralTerm(LiteralTerm node);
-  visitHexColorTerm(HexColorTerm node);
-  visitNumberTerm(NumberTerm node);
-  visitUnitTerm(UnitTerm node);
-  visitLengthTerm(LengthTerm node);
-  visitPercentageTerm(PercentageTerm node);
-  visitEmTerm(EmTerm node);
-  visitExTerm(ExTerm node);
-  visitAngleTerm(AngleTerm node);
-  visitTimeTerm(TimeTerm node);
-  visitFreqTerm(FreqTerm node);
-  visitFractionTerm(FractionTerm node);
-  visitUriTerm(UriTerm node);
-  visitResolutionTerm(ResolutionTerm node);
-  visitChTerm(ChTerm node);
-  visitRemTerm(RemTerm node);
-  visitViewportTerm(ViewportTerm node);
-  visitFunctionTerm(FunctionTerm node);
-  visitGroupTerm(GroupTerm node);
-  visitItemTerm(ItemTerm node);
-  visitIE8Term(IE8Term node);
-  visitOperatorSlash(OperatorSlash node);
-  visitOperatorComma(OperatorComma node);
-  visitOperatorPlus(OperatorPlus node);
-  visitOperatorMinus(OperatorMinus node);
-  visitVarUsage(VarUsage node);
+  dynamic visitUnicodeRangeTerm(UnicodeRangeTerm node);
+  dynamic visitLiteralTerm(LiteralTerm node);
+  dynamic visitHexColorTerm(HexColorTerm node);
+  dynamic visitNumberTerm(NumberTerm node);
+  dynamic visitUnitTerm(UnitTerm node);
+  dynamic visitLengthTerm(LengthTerm node);
+  dynamic visitPercentageTerm(PercentageTerm node);
+  dynamic visitEmTerm(EmTerm node);
+  dynamic visitExTerm(ExTerm node);
+  dynamic visitAngleTerm(AngleTerm node);
+  dynamic visitTimeTerm(TimeTerm node);
+  dynamic visitFreqTerm(FreqTerm node);
+  dynamic visitFractionTerm(FractionTerm node);
+  dynamic visitUriTerm(UriTerm node);
+  dynamic visitResolutionTerm(ResolutionTerm node);
+  dynamic visitChTerm(ChTerm node);
+  dynamic visitRemTerm(RemTerm node);
+  dynamic visitViewportTerm(ViewportTerm node);
+  dynamic visitFunctionTerm(FunctionTerm node);
+  dynamic visitGroupTerm(GroupTerm node);
+  dynamic visitItemTerm(ItemTerm node);
+  dynamic visitIE8Term(IE8Term node);
+  dynamic visitOperatorSlash(OperatorSlash node);
+  dynamic visitOperatorComma(OperatorComma node);
+  dynamic visitOperatorPlus(OperatorPlus node);
+  dynamic visitOperatorMinus(OperatorMinus node);
+  dynamic visitVarUsage(VarUsage node);
 
-  visitExpressions(Expressions node);
-  visitBinaryExpression(BinaryExpression node);
-  visitUnaryExpression(UnaryExpression node);
+  dynamic visitExpressions(Expressions node);
+  dynamic visitBinaryExpression(BinaryExpression node);
+  dynamic visitUnaryExpression(UnaryExpression node);
 
-  visitIdentifier(Identifier node);
-  visitWildcard(Wildcard node);
-  visitThisOperator(ThisOperator node);
-  visitNegation(Negation node);
+  dynamic visitIdentifier(Identifier node);
+  dynamic visitWildcard(Wildcard node);
+  dynamic visitThisOperator(ThisOperator node);
+  dynamic visitNegation(Negation node);
 
-  visitDartStyleExpression(DartStyleExpression node);
-  visitFontExpression(FontExpression node);
-  visitBoxExpression(BoxExpression node);
-  visitMarginExpression(MarginExpression node);
-  visitBorderExpression(BorderExpression node);
-  visitHeightExpression(HeightExpression node);
-  visitPaddingExpression(PaddingExpression node);
-  visitWidthExpression(WidthExpression node);
+  dynamic visitDartStyleExpression(DartStyleExpression node);
+  dynamic visitFontExpression(FontExpression node);
+  dynamic visitBoxExpression(BoxExpression node);
+  dynamic visitMarginExpression(MarginExpression node);
+  dynamic visitBorderExpression(BorderExpression node);
+  dynamic visitHeightExpression(HeightExpression node);
+  dynamic visitPaddingExpression(PaddingExpression node);
+  dynamic visitWidthExpression(WidthExpression node);
 }
 
 /// Base vistor class for the style sheet AST.
@@ -126,77 +127,96 @@ class Visitor implements VisitorBase {
     }
   }
 
-  visitTree(StyleSheet tree) => visitStyleSheet(tree);
+  dynamic visitTree(StyleSheet tree) => visitStyleSheet(tree);
 
-  visitStyleSheet(StyleSheet ss) {
+  @override
+  dynamic visitStyleSheet(StyleSheet ss) {
     _visitNodeList(ss.topLevels);
   }
 
-  visitNoOp(NoOp node) {}
+  @override
+  dynamic visitNoOp(NoOp node) {}
 
-  visitTopLevelProduction(TopLevelProduction node) {}
+  @override
+  dynamic visitTopLevelProduction(TopLevelProduction node) {}
 
-  visitDirective(Directive node) {}
+  @override
+  dynamic visitDirective(Directive node) {}
 
-  visitCalcTerm(CalcTerm node) {
+  @override
+  dynamic visitCalcTerm(CalcTerm node) {
     visitLiteralTerm(node);
     visitLiteralTerm(node.expr);
   }
 
-  visitCssComment(CssComment node) {}
+  @override
+  dynamic visitCssComment(CssComment node) {}
 
-  visitCommentDefinition(CommentDefinition node) {}
+  @override
+  dynamic visitCommentDefinition(CommentDefinition node) {}
 
-  visitMediaExpression(MediaExpression node) {
+  @override
+  dynamic visitMediaExpression(MediaExpression node) {
     visitExpressions(node.exprs);
   }
 
-  visitMediaQuery(MediaQuery node) {
+  @override
+  dynamic visitMediaQuery(MediaQuery node) {
     for (var mediaExpr in node.expressions) {
       visitMediaExpression(mediaExpr);
     }
   }
 
-  visitDocumentDirective(DocumentDirective node) {
+  @override
+  dynamic visitDocumentDirective(DocumentDirective node) {
     _visitNodeList(node.functions);
     _visitNodeList(node.groupRuleBody);
   }
 
-  visitSupportsDirective(SupportsDirective node) {
+  @override
+  dynamic visitSupportsDirective(SupportsDirective node) {
     node.condition.visit(this);
     _visitNodeList(node.groupRuleBody);
   }
 
-  visitSupportsConditionInParens(SupportsConditionInParens node) {
+  @override
+  dynamic visitSupportsConditionInParens(SupportsConditionInParens node) {
     node.condition.visit(this);
   }
 
-  visitSupportsNegation(SupportsNegation node) {
+  @override
+  dynamic visitSupportsNegation(SupportsNegation node) {
     node.condition.visit(this);
   }
 
-  visitSupportsConjunction(SupportsConjunction node) {
+  @override
+  dynamic visitSupportsConjunction(SupportsConjunction node) {
     _visitNodeList(node.conditions);
   }
 
-  visitSupportsDisjunction(SupportsDisjunction node) {
+  @override
+  dynamic visitSupportsDisjunction(SupportsDisjunction node) {
     _visitNodeList(node.conditions);
   }
 
-  visitViewportDirective(ViewportDirective node) {
+  @override
+  dynamic visitViewportDirective(ViewportDirective node) {
     node.declarations.visit(this);
   }
 
-  visitMediaDirective(MediaDirective node) {
+  @override
+  dynamic visitMediaDirective(MediaDirective node) {
     _visitNodeList(node.mediaQueries);
     _visitNodeList(node.rules);
   }
 
-  visitHostDirective(HostDirective node) {
+  @override
+  dynamic visitHostDirective(HostDirective node) {
     _visitNodeList(node.rules);
   }
 
-  visitPageDirective(PageDirective node) {
+  @override
+  dynamic visitPageDirective(PageDirective node) {
     for (var declGroup in node._declsMargin) {
       if (declGroup is MarginGroup) {
         visitMarginGroup(declGroup);
@@ -206,283 +226,363 @@ class Visitor implements VisitorBase {
     }
   }
 
-  visitCharsetDirective(CharsetDirective node) {}
+  @override
+  dynamic visitCharsetDirective(CharsetDirective node) {}
 
-  visitImportDirective(ImportDirective node) {
+  @override
+  dynamic visitImportDirective(ImportDirective node) {
     for (var mediaQuery in node.mediaQueries) {
       visitMediaQuery(mediaQuery);
     }
   }
 
-  visitKeyFrameDirective(KeyFrameDirective node) {
+  @override
+  dynamic visitKeyFrameDirective(KeyFrameDirective node) {
     visitIdentifier(node.name);
     _visitNodeList(node._blocks);
   }
 
-  visitKeyFrameBlock(KeyFrameBlock node) {
+  @override
+  dynamic visitKeyFrameBlock(KeyFrameBlock node) {
     visitExpressions(node._blockSelectors);
     visitDeclarationGroup(node._declarations);
   }
 
-  visitFontFaceDirective(FontFaceDirective node) {
+  @override
+  dynamic visitFontFaceDirective(FontFaceDirective node) {
     visitDeclarationGroup(node._declarations);
   }
 
-  visitStyletDirective(StyletDirective node) {
+  @override
+  dynamic visitStyletDirective(StyletDirective node) {
     _visitNodeList(node.rules);
   }
 
-  visitNamespaceDirective(NamespaceDirective node) {}
+  @override
+  dynamic visitNamespaceDirective(NamespaceDirective node) {}
 
-  visitVarDefinitionDirective(VarDefinitionDirective node) {
+  @override
+  dynamic visitVarDefinitionDirective(VarDefinitionDirective node) {
     visitVarDefinition(node.def);
   }
 
-  visitMixinRulesetDirective(MixinRulesetDirective node) {
+  @override
+  dynamic visitMixinRulesetDirective(MixinRulesetDirective node) {
     _visitNodeList(node.rulesets);
   }
 
-  visitMixinDefinition(MixinDefinition node) {}
+  @override
+  dynamic visitMixinDefinition(MixinDefinition node) {}
 
-  visitMixinDeclarationDirective(MixinDeclarationDirective node) {
+  @override
+  dynamic visitMixinDeclarationDirective(MixinDeclarationDirective node) {
     visitDeclarationGroup(node.declarations);
   }
 
-  visitIncludeDirective(IncludeDirective node) {
+  @override
+  dynamic visitIncludeDirective(IncludeDirective node) {
     for (var index = 0; index < node.args.length; index++) {
       var param = node.args[index];
       _visitNodeList(param);
     }
   }
 
-  visitContentDirective(ContentDirective node) {
+  @override
+  dynamic visitContentDirective(ContentDirective node) {
     // TODO(terry): TBD
   }
 
-  visitRuleSet(RuleSet node) {
+  @override
+  dynamic visitRuleSet(RuleSet node) {
     visitSelectorGroup(node._selectorGroup);
     visitDeclarationGroup(node._declarationGroup);
   }
 
-  visitDeclarationGroup(DeclarationGroup node) {
+  @override
+  dynamic visitDeclarationGroup(DeclarationGroup node) {
     _visitNodeList(node.declarations);
   }
 
-  visitMarginGroup(MarginGroup node) => visitDeclarationGroup(node);
+  @override
+  dynamic visitMarginGroup(MarginGroup node) => visitDeclarationGroup(node);
 
-  visitDeclaration(Declaration node) {
+  @override
+  dynamic visitDeclaration(Declaration node) {
     visitIdentifier(node._property);
     if (node._expression != null) node._expression.visit(this);
   }
 
-  visitVarDefinition(VarDefinition node) {
+  @override
+  dynamic visitVarDefinition(VarDefinition node) {
     visitIdentifier(node._property);
     if (node._expression != null) node._expression.visit(this);
   }
 
-  visitIncludeMixinAtDeclaration(IncludeMixinAtDeclaration node) {
+  @override
+  dynamic visitIncludeMixinAtDeclaration(IncludeMixinAtDeclaration node) {
     visitIncludeDirective(node.include);
   }
 
-  visitExtendDeclaration(ExtendDeclaration node) {
+  @override
+  dynamic visitExtendDeclaration(ExtendDeclaration node) {
     _visitNodeList(node.selectors);
   }
 
-  visitSelectorGroup(SelectorGroup node) {
+  @override
+  dynamic visitSelectorGroup(SelectorGroup node) {
     _visitNodeList(node.selectors);
   }
 
-  visitSelector(Selector node) {
+  @override
+  dynamic visitSelector(Selector node) {
     _visitNodeList(node.simpleSelectorSequences);
   }
 
-  visitSimpleSelectorSequence(SimpleSelectorSequence node) {
+  @override
+  dynamic visitSimpleSelectorSequence(SimpleSelectorSequence node) {
     node.simpleSelector.visit(this);
   }
 
-  visitSimpleSelector(SimpleSelector node) => node._name.visit(this);
+  @override
+  dynamic visitSimpleSelector(SimpleSelector node) => node._name.visit(this);
 
-  visitNamespaceSelector(NamespaceSelector node) {
+  @override
+  dynamic visitNamespaceSelector(NamespaceSelector node) {
     if (node._namespace != null) node._namespace.visit(this);
     if (node.nameAsSimpleSelector != null) {
       node.nameAsSimpleSelector.visit(this);
     }
   }
 
-  visitElementSelector(ElementSelector node) => visitSimpleSelector(node);
+  @override
+  dynamic visitElementSelector(ElementSelector node) =>
+      visitSimpleSelector(node);
 
-  visitAttributeSelector(AttributeSelector node) {
+  @override
+  dynamic visitAttributeSelector(AttributeSelector node) {
     visitSimpleSelector(node);
   }
 
-  visitIdSelector(IdSelector node) => visitSimpleSelector(node);
+  @override
+  dynamic visitIdSelector(IdSelector node) => visitSimpleSelector(node);
 
-  visitClassSelector(ClassSelector node) => visitSimpleSelector(node);
+  @override
+  dynamic visitClassSelector(ClassSelector node) => visitSimpleSelector(node);
 
-  visitPseudoClassSelector(PseudoClassSelector node) =>
+  @override
+  dynamic visitPseudoClassSelector(PseudoClassSelector node) =>
       visitSimpleSelector(node);
 
-  visitPseudoElementSelector(PseudoElementSelector node) =>
+  @override
+  dynamic visitPseudoElementSelector(PseudoElementSelector node) =>
       visitSimpleSelector(node);
 
-  visitPseudoClassFunctionSelector(PseudoClassFunctionSelector node) =>
+  @override
+  dynamic visitPseudoClassFunctionSelector(PseudoClassFunctionSelector node) =>
       visitSimpleSelector(node);
 
-  visitPseudoElementFunctionSelector(PseudoElementFunctionSelector node) =>
+  @override
+  dynamic visitPseudoElementFunctionSelector(
+          PseudoElementFunctionSelector node) =>
       visitSimpleSelector(node);
 
-  visitNegationSelector(NegationSelector node) => visitSimpleSelector(node);
+  @override
+  dynamic visitNegationSelector(NegationSelector node) =>
+      visitSimpleSelector(node);
 
-  visitSelectorExpression(SelectorExpression node) {
+  @override
+  dynamic visitSelectorExpression(SelectorExpression node) {
     _visitNodeList(node.expressions);
   }
 
-  visitUnicodeRangeTerm(UnicodeRangeTerm node) {}
+  @override
+  dynamic visitUnicodeRangeTerm(UnicodeRangeTerm node) {}
 
-  visitLiteralTerm(LiteralTerm node) {}
+  @override
+  dynamic visitLiteralTerm(LiteralTerm node) {}
 
-  visitHexColorTerm(HexColorTerm node) {}
+  @override
+  dynamic visitHexColorTerm(HexColorTerm node) {}
 
-  visitNumberTerm(NumberTerm node) {}
+  @override
+  dynamic visitNumberTerm(NumberTerm node) {}
 
-  visitUnitTerm(UnitTerm node) {}
+  @override
+  dynamic visitUnitTerm(UnitTerm node) {}
 
-  visitLengthTerm(LengthTerm node) {
+  @override
+  dynamic visitLengthTerm(LengthTerm node) {
     visitUnitTerm(node);
   }
 
-  visitPercentageTerm(PercentageTerm node) {
+  @override
+  dynamic visitPercentageTerm(PercentageTerm node) {
     visitLiteralTerm(node);
   }
 
-  visitEmTerm(EmTerm node) {
+  @override
+  dynamic visitEmTerm(EmTerm node) {
     visitLiteralTerm(node);
   }
 
-  visitExTerm(ExTerm node) {
+  @override
+  dynamic visitExTerm(ExTerm node) {
     visitLiteralTerm(node);
   }
 
-  visitAngleTerm(AngleTerm node) {
+  @override
+  dynamic visitAngleTerm(AngleTerm node) {
     visitUnitTerm(node);
   }
 
-  visitTimeTerm(TimeTerm node) {
+  @override
+  dynamic visitTimeTerm(TimeTerm node) {
     visitUnitTerm(node);
   }
 
-  visitFreqTerm(FreqTerm node) {
+  @override
+  dynamic visitFreqTerm(FreqTerm node) {
     visitUnitTerm(node);
   }
 
-  visitFractionTerm(FractionTerm node) {
+  @override
+  dynamic visitFractionTerm(FractionTerm node) {
     visitLiteralTerm(node);
   }
 
-  visitUriTerm(UriTerm node) {
+  @override
+  dynamic visitUriTerm(UriTerm node) {
     visitLiteralTerm(node);
   }
 
-  visitResolutionTerm(ResolutionTerm node) {
+  @override
+  dynamic visitResolutionTerm(ResolutionTerm node) {
     visitUnitTerm(node);
   }
 
-  visitChTerm(ChTerm node) {
+  @override
+  dynamic visitChTerm(ChTerm node) {
     visitUnitTerm(node);
   }
 
-  visitRemTerm(RemTerm node) {
+  @override
+  dynamic visitRemTerm(RemTerm node) {
     visitUnitTerm(node);
   }
 
-  visitViewportTerm(ViewportTerm node) {
+  @override
+  dynamic visitViewportTerm(ViewportTerm node) {
     visitUnitTerm(node);
   }
 
-  visitFunctionTerm(FunctionTerm node) {
+  @override
+  dynamic visitFunctionTerm(FunctionTerm node) {
     visitLiteralTerm(node);
     visitExpressions(node._params);
   }
 
-  visitGroupTerm(GroupTerm node) {
+  @override
+  dynamic visitGroupTerm(GroupTerm node) {
     for (var term in node._terms) {
       term.visit(this);
     }
   }
 
-  visitItemTerm(ItemTerm node) {
+  @override
+  dynamic visitItemTerm(ItemTerm node) {
     visitNumberTerm(node);
   }
 
-  visitIE8Term(IE8Term node) {}
+  @override
+  dynamic visitIE8Term(IE8Term node) {}
 
-  visitOperatorSlash(OperatorSlash node) {}
+  @override
+  dynamic visitOperatorSlash(OperatorSlash node) {}
 
-  visitOperatorComma(OperatorComma node) {}
+  @override
+  dynamic visitOperatorComma(OperatorComma node) {}
 
-  visitOperatorPlus(OperatorPlus node) {}
+  @override
+  dynamic visitOperatorPlus(OperatorPlus node) {}
 
-  visitOperatorMinus(OperatorMinus node) {}
+  @override
+  dynamic visitOperatorMinus(OperatorMinus node) {}
 
-  visitVarUsage(VarUsage node) {
+  @override
+  dynamic visitVarUsage(VarUsage node) {
     _visitNodeList(node.defaultValues);
   }
 
-  visitExpressions(Expressions node) {
+  @override
+  dynamic visitExpressions(Expressions node) {
     _visitNodeList(node.expressions);
   }
 
-  visitBinaryExpression(BinaryExpression node) {
+  @override
+  dynamic visitBinaryExpression(BinaryExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitUnaryExpression(UnaryExpression node) {
+  @override
+  dynamic visitUnaryExpression(UnaryExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitIdentifier(Identifier node) {}
+  @override
+  dynamic visitIdentifier(Identifier node) {}
 
-  visitWildcard(Wildcard node) {}
+  @override
+  dynamic visitWildcard(Wildcard node) {}
 
-  visitThisOperator(ThisOperator node) {}
+  @override
+  dynamic visitThisOperator(ThisOperator node) {}
 
-  visitNegation(Negation node) {}
+  @override
+  dynamic visitNegation(Negation node) {}
 
-  visitDartStyleExpression(DartStyleExpression node) {}
+  @override
+  dynamic visitDartStyleExpression(DartStyleExpression node) {}
 
-  visitFontExpression(FontExpression node) {
+  @override
+  dynamic visitFontExpression(FontExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitBoxExpression(BoxExpression node) {
+  @override
+  dynamic visitBoxExpression(BoxExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitMarginExpression(MarginExpression node) {
+  @override
+  dynamic visitMarginExpression(MarginExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitBorderExpression(BorderExpression node) {
+  @override
+  dynamic visitBorderExpression(BorderExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitHeightExpression(HeightExpression node) {
+  @override
+  dynamic visitHeightExpression(HeightExpression node) {
     // TODO(terry): TB
     throw UnimplementedError();
   }
 
-  visitPaddingExpression(PaddingExpression node) {
+  @override
+  dynamic visitPaddingExpression(PaddingExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }
 
-  visitWidthExpression(WidthExpression node) {
+  @override
+  dynamic visitWidthExpression(WidthExpression node) {
     // TODO(terry): TBD
     throw UnimplementedError();
   }

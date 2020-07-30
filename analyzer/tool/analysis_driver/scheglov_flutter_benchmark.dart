@@ -13,6 +13,7 @@ import 'package:analyzer/src/dart/analysis/session.dart';
 import 'package:analyzer/src/summary2/ast_binary_reader.dart';
 import 'package:analyzer/src/summary2/ast_binary_writer.dart';
 import 'package:analyzer/src/summary2/link.dart';
+import 'package:cli_util/cli_util.dart';
 import 'package:meta/meta.dart';
 
 main() async {
@@ -209,7 +210,7 @@ main() async {
 
     byteStore.removeKeysEndingWith('');
 //    byteStore.removeKeysEndingWith('.resolved');
-    await Future.delayed(Duration(seconds: 5));
+    await Future.delayed(Duration(seconds: 5), () => 0);
   }
 }
 
@@ -236,6 +237,7 @@ List<AnalysisContext> _createContexts({
 //      byteStore: byteStore,
       contextRoot: root,
 //      performanceLog: PerformanceLog(stdout),
+      sdkPath: getSdkPath(),
     );
     contexts.add(context);
   }

@@ -40,44 +40,43 @@ class Quaternion {
     _qStorage[3] = w;
   }
 
-  Quaternion._() : _qStorage = new Float32List(4);
+  Quaternion._() : _qStorage = Float32List(4);
 
   /// Constructs a quaternion using the raw values [x], [y], [z], and [w].
   factory Quaternion(double x, double y, double z, double w) =>
-      new Quaternion._()..setValues(x, y, z, w);
+      Quaternion._()..setValues(x, y, z, w);
 
   /// Constructs a quaternion from a rotation matrix [rotationMatrix].
   factory Quaternion.fromRotation(Matrix3 rotationMatrix) =>
-      new Quaternion._()..setFromRotation(rotationMatrix);
+      Quaternion._()..setFromRotation(rotationMatrix);
 
   /// Constructs a quaternion from a rotation of [angle] around [axis].
   factory Quaternion.axisAngle(Vector3 axis, double angle) =>
-      new Quaternion._()..setAxisAngle(axis, angle);
+      Quaternion._()..setAxisAngle(axis, angle);
 
   /// Constructs a quaternion to be the rotation that rotates vector [a] to [b].
   factory Quaternion.fromTwoVectors(Vector3 a, Vector3 b) =>
-      new Quaternion._()..setFromTwoVectors(a, b);
+      Quaternion._()..setFromTwoVectors(a, b);
 
   /// Constructs a quaternion as a copy of [original].
   factory Quaternion.copy(Quaternion original) =>
-      new Quaternion._()..setFrom(original);
+      Quaternion._()..setFrom(original);
 
   /// Constructs a quaternion with a random rotation. The random number
   /// generator [rn] is used to generate the random numbers for the rotation.
-  factory Quaternion.random(math.Random rn) =>
-      new Quaternion._()..setRandom(rn);
+  factory Quaternion.random(math.Random rn) => Quaternion._()..setRandom(rn);
 
   /// Constructs a quaternion set to the identity quaternion.
-  factory Quaternion.identity() => new Quaternion._().._qStorage[3] = 1.0;
+  factory Quaternion.identity() => Quaternion._().._qStorage[3] = 1.0;
 
   /// Constructs a quaternion from time derivative of [q] with angular
   /// velocity [omega].
   factory Quaternion.dq(Quaternion q, Vector3 omega) =>
-      new Quaternion._()..setDQ(q, omega);
+      Quaternion._()..setDQ(q, omega);
 
   /// Constructs a quaternion from [yaw], [pitch] and [roll].
   factory Quaternion.euler(double yaw, double pitch, double roll) =>
-      new Quaternion._()..setEuler(yaw, pitch, roll);
+      Quaternion._()..setEuler(yaw, pitch, roll);
 
   /// Constructs a quaternion with given Float32List as [storage].
   Quaternion.fromFloat32List(this._qStorage);
@@ -86,14 +85,14 @@ class Quaternion {
   /// starting at [offset]. [offset] has to be multiple of
   /// [Float32List.bytesPerElement].
   Quaternion.fromBuffer(ByteBuffer buffer, int offset)
-      : _qStorage = new Float32List.view(buffer, offset, 4);
+      : _qStorage = Float32List.view(buffer, offset, 4);
 
-  /// Returns a new copy of [this].
-  Quaternion clone() => new Quaternion.copy(this);
+  /// Returns a new copy of this.
+  Quaternion clone() => Quaternion.copy(this);
 
-  /// Copy [source] into [this].
+  /// Copy [source] into this.
   void setFrom(Quaternion source) {
-    final Float32List sourceStorage = source._qStorage;
+    final sourceStorage = source._qStorage;
     _qStorage[0] = sourceStorage[0];
     _qStorage[1] = sourceStorage[1];
     _qStorage[2] = sourceStorage[2];
@@ -110,12 +109,12 @@ class Quaternion {
 
   /// Set the quaternion with rotation of [radians] around [axis].
   void setAxisAngle(Vector3 axis, double radians) {
-    final double len = axis.length;
+    final len = axis.length;
     if (len == 0.0) {
       return;
     }
-    final double halfSin = math.sin(radians * 0.5) / len;
-    final Float32List axisStorage = axis.storage;
+    final halfSin = math.sin(radians * 0.5) / len;
+    final axisStorage = axis.storage;
     _qStorage[0] = axisStorage[0] * halfSin;
     _qStorage[1] = axisStorage[1] * halfSin;
     _qStorage[2] = axisStorage[2] * halfSin;
@@ -124,22 +123,22 @@ class Quaternion {
 
   /// Set the quaternion with rotation from a rotation matrix [rotationMatrix].
   void setFromRotation(Matrix3 rotationMatrix) {
-    final Float32List rotationMatrixStorage = rotationMatrix.storage;
-    final double trace = rotationMatrix.trace();
+    final rotationMatrixStorage = rotationMatrix.storage;
+    final trace = rotationMatrix.trace();
     if (trace > 0.0) {
-      double s = math.sqrt(trace + 1.0);
+      var s = math.sqrt(trace + 1.0);
       _qStorage[3] = s * 0.5;
       s = 0.5 / s;
       _qStorage[0] = (rotationMatrixStorage[5] - rotationMatrixStorage[7]) * s;
       _qStorage[1] = (rotationMatrixStorage[6] - rotationMatrixStorage[2]) * s;
       _qStorage[2] = (rotationMatrixStorage[1] - rotationMatrixStorage[3]) * s;
     } else {
-      final int i = rotationMatrixStorage[0] < rotationMatrixStorage[4]
+      final i = rotationMatrixStorage[0] < rotationMatrixStorage[4]
           ? (rotationMatrixStorage[4] < rotationMatrixStorage[8] ? 2 : 1)
           : (rotationMatrixStorage[0] < rotationMatrixStorage[8] ? 2 : 0);
-      final int j = (i + 1) % 3;
-      final int k = (i + 2) % 3;
-      double s = math.sqrt(rotationMatrixStorage[rotationMatrix.index(i, i)] -
+      final j = (i + 1) % 3;
+      final k = (i + 2) % 3;
+      var s = math.sqrt(rotationMatrixStorage[rotationMatrix.index(i, i)] -
           rotationMatrixStorage[rotationMatrix.index(j, j)] -
           rotationMatrixStorage[rotationMatrix.index(k, k)] +
           1.0);
@@ -158,12 +157,12 @@ class Quaternion {
   }
 
   void setFromTwoVectors(Vector3 a, Vector3 b) {
-    final Vector3 v1 = a.normalized();
-    final Vector3 v2 = b.normalized();
+    final v1 = a.normalized();
+    final v2 = b.normalized();
 
-    final double c = v1.dot(v2);
-    double angle = math.acos(c);
-    Vector3 axis = v1.cross(v2);
+    final c = v1.dot(v2);
+    var angle = math.acos(c);
+    var axis = v1.cross(v2);
 
     if ((1.0 + c).abs() < 0.0005) {
       // c \approx -1 indicates 180 degree rotation
@@ -174,15 +173,15 @@ class Quaternion {
       // Find one by taking the cross product of v1 with an appropriate unit axis
       if (v1.x > v1.y && v1.x > v1.z) {
         // v1 points in a dominantly x direction, so don't cross with that axis
-        axis = v1.cross(new Vector3(0.0, 1.0, 0.0));
+        axis = v1.cross(Vector3(0.0, 1.0, 0.0));
       } else {
         // Predominantly points in some other direction, so x-axis should be safe
-        axis = v1.cross(new Vector3(1.0, 0.0, 0.0));
+        axis = v1.cross(Vector3(1.0, 0.0, 0.0));
       }
     } else if ((1.0 - c).abs() < 0.0005) {
       // c \approx 1 is 0-degree rotation, axis is arbitrary
       angle = 0.0;
-      axis = new Vector3(1.0, 0.0, 0.0);
+      axis = Vector3(1.0, 0.0, 0.0);
     }
 
     setAxisAngle(axis.normalized(), angle);
@@ -193,15 +192,15 @@ class Quaternion {
   void setRandom(math.Random rn) {
     // From: "Uniform Random Rotations", Ken Shoemake, Graphics Gems III,
     // pg. 124-132.
-    final double x0 = rn.nextDouble();
-    final double r1 = math.sqrt(1.0 - x0);
-    final double r2 = math.sqrt(x0);
-    final double t1 = math.pi * 2.0 * rn.nextDouble();
-    final double t2 = math.pi * 2.0 * rn.nextDouble();
-    final double c1 = math.cos(t1);
-    final double s1 = math.sin(t1);
-    final double c2 = math.cos(t2);
-    final double s2 = math.sin(t2);
+    final x0 = rn.nextDouble();
+    final r1 = math.sqrt(1.0 - x0);
+    final r2 = math.sqrt(x0);
+    final t1 = math.pi * 2.0 * rn.nextDouble();
+    final t2 = math.pi * 2.0 * rn.nextDouble();
+    final c1 = math.cos(t1);
+    final s1 = math.sin(t1);
+    final c2 = math.cos(t2);
+    final s2 = math.sin(t2);
     _qStorage[0] = s1 * r1;
     _qStorage[1] = c1 * r1;
     _qStorage[2] = s2 * r2;
@@ -211,19 +210,19 @@ class Quaternion {
   /// Set the quaternion to the time derivative of [q] with angular velocity
   /// [omega].
   void setDQ(Quaternion q, Vector3 omega) {
-    final Float32List qStorage = q._qStorage;
-    final Float32List omegaStorage = omega.storage;
-    final double qx = qStorage[0];
-    final double qy = qStorage[1];
-    final double qz = qStorage[2];
-    final double qw = qStorage[3];
-    final double ox = omegaStorage[0];
-    final double oy = omegaStorage[1];
-    final double oz = omegaStorage[2];
-    final double _x = ox * qw + oy * qz - oz * qy;
-    final double _y = oy * qw + oz * qx - ox * qz;
-    final double _z = oz * qw + ox * qy - oy * qx;
-    final double _w = -ox * qx - oy * qy - oz * qz;
+    final qStorage = q._qStorage;
+    final omegaStorage = omega.storage;
+    final qx = qStorage[0];
+    final qy = qStorage[1];
+    final qz = qStorage[2];
+    final qw = qStorage[3];
+    final ox = omegaStorage[0];
+    final oy = omegaStorage[1];
+    final oz = omegaStorage[2];
+    final _x = ox * qw + oy * qz - oz * qy;
+    final _y = oy * qw + oz * qx - ox * qz;
+    final _z = oz * qw + ox * qy - oy * qx;
+    final _w = -ox * qx - oy * qy - oz * qz;
     _qStorage[0] = _x * 0.5;
     _qStorage[1] = _y * 0.5;
     _qStorage[2] = _z * 0.5;
@@ -232,28 +231,28 @@ class Quaternion {
 
   /// Set quaternion with rotation of [yaw], [pitch] and [roll].
   void setEuler(double yaw, double pitch, double roll) {
-    final double halfYaw = yaw * 0.5;
-    final double halfPitch = pitch * 0.5;
-    final double halfRoll = roll * 0.5;
-    final double cosYaw = math.cos(halfYaw);
-    final double sinYaw = math.sin(halfYaw);
-    final double cosPitch = math.cos(halfPitch);
-    final double sinPitch = math.sin(halfPitch);
-    final double cosRoll = math.cos(halfRoll);
-    final double sinRoll = math.sin(halfRoll);
+    final halfYaw = yaw * 0.5;
+    final halfPitch = pitch * 0.5;
+    final halfRoll = roll * 0.5;
+    final cosYaw = math.cos(halfYaw);
+    final sinYaw = math.sin(halfYaw);
+    final cosPitch = math.cos(halfPitch);
+    final sinPitch = math.sin(halfPitch);
+    final cosRoll = math.cos(halfRoll);
+    final sinRoll = math.sin(halfRoll);
     _qStorage[0] = cosRoll * sinPitch * cosYaw + sinRoll * cosPitch * sinYaw;
     _qStorage[1] = cosRoll * cosPitch * sinYaw - sinRoll * sinPitch * cosYaw;
     _qStorage[2] = sinRoll * cosPitch * cosYaw - cosRoll * sinPitch * sinYaw;
     _qStorage[3] = cosRoll * cosPitch * cosYaw + sinRoll * sinPitch * sinYaw;
   }
 
-  /// Normalize [this].
+  /// Normalize this.
   double normalize() {
-    final double l = length;
+    final l = length;
     if (l == 0.0) {
       return 0.0;
     }
-    final double d = 1.0 / l;
+    final d = 1.0 / l;
     _qStorage[0] *= d;
     _qStorage[1] *= d;
     _qStorage[2] *= d;
@@ -261,29 +260,29 @@ class Quaternion {
     return l;
   }
 
-  /// Conjugate [this].
+  /// Conjugate this.
   void conjugate() {
     _qStorage[2] = -_qStorage[2];
     _qStorage[1] = -_qStorage[1];
     _qStorage[0] = -_qStorage[0];
   }
 
-  /// Invert [this].
+  /// Invert this.
   void inverse() {
-    final double l = 1.0 / length2;
+    final l = 1.0 / length2;
     _qStorage[3] = _qStorage[3] * l;
     _qStorage[2] = -_qStorage[2] * l;
     _qStorage[1] = -_qStorage[1] * l;
     _qStorage[0] = -_qStorage[0] * l;
   }
 
-  /// Normalized copy of [this].
+  /// Normalized copy of this.
   Quaternion normalized() => clone()..normalize();
 
-  /// Conjugated copy of [this].
+  /// Conjugated copy of this.
   Quaternion conjugated() => clone()..conjugate();
 
-  /// Inverted copy of [this].
+  /// Inverted copy of this.
   Quaternion inverted() => clone()..inverse();
 
   /// [radians] of rotation around the [axis] of the rotation.
@@ -291,23 +290,23 @@ class Quaternion {
 
   /// [axis] of rotation.
   Vector3 get axis {
-    final double den = 1.0 - (_qStorage[3] * _qStorage[3]);
+    final den = 1.0 - (_qStorage[3] * _qStorage[3]);
     if (den < 0.0005) {
       // 0-angle rotation, so axis does not matter
-      return new Vector3.zero();
+      return Vector3.zero();
     }
 
-    final double scale = 1.0 / math.sqrt(den);
-    return new Vector3(
+    final scale = 1.0 / math.sqrt(den);
+    return Vector3(
         _qStorage[0] * scale, _qStorage[1] * scale, _qStorage[2] * scale);
   }
 
   /// Length squared.
   double get length2 {
-    final double x = _qStorage[0];
-    final double y = _qStorage[1];
-    final double z = _qStorage[2];
-    final double w = _qStorage[3];
+    final x = _qStorage[0];
+    final y = _qStorage[1];
+    final z = _qStorage[2];
+    final w = _qStorage[3];
     return (x * x) + (y * y) + (z * z) + (w * w);
   }
 
@@ -316,55 +315,55 @@ class Quaternion {
 
   /// Returns a copy of [v] rotated by quaternion.
   Vector3 rotated(Vector3 v) {
-    final Vector3 out = v.clone();
+    final out = v.clone();
     rotate(out);
     return out;
   }
 
-  /// Rotates [v] by [this].
+  /// Rotates [v] by this.
   Vector3 rotate(Vector3 v) {
     // conjugate(this) * [v,0] * this
-    final double _w = _qStorage[3];
-    final double _z = _qStorage[2];
-    final double _y = _qStorage[1];
-    final double _x = _qStorage[0];
-    final double tiw = _w;
-    final double tiz = -_z;
-    final double tiy = -_y;
-    final double tix = -_x;
-    final double tx = tiw * v.x + tix * 0.0 + tiy * v.z - tiz * v.y;
-    final double ty = tiw * v.y + tiy * 0.0 + tiz * v.x - tix * v.z;
-    final double tz = tiw * v.z + tiz * 0.0 + tix * v.y - tiy * v.x;
-    final double tw = tiw * 0.0 - tix * v.x - tiy * v.y - tiz * v.z;
-    final double result_x = tw * _x + tx * _w + ty * _z - tz * _y;
-    final double result_y = tw * _y + ty * _w + tz * _x - tx * _z;
-    final double result_z = tw * _z + tz * _w + tx * _y - ty * _x;
-    final Float32List vStorage = v.storage;
+    final _w = _qStorage[3];
+    final _z = _qStorage[2];
+    final _y = _qStorage[1];
+    final _x = _qStorage[0];
+    final tiw = _w;
+    final tiz = -_z;
+    final tiy = -_y;
+    final tix = -_x;
+    final tx = tiw * v.x + tix * 0.0 + tiy * v.z - tiz * v.y;
+    final ty = tiw * v.y + tiy * 0.0 + tiz * v.x - tix * v.z;
+    final tz = tiw * v.z + tiz * 0.0 + tix * v.y - tiy * v.x;
+    final tw = tiw * 0.0 - tix * v.x - tiy * v.y - tiz * v.z;
+    final result_x = tw * _x + tx * _w + ty * _z - tz * _y;
+    final result_y = tw * _y + ty * _w + tz * _x - tx * _z;
+    final result_z = tw * _z + tz * _w + tx * _y - ty * _x;
+    final vStorage = v.storage;
     vStorage[2] = result_z;
     vStorage[1] = result_y;
     vStorage[0] = result_x;
     return v;
   }
 
-  /// Add [arg] to [this].
+  /// Add [arg] to this.
   void add(Quaternion arg) {
-    final Float32List argStorage = arg._qStorage;
+    final argStorage = arg._qStorage;
     _qStorage[0] = _qStorage[0] + argStorage[0];
     _qStorage[1] = _qStorage[1] + argStorage[1];
     _qStorage[2] = _qStorage[2] + argStorage[2];
     _qStorage[3] = _qStorage[3] + argStorage[3];
   }
 
-  /// Subtracts [arg] from [this].
+  /// Subtracts [arg] from this.
   void sub(Quaternion arg) {
-    final Float32List argStorage = arg._qStorage;
+    final argStorage = arg._qStorage;
     _qStorage[0] = _qStorage[0] - argStorage[0];
     _qStorage[1] = _qStorage[1] - argStorage[1];
     _qStorage[2] = _qStorage[2] - argStorage[2];
     _qStorage[3] = _qStorage[3] - argStorage[3];
   }
 
-  /// Scales [this] by [scale].
+  /// Scales this by [scale].
   void scale(double scale) {
     _qStorage[3] = _qStorage[3] * scale;
     _qStorage[2] = _qStorage[2] * scale;
@@ -372,34 +371,34 @@ class Quaternion {
     _qStorage[0] = _qStorage[0] * scale;
   }
 
-  /// Scaled copy of [this].
+  /// Scaled copy of this.
   Quaternion scaled(double scale) => clone()..scale(scale);
 
-  /// [this] rotated by [other].
+  /// this rotated by [other].
   Quaternion operator *(Quaternion other) {
-    final double _w = _qStorage[3];
-    final double _z = _qStorage[2];
-    final double _y = _qStorage[1];
-    final double _x = _qStorage[0];
-    final Float32List otherStorage = other._qStorage;
-    final double ow = otherStorage[3];
-    final double oz = otherStorage[2];
-    final double oy = otherStorage[1];
-    final double ox = otherStorage[0];
-    return new Quaternion(
+    final _w = _qStorage[3];
+    final _z = _qStorage[2];
+    final _y = _qStorage[1];
+    final _x = _qStorage[0];
+    final otherStorage = other._qStorage;
+    final ow = otherStorage[3];
+    final oz = otherStorage[2];
+    final oy = otherStorage[1];
+    final ox = otherStorage[0];
+    return Quaternion(
         _w * ox + _x * ow + _y * oz - _z * oy,
         _w * oy + _y * ow + _z * ox - _x * oz,
         _w * oz + _z * ow + _x * oy - _y * ox,
         _w * ow - _x * ox - _y * oy - _z * oz);
   }
 
-  /// Returns copy of [this] + [other].
+  /// Returns copy of this + [other].
   Quaternion operator +(Quaternion other) => clone()..add(other);
 
-  /// Returns copy of [this] - [other].
+  /// Returns copy of this - [other].
   Quaternion operator -(Quaternion other) => clone()..sub(other);
 
-  /// Returns negated copy of [this].
+  /// Returns negated copy of this.
   Quaternion operator -() => conjugated();
 
   /// Access the component of the quaternion at the index [i].
@@ -410,38 +409,38 @@ class Quaternion {
     _qStorage[i] = arg;
   }
 
-  /// Returns a rotation matrix containing the same rotation as [this].
-  Matrix3 asRotationMatrix() => copyRotationInto(new Matrix3.zero());
+  /// Returns a rotation matrix containing the same rotation as this.
+  Matrix3 asRotationMatrix() => copyRotationInto(Matrix3.zero());
 
   /// Set [rotationMatrix] to a rotation matrix containing the same rotation as
-  /// [this].
+  /// this.
   Matrix3 copyRotationInto(Matrix3 rotationMatrix) {
-    final double d = length2;
+    final d = length2;
     assert(d != 0.0);
-    final double s = 2.0 / d;
+    final s = 2.0 / d;
 
-    final double _x = _qStorage[0];
-    final double _y = _qStorage[1];
-    final double _z = _qStorage[2];
-    final double _w = _qStorage[3];
+    final _x = _qStorage[0];
+    final _y = _qStorage[1];
+    final _z = _qStorage[2];
+    final _w = _qStorage[3];
 
-    final double xs = _x * s;
-    final double ys = _y * s;
-    final double zs = _z * s;
+    final xs = _x * s;
+    final ys = _y * s;
+    final zs = _z * s;
 
-    final double wx = _w * xs;
-    final double wy = _w * ys;
-    final double wz = _w * zs;
+    final wx = _w * xs;
+    final wy = _w * ys;
+    final wz = _w * zs;
 
-    final double xx = _x * xs;
-    final double xy = _x * ys;
-    final double xz = _x * zs;
+    final xx = _x * xs;
+    final xy = _x * ys;
+    final xz = _x * zs;
 
-    final double yy = _y * ys;
-    final double yz = _y * zs;
-    final double zz = _z * zs;
+    final yy = _y * ys;
+    final yz = _y * zs;
+    final zz = _z * zs;
 
-    final Float32List rotationMatrixStorage = rotationMatrix.storage;
+    final rotationMatrixStorage = rotationMatrix.storage;
     rotationMatrixStorage[0] = 1.0 - (yy + zz); // column 0
     rotationMatrixStorage[1] = xy + wz;
     rotationMatrixStorage[2] = xz - wy;
@@ -459,19 +458,19 @@ class Quaternion {
   String toString() => '${_qStorage[0]}, ${_qStorage[1]},'
       ' ${_qStorage[2]} @ ${_qStorage[3]}';
 
-  /// Relative error between [this] and [correct].
+  /// Relative error between this and [correct].
   double relativeError(Quaternion correct) {
-    final Quaternion diff = correct - this;
-    final double norm_diff = diff.length;
-    final double correct_norm = correct.length;
+    final diff = correct - this;
+    final norm_diff = diff.length;
+    final correct_norm = correct.length;
     return norm_diff / correct_norm;
   }
 
-  /// Absolute error between [this] and [correct].
+  /// Absolute error between this and [correct].
   double absoluteError(Quaternion correct) {
-    final double this_norm = length;
-    final double correct_norm = correct.length;
-    final double norm_diff = (this_norm - correct_norm).abs();
+    final this_norm = length;
+    final correct_norm = correct.length;
+    final norm_diff = (this_norm - correct_norm).abs();
     return norm_diff;
   }
 }

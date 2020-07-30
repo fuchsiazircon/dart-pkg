@@ -1,3 +1,22 @@
+## 1.15.0-nullsafety.2
+
+Update for the 2.10 dev sdk.
+
+## 1.15.0-nullsafety.1
+
+* Allow the <=2.9.10 stable sdks.
+
+## 1.15.0-nullsafety
+
+Pre-release for the null safety migration of this package.
+
+Note that `1.15.0` may not be the final stable null safety release version,
+we reserve the right to release it as a `2.0.0` breaking change.
+
+This release will be pinned to only allow pre-release sdk versions starting
+from `2.9.0-dev.18.0`, which is the first version where this package will
+appear in the null safety allow list.
+
 ## 1.14.13
 
 * Deprecate `mapMap`. The Map interface has a `map` call and map literals can

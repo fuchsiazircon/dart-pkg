@@ -1,4 +1,15 @@
-# Changelog - vector_math
+## v 2.1.0-nullsafety.2
+
+* Update for the 2.10 dev sdk.
+
+## v 2.1.0-nullsafety.1
+
+* Allow the <=2.9.10 stable sdks.
+
+## v 2.1.0-nullsafety
+
+- Migrate to null safety
+- Improve performance of Matrix4.decompose by reusing objects.
 
 ## v 2.0.8 - July 2018
 

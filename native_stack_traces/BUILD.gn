@@ -5,6 +5,8 @@ import("//build/dart/dart_library.gni")
 dart_library("native_stack_traces") {
   package_name = "native_stack_traces"
 
+  language_version = "2.8"
+
   # This parameter is left empty as we don't care about analysis or exporting
   # these sources outside of the tree.
   sources = []

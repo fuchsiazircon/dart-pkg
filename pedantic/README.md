@@ -1,4 +1,4 @@
-# pedantic
+[![Pub](https://img.shields.io/pub/v/pedantic.svg)](https://pub.dev/packages/pedantic)
 
 This package serves three purposes:
 
@@ -9,10 +9,10 @@ This package serves three purposes:
  - It contains occasional small snippets of Dart code that are used in
    implementing those best practices.
 
-Note that everything here fits within the guidelines set out in
-[Effective Dart](https://www.dartlang.org/guides/language/effective-dart).
-You could think of that document as the _design_ and this package as one
-possible partial _implementation_.
+Most of the recommended lints directly implement the guidelines set out in
+[Effective Dart](https://dart.dev/guides/language/effective-dart).
+In a few cases the lints are stricter than the style guide for the sake of
+consistency. Details [below](#stricter-than-effective-dart).
 
 See
 [this Medium article](https://medium.com/dartlang/pedantic-dart-1c7d365510de)
@@ -38,7 +38,25 @@ Here is how static analysis is used internally at Google:
 ## Enabled Lints
 
 The currently enabled lints can be found in
-[analysis_options.1.8.0.yaml](https://github.com/dart-lang/pedantic/blob/master/lib/analysis_options.1.8.0.yaml).
+[analysis_options.1.9.0.yaml](https://github.com/dart-lang/pedantic/blob/master/lib/analysis_options.1.9.0.yaml).
+
+## Stricter than Effective Dart
+
+Here are the important places where `pedantic` is stricter than Effective Dart:
+
+`annotate_overrides` is stricter; Effective Dart says nothing about
+`@override`.
+
+`omit_local_variable_types` is stricter; Effective Dart only says to
+[avoid](https://dart.dev/guides/language/effective-dart/design#avoid-type-annotating-initialized-local-variables)
+type annotating initialized local variables.
+
+`prefer_single_quotes` is stricter; Effective Dart says nothing about
+single vs double quotes.
+
+`use_function_type_syntax` is stricter; Effective Dart only says to
+[consider](https://dart.dev/guides/language/effective-dart/design#consider-using-function-type-syntax-for-parameters)
+using the new syntax.
 
 ## Using the Lints
 
@@ -47,11 +65,11 @@ To use the lints add a dependency in your `pubspec.yaml`:
 ```yaml
 # If you use `package:pedantic/pedantic.dart`, add a normal dependency.
 dependencies:
-  pedantic: ^1.8.0
+  pedantic: ^1.9.0
 
 # Or, if you just want `analysis_options.yaml`, it can be a dev dependency.
 dev_dependencies:
-  pedantic: ^1.8.0
+  pedantic: ^1.9.0
 ```
 
 then, add an include in your `analysis_options.yaml`. If you want to always
@@ -68,7 +86,7 @@ fail whenever a new version of `package:pedantic` is released. To avoid this,
 specify a specific version of `analysis_options.yaml` instead:
 
 ```yaml
-include: package:pedantic/analysis_options.1.8.0.yaml
+include: package:pedantic/analysis_options.1.9.0.yaml
 ```
 
 ## Unused Lints
@@ -110,7 +128,7 @@ enum-like types) where it makes sense to violate this lint.
 only applies to web, but there is currently no mechanism for enabling a lint
 on web code only.
 
-`avoid_equals_and_hashcode_on_mutable_classes`
+`avoid_equals_and_hash_code_on_mutable_classes`
 would require the `@immutable` annotation to be consistently and correctly
 used everywhere.
 
@@ -170,6 +188,14 @@ is experimental.
 `join_return_with_assignment`
 does not reflect common usage.
 
+`literal_only_boolean_expressions`
+does not offer enough value: such expressions are easily spotted and so hard
+to add by accident.
+
+`no_adjacent_strings_in_list`
+does not offer enough value: adjacent strings in lists are easily spotted
+when the code is formatted with `dartfmt`.
+
 `one_member_abstracts`
 is too strict, classes might implement more than one such abstract class and
 there is no equivalent way to do this using functions.
@@ -221,14 +247,6 @@ does not reflect common usage.
 will be obsoleted by NNBD, which comes with type inference for uninitialized
 variables.
 
-`literal_only_boolean_expressions`
-does not offer enough value: such expressions are easily spotted and so hard
-to add by accident.
-
-`no_adjacent_strings_in_list`
-does not offer enough value: adjacent strings in lists are easily spotted
-when the code is formatted with `dartfmt`.
-
 `sort_constructors_first`
 does not reflect common usage.
 
@@ -239,18 +257,19 @@ is too strict, people are free to choose the best constructor ordering.
 does not offer enough value: there are plenty of other mistakes possible in
 `operator ==` implementations. It's better to use codegen.
 
+`throw_in_finally`
+does not offer enough value: people are unlikely to do this by accident,
+and there are occasional valid uses.
+
 `unnecessary_null_aware_assignments`
 does not offer enough value: this is hard to do by mistake, and harmless.
 
 `use_setters_to_change_properties`
 is too strict: it can't detect when something is conceptually a property.
 
-`use_to_and_if_as_applicable`
+`use_to_and_as_if_applicable`
 is too strict: it can't detect when the style rule actually applies.
 
-`throw_in_finally`
-does not offer enough value: people are unlikely to do this by accident,
-and there are occasional valid uses.
 
 Note on Flutter SDK Style: some lints were created specifically to support
 Flutter SDK development. Flutter app developers should instead use standard

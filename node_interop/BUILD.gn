@@ -16,4 +16,30 @@ dart_library("node_interop") {
   deps = [
     "//third_party/dart-pkg/pub/js",
   ]
+
+  sources = [
+    "https.dart",
+    "node.dart",
+    "process.dart",
+    "util.dart",
+    "test.dart",
+    "timers.dart",
+    "tty.dart",
+    "dns.dart",
+    "path.dart",
+    "module.dart",
+    "node_interop.dart",
+    "os.dart",
+    "console.dart",
+    "stream.dart",
+    "http.dart",
+    "querystring.dart",
+    "js.dart",
+    "net.dart",
+    "buffer.dart",
+    "child_process.dart",
+    "tls.dart",
+    "fs.dart",
+    "events.dart",
+  ]
 }

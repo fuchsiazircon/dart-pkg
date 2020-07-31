@@ -15,4 +15,32 @@ dart_library("collection") {
 
   deps = [
   ]
+
+  sources = [
+    "iterable_zip.dart",
+    "algorithms.dart",
+    "equality.dart",
+    "wrappers.dart",
+    "priority_queue.dart",
+    "collection.dart",
+    "src/functions.dart",
+    "src/canonicalized_map.dart",
+    "src/equality_set.dart",
+    "src/iterable_zip.dart",
+    "src/algorithms.dart",
+    "src/empty_unmodifiable_set.dart",
+    "src/equality.dart",
+    "src/equality_map.dart",
+    "src/comparators.dart",
+    "src/unmodifiable_wrappers.dart",
+    "src/queue_list.dart",
+    "src/union_set.dart",
+    "src/wrappers.dart",
+    "src/utils.dart",
+    "src/union_set_controller.dart",
+    "src/priority_queue.dart",
+    "src/combined_wrappers/combined_iterable.dart",
+    "src/combined_wrappers/combined_map.dart",
+    "src/combined_wrappers/combined_list.dart",
+  ]
 }

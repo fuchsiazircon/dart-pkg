@@ -17,4 +17,16 @@ dart_library("json_rpc_2") {
     "//third_party/dart-pkg/pub/stack_trace",
     "//third_party/dart-pkg/pub/stream_channel",
   ]
+
+  sources = [
+    "json_rpc_2.dart",
+    "error_code.dart",
+    "src/client.dart",
+    "src/channel_manager.dart",
+    "src/peer.dart",
+    "src/exception.dart",
+    "src/parameters.dart",
+    "src/utils.dart",
+    "src/server.dart",
+  ]
 }

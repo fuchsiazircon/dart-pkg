@@ -15,4 +15,8 @@ dart_library("node_preamble") {
 
   deps = [
   ]
+
+  sources = [
+    "preamble.dart",
+  ]
 }

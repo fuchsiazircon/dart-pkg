@@ -19,4 +19,9 @@ dart_library("shelf_proxy") {
     "//third_party/dart-pkg/pub/http",
     "//third_party/dart-pkg/pub/shelf",
   ]
+
+  sources = [
+    "shelf_proxy.dart",
+    "src/utils.dart",
+  ]
 }

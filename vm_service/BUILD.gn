@@ -16,4 +16,16 @@ dart_library("vm_service") {
   deps = [
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "vm_service_io.dart",
+    "vm_service.dart",
+    "utils.dart",
+    "src/service_extension_registry.dart",
+    "src/dart_io_extensions.dart",
+    "src/vm_service.dart",
+    "src/helpers.dart",
+    "src/stream_helpers.dart",
+    "src/snapshot_graph.dart",
+  ]
 }

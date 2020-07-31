@@ -17,4 +17,17 @@ dart_library("markdown") {
     "//third_party/dart-pkg/pub/args",
     "//third_party/dart-pkg/pub/charcode",
   ]
+
+  sources = [
+    "markdown.dart",
+    "src/util.dart",
+    "src/block_parser.dart",
+    "src/version.dart",
+    "src/inline_parser.dart",
+    "src/emojis.dart",
+    "src/document.dart",
+    "src/ast.dart",
+    "src/extension_set.dart",
+    "src/html_renderer.dart",
+  ]
 }

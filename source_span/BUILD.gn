@@ -20,4 +20,18 @@ dart_library("source_span") {
     "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/term_glyph",
   ]
+
+  sources = [
+    "source_span.dart",
+    "src/span_exception.dart",
+    "src/highlighter.dart",
+    "src/colors.dart",
+    "src/span.dart",
+    "src/span_mixin.dart",
+    "src/file.dart",
+    "src/span_with_context.dart",
+    "src/utils.dart",
+    "src/location.dart",
+    "src/location_mixin.dart",
+  ]
 }

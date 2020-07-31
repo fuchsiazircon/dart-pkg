@@ -16,4 +16,10 @@ dart_library("cli_util") {
   deps = [
     "//third_party/dart-pkg/pub/path",
   ]
+
+  sources = [
+    "cli_logging.dart",
+    "cli_util.dart",
+    "src/utils.dart",
+  ]
 }

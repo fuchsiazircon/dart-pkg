@@ -21,4 +21,25 @@ dart_library("shelf") {
     "//third_party/dart-pkg/pub/http_parser",
     "//third_party/dart-pkg/pub/collection",
   ]
+
+  sources = [
+    "shelf_io.dart",
+    "shelf.dart",
+    "src/util.dart",
+    "src/body.dart",
+    "src/cascade.dart",
+    "src/message.dart",
+    "src/server_handler.dart",
+    "src/handler.dart",
+    "src/response.dart",
+    "src/io_server.dart",
+    "src/hijack_exception.dart",
+    "src/request.dart",
+    "src/shelf_unmodifiable_map.dart",
+    "src/pipeline.dart",
+    "src/middleware.dart",
+    "src/server.dart",
+    "src/middleware/add_chunked_encoding.dart",
+    "src/middleware/logger.dart",
+  ]
 }

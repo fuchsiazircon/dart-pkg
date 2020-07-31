@@ -16,4 +16,11 @@ dart_library("typed_data") {
   deps = [
     "//third_party/dart-pkg/pub/collection",
   ]
+
+  sources = [
+    "typed_buffers.dart",
+    "typed_data.dart",
+    "src/typed_queue.dart",
+    "src/typed_buffer.dart",
+  ]
 }

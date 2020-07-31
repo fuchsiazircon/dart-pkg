@@ -16,4 +16,12 @@ dart_library("clock") {
   deps = [
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "clock.dart",
+    "src/stopwatch.dart",
+    "src/default.dart",
+    "src/utils.dart",
+    "src/clock.dart",
+  ]
 }

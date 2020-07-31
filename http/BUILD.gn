@@ -18,4 +18,32 @@ dart_library("http") {
     "//third_party/dart-pkg/pub/pedantic",
     "//third_party/dart-pkg/pub/http_parser",
   ]
+
+  sources = [
+    "browser_client.dart",
+    "http.dart",
+    "io_client.dart",
+    "testing.dart",
+    "src/streamed_response.dart",
+    "src/base_response.dart",
+    "src/multipart_request.dart",
+    "src/base_client.dart",
+    "src/multipart_file.dart",
+    "src/browser_client.dart",
+    "src/mock_client.dart",
+    "src/client.dart",
+    "src/client_stub.dart",
+    "src/multipart_file_stub.dart",
+    "src/io_streamed_response.dart",
+    "src/io_client.dart",
+    "src/base_request.dart",
+    "src/exception.dart",
+    "src/response.dart",
+    "src/streamed_request.dart",
+    "src/request.dart",
+    "src/boundary_characters.dart",
+    "src/utils.dart",
+    "src/multipart_file_io.dart",
+    "src/byte_stream.dart",
+  ]
 }

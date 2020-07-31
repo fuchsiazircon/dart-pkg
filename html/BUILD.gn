@@ -17,4 +17,20 @@ dart_library("html") {
     "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/csslib",
   ]
+
+  sources = [
+    "dom.dart",
+    "dom_parsing.dart",
+    "parser.dart",
+    "src/css_class_set.dart",
+    "src/token.dart",
+    "src/constants.dart",
+    "src/tokenizer.dart",
+    "src/query_selector.dart",
+    "src/encoding_parser.dart",
+    "src/html_input_stream.dart",
+    "src/list_proxy.dart",
+    "src/utils.dart",
+    "src/treebuilder.dart",
+  ]
 }

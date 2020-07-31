@@ -19,4 +19,11 @@ dart_library("path_drawing") {
     "//third_party/dart-pkg/pub/path_parsing",
     "//third_party/dart-pkg/git/flutter/packages/flutter",
   ]
+
+  sources = [
+    "path_drawing.dart",
+    "src/trim_path.dart",
+    "src/parse_path.dart",
+    "src/dash_path.dart",
+  ]
 }

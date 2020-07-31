@@ -16,4 +16,23 @@ dart_library("csslib") {
   deps = [
     "//third_party/dart-pkg/pub/source_span",
   ]
+
+  sources = [
+    "visitor.dart",
+    "parser.dart",
+    "src/token.dart",
+    "src/tokenizer_base.dart",
+    "src/validate.dart",
+    "src/messages.dart",
+    "src/polyfill.dart",
+    "src/tokenizer.dart",
+    "src/analyzer.dart",
+    "src/token_kind.dart",
+    "src/preprocessor_options.dart",
+    "src/tree_printer.dart",
+    "src/css_printer.dart",
+    "src/tree.dart",
+    "src/tree_base.dart",
+    "src/property.dart",
+  ]
 }

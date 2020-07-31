@@ -17,4 +17,8 @@ dart_library("pool") {
     "//third_party/dart-pkg/pub/async",
     "//third_party/dart-pkg/pub/stack_trace",
   ]
+
+  sources = [
+    "pool.dart",
+  ]
 }

@@ -16,4 +16,17 @@ dart_library("webkit_inspection_protocol") {
   deps = [
     "//third_party/dart-pkg/pub/logging",
   ]
+
+  sources = [
+    "dom_model.dart",
+    "forwarder.dart",
+    "webkit_inspection_protocol.dart",
+    "src/page.dart",
+    "src/dom.dart",
+    "src/console.dart",
+    "src/runtime.dart",
+    "src/target.dart",
+    "src/log.dart",
+    "src/debugger.dart",
+  ]
 }

@@ -16,4 +16,15 @@ dart_library("source_maps") {
   deps = [
     "//third_party/dart-pkg/pub/source_span",
   ]
+
+  sources = [
+    "refactor.dart",
+    "source_maps.dart",
+    "parser.dart",
+    "builder.dart",
+    "printer.dart",
+    "src/source_map_span.dart",
+    "src/vlq.dart",
+    "src/utils.dart",
+  ]
 }

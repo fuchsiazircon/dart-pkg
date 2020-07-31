@@ -26,4 +26,19 @@ dart_library("dds") {
     "//third_party/dart-pkg/pub/async",
     "//third_party/dart-pkg/pub/stream_channel",
   ]
+
+  sources = [
+    "dds.dart",
+    "src/expression_evaluator.dart",
+    "src/logging_repository.dart",
+    "src/constants.dart",
+    "src/client.dart",
+    "src/stream_manager.dart",
+    "src/named_lookup.dart",
+    "src/client_manager.dart",
+    "src/isolate_manager.dart",
+    "src/binary_compatible_peer.dart",
+    "src/dds_impl.dart",
+    "src/rpc_error_codes.dart",
+  ]
 }

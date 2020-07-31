@@ -15,4 +15,20 @@ dart_library("stream_transform") {
 
   deps = [
   ]
+
+  sources = [
+    "stream_transform.dart",
+    "src/concatenate.dart",
+    "src/take_until.dart",
+    "src/tap.dart",
+    "src/scan.dart",
+    "src/where.dart",
+    "src/merge.dart",
+    "src/rate_limit.dart",
+    "src/switch.dart",
+    "src/aggregate_sample.dart",
+    "src/async_map.dart",
+    "src/from_handlers.dart",
+    "src/combine_latest.dart",
+  ]
 }

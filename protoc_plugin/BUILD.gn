@@ -19,4 +19,32 @@ dart_library("protoc_plugin") {
     "//third_party/dart-pkg/pub/fixnum",
     "//third_party/dart-pkg/pub/dart_style",
   ]
+
+  sources = [
+    "well_known_types.dart",
+    "mixins.dart",
+    "client_generator.dart",
+    "names.dart",
+    "protoc.dart",
+    "protobuf_field.dart",
+    "service_generator.dart",
+    "options.dart",
+    "indenting_writer.dart",
+    "grpc_generator.dart",
+    "extension_generator.dart",
+    "bazel.dart",
+    "output_config.dart",
+    "linker.dart",
+    "enum_generator.dart",
+    "const_generator.dart",
+    "base_type.dart",
+    "file_generator.dart",
+    "code_generator.dart",
+    "message_generator.dart",
+    "src/descriptor.pb.dart",
+    "src/plugin.pb.dart",
+    "src/descriptor.pbenum.dart",
+    "src/dart_options.pb.dart",
+    "testing/mixins.dart",
+  ]
 }

@@ -17,4 +17,20 @@ dart_library("boolean_selector") {
     "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/string_scanner",
   ]
+
+  sources = [
+    "boolean_selector.dart",
+    "src/validator.dart",
+    "src/token.dart",
+    "src/all.dart",
+    "src/visitor.dart",
+    "src/intersection_selector.dart",
+    "src/parser.dart",
+    "src/union_selector.dart",
+    "src/evaluator.dart",
+    "src/ast.dart",
+    "src/scanner.dart",
+    "src/impl.dart",
+    "src/none.dart",
+  ]
 }

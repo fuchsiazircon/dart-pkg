@@ -16,4 +16,8 @@ dart_library("pedantic") {
   deps = [
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "pedantic.dart",
+  ]
 }

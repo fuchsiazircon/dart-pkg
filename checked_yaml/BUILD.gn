@@ -18,4 +18,8 @@ dart_library("checked_yaml") {
     "//third_party/dart-pkg/pub/json_annotation",
     "//third_party/dart-pkg/pub/yaml",
   ]
+
+  sources = [
+    "checked_yaml.dart",
+  ]
 }

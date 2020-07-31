@@ -18,4 +18,20 @@ dart_library("provider") {
     "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/nested",
   ]
+
+  sources = [
+    "provider.dart",
+    "single_child_widget.dart",
+    "src/proxy_provider.dart",
+    "src/inherited_provider.dart",
+    "src/change_notifier_provider.dart",
+    "src/provider.dart",
+    "src/listenable_provider.dart",
+    "src/async_provider.dart",
+    "src/reassemble_handler.dart",
+    "src/deferred_inherited_provider.dart",
+    "src/selector.dart",
+    "src/consumer.dart",
+    "src/value_listenable_provider.dart",
+  ]
 }

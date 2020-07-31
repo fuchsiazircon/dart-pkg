@@ -15,4 +15,9 @@ dart_library("meta") {
 
   deps = [
   ]
+
+  sources = [
+    "dart2js.dart",
+    "meta.dart",
+  ]
 }

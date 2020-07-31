@@ -17,4 +17,10 @@ dart_library("file_testing") {
     "//third_party/dart-pkg/pub/test_api",
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "file_testing.dart",
+    "src/testing/internal.dart",
+    "src/testing/core_matchers.dart",
+  ]
 }

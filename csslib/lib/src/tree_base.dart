@@ -14,13 +14,13 @@ abstract class TreeNode {
   TreeNode clone();
 
   /// Classic double-dispatch visitor for implementing passes.
-  dynamic visit(VisitorBase visitor);
+  visit(VisitorBase visitor);
 
   /// A multiline string showing the node and its children.
   String toDebugString() {
     var to = TreeOutput();
     var tp = _TreePrinter(to, true);
-    visit(tp);
+    this.visit(tp);
     return to.buf.toString();
   }
 }
@@ -37,7 +37,7 @@ class TreeOutput {
   VisitorBase printer;
 
   void write(String s) {
-    for (var i = 0; i < depth; i++) {
+    for (int i = 0; i < depth; i++) {
       buf.write(' ');
     }
     buf.write(s);
@@ -98,6 +98,5 @@ class TreeOutput {
     }
   }
 
-  @override
   String toString() => buf.toString();
 }

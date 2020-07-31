@@ -241,7 +241,7 @@ class _PhysicalFolder extends _PhysicalResource implements Folder {
 
   @override
   Stream<WatchEvent> get changes =>
-      DirectoryWatcher(_entry.path).events.handleError((Object error) {},
+      DirectoryWatcher(_entry.path).events.handleError((error) {},
           test: (error) =>
               error is io.FileSystemException &&
               // Don't suppress "Directory watcher closed," so the outer
@@ -378,11 +378,11 @@ abstract class _PhysicalResource implements Resource {
   String get shortName => pathContext.basename(path);
 
   @override
-  bool operator ==(Object other) {
+  bool operator ==(other) {
     if (runtimeType != other.runtimeType) {
       return false;
     }
-    return path == (other as _PhysicalResource).path;
+    return path == other.path;
   }
 
   @override

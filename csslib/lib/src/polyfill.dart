@@ -8,9 +8,9 @@ part of '../parser.dart';
 /// understand (var, calc, etc.).
 class PolyFill {
   final Messages _messages;
-  Map<String, VarDefinition> _allVarDefinitions = <String, VarDefinition>{};
+  Map<String, VarDefinition> _allVarDefinitions = Map<String, VarDefinition>();
 
-  Set<StyleSheet> allStyleSheets = <StyleSheet>{};
+  Set<StyleSheet> allStyleSheets = Set<StyleSheet>();
 
   /// [_pseudoElements] list of known pseudo attributes found in HTML, any
   /// CSS pseudo-elements 'name::custom-element' is mapped to the manged name
@@ -40,9 +40,10 @@ class PolyFill {
 
   void processVars(StyleSheet styleSheet) {
     // Build list of all var definitions.
-    var mainStyleSheetVarDefs = (_VarDefAndUsage(_messages, _allVarDefinitions)
-          ..visitTree(styleSheet))
-        .varDefs;
+    var mainStyleSheetVarDefs =
+        (_VarDefAndUsage(this._messages, _allVarDefinitions)
+              ..visitTree(styleSheet))
+            .varDefs;
 
     // Resolve all definitions to a non-VarUsage (terminal expression).
     mainStyleSheetVarDefs.forEach((key, value) {
@@ -60,19 +61,16 @@ class _VarDefinitionsIncludes extends Visitor {
 
   _VarDefinitionsIncludes(this.varDefs);
 
-  @override
   void visitTree(StyleSheet tree) {
     visitStyleSheet(tree);
   }
 
-  @override
-  void visitVarDefinition(VarDefinition node) {
+  visitVarDefinition(VarDefinition node) {
     // Replace with latest variable definition.
     varDefs[node.definedName] = node;
     super.visitVarDefinition(node);
   }
 
-  @override
   void visitVarDefinitionDirective(VarDefinitionDirective node) {
     visitVarDefinition(node.def);
   }
@@ -83,20 +81,18 @@ class _VarDefinitionsIncludes extends Visitor {
 class _VarDefAndUsage extends Visitor {
   final Messages _messages;
   final Map<String, VarDefinition> _knownVarDefs;
-  final varDefs = <String, VarDefinition>{};
+  final Map<String, VarDefinition> varDefs = Map<String, VarDefinition>();
 
   VarDefinition currVarDefinition;
   List<Expression> currentExpressions;
 
   _VarDefAndUsage(this._messages, this._knownVarDefs);
 
-  @override
   void visitTree(StyleSheet tree) {
     visitStyleSheet(tree);
   }
 
-  @override
-  void visitVarDefinition(VarDefinition node) {
+  visitVarDefinition(VarDefinition node) {
     // Replace with latest variable definition.
     currVarDefinition = node;
 
@@ -108,19 +104,16 @@ class _VarDefAndUsage extends Visitor {
     currVarDefinition = null;
   }
 
-  @override
   void visitVarDefinitionDirective(VarDefinitionDirective node) {
     visitVarDefinition(node.def);
   }
 
-  @override
   void visitExpressions(Expressions node) {
     currentExpressions = node.expressions;
     super.visitExpressions(node);
     currentExpressions = null;
   }
 
-  @override
   void visitVarUsage(VarUsage node) {
     if (currVarDefinition != null && currVarDefinition.badUsage) return;
 
@@ -161,7 +154,7 @@ class _VarDefAndUsage extends Visitor {
       }
       // Remove var usage that points at an undefined definition.
       expressions.removeAt(index);
-      _messages.warning('Variable is not defined.', node.span);
+      _messages.warning("Variable is not defined.", node.span);
     }
 
     var oldExpressions = currentExpressions;
@@ -174,7 +167,7 @@ class _VarDefAndUsage extends Visitor {
     var result = <Expression>[];
 
     var varDef = _knownVarDefs[usage.name];
-    List<Expression> expressions;
+    var expressions;
     if (varDef == null) {
       // VarDefinition not found try the defaultValues.
       expressions = usage.defaultValues;
@@ -198,8 +191,7 @@ class _VarDefAndUsage extends Visitor {
     return result;
   }
 
-  void _resolveVarUsage(
-      List<Expression> expressions, int index, VarDefinition def) {
+  _resolveVarUsage(List<Expression> expressions, int index, VarDefinition def) {
     var defExpressions = (def.expression as Expressions).expressions;
     expressions.replaceRange(index, index + 1, defExpressions);
   }
@@ -207,18 +199,15 @@ class _VarDefAndUsage extends Visitor {
 
 /// Remove all var definitions.
 class _RemoveVarDefinitions extends Visitor {
-  @override
   void visitTree(StyleSheet tree) {
     visitStyleSheet(tree);
   }
 
-  @override
   void visitStyleSheet(StyleSheet ss) {
     ss.topLevels.removeWhere((e) => e is VarDefinitionDirective);
     super.visitStyleSheet(ss);
   }
 
-  @override
   void visitDeclarationGroup(DeclarationGroup node) {
     node.declarations.removeWhere((e) => e is VarDefinition);
     super.visitDeclarationGroup(node);

@@ -369,11 +369,11 @@ abstract class _OverlayResource implements Resource {
   String get shortName => _resource.shortName;
 
   @override
-  bool operator ==(Object other) {
+  bool operator ==(other) {
     if (runtimeType != other.runtimeType) {
       return false;
     }
-    return path == (other as _OverlayResource).path;
+    return path == other.path;
   }
 
   @override

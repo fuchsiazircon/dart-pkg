@@ -3886,7 +3886,7 @@ class ExtensionOverrideImpl extends ExpressionImpl
   bool get isNullAware {
     var nextType = argumentList.endToken.next.type;
     return nextType == TokenType.QUESTION_PERIOD ||
-        nextType == TokenType.QUESTION;
+        nextType == TokenType.QUESTION_PERIOD_OPEN_SQUARE_BRACKET;
   }
 
   @override
@@ -4311,30 +4311,35 @@ abstract class FormalParameterImpl extends AstNodeImpl
   }
 
   @override
-  bool get isNamed => kind.isNamed;
+  bool get isNamed =>
+      kind == ParameterKind.NAMED || kind == ParameterKind.NAMED_REQUIRED;
 
   @override
-  bool get isOptional => kind.isOptional;
+  bool get isOptional =>
+      kind == ParameterKind.NAMED || kind == ParameterKind.POSITIONAL;
 
   @override
-  bool get isOptionalNamed => kind.isOptionalNamed;
+  bool get isOptionalNamed => kind == ParameterKind.NAMED;
 
   @override
-  bool get isOptionalPositional => kind.isOptionalPositional;
+  bool get isOptionalPositional => kind == ParameterKind.POSITIONAL;
 
   @override
-  bool get isPositional => kind.isPositional;
+  bool get isPositional =>
+      kind == ParameterKind.POSITIONAL || kind == ParameterKind.REQUIRED;
 
   @override
-  bool get isRequired => kind.isRequired;
+  bool get isRequired =>
+      kind == ParameterKind.REQUIRED || kind == ParameterKind.NAMED_REQUIRED;
 
   @override
-  bool get isRequiredNamed => kind.isRequiredNamed;
+  bool get isRequiredNamed => kind == ParameterKind.NAMED_REQUIRED;
 
   @override
-  bool get isRequiredPositional => kind.isRequiredPositional;
+  bool get isRequiredPositional => kind == ParameterKind.REQUIRED;
 
   @override
+  // Overridden to remove the 'deprecated' annotation.
   ParameterKind get kind;
 }
 
@@ -5863,6 +5868,7 @@ class IndexExpressionImpl extends ExpressionImpl
       return _ancestorCascade.isNullAware;
     }
     return question != null ||
+        leftBracket.type == TokenType.QUESTION_PERIOD_OPEN_SQUARE_BRACKET ||
         (leftBracket.type == TokenType.OPEN_SQUARE_BRACKET &&
             period != null &&
             period.type == TokenType.QUESTION_PERIOD_PERIOD);
@@ -6273,22 +6279,20 @@ class InterpolationStringImpl extends InterpolationElementImpl
   Iterable<SyntacticEntity> get childEntities => ChildEntities()..add(contents);
 
   @override
-  int get contentsEnd => offset + _lexemeHelper.end;
+  int get contentsEnd {
+    String lexeme = contents.lexeme;
+    return offset + StringLexemeHelper(lexeme, true, true).end;
+  }
 
   @override
-  int get contentsOffset => contents.offset + _lexemeHelper.start;
+  int get contentsOffset {
+    int offset = contents.offset;
+    String lexeme = contents.lexeme;
+    return offset + StringLexemeHelper(lexeme, true, true).start;
+  }
 
   @override
   Token get endToken => contents;
-
-  @override
-  StringInterpolation get parent => super.parent;
-
-  StringLexemeHelper get _lexemeHelper {
-    String lexeme = contents.lexeme;
-    return StringLexemeHelper(lexeme, identical(this, parent.elements.first),
-        identical(this, parent.elements.last));
-  }
 
   @override
   E accept<E>(AstVisitor<E> visitor) => visitor.visitInterpolationString(this);
@@ -7682,10 +7686,11 @@ abstract class NormalFormalParameterImpl extends FormalParameterImpl
     _identifier = _becomeParentOf(identifier as SimpleIdentifierImpl);
   }
 
+  @deprecated
   @override
   ParameterKind get kind {
     AstNode parent = this.parent;
-    if (parent is DefaultFormalParameterImpl) {
+    if (parent is DefaultFormalParameter) {
       return parent.kind;
     }
     return ParameterKind.REQUIRED;

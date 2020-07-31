@@ -11,7 +11,7 @@ final args.ArgParser argumentParser = args.ArgParser()
   ..addFlag(
     'normalize',
     abbr: 'n',
-    help: 'Normalize the output stream.',
+    help: 'Normalizes the output stream.',
   )
   ..addFlag(
     'text',

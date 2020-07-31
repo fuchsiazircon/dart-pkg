@@ -5,7 +5,6 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/dart/element/type_visitor.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/type.dart';
@@ -140,8 +139,7 @@ abstract class Substitution {
   DartType getSubstitute(TypeParameterElement parameter, bool upperBound);
 
   DartType substituteType(DartType type, {bool contravariant = false}) {
-    var visitor = _TopSubstitutor(this, contravariant);
-    return type.accept(visitor);
+    return _TopSubstitutor(this, contravariant).visit(type);
   }
 
   /// Substitutes both variables from [first] and [second], favoring those from
@@ -261,7 +259,7 @@ class _FreshTypeParametersSubstitutor extends _TypeSubstitutor {
       var element = elements[i];
       if (element.bound != null) {
         TypeParameterElementImpl freshElement = freshElements[i];
-        freshElement.bound = element.bound.accept(this);
+        freshElement.bound = visit(element.bound);
       }
     }
 
@@ -333,11 +331,7 @@ class _TopSubstitutor extends _TypeSubstitutor {
   }
 }
 
-abstract class _TypeSubstitutor
-    implements
-        TypeVisitor<DartType>,
-        InferenceTypeVisitor<DartType>,
-        LinkingTypeVisitor<DartType> {
+abstract class _TypeSubstitutor extends DartTypeVisitor<DartType> {
   final _TypeSubstitutor outer;
   bool covariantContext = true;
 
@@ -388,8 +382,12 @@ abstract class _TypeSubstitutor
     return _FreshTypeParametersSubstitutor(this);
   }
 
+  DartType visit(DartType type) {
+    return DartTypeVisitor.visit(type, this);
+  }
+
   @override
-  DartType visitDynamicType(DynamicType type) => type;
+  DartType visitDynamicType(DynamicTypeImpl type) => type;
 
   @override
   DartType visitFunctionType(FunctionType type) {
@@ -417,14 +415,14 @@ abstract class _TypeSubstitutor
     inner.invertVariance();
 
     var parameters = type.parameters.map((parameter) {
-      var type = parameter.type.accept(inner);
+      var type = inner.visit(parameter.type);
       return parameter.copyWith(type: type);
     }).toList();
 
     inner.invertVariance();
 
-    var returnType = type.returnType.accept(inner);
-    var typeArguments = _mapList(type.typeArguments);
+    var returnType = inner.visit(type.returnType);
+    var typeArguments = type.typeArguments.map(visit).toList();
 
     if (this.useCounter == before) return type;
 
@@ -464,13 +462,13 @@ abstract class _TypeSubstitutor
     inner.invertVariance();
 
     var parameters = type.parameters.map((parameter) {
-      var type = parameter.type.accept(inner);
+      var type = inner.visit(parameter.type);
       return parameter.copyWith(type: type);
     }).toList();
 
     inner.invertVariance();
 
-    var returnType = type.returnType.accept(inner);
+    var returnType = inner.visit(type.returnType);
 
     if (this.useCounter == before) return type;
 
@@ -489,7 +487,7 @@ abstract class _TypeSubstitutor
     }
 
     int before = useCounter;
-    var typeArguments = _mapList(type.typeArguments);
+    var typeArguments = type.typeArguments.map(visit).toList();
     if (useCounter == before) {
       return type;
     }
@@ -508,7 +506,7 @@ abstract class _TypeSubstitutor
     }
 
     int before = useCounter;
-    var arguments = _mapList(type.arguments);
+    var arguments = type.arguments.map(visit).toList();
     if (useCounter == before) {
       return type;
     }
@@ -522,7 +520,7 @@ abstract class _TypeSubstitutor
   }
 
   @override
-  DartType visitNeverType(NeverType type) => type;
+  DartType visitNeverType(NeverTypeImpl type) => type;
 
   @override
   DartType visitTypeParameterType(TypeParameterType type) {
@@ -542,10 +540,6 @@ abstract class _TypeSubstitutor
 
   @override
   DartType visitVoidType(VoidType type) => type;
-
-  List<DartType> _mapList(List<DartType> types) {
-    return types.map((e) => e.accept(this)).toList();
-  }
 
   ///  1. Substituting T=X! into T! yields X!
   ///  2. Substituting T=X* into T! yields X*

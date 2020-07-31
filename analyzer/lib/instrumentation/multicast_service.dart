@@ -17,7 +17,7 @@ class MulticastInstrumentationService implements InstrumentationService {
   }
 
   @override
-  void logException(Object exception,
+  void logException(exception,
       [StackTrace stackTrace,
       List<InstrumentationServiceAttachment> attachments]) {
     _services
@@ -49,8 +49,7 @@ class MulticastInstrumentationService implements InstrumentationService {
   }
 
   @override
-  void logPluginException(
-      PluginData plugin, Object exception, StackTrace stackTrace) {
+  void logPluginException(PluginData plugin, exception, StackTrace stackTrace) {
     _services
         .forEach((s) => s.logPluginException(plugin, exception, stackTrace));
   }

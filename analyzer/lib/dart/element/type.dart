@@ -21,7 +21,6 @@
 /// the references to `String` and `int` are type arguments.
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
-import 'package:analyzer/dart/element/type_visitor.dart';
 import 'package:analyzer/src/dart/element/type.dart' show InterfaceTypeImpl;
 
 /// The type associated with elements in the element model.
@@ -123,26 +122,6 @@ abstract class DartType {
   /// Return the nullability suffix of this type.
   NullabilitySuffix get nullabilitySuffix;
 
-  /// Use the given [visitor] to visit this type.
-  R accept<R>(TypeVisitor<R> visitor);
-
-  /// Return the canonical interface that this type implements for [element],
-  /// or `null` if such an interface does not exist.
-  ///
-  /// For example, given the following definitions
-  /// ```
-  /// class A<E> {}
-  /// class B<E> implements A<E> {}
-  /// class C implements A<String> {}
-  /// ```
-  /// Asking the type `B<int>` for the type associated with `A` will return the
-  /// type `A<int>`. Asking the type `C` for the type associated with `A` will
-  /// return the type `A<String>`.
-  ///
-  /// For a [TypeParameterType] with a bound (declared or promoted), returns
-  /// the interface implemented by the bound.
-  InterfaceType asInstanceOf(ClassElement element);
-
   /// Return the presentation of this type as it should appear when presented
   /// to users in contexts such as error messages.
   ///
@@ -185,12 +164,6 @@ Use ClassElement.instantiate() or FunctionTypeAliasElement.instantiate()
   DartType substitute2(
       List<DartType> argumentTypes, List<DartType> parameterTypes);
 }
-
-/// The type `dynamic` is a type which is a supertype of all other types, just
-/// like `Object`, with the difference that the static analysis assumes that
-/// every member access has a corresponding member with a signature that
-/// admits the given access.
-abstract class DynamicType implements DartType {}
 
 /// The type of a function, method, constructor, getter, or setter. Function
 /// types come in three variations:
@@ -277,10 +250,6 @@ abstract class InterfaceType implements ParameterizedType {
   /// Return a list containing all of the accessors (getters and setters)
   /// declared in this type.
   List<PropertyAccessorElement> get accessors;
-
-  /// Return all the super-interfaces implemented by this interface. This
-  /// includes superclasses, mixins, interfaces, and superclass constraints.
-  List<InterfaceType> get allSupertypes;
 
   /// Return a list containing all of the constructors declared in this type.
   List<ConstructorElement> get constructors;
@@ -582,9 +551,6 @@ abstract class InterfaceType implements ParameterizedType {
       InterfaceTypeImpl.getSmartLeastUpperBound(first, second);
 }
 
-/// The type `Never` represents the uninhabited bottom type.
-abstract class NeverType implements DartType {}
-
 /// A type that can track substituted type parameters, either for itself after
 /// instantiation, or from a surrounding context.
 ///
@@ -634,13 +600,4 @@ abstract class TypeParameterType implements DartType {
 
   @override
   TypeParameterElement get element;
-}
-
-/// The special type `void` is used to indicate that the value of an
-/// expression is meaningless, and intended to be discarded.
-abstract class VoidType implements DartType {
-  @override
-  @deprecated
-  VoidType substitute2(
-      List<DartType> argumentTypes, List<DartType> parameterTypes);
 }

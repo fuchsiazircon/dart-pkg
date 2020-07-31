@@ -12,6 +12,7 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_provider.dart';
+import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/error/codes.dart';
 import 'package:analyzer/src/generated/engine.dart';
@@ -175,37 +176,22 @@ class TypedLiteralResolver {
       return _typeProvider.dynamicType;
     } else if (element is SpreadElement) {
       var expressionType = element.expression.staticType;
-
-      var iterableType = expressionType.asInstanceOf(
-        _typeProvider.iterableElement,
-      );
-      if (iterableType != null) {
-        return iterableType.typeArguments[0];
-      }
-
       if (expressionType.isDynamic) {
-        return _typeProvider.dynamicType;
-      }
-
-      if (_typeSystem.isNonNullableByDefault) {
-        if (_typeSystem.isSubtypeOf2(expressionType, NeverTypeImpl.instance)) {
-          return NeverTypeImpl.instance;
-        }
-        if (_typeSystem.isSubtypeOf2(expressionType, _typeSystem.nullNone)) {
-          if (element.isNullAware) {
-            return NeverTypeImpl.instance;
-          }
-          return _typeProvider.dynamicType;
-        }
-      } else {
+        return expressionType;
+      } else if (expressionType is InterfaceTypeImpl) {
         if (expressionType.isDartCoreNull) {
           if (element.isNullAware) {
             return expressionType;
           }
-          return _typeProvider.dynamicType;
+        } else {
+          var iterableType = expressionType.asInstanceOf(
+            _typeProvider.iterableElement,
+          );
+          if (iterableType != null) {
+            return iterableType.typeArguments[0];
+          }
         }
       }
-
       // TODO(brianwilkerson) Report this as an error.
       return _typeProvider.dynamicType;
     }
@@ -266,42 +252,39 @@ class TypedLiteralResolver {
     return _LiteralResolution(_LiteralResolutionKind.ambiguous, null);
   }
 
-  /// If [contextType] implements `Iterable`, but not `Map`, then *e* is a set
+  /// If [contextType] is defined and is a subtype of `Iterable<Object>` and
+  /// [contextType] is not a subtype of `Map<Object, Object>`, then *e* is a set
   /// literal.
   ///
-  /// If [contextType] implements `Map`, but not `Iterable`, then *e* is a map
+  /// If [contextType] is defined and is a subtype of `Map<Object, Object>` and
+  /// [contextType] is not a subtype of `Iterable<Object>` then *e* is a map
   /// literal.
   _LiteralResolution _fromContextType(DartType contextType) {
     if (contextType != null) {
-      var unwrappedContextType = _typeSystem.futureOrBase(contextType);
+      DartType unwrap(DartType type) {
+        if (type is InterfaceType &&
+            type.isDartAsyncFutureOr &&
+            type.typeArguments.length == 1) {
+          return unwrap(type.typeArguments[0]);
+        }
+        return type;
+      }
+
+      DartType unwrappedContextType = unwrap(contextType);
       // TODO(brianwilkerson) Find out what the "greatest closure" is and use that
       // where [unwrappedContextType] is used below.
-      var iterableType = unwrappedContextType.asInstanceOf(
-        _typeProvider.iterableElement,
-      );
-      var mapType = unwrappedContextType.asInstanceOf(
-        _typeProvider.mapElement,
-      );
-      var isIterable = iterableType != null;
-      var isMap = mapType != null;
-
-      // When `S` implements `Iterable` but not `Map`, `e` is a set literal.
+      bool isIterable = _typeSystem.isSubtypeOf2(
+          unwrappedContextType, _typeProvider.iterableForSetMapDisambiguation);
+      bool isMap = _typeSystem.isSubtypeOf2(
+          unwrappedContextType, _typeProvider.mapForSetMapDisambiguation);
       if (isIterable && !isMap) {
         return _LiteralResolution(
-          _LiteralResolutionKind.set,
-          unwrappedContextType,
-        );
-      }
-
-      // When `S` implements `Map` but not `Iterable`, `e` is a map literal.
-      if (isMap && !isIterable) {
+            _LiteralResolutionKind.set, unwrappedContextType);
+      } else if (isMap && !isIterable) {
         return _LiteralResolution(
-          _LiteralResolutionKind.map,
-          unwrappedContextType,
-        );
+            _LiteralResolutionKind.map, unwrappedContextType);
       }
     }
-
     return _LiteralResolution(_LiteralResolutionKind.ambiguous, null);
   }
 
@@ -349,69 +332,39 @@ class TypedLiteralResolver {
           valueType: element.value.staticType);
     } else if (element is SpreadElement) {
       DartType expressionType = element.expression.staticType;
-
-      var iterableType = expressionType.asInstanceOf(
-        _typeProvider.iterableElement,
-      );
-      if (iterableType != null) {
-        return _InferredCollectionElementTypeInformation(
-          elementType: iterableType.typeArguments[0],
-          keyType: null,
-          valueType: null,
-        );
-      }
-
-      var mapType = expressionType.asInstanceOf(
-        _typeProvider.mapElement,
-      );
-      if (mapType != null) {
-        return _InferredCollectionElementTypeInformation(
-          elementType: null,
-          keyType: mapType.typeArguments[0],
-          valueType: mapType.typeArguments[1],
-        );
-      }
-
-      if (expressionType.isDynamic) {
-        return _InferredCollectionElementTypeInformation(
-          elementType: expressionType,
-          keyType: expressionType,
-          valueType: expressionType,
-        );
-      }
-
-      if (_typeSystem.isNonNullableByDefault) {
-        if (_typeSystem.isSubtypeOf2(expressionType, NeverTypeImpl.instance)) {
+      bool isNull = expressionType.isDartCoreNull;
+      if (!isNull && expressionType is InterfaceType) {
+        if (_typeSystem.isSubtypeOf2(
+            expressionType, _typeProvider.iterableForSetMapDisambiguation)) {
+          InterfaceType iterableType = (expressionType as InterfaceTypeImpl)
+              .asInstanceOf(_typeProvider.iterableElement);
           return _InferredCollectionElementTypeInformation(
-            elementType: NeverTypeImpl.instance,
-            keyType: NeverTypeImpl.instance,
-            valueType: NeverTypeImpl.instance,
-          );
-        }
-        if (_typeSystem.isSubtypeOf2(expressionType, _typeSystem.nullNone)) {
-          if (element.isNullAware) {
-            return _InferredCollectionElementTypeInformation(
-              elementType: NeverTypeImpl.instance,
-              keyType: NeverTypeImpl.instance,
-              valueType: NeverTypeImpl.instance,
-            );
-          }
-        }
-      } else {
-        if (expressionType.isDartCoreNull && element.isNullAware) {
+              elementType: iterableType.typeArguments[0],
+              keyType: null,
+              valueType: null);
+        } else if (_typeSystem.isSubtypeOf2(
+            expressionType, _typeProvider.mapForSetMapDisambiguation)) {
+          InterfaceType mapType = (expressionType as InterfaceTypeImpl)
+              .asInstanceOf(_typeProvider.mapElement);
+          List<DartType> typeArguments = mapType.typeArguments;
           return _InferredCollectionElementTypeInformation(
+              elementType: null,
+              keyType: typeArguments[0],
+              valueType: typeArguments[1]);
+        }
+      } else if (expressionType.isDynamic) {
+        return _InferredCollectionElementTypeInformation(
             elementType: expressionType,
             keyType: expressionType,
-            valueType: expressionType,
-          );
-        }
+            valueType: expressionType);
+      } else if (isNull && element.isNullAware) {
+        return _InferredCollectionElementTypeInformation(
+            elementType: expressionType,
+            keyType: expressionType,
+            valueType: expressionType);
       }
-
       return _InferredCollectionElementTypeInformation(
-        elementType: null,
-        keyType: null,
-        valueType: null,
-      );
+          elementType: null, keyType: null, valueType: null);
     } else {
       throw StateError('Unknown element type ${element.runtimeType}');
     }
@@ -515,54 +468,38 @@ class TypedLiteralResolver {
     } else if (canBeAMap && mustBeAMap) {
       return _toMapType(literal, contextType, inferredTypes);
     }
-
     // Note: according to the spec, the following computations should be based
     // on the greatest closure of the context type (unless the context type is
     // `_`).  In practice, we can just use the context type directly, because
     // the only way the greatest closure of the context type could possibly have
     // a different subtype relationship to `Iterable<Object>` and
     // `Map<Object, Object>` is if the context type is `_`.
-    if (contextType != null) {
-      var contextIterableType = contextType.asInstanceOf(
-        _typeProvider.iterableElement,
-      );
-      var contextMapType = contextType.asInstanceOf(
-        _typeProvider.mapElement,
-      );
-      var contextIsIterable = contextIterableType != null;
-      var contextIsMap = contextMapType != null;
-
-      // When `S` implements `Iterable` but not `Map`, `e` is a set literal.
-      if (contextIsIterable && !contextIsMap) {
-        return _toSetType(literal, contextType, inferredTypes);
-      }
-
-      // When `S` implements `Map` but not `Iterable`, `e` is a map literal.
-      if (contextIsMap && !contextIsIterable) {
-        return _toMapType(literal, contextType, inferredTypes);
-      }
-    }
-
-    // When `e` is of the form `{}` and `S` is undefined, `e` is a map literal.
-    if (elements.isEmpty && contextType == null) {
-      return _typeProvider.mapType2(
-        DynamicTypeImpl.instance,
-        DynamicTypeImpl.instance,
-      );
-    }
-
-    // Ambiguous.  We're not going to get any more information to resolve the
-    // ambiguity.  We don't want to make an arbitrary decision at this point
-    // because it will interfere with future type inference (see
-    // dartbug.com/36210), so we return a type of `dynamic`.
-    if (mustBeAMap && mustBeASet) {
-      _errorReporter.reportErrorForNode(
-          CompileTimeErrorCode.AMBIGUOUS_SET_OR_MAP_LITERAL_BOTH, literal);
+    bool contextProvidesAmbiguityResolutionClues =
+        contextType != null && contextType is! UnknownInferredType;
+    bool contextIsIterable = contextProvidesAmbiguityResolutionClues &&
+        _typeSystem.isSubtypeOf2(
+            contextType, _typeProvider.iterableForSetMapDisambiguation);
+    bool contextIsMap = contextProvidesAmbiguityResolutionClues &&
+        _typeSystem.isSubtypeOf2(
+            contextType, _typeProvider.mapForSetMapDisambiguation);
+    if (contextIsIterable && !contextIsMap) {
+      return _toSetType(literal, contextType, inferredTypes);
+    } else if ((contextIsMap && !contextIsIterable) || elements.isEmpty) {
+      return _toMapType(literal, contextType, inferredTypes);
     } else {
-      _errorReporter.reportErrorForNode(
-          CompileTimeErrorCode.AMBIGUOUS_SET_OR_MAP_LITERAL_EITHER, literal);
+      // Ambiguous.  We're not going to get any more information to resolve the
+      // ambiguity.  We don't want to make an arbitrary decision at this point
+      // because it will interfere with future type inference (see
+      // dartbug.com/36210), so we return a type of `dynamic`.
+      if (mustBeAMap && mustBeASet) {
+        _errorReporter.reportErrorForNode(
+            CompileTimeErrorCode.AMBIGUOUS_SET_OR_MAP_LITERAL_BOTH, literal);
+      } else {
+        _errorReporter.reportErrorForNode(
+            CompileTimeErrorCode.AMBIGUOUS_SET_OR_MAP_LITERAL_EITHER, literal);
+      }
+      return _typeProvider.dynamicType;
     }
-    return _typeProvider.dynamicType;
   }
 
   DartType _inferSetTypeDownwards(SetOrMapLiteral node, DartType contextType) {

@@ -41,12 +41,13 @@ class Message {
   final SourceSpan span;
   final bool useColors;
 
-  Message(this.level, this.message, {this.span, this.useColors = false});
+  Message(this.level, this.message, {SourceSpan span, bool useColors = false})
+      : this.span = span,
+        this.useColors = useColors;
 
-  @override
   String toString() {
     var output = StringBuffer();
-    var colors = useColors && _errorColors.containsKey(level);
+    bool colors = useColors && _errorColors.containsKey(level);
     var levelColor = colors ? _errorColors[level] : null;
     if (colors) output.write(levelColor);
     output..write(_errorLabel[level])..write(' ');
@@ -74,7 +75,7 @@ class Messages {
   final List<Message> messages = <Message>[];
 
   Messages({PreprocessorOptions options, this.printHandler = print})
-      : options = options ?? PreprocessorOptions();
+      : options = options != null ? options : PreprocessorOptions();
 
   /// Report a compile-time CSS error.
   void error(String message, SourceSpan span) {

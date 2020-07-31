@@ -150,13 +150,19 @@ class Invoker {
           // capture [zone] and with it the outstanding callback counter for
           // the zone in which [error] was thrown.
           handleUncaughtError: (self, _, zone, error, stackTrace) {
-        var invoker = zone[#test.invoker] as Invoker;
+        var invoker = zone[#test.invoker];
         if (invoker != null) {
           self.parent.run(() => invoker._handleError(zone, error, stackTrace));
         } else {
           self.parent.handleUncaughtError(error, stackTrace);
         }
       }));
+
+  /// The zone that the top level of [_test.body] is running in.
+  ///
+  /// Tracking this ensures that [_timeoutTimer] isn't created in a
+  /// timer-mocking zone created by the test.
+  Zone _invokerZone;
 
   /// The timer for tracking timeouts.
   ///
@@ -265,7 +271,7 @@ class Invoker {
       return message;
     }
 
-    _timeoutTimer = Zone.root.createTimer(timeout, () {
+    _timeoutTimer = _invokerZone.createTimer(timeout, () {
       _outstandingCallbackZones.last.run(() {
         _handleError(Zone.current, TimeoutException(message(), timeout));
       });
@@ -366,6 +372,7 @@ class Invoker {
     Chain.capture(() {
       _guardIfGuarded(() {
         runZoned(() async {
+          _invokerZone = Zone.current;
           _outstandingCallbackZones.add(Zone.current);
 
           // Run the test asynchronously so that the "running" state change

@@ -24,6 +24,7 @@ import 'package:analyzer/src/dart/micro/library_graph.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/legacy_type_asserter.dart';
 import 'package:analyzer/src/dart/resolver/resolution_visitor.dart';
+import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/error/best_practices_verifier.dart';
 import 'package:analyzer/src/error/codes.dart';
 import 'package:analyzer/src/error/dart2js_verifier.dart';
@@ -69,6 +70,7 @@ class LibraryAnalyzer {
 
   LibraryElement _libraryElement;
 
+  LibraryScope _libraryScope;
   final Map<FileState, LineInfo> _fileToLineInfo = {};
 
   final Map<FileState, IgnoreInfo> _fileToIgnoreInfo = {};
@@ -116,10 +118,7 @@ class LibraryAnalyzer {
     performance.run('parse', (performance) {
       for (FileState file in _library.libraryFiles) {
         if (completionPath == null || file.path == completionPath) {
-          units[file] = _parse(
-            file: file,
-            performance: performance,
-          );
+          units[file] = _parse(file);
         }
       }
     });
@@ -127,19 +126,17 @@ class LibraryAnalyzer {
     // Resolve URIs in directives to corresponding sources.
     FeatureSet featureSet = units[_library].featureSet;
 
-    performance.run('resolveUriDirectives', (performance) {
-      units.forEach((file, unit) {
-        _validateFeatureSet(unit, featureSet);
-        _resolveUriBasedDirectives(file, unit);
-      });
+    units.forEach((file, unit) {
+      _validateFeatureSet(unit, featureSet);
+      _resolveUriBasedDirectives(file, unit);
     });
 
-    performance.run('libraryElement', (performance) {
-      _libraryElement = _elementFactory.libraryOfUri(_library.uriStr);
-    });
+    _libraryElement = _elementFactory.libraryOfUri(_library.uriStr);
+
+    _libraryScope = LibraryScope(_libraryElement);
 
     performance.run('resolveDirectives', (performance) {
-      _resolveDirectives(units, forCompletion);
+      _resolveDirectives(units);
     });
 
     performance.run('resolveFiles', (performance) {
@@ -282,8 +279,8 @@ class LibraryAnalyzer {
         declaredVariables: _declaredVariables,
         typeSystem: _typeSystem,
         inheritanceManager: _inheritance,
+        resourceProvider: _resourceProvider,
         analysisOptions: _context.analysisOptions,
-        workspacePackage: null, // TODO(scheglov) implement it
       ),
     );
 
@@ -517,16 +514,10 @@ class LibraryAnalyzer {
   }
 
   /// Return a  parsed unresolved [CompilationUnit].
-  CompilationUnit _parse({
-    @required FileState file,
-    @required OperationPerformanceImpl performance,
-  }) {
+  CompilationUnit _parse(FileState file) {
+    AnalysisErrorListener errorListener = _getErrorListener(file);
     String content = _getFileContent(file.path);
 
-    performance.getDataInt('count').increment();
-    performance.getDataInt('length').add(content.length);
-
-    AnalysisErrorListener errorListener = _getErrorListener(file);
     CompilationUnit unit = file.parse(errorListener, content);
 
     LineInfo lineInfo = unit.lineInfo;
@@ -536,16 +527,9 @@ class LibraryAnalyzer {
     return unit;
   }
 
-  void _resolveDirectives(
-    Map<FileState, CompilationUnit> units,
-    bool forCompletion,
-  ) {
+  void _resolveDirectives(Map<FileState, CompilationUnit> units) {
     CompilationUnit definingCompilationUnit = units[_library];
     definingCompilationUnit.element = _libraryElement.definingCompilationUnit;
-
-    if (forCompletion) {
-      return;
-    }
 
     bool matchNodeElement(Directive node, Element element) {
       return node.keyword.offset == element.nameOffset;
@@ -693,14 +677,14 @@ class LibraryAnalyzer {
         unitElement: unitElement,
         errorListener: errorListener,
         featureSet: unit.featureSet,
-        nameScope: _libraryElement.scope,
+        nameScope: _libraryScope,
         elementWalker: ElementWalker.forCompilationUnit(unitElement),
       ),
     );
 
     unit.accept(VariableResolverVisitor(
         _libraryElement, source, _typeProvider, errorListener,
-        nameScope: _libraryElement.scope));
+        nameScope: _libraryScope));
 
     // Nothing for RESOLVED_UNIT8?
     // Nothing for RESOLVED_UNIT9?
@@ -716,7 +700,7 @@ class LibraryAnalyzer {
         featureSet: unit.featureSet, flowAnalysisHelper: flowAnalysisHelper);
 
     if (completionOffset != null) {
-      var node = NodeLocator(completionOffset).searchWithin(unit);
+      var node = NodeLocator2(completionOffset).searchWithin(unit);
       var enclosingExecutable = node?.thisOrAncestorMatching((e) {
         return e.parent is ClassDeclaration || e.parent is CompilationUnit;
       });

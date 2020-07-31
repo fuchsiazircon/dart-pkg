@@ -58,7 +58,9 @@ class ForResolver {
         ? _resolver.typeProvider.streamElement
         : _resolver.typeProvider.iterableElement;
 
-    InterfaceType iteratedType = iterableType.asInstanceOf(iteratedElement);
+    InterfaceType iteratedType = iterableType is InterfaceTypeImpl
+        ? iterableType.asInstanceOf(iteratedElement)
+        : null;
 
     if (iteratedType != null) {
       var elementType = iteratedType.typeArguments.single;

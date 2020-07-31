@@ -1,12 +1,4 @@
-## v 2.1.0-nullsafety.2
-
-* Update for the 2.10 dev sdk.
-
-## v 2.1.0-nullsafety.1
-
-* Allow the <=2.9.10 stable sdks.
-
-## v 2.1.0-nullsafety
+## v 2.1.0-nullsafety - June 2020
 
 - Migrate to null safety
 - Improve performance of Matrix4.decompose by reusing objects.

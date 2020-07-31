@@ -1,11 +1,3 @@
-## 1.15.0-nullsafety.2
-
-Update for the 2.10 dev sdk.
-
-## 1.15.0-nullsafety.1
-
-* Allow the <=2.9.10 stable sdks.
-
 ## 1.15.0-nullsafety
 
 Pre-release for the null safety migration of this package.

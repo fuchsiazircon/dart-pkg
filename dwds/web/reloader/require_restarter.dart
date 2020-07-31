@@ -120,15 +120,16 @@ class RequireRestarter implements Restarter {
       }
     }
 
-    var result = true;
     if (modulesToLoad.isNotEmpty) {
       _updateGraph();
-      result = await _reload(modulesToLoad);
+      var result = await _reload(modulesToLoad);
+      callMethod(getProperty(require('dart_sdk'), 'dart'), 'hotRestart', []);
+      runMain();
+      return result;
     }
 
     callMethod(getProperty(require('dart_sdk'), 'dart'), 'hotRestart', []);
-    runMain();
-    return result;
+    return true;
   }
 
   List<String> _allModules() => keys(requireLoader.moduleParentsGraph);

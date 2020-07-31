@@ -5,10 +5,10 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/dart/element/type_visitor.dart';
 import 'package:analyzer/src/dart/element/replacement_visitor.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
+import 'package:analyzer/src/dart/element/type_visitor.dart';
 
 /// Returns [type] in which all promoted type variables have been replace with
 /// their unpromoted equivalents, and, if [library] is non-nullable by default,
@@ -16,18 +16,16 @@ import 'package:analyzer/src/dart/element/type_system.dart';
 DartType demoteType(LibraryElement library, DartType type) {
   if (library.isNonNullableByDefault) {
     var visitor = const _DemotionNonNullification();
-    return type.accept(visitor) ?? type;
+    return visitor.visit(type) ?? type;
   } else {
     var visitor = const _DemotionNonNullification(nonNullifyTypes: false);
-    return type.accept(visitor) ?? type;
+    return visitor.visit(type) ?? type;
   }
 }
 
 /// Returns `true` if type contains a promoted type variable.
 bool hasPromotedTypeVariable(DartType type) {
-  return type.accept(
-    const _HasPromotedTypeVariableVisitor(),
-  );
+  return const _HasPromotedTypeVariableVisitor()._visit(type);
 }
 
 /// Returns [type] in which all legacy types have been replaced with
@@ -35,7 +33,7 @@ bool hasPromotedTypeVariable(DartType type) {
 DartType nonNullifyType(TypeSystemImpl typeSystem, DartType type) {
   if (typeSystem.isNonNullableByDefault && type != null) {
     var visitor = const _DemotionNonNullification(demoteTypeVariables: false);
-    return type.accept(visitor) ?? type;
+    return visitor.visit(type) ?? type;
   }
   return type;
 }
@@ -83,20 +81,20 @@ class _DemotionNonNullification extends ReplacementVisitor {
 }
 
 /// Visitor that returns `true` if a type contains a promoted type variable.
-class _HasPromotedTypeVariableVisitor extends UnifyingTypeVisitor<bool> {
+class _HasPromotedTypeVariableVisitor extends DartTypeVisitor<bool> {
   const _HasPromotedTypeVariableVisitor();
 
   @override
-  bool visitDartType(DartType type) => false;
+  bool defaultDartType(DartType type) => false;
 
   @override
   bool visitFunctionType(FunctionType type) {
-    if (type.returnType.accept(this)) {
+    if (_visit(type.returnType)) {
       return true;
     }
 
     for (var parameter in type.parameters) {
-      if (parameter.type.accept(this)) {
+      if (_visit(parameter.type)) {
         return true;
       }
     }
@@ -107,7 +105,7 @@ class _HasPromotedTypeVariableVisitor extends UnifyingTypeVisitor<bool> {
   @override
   bool visitInterfaceType(InterfaceType type) {
     for (var typeArgument in type.typeArguments) {
-      if (typeArgument.accept(this)) {
+      if (_visit(typeArgument)) {
         return true;
       }
     }
@@ -117,5 +115,9 @@ class _HasPromotedTypeVariableVisitor extends UnifyingTypeVisitor<bool> {
   @override
   bool visitTypeParameterType(TypeParameterType type) {
     return (type as TypeParameterTypeImpl).promotedBound != null;
+  }
+
+  bool _visit(DartType type) {
+    return DartTypeVisitor.visit(type, this);
   }
 }

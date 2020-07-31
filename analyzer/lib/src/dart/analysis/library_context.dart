@@ -172,7 +172,7 @@ class LibraryContext {
                       '[cycle: $cycle]'
                       '[loadedBundles: ${loadedBundles.toList()}]'
                       '[elementFactory.libraries: $libraryUriList]';
-                  throw CaughtExceptionWithFiles(
+                  throw LibraryCycleLinkException(
                     'Cycle loading state error',
                     StackTrace.current,
                     {'status': statusText},
@@ -314,10 +314,19 @@ class LibraryContext {
         fileContentMap[file.path] = file.content;
       }
     }
-    throw CaughtExceptionWithFiles(exception, stackTrace, fileContentMap);
+    throw LibraryCycleLinkException(exception, stackTrace, fileContentMap);
   }
 }
 
 class LibraryContextTestView {
   final List<Set<String>> linkedCycles = [];
+}
+
+/// TODO(scheglov) replace in the internal patch
+class LibraryCycleLinkException extends CaughtExceptionWithFiles {
+  LibraryCycleLinkException(
+    Object exception,
+    StackTrace stackTrace,
+    Map<String, String> fileContentMap,
+  ) : super(exception, stackTrace, fileContentMap);
 }

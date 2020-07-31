@@ -132,36 +132,22 @@ class LiteralElementVerifier {
     var expressionType = expression.staticType;
     if (expressionType.isDynamic) return;
 
-    if (typeSystem.isNonNullableByDefault) {
-      if (typeSystem.isSubtypeOf2(expressionType, NeverTypeImpl.instance)) {
-        return;
-      }
-      if (typeSystem.isSubtypeOf2(expressionType, typeSystem.nullNone)) {
-        if (isNullAware) {
-          return;
-        }
+    if (expressionType.isDartCoreNull) {
+      if (!isNullAware) {
         errorReporter.reportErrorForNode(
           CompileTimeErrorCode.NOT_NULL_AWARE_NULL_SPREAD,
           expression,
         );
-        return;
       }
-    } else {
-      if (expressionType.isDartCoreNull) {
-        if (isNullAware) {
-          return;
-        }
-        errorReporter.reportErrorForNode(
-          CompileTimeErrorCode.NOT_NULL_AWARE_NULL_SPREAD,
-          expression,
-        );
-        return;
-      }
+      return;
     }
 
-    var iterableType = expressionType.asInstanceOf(
-      typeProvider.iterableElement,
-    );
+    expressionType = typeSystem.resolveToBound(expressionType);
+
+    InterfaceType iterableType;
+    if (expressionType is InterfaceTypeImpl) {
+      iterableType = expressionType.asInstanceOf(typeProvider.iterableElement);
+    }
 
     if (iterableType == null) {
       return errorReporter.reportErrorForNode(
@@ -189,36 +175,22 @@ class LiteralElementVerifier {
     var expressionType = expression.staticType;
     if (expressionType.isDynamic) return;
 
-    if (typeSystem.isNonNullableByDefault) {
-      if (typeSystem.isSubtypeOf2(expressionType, NeverTypeImpl.instance)) {
-        return;
-      }
-      if (typeSystem.isSubtypeOf2(expressionType, typeSystem.nullNone)) {
-        if (isNullAware) {
-          return;
-        }
+    if (expressionType.isDartCoreNull) {
+      if (!isNullAware) {
         errorReporter.reportErrorForNode(
           CompileTimeErrorCode.NOT_NULL_AWARE_NULL_SPREAD,
           expression,
         );
-        return;
       }
-    } else {
-      if (expressionType.isDartCoreNull) {
-        if (isNullAware) {
-          return;
-        }
-        errorReporter.reportErrorForNode(
-          CompileTimeErrorCode.NOT_NULL_AWARE_NULL_SPREAD,
-          expression,
-        );
-        return;
-      }
+      return;
     }
 
-    var mapType = expressionType.asInstanceOf(
-      typeProvider.mapElement,
-    );
+    expressionType = typeSystem.resolveToBound(expressionType);
+
+    InterfaceType mapType;
+    if (expressionType is InterfaceTypeImpl) {
+      mapType = expressionType.asInstanceOf(typeProvider.mapElement);
+    }
 
     if (mapType == null) {
       return errorReporter.reportErrorForNode(

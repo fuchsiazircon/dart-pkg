@@ -26,7 +26,7 @@ class ClassMemberReference {
       : hashCode = JenkinsSmiHash.hash2(target.hashCode, name.hashCode);
 
   @override
-  bool operator ==(Object other) {
+  bool operator ==(other) {
     return other is ClassMemberReference &&
         other.target == target &&
         other.name == name;

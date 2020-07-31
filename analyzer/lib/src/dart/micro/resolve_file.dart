@@ -185,7 +185,7 @@ class FileResolver {
 
           bytes = CiderUnitErrorsBuilder(
             signature: errorsSignature,
-            errors: errors.map(ErrorEncoding.encode).toList(),
+            errors: errors.map((ErrorEncoding.encode)).toList(),
           ).toBuffer();
           byteStore.put(errorsKey, errorsSignature, bytes);
         }
@@ -218,11 +218,8 @@ class FileResolver {
     @required OperationPerformanceImpl performance,
   }) {
     return performance.run('fileContext', (performance) {
-      var analysisOptions = performance.run('analysisOptions', (performance) {
-        return _getAnalysisOptions(
-          path: path,
-          performance: performance,
-        );
+      var analysisOptions = performance.run('analysisOptions', (_) {
+        return _getAnalysisOptions(path);
       });
 
       performance.run('createContext', (_) {
@@ -254,10 +251,8 @@ class FileResolver {
     return file.libraryCycle.signatureStr;
   }
 
-  /// The [completionLine] and [completionColumn] are zero based.
   ResolvedUnitResult resolve({
-    int completionLine,
-    int completionColumn,
+    int completionOffset,
     @required String path,
     OperationPerformanceImpl performance,
   }) {
@@ -274,23 +269,14 @@ class FileResolver {
         var file = fileContext.file;
         var libraryFile = file.partOfLibrary ?? file;
 
-        int completionOffset;
-        if (completionLine != null && completionColumn != null) {
-          var lineOffset = file.lineInfo.getOffsetOfLine(completionLine);
-          completionOffset = lineOffset + completionColumn;
-        }
-
         performance.run('libraryContext', (performance) {
-          libraryContext.load2(
-            targetLibrary: libraryFile,
-            performance: performance,
-          );
+          libraryContext.load2(libraryFile);
         });
 
         testView?.addResolvedFile(path);
 
-        var content = _getFileContent(path);
         var errorListener = RecordingErrorListener();
+        var content = resourceProvider.getFile(path).readAsStringSync();
         var unit = file.parse(errorListener, content);
 
         Map<FileState, UnitAnalysisResult> results;
@@ -334,6 +320,19 @@ class FileResolver {
     });
   }
 
+  @deprecated
+  ResolvedUnitResult resolve2({
+    int completionOffset,
+    @required String path,
+    OperationPerformanceImpl performance,
+  }) {
+    return resolve(
+      completionOffset: completionOffset,
+      path: path,
+      performance: performance,
+    );
+  }
+
   /// Make sure that [fsState], [contextObjects], and [libraryContext] are
   /// created and configured with the given [fileAnalysisOptions].
   ///
@@ -359,7 +358,6 @@ class FileResolver {
     if (fsState == null) {
       var featureSetProvider = FeatureSetProvider.build(
         sourceFactory: sourceFactory,
-        resourceProvider: resourceProvider,
         packages: Packages.empty,
         packageDefaultFeatureSet: analysisOptions.contextFeatures,
         nonPackageDefaultFeatureSet: analysisOptions.nonPackageFeatureSet,
@@ -421,74 +419,48 @@ class FileResolver {
   /// default options, if the file exists.
   ///
   /// Otherwise, return the default options.
-  AnalysisOptionsImpl _getAnalysisOptions({
-    @required String path,
-    @required OperationPerformanceImpl performance,
-  }) {
+  AnalysisOptionsImpl _getAnalysisOptions(String path) {
     YamlMap optionMap;
-
-    var optionsFile = performance.run('findOptionsFile', (_) {
-      var folder = resourceProvider.getFile(path).parent;
-      return _findOptionsFile(folder);
-    });
-
+    var folder = resourceProvider.getFile(path).parent;
+    var optionsFile = _findOptionsFile(folder);
     if (optionsFile != null) {
-      performance.run('getOptionsFromFile', (_) {
+      try {
+        var optionsProvider = AnalysisOptionsProvider(sourceFactory);
+        optionMap = optionsProvider.getOptionsFromFile(optionsFile);
+      } catch (e) {
+        // ignored
+      }
+    } else {
+      Source source;
+      if (workspace is WorkspaceWithDefaultAnalysisOptions) {
+        var separator = resourceProvider.pathContext.separator;
+        if (path
+            .contains('${separator}third_party${separator}dart$separator')) {
+          source = sourceFactory
+              .forUri(WorkspaceWithDefaultAnalysisOptions.thirdPartyUri);
+        } else {
+          source =
+              sourceFactory.forUri(WorkspaceWithDefaultAnalysisOptions.uri);
+        }
+      }
+
+      if (source != null && source.exists()) {
         try {
           var optionsProvider = AnalysisOptionsProvider(sourceFactory);
-          optionMap = optionsProvider.getOptionsFromFile(optionsFile);
+          optionMap = optionsProvider.getOptionsFromSource(source);
         } catch (e) {
           // ignored
         }
-      });
-    } else {
-      var source = performance.run('defaultOptions', (_) {
-        if (workspace is WorkspaceWithDefaultAnalysisOptions) {
-          var separator = resourceProvider.pathContext.separator;
-          if (path
-              .contains('${separator}third_party${separator}dart$separator')) {
-            return sourceFactory.forUri(
-              WorkspaceWithDefaultAnalysisOptions.thirdPartyUri,
-            );
-          } else {
-            return sourceFactory.forUri(
-              WorkspaceWithDefaultAnalysisOptions.uri,
-            );
-          }
-        }
-        return null;
-      });
-
-      if (source != null && source.exists()) {
-        performance.run('getOptionsFromFile', (_) {
-          try {
-            var optionsProvider = AnalysisOptionsProvider(sourceFactory);
-            optionMap = optionsProvider.getOptionsFromSource(source);
-          } catch (e) {
-            // ignored
-          }
-        });
       }
     }
 
     var options = AnalysisOptionsImpl();
 
     if (optionMap != null) {
-      performance.run('applyToAnalysisOptions', (_) {
-        applyToAnalysisOptions(options, optionMap);
-      });
+      applyToAnalysisOptions(options, optionMap);
     }
 
     return options;
-  }
-
-  /// Return the file content, the empty string if any exception.
-  String _getFileContent(String path) {
-    try {
-      return resourceProvider.getFile(path).readAsStringSync();
-    } catch (_) {
-      return '';
-    }
   }
 
   void _throwIfNotAbsoluteNormalizedPath(String path) {
@@ -554,21 +526,23 @@ class _LibraryContext {
   }
 
   /// Load data required to access elements of the given [targetLibrary].
-  void load2({
-    @required FileState targetLibrary,
-    @required OperationPerformanceImpl performance,
-  }) {
+  void load2(FileState targetLibrary) {
     var inputBundles = <LinkedNodeBundle>[];
 
+    var numCycles = 0;
+    var librariesTotal = 0;
+    var librariesLoaded = 0;
     var librariesLinked = 0;
     var librariesLinkedTimer = Stopwatch();
     var inputsTimer = Stopwatch();
+    var bytesGet = 0;
+    var bytesPut = 0;
 
     void loadBundle(LibraryCycle cycle) {
       if (!loadedBundles.add(cycle)) return;
 
-      performance.getDataInt('cycleCount').increment();
-      performance.getDataInt('libraryCount').add(cycle.libraries.length);
+      numCycles++;
+      librariesTotal += cycle.libraries.length;
 
       cycle.directDependencies.forEach(loadBundle);
 
@@ -588,16 +562,10 @@ class _LibraryContext {
           var partIndex = -1;
           for (var file in libraryFile.libraryFiles) {
             var isSynthetic = !file.exists;
-
             var content = '';
             try {
-              var resource = resourceProvider.getFile(file.path);
-              content = resource.readAsStringSync();
+              content = resourceProvider.getFile(file.path).readAsStringSync();
             } catch (_) {}
-
-            performance.getDataInt('parseCount').increment();
-            performance.getDataInt('parseLength').add(content.length);
-
             var unit = file.parse(
               AnalysisErrorListener.NULL_LISTENER,
               content,
@@ -631,12 +599,13 @@ class _LibraryContext {
         bytes = serializeBundle(cycle.signature, linkResult).toBuffer();
 
         byteStore.put(key, cycle.signature, bytes);
-        performance.getDataInt('bytesPut').add(bytes.length);
+        bytesPut += bytes.length;
 
         librariesLinkedTimer.stop();
       } else {
-        performance.getDataInt('bytesGet').add(bytes.length);
-        performance.getDataInt('libraryLoadCount').add(cycle.libraries.length);
+        // TODO(scheglov) Take / clear parsed units in files.
+        bytesGet += bytes.length;
+        librariesLoaded += cycle.libraries.length;
       }
 
       // We are about to load dart:core, but if we have just linked it, the
@@ -668,9 +637,13 @@ class _LibraryContext {
       var libraryCycle = targetLibrary.libraryCycle;
       loadBundle(libraryCycle);
       logger.writeln(
+        '[numCycles: $numCycles]'
+        '[librariesTotal: $librariesTotal]'
+        '[librariesLoaded: $librariesLoaded]'
         '[inputsTimer: ${inputsTimer.elapsedMilliseconds} ms]'
         '[librariesLinked: $librariesLinked]'
-        '[librariesLinkedTimer: ${librariesLinkedTimer.elapsedMilliseconds} ms]',
+        '[librariesLinkedTimer: ${librariesLinkedTimer.elapsedMilliseconds} ms]'
+        '[bytesGet: $bytesGet][bytesPut: $bytesPut]',
       );
     });
 

@@ -48,7 +48,7 @@ class TypeSchemaEliminationVisitor extends ReplacementVisitor {
       bottomType,
       isLeastClosure,
     );
-    var result = schema.accept(visitor);
+    var result = visitor.visit(schema);
     assert(visitor._isLeastClosure == isLeastClosure);
     return result ?? schema;
   }

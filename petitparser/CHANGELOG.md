@@ -1,11 +1,5 @@
 # Changelog
 
-## 3.1.0
-
-* Fix missing type information on `eof` and `failure` parser.
-* Optimize character predicates by using lookup tables.
-* Improvements to documentation and examples.
-
 ## 3.0.0
 
 * Dart 2.7 compatibility and requirement (extension methods).
@@ -38,7 +32,7 @@
 ## 2.3.0
 
 * Dart 2.3 compatibility and requirement.
-* The expression builder supports building expression with parenthesis.
+* The expression builder supports building expression with parens.
 * Improved the documentation on greedy and lazy parsers.
 * Add a prolog parser and interpreter example.
 * Numerous optimizations and improvements.
@@ -156,7 +150,7 @@
 * Cleanup dependencies:
   * browser is now `>=0.10.0 <0.11.0`.
   * unittest is now `>=0.11.0 <0.12.0`.
-  * Remove explicit dependency on matcher package.
+  * Remove explicit dependency on matcher.
 * Make the JSON parser twice as fast.
 * Reformat tests.
 

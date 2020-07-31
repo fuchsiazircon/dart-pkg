@@ -26,7 +26,7 @@ class JavaFile {
   @override
   int get hashCode => _path.hashCode;
   @override
-  bool operator ==(Object other) {
+  bool operator ==(other) {
     return other is JavaFile && other._path == _path;
   }
 

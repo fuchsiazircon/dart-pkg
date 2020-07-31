@@ -45,7 +45,8 @@ class InvocationInferenceHelper {
   /// type that is being invoked.
   DartType computeInvokeReturnType(DartType type) {
     if (type is FunctionType) {
-      return type.returnType;
+      // TODO(scheglov) https://github.com/dart-lang/sdk/issues/41065
+      return type.returnType ?? DynamicTypeImpl.instance;
     } else {
       return DynamicTypeImpl.instance;
     }
@@ -216,7 +217,7 @@ class InvocationInferenceHelper {
       expression.staticType = DynamicTypeImpl.instance;
     } else {
       expression.staticType = type;
-      if (_typeSystem.isBottom(type)) {
+      if (identical(type, NeverTypeImpl.instance)) {
         _flowAnalysis?.flow?.handleExit();
       }
     }

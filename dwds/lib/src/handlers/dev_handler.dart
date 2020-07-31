@@ -23,11 +23,9 @@ import '../../dwds.dart';
 import '../connections/app_connection.dart';
 import '../connections/debug_connection.dart';
 import '../debugging/execution_context.dart';
-import '../debugging/metadata/provider.dart';
 import '../debugging/remote_debugger.dart';
 import '../debugging/webkit_debugger.dart';
 import '../dwds_vm_client.dart';
-import '../handlers/socket_connections.dart';
 import '../readers/asset_reader.dart';
 import '../servers/devtools.dart';
 import '../servers/extension_backend.dart';
@@ -46,12 +44,10 @@ const _enableLogging = false;
 /// opening DevTools.
 class DevHandler {
   final _subs = <StreamSubscription>[];
-  final _sseHandlers = <String, SocketHandler>{};
-  final _injectedConnections = <SocketConnection>{};
+  final _sseHandlers = <String, SseHandler>{};
+  final _injectedConnections = <SseConnection>{};
   final DevTools _devTools;
   final AssetReader _assetReader;
-  final LoadStrategy _loadStrategy;
-  final bool _useFileProvider;
   final String _hostname;
   final _connectedApps = StreamController<AppConnection>.broadcast();
   final _servicesByAppId = <String, AppDebugServices>{};
@@ -82,8 +78,6 @@ class DevHandler {
       this.buildResults,
       this._devTools,
       this._assetReader,
-      this._loadStrategy,
-      this._useFileProvider,
       this._hostname,
       this._verbose,
       this._logWriter,
@@ -183,10 +177,6 @@ class DevHandler {
 
     var webkitDebugger = WebkitDebugger(WipDebugger(tabConnection));
 
-    var metadataProvider = _useFileProvider
-        ? FileMetadataProvider(_assetReader)
-        : ChromeMetadataProvider(webkitDebugger, executionContext);
-
     return DebugService.start(
       // We assume the user will connect to the debug service on the same
       // machine. This allows consumers of DWDS to provide a `hostname` for
@@ -197,8 +187,6 @@ class DevHandler {
       executionContext,
       appTab.url,
       _assetReader,
-      _loadStrategy,
-      metadataProvider,
       appConnection,
       _logWriter,
       _restoreBreakpoints,
@@ -253,7 +241,7 @@ class DevHandler {
     return _servicesByAppId[appId];
   }
 
-  void _handleConnection(SocketConnection injectedConnection) {
+  void _handleConnection(SseConnection injectedConnection) {
     _injectedConnections.add(injectedConnection);
     AppConnection appConnection;
     injectedConnection.stream.listen((data) async {
@@ -313,7 +301,7 @@ class DevHandler {
   }
 
   Future<void> _handleDebugRequest(
-      AppConnection appConnection, SocketConnection sseConnection) async {
+      AppConnection appConnection, SseConnection sseConnection) async {
     if (_devTools == null) {
       sseConnection.sink
           .add(jsonEncode(serializers.serialize(DevToolsResponse((b) => b
@@ -373,7 +361,7 @@ class DevHandler {
   }
 
   Future<AppConnection> _handleConnectRequest(
-      ConnectRequest message, SocketConnection sseConnection) async {
+      ConnectRequest message, SseConnection sseConnection) async {
     // After a page refresh, reconnect to the same app services if they
     // were previously launched and create the new isolate.
     var services = _servicesByAppId[message.appId];
@@ -411,7 +399,7 @@ class DevHandler {
   }
 
   Future<void> _handleIsolateStart(
-      AppConnection appConnection, SocketConnection sseConnection) async {
+      AppConnection appConnection, SseConnection sseConnection) async {
     await _servicesByAppId[appConnection.request.appId]
         ?.chromeProxyService
         ?.createIsolate(appConnection);
@@ -421,9 +409,7 @@ class DevHandler {
     _subs.add(_injected.devHandlerPaths.listen((devHandlerPath) async {
       var uri = Uri.parse(devHandlerPath);
       if (!_sseHandlers.containsKey(uri.path)) {
-        // TODO(dantup): WS is not currently supported for injected client.
-        var handler = SseSocketHandler(
-            SseHandler(uri, keepAlive: const Duration(seconds: 30)));
+        var handler = SseHandler(uri, keepAlive: const Duration(seconds: 30));
         _sseHandlers[uri.path] = handler;
         var injectedConnections = handler.connections;
         while (await injectedConnections.hasNext) {
@@ -465,19 +451,12 @@ class DevHandler {
       }
       var appId = devToolsRequest.appId;
       if (_servicesByAppId[appId] == null) {
-        var metadataProvider = _useFileProvider
-            ? FileMetadataProvider(_assetReader)
-            : ChromeMetadataProvider(
-                extensionDebugger, extensionDebugger.executionContext);
-
         var debugService = await DebugService.start(
             _hostname,
             extensionDebugger,
             extensionDebugger.executionContext,
             devToolsRequest.tabUrl,
             _assetReader,
-            _loadStrategy,
-            metadataProvider,
             connection,
             _logWriter,
             _restoreBreakpoints,

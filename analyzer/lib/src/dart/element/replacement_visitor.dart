@@ -5,7 +5,6 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/dart/element/type_visitor.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/type.dart';
@@ -13,12 +12,13 @@ import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_visitor.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
+import 'package:analyzer/src/summary2/function_type_builder.dart';
+import 'package:analyzer/src/summary2/named_type_builder.dart';
 import 'package:meta/meta.dart';
 
 /// Helper visitor that clones a type if a nested type is replaced, and
 /// otherwise returns `null`.
-class ReplacementVisitor
-    implements TypeVisitor<DartType>, InferenceTypeVisitor<DartType> {
+class ReplacementVisitor implements DartTypeVisitor<DartType> {
   const ReplacementVisitor();
 
   void changeVariance() {}
@@ -103,7 +103,16 @@ class ReplacementVisitor
   }
 
   @override
-  DartType visitDynamicType(DynamicType type) {
+  DartType defaultDartType(DartType type) {
+    return null;
+  }
+
+  DartType visit(DartType type) {
+    return DartTypeVisitor.visit(type, this);
+  }
+
+  @override
+  DartType visitDynamicType(DynamicTypeImpl type) {
     return null;
   }
 
@@ -116,7 +125,7 @@ class ReplacementVisitor
       var typeParameter = node.typeFormals[i];
       var bound = typeParameter.bound;
       if (bound != null) {
-        var newBound = bound.accept(this);
+        var newBound = visit(bound);
         if (newBound != null) {
           newTypeParameters ??= node.typeFormals.toList(growable: false);
           newTypeParameters[i] = TypeParameterElementImpl.synthetic(
@@ -151,7 +160,7 @@ class ReplacementVisitor
 
     DartType visitType(DartType type) {
       if (type == null) return null;
-      var result = type.accept(this);
+      var result = visit(type);
       if (substitution != null) {
         result = substitution.substituteType(result ?? type);
       }
@@ -194,12 +203,17 @@ class ReplacementVisitor
   }
 
   @override
+  DartType visitFunctionTypeBuilder(FunctionTypeBuilder type) {
+    throw UnimplementedError();
+  }
+
+  @override
   DartType visitInterfaceType(InterfaceType type) {
     var newNullability = visitNullability(type);
 
     List<DartType> newTypeArguments;
     for (var i = 0; i < type.typeArguments.length; i++) {
-      var substitution = type.typeArguments[i].accept(this);
+      var substitution = visit(type.typeArguments[i]);
       if (substitution != null) {
         newTypeArguments ??= type.typeArguments.toList(growable: false);
         newTypeArguments[i] = substitution;
@@ -214,7 +228,12 @@ class ReplacementVisitor
   }
 
   @override
-  DartType visitNeverType(NeverType type) {
+  DartType visitNamedTypeBuilder(NamedTypeBuilder type) {
+    throw UnimplementedError();
+  }
+
+  @override
+  DartType visitNeverType(NeverTypeImpl type) {
     var newNullability = visitNullability(type);
 
     return createNeverType(
@@ -237,7 +256,7 @@ class ReplacementVisitor
 
     var promotedBound = (type as TypeParameterTypeImpl).promotedBound;
     if (promotedBound != null) {
-      var newPromotedBound = promotedBound.accept(this);
+      var newPromotedBound = visit(promotedBound);
       return createPromotedTypeParameterType(
         type: type,
         newNullability: newNullability,

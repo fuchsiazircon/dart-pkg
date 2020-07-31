@@ -32,25 +32,25 @@ final args.ArgParser argumentParser = args.ArgParser()
   ..addFlag(
     'color',
     abbr: 'c',
-    help: 'Colorize the output.',
+    help: 'Colorizes the output.',
     defaultsTo: stdout.supportsAnsiEscapes,
   )
   ..addOption(
     'indent',
     abbr: 'i',
-    help: 'Customize the indention when pretty printing.',
+    help: 'Customizes the indention when pretty printing.',
     defaultsTo: '  ',
   )
   ..addOption(
     'newline',
     abbr: 'n',
-    help: 'Change the newline character when pretty printing.',
+    help: 'Changes the newline character when pretty printing.',
     defaultsTo: '\n',
   )
   ..addFlag(
     'pretty',
     abbr: 'p',
-    help: 'Reformat the output to be pretty.',
+    help: 'Reformats the output to be pretty.',
     defaultsTo: true,
   );
 

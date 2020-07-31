@@ -16,4 +16,9 @@ dart_library("strings") {
   deps = [
     "//third_party/dart-pkg/pub/unicode",
   ]
+
+  sources = [
+    "strings.dart",
+    "src/strings.dart",
+  ]
 }

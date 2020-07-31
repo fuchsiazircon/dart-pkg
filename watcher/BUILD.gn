@@ -18,4 +18,23 @@ dart_library("watcher") {
     "//third_party/dart-pkg/pub/pedantic",
     "//third_party/dart-pkg/pub/path",
   ]
+
+  sources = [
+    "watcher.dart",
+    "src/constructable_file_system_event.dart",
+    "src/utils.dart",
+    "src/path_set.dart",
+    "src/async_queue.dart",
+    "src/directory_watcher.dart",
+    "src/resubscribable.dart",
+    "src/stat.dart",
+    "src/file_watcher.dart",
+    "src/watch_event.dart",
+    "src/directory_watcher/windows.dart",
+    "src/directory_watcher/linux.dart",
+    "src/directory_watcher/mac_os.dart",
+    "src/directory_watcher/polling.dart",
+    "src/file_watcher/polling.dart",
+    "src/file_watcher/native.dart",
+  ]
 }

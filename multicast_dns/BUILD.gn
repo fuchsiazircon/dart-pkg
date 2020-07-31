@@ -16,4 +16,13 @@ dart_library("multicast_dns") {
   deps = [
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "multicast_dns.dart",
+    "src/constants.dart",
+    "src/packet.dart",
+    "src/lookup_resolver.dart",
+    "src/resource_record.dart",
+    "src/native_protocol_client.dart",
+  ]
 }

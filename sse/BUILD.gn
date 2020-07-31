@@ -21,4 +21,10 @@ dart_library("sse") {
     "//third_party/dart-pkg/pub/shelf",
     "//third_party/dart-pkg/pub/stream_channel",
   ]
+
+  sources = [
+    "src/server/sse_handler.dart",
+    "client/sse_client.dart",
+    "server/sse_handler.dart",
+  ]
 }

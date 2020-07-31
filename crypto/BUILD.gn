@@ -18,4 +18,20 @@ dart_library("crypto") {
     "//third_party/dart-pkg/pub/convert",
     "//third_party/dart-pkg/pub/collection",
   ]
+
+  sources = [
+    "crypto.dart",
+    "src/hmac.dart",
+    "src/hash_sink.dart",
+    "src/sha1.dart",
+    "src/utils.dart",
+    "src/sha512_fastsinks.dart",
+    "src/hash.dart",
+    "src/sha512.dart",
+    "src/sha512_slowsinks.dart",
+    "src/digest_sink.dart",
+    "src/sha256.dart",
+    "src/digest.dart",
+    "src/md5.dart",
+  ]
 }

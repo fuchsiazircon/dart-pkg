@@ -17,4 +17,10 @@ dart_library("path_parsing") {
     "//third_party/dart-pkg/pub/vector_math",
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "path_parsing.dart",
+    "src/path_parsing.dart",
+    "src/path_segment_type.dart",
+  ]
 }

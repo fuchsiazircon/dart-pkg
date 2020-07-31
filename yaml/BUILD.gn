@@ -19,4 +19,21 @@ dart_library("yaml") {
     "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/string_scanner",
   ]
+
+  sources = [
+    "yaml.dart",
+    "src/null_span.dart",
+    "src/yaml_document.dart",
+    "src/style.dart",
+    "src/token.dart",
+    "src/utils.dart",
+    "src/yaml_node_wrapper.dart",
+    "src/parser.dart",
+    "src/yaml_exception.dart",
+    "src/yaml_node.dart",
+    "src/event.dart",
+    "src/equality.dart",
+    "src/loader.dart",
+    "src/scanner.dart",
+  ]
 }

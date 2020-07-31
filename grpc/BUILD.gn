@@ -20,4 +20,26 @@ dart_library("grpc") {
     "//third_party/dart-pkg/pub/http",
     "//third_party/dart-pkg/pub/http2",
   ]
+
+  sources = [
+    "service_api.dart",
+    "grpc.dart",
+    "src/client/common.dart",
+    "src/client/channel.dart",
+    "src/client/call.dart",
+    "src/client/method.dart",
+    "src/client/options.dart",
+    "src/client/client.dart",
+    "src/client/connection.dart",
+    "src/shared/timeout.dart",
+    "src/shared/streams.dart",
+    "src/shared/security.dart",
+    "src/shared/status.dart",
+    "src/server/server.dart",
+    "src/server/interceptor.dart",
+    "src/server/handler.dart",
+    "src/server/service.dart",
+    "src/server/call.dart",
+    "src/auth/auth.dart",
+  ]
 }

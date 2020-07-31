@@ -15,4 +15,8 @@ dart_library("retry") {
 
   deps = [
   ]
+
+  sources = [
+    "retry.dart",
+  ]
 }

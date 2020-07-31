@@ -19,4 +19,16 @@ dart_library("io") {
     "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/string_scanner",
   ]
+
+  sources = [
+    "ansi.dart",
+    "io.dart",
+    "src/shell_words.dart",
+    "src/ansi_code.dart",
+    "src/permissions.dart",
+    "src/exit_code.dart",
+    "src/process_manager.dart",
+    "src/copy_path.dart",
+    "src/shared_stdin.dart",
+  ]
 }

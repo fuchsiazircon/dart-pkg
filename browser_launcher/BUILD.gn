@@ -17,4 +17,9 @@ dart_library("browser_launcher") {
     "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/webkit_inspection_protocol",
   ]
+
+  sources = [
+    "browser_launcher.dart",
+    "src/chrome.dart",
+  ]
 }

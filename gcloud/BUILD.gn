@@ -19,4 +19,24 @@ dart_library("gcloud") {
     "//third_party/dart-pkg/pub/http",
     "//third_party/dart-pkg/pub/_discoveryapis_commons",
   ]
+
+  sources = [
+    "common.dart",
+    "datastore.dart",
+    "pubsub.dart",
+    "http.dart",
+    "service_scope.dart",
+    "storage.dart",
+    "db.dart",
+    "src/storage_impl.dart",
+    "src/datastore_impl.dart",
+    "src/pubsub_impl.dart",
+    "src/db/model_db_impl.dart",
+    "src/db/exceptions.dart",
+    "src/db/annotations.dart",
+    "src/db/model_db.dart",
+    "src/db/models.dart",
+    "src/db/db.dart",
+    "db/metamodel.dart",
+  ]
 }

@@ -22,4 +22,15 @@ dart_library("coverage") {
     "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/args",
   ]
+
+  sources = [
+    "coverage.dart",
+    "src/hitmap.dart",
+    "src/formatter.dart",
+    "src/collect.dart",
+    "src/run_and_collect.dart",
+    "src/chrome.dart",
+    "src/resolver.dart",
+    "src/util.dart",
+  ]
 }

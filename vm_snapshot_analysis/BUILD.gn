@@ -18,4 +18,15 @@ dart_library("vm_snapshot_analysis") {
     "//third_party/dart-pkg/pub/args",
     "//third_party/dart-pkg/pub/meta",
   ]
+
+  sources = [
+    "treemap.dart",
+    "name.dart",
+    "utils.dart",
+    "ascii_table.dart",
+    "program_info.dart",
+    "instruction_sizes.dart",
+    "v8_profile.dart",
+    "precompiler_trace.dart",
+  ]
 }

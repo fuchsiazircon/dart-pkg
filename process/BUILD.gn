@@ -20,4 +20,22 @@ dart_library("process") {
     "//third_party/dart-pkg/pub/file",
     "//third_party/dart-pkg/pub/platform",
   ]
+
+  sources = [
+    "process.dart",
+    "record_replay.dart",
+    "src/interface/common.dart",
+    "src/interface/local_process_manager.dart",
+    "src/interface/process_manager.dart",
+    "src/interface/process_wrapper.dart",
+    "src/record_replay/constants.dart",
+    "src/record_replay/common.dart",
+    "src/record_replay/run_manifest_entry.dart",
+    "src/record_replay/replay_process_manager.dart",
+    "src/record_replay/recording_process_manager.dart",
+    "src/record_replay/command_element.dart",
+    "src/record_replay/can_run_manifest_entry.dart",
+    "src/record_replay/manifest.dart",
+    "src/record_replay/manifest_entry.dart",
+  ]
 }

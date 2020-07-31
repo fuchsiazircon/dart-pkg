@@ -15,4 +15,11 @@ dart_library("platform") {
 
   deps = [
   ]
+
+  sources = [
+    "platform.dart",
+    "src/interface/platform.dart",
+    "src/interface/local_platform.dart",
+    "src/testing/fake_platform.dart",
+  ]
 }

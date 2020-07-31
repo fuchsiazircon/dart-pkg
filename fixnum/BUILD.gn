@@ -15,4 +15,11 @@ dart_library("fixnum") {
 
   deps = [
   ]
+
+  sources = [
+    "fixnum.dart",
+    "src/intx.dart",
+    "src/int64.dart",
+    "src/int32.dart",
+  ]
 }

@@ -15,4 +15,14 @@ dart_library("edit_distance") {
 
   deps = [
   ]
+
+  sources = [
+    "edit_distance.dart",
+    "src/jaccard.dart",
+    "src/jaro_winkler.dart",
+    "src/damerau.dart",
+    "src/base.dart",
+    "src/levenshtein.dart",
+    "src/lcs.dart",
+  ]
 }

@@ -15,4 +15,10 @@ dart_library("js") {
 
   deps = [
   ]
+
+  sources = [
+    "js_util.dart",
+    "js.dart",
+    "src/varargs.dart",
+  ]
 }

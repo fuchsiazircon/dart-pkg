@@ -16,4 +16,14 @@ dart_library("pub_semver") {
   deps = [
     "//third_party/dart-pkg/pub/collection",
   ]
+
+  sources = [
+    "pub_semver.dart",
+    "src/version.dart",
+    "src/utils.dart",
+    "src/version_range.dart",
+    "src/version_constraint.dart",
+    "src/patterns.dart",
+    "src/version_union.dart",
+  ]
 }

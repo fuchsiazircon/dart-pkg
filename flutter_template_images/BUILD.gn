@@ -15,4 +15,8 @@ dart_library("flutter_template_images") {
 
   deps = [
   ]
+
+  sources = [
+    "flutter_template_images.dart",
+  ]
 }

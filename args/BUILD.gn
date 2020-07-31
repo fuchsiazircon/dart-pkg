@@ -15,4 +15,19 @@ dart_library("args") {
 
   deps = [
   ]
+
+  sources = [
+    "command_runner.dart",
+    "args.dart",
+    "src/allow_anything_parser.dart",
+    "src/usage.dart",
+    "src/usage_exception.dart",
+    "src/utils.dart",
+    "src/parser.dart",
+    "src/option.dart",
+    "src/arg_parser.dart",
+    "src/arg_results.dart",
+    "src/help_command.dart",
+    "src/arg_parser_exception.dart",
+  ]
 }

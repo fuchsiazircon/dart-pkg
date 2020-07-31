@@ -20,4 +20,11 @@ dart_library("shelf_static") {
     "//third_party/dart-pkg/pub/http_parser",
     "//third_party/dart-pkg/pub/shelf",
   ]
+
+  sources = [
+    "shelf_static.dart",
+    "src/directory_listing.dart",
+    "src/static_handler.dart",
+    "src/util.dart",
+  ]
 }

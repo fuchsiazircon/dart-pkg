@@ -15,4 +15,19 @@ dart_library("dart2_constant") {
 
   deps = [
   ]
+
+  sources = [
+    "convert.dart",
+    "isolate.dart",
+    "developer.dart",
+    "web_gl.dart",
+    "io.dart",
+    "typed_data.dart",
+    "async.dart",
+    "web_sql.dart",
+    "core.dart",
+    "math.dart",
+    "html.dart",
+    "svg.dart",
+  ]
 }

@@ -17,4 +17,19 @@ dart_library("convert") {
     "//third_party/dart-pkg/pub/typed_data",
     "//third_party/dart-pkg/pub/charcode",
   ]
+
+  sources = [
+    "convert.dart",
+    "src/percent.dart",
+    "src/byte_accumulator_sink.dart",
+    "src/utils.dart",
+    "src/accumulator_sink.dart",
+    "src/identity_codec.dart",
+    "src/hex.dart",
+    "src/string_accumulator_sink.dart",
+    "src/percent/encoder.dart",
+    "src/percent/decoder.dart",
+    "src/hex/encoder.dart",
+    "src/hex/decoder.dart",
+  ]
 }

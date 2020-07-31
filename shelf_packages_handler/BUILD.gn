@@ -18,4 +18,10 @@ dart_library("shelf_packages_handler") {
     "//third_party/dart-pkg/pub/shelf",
     "//third_party/dart-pkg/pub/shelf_static",
   ]
+
+  sources = [
+    "shelf_packages_handler.dart",
+    "src/dir_handler.dart",
+    "src/package_config_handler.dart",
+  ]
 }

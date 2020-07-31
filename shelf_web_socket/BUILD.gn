@@ -18,4 +18,9 @@ dart_library("shelf_web_socket") {
     "//third_party/dart-pkg/pub/shelf",
     "//third_party/dart-pkg/pub/stream_channel",
   ]
+
+  sources = [
+    "shelf_web_socket.dart",
+    "src/web_socket_handler.dart",
+  ]
 }

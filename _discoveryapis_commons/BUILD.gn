@@ -16,4 +16,12 @@ dart_library("_discoveryapis_commons") {
   deps = [
     "//third_party/dart-pkg/pub/http",
   ]
+
+  sources = [
+    "_discoveryapis_commons.dart",
+    "src/requests.dart",
+    "src/clients.dart",
+    "src/version_io.dart",
+    "src/version_fallback.dart",
+  ]
 }

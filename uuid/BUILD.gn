@@ -17,4 +17,9 @@ dart_library("uuid") {
     "//third_party/dart-pkg/pub/convert",
     "//third_party/dart-pkg/pub/crypto",
   ]
+
+  sources = [
+    "uuid.dart",
+    "uuid_util.dart",
+  ]
 }

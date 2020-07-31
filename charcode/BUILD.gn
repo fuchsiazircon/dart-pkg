@@ -15,4 +15,10 @@ dart_library("charcode") {
 
   deps = [
   ]
+
+  sources = [
+    "charcode.dart",
+    "ascii.dart",
+    "html_entity.dart",
+  ]
 }

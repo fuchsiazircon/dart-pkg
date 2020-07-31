@@ -15,4 +15,20 @@ dart_library("path") {
 
   deps = [
   ]
+
+  sources = [
+    "path.dart",
+    "src/path_exception.dart",
+    "src/internal_style.dart",
+    "src/style.dart",
+    "src/context.dart",
+    "src/utils.dart",
+    "src/path_set.dart",
+    "src/characters.dart",
+    "src/parsed_path.dart",
+    "src/path_map.dart",
+    "src/style/windows.dart",
+    "src/style/posix.dart",
+    "src/style/url.dart",
+  ]
 }

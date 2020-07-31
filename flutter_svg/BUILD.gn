@@ -20,4 +20,28 @@ dart_library("flutter_svg") {
     "//third_party/dart-pkg/git/flutter/packages/flutter",
     "//third_party/dart-pkg/pub/path_drawing",
   ]
+
+  sources = [
+    "flutter_svg.dart",
+    "avd.dart",
+    "parser.dart",
+    "svg.dart",
+    "src/picture_provider.dart",
+    "src/avd_parser.dart",
+    "src/picture_stream.dart",
+    "src/picture_cache.dart",
+    "src/vector_drawable.dart",
+    "src/render_picture.dart",
+    "src/svg/parsers.dart",
+    "src/svg/colors.dart",
+    "src/svg/xml_parsers.dart",
+    "src/svg/parser_state.dart",
+    "src/utilities/_http_io.dart",
+    "src/utilities/xml.dart",
+    "src/utilities/numbers.dart",
+    "src/utilities/_http_web.dart",
+    "src/utilities/http.dart",
+    "src/utilities/errors.dart",
+    "src/avd/xml_parsers.dart",
+  ]
 }

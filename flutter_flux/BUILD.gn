@@ -17,4 +17,11 @@ dart_library("flutter_flux") {
     "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/git/flutter/packages/flutter",
   ]
+
+  sources = [
+    "flutter_flux.dart",
+    "src/store.dart",
+    "src/store_watcher.dart",
+    "src/action.dart",
+  ]
 }

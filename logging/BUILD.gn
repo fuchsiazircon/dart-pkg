@@ -15,4 +15,11 @@ dart_library("logging") {
 
   deps = [
   ]
+
+  sources = [
+    "logging.dart",
+    "src/log_record.dart",
+    "src/level.dart",
+    "src/logger.dart",
+  ]
 }

@@ -16,4 +16,12 @@ dart_library("webview_flutter") {
   deps = [
     "//third_party/dart-pkg/git/flutter/packages/flutter",
   ]
+
+  sources = [
+    "webview_flutter.dart",
+    "platform_interface.dart",
+    "src/webview_method_channel.dart",
+    "src/webview_cupertino.dart",
+    "src/webview_android.dart",
+  ]
 }

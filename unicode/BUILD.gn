@@ -16,4 +16,8 @@ dart_library("unicode") {
   deps = [
     "//third_party/dart-pkg/pub/lists",
   ]
+
+  sources = [
+    "unicode.dart",
+  ]
 }

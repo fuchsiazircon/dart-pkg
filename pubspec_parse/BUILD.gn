@@ -19,4 +19,12 @@ dart_library("pubspec_parse") {
     "//third_party/dart-pkg/pub/pub_semver",
     "//third_party/dart-pkg/pub/checked_yaml",
   ]
+
+  sources = [
+    "pubspec_parse.dart",
+    "src/dependency.g.dart",
+    "src/pubspec.g.dart",
+    "src/dependency.dart",
+    "src/pubspec.dart",
+  ]
 }

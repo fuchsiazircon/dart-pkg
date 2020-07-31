@@ -19,4 +19,11 @@ dart_library("mockito") {
     "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/test_api",
   ]
+
+  sources = [
+    "mockito.dart",
+    "src/call_pair.dart",
+    "src/mock.dart",
+    "src/invocation_matcher.dart",
+  ]
 }

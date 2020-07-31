@@ -15,4 +15,10 @@ dart_library("sync_http") {
 
   deps = [
   ]
+
+  sources = [
+    "sync_http.dart",
+    "src/sync_http.dart",
+    "src/line_decoder.dart",
+  ]
 }

@@ -28,4 +28,15 @@ dart_library("devtools_server") {
     "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/browser_launcher",
   ]
+
+  sources = [
+    "devtools_server.dart",
+    "src/server.dart",
+    "src/usage.dart",
+    "src/client_manager.dart",
+    "src/external_handlers.dart",
+    "src/service_registrations.dart",
+    "src/memory_profile.dart",
+    "src/server_api.dart",
+  ]
 }

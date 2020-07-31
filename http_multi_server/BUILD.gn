@@ -16,4 +16,10 @@ dart_library("http_multi_server") {
   deps = [
     "//third_party/dart-pkg/pub/async",
   ]
+
+  sources = [
+    "http_multi_server.dart",
+    "src/utils.dart",
+    "src/multi_headers.dart",
+  ]
 }

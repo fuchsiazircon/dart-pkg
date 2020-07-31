@@ -15,4 +15,12 @@ dart_library("html_unescape") {
 
   deps = [
   ]
+
+  sources = [
+    "html_unescape.dart",
+    "html_unescape_small.dart",
+    "src/base.dart",
+    "src/data/named_chars_basic.dart",
+    "src/data/named_chars_all.dart",
+  ]
 }

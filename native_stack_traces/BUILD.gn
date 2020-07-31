@@ -17,4 +17,13 @@ dart_library("native_stack_traces") {
     "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/args",
   ]
+
+  sources = [
+    "native_stack_traces.dart",
+    "src/constants.dart",
+    "src/reader.dart",
+    "src/dwarf.dart",
+    "src/convert.dart",
+    "src/elf.dart",
+  ]
 }

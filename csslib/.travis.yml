@@ -1,19 +1,20 @@
 language: dart
 
 dart:
-  - 2.1.0
+  - 2.2.0
   - dev
 
 dart_task:
-  - test: --platform vm
-  - test: --platform firefox -j 1
+  - test: --platform vm,chrome
 
 matrix:
   include:
     - dart: dev
-      dartanalyzer: --fatal-infos --fatal-warnings .
-    - dart: 2.1.0
-      dartanalyzer: --fatal-warnings .
+      dart_task:
+        dartanalyzer: --fatal-infos --fatal-warnings .
+    - dart: 2.2.0
+      dart_task:
+        dartanalyzer: --fatal-warnings .
     - dart: dev
       dart_task: dartfmt
 

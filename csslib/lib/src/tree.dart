@@ -13,33 +13,47 @@ class Identifier extends TreeNode {
 
   Identifier(this.name, SourceSpan span) : super(span);
 
+  @override
   Identifier clone() => Identifier(name, span);
 
-  visit(VisitorBase visitor) => visitor.visitIdentifier(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitIdentifier(this);
 
-  String toString() => name;
+  @override
+  String toString() {
+    // Try to use the identifier's original lexeme to preserve any escape codes
+    // as authored. The name, which may include escaped values, may no longer be
+    // a valid identifier.
+    return span?.text ?? name;
+  }
 }
 
 class Wildcard extends TreeNode {
   Wildcard(SourceSpan span) : super(span);
+  @override
   Wildcard clone() => Wildcard(span);
-  visit(VisitorBase visitor) => visitor.visitWildcard(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitWildcard(this);
 
   String get name => '*';
 }
 
 class ThisOperator extends TreeNode {
   ThisOperator(SourceSpan span) : super(span);
+  @override
   ThisOperator clone() => ThisOperator(span);
-  visit(VisitorBase visitor) => visitor.visitThisOperator(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitThisOperator(this);
 
   String get name => '&';
 }
 
 class Negation extends TreeNode {
   Negation(SourceSpan span) : super(span);
+  @override
   Negation clone() => Negation(span);
-  visit(VisitorBase visitor) => visitor.visitNegation(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitNegation(this);
 
   String get name => 'not';
 }
@@ -53,10 +67,13 @@ class CalcTerm extends LiteralTerm {
   CalcTerm(var value, String t, this.expr, SourceSpan span)
       : super(value, t, span);
 
+  @override
   CalcTerm clone() => CalcTerm(value, text, expr.clone(), span);
-  visit(VisitorBase visitor) => visitor.visitCalcTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitCalcTerm(this);
 
-  String toString() => "$text($expr)";
+  @override
+  String toString() => '$text($expr)';
 }
 
 // /*  ....   */
@@ -64,15 +81,19 @@ class CssComment extends TreeNode {
   final String comment;
 
   CssComment(this.comment, SourceSpan span) : super(span);
+  @override
   CssComment clone() => CssComment(comment, span);
-  visit(VisitorBase visitor) => visitor.visitCssComment(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitCssComment(this);
 }
 
 // CDO/CDC (Comment Definition Open <!-- and Comment Definition Close -->).
 class CommentDefinition extends CssComment {
   CommentDefinition(String comment, SourceSpan span) : super(comment, span);
+  @override
   CommentDefinition clone() => CommentDefinition(comment, span);
-  visit(VisitorBase visitor) => visitor.visitCommentDefinition(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitCommentDefinition(this);
 }
 
 class SelectorGroup extends TreeNode {
@@ -80,9 +101,11 @@ class SelectorGroup extends TreeNode {
 
   SelectorGroup(this.selectors, SourceSpan span) : super(span);
 
+  @override
   SelectorGroup clone() => SelectorGroup(selectors, span);
 
-  visit(VisitorBase visitor) => visitor.visitSelectorGroup(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSelectorGroup(this);
 }
 
 class Selector extends TreeNode {
@@ -94,6 +117,7 @@ class Selector extends TreeNode {
 
   int get length => simpleSelectorSequences.length;
 
+  @override
   Selector clone() {
     var simpleSequences =
         simpleSelectorSequences.map((ss) => ss.clone()).toList();
@@ -101,7 +125,8 @@ class Selector extends TreeNode {
     return Selector(simpleSequences, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSelector(this);
 }
 
 class SimpleSelectorSequence extends TreeNode {
@@ -136,18 +161,22 @@ class SimpleSelectorSequence extends TreeNode {
     }
   }
 
+  @override
   SimpleSelectorSequence clone() =>
       SimpleSelectorSequence(simpleSelector, span, combinator);
 
-  visit(VisitorBase visitor) => visitor.visitSimpleSelectorSequence(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitSimpleSelectorSequence(this);
 
+  @override
   String toString() => simpleSelector.name;
 }
 
 // All other selectors (element, #id, .class, attribute, pseudo, negation,
 // namespace, *) are derived from this selector.
 abstract class SimpleSelector extends TreeNode {
-  final _name; // Wildcard, ThisOperator, Identifier, Negation, others?
+  final dynamic _name; // Wildcard, ThisOperator, Identifier, Negation, others?
 
   SimpleSelector(this._name, SourceSpan span) : super(span);
 
@@ -157,22 +186,26 @@ abstract class SimpleSelector extends TreeNode {
 
   bool get isThis => _name is ThisOperator;
 
-  visit(VisitorBase visitor) => visitor.visitSimpleSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSimpleSelector(this);
 }
 
 // element name
 class ElementSelector extends SimpleSelector {
   ElementSelector(name, SourceSpan span) : super(name, span);
-  visit(VisitorBase visitor) => visitor.visitElementSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitElementSelector(this);
 
+  @override
   ElementSelector clone() => ElementSelector(_name, span);
 
+  @override
   String toString() => name;
 }
 
 // namespace|element
 class NamespaceSelector extends SimpleSelector {
-  final _namespace; // null, Wildcard or Identifier
+  final dynamic _namespace; // null, Wildcard or Identifier
 
   NamespaceSelector(this._namespace, var name, SourceSpan span)
       : super(name, span);
@@ -184,24 +217,25 @@ class NamespaceSelector extends SimpleSelector {
 
   SimpleSelector get nameAsSimpleSelector => _name;
 
-  NamespaceSelector clone() => NamespaceSelector(_namespace, "", span);
+  @override
+  NamespaceSelector clone() => NamespaceSelector(_namespace, '', span);
 
-  visit(VisitorBase visitor) => visitor.visitNamespaceSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitNamespaceSelector(this);
 
-  String toString() => "$namespace|${nameAsSimpleSelector.name}";
+  @override
+  String toString() => '$namespace|${nameAsSimpleSelector.name}';
 }
 
 // [attr op value]
 class AttributeSelector extends SimpleSelector {
   final int _op;
-  final _value;
+  final dynamic value;
 
-  AttributeSelector(Identifier name, this._op, this._value, SourceSpan span)
+  AttributeSelector(Identifier name, this._op, this.value, SourceSpan span)
       : super(name, span);
 
   int get operatorKind => _op;
-
-  get value => _value;
 
   String matchOperator() {
     switch (_op) {
@@ -243,50 +277,62 @@ class AttributeSelector extends SimpleSelector {
   }
 
   String valueToString() {
-    if (_value != null) {
-      if (_value is Identifier) {
-        return _value.name;
+    if (value != null) {
+      if (value is Identifier) {
+        return value.toString();
       } else {
-        return '"${_value}"';
+        return '"$value"';
       }
     } else {
       return '';
     }
   }
 
-  AttributeSelector clone() => AttributeSelector(_name, _op, _value, span);
+  @override
+  AttributeSelector clone() => AttributeSelector(_name, _op, value, span);
 
-  visit(VisitorBase visitor) => visitor.visitAttributeSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitAttributeSelector(this);
 
-  String toString() => "[$name${matchOperator()}${valueToString()}]";
+  @override
+  String toString() => '[$name${matchOperator()}${valueToString()}]';
 }
 
 // #id
 class IdSelector extends SimpleSelector {
   IdSelector(Identifier name, SourceSpan span) : super(name, span);
+  @override
   IdSelector clone() => IdSelector(_name, span);
-  visit(VisitorBase visitor) => visitor.visitIdSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitIdSelector(this);
 
-  String toString() => "#$_name";
+  @override
+  String toString() => '#$_name';
 }
 
 // .class
 class ClassSelector extends SimpleSelector {
   ClassSelector(Identifier name, SourceSpan span) : super(name, span);
+  @override
   ClassSelector clone() => ClassSelector(_name, span);
-  visit(VisitorBase visitor) => visitor.visitClassSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitClassSelector(this);
 
-  String toString() => ".$_name";
+  @override
+  String toString() => '.$_name';
 }
 
 // :pseudoClass
 class PseudoClassSelector extends SimpleSelector {
   PseudoClassSelector(Identifier name, SourceSpan span) : super(name, span);
-  visit(VisitorBase visitor) => visitor.visitPseudoClassSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitPseudoClassSelector(this);
 
+  @override
   PseudoClassSelector clone() => PseudoClassSelector(_name, span);
 
-  String toString() => ":$name";
+  @override
+  String toString() => ':$name';
 }
 
 // ::pseudoElement
@@ -297,10 +343,14 @@ class PseudoElementSelector extends SimpleSelector {
   PseudoElementSelector(Identifier name, SourceSpan span,
       {this.isLegacy = false})
       : super(name, span);
-  visit(VisitorBase visitor) => visitor.visitPseudoElementSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitPseudoElementSelector(this);
 
+  @override
   PseudoElementSelector clone() => PseudoElementSelector(_name, span);
 
+  @override
   String toString() => "${isLegacy ? ':' : '::'}$name";
 }
 
@@ -311,6 +361,7 @@ class PseudoClassFunctionSelector extends PseudoClassSelector {
   PseudoClassFunctionSelector(Identifier name, this._argument, SourceSpan span)
       : super(name, span);
 
+  @override
   PseudoClassFunctionSelector clone() =>
       PseudoClassFunctionSelector(_name, _argument, span);
 
@@ -318,7 +369,9 @@ class PseudoClassFunctionSelector extends PseudoClassSelector {
   Selector get selector => _argument as Selector;
   SelectorExpression get expression => _argument as SelectorExpression;
 
-  visit(VisitorBase visitor) => visitor.visitPseudoClassFunctionSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitPseudoClassFunctionSelector(this);
 }
 
 // ::pseudoElementFunction(expression)
@@ -329,10 +382,12 @@ class PseudoElementFunctionSelector extends PseudoElementSelector {
       Identifier name, this.expression, SourceSpan span)
       : super(name, span);
 
+  @override
   PseudoElementFunctionSelector clone() =>
       PseudoElementFunctionSelector(_name, expression, span);
 
-  visit(VisitorBase visitor) =>
+  @override
+  dynamic visit(VisitorBase visitor) =>
       visitor.visitPseudoElementFunctionSelector(this);
 }
 
@@ -341,11 +396,13 @@ class SelectorExpression extends TreeNode {
 
   SelectorExpression(this.expressions, SourceSpan span) : super(span);
 
+  @override
   SelectorExpression clone() {
     return SelectorExpression(expressions.map((e) => e.clone()).toList(), span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitSelectorExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSelectorExpression(this);
 }
 
 // :NOT(negation_arg)
@@ -355,17 +412,21 @@ class NegationSelector extends SimpleSelector {
   NegationSelector(this.negationArg, SourceSpan span)
       : super(Negation(span), span);
 
+  @override
   NegationSelector clone() => NegationSelector(negationArg, span);
 
-  visit(VisitorBase visitor) => visitor.visitNegationSelector(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitNegationSelector(this);
 }
 
 class NoOp extends TreeNode {
   NoOp() : super(null);
 
+  @override
   NoOp clone() => NoOp();
 
-  visit(VisitorBase visitor) => visitor.visitNoOp(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitNoOp(this);
 }
 
 class StyleSheet extends TreeNode {
@@ -381,18 +442,22 @@ class StyleSheet extends TreeNode {
   /// Selectors only in this tree.
   StyleSheet.selector(this.topLevels, SourceSpan span) : super(span);
 
+  @override
   StyleSheet clone() {
     var clonedTopLevels = topLevels.map((e) => e.clone()).toList();
     return StyleSheet(clonedTopLevels, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitStyleSheet(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitStyleSheet(this);
 }
 
 class TopLevelProduction extends TreeNode {
   TopLevelProduction(SourceSpan span) : super(span);
+  @override
   TopLevelProduction clone() => TopLevelProduction(span);
-  visit(VisitorBase visitor) => visitor.visitTopLevelProduction(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitTopLevelProduction(this);
 }
 
 class RuleSet extends TopLevelProduction {
@@ -405,13 +470,15 @@ class RuleSet extends TopLevelProduction {
   SelectorGroup get selectorGroup => _selectorGroup;
   DeclarationGroup get declarationGroup => _declarationGroup;
 
+  @override
   RuleSet clone() {
     var cloneSelectorGroup = _selectorGroup.clone();
     var cloneDeclarationGroup = _declarationGroup.clone();
     return RuleSet(cloneSelectorGroup, cloneDeclarationGroup, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitRuleSet(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitRuleSet(this);
 }
 
 class Directive extends TreeNode {
@@ -420,8 +487,10 @@ class Directive extends TreeNode {
   bool get isBuiltIn => true; // Known CSS directive?
   bool get isExtension => false; // SCSS extension?
 
+  @override
   Directive clone() => Directive(span);
-  visit(VisitorBase visitor) => visitor.visitDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitDirective(this);
 }
 
 class DocumentDirective extends Directive {
@@ -431,6 +500,7 @@ class DocumentDirective extends Directive {
   DocumentDirective(this.functions, this.groupRuleBody, SourceSpan span)
       : super(span);
 
+  @override
   DocumentDirective clone() {
     var clonedFunctions = <LiteralTerm>[];
     for (var function in functions) {
@@ -443,7 +513,8 @@ class DocumentDirective extends Directive {
     return DocumentDirective(clonedFunctions, clonedGroupRuleBody, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitDocumentDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitDocumentDirective(this);
 }
 
 class SupportsDirective extends Directive {
@@ -453,6 +524,7 @@ class SupportsDirective extends Directive {
   SupportsDirective(this.condition, this.groupRuleBody, SourceSpan span)
       : super(span);
 
+  @override
   SupportsDirective clone() {
     var clonedCondition = condition.clone();
     var clonedGroupRuleBody = <TreeNode>[];
@@ -462,7 +534,8 @@ class SupportsDirective extends Directive {
     return SupportsDirective(clonedCondition, clonedGroupRuleBody, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitSupportsDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSupportsDirective(this);
 }
 
 abstract class SupportsCondition extends TreeNode {
@@ -481,10 +554,13 @@ class SupportsConditionInParens extends SupportsCondition {
       : condition = condition,
         super(span);
 
+  @override
   SupportsConditionInParens clone() =>
       SupportsConditionInParens(condition.clone(), span);
 
-  visit(VisitorBase visitor) => visitor.visitSupportsConditionInParens(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitSupportsConditionInParens(this);
 }
 
 class SupportsNegation extends SupportsCondition {
@@ -492,9 +568,11 @@ class SupportsNegation extends SupportsCondition {
 
   SupportsNegation(this.condition, SourceSpan span) : super(span);
 
+  @override
   SupportsNegation clone() => SupportsNegation(condition.clone(), span);
 
-  visit(VisitorBase visitor) => visitor.visitSupportsNegation(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSupportsNegation(this);
 }
 
 class SupportsConjunction extends SupportsCondition {
@@ -502,6 +580,7 @@ class SupportsConjunction extends SupportsCondition {
 
   SupportsConjunction(this.conditions, SourceSpan span) : super(span);
 
+  @override
   SupportsConjunction clone() {
     var clonedConditions = <SupportsConditionInParens>[];
     for (var condition in conditions) {
@@ -510,7 +589,8 @@ class SupportsConjunction extends SupportsCondition {
     return SupportsConjunction(clonedConditions, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitSupportsConjunction(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSupportsConjunction(this);
 }
 
 class SupportsDisjunction extends SupportsCondition {
@@ -518,6 +598,7 @@ class SupportsDisjunction extends SupportsCondition {
 
   SupportsDisjunction(this.conditions, SourceSpan span) : super(span);
 
+  @override
   SupportsDisjunction clone() {
     var clonedConditions = <SupportsConditionInParens>[];
     for (var condition in conditions) {
@@ -526,7 +607,8 @@ class SupportsDisjunction extends SupportsCondition {
     return SupportsDisjunction(clonedConditions, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitSupportsDisjunction(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitSupportsDisjunction(this);
 }
 
 class ViewportDirective extends Directive {
@@ -536,10 +618,12 @@ class ViewportDirective extends Directive {
   ViewportDirective(this.name, this.declarations, SourceSpan span)
       : super(span);
 
+  @override
   ViewportDirective clone() =>
       ViewportDirective(name, declarations.clone(), span);
 
-  visit(VisitorBase visitor) => visitor.visitViewportDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitViewportDirective(this);
 }
 
 class ImportDirective extends Directive {
@@ -552,6 +636,7 @@ class ImportDirective extends Directive {
   ImportDirective(this.import, this.mediaQueries, SourceSpan span)
       : super(span);
 
+  @override
   ImportDirective clone() {
     var cloneMediaQueries = <MediaQuery>[];
     for (var mediaQuery in mediaQueries) {
@@ -560,7 +645,8 @@ class ImportDirective extends Directive {
     return ImportDirective(import, cloneMediaQueries, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitImportDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitImportDirective(this);
 }
 
 /// MediaExpression grammar:
@@ -577,12 +663,14 @@ class MediaExpression extends TreeNode {
 
   String get mediaFeature => _mediaFeature.name;
 
+  @override
   MediaExpression clone() {
     var clonedExprs = exprs.clone();
     return MediaExpression(andOperator, _mediaFeature, clonedExprs, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitMediaExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitMediaExpression(this);
 }
 
 /// MediaQuery grammar:
@@ -612,6 +700,7 @@ class MediaQuery extends TreeNode {
   String get unary =>
       TokenKind.idToValue(TokenKind.MEDIA_OPERATORS, _mediaUnary).toUpperCase();
 
+  @override
   MediaQuery clone() {
     var cloneExpressions = <MediaExpression>[];
     for (var expr in expressions) {
@@ -620,7 +709,8 @@ class MediaQuery extends TreeNode {
     return MediaQuery(_mediaUnary, _mediaType, cloneExpressions, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitMediaQuery(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitMediaQuery(this);
 }
 
 class MediaDirective extends Directive {
@@ -629,6 +719,7 @@ class MediaDirective extends Directive {
 
   MediaDirective(this.mediaQueries, this.rules, SourceSpan span) : super(span);
 
+  @override
   MediaDirective clone() {
     var cloneQueries = <MediaQuery>[];
     for (var mediaQuery in mediaQueries) {
@@ -641,7 +732,8 @@ class MediaDirective extends Directive {
     return MediaDirective(cloneQueries, cloneRules, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitMediaDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitMediaDirective(this);
 }
 
 class HostDirective extends Directive {
@@ -649,6 +741,7 @@ class HostDirective extends Directive {
 
   HostDirective(this.rules, SourceSpan span) : super(span);
 
+  @override
   HostDirective clone() {
     var cloneRules = <TreeNode>[];
     for (var rule in rules) {
@@ -657,7 +750,8 @@ class HostDirective extends Directive {
     return HostDirective(cloneRules, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitHostDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitHostDirective(this);
 }
 
 class PageDirective extends Directive {
@@ -669,6 +763,7 @@ class PageDirective extends Directive {
       this._ident, this._pseudoPage, this._declsMargin, SourceSpan span)
       : super(span);
 
+  @override
   PageDirective clone() {
     var cloneDeclsMargin = <DeclarationGroup>[];
     for (var declMargin in _declsMargin) {
@@ -677,7 +772,8 @@ class PageDirective extends Directive {
     return PageDirective(_ident, _pseudoPage, cloneDeclsMargin, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitPageDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitPageDirective(this);
 
   bool get hasIdent => _ident != null && _ident.isNotEmpty;
   bool get hasPseudoPage => _pseudoPage != null && _pseudoPage.isNotEmpty;
@@ -687,8 +783,10 @@ class CharsetDirective extends Directive {
   final String charEncoding;
 
   CharsetDirective(this.charEncoding, SourceSpan span) : super(span);
+  @override
   CharsetDirective clone() => CharsetDirective(charEncoding, span);
-  visit(VisitorBase visitor) => visitor.visitCharsetDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitCharsetDirective(this);
 }
 
 class KeyFrameDirective extends Directive {
@@ -701,7 +799,7 @@ class KeyFrameDirective extends Directive {
       : _blocks = [],
         super(span);
 
-  add(KeyFrameBlock block) {
+  void add(KeyFrameBlock block) {
     _blocks.add(block);
   }
 
@@ -720,6 +818,7 @@ class KeyFrameDirective extends Directive {
     return null;
   }
 
+  @override
   KeyFrameDirective clone() {
     var directive = KeyFrameDirective(_keyframeName, name.clone(), span);
     for (var block in _blocks) {
@@ -728,7 +827,8 @@ class KeyFrameDirective extends Directive {
     return directive;
   }
 
-  visit(VisitorBase visitor) => visitor.visitKeyFrameDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitKeyFrameDirective(this);
 }
 
 class KeyFrameBlock extends Expression {
@@ -738,9 +838,11 @@ class KeyFrameBlock extends Expression {
   KeyFrameBlock(this._blockSelectors, this._declarations, SourceSpan span)
       : super(span);
 
+  @override
   KeyFrameBlock clone() =>
       KeyFrameBlock(_blockSelectors.clone(), _declarations.clone(), span);
-  visit(VisitorBase visitor) => visitor.visitKeyFrameBlock(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitKeyFrameBlock(this);
 }
 
 class FontFaceDirective extends Directive {
@@ -748,8 +850,10 @@ class FontFaceDirective extends Directive {
 
   FontFaceDirective(this._declarations, SourceSpan span) : super(span);
 
+  @override
   FontFaceDirective clone() => FontFaceDirective(_declarations.clone(), span);
-  visit(VisitorBase visitor) => visitor.visitFontFaceDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitFontFaceDirective(this);
 }
 
 class StyletDirective extends Directive {
@@ -759,9 +863,12 @@ class StyletDirective extends Directive {
   StyletDirective(this.dartClassName, this.rules, SourceSpan span)
       : super(span);
 
+  @override
   bool get isBuiltIn => false;
+  @override
   bool get isExtension => true;
 
+  @override
   StyletDirective clone() {
     var cloneRules = <TreeNode>[];
     for (var rule in rules) {
@@ -770,7 +877,8 @@ class StyletDirective extends Directive {
     return StyletDirective(dartClassName, cloneRules, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitStyletDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitStyletDirective(this);
 }
 
 class NamespaceDirective extends Directive {
@@ -782,9 +890,11 @@ class NamespaceDirective extends Directive {
 
   NamespaceDirective(this._prefix, this._uri, SourceSpan span) : super(span);
 
+  @override
   NamespaceDirective clone() => NamespaceDirective(_prefix, _uri, span);
 
-  visit(VisitorBase visitor) => visitor.visitNamespaceDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitNamespaceDirective(this);
 
   String get prefix => _prefix.isNotEmpty ? '$_prefix ' : '';
 }
@@ -795,9 +905,12 @@ class VarDefinitionDirective extends Directive {
 
   VarDefinitionDirective(this.def, SourceSpan span) : super(span);
 
+  @override
   VarDefinitionDirective clone() => VarDefinitionDirective(def.clone(), span);
 
-  visit(VisitorBase visitor) => visitor.visitVarDefinitionDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitVarDefinitionDirective(this);
 }
 
 class MixinDefinition extends Directive {
@@ -808,6 +921,7 @@ class MixinDefinition extends Directive {
   MixinDefinition(this.name, this.definedArgs, this.varArgs, SourceSpan span)
       : super(span);
 
+  @override
   MixinDefinition clone() {
     var cloneDefinedArgs = <TreeNode>[];
     for (var definedArg in definedArgs) {
@@ -816,7 +930,8 @@ class MixinDefinition extends Directive {
     return MixinDefinition(name, cloneDefinedArgs, varArgs, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitMixinDefinition(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitMixinDefinition(this);
 }
 
 /// Support a Sass @mixin. See http://sass-lang.com for description.
@@ -827,6 +942,7 @@ class MixinRulesetDirective extends MixinDefinition {
       this.rulesets, SourceSpan span)
       : super(name, args, varArgs, span);
 
+  @override
   MixinRulesetDirective clone() {
     var clonedArgs = <VarDefinition>[];
     for (var arg in definedArgs) {
@@ -840,7 +956,9 @@ class MixinRulesetDirective extends MixinDefinition {
         name, clonedArgs, varArgs, clonedRulesets, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitMixinRulesetDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitMixinRulesetDirective(this);
 }
 
 class MixinDeclarationDirective extends MixinDefinition {
@@ -850,6 +968,7 @@ class MixinDeclarationDirective extends MixinDefinition {
       this.declarations, SourceSpan span)
       : super(name, args, varArgs, span);
 
+  @override
   MixinDeclarationDirective clone() {
     var clonedArgs = <TreeNode>[];
     for (var arg in definedArgs) {
@@ -859,7 +978,9 @@ class MixinDeclarationDirective extends MixinDefinition {
         name, clonedArgs, varArgs, declarations.clone(), span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitMixinDeclarationDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitMixinDeclarationDirective(this);
 }
 
 /// To support consuming a Sass mixin @include.
@@ -869,6 +990,7 @@ class IncludeDirective extends Directive {
 
   IncludeDirective(this.name, this.args, SourceSpan span) : super(span);
 
+  @override
   IncludeDirective clone() {
     var cloneArgs = <List<Expression>>[];
     for (var arg in args) {
@@ -877,14 +999,16 @@ class IncludeDirective extends Directive {
     return IncludeDirective(name, cloneArgs, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitIncludeDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitIncludeDirective(this);
 }
 
 /// To support Sass @content.
 class ContentDirective extends Directive {
   ContentDirective(SourceSpan span) : super(span);
 
-  visit(VisitorBase visitor) => visitor.visitContentDirective(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitContentDirective(this);
 }
 
 class Declaration extends TreeNode {
@@ -905,9 +1029,8 @@ class Declaration extends TreeNode {
   final bool isIE7;
 
   Declaration(this._property, this._expression, this.dartStyle, SourceSpan span,
-      {bool important = false, bool ie7 = false})
-      : this.important = important,
-        this.isIE7 = ie7,
+      {this.important = false, bool ie7 = false})
+      : isIE7 = ie7,
         super(span);
 
   String get property => isIE7 ? '*${_property.name}' : _property.name;
@@ -915,11 +1038,13 @@ class Declaration extends TreeNode {
 
   bool get hasDartStyle => dartStyle != null;
 
+  @override
   Declaration clone() =>
       Declaration(_property.clone(), _expression.clone(), dartStyle, span,
           important: important);
 
-  visit(VisitorBase visitor) => visitor.visitDeclaration(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitDeclaration(this);
 }
 
 // TODO(terry): Consider 2 kinds of VarDefinitions static at top-level and
@@ -936,10 +1061,12 @@ class VarDefinition extends Declaration {
 
   String get definedName => _property.name;
 
+  @override
   VarDefinition clone() => VarDefinition(
       _property.clone(), expression != null ? expression.clone() : null, span);
 
-  visit(VisitorBase visitor) => visitor.visitVarDefinition(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitVarDefinition(this);
 }
 
 /// Node for usage of @include mixin[(args,...)] found in a declaration group
@@ -954,10 +1081,13 @@ class IncludeMixinAtDeclaration extends Declaration {
   IncludeMixinAtDeclaration(this.include, SourceSpan span)
       : super(null, null, null, span);
 
+  @override
   IncludeMixinAtDeclaration clone() =>
       IncludeMixinAtDeclaration(include.clone(), span);
 
-  visit(VisitorBase visitor) => visitor.visitIncludeMixinAtDeclaration(this);
+  @override
+  dynamic visit(VisitorBase visitor) =>
+      visitor.visitIncludeMixinAtDeclaration(this);
 }
 
 class ExtendDeclaration extends Declaration {
@@ -966,12 +1096,14 @@ class ExtendDeclaration extends Declaration {
   ExtendDeclaration(this.selectors, SourceSpan span)
       : super(null, null, null, span);
 
+  @override
   ExtendDeclaration clone() {
     var newSelector = selectors.map((s) => s.clone()).toList();
     return ExtendDeclaration(newSelector, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitExtendDeclaration(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitExtendDeclaration(this);
 }
 
 class DeclarationGroup extends TreeNode {
@@ -980,12 +1112,14 @@ class DeclarationGroup extends TreeNode {
 
   DeclarationGroup(this.declarations, SourceSpan span) : super(span);
 
+  @override
   DeclarationGroup clone() {
     var clonedDecls = declarations.map((d) => d.clone()).toList();
     return DeclarationGroup(clonedDecls, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitDeclarationGroup(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitDeclarationGroup(this);
 }
 
 class MarginGroup extends DeclarationGroup {
@@ -993,9 +1127,11 @@ class MarginGroup extends DeclarationGroup {
 
   MarginGroup(this.margin_sym, List<TreeNode> decls, SourceSpan span)
       : super(decls, span);
+  @override
   MarginGroup clone() =>
       MarginGroup(margin_sym, super.clone().declarations, span);
-  visit(VisitorBase visitor) => visitor.visitMarginGroup(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitMarginGroup(this);
 }
 
 class VarUsage extends Expression {
@@ -1004,6 +1140,7 @@ class VarUsage extends Expression {
 
   VarUsage(this.name, this.defaultValues, SourceSpan span) : super(span);
 
+  @override
   VarUsage clone() {
     var clonedValues = <Expression>[];
     for (var expr in defaultValues) {
@@ -1012,31 +1149,40 @@ class VarUsage extends Expression {
     return VarUsage(name, clonedValues, span);
   }
 
-  visit(VisitorBase visitor) => visitor.visitVarUsage(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitVarUsage(this);
 }
 
 class OperatorSlash extends Expression {
   OperatorSlash(SourceSpan span) : super(span);
+  @override
   OperatorSlash clone() => OperatorSlash(span);
-  visit(VisitorBase visitor) => visitor.visitOperatorSlash(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitOperatorSlash(this);
 }
 
 class OperatorComma extends Expression {
   OperatorComma(SourceSpan span) : super(span);
+  @override
   OperatorComma clone() => OperatorComma(span);
-  visit(VisitorBase visitor) => visitor.visitOperatorComma(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitOperatorComma(this);
 }
 
 class OperatorPlus extends Expression {
   OperatorPlus(SourceSpan span) : super(span);
+  @override
   OperatorPlus clone() => OperatorPlus(span);
-  visit(VisitorBase visitor) => visitor.visitOperatorPlus(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitOperatorPlus(this);
 }
 
 class OperatorMinus extends Expression {
   OperatorMinus(SourceSpan span) : super(span);
+  @override
   OperatorMinus clone() => OperatorMinus(span);
-  visit(VisitorBase visitor) => visitor.visitOperatorMinus(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitOperatorMinus(this);
 }
 
 class UnicodeRangeTerm extends Expression {
@@ -1047,9 +1193,11 @@ class UnicodeRangeTerm extends Expression {
 
   bool get hasSecond => second != null;
 
+  @override
   UnicodeRangeTerm clone() => UnicodeRangeTerm(first, second, span);
 
-  visit(VisitorBase visitor) => visitor.visitUnicodeRangeTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitUnicodeRangeTerm(this);
 }
 
 class LiteralTerm extends Expression {
@@ -1061,15 +1209,19 @@ class LiteralTerm extends Expression {
 
   LiteralTerm(this.value, this.text, SourceSpan span) : super(span);
 
+  @override
   LiteralTerm clone() => LiteralTerm(value, text, span);
 
-  visit(VisitorBase visitor) => visitor.visitLiteralTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitLiteralTerm(this);
 }
 
 class NumberTerm extends LiteralTerm {
   NumberTerm(value, String t, SourceSpan span) : super(value, t, span);
+  @override
   NumberTerm clone() => NumberTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitNumberTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitNumberTerm(this);
 }
 
 class UnitTerm extends LiteralTerm {
@@ -1077,12 +1229,15 @@ class UnitTerm extends LiteralTerm {
 
   UnitTerm(value, String t, SourceSpan span, this.unit) : super(value, t, span);
 
+  @override
   UnitTerm clone() => UnitTerm(value, text, span, unit);
 
-  visit(VisitorBase visitor) => visitor.visitUnitTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitUnitTerm(this);
 
   String unitToString() => TokenKind.unitToString(unit);
 
+  @override
   String toString() => '$text${unitToString()}';
 }
 
@@ -1097,26 +1252,34 @@ class LengthTerm extends UnitTerm {
         this.unit == TokenKind.UNIT_LENGTH_PT ||
         this.unit == TokenKind.UNIT_LENGTH_PC);
   }
+  @override
   LengthTerm clone() => LengthTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitLengthTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitLengthTerm(this);
 }
 
 class PercentageTerm extends LiteralTerm {
   PercentageTerm(value, String t, SourceSpan span) : super(value, t, span);
+  @override
   PercentageTerm clone() => PercentageTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitPercentageTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitPercentageTerm(this);
 }
 
 class EmTerm extends LiteralTerm {
   EmTerm(value, String t, SourceSpan span) : super(value, t, span);
+  @override
   EmTerm clone() => EmTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitEmTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitEmTerm(this);
 }
 
 class ExTerm extends LiteralTerm {
   ExTerm(value, String t, SourceSpan span) : super(value, t, span);
+  @override
   ExTerm clone() => ExTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitExTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitExTerm(this);
 }
 
 class AngleTerm extends UnitTerm {
@@ -1129,8 +1292,10 @@ class AngleTerm extends UnitTerm {
         this.unit == TokenKind.UNIT_ANGLE_TURN);
   }
 
+  @override
   AngleTerm clone() => AngleTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitAngleTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitAngleTerm(this);
 }
 
 class TimeTerm extends UnitTerm {
@@ -1142,8 +1307,10 @@ class TimeTerm extends UnitTerm {
         this.unit == TokenKind.UNIT_TIME_S);
   }
 
+  @override
   TimeTerm clone() => TimeTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitTimeTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitTimeTerm(this);
 }
 
 class FreqTerm extends UnitTerm {
@@ -1153,22 +1320,28 @@ class FreqTerm extends UnitTerm {
     assert(unit == TokenKind.UNIT_FREQ_HZ || unit == TokenKind.UNIT_FREQ_KHZ);
   }
 
+  @override
   FreqTerm clone() => FreqTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitFreqTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitFreqTerm(this);
 }
 
 class FractionTerm extends LiteralTerm {
   FractionTerm(var value, String t, SourceSpan span) : super(value, t, span);
 
+  @override
   FractionTerm clone() => FractionTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitFractionTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitFractionTerm(this);
 }
 
 class UriTerm extends LiteralTerm {
   UriTerm(String value, SourceSpan span) : super(value, value, span);
 
+  @override
   UriTerm clone() => UriTerm(value, span);
-  visit(VisitorBase visitor) => visitor.visitUriTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitUriTerm(this);
 }
 
 class ResolutionTerm extends UnitTerm {
@@ -1180,8 +1353,10 @@ class ResolutionTerm extends UnitTerm {
         unit == TokenKind.UNIT_RESOLUTION_DPPX);
   }
 
+  @override
   ResolutionTerm clone() => ResolutionTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitResolutionTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitResolutionTerm(this);
 }
 
 class ChTerm extends UnitTerm {
@@ -1191,8 +1366,10 @@ class ChTerm extends UnitTerm {
     assert(unit == TokenKind.UNIT_CH);
   }
 
+  @override
   ChTerm clone() => ChTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitChTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitChTerm(this);
 }
 
 class RemTerm extends UnitTerm {
@@ -1202,8 +1379,10 @@ class RemTerm extends UnitTerm {
     assert(unit == TokenKind.UNIT_REM);
   }
 
+  @override
   RemTerm clone() => RemTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitRemTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitRemTerm(this);
 }
 
 class ViewportTerm extends UnitTerm {
@@ -1216,8 +1395,10 @@ class ViewportTerm extends UnitTerm {
         unit == TokenKind.UNIT_VIEWPORT_VMAX);
   }
 
+  @override
   ViewportTerm clone() => ViewportTerm(value, text, span, unit);
-  visit(VisitorBase visitor) => visitor.visitViewportTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitViewportTerm(this);
 }
 
 /// Type to signal a bad hex value for HexColorTerm.value.
@@ -1226,8 +1407,10 @@ class BAD_HEX_VALUE {}
 class HexColorTerm extends LiteralTerm {
   HexColorTerm(var value, String t, SourceSpan span) : super(value, t, span);
 
+  @override
   HexColorTerm clone() => HexColorTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitHexColorTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitHexColorTerm(this);
 }
 
 class FunctionTerm extends LiteralTerm {
@@ -1236,8 +1419,10 @@ class FunctionTerm extends LiteralTerm {
   FunctionTerm(var value, String t, this._params, SourceSpan span)
       : super(value, t, span);
 
+  @override
   FunctionTerm clone() => FunctionTerm(value, text, _params.clone(), span);
-  visit(VisitorBase visitor) => visitor.visitFunctionTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitFunctionTerm(this);
 }
 
 /// A "\9" was encountered at the end of the expression and before a semi-colon.
@@ -1245,8 +1430,10 @@ class FunctionTerm extends LiteralTerm {
 /// browsers.
 class IE8Term extends LiteralTerm {
   IE8Term(SourceSpan span) : super('\\9', '\\9', span);
+  @override
   IE8Term clone() => IE8Term(span);
-  visit(VisitorBase visitor) => visitor.visitIE8Term(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitIE8Term(this);
 }
 
 class GroupTerm extends Expression {
@@ -1260,15 +1447,19 @@ class GroupTerm extends Expression {
     _terms.add(term);
   }
 
+  @override
   GroupTerm clone() => GroupTerm(span);
-  visit(VisitorBase visitor) => visitor.visitGroupTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitGroupTerm(this);
 }
 
 class ItemTerm extends NumberTerm {
   ItemTerm(dynamic value, String t, SourceSpan span) : super(value, t, span);
 
+  @override
   ItemTerm clone() => ItemTerm(value, text, span);
-  visit(VisitorBase visitor) => visitor.visitItemTerm(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitItemTerm(this);
 }
 
 class Expressions extends Expression {
@@ -1280,6 +1471,7 @@ class Expressions extends Expression {
     expressions.add(expression);
   }
 
+  @override
   Expressions clone() {
     var clonedExprs = Expressions(span);
     for (var expr in expressions) {
@@ -1288,7 +1480,8 @@ class Expressions extends Expression {
     return clonedExprs;
   }
 
-  visit(VisitorBase visitor) => visitor.visitExpressions(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitExpressions(this);
 }
 
 class BinaryExpression extends Expression {
@@ -1298,8 +1491,10 @@ class BinaryExpression extends Expression {
 
   BinaryExpression(this.op, this.x, this.y, SourceSpan span) : super(span);
 
+  @override
   BinaryExpression clone() => BinaryExpression(op, x.clone(), y.clone(), span);
-  visit(VisitorBase visitor) => visitor.visitBinaryExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitBinaryExpression(this);
 }
 
 class UnaryExpression extends Expression {
@@ -1308,8 +1503,10 @@ class UnaryExpression extends Expression {
 
   UnaryExpression(this.op, this.self, SourceSpan span) : super(span);
 
+  @override
   UnaryExpression clone() => UnaryExpression(op, self.clone(), span);
-  visit(VisitorBase visitor) => visitor.visitUnaryExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitUnaryExpression(this);
 }
 
 abstract class DartStyleExpression extends TreeNode {
@@ -1329,7 +1526,7 @@ abstract class DartStyleExpression extends TreeNode {
   // Merges give 2 DartStyleExpression (or derived from DartStyleExpression,
   // e.g., FontExpression, etc.) will merge if the two expressions are of the
   // same property name (implies same exact type e.g, FontExpression).
-  merged(DartStyleExpression newDartExpr);
+  DartStyleExpression merged(DartStyleExpression newDartExpr);
 
   bool get isUnknown => _styleType == 0 || _styleType == null;
   bool get isFont => _styleType == fontStyle;
@@ -1340,9 +1537,10 @@ abstract class DartStyleExpression extends TreeNode {
   bool get isWidth => _styleType == widthStyle;
   bool get isBoxExpression => isMargin || isBorder || isPadding;
 
-  bool isSame(DartStyleExpression other) => this._styleType == other._styleType;
+  bool isSame(DartStyleExpression other) => _styleType == other._styleType;
 
-  visit(VisitorBase visitor) => visitor.visitDartStyleExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitDartStyleExpression(this);
 }
 
 class FontExpression extends DartStyleExpression {
@@ -1367,8 +1565,9 @@ class FontExpression extends DartStyleExpression {
             lineHeight: lineHeight),
         super(DartStyleExpression.fontStyle, span);
 
+  @override
   FontExpression merged(DartStyleExpression newFontExpr) {
-    if (newFontExpr is FontExpression && this.isFont && newFontExpr.isFont) {
+    if (newFontExpr is FontExpression && isFont && newFontExpr.isFont) {
       return FontExpression.merge(this, newFontExpr);
     }
     return null;
@@ -1383,6 +1582,7 @@ class FontExpression extends DartStyleExpression {
       : font = Font.merge(x.font, y.font),
         super(DartStyleExpression.fontStyle, span);
 
+  @override
   FontExpression clone() => FontExpression(span,
       size: font.size,
       family: font.family,
@@ -1391,7 +1591,8 @@ class FontExpression extends DartStyleExpression {
       variant: font.variant,
       lineHeight: font.lineHeight);
 
-  visit(VisitorBase visitor) => visitor.visitFontExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitFontExpression(this);
 }
 
 abstract class BoxExpression extends DartStyleExpression {
@@ -1400,16 +1601,17 @@ abstract class BoxExpression extends DartStyleExpression {
   BoxExpression(int styleType, SourceSpan span, this.box)
       : super(styleType, span);
 
-  visit(VisitorBase visitor) => visitor.visitBoxExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitBoxExpression(this);
 
   String get formattedBoxEdge {
     if (box.top == box.left && box.top == box.bottom && box.top == box.right) {
       return '.uniform(${box.top})';
     } else {
-      var left = box.left == null ? 0 : box.left;
-      var top = box.top == null ? 0 : box.top;
-      var right = box.right == null ? 0 : box.right;
-      var bottom = box.bottom == null ? 0 : box.bottom;
+      var left = box.left ?? 0;
+      var top = box.top ?? 0;
+      var right = box.right ?? 0;
+      var bottom = box.bottom ?? 0;
       return '.clockwiseFromTop($top,$right,$bottom,$left)';
     }
   }
@@ -1425,9 +1627,10 @@ class MarginExpression extends BoxExpression {
   MarginExpression.boxEdge(SourceSpan span, BoxEdge box)
       : super(DartStyleExpression.marginStyle, span, box);
 
-  merged(DartStyleExpression newMarginExpr) {
+  @override
+  MarginExpression merged(DartStyleExpression newMarginExpr) {
     if (newMarginExpr is MarginExpression &&
-        this.isMargin &&
+        isMargin &&
         newMarginExpr.isMargin) {
       return MarginExpression.merge(this, newMarginExpr);
     }
@@ -1444,10 +1647,12 @@ class MarginExpression extends BoxExpression {
       MarginExpression x, MarginExpression y, SourceSpan span)
       : super(x._styleType, span, BoxEdge.merge(x.box, y.box));
 
+  @override
   MarginExpression clone() => MarginExpression(span,
       top: box.top, right: box.right, bottom: box.bottom, left: box.left);
 
-  visit(VisitorBase visitor) => visitor.visitMarginExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitMarginExpression(this);
 }
 
 class BorderExpression extends BoxExpression {
@@ -1459,9 +1664,10 @@ class BorderExpression extends BoxExpression {
   BorderExpression.boxEdge(SourceSpan span, BoxEdge box)
       : super(DartStyleExpression.borderStyle, span, box);
 
-  merged(DartStyleExpression newBorderExpr) {
+  @override
+  BorderExpression merged(DartStyleExpression newBorderExpr) {
     if (newBorderExpr is BorderExpression &&
-        this.isBorder &&
+        isBorder &&
         newBorderExpr.isBorder) {
       return BorderExpression.merge(this, newBorderExpr);
     }
@@ -1479,21 +1685,24 @@ class BorderExpression extends BoxExpression {
       : super(
             DartStyleExpression.borderStyle, span, BoxEdge.merge(x.box, y.box));
 
+  @override
   BorderExpression clone() => BorderExpression(span,
       top: box.top, right: box.right, bottom: box.bottom, left: box.left);
 
-  visit(VisitorBase visitor) => visitor.visitBorderExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitBorderExpression(this);
 }
 
 class HeightExpression extends DartStyleExpression {
-  final height;
+  final dynamic height;
 
   HeightExpression(SourceSpan span, this.height)
       : super(DartStyleExpression.heightStyle, span);
 
-  merged(DartStyleExpression newHeightExpr) {
+  @override
+  HeightExpression merged(DartStyleExpression newHeightExpr) {
     if (newHeightExpr is DartStyleExpression &&
-        this.isHeight &&
+        isHeight &&
         newHeightExpr.isHeight) {
       return newHeightExpr;
     }
@@ -1501,28 +1710,31 @@ class HeightExpression extends DartStyleExpression {
     return null;
   }
 
+  @override
   HeightExpression clone() => HeightExpression(span, height);
-  visit(VisitorBase visitor) => visitor.visitHeightExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitHeightExpression(this);
 }
 
 class WidthExpression extends DartStyleExpression {
-  final width;
+  final dynamic width;
 
   WidthExpression(SourceSpan span, this.width)
       : super(DartStyleExpression.widthStyle, span);
 
-  merged(DartStyleExpression newWidthExpr) {
-    if (newWidthExpr is WidthExpression &&
-        this.isWidth &&
-        newWidthExpr.isWidth) {
+  @override
+  WidthExpression merged(DartStyleExpression newWidthExpr) {
+    if (newWidthExpr is WidthExpression && isWidth && newWidthExpr.isWidth) {
       return newWidthExpr;
     }
 
     return null;
   }
 
+  @override
   WidthExpression clone() => WidthExpression(span, width);
-  visit(VisitorBase visitor) => visitor.visitWidthExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitWidthExpression(this);
 }
 
 class PaddingExpression extends BoxExpression {
@@ -1534,9 +1746,10 @@ class PaddingExpression extends BoxExpression {
   PaddingExpression.boxEdge(SourceSpan span, BoxEdge box)
       : super(DartStyleExpression.paddingStyle, span, box);
 
-  merged(DartStyleExpression newPaddingExpr) {
+  @override
+  PaddingExpression merged(DartStyleExpression newPaddingExpr) {
     if (newPaddingExpr is PaddingExpression &&
-        this.isPadding &&
+        isPadding &&
         newPaddingExpr.isPadding) {
       return PaddingExpression.merge(this, newPaddingExpr);
     }
@@ -1554,7 +1767,9 @@ class PaddingExpression extends BoxExpression {
       : super(DartStyleExpression.paddingStyle, span,
             BoxEdge.merge(x.box, y.box));
 
+  @override
   PaddingExpression clone() => PaddingExpression(span,
       top: box.top, right: box.right, bottom: box.bottom, left: box.left);
-  visit(VisitorBase visitor) => visitor.visitPaddingExpression(this);
+  @override
+  dynamic visit(VisitorBase visitor) => visitor.visitPaddingExpression(this);
 }

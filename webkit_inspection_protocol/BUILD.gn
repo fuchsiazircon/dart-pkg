@@ -18,15 +18,15 @@ dart_library("webkit_inspection_protocol") {
   ]
 
   sources = [
-    "forwarder.dart",
     "dom_model.dart",
+    "forwarder.dart",
     "webkit_inspection_protocol.dart",
     "src/page.dart",
-    "src/debugger.dart",
-    "src/dom.dart",
     "src/console.dart",
+    "src/debugger.dart",
     "src/runtime.dart",
-    "src/target.dart",
+    "src/dom.dart",
     "src/log.dart",
+    "src/target.dart",
   ]
 }

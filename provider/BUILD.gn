@@ -20,18 +20,18 @@ dart_library("provider") {
   ]
 
   sources = [
-    "single_child_widget.dart",
     "provider.dart",
-    "src/listenable_provider.dart",
-    "src/inherited_provider.dart",
-    "src/provider.dart",
-    "src/reassemble_handler.dart",
-    "src/change_notifier_provider.dart",
-    "src/value_listenable_provider.dart",
-    "src/proxy_provider.dart",
-    "src/deferred_inherited_provider.dart",
-    "src/consumer.dart",
-    "src/selector.dart",
+    "single_child_widget.dart",
     "src/async_provider.dart",
+    "src/reassemble_handler.dart",
+    "src/consumer.dart",
+    "src/provider.dart",
+    "src/listenable_provider.dart",
+    "src/value_listenable_provider.dart",
+    "src/selector.dart",
+    "src/deferred_inherited_provider.dart",
+    "src/change_notifier_provider.dart",
+    "src/proxy_provider.dart",
+    "src/inherited_provider.dart",
   ]
 }

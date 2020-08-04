@@ -20,19 +20,19 @@ dart_library("web_socket_channel") {
   ]
 
   sources = [
-    "io.dart",
     "status.dart",
     "html.dart",
     "web_socket_channel.dart",
-    "src/sink_completer.dart",
-    "src/channel.dart",
+    "io.dart",
     "src/_connect_html.dart",
-    "src/_connect_api.dart",
-    "src/exception.dart",
     "src/_connect_io.dart",
+    "src/channel.dart",
+    "src/exception.dart",
+    "src/sink_completer.dart",
+    "src/_connect_api.dart",
     "src/copy/bytes_builder.dart",
     "src/copy/web_socket.dart",
-    "src/copy/web_socket_impl.dart",
     "src/copy/io_sink.dart",
+    "src/copy/web_socket_impl.dart",
   ]
 }

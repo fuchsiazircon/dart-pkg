@@ -21,9 +21,9 @@ dart_library("completion") {
 
   sources = [
     "completion.dart",
-    "src/generate.dart",
-    "src/get_args_completions.dart",
-    "src/util.dart",
     "src/try_completion.dart",
+    "src/get_args_completions.dart",
+    "src/generate.dart",
+    "src/util.dart",
   ]
 }

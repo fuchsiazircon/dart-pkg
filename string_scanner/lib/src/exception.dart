@@ -8,12 +8,13 @@ import 'string_scanner.dart';
 
 /// An exception thrown by a [StringScanner] that failed to parse a string.
 class StringScannerException extends SourceSpanFormatException {
+  @override
   String get source => super.source as String;
 
   /// The URL of the source file being parsed.
   ///
   /// This may be `null`, indicating that the source URL is unknown.
-  Uri get sourceUrl => span.sourceUrl;
+  Uri? get sourceUrl => span?.sourceUrl;
 
   StringScannerException(String message, SourceSpan span, String source)
       : super(message, span, source);

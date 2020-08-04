@@ -23,7 +23,7 @@ dart_library("json_schema") {
   sources = [
     "json_schema.dart",
     "schema_dot.dart",
-    "src/json_schema/validator.dart",
     "src/json_schema/schema.dart",
+    "src/json_schema/validator.dart",
   ]
 }

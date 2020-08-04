@@ -21,12 +21,12 @@ dart_library("json_rpc_2") {
   sources = [
     "json_rpc_2.dart",
     "error_code.dart",
-    "src/server.dart",
-    "src/utils.dart",
-    "src/parameters.dart",
+    "src/client.dart",
+    "src/peer.dart",
     "src/channel_manager.dart",
     "src/exception.dart",
-    "src/peer.dart",
-    "src/client.dart",
+    "src/parameters.dart",
+    "src/server.dart",
+    "src/utils.dart",
   ]
 }

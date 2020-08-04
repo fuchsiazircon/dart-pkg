@@ -1,3 +1,7 @@
+## 1.8.0-nullsafety
+
+* Migrate to null safety.
+
 ## 1.7.0
 
 * Add support for multiple extension in `context.extension()`.

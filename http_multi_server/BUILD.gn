@@ -19,7 +19,7 @@ dart_library("http_multi_server") {
 
   sources = [
     "http_multi_server.dart",
-    "src/utils.dart",
     "src/multi_headers.dart",
+    "src/utils.dart",
   ]
 }

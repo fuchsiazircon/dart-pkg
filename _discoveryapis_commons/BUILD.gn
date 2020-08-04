@@ -19,9 +19,9 @@ dart_library("_discoveryapis_commons") {
 
   sources = [
     "_discoveryapis_commons.dart",
-    "src/requests.dart",
     "src/clients.dart",
-    "src/version_io.dart",
+    "src/requests.dart",
     "src/version_fallback.dart",
+    "src/version_io.dart",
   ]
 }

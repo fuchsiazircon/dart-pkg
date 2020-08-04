@@ -1,18 +1,16 @@
 name: string_scanner
-version: 1.0.5
+version: 1.1.0-nullsafety
 
 description: A class for parsing strings using a sequence of patterns.
-author: Dart Team <misc@dartlang.org>
 homepage: https://github.com/dart-lang/string_scanner
 
 environment:
-  sdk: '>=2.0.0 <3.0.0'
+  # This must remain a tight constraint until nnbd is stable
+  sdk: '>=2.10.0-0 <2.10.0'
 
 dependencies:
-  charcode: ^1.1.0
-  meta: ^1.1.0
-  source_span: ^1.4.0
+  charcode: '>=1.2.0-nullsafety <1.2.0'
+  source_span: '>=1.8.0-nullsafety <1.8.0'
 
 dev_dependencies:
-  test: ^1.0.0
-
+  test: '>=1.16.0-nullsafety <1.16.0'

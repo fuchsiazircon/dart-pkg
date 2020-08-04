@@ -1,3 +1,11 @@
+## 2.1.0-nullsafety.1
+
+* Update source_maps constraint.
+
+## 2.1.0-nullsafety
+
+* Migrate to null safety.
+
 ## 2.0.0
 
 ### Breaking Changes

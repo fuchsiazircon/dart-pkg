@@ -19,11 +19,11 @@ dart_library("pub_semver") {
 
   sources = [
     "pub_semver.dart",
-    "src/version.dart",
-    "src/utils.dart",
-    "src/version_range.dart",
     "src/version_constraint.dart",
     "src/patterns.dart",
+    "src/version.dart",
+    "src/version_range.dart",
     "src/version_union.dart",
+    "src/utils.dart",
   ]
 }

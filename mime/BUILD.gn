@@ -18,12 +18,12 @@ dart_library("mime") {
 
   sources = [
     "mime.dart",
-    "src/default_extension_map.dart",
-    "src/bound_multipart_stream.dart",
     "src/char_code.dart",
-    "src/mime_multipart_transformer.dart",
-    "src/mime_shared.dart",
+    "src/default_extension_map.dart",
     "src/magic_number.dart",
     "src/mime_type.dart",
+    "src/bound_multipart_stream.dart",
+    "src/mime_multipart_transformer.dart",
+    "src/mime_shared.dart",
   ]
 }

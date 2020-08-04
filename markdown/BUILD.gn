@@ -21,14 +21,14 @@ dart_library("markdown") {
 
   sources = [
     "markdown.dart",
-    "src/extension_set.dart",
-    "src/emojis.dart",
-    "src/ast.dart",
+    "src/inline_parser.dart",
     "src/version.dart",
+    "src/block_parser.dart",
     "src/document.dart",
     "src/html_renderer.dart",
-    "src/block_parser.dart",
-    "src/inline_parser.dart",
+    "src/extension_set.dart",
+    "src/ast.dart",
+    "src/emojis.dart",
     "src/util.dart",
   ]
 }

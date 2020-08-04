@@ -24,12 +24,12 @@ dart_library("glob") {
 
   sources = [
     "glob.dart",
-    "src/list_tree.dart",
-    "src/ast.dart",
-    "src/stream_pool.dart",
-    "src/utils.dart",
     "src/parser.dart",
-    "src/io_export.dart",
+    "src/list_tree.dart",
+    "src/stream_pool.dart",
     "src/io.dart",
+    "src/io_export.dart",
+    "src/ast.dart",
+    "src/utils.dart",
   ]
 }

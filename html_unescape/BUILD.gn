@@ -17,8 +17,8 @@ dart_library("html_unescape") {
   ]
 
   sources = [
-    "html_unescape.dart",
     "html_unescape_small.dart",
+    "html_unescape.dart",
     "src/base.dart",
     "src/data/named_chars_basic.dart",
     "src/data/named_chars_all.dart",

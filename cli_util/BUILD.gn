@@ -18,8 +18,8 @@ dart_library("cli_util") {
   ]
 
   sources = [
-    "cli_logging.dart",
     "cli_util.dart",
+    "cli_logging.dart",
     "src/utils.dart",
   ]
 }

@@ -1,16 +1,15 @@
 language: dart
 
 dart:
-  - 2.0.0
-  - dev
+  - preview/raw/2.10.0-0.2-dev
 
 dart_task:
-  - dart_analyzer: --fatal-warnings --fatal-infos .
+  - dart_analyzer: --enable-experiment=non-nullable --fatal-warnings --fatal-infos .
 
 matrix:
   include:
   # Only validate formatting using the dev release
-  - dart: dev
+  - dart: preview/raw/2.10.0-0.2-dev
     dart_task: dartfmt
 
 # Only building master means that we don't run two builds for each pull request.

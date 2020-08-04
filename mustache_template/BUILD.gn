@@ -17,15 +17,15 @@ dart_library("mustache_template") {
   ]
 
   sources = [
-    "mustache.dart",
     "mustache_template.dart",
-    "src/token.dart",
+    "mustache.dart",
     "src/parser.dart",
+    "src/scanner.dart",
     "src/renderer.dart",
     "src/template.dart",
+    "src/token.dart",
     "src/lambda_context.dart",
     "src/node.dart",
     "src/template_exception.dart",
-    "src/scanner.dart",
   ]
 }

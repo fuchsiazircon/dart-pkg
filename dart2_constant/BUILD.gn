@@ -17,17 +17,17 @@ dart_library("dart2_constant") {
   ]
 
   sources = [
-    "convert.dart",
-    "isolate.dart",
-    "developer.dart",
-    "web_gl.dart",
-    "io.dart",
-    "typed_data.dart",
+    "svg.dart",
+    "html.dart",
     "async.dart",
+    "typed_data.dart",
+    "math.dart",
+    "io.dart",
+    "web_gl.dart",
+    "developer.dart",
+    "isolate.dart",
+    "convert.dart",
     "web_sql.dart",
     "core.dart",
-    "math.dart",
-    "html.dart",
-    "svg.dart",
   ]
 }

@@ -19,9 +19,9 @@ dart_library("flutter_staggered_grid_view") {
 
   sources = [
     "flutter_staggered_grid_view.dart",
+    "src/widgets/staggered_grid_view.dart",
     "src/widgets/sliver.dart",
     "src/widgets/staggered_tile.dart",
-    "src/widgets/staggered_grid_view.dart",
     "src/rendering/sliver_staggered_grid.dart",
     "src/rendering/tile_container_render_object_mixin.dart",
     "src/rendering/sliver_variable_size_box_adaptor.dart",

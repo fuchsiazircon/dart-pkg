@@ -7,10 +7,6 @@ dart_library("provider") {
 
   language_version = "2.7"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,18 +16,18 @@ dart_library("provider") {
   ]
 
   sources = [
-    "single_child_widget.dart",
     "provider.dart",
-    "src/listenable_provider.dart",
-    "src/inherited_provider.dart",
-    "src/provider.dart",
-    "src/reassemble_handler.dart",
-    "src/change_notifier_provider.dart",
-    "src/value_listenable_provider.dart",
-    "src/proxy_provider.dart",
-    "src/deferred_inherited_provider.dart",
-    "src/consumer.dart",
-    "src/selector.dart",
+    "single_child_widget.dart",
     "src/async_provider.dart",
+    "src/change_notifier_provider.dart",
+    "src/consumer.dart",
+    "src/deferred_inherited_provider.dart",
+    "src/inherited_provider.dart",
+    "src/listenable_provider.dart",
+    "src/provider.dart",
+    "src/proxy_provider.dart",
+    "src/reassemble_handler.dart",
+    "src/selector.dart",
+    "src/value_listenable_provider.dart",
   ]
 }

@@ -7,10 +7,6 @@ dart_library("usage") {
 
   language_version = "2.2"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,12 +14,12 @@ dart_library("usage") {
   ]
 
   sources = [
-    "usage.dart",
-    "usage_io.dart",
-    "usage_html.dart",
+    "src/usage_impl.dart",
     "src/usage_impl_html.dart",
     "src/usage_impl_io.dart",
-    "src/usage_impl.dart",
+    "usage.dart",
+    "usage_html.dart",
+    "usage_io.dart",
     "uuid/uuid.dart",
   ]
 }

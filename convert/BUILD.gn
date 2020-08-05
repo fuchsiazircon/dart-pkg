@@ -7,10 +7,6 @@ dart_library("convert") {
 
   language_version = "1.17"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,16 +16,16 @@ dart_library("convert") {
 
   sources = [
     "convert.dart",
-    "src/percent.dart",
-    "src/byte_accumulator_sink.dart",
-    "src/utils.dart",
     "src/accumulator_sink.dart",
-    "src/identity_codec.dart",
+    "src/byte_accumulator_sink.dart",
     "src/hex.dart",
-    "src/string_accumulator_sink.dart",
-    "src/percent/encoder.dart",
-    "src/percent/decoder.dart",
-    "src/hex/encoder.dart",
     "src/hex/decoder.dart",
+    "src/hex/encoder.dart",
+    "src/identity_codec.dart",
+    "src/percent.dart",
+    "src/percent/decoder.dart",
+    "src/percent/encoder.dart",
+    "src/string_accumulator_sink.dart",
+    "src/utils.dart",
   ]
 }

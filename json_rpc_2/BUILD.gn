@@ -7,10 +7,6 @@ dart_library("json_rpc_2") {
 
   language_version = "2.2"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,14 +15,14 @@ dart_library("json_rpc_2") {
   ]
 
   sources = [
-    "json_rpc_2.dart",
     "error_code.dart",
+    "json_rpc_2.dart",
+    "src/channel_manager.dart",
+    "src/client.dart",
+    "src/exception.dart",
+    "src/parameters.dart",
+    "src/peer.dart",
     "src/server.dart",
     "src/utils.dart",
-    "src/parameters.dart",
-    "src/channel_manager.dart",
-    "src/exception.dart",
-    "src/peer.dart",
-    "src/client.dart",
   ]
 }

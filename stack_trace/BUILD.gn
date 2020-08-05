@@ -7,10 +7,6 @@ dart_library("stack_trace") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,15 +14,15 @@ dart_library("stack_trace") {
   ]
 
   sources = [
-    "stack_trace.dart",
+    "src/chain.dart",
+    "src/frame.dart",
+    "src/lazy_chain.dart",
+    "src/lazy_trace.dart",
     "src/stack_zone_specification.dart",
     "src/trace.dart",
-    "src/frame.dart",
+    "src/unparsed_frame.dart",
     "src/utils.dart",
     "src/vm_trace.dart",
-    "src/lazy_trace.dart",
-    "src/unparsed_frame.dart",
-    "src/chain.dart",
-    "src/lazy_chain.dart",
+    "stack_trace.dart",
   ]
 }

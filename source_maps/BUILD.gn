@@ -7,10 +7,6 @@ dart_library("source_maps") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,13 +14,13 @@ dart_library("source_maps") {
   ]
 
   sources = [
-    "refactor.dart",
-    "parser.dart",
-    "source_maps.dart",
-    "printer.dart",
     "builder.dart",
-    "src/utils.dart",
+    "parser.dart",
+    "printer.dart",
+    "refactor.dart",
+    "source_maps.dart",
     "src/source_map_span.dart",
+    "src/utils.dart",
     "src/vlq.dart",
   ]
 }

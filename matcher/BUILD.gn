@@ -7,10 +7,6 @@ dart_library("matcher") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,22 +16,22 @@ dart_library("matcher") {
   sources = [
     "matcher.dart",
     "mirror_matchers.dart",
-    "src/map_matchers.dart",
-    "src/type_matcher.dart",
-    "src/having_matcher.dart",
-    "src/error_matchers.dart",
-    "src/operator_matchers.dart",
-    "src/equals_matcher.dart",
-    "src/feature_matcher.dart",
-    "src/iterable_matchers.dart",
-    "src/interfaces.dart",
-    "src/order_matchers.dart",
-    "src/string_matchers.dart",
-    "src/custom_matcher.dart",
     "src/core_matchers.dart",
-    "src/numeric_matchers.dart",
-    "src/util.dart",
-    "src/pretty_print.dart",
+    "src/custom_matcher.dart",
     "src/description.dart",
+    "src/equals_matcher.dart",
+    "src/error_matchers.dart",
+    "src/feature_matcher.dart",
+    "src/having_matcher.dart",
+    "src/interfaces.dart",
+    "src/iterable_matchers.dart",
+    "src/map_matchers.dart",
+    "src/numeric_matchers.dart",
+    "src/operator_matchers.dart",
+    "src/order_matchers.dart",
+    "src/pretty_print.dart",
+    "src/string_matchers.dart",
+    "src/type_matcher.dart",
+    "src/util.dart",
   ]
 }

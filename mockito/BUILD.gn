@@ -7,10 +7,6 @@ dart_library("mockito") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -23,7 +19,7 @@ dart_library("mockito") {
   sources = [
     "mockito.dart",
     "src/call_pair.dart",
-    "src/mock.dart",
     "src/invocation_matcher.dart",
+    "src/mock.dart",
   ]
 }

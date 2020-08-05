@@ -7,10 +7,6 @@ dart_library("http") {
 
   language_version = "2.4"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,30 +16,30 @@ dart_library("http") {
   ]
 
   sources = [
-    "http.dart",
-    "testing.dart",
     "browser_client.dart",
+    "http.dart",
     "io_client.dart",
-    "src/base_response.dart",
-    "src/multipart_request.dart",
-    "src/base_request.dart",
-    "src/mock_client.dart",
-    "src/streamed_request.dart",
-    "src/utils.dart",
-    "src/streamed_response.dart",
-    "src/byte_stream.dart",
-    "src/multipart_file.dart",
     "src/base_client.dart",
-    "src/io_streamed_response.dart",
-    "src/multipart_file_io.dart",
-    "src/response.dart",
+    "src/base_request.dart",
+    "src/base_response.dart",
+    "src/boundary_characters.dart",
     "src/browser_client.dart",
-    "src/multipart_file_stub.dart",
-    "src/exception.dart",
-    "src/request.dart",
+    "src/byte_stream.dart",
     "src/client.dart",
     "src/client_stub.dart",
+    "src/exception.dart",
     "src/io_client.dart",
-    "src/boundary_characters.dart",
+    "src/io_streamed_response.dart",
+    "src/mock_client.dart",
+    "src/multipart_file.dart",
+    "src/multipart_file_io.dart",
+    "src/multipart_file_stub.dart",
+    "src/multipart_request.dart",
+    "src/request.dart",
+    "src/response.dart",
+    "src/streamed_request.dart",
+    "src/streamed_response.dart",
+    "src/utils.dart",
+    "testing.dart",
   ]
 }

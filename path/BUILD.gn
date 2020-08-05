@@ -7,10 +7,6 @@ dart_library("path") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,17 +14,17 @@ dart_library("path") {
 
   sources = [
     "path.dart",
-    "src/path_exception.dart",
-    "src/internal_style.dart",
-    "src/style.dart",
-    "src/context.dart",
-    "src/utils.dart",
-    "src/path_set.dart",
     "src/characters.dart",
+    "src/context.dart",
+    "src/internal_style.dart",
     "src/parsed_path.dart",
+    "src/path_exception.dart",
     "src/path_map.dart",
-    "src/style/windows.dart",
+    "src/path_set.dart",
+    "src/style.dart",
     "src/style/posix.dart",
     "src/style/url.dart",
+    "src/style/windows.dart",
+    "src/utils.dart",
   ]
 }

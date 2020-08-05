@@ -7,18 +7,14 @@ dart_library("js") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
   ]
 
   sources = [
-    "js_util.dart",
     "js.dart",
+    "js_util.dart",
     "src/varargs.dart",
   ]
 }

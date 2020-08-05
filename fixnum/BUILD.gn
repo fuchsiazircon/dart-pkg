@@ -7,10 +7,6 @@ dart_library("fixnum") {
 
   language_version = "2.1"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,8 +14,8 @@ dart_library("fixnum") {
 
   sources = [
     "fixnum.dart",
-    "src/intx.dart",
-    "src/int64.dart",
     "src/int32.dart",
+    "src/int64.dart",
+    "src/intx.dart",
   ]
 }

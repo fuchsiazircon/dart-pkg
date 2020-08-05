@@ -7,10 +7,6 @@ dart_library("path_drawing") {
 
   language_version = "1.19"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -22,8 +18,8 @@ dart_library("path_drawing") {
 
   sources = [
     "path_drawing.dart",
-    "src/trim_path.dart",
-    "src/parse_path.dart",
     "src/dash_path.dart",
+    "src/parse_path.dart",
+    "src/trim_path.dart",
   ]
 }

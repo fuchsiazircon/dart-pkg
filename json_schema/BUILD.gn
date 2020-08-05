@@ -7,10 +7,6 @@ dart_library("json_schema") {
 
   language_version = "1.8"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -23,7 +19,7 @@ dart_library("json_schema") {
   sources = [
     "json_schema.dart",
     "schema_dot.dart",
-    "src/json_schema/validator.dart",
     "src/json_schema/schema.dart",
+    "src/json_schema/validator.dart",
   ]
 }

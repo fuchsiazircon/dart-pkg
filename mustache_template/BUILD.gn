@@ -7,10 +7,6 @@ dart_library("mustache_template") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,13 +15,13 @@ dart_library("mustache_template") {
   sources = [
     "mustache.dart",
     "mustache_template.dart",
-    "src/token.dart",
-    "src/parser.dart",
-    "src/renderer.dart",
-    "src/template.dart",
     "src/lambda_context.dart",
     "src/node.dart",
-    "src/template_exception.dart",
+    "src/parser.dart",
+    "src/renderer.dart",
     "src/scanner.dart",
+    "src/template.dart",
+    "src/template_exception.dart",
+    "src/token.dart",
   ]
 }

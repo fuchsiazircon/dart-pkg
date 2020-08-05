@@ -7,10 +7,6 @@ dart_library("webview_flutter") {
 
   language_version = "2.7"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,10 +14,10 @@ dart_library("webview_flutter") {
   ]
 
   sources = [
-    "webview_flutter.dart",
     "platform_interface.dart",
-    "src/webview_method_channel.dart",
-    "src/webview_cupertino.dart",
     "src/webview_android.dart",
+    "src/webview_cupertino.dart",
+    "src/webview_method_channel.dart",
+    "webview_flutter.dart",
   ]
 }

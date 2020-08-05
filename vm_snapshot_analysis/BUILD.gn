@@ -7,10 +7,6 @@ dart_library("vm_snapshot_analysis") {
 
   language_version = "2.8"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,13 +16,13 @@ dart_library("vm_snapshot_analysis") {
   ]
 
   sources = [
-    "treemap.dart",
-    "name.dart",
-    "utils.dart",
     "ascii_table.dart",
-    "program_info.dart",
     "instruction_sizes.dart",
-    "v8_profile.dart",
+    "name.dart",
     "precompiler_trace.dart",
+    "program_info.dart",
+    "treemap.dart",
+    "utils.dart",
+    "v8_profile.dart",
   ]
 }

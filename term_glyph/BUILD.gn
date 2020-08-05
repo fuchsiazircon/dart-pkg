@@ -7,20 +7,16 @@ dart_library("term_glyph") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
   ]
 
   sources = [
-    "term_glyph.dart",
-    "src/generated/unicode_glyph_set.dart",
-    "src/generated/top_level.dart",
-    "src/generated/glyph_set.dart",
     "src/generated/ascii_glyph_set.dart",
+    "src/generated/glyph_set.dart",
+    "src/generated/top_level.dart",
+    "src/generated/unicode_glyph_set.dart",
+    "term_glyph.dart",
   ]
 }

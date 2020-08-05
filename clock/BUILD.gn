@@ -7,10 +7,6 @@ dart_library("clock") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,9 +14,9 @@ dart_library("clock") {
 
   sources = [
     "clock.dart",
-    "src/stopwatch.dart",
-    "src/default.dart",
-    "src/utils.dart",
     "src/clock.dart",
+    "src/default.dart",
+    "src/stopwatch.dart",
+    "src/utils.dart",
   ]
 }

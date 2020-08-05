@@ -7,10 +7,6 @@ dart_library("gcloud") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -23,20 +19,20 @@ dart_library("gcloud") {
   sources = [
     "common.dart",
     "datastore.dart",
-    "pubsub.dart",
-    "http.dart",
-    "service_scope.dart",
-    "storage.dart",
     "db.dart",
-    "src/storage_impl.dart",
-    "src/datastore_impl.dart",
-    "src/pubsub_impl.dart",
-    "src/db/model_db_impl.dart",
-    "src/db/exceptions.dart",
-    "src/db/annotations.dart",
-    "src/db/model_db.dart",
-    "src/db/models.dart",
-    "src/db/db.dart",
     "db/metamodel.dart",
+    "http.dart",
+    "pubsub.dart",
+    "service_scope.dart",
+    "src/datastore_impl.dart",
+    "src/db/annotations.dart",
+    "src/db/db.dart",
+    "src/db/exceptions.dart",
+    "src/db/model_db.dart",
+    "src/db/model_db_impl.dart",
+    "src/db/models.dart",
+    "src/pubsub_impl.dart",
+    "src/storage_impl.dart",
+    "storage.dart",
   ]
 }

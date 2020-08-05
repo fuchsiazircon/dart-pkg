@@ -7,10 +7,6 @@ dart_library("characters") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,10 +15,10 @@ dart_library("characters") {
   sources = [
     "characters.dart",
     "src/characters.dart",
-    "src/extensions.dart",
     "src/characters_impl.dart",
+    "src/extensions.dart",
+    "src/grapheme_clusters/breaks.dart",
     "src/grapheme_clusters/constants.dart",
     "src/grapheme_clusters/table.dart",
-    "src/grapheme_clusters/breaks.dart",
   ]
 }

@@ -7,10 +7,6 @@ dart_library("html") {
 
   language_version = "2.3"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,18 +15,18 @@ dart_library("html") {
   ]
 
   sources = [
-    "parser.dart",
     "dom.dart",
     "dom_parsing.dart",
+    "parser.dart",
     "src/constants.dart",
+    "src/css_class_set.dart",
+    "src/encoding_parser.dart",
+    "src/html_input_stream.dart",
+    "src/list_proxy.dart",
     "src/query_selector.dart",
     "src/token.dart",
-    "src/utils.dart",
-    "src/treebuilder.dart",
-    "src/list_proxy.dart",
-    "src/encoding_parser.dart",
     "src/tokenizer.dart",
-    "src/html_input_stream.dart",
-    "src/css_class_set.dart",
+    "src/treebuilder.dart",
+    "src/utils.dart",
   ]
 }

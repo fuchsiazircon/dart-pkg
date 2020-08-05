@@ -7,10 +7,6 @@ dart_library("test") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -43,29 +39,29 @@ dart_library("test") {
   ]
 
   sources = [
+    "bootstrap/browser.dart",
+    "bootstrap/node.dart",
+    "bootstrap/vm.dart",
     "fake.dart",
-    "test.dart",
-    "src/executable.dart",
-    "src/util/one_off_handler.dart",
-    "src/util/package_map.dart",
-    "src/util/path_handler.dart",
     "src/bootstrap/browser.dart",
     "src/bootstrap/node.dart",
+    "src/executable.dart",
+    "src/runner/browser/browser.dart",
+    "src/runner/browser/browser_manager.dart",
+    "src/runner/browser/chrome.dart",
+    "src/runner/browser/default_settings.dart",
+    "src/runner/browser/firefox.dart",
+    "src/runner/browser/internet_explorer.dart",
+    "src/runner/browser/phantom_js.dart",
+    "src/runner/browser/platform.dart",
+    "src/runner/browser/post_message_channel.dart",
+    "src/runner/browser/safari.dart",
     "src/runner/executable_settings.dart",
     "src/runner/node/platform.dart",
     "src/runner/node/socket_channel.dart",
-    "src/runner/browser/platform.dart",
-    "src/runner/browser/safari.dart",
-    "src/runner/browser/phantom_js.dart",
-    "src/runner/browser/firefox.dart",
-    "src/runner/browser/browser_manager.dart",
-    "src/runner/browser/browser.dart",
-    "src/runner/browser/post_message_channel.dart",
-    "src/runner/browser/default_settings.dart",
-    "src/runner/browser/internet_explorer.dart",
-    "src/runner/browser/chrome.dart",
-    "bootstrap/vm.dart",
-    "bootstrap/browser.dart",
-    "bootstrap/node.dart",
+    "src/util/one_off_handler.dart",
+    "src/util/package_map.dart",
+    "src/util/path_handler.dart",
+    "test.dart",
   ]
 }

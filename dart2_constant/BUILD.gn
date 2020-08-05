@@ -7,27 +7,23 @@ dart_library("dart2_constant") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
   ]
 
   sources = [
-    "convert.dart",
-    "isolate.dart",
-    "developer.dart",
-    "web_gl.dart",
-    "io.dart",
-    "typed_data.dart",
     "async.dart",
-    "web_sql.dart",
+    "convert.dart",
     "core.dart",
-    "math.dart",
+    "developer.dart",
     "html.dart",
+    "io.dart",
+    "isolate.dart",
+    "math.dart",
     "svg.dart",
+    "typed_data.dart",
+    "web_gl.dart",
+    "web_sql.dart",
   ]
 }

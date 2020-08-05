@@ -7,10 +7,6 @@ dart_library("devtools_shared") {
 
   language_version = "2.3"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,9 +15,9 @@ dart_library("devtools_shared") {
   sources = [
     "devtools_shared.dart",
     "src/devtools_api.dart",
-    "src/memory/memory_json.dart",
+    "src/memory/adb_memory_info.dart",
     "src/memory/heap_sample.dart",
     "src/memory/heap_space.dart",
-    "src/memory/adb_memory_info.dart",
+    "src/memory/memory_json.dart",
   ]
 }

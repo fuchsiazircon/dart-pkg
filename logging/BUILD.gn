@@ -7,10 +7,6 @@ dart_library("logging") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,8 +14,8 @@ dart_library("logging") {
 
   sources = [
     "logging.dart",
-    "src/log_record.dart",
     "src/level.dart",
+    "src/log_record.dart",
     "src/logger.dart",
   ]
 }

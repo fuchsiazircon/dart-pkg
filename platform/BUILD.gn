@@ -7,10 +7,6 @@ dart_library("platform") {
 
   language_version = "1.24"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,8 +14,8 @@ dart_library("platform") {
 
   sources = [
     "platform.dart",
-    "src/interface/platform.dart",
     "src/interface/local_platform.dart",
+    "src/interface/platform.dart",
     "src/testing/fake_platform.dart",
   ]
 }

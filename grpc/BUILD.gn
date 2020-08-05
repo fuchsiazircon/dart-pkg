@@ -7,10 +7,6 @@ dart_library("grpc") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -22,24 +18,24 @@ dart_library("grpc") {
   ]
 
   sources = [
-    "service_api.dart",
     "grpc.dart",
-    "src/client/common.dart",
-    "src/client/channel.dart",
+    "service_api.dart",
+    "src/auth/auth.dart",
     "src/client/call.dart",
+    "src/client/channel.dart",
+    "src/client/client.dart",
+    "src/client/common.dart",
+    "src/client/connection.dart",
     "src/client/method.dart",
     "src/client/options.dart",
-    "src/client/client.dart",
-    "src/client/connection.dart",
-    "src/shared/timeout.dart",
-    "src/shared/streams.dart",
+    "src/server/call.dart",
+    "src/server/handler.dart",
+    "src/server/interceptor.dart",
+    "src/server/server.dart",
+    "src/server/service.dart",
     "src/shared/security.dart",
     "src/shared/status.dart",
-    "src/server/server.dart",
-    "src/server/interceptor.dart",
-    "src/server/handler.dart",
-    "src/server/service.dart",
-    "src/server/call.dart",
-    "src/auth/auth.dart",
+    "src/shared/streams.dart",
+    "src/shared/timeout.dart",
   ]
 }

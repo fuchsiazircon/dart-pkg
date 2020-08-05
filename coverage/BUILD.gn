@@ -7,10 +7,6 @@ dart_library("coverage") {
 
   language_version = "2.7"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -25,12 +21,12 @@ dart_library("coverage") {
 
   sources = [
     "coverage.dart",
-    "src/hitmap.dart",
-    "src/formatter.dart",
-    "src/collect.dart",
-    "src/run_and_collect.dart",
     "src/chrome.dart",
+    "src/collect.dart",
+    "src/formatter.dart",
+    "src/hitmap.dart",
     "src/resolver.dart",
+    "src/run_and_collect.dart",
     "src/util.dart",
   ]
 }

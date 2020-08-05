@@ -7,10 +7,6 @@ dart_library("source_span") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -22,15 +18,15 @@ dart_library("source_span") {
 
   sources = [
     "source_span.dart",
-    "src/span_mixin.dart",
-    "src/span.dart",
+    "src/colors.dart",
     "src/file.dart",
-    "src/utils.dart",
-    "src/span_exception.dart",
-    "src/span_with_context.dart",
+    "src/highlighter.dart",
     "src/location.dart",
     "src/location_mixin.dart",
-    "src/colors.dart",
-    "src/highlighter.dart",
+    "src/span.dart",
+    "src/span_exception.dart",
+    "src/span_mixin.dart",
+    "src/span_with_context.dart",
+    "src/utils.dart",
   ]
 }

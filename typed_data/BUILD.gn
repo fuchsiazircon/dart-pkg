@@ -7,10 +7,6 @@ dart_library("typed_data") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,9 +14,9 @@ dart_library("typed_data") {
   ]
 
   sources = [
+    "src/typed_buffer.dart",
+    "src/typed_queue.dart",
     "typed_buffers.dart",
     "typed_data.dart",
-    "src/typed_queue.dart",
-    "src/typed_buffer.dart",
   ]
 }

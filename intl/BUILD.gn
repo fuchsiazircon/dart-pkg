@@ -7,10 +7,6 @@ dart_library("intl") {
 
   language_version = "2.5"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,38 +14,38 @@ dart_library("intl") {
   ]
 
   sources = [
+    "date_symbol_data_custom.dart",
     "date_symbol_data_file.dart",
     "date_symbol_data_http_request.dart",
-    "message_lookup_by_library.dart",
+    "date_symbol_data_local.dart",
     "date_symbols.dart",
-    "message_format.dart",
     "date_time_patterns.dart",
-    "number_symbols_data.dart",
-    "number_symbols.dart",
+    "intl.dart",
+    "intl_browser.dart",
     "intl_standalone.dart",
     "locale.dart",
-    "intl_browser.dart",
-    "date_symbol_data_custom.dart",
-    "intl.dart",
-    "date_symbol_data_local.dart",
-    "src/http_request_data_reader.dart",
-    "src/plural_rules.dart",
-    "src/file_data_reader.dart",
-    "src/locale.dart",
-    "src/lazy_locale_data.dart",
-    "src/date_format_internal.dart",
-    "src/intl_helpers.dart",
+    "message_format.dart",
+    "message_lookup_by_library.dart",
+    "number_symbols.dart",
+    "number_symbols_data.dart",
     "src/data/dates/locale_list.dart",
-    "src/locale/locale_implementation.dart",
-    "src/locale/locale_parser.dart",
-    "src/locale/locale_deprecations.dart",
-    "src/locale/locale_extensions.dart",
+    "src/date_format_internal.dart",
+    "src/file_data_reader.dart",
+    "src/http_request_data_reader.dart",
+    "src/intl/bidi_formatter.dart",
     "src/intl/bidi_utils.dart",
     "src/intl/compact_number_format.dart",
-    "src/intl/date_format_helpers.dart",
-    "src/intl/bidi_formatter.dart",
     "src/intl/date_format.dart",
-    "src/intl/number_format.dart",
     "src/intl/date_format_field.dart",
+    "src/intl/date_format_helpers.dart",
+    "src/intl/number_format.dart",
+    "src/intl_helpers.dart",
+    "src/lazy_locale_data.dart",
+    "src/locale.dart",
+    "src/locale/locale_deprecations.dart",
+    "src/locale/locale_extensions.dart",
+    "src/locale/locale_implementation.dart",
+    "src/locale/locale_parser.dart",
+    "src/plural_rules.dart",
   ]
 }

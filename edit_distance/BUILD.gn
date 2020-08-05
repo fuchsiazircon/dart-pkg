@@ -7,10 +7,6 @@ dart_library("edit_distance") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,11 +14,11 @@ dart_library("edit_distance") {
 
   sources = [
     "edit_distance.dart",
+    "src/base.dart",
+    "src/damerau.dart",
     "src/jaccard.dart",
     "src/jaro_winkler.dart",
-    "src/damerau.dart",
-    "src/base.dart",
-    "src/levenshtein.dart",
     "src/lcs.dart",
+    "src/levenshtein.dart",
   ]
 }

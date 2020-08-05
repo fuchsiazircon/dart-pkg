@@ -7,10 +7,6 @@ dart_library("webkit_inspection_protocol") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,15 +14,15 @@ dart_library("webkit_inspection_protocol") {
   ]
 
   sources = [
-    "forwarder.dart",
     "dom_model.dart",
-    "webkit_inspection_protocol.dart",
-    "src/page.dart",
+    "forwarder.dart",
+    "src/console.dart",
     "src/debugger.dart",
     "src/dom.dart",
-    "src/console.dart",
+    "src/log.dart",
+    "src/page.dart",
     "src/runtime.dart",
     "src/target.dart",
-    "src/log.dart",
+    "webkit_inspection_protocol.dart",
   ]
 }

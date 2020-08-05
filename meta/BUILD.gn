@@ -7,18 +7,14 @@ dart_library("meta") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
   ]
 
   sources = [
-    "meta_meta.dart",
     "dart2js.dart",
     "meta.dart",
+    "meta_meta.dart",
   ]
 }

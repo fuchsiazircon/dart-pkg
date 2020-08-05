@@ -7,10 +7,6 @@ dart_library("node_interop") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,28 +14,28 @@ dart_library("node_interop") {
   ]
 
   sources = [
-    "node_interop.dart",
-    "path.dart",
-    "timers.dart",
-    "net.dart",
-    "stream.dart",
-    "module.dart",
-    "dns.dart",
-    "os.dart",
-    "js.dart",
-    "tls.dart",
-    "events.dart",
     "buffer.dart",
+    "child_process.dart",
+    "console.dart",
+    "dns.dart",
+    "events.dart",
+    "fs.dart",
     "http.dart",
     "https.dart",
-    "console.dart",
-    "child_process.dart",
+    "js.dart",
+    "module.dart",
+    "net.dart",
+    "node.dart",
+    "node_interop.dart",
+    "os.dart",
+    "path.dart",
     "process.dart",
     "querystring.dart",
-    "node.dart",
+    "stream.dart",
     "test.dart",
-    "util.dart",
+    "timers.dart",
+    "tls.dart",
     "tty.dart",
-    "fs.dart",
+    "util.dart",
   ]
 }

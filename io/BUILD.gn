@@ -7,10 +7,6 @@ dart_library("io") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -23,12 +19,12 @@ dart_library("io") {
   sources = [
     "ansi.dart",
     "io.dart",
-    "src/shell_words.dart",
     "src/ansi_code.dart",
-    "src/permissions.dart",
-    "src/exit_code.dart",
-    "src/process_manager.dart",
     "src/copy_path.dart",
+    "src/exit_code.dart",
+    "src/permissions.dart",
+    "src/process_manager.dart",
     "src/shared_stdin.dart",
+    "src/shell_words.dart",
   ]
 }

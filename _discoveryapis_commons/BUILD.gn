@@ -7,10 +7,6 @@ dart_library("_discoveryapis_commons") {
 
   language_version = "2.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,9 +15,9 @@ dart_library("_discoveryapis_commons") {
 
   sources = [
     "_discoveryapis_commons.dart",
-    "src/requests.dart",
     "src/clients.dart",
-    "src/version_io.dart",
+    "src/requests.dart",
     "src/version_fallback.dart",
+    "src/version_io.dart",
   ]
 }

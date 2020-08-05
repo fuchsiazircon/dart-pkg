@@ -7,10 +7,6 @@ dart_library("flutter_flux") {
 
   language_version = "1.24"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,8 +16,8 @@ dart_library("flutter_flux") {
 
   sources = [
     "flutter_flux.dart",
+    "src/action.dart",
     "src/store.dart",
     "src/store_watcher.dart",
-    "src/action.dart",
   ]
 }

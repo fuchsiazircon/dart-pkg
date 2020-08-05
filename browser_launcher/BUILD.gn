@@ -7,10 +7,6 @@ dart_library("browser_launcher") {
 
   language_version = "2.2"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [

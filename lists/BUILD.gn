@@ -7,10 +7,6 @@ dart_library("lists") {
 
   language_version = "1.0"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -18,14 +14,14 @@ dart_library("lists") {
 
   sources = [
     "lists.dart",
+    "src/bit_list.dart",
+    "src/filled_list.dart",
+    "src/grouped_range_list.dart",
+    "src/list_pointer.dart",
     "src/range_list.dart",
     "src/sparse_bool_list.dart",
     "src/sparse_list.dart",
-    "src/filled_list.dart",
-    "src/list_pointer.dart",
-    "src/wrapped_list.dart",
     "src/step_list.dart",
-    "src/bit_list.dart",
-    "src/grouped_range_list.dart",
+    "src/wrapped_list.dart",
   ]
 }

@@ -7,10 +7,6 @@ dart_library("http_parser") {
 
   language_version = "2.3"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -23,14 +19,14 @@ dart_library("http_parser") {
 
   sources = [
     "http_parser.dart",
-    "src/chunked_coding.dart",
-    "src/case_insensitive_map.dart",
-    "src/utils.dart",
-    "src/http_date.dart",
     "src/authentication_challenge.dart",
+    "src/case_insensitive_map.dart",
+    "src/chunked_coding.dart",
+    "src/chunked_coding/decoder.dart",
+    "src/chunked_coding/encoder.dart",
+    "src/http_date.dart",
     "src/media_type.dart",
     "src/scan.dart",
-    "src/chunked_coding/encoder.dart",
-    "src/chunked_coding/decoder.dart",
+    "src/utils.dart",
   ]
 }

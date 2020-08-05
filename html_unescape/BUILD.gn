@@ -7,10 +7,6 @@ dart_library("html_unescape") {
 
   language_version = "1.23"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,7 +16,7 @@ dart_library("html_unescape") {
     "html_unescape.dart",
     "html_unescape_small.dart",
     "src/base.dart",
-    "src/data/named_chars_basic.dart",
     "src/data/named_chars_all.dart",
+    "src/data/named_chars_basic.dart",
   ]
 }

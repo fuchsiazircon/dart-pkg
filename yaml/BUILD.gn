@@ -7,10 +7,6 @@ dart_library("yaml") {
 
   language_version = "2.4"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -21,19 +17,19 @@ dart_library("yaml") {
   ]
 
   sources = [
-    "yaml.dart",
+    "src/equality.dart",
+    "src/event.dart",
+    "src/loader.dart",
     "src/null_span.dart",
-    "src/yaml_document.dart",
+    "src/parser.dart",
+    "src/scanner.dart",
     "src/style.dart",
     "src/token.dart",
     "src/utils.dart",
-    "src/yaml_node_wrapper.dart",
-    "src/parser.dart",
+    "src/yaml_document.dart",
     "src/yaml_exception.dart",
     "src/yaml_node.dart",
-    "src/event.dart",
-    "src/equality.dart",
-    "src/loader.dart",
-    "src/scanner.dart",
+    "src/yaml_node_wrapper.dart",
+    "yaml.dart",
   ]
 }

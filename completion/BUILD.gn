@@ -7,10 +7,6 @@ dart_library("completion") {
 
   language_version = "2.3"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -23,7 +19,7 @@ dart_library("completion") {
     "completion.dart",
     "src/generate.dart",
     "src/get_args_completions.dart",
-    "src/util.dart",
     "src/try_completion.dart",
+    "src/util.dart",
   ]
 }

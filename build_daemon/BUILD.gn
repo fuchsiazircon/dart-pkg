@@ -7,10 +7,6 @@ dart_library("build_daemon") {
 
   language_version = "2.6"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -29,29 +25,29 @@ dart_library("build_daemon") {
   ]
 
   sources = [
-    "daemon_builder.dart",
-    "constants.dart",
     "change_provider.dart",
-    "daemon.dart",
     "client.dart",
-    "src/server.dart",
-    "src/file_wait.dart",
-    "src/managers/build_target_manager.dart",
-    "src/fakes/fake_change_provider.dart",
-    "src/fakes/fake_builder.dart",
+    "constants.dart",
+    "daemon.dart",
+    "daemon_builder.dart",
+    "data/build_request.dart",
+    "data/build_request.g.dart",
     "data/build_status.dart",
     "data/build_status.g.dart",
-    "data/build_target_request.dart",
-    "data/shutdown_notification.g.dart",
     "data/build_target.dart",
-    "data/build_request.g.dart",
-    "data/serializers.dart",
     "data/build_target.g.dart",
+    "data/build_target_request.dart",
     "data/build_target_request.g.dart",
-    "data/server_log.dart",
+    "data/serializers.dart",
     "data/serializers.g.dart",
-    "data/build_request.dart",
+    "data/server_log.dart",
     "data/server_log.g.dart",
     "data/shutdown_notification.dart",
+    "data/shutdown_notification.g.dart",
+    "src/fakes/fake_builder.dart",
+    "src/fakes/fake_change_provider.dart",
+    "src/file_wait.dart",
+    "src/managers/build_target_manager.dart",
+    "src/server.dart",
   ]
 }

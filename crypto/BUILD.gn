@@ -7,10 +7,6 @@ dart_library("crypto") {
 
   language_version = "2.3"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -21,17 +17,17 @@ dart_library("crypto") {
 
   sources = [
     "crypto.dart",
-    "src/hmac.dart",
-    "src/hash_sink.dart",
-    "src/sha1.dart",
-    "src/utils.dart",
-    "src/sha512_fastsinks.dart",
-    "src/hash.dart",
-    "src/sha512.dart",
-    "src/sha512_slowsinks.dart",
-    "src/digest_sink.dart",
-    "src/sha256.dart",
     "src/digest.dart",
+    "src/digest_sink.dart",
+    "src/hash.dart",
+    "src/hash_sink.dart",
+    "src/hmac.dart",
     "src/md5.dart",
+    "src/sha1.dart",
+    "src/sha256.dart",
+    "src/sha512.dart",
+    "src/sha512_fastsinks.dart",
+    "src/sha512_slowsinks.dart",
+    "src/utils.dart",
   ]
 }

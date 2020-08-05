@@ -7,28 +7,24 @@ dart_library("stream_transform") {
 
   language_version = "2.6"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
   ]
 
   sources = [
-    "stream_transform.dart",
-    "src/from_handlers.dart",
-    "src/async_map.dart",
-    "src/rate_limit.dart",
-    "src/where.dart",
-    "src/concatenate.dart",
     "src/aggregate_sample.dart",
-    "src/tap.dart",
-    "src/merge.dart",
+    "src/async_map.dart",
     "src/combine_latest.dart",
+    "src/concatenate.dart",
+    "src/from_handlers.dart",
+    "src/merge.dart",
+    "src/rate_limit.dart",
+    "src/scan.dart",
     "src/switch.dart",
     "src/take_until.dart",
-    "src/scan.dart",
+    "src/tap.dart",
+    "src/where.dart",
+    "stream_transform.dart",
   ]
 }

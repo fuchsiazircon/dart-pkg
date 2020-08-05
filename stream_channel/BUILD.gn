@@ -7,10 +7,6 @@ dart_library("stream_channel") {
 
   language_version = "2.10"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,16 +15,16 @@ dart_library("stream_channel") {
 
   sources = [
     "isolate_channel.dart",
-    "stream_channel.dart",
+    "src/close_guarantee_channel.dart",
+    "src/delegating_stream_channel.dart",
+    "src/disconnector.dart",
+    "src/guarantee_channel.dart",
+    "src/isolate_channel.dart",
     "src/json_document_transformer.dart",
     "src/multi_channel.dart",
     "src/stream_channel_completer.dart",
     "src/stream_channel_controller.dart",
     "src/stream_channel_transformer.dart",
-    "src/close_guarantee_channel.dart",
-    "src/delegating_stream_channel.dart",
-    "src/isolate_channel.dart",
-    "src/guarantee_channel.dart",
-    "src/disconnector.dart",
+    "stream_channel.dart",
   ]
 }

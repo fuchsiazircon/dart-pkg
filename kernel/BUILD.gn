@@ -7,10 +7,6 @@ dart_library("kernel") {
 
   language_version = "2.2"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,46 +15,46 @@ dart_library("kernel") {
   ]
 
   sources = [
-    "kernel.dart",
-    "verifier.dart",
-    "library_index.dart",
-    "type_checker.dart",
     "ast.dart",
-    "error_formatter.dart",
-    "naive_type_checker.dart",
-    "external_name.dart",
-    "class_hierarchy.dart",
+    "binary/ast_from_binary.dart",
+    "binary/ast_to_binary.dart",
+    "binary/limited_ast_to_binary.dart",
+    "binary/tag.dart",
     "canonical_name.dart",
-    "import_table.dart",
-    "type_algebra.dart",
-    "visitor.dart",
+    "class_hierarchy.dart",
     "clone.dart",
-    "type_environment.dart",
     "core_types.dart",
-    "util/graph.dart",
+    "error_formatter.dart",
+    "external_name.dart",
+    "import_table.dart",
+    "kernel.dart",
+    "library_index.dart",
+    "naive_type_checker.dart",
     "src/bounds_checks.dart",
-    "src/hierarchy_based_type_environment.dart",
     "src/heap.dart",
+    "src/hierarchy_based_type_environment.dart",
     "src/tool/batch_util.dart",
     "src/tool/command_line_util.dart",
     "target/targets.dart",
-    "transformations/method_call.dart",
-    "transformations/mixin_full_resolution.dart",
+    "testing/mock_sdk_component.dart",
+    "text/ast_to_text.dart",
+    "text/serializer_combinators.dart",
+    "text/text_reader.dart",
+    "text/text_serialization_verifier.dart",
+    "text/text_serializer.dart",
+    "transformations/async.dart",
     "transformations/continuation.dart",
     "transformations/empty.dart",
-    "transformations/async.dart",
-    "transformations/track_widget_constructor_locations.dart",
     "transformations/flags.dart",
+    "transformations/method_call.dart",
+    "transformations/mixin_full_resolution.dart",
+    "transformations/track_widget_constructor_locations.dart",
+    "type_algebra.dart",
+    "type_checker.dart",
+    "type_environment.dart",
+    "util/graph.dart",
+    "verifier.dart",
+    "visitor.dart",
     "vm/constants_native_effects.dart",
-    "testing/mock_sdk_component.dart",
-    "binary/ast_to_binary.dart",
-    "binary/ast_from_binary.dart",
-    "binary/limited_ast_to_binary.dart",
-    "binary/tag.dart",
-    "text/ast_to_text.dart",
-    "text/text_serializer.dart",
-    "text/text_reader.dart",
-    "text/serializer_combinators.dart",
-    "text/text_serialization_verifier.dart",
   ]
 }

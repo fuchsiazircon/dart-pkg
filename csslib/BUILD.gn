@@ -7,10 +7,6 @@ dart_library("csslib") {
 
   language_version = "2.2"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -19,20 +15,20 @@ dart_library("csslib") {
 
   sources = [
     "parser.dart",
-    "visitor.dart",
     "src/analyzer.dart",
-    "src/validate.dart",
-    "src/token.dart",
+    "src/css_printer.dart",
     "src/messages.dart",
+    "src/polyfill.dart",
+    "src/preprocessor_options.dart",
+    "src/property.dart",
+    "src/token.dart",
+    "src/token_kind.dart",
+    "src/tokenizer.dart",
+    "src/tokenizer_base.dart",
+    "src/tree.dart",
     "src/tree_base.dart",
     "src/tree_printer.dart",
-    "src/token_kind.dart",
-    "src/property.dart",
-    "src/tokenizer.dart",
-    "src/tree.dart",
-    "src/css_printer.dart",
-    "src/preprocessor_options.dart",
-    "src/tokenizer_base.dart",
-    "src/polyfill.dart",
+    "src/validate.dart",
+    "visitor.dart",
   ]
 }

@@ -7,10 +7,6 @@ dart_library("package_config") {
 
   language_version = "2.7"
 
-  # This parameter is left empty as we don't care about analysis or exporting
-  # these sources outside of the tree.
-  sources = []
-
   disable_analysis = true
 
   deps = [
@@ -20,21 +16,21 @@ dart_library("package_config") {
 
   sources = [
     "discovery.dart",
-    "packages_file.dart",
-    "package_config.dart",
-    "packages.dart",
     "discovery_analysis.dart",
+    "package_config.dart",
     "package_config_types.dart",
+    "packages.dart",
+    "packages_file.dart",
+    "src/discovery.dart",
+    "src/errors.dart",
+    "src/package_config.dart",
     "src/package_config_impl.dart",
     "src/package_config_io.dart",
-    "src/discovery.dart",
-    "src/packages_file.dart",
-    "src/package_config.dart",
     "src/package_config_json.dart",
+    "src/packages_file.dart",
     "src/packages_impl.dart",
-    "src/errors.dart",
-    "src/util_io.dart",
-    "src/util.dart",
     "src/packages_io_impl.dart",
+    "src/util.dart",
+    "src/util_io.dart",
   ]
 }

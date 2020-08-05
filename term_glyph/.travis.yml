@@ -1,26 +1,19 @@
 language: dart
 
 dart:
-- dev
+  - dev
+  - stable
 
-jobs:
-  include:
-    - stage: analyze_and_format
-      name: "Analyze"
-      os: linux
-      script: dartanalyzer --fatal-warnings --fatal-infos .
-    - stage: analyze_and_format
-      name: "Format"
-      os: linux
-      script: dartfmt -n --set-exit-if-changed .
-    - stage: test
-      name: "Vm Tests"
-      os: linux
-      script: pub run test -p vm 
-
-stages:
-  - analyze_and_format
+dart_task:
   - test
+
+matrix:
+  include:
+    # Only validate formatting,analyzer using the dev release
+    - dart: dev
+      dart_task: dartfmt
+    - dart: dev
+      dart_task: dartanalyzer
 
 # Only building master means that we don't run two builds for each pull request.
 branches:

@@ -11,9 +11,6 @@ import '../delegate/stream_sink.dart';
 typedef HandleData<S, T> = void Function(S data, EventSink<T> sink);
 
 /// The type of the callback for handling error events.
-//
-// TODO: Update to take a non-nullable StackTrace once that change lands in
-// the sdk.
 typedef HandleError<T> = void Function(
     Object error, StackTrace stackTrace, EventSink<T> sink);
 
@@ -23,13 +20,13 @@ typedef HandleDone<T> = void Function(EventSink<T> sink);
 /// A [StreamSinkTransformer] that delegates events to the given handlers.
 class HandlerTransformer<S, T> implements StreamSinkTransformer<S, T> {
   /// The handler for data events.
-  final HandleData<S, T>? _handleData;
+  final HandleData<S, T> _handleData;
 
   /// The handler for error events.
-  final HandleError<T>? _handleError;
+  final HandleError<T> _handleError;
 
   /// The handler for done events.
-  final HandleDone<T>? _handleDone;
+  final HandleDone<T> _handleDone;
 
   HandlerTransformer(this._handleData, this._handleError, this._handleDone);
 
@@ -58,22 +55,19 @@ class _HandlerSink<S, T> implements StreamSink<S> {
 
   @override
   void add(S event) {
-    var handleData = _transformer._handleData;
-    if (handleData == null) {
+    if (_transformer._handleData == null) {
       _inner.add(event as T);
     } else {
-      handleData(event, _safeCloseInner);
+      _transformer._handleData(event, _safeCloseInner);
     }
   }
 
   @override
-  void addError(error, [StackTrace? stackTrace]) {
-    var handleError = _transformer._handleError;
-    if (handleError == null) {
+  void addError(error, [StackTrace stackTrace]) {
+    if (_transformer._handleError == null) {
       _inner.addError(error, stackTrace);
     } else {
-      handleError(error, stackTrace ?? AsyncError.defaultStackTrace(error),
-          _safeCloseInner);
+      _transformer._handleError(error, stackTrace, _safeCloseInner);
     }
   }
 
@@ -88,10 +82,9 @@ class _HandlerSink<S, T> implements StreamSink<S> {
 
   @override
   Future close() {
-    var handleDone = _transformer._handleDone;
-    if (handleDone == null) return _inner.close();
+    if (_transformer._handleDone == null) return _inner.close();
 
-    handleDone(_safeCloseInner);
+    _transformer._handleDone(_safeCloseInner);
     return _inner.done;
   }
 }

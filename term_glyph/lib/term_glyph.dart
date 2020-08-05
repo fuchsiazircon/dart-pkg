@@ -10,10 +10,10 @@ import 'src/generated/glyph_set.dart';
 import 'src/generated/unicode_glyph_set.dart';
 
 /// A [GlyphSet] that always returns ASCII glyphs.
-const GlyphSet asciiGlyphs = AsciiGlyphSet();
+const GlyphSet asciiGlyphs = const AsciiGlyphSet();
 
 /// A [GlyphSet] that always returns Unicode glyphs.
-const GlyphSet unicodeGlyphs = UnicodeGlyphSet();
+const GlyphSet unicodeGlyphs = const UnicodeGlyphSet();
 
 /// Returns [asciiGlyphs] if [ascii] is `true` or [unicodeGlyphs] otherwise.
 ///

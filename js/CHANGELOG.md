@@ -1,7 +1,3 @@
-## 0.6.3-nullsafety
-
-* Opt in to null safety.
-
 ## 0.6.2
 
 * Improved documentation.

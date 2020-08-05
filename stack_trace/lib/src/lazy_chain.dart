@@ -15,9 +15,11 @@ typedef ChainThunk = Chain Function();
 /// necessary.
 class LazyChain implements Chain {
   final ChainThunk _thunk;
-  late final Chain _chain = _thunk();
+  Chain _inner;
 
   LazyChain(this._thunk);
+
+  Chain get _chain => _inner ??= _thunk();
 
   @override
   List<Trace> get traces => _chain.traces;

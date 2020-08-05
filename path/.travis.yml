@@ -1,24 +1,32 @@
 language: dart
 
 dart:
+  - 2.0.0
   - dev
 
-jobs:
+dart_task:
+  - test: --platform vm,chrome
+
+matrix:
   include:
-  - script: pub run --enable-experiment=non-nullable test
-    os: linux
-  - script: pub run --enable-experiment=non-nullable test
+  # Run tests on mac and windows – but just dev SDKs, no browser
+  - dart: dev
+    dart_task: test
     os: windows
-  - script: pub run --enable-experiment=non-nullable test
+  - dart: dev
+    dart_task: test
     os: osx
-  - dart_task: dartfmt
-  - dart_task:
-      dartanalyzer: --enable-experiment=non-nullable --fatal-infos --fatal-warnings .
-  - script: pub run --enable-experiment=non-nullable test -p chrome
-    os: linux
+  # Only validate formatting using the dev release
+  - dart: dev
+    dart_task: dartfmt
+  - dart: dev
+    dart_task:
+      dartanalyzer: --fatal-infos --fatal-warnings .
+  - dart: 2.0.0
+    dart_task:
+      dartanalyzer: --fatal-warnings .
 
 # Only building master means that we don't run two builds for each pull request.
-# Temporarily adding `null_safety`
 branches:
   only: [master]
 

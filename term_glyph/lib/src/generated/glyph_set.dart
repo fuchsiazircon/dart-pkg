@@ -14,17 +14,17 @@
 ///
 /// /// Adds a vertical line to the left of [text].
 /// ///
-/// /// If [unicode] is `true`, this uses Unicode for the line. If it's
-/// /// `false`, this uses plain ASCII characters. If it's `null`, it
-/// /// defaults to [glyph.ascii].
-/// void addVerticalLine(String text, {bool unicode}) {
+/// /// If [ascii] is `true`, this uses plain ASCII for the line. If it's
+/// /// `false`, this uses Unicode characters. If it's `null`, it defaults
+/// /// to [glyph.ascii].
+/// void addVerticalLine(String text, {bool ascii}) {
 ///   var glyphs =
-///       (unicode ?? !glyph.ascii) ? glyph.unicodeGlyphs : glyph.asciiGlyphs;
+///       (ascii ?? glyph.ascii) ? glyph.asciiGlyphs : glyph.unicodeGlyphs;
 ///
 ///   return text
-///       .split('\n')
-///       .map((line) => '${glyphs.verticalLine} $line')
-///       .join('\n');
+///       .split("\n")
+///       .map((line) => "${glyphs.verticalLine} $line")
+///       .join("\n");
 /// }
 /// ```
 abstract class GlyphSet {

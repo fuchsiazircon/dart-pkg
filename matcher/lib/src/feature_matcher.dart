@@ -13,7 +13,7 @@ abstract class FeatureMatcher<T> extends TypeMatcher<T> {
 
   @override
   bool matches(item, Map matchState) =>
-      super.matches(item, matchState) && typedMatches(item as T, matchState);
+      super.matches(item, matchState) && typedMatches(item, matchState);
 
   bool typedMatches(T item, Map matchState);
 

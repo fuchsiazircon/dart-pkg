@@ -6,8 +6,10 @@ import '../boolean_selector.dart';
 
 /// A selector that matches no inputs.
 class None implements BooleanSelector {
+  // TODO(nweiz): Stop explicitly providing a type argument when sdk#32412 is
+  // fixed.
   @override
-  final Iterable<String> variables = const [];
+  final variables = const <String>[];
 
   const None();
 

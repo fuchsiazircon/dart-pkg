@@ -18,13 +18,13 @@ dart_library("source_maps") {
   ]
 
   sources = [
-    "parser.dart",
     "refactor.dart",
-    "builder.dart",
+    "parser.dart",
     "source_maps.dart",
     "printer.dart",
+    "builder.dart",
+    "src/utils.dart",
     "src/source_map_span.dart",
     "src/vlq.dart",
-    "src/utils.dart",
   ]
 }

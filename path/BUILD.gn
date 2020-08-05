@@ -18,17 +18,17 @@ dart_library("path") {
 
   sources = [
     "path.dart",
-    "src/path_set.dart",
     "src/path_exception.dart",
-    "src/style.dart",
-    "src/path_map.dart",
-    "src/context.dart",
     "src/internal_style.dart",
-    "src/parsed_path.dart",
-    "src/characters.dart",
+    "src/style.dart",
+    "src/context.dart",
     "src/utils.dart",
-    "src/style/url.dart",
+    "src/path_set.dart",
+    "src/characters.dart",
+    "src/parsed_path.dart",
+    "src/path_map.dart",
     "src/style/windows.dart",
     "src/style/posix.dart",
+    "src/style/url.dart",
   ]
 }

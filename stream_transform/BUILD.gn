@@ -18,17 +18,17 @@ dart_library("stream_transform") {
 
   sources = [
     "stream_transform.dart",
+    "src/from_handlers.dart",
     "src/async_map.dart",
     "src/rate_limit.dart",
+    "src/where.dart",
+    "src/concatenate.dart",
     "src/aggregate_sample.dart",
     "src/tap.dart",
-    "src/scan.dart",
-    "src/combine_latest.dart",
-    "src/take_until.dart",
     "src/merge.dart",
-    "src/concatenate.dart",
-    "src/from_handlers.dart",
+    "src/combine_latest.dart",
     "src/switch.dart",
-    "src/where.dart",
+    "src/take_until.dart",
+    "src/scan.dart",
   ]
 }

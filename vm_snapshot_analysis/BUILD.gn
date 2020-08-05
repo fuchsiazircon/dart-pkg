@@ -20,13 +20,13 @@ dart_library("vm_snapshot_analysis") {
   ]
 
   sources = [
-    "precompiler_trace.dart",
-    "v8_profile.dart",
-    "ascii_table.dart",
+    "treemap.dart",
     "name.dart",
+    "utils.dart",
+    "ascii_table.dart",
     "program_info.dart",
     "instruction_sizes.dart",
-    "treemap.dart",
-    "utils.dart",
+    "v8_profile.dart",
+    "precompiler_trace.dart",
   ]
 }

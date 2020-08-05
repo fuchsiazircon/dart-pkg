@@ -19,13 +19,13 @@ dart_library("vm_service") {
 
   sources = [
     "vm_service_io.dart",
-    "vm_service.dart",
     "utils.dart",
-    "src/helpers.dart",
-    "src/snapshot_graph.dart",
-    "src/dart_io_extensions.dart",
-    "src/vm_service.dart",
+    "vm_service.dart",
     "src/stream_helpers.dart",
+    "src/vm_service.dart",
+    "src/snapshot_graph.dart",
+    "src/helpers.dart",
+    "src/dart_io_extensions.dart",
     "src/service_extension_registry.dart",
   ]
 }

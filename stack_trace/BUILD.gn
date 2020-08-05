@@ -19,14 +19,14 @@ dart_library("stack_trace") {
 
   sources = [
     "stack_trace.dart",
-    "src/unparsed_frame.dart",
-    "src/lazy_chain.dart",
-    "src/frame.dart",
-    "src/trace.dart",
-    "src/chain.dart",
-    "src/vm_trace.dart",
     "src/stack_zone_specification.dart",
+    "src/trace.dart",
+    "src/frame.dart",
     "src/utils.dart",
+    "src/vm_trace.dart",
     "src/lazy_trace.dart",
+    "src/unparsed_frame.dart",
+    "src/chain.dart",
+    "src/lazy_chain.dart",
   ]
 }

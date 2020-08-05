@@ -18,14 +18,14 @@ dart_library("lists") {
 
   sources = [
     "lists.dart",
-    "src/list_pointer.dart",
-    "src/filled_list.dart",
     "src/range_list.dart",
-    "src/grouped_range_list.dart",
-    "src/step_list.dart",
-    "src/wrapped_list.dart",
-    "src/sparse_list.dart",
-    "src/bit_list.dart",
     "src/sparse_bool_list.dart",
+    "src/sparse_list.dart",
+    "src/filled_list.dart",
+    "src/list_pointer.dart",
+    "src/wrapped_list.dart",
+    "src/step_list.dart",
+    "src/bit_list.dart",
+    "src/grouped_range_list.dart",
   ]
 }

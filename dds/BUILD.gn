@@ -29,16 +29,16 @@ dart_library("dds") {
 
   sources = [
     "dds.dart",
-    "src/expression_evaluator.dart",
-    "src/client.dart",
-    "src/binary_compatible_peer.dart",
-    "src/stream_manager.dart",
     "src/constants.dart",
-    "src/named_lookup.dart",
+    "src/stream_manager.dart",
     "src/isolate_manager.dart",
     "src/client_manager.dart",
-    "src/logging_repository.dart",
+    "src/expression_evaluator.dart",
+    "src/binary_compatible_peer.dart",
     "src/rpc_error_codes.dart",
+    "src/client.dart",
+    "src/named_lookup.dart",
+    "src/logging_repository.dart",
     "src/dds_impl.dart",
   ]
 }

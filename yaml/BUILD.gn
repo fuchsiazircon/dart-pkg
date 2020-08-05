@@ -22,18 +22,18 @@ dart_library("yaml") {
 
   sources = [
     "yaml.dart",
-    "src/parser.dart",
-    "src/scanner.dart",
-    "src/yaml_node_wrapper.dart",
     "src/null_span.dart",
-    "src/token.dart",
-    "src/event.dart",
-    "src/equality.dart",
     "src/yaml_document.dart",
+    "src/style.dart",
+    "src/token.dart",
+    "src/utils.dart",
+    "src/yaml_node_wrapper.dart",
+    "src/parser.dart",
     "src/yaml_exception.dart",
     "src/yaml_node.dart",
-    "src/style.dart",
+    "src/event.dart",
+    "src/equality.dart",
     "src/loader.dart",
-    "src/utils.dart",
+    "src/scanner.dart",
   ]
 }

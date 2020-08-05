@@ -23,8 +23,8 @@ dart_library("sse") {
   ]
 
   sources = [
+    "src/server/sse_handler.dart",
     "client/sse_client.dart",
     "server/sse_handler.dart",
-    "src/server/sse_handler.dart",
   ]
 }

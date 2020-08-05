@@ -20,17 +20,17 @@ dart_library("html") {
 
   sources = [
     "parser.dart",
-    "dom_parsing.dart",
     "dom.dart",
-    "src/html_input_stream.dart",
+    "dom_parsing.dart",
     "src/constants.dart",
-    "src/token.dart",
-    "src/treebuilder.dart",
-    "src/css_class_set.dart",
-    "src/tokenizer.dart",
-    "src/list_proxy.dart",
     "src/query_selector.dart",
-    "src/encoding_parser.dart",
+    "src/token.dart",
     "src/utils.dart",
+    "src/treebuilder.dart",
+    "src/list_proxy.dart",
+    "src/encoding_parser.dart",
+    "src/tokenizer.dart",
+    "src/html_input_stream.dart",
+    "src/css_class_set.dart",
   ]
 }

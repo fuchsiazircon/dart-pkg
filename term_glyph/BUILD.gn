@@ -18,9 +18,9 @@ dart_library("term_glyph") {
 
   sources = [
     "term_glyph.dart",
-    "src/generated/ascii_glyph_set.dart",
-    "src/generated/glyph_set.dart",
     "src/generated/unicode_glyph_set.dart",
     "src/generated/top_level.dart",
+    "src/generated/glyph_set.dart",
+    "src/generated/ascii_glyph_set.dart",
   ]
 }

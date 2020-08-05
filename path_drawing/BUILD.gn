@@ -22,8 +22,8 @@ dart_library("path_drawing") {
 
   sources = [
     "path_drawing.dart",
-    "src/parse_path.dart",
     "src/trim_path.dart",
+    "src/parse_path.dart",
     "src/dash_path.dart",
   ]
 }

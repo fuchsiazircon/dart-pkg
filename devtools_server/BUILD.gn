@@ -31,12 +31,12 @@ dart_library("devtools_server") {
 
   sources = [
     "devtools_server.dart",
-    "src/service_registrations.dart",
-    "src/server_api.dart",
-    "src/client_manager.dart",
     "src/server.dart",
-    "src/memory_profile.dart",
-    "src/external_handlers.dart",
     "src/usage.dart",
+    "src/client_manager.dart",
+    "src/external_handlers.dart",
+    "src/service_registrations.dart",
+    "src/memory_profile.dart",
+    "src/server_api.dart",
   ]
 }

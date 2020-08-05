@@ -22,9 +22,9 @@ dart_library("pubspec_parse") {
 
   sources = [
     "pubspec_parse.dart",
-    "src/pubspec.dart",
     "src/dependency.g.dart",
-    "src/dependency.dart",
     "src/pubspec.g.dart",
+    "src/dependency.dart",
+    "src/pubspec.dart",
   ]
 }

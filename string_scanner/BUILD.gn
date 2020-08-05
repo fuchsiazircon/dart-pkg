@@ -20,12 +20,12 @@ dart_library("string_scanner") {
 
   sources = [
     "string_scanner.dart",
-    "src/eager_span_scanner.dart",
-    "src/exception.dart",
-    "src/relative_span_scanner.dart",
-    "src/line_scanner.dart",
     "src/span_scanner.dart",
+    "src/relative_span_scanner.dart",
     "src/string_scanner.dart",
     "src/utils.dart",
+    "src/line_scanner.dart",
+    "src/eager_span_scanner.dart",
+    "src/exception.dart",
   ]
 }

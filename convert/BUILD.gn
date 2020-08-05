@@ -20,16 +20,16 @@ dart_library("convert") {
 
   sources = [
     "convert.dart",
-    "src/byte_accumulator_sink.dart",
-    "src/hex.dart",
     "src/percent.dart",
+    "src/byte_accumulator_sink.dart",
+    "src/utils.dart",
     "src/accumulator_sink.dart",
     "src/identity_codec.dart",
+    "src/hex.dart",
     "src/string_accumulator_sink.dart",
-    "src/utils.dart",
-    "src/hex/decoder.dart",
-    "src/hex/encoder.dart",
-    "src/percent/decoder.dart",
     "src/percent/encoder.dart",
+    "src/percent/decoder.dart",
+    "src/hex/encoder.dart",
+    "src/hex/decoder.dart",
   ]
 }

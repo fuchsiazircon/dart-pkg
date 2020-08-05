@@ -22,8 +22,8 @@ dart_library("mockito") {
 
   sources = [
     "mockito.dart",
-    "src/invocation_matcher.dart",
     "src/call_pair.dart",
     "src/mock.dart",
+    "src/invocation_matcher.dart",
   ]
 }

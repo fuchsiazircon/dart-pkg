@@ -23,8 +23,8 @@ dart_library("shelf_static") {
 
   sources = [
     "shelf_static.dart",
-    "src/static_handler.dart",
     "src/directory_listing.dart",
+    "src/static_handler.dart",
     "src/util.dart",
   ]
 }

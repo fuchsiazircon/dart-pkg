@@ -23,14 +23,14 @@ dart_library("http_parser") {
 
   sources = [
     "http_parser.dart",
-    "src/scan.dart",
-    "src/authentication_challenge.dart",
-    "src/media_type.dart",
-    "src/http_date.dart",
     "src/chunked_coding.dart",
     "src/case_insensitive_map.dart",
     "src/utils.dart",
-    "src/chunked_coding/decoder.dart",
+    "src/http_date.dart",
+    "src/authentication_challenge.dart",
+    "src/media_type.dart",
+    "src/scan.dart",
     "src/chunked_coding/encoder.dart",
+    "src/chunked_coding/decoder.dart",
   ]
 }

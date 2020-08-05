@@ -21,22 +21,22 @@ dart_library("gcloud") {
   ]
 
   sources = [
-    "storage.dart",
-    "service_scope.dart",
-    "http.dart",
-    "db.dart",
-    "datastore.dart",
     "common.dart",
+    "datastore.dart",
     "pubsub.dart",
-    "db/metamodel.dart",
+    "http.dart",
+    "service_scope.dart",
+    "storage.dart",
+    "db.dart",
+    "src/storage_impl.dart",
     "src/datastore_impl.dart",
     "src/pubsub_impl.dart",
-    "src/storage_impl.dart",
-    "src/db/annotations.dart",
-    "src/db/db.dart",
-    "src/db/exceptions.dart",
-    "src/db/model_db.dart",
     "src/db/model_db_impl.dart",
+    "src/db/exceptions.dart",
+    "src/db/annotations.dart",
+    "src/db/model_db.dart",
     "src/db/models.dart",
+    "src/db/db.dart",
+    "db/metamodel.dart",
   ]
 }

@@ -19,7 +19,7 @@ dart_library("uuid") {
   ]
 
   sources = [
-    "uuid_util.dart",
     "uuid.dart",
+    "uuid_util.dart",
   ]
 }

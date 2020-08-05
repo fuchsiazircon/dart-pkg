@@ -23,8 +23,8 @@ dart_library("flutter_markdown") {
 
   sources = [
     "flutter_markdown.dart",
-    "src/builder.dart",
     "src/style_sheet.dart",
     "src/widget.dart",
+    "src/builder.dart",
   ]
 }

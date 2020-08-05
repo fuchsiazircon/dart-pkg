@@ -18,9 +18,9 @@ dart_library("clock") {
 
   sources = [
     "clock.dart",
-    "src/clock.dart",
-    "src/default.dart",
     "src/stopwatch.dart",
+    "src/default.dart",
     "src/utils.dart",
+    "src/clock.dart",
   ]
 }

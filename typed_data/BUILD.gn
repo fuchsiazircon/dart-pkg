@@ -18,9 +18,9 @@ dart_library("typed_data") {
   ]
 
   sources = [
-    "typed_data.dart",
     "typed_buffers.dart",
-    "src/typed_buffer.dart",
+    "typed_data.dart",
     "src/typed_queue.dart",
+    "src/typed_buffer.dart",
   ]
 }

@@ -20,9 +20,9 @@ dart_library("multicast_dns") {
   sources = [
     "multicast_dns.dart",
     "src/constants.dart",
-    "src/lookup_resolver.dart",
     "src/packet.dart",
-    "src/native_protocol_client.dart",
+    "src/lookup_resolver.dart",
     "src/resource_record.dart",
+    "src/native_protocol_client.dart",
   ]
 }

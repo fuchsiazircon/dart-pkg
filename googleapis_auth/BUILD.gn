@@ -19,21 +19,21 @@ dart_library("googleapis_auth") {
   ]
 
   sources = [
-    "auth.dart",
-    "auth_io.dart",
     "auth_browser.dart",
+    "auth_io.dart",
+    "auth.dart",
+    "src/typedefs.dart",
+    "src/utils.dart",
+    "src/auth_http_utils.dart",
     "src/http_client_base.dart",
     "src/adc_utils.dart",
-    "src/typedefs.dart",
-    "src/auth_http_utils.dart",
-    "src/utils.dart",
-    "src/oauth2_flows/jwt.dart",
-    "src/oauth2_flows/implicit.dart",
+    "src/crypto/asn1.dart",
+    "src/crypto/rsa.dart",
+    "src/crypto/pem.dart",
+    "src/crypto/rsa_sign.dart",
     "src/oauth2_flows/auth_code.dart",
     "src/oauth2_flows/metadata_server.dart",
-    "src/crypto/rsa_sign.dart",
-    "src/crypto/asn1.dart",
-    "src/crypto/pem.dart",
-    "src/crypto/rsa.dart",
+    "src/oauth2_flows/jwt.dart",
+    "src/oauth2_flows/implicit.dart",
   ]
 }

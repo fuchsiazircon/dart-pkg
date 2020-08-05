@@ -21,14 +21,14 @@ dart_library("io") {
   ]
 
   sources = [
-    "io.dart",
     "ansi.dart",
-    "src/copy_path.dart",
+    "io.dart",
     "src/shell_words.dart",
-    "src/permissions.dart",
     "src/ansi_code.dart",
-    "src/shared_stdin.dart",
-    "src/process_manager.dart",
+    "src/permissions.dart",
     "src/exit_code.dart",
+    "src/process_manager.dart",
+    "src/copy_path.dart",
+    "src/shared_stdin.dart",
   ]
 }

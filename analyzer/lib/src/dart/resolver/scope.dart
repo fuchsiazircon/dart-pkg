@@ -11,6 +11,7 @@ import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/scope.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/generated/engine.dart';
+import 'package:meta/meta.dart';
 
 /// The scope defined by a block.
 class BlockScope {
@@ -406,21 +407,31 @@ class PrefixedNamespace implements Namespace {
 
 extension ScopeExtension on Scope {
   /// Return `true` if the fact that the given [node] is not defined should be
-  /// ignored (from the perspective of error reporting). This will be the case
-  /// if there is at least one import that defines the node's prefix, and if
-  /// that import either has no show combinators or has a show combinator that
-  /// explicitly lists the node's name.
+  /// ignored (from the perspective of error reporting).
   bool shouldIgnoreUndefined(Identifier node) {
     if (node is PrefixedIdentifier) {
-      return _enclosingLibraryScope.shouldIgnoreUndefined(
+      return shouldIgnoreUndefined2(
         prefix: node.prefix.name,
         name: node.identifier.name,
       );
     }
 
-    return _enclosingLibraryScope.shouldIgnoreUndefined(
+    return shouldIgnoreUndefined2(
       prefix: null,
       name: (node as SimpleIdentifier).name,
+    );
+  }
+
+  /// Return `true` if the fact that the identifier with the given [prefix]
+  /// (might be `null`) and [name] is not defined should be ignored (from the
+  /// perspective of error reporting).
+  bool shouldIgnoreUndefined2({
+    @required String prefix,
+    @required String name,
+  }) {
+    return _enclosingLibraryScope.shouldIgnoreUndefined(
+      prefix: prefix,
+      name: name,
     );
   }
 
@@ -442,14 +453,14 @@ extension ScopeExtension on Scope {
   // TODO(scheglov) check if it might be inlined
   Element lookupIdentifier(Identifier identifier) {
     if (identifier is SimpleIdentifier) {
-      var result = this.lookup2(identifier.name);
+      var result = lookup2(identifier.name);
       return result.getter ?? result.setter;
     } else {
       var prefixedIdentifier = identifier as PrefixedIdentifier;
 
       var prefixIdentifier = prefixedIdentifier.prefix;
       var prefixName = prefixIdentifier.name;
-      var prefixElement = this.lookup2(prefixName).getter;
+      var prefixElement = lookup2(prefixName).getter;
       prefixIdentifier.staticElement = prefixElement;
 
       if (prefixElement is PrefixElement) {

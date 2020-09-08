@@ -171,7 +171,7 @@
       "rootUri": "./devtools_shared/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.9", 
       "name": "dwds", 
       "packageUri": "lib/", 
       "rootUri": "./dwds/"
@@ -189,7 +189,7 @@
       "rootUri": "./fake_async/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.10", 
       "name": "file", 
       "packageUri": "lib/", 
       "rootUri": "./file/"
@@ -483,7 +483,7 @@
       "rootUri": "./petitparser/"
     }, 
     {
-      "languageVersion": "1.24", 
+      "languageVersion": "2.10", 
       "name": "platform", 
       "packageUri": "lib/", 
       "rootUri": "./platform/"
@@ -495,7 +495,7 @@
       "rootUri": "./pool/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.10", 
       "name": "process", 
       "packageUri": "lib/", 
       "rootUri": "./process/"

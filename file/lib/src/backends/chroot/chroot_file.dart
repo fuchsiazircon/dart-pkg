@@ -64,7 +64,6 @@ class _ChrootFile extends _ChrootFileSystemEntity<File, io.File>
               .link(fileSystem._real(path))
               .rename(fileSystem._real(newPath));
           return _ChrootFile(fileSystem, newPath);
-          break;
         default:
           throw AssertionError();
       }
@@ -113,7 +112,6 @@ class _ChrootFile extends _ChrootFileSystemEntity<File, io.File>
               .link(fileSystem._real(path))
               .renameSync(fileSystem._real(newPath));
           return _ChrootFile(fileSystem, newPath);
-          break;
         default:
           throw AssertionError();
       }
@@ -251,8 +249,8 @@ class _ChrootFile extends _ChrootFileSystemEntity<File, io.File>
       getDelegate(followLinks: true).openSync(mode: mode);
 
   @override
-  Stream<Uint8List> openRead([int start, int end]) =>
-      getDelegate(followLinks: true).openRead(start, end);
+  Stream<Uint8List> openRead([int? start, int? end]) =>
+      getDelegate(followLinks: true).openRead(start, end).cast<Uint8List>();
 
   @override
   IOSink openWrite({

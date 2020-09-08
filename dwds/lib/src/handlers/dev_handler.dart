@@ -51,7 +51,6 @@ class DevHandler {
   final DevTools _devTools;
   final AssetReader _assetReader;
   final LoadStrategy _loadStrategy;
-  final bool _useFileProvider;
   final String _hostname;
   final _connectedApps = StreamController<AppConnection>.broadcast();
   final _servicesByAppId = <String, AppDebugServices>{};
@@ -64,7 +63,6 @@ class DevHandler {
   final StreamController<DebugConnection> extensionDebugConnections =
       StreamController<DebugConnection>();
   final UrlEncoder _urlEncoder;
-  final bool _restoreBreakpoints;
   final bool _useSseForDebugProxy;
   final bool _serveDevTools;
   final ExpressionCompiler _expressionCompiler;
@@ -83,13 +81,11 @@ class DevHandler {
       this._devTools,
       this._assetReader,
       this._loadStrategy,
-      this._useFileProvider,
       this._hostname,
       this._verbose,
       this._logWriter,
       this._extensionBackend,
       this._urlEncoder,
-      this._restoreBreakpoints,
       this._useSseForDebugProxy,
       this._serveDevTools,
       this._expressionCompiler,
@@ -183,9 +179,7 @@ class DevHandler {
 
     var webkitDebugger = WebkitDebugger(WipDebugger(tabConnection));
 
-    var metadataProvider = _useFileProvider
-        ? FileMetadataProvider(_assetReader)
-        : ChromeMetadataProvider(webkitDebugger, executionContext);
+    var metadataProvider = FileMetadataProvider(_assetReader);
 
     return DebugService.start(
       // We assume the user will connect to the debug service on the same
@@ -201,7 +195,6 @@ class DevHandler {
       metadataProvider,
       appConnection,
       _logWriter,
-      _restoreBreakpoints,
       onResponse: (response) {
         if (_verbose) {
           if (response['error'] == null) return;
@@ -392,7 +385,7 @@ class DevHandler {
     if (canReuseConnection) {
       // Disconnect any old connection (eg. those in the keep-alive waiting
       // state when reloading the page).
-      existingAppConection.shutDown();
+      existingAppConection?.shutDown();
       services.chromeProxyService?.destroyIsolate();
 
       // Reconnect to existing service.
@@ -465,10 +458,7 @@ class DevHandler {
       }
       var appId = devToolsRequest.appId;
       if (_servicesByAppId[appId] == null) {
-        var metadataProvider = _useFileProvider
-            ? FileMetadataProvider(_assetReader)
-            : ChromeMetadataProvider(
-                extensionDebugger, extensionDebugger.executionContext);
+        var metadataProvider = FileMetadataProvider(_assetReader);
 
         var debugService = await DebugService.start(
             _hostname,
@@ -480,7 +470,6 @@ class DevHandler {
             metadataProvider,
             connection,
             _logWriter,
-            _restoreBreakpoints,
             onResponse: _verbose
                 ? (response) {
                     if (response['error'] == null) return;

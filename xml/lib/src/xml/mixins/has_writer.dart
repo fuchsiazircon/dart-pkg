@@ -1,6 +1,5 @@
-library xml.mixins.has_writer;
-
 import '../entities/entity_mapping.dart';
+import '../nodes/attribute.dart';
 import '../nodes/node.dart';
 import '../utils/predicate.dart';
 import '../visitors/pretty_writer.dart';
@@ -26,8 +25,13 @@ mixin XmlHasWriter implements XmlHasVisitor {
   /// - The option [level] customizes the initial indention level, by default
   ///   this is `0`.
   /// - If the predicate [preserveWhitespace] returns `true`, the whitespace
-  ///   characters within the node are preserved. By default all whitespace
-  ///   is normalized.
+  ///   characters within the node and its children are preserved by switching
+  ///   to non-pretty mode. By default all whitespace is normalized.
+  /// - If the predicate [indentAttribute] returns `true`, the attribute
+  ///   will be begin on a new line. Has no effect within elements where
+  ///   whitespace are preserved.
+  /// - If the [sortAttributes] is provided, attributes are on-the-fly sorted
+  ///   using the provided [Comparator].
   String toXmlString({
     bool pretty = false,
     XmlEntityMapping entityMapping,
@@ -35,6 +39,8 @@ mixin XmlHasWriter implements XmlHasVisitor {
     String indent,
     String newLine,
     Predicate<XmlNode> preserveWhitespace,
+    Predicate<XmlAttribute> indentAttribute,
+    Comparator<XmlAttribute> sortAttributes,
   }) {
     final buffer = StringBuffer();
     final writer = pretty
@@ -43,7 +49,9 @@ mixin XmlHasWriter implements XmlHasVisitor {
             level: level,
             indent: indent,
             newLine: newLine,
-            preserveWhitespace: preserveWhitespace)
+            preserveWhitespace: preserveWhitespace,
+            indentAttribute: indentAttribute,
+            sortAttributes: sortAttributes)
         : XmlWriter(buffer, entityMapping: entityMapping);
     writer.visit(this);
     return buffer.toString();

@@ -13,7 +13,7 @@ import 'package:file/file.dart';
 abstract class ForwardingFile
     implements ForwardingFileSystemEntity<File, io.File>, File {
   @override
-  ForwardingFile wrap(io.File delegate) => wrapFile(delegate);
+  ForwardingFile wrap(io.File delegate) => wrapFile(delegate) as ForwardingFile;
 
   @override
   Future<File> create({bool recursive = false}) async =>
@@ -72,7 +72,7 @@ abstract class ForwardingFile
       delegate.openSync(mode: mode);
 
   @override
-  Stream<Uint8List> openRead([int start, int end]) => delegate
+  Stream<Uint8List> openRead([int? start, int? end]) => delegate
       .openRead(start, end)
       .cast<List<int>>()
       .transform(const _ToUint8List());

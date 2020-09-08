@@ -11,7 +11,7 @@ Dart XML
 
 Dart XML is a lightweight library for parsing, traversing, querying, transforming and building XML documents.
 
-This library is open source, stable and well tested. Development happens on [GitHub](http://github.com/renggli/dart-xml). Feel free to report issues or create a pull-request there. General questions are best asked on [StackOverflow](http://stackoverflow.com/questions/tagged/xml+dart).
+This library is open source, stable and well tested. Development happens on [GitHub](https://github.com/renggli/dart-xml). Feel free to report issues or create a pull-request there. General questions are best asked on [StackOverflow](https://stackoverflow.com/questions/tagged/xml+dart).
 
 The package is hosted on [dart packages](https://pub.dev/packages/xml). Up-to-date [class documentation](https://pub.dev/documentation/xml/latest/) is created with every release.
 
@@ -158,7 +158,7 @@ The `element` method supports optional named arguments:
 - While attributes can be defined from within the element, for simplicity there is also an argument `attributes:` that takes a map to define simple name-value pairs.
 - Furthermore, we can provide a URI as the namespace of the element using `namespace:` and declare new namespace prefixes using `namespaces:`. For details see the documentation of the method.
 
-The builder pattern allows you to easily extract repeated parts into specific methods. In the example above, one could put the part that writes a book into a separate method as follows:
+The builder pattern allows you to easily extract repeated parts into specific methods. In the example above, one could put the part writing a book into a separate method as follows:
 
 ```dart
 void buildBook(XmlBuilder builder, String title, String language, num price) {
@@ -201,26 +201,42 @@ parseEvents(bookshelfXml)
 
 To asynchronously parse and process events directly from a file or HTTP stream use the provided codecs, encoders and decoders:
 
-1. `XmlEventCodec` converts between `String` and `XmlEvent` sequences:
-    - `XmlEventDecoder` decodes a `String` to a sequence of `XmlEvent` objects.
-    - `XmlEventEncoder` encodes a sequence of `XmlEvent` objects to a `String`.
-2. `XmlNodeCodec` converts between `XmlEvent` sequences and `XmlNode` trees.
-    - `XmlNodeDecoder` decodes a sequence of `XmlEvent` objects to a forest of `XmlNode` objects.
-    - `XmlNodeEncoder` decodes a forest of `XmlNode` objects to a sequence of `XmlEvent` objects.
-3. `XmlNormalizer` normalizes a sequence of `XmlEvent`, namely combines adjacent and removes empty text events.
+| Codec | Converter | Extension Method | Description |
+| :---- | :-------- | :----------------| :---------- |
+| `XmlEventCodec` | `XmlEventDecoder` | `Stream<List<XmlEvent>> toXmlEvents()` on `Stream<String>` | Converts a `String ` to a sequence of `XmlEvent ` objects. |
+| `XmlEventCodec` | `XmlEventEncoder` | `Stream<String> toXmlString()` on `Stream<List<XmlEvent>>` | Converts a sequence of `XmlEvent ` objects to a `String `. |
+| | `XmlNormalizer` | `Stream<List<XmlEvent>> normalizeEvents()` on `Stream<List<XmlEvent>>` | Normalizes a sequence of `XmlEvent ` objects by removing empty and combining adjacent text events. |
+| | `XmlSubtreeSelector` | `Stream<List<XmlEvent>> selectSubtreeEvents(Predicate<XmlStartElementEvent>)` on `Stream<List<XmlEvent>>` | From a sequence of `XmlEvent ` objects filter the event sequences that form sub-trees for which `predicate ` returns `true`. |
+| `XmlNodeCodec` | `XmlNodeDecoder` | `Stream<List<XmlNode>> toXmlNodes()` on `Stream<List<XmlEvent>>` | Converts a sequence of `XmlEvent ` objects to `XmlNode ` objects. |
+| `XmlNodeCodec` | `XmlNodeEncoder` | `Stream<List<XmlEvent>> toXmlEvents()` on `Stream<List<XmlNode>>` | Converts a sequence of `XmlNode ` objects to `XmlEvent ` objects. |
 
-For example the following snippet downloads data from the Internet, converts the UTF-8 input to a Dart `String`, decodes the stream of characters to `XmlEvent`s, and finally normalizes and prints the events:
+For example, the following snippet downloads data from the Internet, converts the UTF-8 input to a Dart `String`, decodes the stream of characters to `XmlEvent`s, and finally normalizes and prints the events:
 
 ```dart
 final url = Uri.parse('http://ip-api.com/xml/');
 final request = await httpClient.getUrl(url);
 final response = await request.close();
-final stream = response
+await response
     .transform(utf8.decoder)
-    .transform(const XmlEventDecoder())
-    .transform(const XmlNormalizer())
-    .expand((events) => events)
+    .toXmlEvents()
+    .normalizeEvents()
+    .flatten()
     .forEach((event) => print(event));
+```
+
+Similarly, the following snippet extracts sub-trees with location information from a `sitemap.xml` file, converts the XML events to XML nodes, and finally prints out the containing text: 
+
+```dart
+final url = Uri.parse('https://dart.dev/sitemap.xml');
+final request = await httpClient.getUrl(url);
+final response = await request.close();
+await response
+    .transform(utf8.decoder)
+    .toXmlEvents()
+    .selectSubtreeEvents((event) => event.name == 'loc')
+    .toXmlNodes()
+    .flatten()
+    .forEach((node) => print(node.innerText));
 ```
 
 Misc
@@ -233,7 +249,6 @@ This package comes with several [examples](https://github.com/renggli/dart-xml/t
 Furthermore, there are numerous packages depending on this package:
 
 - [image](https://github.com/brendan-duncan/image) decodes, encodes and processes image formats.
-- [StageXL](http://www.stagexl.org/) is a 2D rendering engine.
 - [Extensible Resource Descriptors](https://github.com/stevenroose/dart-xrd) is a library to read Extensible Resource Descriptors.
 - [xml2json](https://github.com/shamblett/xml2json) is an XML to JSON conversion package.
 - [spreadsheet_decoder](https://github.com/sestegra/spreadsheet_decoder) is a library for decoding and updating spreadsheets for ODS and XLSX files.
@@ -251,7 +266,7 @@ Furthermore, there are numerous packages depending on this package:
 
 - Doesn't validate namespace declarations.
 - Doesn't validate schema declarations.
-- Doesn't parse and enforce DTD.
+- Doesn't parse and enforce the DTD.
 
 ### Standards
 

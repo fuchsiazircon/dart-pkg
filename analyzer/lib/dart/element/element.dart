@@ -1110,11 +1110,18 @@ abstract class FieldElement
   @override
   FieldElement get declaration;
 
+  /// Return `true` if this field is abstract. Executable fields are abstract if
+  /// they are declared with the `abstract` keyword.
+  bool get isAbstract;
+
   /// Return `true` if this field was explicitly marked as being covariant.
   bool get isCovariant;
 
   /// Return `true` if this element is an enum constant.
   bool get isEnumConstant;
+
+  /// Return `true` if this field was explicitly marked as being external.
+  bool get isExternal;
 
   /// Return `true` if this element is a static element. A static element is an
   /// element that is not associated with a particular instance, but rather with

@@ -47,7 +47,7 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
   /// Gets the node that backs this file system entity, or null if this
   /// entity does not exist.
   @protected
-  Node get backingOrNull {
+  Node? get backingOrNull {
     try {
       return fileSystem.findNode(path);
     } on io.FileSystemException {
@@ -61,9 +61,9 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
   /// The type of the node is not guaranteed to match [expectedType].
   @protected
   Node get backing {
-    Node node = fileSystem.findNode(path);
+    Node? node = fileSystem.findNode(path);
     checkExists(node, () => path);
-    return node;
+    return node!;
   }
 
   /// Gets the node that backs this file system entity, or if that node is
@@ -73,7 +73,9 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
   @protected
   Node get resolvedBacking {
     Node node = backing;
-    node = utils.isLink(node) ? utils.resolveLinks(node, () => path) : node;
+    node = utils.isLink(node)
+        ? utils.resolveLinks(node as LinkNode, () => path)
+        : node;
     utils.checkType(expectedType, node.type, () => path);
     return node;
   }
@@ -110,7 +112,7 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
     if (isAbsolute) {
       ledger.add(fileSystem.style.drive);
     }
-    Node node = fileSystem.findNode(path,
+    Node? node = fileSystem.findNode(path,
         pathWithSymlinks: ledger, followTailLink: true);
     checkExists(node, () => path);
     String resolved = ledger.join(fileSystem.path.separator);
@@ -179,8 +181,8 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
   /// If [followTailLink] is true and the result node is a link, this will
   /// resolve it to its target prior to returning it.
   @protected
-  Node internalCreateSync({
-    Node createChild(DirectoryNode parent, bool isFinalSegment),
+  Node? internalCreateSync({
+    required Node? createChild(DirectoryNode parent, bool isFinalSegment),
     bool followTailLink = false,
     bool visitLinks = false,
   }) {
@@ -191,7 +193,7 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
       segmentVisitor: (
         DirectoryNode parent,
         String childName,
-        Node child,
+        Node? child,
         int currentSegment,
         int finalSegment,
       ) {
@@ -236,9 +238,9 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
   @protected
   FileSystemEntity internalRenameSync<T extends Node>(
     String newPath, {
-    RenameOverwriteValidator<T> validateOverwriteExistingEntity,
+    RenameOverwriteValidator<T>? validateOverwriteExistingEntity,
     bool followTailLink = false,
-    utils.TypeChecker checkType,
+    utils.TypeChecker? checkType,
   }) {
     Node node = backing;
     (checkType ?? defaultCheckType)(node);
@@ -247,7 +249,7 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
       segmentVisitor: (
         DirectoryNode parent,
         String childName,
-        Node child,
+        Node? child,
         int currentSegment,
         int finalSegment,
       ) {
@@ -262,7 +264,7 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
               utils.checkType(expectedType, child.type, () => newPath);
             }
             if (validateOverwriteExistingEntity != null) {
-              validateOverwriteExistingEntity(child);
+              validateOverwriteExistingEntity(child as T);
             }
             parent.children.remove(childName);
           }
@@ -284,7 +286,7 @@ abstract class MemoryFileSystemEntity implements FileSystemEntity {
   @protected
   void internalDeleteSync({
     bool recursive = false,
-    utils.TypeChecker checkType,
+    utils.TypeChecker? checkType,
   }) {
     Node node = backing;
     if (!recursive) {

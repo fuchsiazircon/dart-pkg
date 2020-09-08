@@ -1,6 +1,4 @@
 /// IP Geolocation API using ip-api.com.
-library xml.example.ip_api;
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -88,11 +86,7 @@ Future<void> lookupIp(args.ArgResults results, [String query = '']) async {
     // involved.
     var level = 0;
     String currentField;
-    await stream
-        .transform(const XmlEventDecoder())
-        .transform(const XmlNormalizer())
-        .expand((events) => events)
-        .forEach((event) {
+    await stream.toXmlEvents().normalizeEvents().flatten().forEach((event) {
       if (event is XmlStartElementEvent) {
         level++;
         if (level == 2) {

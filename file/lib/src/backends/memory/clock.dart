@@ -39,7 +39,7 @@ class _RealtimeClock extends Clock {
 
 class _MonotonicTestClock extends Clock {
   _MonotonicTestClock({
-    DateTime start,
+    DateTime? start,
   }) : _current = start ?? DateTime(2000);
 
   DateTime _current;

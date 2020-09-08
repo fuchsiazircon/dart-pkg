@@ -12,8 +12,6 @@ import 'dart:io'
         ProcessStartMode,
         systemEncoding;
 
-import 'package:platform/platform.dart';
-
 import 'common.dart';
 import 'process_manager.dart';
 
@@ -33,11 +31,11 @@ class LocalProcessManager implements ProcessManager {
   @override
   Future<Process> start(
     covariant List<Object> command, {
-    String workingDirectory,
-    Map<String, String> environment,
-    bool includeParentEnvironment: true,
-    bool runInShell: false,
-    ProcessStartMode mode: ProcessStartMode.normal,
+    String? workingDirectory,
+    Map<String, String>? environment,
+    bool includeParentEnvironment = true,
+    bool runInShell = false,
+    ProcessStartMode mode = ProcessStartMode.normal,
   }) {
     return Process.start(
       sanitizeExecutablePath(_getExecutable(
@@ -57,12 +55,12 @@ class LocalProcessManager implements ProcessManager {
   @override
   Future<ProcessResult> run(
     covariant List<Object> command, {
-    String workingDirectory,
-    Map<String, String> environment,
-    bool includeParentEnvironment: true,
-    bool runInShell: false,
-    Encoding stdoutEncoding: systemEncoding,
-    Encoding stderrEncoding: systemEncoding,
+    String? workingDirectory,
+    Map<String, String>? environment,
+    bool includeParentEnvironment = true,
+    bool runInShell = false,
+    Encoding stdoutEncoding = systemEncoding,
+    Encoding stderrEncoding = systemEncoding,
   }) {
     return Process.run(
       sanitizeExecutablePath(_getExecutable(
@@ -83,12 +81,12 @@ class LocalProcessManager implements ProcessManager {
   @override
   ProcessResult runSync(
     covariant List<Object> command, {
-    String workingDirectory,
-    Map<String, String> environment,
-    bool includeParentEnvironment: true,
-    bool runInShell: false,
-    Encoding stdoutEncoding: systemEncoding,
-    Encoding stderrEncoding: systemEncoding,
+    String? workingDirectory,
+    Map<String, String>? environment,
+    bool includeParentEnvironment = true,
+    bool runInShell = false,
+    Encoding stdoutEncoding = systemEncoding,
+    Encoding stderrEncoding = systemEncoding,
   }) {
     return Process.runSync(
       sanitizeExecutablePath(_getExecutable(
@@ -107,7 +105,7 @@ class LocalProcessManager implements ProcessManager {
   }
 
   @override
-  bool canRun(covariant Object executable, {String workingDirectory}) =>
+  bool canRun(covariant String executable, {String? workingDirectory}) =>
       getExecutablePath(executable, workingDirectory) != null;
 
   @override
@@ -117,14 +115,14 @@ class LocalProcessManager implements ProcessManager {
 }
 
 String _getExecutable(
-    List<dynamic> command, String workingDirectory, bool runInShell) {
+    List<dynamic> command, String? workingDirectory, bool runInShell) {
   String commandName = command.first.toString();
   if (runInShell) {
     return commandName;
   }
-  String exe = getExecutablePath(commandName, workingDirectory);
+  String? exe = getExecutablePath(commandName, workingDirectory);
   if (exe == null) {
-    throw new ArgumentError('Cannot find executable for $commandName.');
+    throw ArgumentError('Cannot find executable for $commandName.');
   }
   return exe;
 }

@@ -356,6 +356,8 @@ class AstTextPrinter extends ThrowingAstVisitor<void> {
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
     _classMember(node);
+    _token(node.abstractKeyword);
+    _token(node.externalKeyword);
     _token(node.staticKeyword);
     _token(node.covariantKeyword);
     node.fields.accept(this);

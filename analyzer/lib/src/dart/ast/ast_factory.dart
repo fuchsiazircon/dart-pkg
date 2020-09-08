@@ -393,19 +393,21 @@ class AstFactoryImpl extends AstFactory {
           Token staticKeyword,
           VariableDeclarationList fieldList,
           Token semicolon) =>
-      FieldDeclarationImpl(
-          comment, metadata, null, staticKeyword, fieldList, semicolon);
+      FieldDeclarationImpl(comment, metadata, null, null, null, staticKeyword,
+          fieldList, semicolon);
 
   @override
   FieldDeclaration fieldDeclaration2(
           {Comment comment,
           List<Annotation> metadata,
+          Token abstractKeyword,
           Token covariantKeyword,
+          Token externalKeyword,
           Token staticKeyword,
           @required VariableDeclarationList fieldList,
           @required Token semicolon}) =>
-      FieldDeclarationImpl(comment, metadata, covariantKeyword, staticKeyword,
-          fieldList, semicolon);
+      FieldDeclarationImpl(comment, metadata, abstractKeyword, covariantKeyword,
+          externalKeyword, staticKeyword, fieldList, semicolon);
 
   @override
   FieldFormalParameter fieldFormalParameter(

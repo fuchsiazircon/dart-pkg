@@ -1,6 +1,4 @@
 /// XML flatten.
-library xml.example.xml_flatten;
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -46,15 +44,12 @@ Future<void> main(List<String> arguments) async {
   }
 
   for (final file in files) {
-    var stream = file
-        .openRead()
-        .cast<List<int>>()
-        .transform(utf8.decoder)
-        .transform(const XmlEventDecoder());
+    var stream =
+        file.openRead().cast<List<int>>().transform(utf8.decoder).toXmlEvents();
     if (normalize) {
-      stream = stream.transform(const XmlNormalizer());
+      stream = stream.normalizeEvents();
     }
-    var flatStream = stream.expand((events) => events);
+    var flatStream = stream.flatten();
     if (text) {
       flatStream = flatStream.where((event) => event is XmlTextEvent);
     }

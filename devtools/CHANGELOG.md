@@ -1,3 +1,10 @@
+## 0.8.0+1
+* Build with fix for canvas kit crasher
+
+## 0.8.0
+* Ship Flutter Web version of DevTools by default
+* Update package:vm_service dependency to ^4.1.0
+
 ## 0.2.5 2020-05-07
 * Persist connected app URI when switching to Flutter web version of DevTools [#1933](https://github.com/flutter/devtools/pull/1933)
 * Fix CPU profiler bug where we were unintentionally mutating data [#1923](https://github.com/flutter/devtools/pull/1923)

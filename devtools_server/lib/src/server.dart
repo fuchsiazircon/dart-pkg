@@ -33,6 +33,7 @@ const argHeadlessMode = 'headless';
 const argDebugMode = 'debug';
 const argLaunchBrowser = 'launch-browser';
 const argMachine = 'machine';
+const argHost = 'host';
 const argPort = 'port';
 const argProfileMemory = 'profile-memory';
 const argTryPorts = 'try-ports';
@@ -49,6 +50,11 @@ final argParser = ArgParser()
     negatable: false,
     abbr: 'h',
     help: 'Prints help output.',
+  )
+  ..addOption(
+    argHost,
+    defaultsTo: 'localhost',
+    help: 'Hostname to serve DevTools on.',
   )
   ..addOption(
     argPort,
@@ -141,6 +147,7 @@ Future<HttpServer> serveDevToolsWithArgs(
   final numPortsToTry =
       args[argTryPorts] != null ? int.tryParse(args[argTryPorts]) ?? 1 : 1;
   final bool verboseMode = args[argVerbose];
+  final String hostname = args[argHost];
 
   // Support collecting profile data.
   final String vmUri = args[argVmUri];
@@ -160,6 +167,7 @@ Future<HttpServer> serveDevToolsWithArgs(
     serviceProtocolUri: vmUri,
     profileFilename: profileAbsoluteFilename,
     verboseMode: verboseMode,
+    hostname: hostname,
   );
 }
 
@@ -230,6 +238,9 @@ Future<HttpServer> serveDevTools({
   if (allowEmbedding) {
     server.defaultResponseHeaders.remove('x-frame-options', 'SAMEORIGIN');
   }
+  // Ensure browsers don't cache older versions of the app.
+  server.defaultResponseHeaders
+      .add(HttpHeaders.cacheControlHeader, 'max-age=900');
   shelf.serveRequests(server, handler);
 
   final devToolsUrl = 'http://${server.address.host}:${server.port}';
@@ -745,16 +756,7 @@ Future<Map<String, dynamic>> launchDevTools(
   uriParams['uri'] = vmServiceUri.toString();
 
   final devToolsUri = Uri.parse(devToolsUrl);
-  final uriToLaunch = devToolsUri.replace(
-    // If path is empty, we generate 'http://foo:8000?uri=' (missing `/`) and
-    // ChromeOS fails to detect that it's a port that's tunneled, and will
-    // quietly replace the IP with "penguin.linux.test". This is not valid
-    // for us since the server isn't bound to the containers IP (it's bound
-    // to the containers loopback IP).
-    path: devToolsUri.path.isEmpty ? '/' : devToolsUri.path,
-    queryParameters: uriParams,
-    fragment: page,
-  );
+  final uriToLaunch = _buildUriToLaunch(uriParams, page, devToolsUri);
 
   // TODO(dantup): When ChromeOS has support for tunneling all ports we
   // can change this to always use the native browser for ChromeOS
@@ -786,6 +788,26 @@ Future<Map<String, dynamic>> launchDevTools(
       pid: browserPid,
       machineMode: machineMode);
   return {'reused': false, 'notified': false, 'pid': browserPid};
+}
+
+String _buildUriToLaunch(
+  Map<String, dynamic> uriParams,
+  page,
+  Uri devToolsUri,
+) {
+  final queryStringNameValues = [];
+  uriParams.forEach((key, value) => queryStringNameValues.add(
+      '${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(value)}'));
+
+  if (page != null) {
+    queryStringNameValues.add('page=${Uri.encodeQueryComponent(page)}');
+  }
+
+  return devToolsUri
+      .replace(
+          path: '${devToolsUri.path.isEmpty ? '/' : devToolsUri.path}',
+          fragment: '?${queryStringNameValues.join('&')}')
+      .toString();
 }
 
 /// Prints a launch event to stdout so consumers of the DevTools server

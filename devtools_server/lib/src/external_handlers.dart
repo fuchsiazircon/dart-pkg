@@ -10,7 +10,6 @@ import 'dart:isolate';
 import 'package:path/path.dart' as path;
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf.dart';
-import 'package:shelf/shelf_io.dart' as shelf;
 import 'package:shelf_proxy/shelf_proxy.dart';
 import 'package:shelf_static/shelf_static.dart';
 import 'package:sse/server/sse_handler.dart';
@@ -47,7 +46,6 @@ Future<shelf.Handler> defaultHandler(
   Handler debugProxyHandler;
   if (debugMode) {
     // Start up a flutter run -d web-server instance.
-
     const webPort = 9101;
 
     // ignore: unawaited_futures
@@ -80,29 +78,11 @@ Future<shelf.Handler> defaultHandler(
     debugProxyHandler = proxyHandler(Uri.parse('http://localhost:$webPort/'));
   }
 
-  // The packages folder is renamed in the pub package so this handler serves
-  // out of the `pack` folder.
-  Handler packHandler;
-  if (!debugMode) {
-    packHandler = createStaticHandler(
-      path.join(packageDir, 'build', 'pack'),
-      defaultDocument: 'index.html',
-    );
-  }
-
   final sseHandler = SseHandler(Uri.parse('/api/sse'))
     ..connections.rest.listen(clients.acceptClient);
 
   // Make a handler that delegates based on path.
   final handler = (shelf.Request request) {
-    if (!debugMode) {
-      if (request.url.path.startsWith('packages/')) {
-        // request.change here will strip the `packages` prefix from the path
-        // so it's relative to packHandler's root.
-        return packHandler(request.change(path: 'packages'));
-      }
-    }
-
     if (request.url.path.startsWith('api/sse')) {
       return sseHandler.handler(request);
     }

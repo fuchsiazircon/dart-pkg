@@ -7,7 +7,7 @@ import 'package:file/local.dart';
 import 'package:path/path.dart' show Context;
 import 'package:platform/platform.dart';
 
-const Map<String, String> _osToPathStyle = const <String, String>{
+const Map<String, String> _osToPathStyle = <String, String>{
   'linux': 'posix',
   'macos': 'posix',
   'android': 'posix',
@@ -48,11 +48,11 @@ String sanitizeExecutablePath(String executable,
 /// could not be found.
 ///
 /// If [platform] is not specified, it will default to the current platform.
-String getExecutablePath(
+String? getExecutablePath(
   String command,
-  String workingDirectory, {
-  Platform platform: const LocalPlatform(),
-  FileSystem fs: const LocalFileSystem(),
+  String? workingDirectory, {
+  Platform platform = const LocalPlatform(),
+  FileSystem fs = const LocalFileSystem(),
 }) {
   assert(_osToPathStyle[platform.operatingSystem] == fs.path.style.name);
 
@@ -64,8 +64,7 @@ String getExecutablePath(
     // the cwd path. In this case, fall back on '.'.
     workingDirectory ??= '.';
   }
-  Context context =
-      new Context(style: fs.path.style, current: workingDirectory);
+  Context context = Context(style: fs.path.style, current: workingDirectory);
 
   // TODO(goderbauer): refactor when github.com/google/platform.dart/issues/2
   //     is available.
@@ -73,7 +72,7 @@ String getExecutablePath(
 
   List<String> extensions = <String>[];
   if (platform.isWindows && context.extension(command).isEmpty) {
-    extensions = platform.environment['PATHEXT'].split(pathSeparator);
+    extensions = platform.environment['PATHEXT']!.split(pathSeparator);
   }
 
   List<String> candidates = <String>[];
@@ -81,11 +80,16 @@ String getExecutablePath(
     candidates = _getCandidatePaths(
         command, <String>[workingDirectory], extensions, context);
   } else {
-    List<String> searchPath = platform.environment['PATH'].split(pathSeparator);
+    List<String> searchPath =
+        platform.environment['PATH']!.split(pathSeparator);
     candidates = _getCandidatePaths(command, searchPath, extensions, context);
   }
-  return candidates.firstWhere((String path) => fs.file(path).existsSync(),
-      orElse: () => null);
+  for (String path in candidates) {
+    if (fs.file(path).existsSync()) {
+      return path;
+    }
+  }
+  return null;
 }
 
 /// Returns all possible combinations of `$searchPath\$command.$ext` for
@@ -95,7 +99,7 @@ String getExecutablePath(
 /// `$searchPath\$command`.
 /// If [command] is an absolute path, it will just enumerate
 /// `$command.$ext`.
-Iterable<String> _getCandidatePaths(
+List<String> _getCandidatePaths(
   String command,
   List<String> searchPaths,
   List<String> extensions,

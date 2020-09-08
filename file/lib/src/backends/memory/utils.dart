@@ -10,13 +10,13 @@ import 'common.dart';
 import 'node.dart';
 
 /// Checks if `node.type` returns [io.FileSystemEntityType.FILE].
-bool isFile(Node node) => node?.type == io.FileSystemEntityType.file;
+bool isFile(Node? node) => node?.type == io.FileSystemEntityType.file;
 
 /// Checks if `node.type` returns [io.FileSystemEntityType.DIRECTORY].
-bool isDirectory(Node node) => node?.type == io.FileSystemEntityType.directory;
+bool isDirectory(Node? node) => node?.type == io.FileSystemEntityType.directory;
 
 /// Checks if `node.type` returns [io.FileSystemEntityType.LINK].
-bool isLink(Node node) => node?.type == io.FileSystemEntityType.link;
+bool isLink(Node? node) => node?.type == io.FileSystemEntityType.link;
 
 /// Validator function that is expected to throw a [FileSystemException] if
 /// the node does not represent the type that is expected in any given context.
@@ -25,7 +25,7 @@ typedef TypeChecker = void Function(Node node);
 /// Throws a [io.FileSystemException] if [node] is not a directory.
 void checkIsDir(Node node, PathGenerator path) {
   if (!isDirectory(node)) {
-    throw common.notADirectory(path());
+    throw common.notADirectory(path() as String);
   }
 }
 
@@ -39,12 +39,12 @@ void checkType(
   if (expectedType != actualType) {
     switch (expectedType) {
       case FileSystemEntityType.directory:
-        throw common.notADirectory(path());
+        throw common.notADirectory(path() as String);
       case FileSystemEntityType.file:
         assert(actualType == FileSystemEntityType.directory);
-        throw common.isADirectory(path());
+        throw common.isADirectory(path() as String);
       case FileSystemEntityType.link:
-        throw common.invalidArgument(path());
+        throw common.invalidArgument(path() as String);
       default:
         // Should not happen
         throw AssertionError();
@@ -81,17 +81,17 @@ bool isEmpty(String str) => str.isEmpty;
 Node resolveLinks(
   LinkNode link,
   PathGenerator path, {
-  List<String> ledger,
-  Node tailVisitor(DirectoryNode parent, String childName, Node child),
+  List<String>? ledger,
+  Node? tailVisitor(DirectoryNode parent, String childName, Node? child)?,
 }) {
   // Record a breadcrumb trail to guard against symlink loops.
   Set<LinkNode> breadcrumbs = Set<LinkNode>();
 
   Node node = link;
   while (isLink(node)) {
-    link = node;
-    if (!breadcrumbs.add(node)) {
-      throw common.tooManyLevelsOfSymbolicLinks(path());
+    link = node as LinkNode;
+    if (!breadcrumbs.add(link)) {
+      throw common.tooManyLevelsOfSymbolicLinks(path() as String);
     }
     if (ledger != null) {
       if (link.fs.path.isAbsolute(link.target)) {
@@ -102,7 +102,7 @@ Node resolveLinks(
       ledger.addAll(link.target.split(link.fs.path.separator));
     }
     node = link.getReferent(
-      tailVisitor: (DirectoryNode parent, String childName, Node child) {
+      tailVisitor: (DirectoryNode parent, String childName, Node? child) {
         if (tailVisitor != null && !isLink(child)) {
           // Only invoke [tailListener] on the final resolution pass.
           child = tailVisitor(parent, childName, child);

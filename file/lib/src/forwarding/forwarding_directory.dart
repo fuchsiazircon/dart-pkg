@@ -11,7 +11,7 @@ import 'package:file/file.dart';
 abstract class ForwardingDirectory<T extends Directory>
     implements ForwardingFileSystemEntity<T, io.Directory>, Directory {
   @override
-  T wrap(io.Directory delegate) => wrapDirectory(delegate);
+  T wrap(io.Directory delegate) => wrapDirectory(delegate) as T;
 
   @override
   Future<Directory> create({bool recursive = false}) async =>
@@ -22,11 +22,11 @@ abstract class ForwardingDirectory<T extends Directory>
       delegate.createSync(recursive: recursive);
 
   @override
-  Future<Directory> createTemp([String prefix]) async =>
+  Future<Directory> createTemp([String? prefix]) async =>
       wrap(await delegate.createTemp(prefix));
 
   @override
-  Directory createTempSync([String prefix]) =>
+  Directory createTempSync([String? prefix]) =>
       wrap(delegate.createTempSync(prefix));
 
   @override

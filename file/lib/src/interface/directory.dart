@@ -17,10 +17,10 @@ abstract class Directory implements FileSystemEntity, io.Directory {
   Future<Directory> create({bool recursive = false});
 
   @override
-  Future<Directory> createTemp([String prefix]);
+  Future<Directory> createTemp([String? prefix]);
 
   @override
-  Directory createTempSync([String prefix]);
+  Directory createTempSync([String? prefix]);
 
   @override
   Future<Directory> rename(String newPath);

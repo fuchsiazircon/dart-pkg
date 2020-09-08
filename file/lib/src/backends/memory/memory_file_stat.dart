@@ -16,16 +16,16 @@ class MemoryFileStat implements io.FileStat {
     this.size,
   );
 
-  const MemoryFileStat._internalNotFound()
-      : changed = null,
-        modified = null,
-        accessed = null,
+  MemoryFileStat._internalNotFound()
+      : changed = DateTime(0),
+        modified = DateTime(0),
+        accessed = DateTime(0),
         type = io.FileSystemEntityType.notFound,
         mode = 0,
         size = -1;
 
   /// Shared instance representing a non-existent entity.
-  static const MemoryFileStat notFound = MemoryFileStat._internalNotFound();
+  static final MemoryFileStat notFound = MemoryFileStat._internalNotFound();
 
   @override
   final DateTime changed;

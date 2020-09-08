@@ -25,21 +25,23 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
       : super(fileSystem, path);
 
   FileNode get _resolvedBackingOrCreate {
-    Node node = backingOrNull;
+    Node? node = backingOrNull;
     if (node == null) {
       node = _doCreate();
     } else {
-      node = utils.isLink(node) ? utils.resolveLinks(node, () => path) : node;
+      node = utils.isLink(node)
+          ? utils.resolveLinks(node as LinkNode, () => path)
+          : node;
       utils.checkType(expectedType, node.type, () => path);
     }
-    return node;
+    return node as FileNode;
   }
 
   @override
   io.FileSystemEntityType get expectedType => io.FileSystemEntityType.file;
 
   @override
-  bool existsSync() => backingOrNull?.stat?.type == expectedType;
+  bool existsSync() => backingOrNull?.stat.type == expectedType;
 
   @override
   Future<File> create({bool recursive = false}) async {
@@ -52,8 +54,8 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
     _doCreate(recursive: recursive);
   }
 
-  Node _doCreate({bool recursive = false}) {
-    Node node = internalCreateSync(
+  Node? _doCreate({bool recursive = false}) {
+    Node? node = internalCreateSync(
       followTailLink: true,
       createChild: (DirectoryNode parent, bool isFinalSegment) {
         if (isFinalSegment) {
@@ -64,9 +66,9 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
         return null;
       },
     );
-    if (node.type != expectedType) {
+    if (node?.type != expectedType) {
       // There was an existing non-file entity at this object's path
-      assert(node.type == FileSystemEntityType.directory);
+      assert(node?.type == FileSystemEntityType.directory);
       throw common.isADirectory(path);
     }
     return node;
@@ -87,20 +89,20 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
                 : common.isADirectory(path);
           }
         },
-      );
+      ) as File;
 
   @override
   Future<File> copy(String newPath) async => copySync(newPath);
 
   @override
   File copySync(String newPath) {
-    FileNode sourceNode = resolvedBacking;
+    FileNode sourceNode = resolvedBacking as FileNode;
     fileSystem.findNode(
       newPath,
       segmentVisitor: (
         DirectoryNode parent,
         String childName,
-        Node child,
+        Node? child,
         int currentSegment,
         int finalSegment,
       ) {
@@ -108,7 +110,8 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
           if (child != null) {
             if (utils.isLink(child)) {
               List<String> ledger = <String>[];
-              child = utils.resolveLinks(child, () => newPath, ledger: ledger);
+              child = utils.resolveLinks(child as LinkNode, () => newPath,
+                  ledger: ledger);
               checkExists(child, () => newPath);
               parent = child.parent;
               childName = ledger.last;
@@ -134,7 +137,7 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
   int lengthSync() => (resolvedBacking as FileNode).size;
 
   @override
-  File get absolute => super.absolute;
+  File get absolute => super.absolute as File;
 
   @override
   Future<DateTime> lastAccessed() async => lastAccessedSync();
@@ -148,7 +151,7 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
 
   @override
   void setLastAccessedSync(DateTime time) {
-    FileNode node = resolvedBacking;
+    FileNode node = resolvedBacking as FileNode;
     node.accessed = time.millisecondsSinceEpoch;
   }
 
@@ -164,7 +167,7 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
 
   @override
   void setLastModifiedSync(DateTime time) {
-    FileNode node = resolvedBacking;
+    FileNode node = resolvedBacking as FileNode;
     node.modified = time.millisecondsSinceEpoch;
   }
 
@@ -181,13 +184,13 @@ class MemoryFile extends MemoryFileSystemEntity implements File {
       createSync();
     }
 
-    return MemoryRandomAccessFile(this, resolvedBacking as FileNode, mode);
+    return MemoryRandomAccessFile(path, resolvedBacking as FileNode, mode);
   }
 
   @override
-  Stream<Uint8List> openRead([int start, int end]) {
+  Stream<Uint8List> openRead([int? start, int? end]) {
     try {
-      FileNode node = resolvedBacking;
+      FileNode node = resolvedBacking as FileNode;
       Uint8List content = node.content;
       if (start != null) {
         content = end == null
@@ -314,23 +317,36 @@ class _FileSink implements io.IOSink {
     io.FileMode mode,
     Encoding encoding,
   ) {
-    Future<FileNode> node = Future<FileNode>.microtask(() {
-      FileNode node = file._resolvedBackingOrCreate;
+    late FileNode node;
+    Exception? deferredException;
+
+    // Resolve the backing immediately to ensure that the [FileNode] we write
+    // to is the same as when [openWrite] was called.  This can matter if the
+    // file is moved or removed while open.
+    try {
+      node = file._resolvedBackingOrCreate;
+    } on Exception catch (e) {
+      // For behavioral consistency with [LocalFile], do not report failures
+      // immediately.
+      deferredException = e;
+    }
+
+    Future<FileNode> future = Future<FileNode>.microtask(() {
+      if (deferredException != null) {
+        throw deferredException;
+      }
       file._truncateIfNecessary(node, mode);
       return node;
     });
-    return _FileSink._(node, encoding);
+    return _FileSink._(future, encoding);
   }
 
-  _FileSink._(this._node, this.encoding) {
-    _pendingWrites = _node;
-  }
+  _FileSink._(Future<FileNode> _node, this.encoding) : _pendingWrites = _node;
 
-  final Future<FileNode> _node;
   final Completer<void> _completer = Completer<void>();
 
   Future<FileNode> _pendingWrites;
-  Completer<void> _streamCompleter;
+  Completer<void>? _streamCompleter;
   bool _isClosed = false;
 
   @override
@@ -349,13 +365,13 @@ class _FileSink implements io.IOSink {
   }
 
   @override
-  void write(Object obj) => add(encoding.encode(obj?.toString() ?? 'null'));
+  void write(Object? obj) => add(encoding.encode(obj?.toString() ?? 'null'));
 
   @override
   void writeAll(Iterable<dynamic> objects, [String separator = '']) {
     bool firstIter = true;
     for (dynamic obj in objects) {
-      if (!firstIter && separator != null) {
+      if (!firstIter) {
         write(separator);
       }
       firstIter = false;
@@ -364,7 +380,7 @@ class _FileSink implements io.IOSink {
   }
 
   @override
-  void writeln([Object obj = '']) {
+  void writeln([Object? obj = '']) {
     write(obj);
     write('\n');
   }
@@ -373,7 +389,7 @@ class _FileSink implements io.IOSink {
   void writeCharCode(int charCode) => write(String.fromCharCode(charCode));
 
   @override
-  void addError(dynamic error, [StackTrace stackTrace]) {
+  void addError(Object error, [StackTrace? stackTrace]) {
     _checkNotStreaming();
     _completer.completeError(error, stackTrace);
   }
@@ -383,20 +399,20 @@ class _FileSink implements io.IOSink {
     _checkNotStreaming();
     _streamCompleter = Completer<void>();
     void finish() {
-      _streamCompleter.complete();
+      _streamCompleter!.complete();
       _streamCompleter = null;
     }
 
     stream.listen(
       (List<int> data) => _addData(data),
       cancelOnError: true,
-      onError: (dynamic error, StackTrace stackTrace) {
+      onError: (Object error, StackTrace stackTrace) {
         _completer.completeError(error, stackTrace);
         finish();
       },
       onDone: finish,
     );
-    return _streamCompleter.future;
+    return _streamCompleter!.future;
   }
 
   @override
@@ -412,7 +428,7 @@ class _FileSink implements io.IOSink {
       _isClosed = true;
       _pendingWrites.then(
         (_) => _completer.complete(),
-        onError: (dynamic error, StackTrace stackTrace) =>
+        onError: (Object error, StackTrace stackTrace) =>
             _completer.completeError(error, stackTrace),
       );
     }

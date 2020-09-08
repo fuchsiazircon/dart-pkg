@@ -51,10 +51,10 @@ class ChrootFileSystem extends FileSystem {
   /// Directory in [delegate] file system that is treated as the root here.
   final String root;
 
-  String _systemTemp;
+  String? _systemTemp;
 
   /// Path to the synthetic current working directory in this file system.
-  String _cwd;
+  late String _cwd;
 
   /// Gets the root path, as seen by entities in this file system.
   String get _localRoot => delegate.path.rootPrefix(root);
@@ -112,9 +112,9 @@ class ChrootFileSystem extends FileSystem {
       case FileSystemEntityType.directory:
         break;
       case FileSystemEntityType.notFound:
-        throw common.noSuchFileOrDirectory(path);
+        throw common.noSuchFileOrDirectory(path as String);
       default:
-        throw common.notADirectory(path);
+        throw common.notADirectory(path as String);
     }
     assert(() {
       p.Context ctx = delegate.path;
@@ -255,7 +255,7 @@ class ChrootFileSystem extends FileSystem {
   ///     the partially resolved path will be returned.
   String _resolve(
     String path, {
-    String from,
+    String? from,
     bool followLinks = true,
     _NotFoundBehavior notFound = _NotFoundBehavior.allow,
   }) {
@@ -366,14 +366,16 @@ enum _NotFoundBehavior {
 class _NotFoundFileStat implements FileStat {
   const _NotFoundFileStat();
 
-  @override
-  DateTime get changed => null;
+  static final DateTime _empty = DateTime(0);
 
   @override
-  DateTime get modified => null;
+  DateTime get changed => _empty;
 
   @override
-  DateTime get accessed => null;
+  DateTime get modified => _empty;
+
+  @override
+  DateTime get accessed => _empty;
 
   @override
   FileSystemEntityType get type => FileSystemEntityType.notFound;

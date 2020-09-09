@@ -16,7 +16,7 @@ time, all you need to escape is `<`, `>`, `/`, `&` and `"`), you do want to
 make sure that you cover the whole spectrum when _decoding_ from HTML-escaped
 strings.
 
-Inspired by Java's [unbescape](http://www.unbescape.org/) library.
+Inspired by Java's [unbescape](https://www.unbescape.org/) library.
 
 ## Usage
 
@@ -46,7 +46,7 @@ await stdin
 ## Full versus small
 
 If you're sure you will only encounter the most common escaped characters,
-you can `import 'package:html_unescape/html_unescape_basic.dart'` instead of
+you can `import 'package:html_unescape/html_unescape_small.dart'` instead of
 the full version. This will decrease code size and increase performance. The
 only difference is in the size of the Named Character Reference dictionary.
 The full set includes the likes of `&DownLeftRightVector;` or `&UpArrowBar;` 

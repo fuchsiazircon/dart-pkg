@@ -7,13 +7,13 @@ import 'dart:io';
 
 import 'package:html_unescape/html_unescape.dart';
 
-main() async {
+Future<void> main() async {
   // Try something like
   //
   //    $ dart example/posix_converter.dart < some_file.html
   await stdin
-      .transform(new Utf8Decoder())
-      .transform(new HtmlUnescape())
-      .transform(new Utf8Encoder())
+      .transform(Utf8Decoder())
+      .transform(HtmlUnescape())
+      .transform(Utf8Encoder())
       .pipe(stdout);
 }

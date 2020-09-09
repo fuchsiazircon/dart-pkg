@@ -285,7 +285,7 @@
       "rootUri": "./html/"
     }, 
     {
-      "languageVersion": "1.23", 
+      "languageVersion": "2.1", 
       "name": "html_unescape", 
       "packageUri": "lib/", 
       "rootUri": "./html_unescape/"

@@ -11,25 +11,6 @@ import 'exception.dart';
 
 typedef ZeroArgumentFunction = Function();
 
-/// Returns a sentence fragment listing the elements of [iter].
-///
-/// This converts each element of [iter] to a string and separates them with
-/// commas and/or "and" where appropriate.
-String toSentence(Iterable iter) {
-  if (iter.length == 1) return iter.first.toString();
-  return iter.take(iter.length - 1).join(', ') + ' and ${iter.last}';
-}
-
-/// Returns [name] if [number] is 1, or the plural of [name] otherwise.
-///
-/// By default, this just adds "s" to the end of [name] to get the plural. If
-/// [plural] is passed, that's used instead.
-String pluralize(String name, int number, {String plural}) {
-  if (number == 1) return name;
-  if (plural != null) return plural;
-  return '${name}s';
-}
-
 /// A regular expression to match the exception prefix that some exceptions'
 /// [Object.toString] values contain.
 final _exceptionPrefix = RegExp(r'^([A-Z][a-zA-Z]*)?(Exception|Error): ');
@@ -71,50 +52,20 @@ final ignoreFormatExceptions = StreamTransformer<Object, Object>.fromHandlers(
 });
 
 /// A transformer that sends error responses on [FormatException]s.
-final StreamChannelTransformer respondToFormatExceptions =
+final StreamChannelTransformer<Object, Object> respondToFormatExceptions =
     _RespondToFormatExceptionsTransformer();
 
-/// The implementation of [respondToFormatExceptions].
 class _RespondToFormatExceptionsTransformer
-    implements StreamChannelTransformer {
+    implements StreamChannelTransformer<Object, Object> {
   @override
-  StreamChannel bind(StreamChannel channel) {
-    var transformed;
-    transformed = channel.changeStream((stream) {
-      return stream.handleError((error) {
-        if (error is! FormatException) throw error;
-
+  StreamChannel<Object> bind(StreamChannel<Object> channel) {
+    return channel.changeStream((stream) {
+      return stream.handleError((dynamic error) {
+        final formatException = error as FormatException;
         var exception = RpcException(
-            error_code.PARSE_ERROR, 'Invalid JSON: ${error.message}');
-        transformed.sink.add(exception.serialize(error.source));
-      });
+            error_code.PARSE_ERROR, 'Invalid JSON: ${formatException.message}');
+        channel.sink.add(exception.serialize(formatException.source));
+      }, test: (error) => error is FormatException);
     });
-    return transformed;
   }
-}
-
-/// Returns a [StreamSink] that wraps [sink] and maps each event added using
-/// [callback].
-StreamSink mapStreamSink(StreamSink sink, Function(dynamic) callback) =>
-    _MappedStreamSink(sink, callback);
-
-/// A [StreamSink] wrapper that maps each event added to the sink.
-class _MappedStreamSink implements StreamSink {
-  final StreamSink _inner;
-  final Function _callback;
-
-  @override
-  Future get done => _inner.done;
-
-  _MappedStreamSink(this._inner, this._callback);
-
-  @override
-  void add(event) => _inner.add(_callback(event));
-  @override
-  void addError(error, [StackTrace stackTrace]) =>
-      _inner.addError(error, stackTrace);
-  @override
-  Future addStream(Stream stream) => _inner.addStream(stream.map(_callback));
-  @override
-  Future close() => _inner.close();
 }

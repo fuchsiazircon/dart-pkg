@@ -51,6 +51,12 @@
       "rootUri": "./browser_launcher/"
     }, 
     {
+      "languageVersion": "2.7", 
+      "name": "build", 
+      "packageUri": "lib/", 
+      "rootUri": "./build/"
+    }, 
+    {
       "languageVersion": "2.6", 
       "name": "build_daemon", 
       "packageUri": "lib/", 
@@ -97,6 +103,12 @@
       "name": "clock", 
       "packageUri": "lib/", 
       "rootUri": "./clock/"
+    }, 
+    {
+      "languageVersion": "2.7", 
+      "name": "code_builder", 
+      "packageUri": "lib/", 
+      "rootUri": "./code_builder/"
     }, 
     {
       "languageVersion": "2.10", 
@@ -399,7 +411,7 @@
       "rootUri": "./mime/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.7", 
       "name": "mockito", 
       "packageUri": "lib/", 
       "rootUri": "./mockito/"
@@ -573,6 +585,12 @@
       "rootUri": "./shelf_web_socket/"
     }, 
     {
+      "languageVersion": "2.7", 
+      "name": "source_gen", 
+      "packageUri": "lib/", 
+      "rootUri": "./source_gen/"
+    }, 
+    {
       "languageVersion": "2.10", 
       "name": "source_map_stack_trace", 
       "packageUri": "lib/", 
@@ -681,7 +699,7 @@
       "rootUri": "./usage/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.2", 
       "name": "uuid", 
       "packageUri": "lib/", 
       "rootUri": "./uuid/"

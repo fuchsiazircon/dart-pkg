@@ -1,4 +1,4 @@
-import '../../../xml.dart' show XmlNodeType;
+import '../../xml/utils/node_type.dart';
 import '../event.dart';
 import '../utils/named.dart';
 import '../visitor.dart';

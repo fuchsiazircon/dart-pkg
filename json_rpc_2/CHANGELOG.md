@@ -1,3 +1,7 @@
+## 2.2.2
+
+* Fix `Peer.close()` throwing `Bad state: Future already completed`.
+
 ## 2.2.1
 
 * Fix `Peer` requests not terminating when the underlying channel is closed.

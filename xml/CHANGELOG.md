@@ -1,8 +1,17 @@
 # Changelog
 
+## 4.5.0
+
+* Fixed a bug in the XML name parsing where certain unicode planes were not correctly recognized.
+* Removed const constructor from `XmlEvent` to be able to add a lazy initialized `parentEvent` field.
+* Add `XmlWithParentEvents` that provides validation of event nesting and efficient access to the parent events. Use `stream.withParentEvents()` to annotate the stream accordingly.
+* Add namespace resolution to events through `event.namespaceUri`. Note that the data is only available when the parent information is present (see above).
+* Fix namespace resolutions for events in selected sub-tree nodes, even if the namespace declaration is not part of the visible DOM.
+* Add `stream.forEachEvent(onText: ...)` for easier callback based stream processing.
+
 ## 4.4.0
 
-* Add a `XmlSubtreeSelector` that allows efficient filtering of events in specific sub-trees.
+* Add a `XmlSubtreeSelector` that allows efficient filtering of events in specific sub-trees. Use `stream.selectSubtreeEvents(...)` to filter the stream accordingly.
 * Add more options to XML pretty printer, namely the possibility to sort and indent attributes.
 * Add typed extension methods for all stream converters, for simpler and more fluent API.
 * Improvements to documentation and examples.
@@ -30,11 +39,11 @@
   * Pretty printing now also supports to customize the newline support.
   * Example is updated to also syntax highlight / colorize the output.
 * Add full namespace support to attribute accessors `setAttribute` and `removeAttribute`.
-* Improved documentation, particularly started a section on `xml_events` package.
+* Improved the documentation, particularly started a section on `xml_events` package.
 
 ## 4.0.0
 
-* Cleanup the node hierarchy. Specifically removed `XmlOwned` and `XmlParent` that added a lot of complexity and confusion. Instead introduced dedicated mixins for nodes with attributes (`XmlHasAttributes`), children (`XmlHasChildren`), names (`XmlHasName`) or parents (`XmlHasParent`).
+* Cleanup the node hierarchy. Specifically removed `XmlOwned` and `XmlParent` that added a lot of complexity and confusion. Instead, introduced dedicated mixins for nodes with attributes (`XmlHasAttributes`), children (`XmlHasChildren`), names (`XmlHasName`) or parents (`XmlHasParent`).
 * Introduce `XmlDeclaration` nodes, events and builder to make accessing XML version and encoding simpler.
 
 ## 3.7.0
@@ -68,8 +77,8 @@
 
 ## 3.3.0
 
-* New event based parsing in `xml_events`:
-  * Lazy event parsing from a XML string into an `Iterable` of `XmlEvent`.
+* New events based parsing in `xml_events`:
+  * Lazy event parsing from an XML string into an `Iterable` of `XmlEvent`.
   * Async converters between streams of XML, `XmlEvent` and `XmlNode`.
 * Clean up package structure by moving internal packages into the `src/` subtree.
 * Remove the experimental SAX parser, the event parser allows more flexible streaming XML consumption.
@@ -108,7 +117,7 @@
 
 ## 2.4.5
 
-* Do no longer use ArgumentErrors, but instead use proper exceptions.
+* Do no longer use `ArgumentError`, but instead use proper exceptions.
 
 ## 2.4.4
 

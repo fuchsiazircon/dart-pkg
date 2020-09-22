@@ -1,14 +1,3 @@
-## 4.1.2
-
-* Introduce experimental code-generated mocks. This is primarily to support
-  the new "Non-nullable by default" (NNBD) type system coming soon to Dart.
-* Add an optional second parameter to `Mock.noSuchMethod`. This may break
-  clients who use the Mock class in unconventional ways, such as overriding
-  `noSuchMethod` on a class which extends Mock. To fix, or prepare such code,
-  add a second parameter to such overriding `noSuchMethod` declaration.
-* Increase minimum Dart SDK to `2.7.0`.
-* Remove Fake class; export identical Fake class from the test_api package.
-
 ## 4.1.1
 
 * Mark the unexported and accidentally public `setDefaultResponse` as
@@ -25,25 +14,25 @@
 ## 4.0.0
 
 * Replace the dependency on the
-  _[test](https://pub.dev/packages/test)_ package with a dependency on the new
-  _[test_api](https://pub.dev/packages/test_api)_ package. This dramatically
-  reduces mockito's transitive dependencies.
+  _[test](https://pub.dartlang.org/packages/test)_ package with a dependency on
+  the new _[test_api](https://pub.dartlang.org/packages/test_api)_ package.
+  This dramatically reduces mockito's transitive dependencies.
 
   This bump can result in runtime errors when coupled with a version of the
   test package older than 1.4.0.
 
 ## 3.0.2
 
-* Rollback the _[test_api](https://pub.dev/packages/test_api)_ part of the 3.0.1
-  release. This was breaking tests that use Flutter's current test tools, and
-  will instead be released as part of Mockito 4.0.0.
+* Rollback the _[test_api](https://pub.dartlang.org/packages/test_api)_ part of
+  the 3.0.1 release. This was breaking tests that use Flutter's current test
+  tools, and will instead be released as part of Mockito 4.0.0.
 
 ## 3.0.1
 
 * Replace the dependency on the
-  _[test](https://pub.dev/packages/test)_ package with a dependency on the new
-  _[test_api](https://pub.dev/packages/test_api)_ package. This dramatically
-  reduces mockito's transitive dependencies.
+  _[test](https://pub.dartlang.org/packages/test)_ package with a dependency on
+  the new _[test_api](https://pub.dartlang.org/packages/test_api)_ package.
+  This dramatically reduces mockito's transitive dependencies.
 * Internal improvements to tests and examples.
 
 ## 3.0.0

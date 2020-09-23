@@ -2,21 +2,19 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library http2.src.byte_utils;
-
 import 'dart:typed_data';
 
 List<int> viewOrSublist(List<int> data, int offset, int length) {
   if (data is Uint8List) {
-    return new Uint8List.view(data.buffer, data.offsetInBytes + offset, length);
+    return Uint8List.view(data.buffer, data.offsetInBytes + offset, length);
   } else {
     return data.sublist(offset, offset + length);
   }
 }
 
 int readInt64(List<int> bytes, int offset) {
-  int high = readInt32(bytes, offset);
-  int low = readInt32(bytes, offset + 4);
+  var high = readInt32(bytes, offset);
+  var low = readInt32(bytes, offset + 4);
   return high << 32 | low;
 }
 

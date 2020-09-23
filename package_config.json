@@ -297,7 +297,7 @@
       "rootUri": "./http/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.5", 
       "name": "http2", 
       "packageUri": "lib/", 
       "rootUri": "./http2/"

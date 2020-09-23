@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library http2.src.frames.frame_defragmenter;
-
 import '../sync_errors.dart';
 
 import 'frames.dart';
@@ -35,7 +33,7 @@ class FrameDefragmenter {
     if (_headersFrame != null) {
       if (frame is ContinuationFrame) {
         if (_headersFrame.header.streamId != frame.header.streamId) {
-          throw new ProtocolException(
+          throw ProtocolException(
               'Defragmentation: frames have different stream ids.');
         }
         _headersFrame = _headersFrame.addBlockContinuation(frame);
@@ -48,14 +46,14 @@ class FrameDefragmenter {
           return null;
         }
       } else {
-        throw new ProtocolException(
+        throw ProtocolException(
             'Defragmentation: Incomplete frame must be followed by '
             'continuation frame.');
       }
     } else if (_pushPromiseFrame != null) {
       if (frame is ContinuationFrame) {
         if (_pushPromiseFrame.header.streamId != frame.header.streamId) {
-          throw new ProtocolException(
+          throw ProtocolException(
               'Defragmentation: frames have different stream ids.');
         }
         _pushPromiseFrame = _pushPromiseFrame.addBlockContinuation(frame);
@@ -68,7 +66,7 @@ class FrameDefragmenter {
           return null;
         }
       } else {
-        throw new ProtocolException(
+        throw ProtocolException(
             'Defragmentation: Incomplete frame must be followed by '
             'continuation frame.');
       }

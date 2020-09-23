@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library http2.src.window_handler;
-
 import '../async_utils/async_utils.dart';
 import '../frames/frames.dart';
 import '../sync_errors.dart';
@@ -16,7 +14,7 @@ abstract class AbstractOutgoingWindowHandler {
 
   /// Indicates when the outgoing connection window turned positive and we can
   /// send data frames again.
-  final BufferIndicator positiveWindow = new BufferIndicator();
+  final BufferIndicator positiveWindow = BufferIndicator();
 
   AbstractOutgoingWindowHandler(this._peerWindow) {
     if (_peerWindow.size > 0) {
@@ -30,9 +28,9 @@ abstract class AbstractOutgoingWindowHandler {
 
   /// Process a window update frame received from the remote end.
   void processWindowUpdate(WindowUpdateFrame frame) {
-    int increment = frame.windowSizeIncrement;
+    var increment = frame.windowSizeIncrement;
     if ((_peerWindow.size + increment) > Window.MAX_WINDOW_SIZE) {
-      throw new FlowControlException(
+      throw FlowControlException(
           'Window update received from remote peer would make flow control '
           'window too large.');
     } else {
@@ -75,7 +73,7 @@ class OutgoingStreamWindowHandler extends AbstractOutgoingWindowHandler {
   /// existing streams to update the flow stream-level flow control window.
   void processInitialWindowSizeSettingChange(int difference) {
     if ((_peerWindow.size + difference) > Window.MAX_WINDOW_SIZE) {
-      throw new FlowControlException(
+      throw FlowControlException(
           'Window update received from remote peer would make flow control '
           'window too large.');
     } else {
@@ -142,7 +140,7 @@ class IncomingWindowHandler {
     //            our initial settings.
     //
     if (_localWindow.size < 0) {
-      throw new FlowControlException(
+      throw FlowControlException(
           'Connection level flow control window became negative.');
     }
   }

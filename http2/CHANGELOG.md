@@ -1,4 +1,9 @@
-## 1.0
+## 1.0.1
+
+* Add `TransportConnection.onInitialPeerSettingsReceived` which fires when
+  initial SETTINGS frame is received from the peer.
+
+## 1.0.0
 
 * Graduate package to 1.0.
 * `package:http2/http2.dart` now reexports `package:http2/transport.dart`.

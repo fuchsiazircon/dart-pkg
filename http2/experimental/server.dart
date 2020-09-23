@@ -2,24 +2,23 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library http2.experimental.server;
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:http2/src/testing/debug.dart' hide print;
 import 'package:http2/transport.dart';
+import 'package:pedantic/pedantic.dart';
 
 const bool DEBUGGING = false;
 
 const String HOSTNAME = 'localhost';
 const int PORT = 7777;
 
-main() async {
+void main() async {
   String localFile(String path) => Platform.script.resolve(path).toFilePath();
 
-  var context = new SecurityContext()
+  var context = SecurityContext()
     ..usePrivateKey(localFile('server_key.pem'), password: 'dartdart')
     ..useCertificateChain(localFile('server_chain.pem'))
     ..setAlpnProtocols(['h2'], true);
@@ -30,19 +29,19 @@ main() async {
   runZoned(() {
     server.listen(handleClient);
   }, onError: (e, s) {
-    print("Unexpected error: $e");
-    print("Unexpected error - stack: $s");
+    print('Unexpected error: $e');
+    print('Unexpected error - stack: $s');
   });
 }
 
-handleClient(SecureSocket socket) {
+void handleClient(SecureSocket socket) {
   dumpInfo('main', 'Got new https client');
 
   var connection;
   if (DEBUGGING) {
     connection = debugPrintingConnection(socket);
   } else {
-    connection = new ServerTransportConnection.viaSocket(socket);
+    connection = ServerTransportConnection.viaSocket(socket);
   }
 
   connection.incomingStreams.listen((ServerTransportStream stream) async {
@@ -55,14 +54,14 @@ handleClient(SecureSocket socket) {
         dumpHeaders('${stream.id}', msg.headers);
         if (path == null) {
           path = pathFromHeaders(msg.headers);
-          if (path == null) throw new Exception('no path given');
+          if (path == null) throw Exception('no path given');
 
           if (path == '/') {
-            sendHtml(stream);
+            unawaited(sendHtml(stream));
           } else if (['/iframe', '/iframe2'].contains(path)) {
-            sendIFrameHtml(stream, path);
+            unawaited(sendIFrameHtml(stream, path));
           } else {
-            send404(stream, path);
+            unawaited(send404(stream, path));
           }
         }
       } else if (msg is DataStreamMessage) {
@@ -73,20 +72,20 @@ handleClient(SecureSocket socket) {
 }
 
 void dumpHeaders(String prefix, List<Header> headers) {
-  for (int i = 0; i < headers.length; i++) {
-    String key = ascii.decode(headers[i].name);
-    String value = ascii.decode(headers[i].value);
+  for (var i = 0; i < headers.length; i++) {
+    var key = ascii.decode(headers[i].name);
+    var value = ascii.decode(headers[i].value);
     print('[$prefix] $key: $value');
   }
 }
 
 String pathFromHeaders(List<Header> headers) {
-  for (int i = 0; i < headers.length; i++) {
+  for (var i = 0; i < headers.length; i++) {
     if (ascii.decode(headers[i].name) == ':path') {
       return ascii.decode(headers[i].value);
     }
   }
-  throw new Exception('Expected a :path header, but did not find one.');
+  throw Exception('Expected a :path header, but did not find one.');
 }
 
 void dumpData(String prefix, List<int> data) {
@@ -98,13 +97,13 @@ void dumpInfo(String prefix, String msg) {
 }
 
 Future sendHtml(ServerTransportStream stream) async {
-  push(stream, '/iframe', sendIFrameHtml);
-  push(stream, '/iframe2', sendIFrameHtml);
-  push(stream, '/favicon.ico', send404);
+  unawaited(push(stream, '/iframe', sendIFrameHtml));
+  unawaited(push(stream, '/iframe2', sendIFrameHtml));
+  unawaited(push(stream, '/favicon.ico', send404));
 
   stream.sendHeaders([
-    new Header.ascii(':status', '200'),
-    new Header.ascii('content-type', 'text/html; charset=utf-8'),
+    Header.ascii(':status', '200'),
+    Header.ascii('content-type', 'text/html; charset=utf-8'),
   ]);
   stream.sendData(ascii.encode('''
 <html>
@@ -122,12 +121,12 @@ Future sendHtml(ServerTransportStream stream) async {
 }
 
 Future push(ServerTransportStream stream, String path,
-    Future sendResponse(TransportStream stream, String path)) async {
+    Future Function(TransportStream, String path) sendResponse) async {
   var requestHeaders = [
-    new Header.ascii(':authority', '$HOSTNAME:$PORT'),
-    new Header.ascii(':method', 'GET'),
-    new Header.ascii(':path', path),
-    new Header.ascii(':scheme', 'https'),
+    Header.ascii(':authority', '$HOSTNAME:$PORT'),
+    Header.ascii(':method', 'GET'),
+    Header.ascii(':path', path),
+    Header.ascii(':scheme', 'https'),
   ];
 
   var pushStream = stream.push(requestHeaders);
@@ -136,8 +135,8 @@ Future push(ServerTransportStream stream, String path,
 
 Future sendIFrameHtml(TransportStream stream, String path) async {
   stream.sendHeaders([
-    new Header.ascii(':status', '200'),
-    new Header.ascii('content-type', 'text/html; charset=utf-8'),
+    Header.ascii(':status', '200'),
+    Header.ascii('content-type', 'text/html; charset=utf-8'),
   ]);
   stream.sendData(ascii.encode('''
 <html>
@@ -152,8 +151,8 @@ Future sendIFrameHtml(TransportStream stream, String path) async {
 
 Future send404(TransportStream stream, String path) async {
   stream.sendHeaders([
-    new Header.ascii(':status', '404'),
-    new Header.ascii('content-type', 'text/html; charset=utf-8'),
+    Header.ascii(':status', '404'),
+    Header.ascii('content-type', 'text/html; charset=utf-8'),
   ]);
   stream.sendData(ascii.encode('''
 <html>

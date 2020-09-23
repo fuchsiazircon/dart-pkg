@@ -10,7 +10,7 @@ import 'src/hpack/hpack.dart' show Header;
 
 export 'src/hpack/hpack.dart' show Header;
 
-typedef void ActiveStateHandler(bool isActive);
+typedef ActiveStateHandler = void Function(bool isActive);
 
 /// Settings for a [TransportConnection].
 abstract class Settings {
@@ -41,7 +41,7 @@ class ClientSettings extends Settings {
   const ClientSettings(
       {int concurrentStreamLimit,
       int streamWindowSize,
-      this.allowServerPushes: false})
+      this.allowServerPushes = false})
       : super(
             concurrentStreamLimit: concurrentStreamLimit,
             streamWindowSize: streamWindowSize);
@@ -60,6 +60,10 @@ abstract class TransportConnection {
   /// from active to idle).
   set onActiveStateChanged(ActiveStateHandler callback);
 
+  /// Future which completes when the first SETTINGS frame is received from
+  /// the peer.
+  Future<void> get onInitialPeerSettingsReceived;
+
   /// Finish this connection.
   ///
   /// No new streams will be accepted or can be created.
@@ -72,14 +76,13 @@ abstract class TransportConnection {
 abstract class ClientTransportConnection extends TransportConnection {
   factory ClientTransportConnection.viaSocket(Socket socket,
           {ClientSettings settings}) =>
-      new ClientTransportConnection.viaStreams(socket, socket,
-          settings: settings);
+      ClientTransportConnection.viaStreams(socket, socket, settings: settings);
 
   factory ClientTransportConnection.viaStreams(
       Stream<List<int>> incoming, StreamSink<List<int>> outgoing,
       {ClientSettings settings}) {
-    if (settings == null) settings = const ClientSettings();
-    return new ClientConnection(incoming, outgoing, settings);
+    settings ??= const ClientSettings();
+    return ClientConnection(incoming, outgoing, settings);
   }
 
   /// Whether this connection is open and can be used to make new requests
@@ -88,22 +91,22 @@ abstract class ClientTransportConnection extends TransportConnection {
 
   /// Creates a new outgoing stream.
   ClientTransportStream makeRequest(List<Header> headers,
-      {bool endStream: false});
+      {bool endStream = false});
 }
 
 abstract class ServerTransportConnection extends TransportConnection {
   factory ServerTransportConnection.viaSocket(Socket socket,
       {ServerSettings settings}) {
-    return new ServerTransportConnection.viaStreams(socket, socket,
+    return ServerTransportConnection.viaStreams(socket, socket,
         settings: settings);
   }
 
   factory ServerTransportConnection.viaStreams(
       Stream<List<int>> incoming, StreamSink<List<int>> outgoing,
-      {ServerSettings settings:
+      {ServerSettings settings =
           const ServerSettings(concurrentStreamLimit: 1000)}) {
-    if (settings == null) settings = const ServerSettings();
-    return new ServerConnection(incoming, outgoing, settings);
+    settings ??= const ServerSettings();
+    return ServerConnection(incoming, outgoing, settings);
   }
 
   /// Incoming HTTP/2 streams.
@@ -127,7 +130,7 @@ abstract class TransportStream {
   /// Sets the termination handler on this stream.
   ///
   /// The handler will be called if the stream receives an RST_STREAM frame.
-  set onTerminated(void value(int v));
+  set onTerminated(void Function(int) value);
 
   /// Terminates this HTTP/2 stream in an un-normal way.
   ///
@@ -140,14 +143,13 @@ abstract class TransportStream {
   void terminate();
 
   // For convenience only.
-  void sendHeaders(List<Header> headers, {bool endStream: false}) {
-    outgoingMessages
-        .add(new HeadersStreamMessage(headers, endStream: endStream));
+  void sendHeaders(List<Header> headers, {bool endStream = false}) {
+    outgoingMessages.add(HeadersStreamMessage(headers, endStream: endStream));
     if (endStream) outgoingMessages.close();
   }
 
-  void sendData(List<int> bytes, {bool endStream: false}) {
-    outgoingMessages.add(new DataStreamMessage(bytes, endStream: endStream));
+  void sendData(List<int> bytes, {bool endStream = false}) {
+    outgoingMessages.add(DataStreamMessage(bytes, endStream: endStream));
     if (endStream) outgoingMessages.close();
   }
 }
@@ -176,7 +178,7 @@ abstract class ServerTransportStream extends TransportStream {
 abstract class StreamMessage {
   final bool endStream;
 
-  StreamMessage({bool endStream}) : this.endStream = endStream ?? false;
+  StreamMessage({bool endStream}) : endStream = endStream ?? false;
 }
 
 /// Represents a data message which can be sent over a HTTP/2 stream.
@@ -185,6 +187,7 @@ class DataStreamMessage extends StreamMessage {
 
   DataStreamMessage(this.bytes, {bool endStream}) : super(endStream: endStream);
 
+  @override
   String toString() => 'DataStreamMessage(${bytes.length} bytes)';
 }
 
@@ -195,6 +198,7 @@ class HeadersStreamMessage extends StreamMessage {
   HeadersStreamMessage(this.headers, {bool endStream})
       : super(endStream: endStream);
 
+  @override
   String toString() => 'HeadersStreamMessage(${headers.length} headers)';
 }
 
@@ -208,6 +212,7 @@ class TransportStreamPush {
 
   TransportStreamPush(this.requestHeaders, this.stream);
 
+  @override
   String toString() =>
       'TransportStreamPush(${requestHeaders.length} request headers headers)';
 }
@@ -218,6 +223,7 @@ class TransportException implements Exception {
 
   TransportException(this.message);
 
+  @override
   String toString() => 'HTTP/2 error: $message';
 }
 

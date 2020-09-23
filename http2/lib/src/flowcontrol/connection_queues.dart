@@ -5,7 +5,6 @@
 // TODO: Take priorities into account.
 // TODO: Properly fragment large data frames, so they are not taking up too much
 // bandwidth.
-library http2.src.flowcontrol.connection_flow_controller;
 
 import 'dart:async';
 import 'dart:collection';
@@ -39,7 +38,7 @@ class ConnectionMessageQueueOut extends Object
   final OutgoingConnectionWindowHandler _connectionWindow;
 
   /// The buffered [Message]s which are to be delivered to the remote peer.
-  final Queue<Message> _messages = new Queue<Message>();
+  final Queue<Message> _messages = Queue<Message>();
 
   /// The [FrameWriter] used for writing Headers/Data/PushPromise frames.
   final FrameWriter _frameWriter;
@@ -66,13 +65,15 @@ class ConnectionMessageQueueOut extends Object
     });
   }
 
+  @override
   void onTerminated(error) {
     _messages.clear();
     closeWithError(error);
   }
 
+  @override
   void onCheckForClose() {
-    if (isClosing && _messages.length == 0) {
+    if (isClosing && _messages.isEmpty) {
       closeWithValue();
     }
   }
@@ -86,7 +87,7 @@ class ConnectionMessageQueueOut extends Object
       //     * the next message is a non-flow control message (e.g. headers)
       //     * the connection window is positive
 
-      if (_messages.length > 0 &&
+      if (_messages.isNotEmpty &&
           !_frameWriter.bufferIndicator.wouldBuffer &&
           (!_connectionWindow.positiveWindow.wouldBuffer ||
               _messages.first is! DataMessage)) {
@@ -94,7 +95,7 @@ class ConnectionMessageQueueOut extends Object
 
         // If we have more messages and we can send them, we'll run them
         // using `Timer.run()` to let other things get in-between.
-        if (_messages.length > 0 &&
+        if (_messages.isNotEmpty &&
             !_frameWriter.bufferIndicator.wouldBuffer &&
             (!_connectionWindow.positiveWindow.wouldBuffer ||
                 _messages.first is! DataMessage)) {
@@ -110,7 +111,7 @@ class ConnectionMessageQueueOut extends Object
   }
 
   void _trySendMessage() {
-    Message message = _messages.first;
+    var message = _messages.first;
     if (message is HeadersMessage) {
       _messages.removeFirst();
       _frameWriter.writeHeadersFrame(message.streamId, message.headers,
@@ -129,7 +130,7 @@ class ConnectionMessageQueueOut extends Object
       } else {
         // NOTE: We need to fragment the DataMessage.
         // TODO: Do not fragment if the number of bytes we can send is too low
-        int len = _connectionWindow.peerWindowSize;
+        var len = _connectionWindow.peerWindowSize;
         var head = viewOrSublist(message.bytes, 0, len);
         var tail =
             viewOrSublist(message.bytes, len, message.bytes.length - len);
@@ -138,7 +139,7 @@ class ConnectionMessageQueueOut extends Object
         _frameWriter.writeDataFrame(message.streamId, head, endStream: false);
 
         var tailMessage =
-            new DataMessage(message.streamId, tail, message.endStream);
+            DataMessage(message.streamId, tail, message.endStream);
         _messages.addFirst(tailMessage);
       }
     } else if (message is ResetStreamMessage) {
@@ -149,8 +150,7 @@ class ConnectionMessageQueueOut extends Object
       _frameWriter.writeGoawayFrame(
           message.lastStreamId, message.errorCode, message.debugData);
     } else {
-      throw new StateError(
-          'Unexpected message in queue: ${message.runtimeType}');
+      throw StateError('Unexpected message in queue: ${message.runtimeType}');
     }
   }
 }
@@ -199,6 +199,7 @@ class ConnectionMessageQueueIn extends Object
   ConnectionMessageQueueIn(
       this._windowUpdateHandler, this._catchProtocolErrors);
 
+  @override
   void onTerminated(error) {
     // NOTE: The higher level will be shutdown first, so all streams
     // should have been removed at this point.
@@ -207,6 +208,7 @@ class ConnectionMessageQueueIn extends Object
     closeWithError(error);
   }
 
+  @override
   void onCheckForClose() {
     if (isClosing) {
       assert(_stream2messageQueue.isEmpty == _stream2pendingMessages.isEmpty);
@@ -223,12 +225,12 @@ class ConnectionMessageQueueIn extends Object
   /// Registers a stream specific [StreamMessageQueueIn] for a new stream id.
   void insertNewStreamMessageQueue(int streamId, StreamMessageQueueIn mq) {
     if (_stream2messageQueue.containsKey(streamId)) {
-      throw new ArgumentError(
+      throw ArgumentError(
           'Cannot register a SteramMessageQueueIn for the same streamId '
           'multiple times');
     }
 
-    var pendingMessages = new Queue<Message>();
+    var pendingMessages = Queue<Message>();
     _stream2pendingMessages[streamId] = pendingMessages;
     _stream2messageQueue[streamId] = mq;
 
@@ -249,8 +251,7 @@ class ConnectionMessageQueueIn extends Object
   /// Processes an incoming [DataFrame] which is addressed to a specific stream.
   void processDataFrame(DataFrame frame) {
     var streamId = frame.header.streamId;
-    var message =
-        new DataMessage(streamId, frame.bytes, frame.hasEndStreamFlag);
+    var message = DataMessage(streamId, frame.bytes, frame.hasEndStreamFlag);
 
     _windowUpdateHandler.gotData(message.bytes.length);
     _addMessage(streamId, message);
@@ -266,8 +267,8 @@ class ConnectionMessageQueueIn extends Object
   /// stream.
   void processHeadersFrame(HeadersFrame frame) {
     var streamId = frame.header.streamId;
-    var message = new HeadersMessage(
-        streamId, frame.decodedHeaders, frame.hasEndStreamFlag);
+    var message =
+        HeadersMessage(streamId, frame.decodedHeaders, frame.hasEndStreamFlag);
     // NOTE: Header frames do not affect flow control - only data frames do.
     _addMessage(streamId, message);
   }
@@ -277,7 +278,7 @@ class ConnectionMessageQueueIn extends Object
   void processPushPromiseFrame(
       PushPromiseFrame frame, ClientTransportStream pushedStream) {
     var streamId = frame.header.streamId;
-    var message = new PushPromiseMessage(streamId, frame.decodedHeaders,
+    var message = PushPromiseMessage(streamId, frame.decodedHeaders,
         frame.promisedStreamId, pushedStream, false);
 
     // NOTE:
@@ -309,8 +310,8 @@ class ConnectionMessageQueueIn extends Object
 
   void _tryDispatch(
       int streamId, StreamMessageQueueIn mq, Queue<Message> pendingMessages) {
-    int bytesDeliveredToStream = 0;
-    while (!mq.bufferIndicator.wouldBuffer && pendingMessages.length > 0) {
+    var bytesDeliveredToStream = 0;
+    while (!mq.bufferIndicator.wouldBuffer && pendingMessages.isNotEmpty) {
       _count--;
 
       var message = pendingMessages.removeFirst();
@@ -333,7 +334,7 @@ class ConnectionMessageQueueIn extends Object
   }
 
   void forceDispatchIncomingMessages() {
-    final toBeRemoved = new Set<int>();
+    final toBeRemoved = <int>{};
     _stream2pendingMessages.forEach((int streamId, Queue<Message> messages) {
       final mq = _stream2messageQueue[streamId];
       while (messages.isNotEmpty) {

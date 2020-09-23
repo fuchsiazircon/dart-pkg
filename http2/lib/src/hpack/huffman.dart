@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library http2.src.hpack.huffman;
-
 import 'dart:io';
 
 import 'huffman_table.dart';
@@ -13,6 +11,7 @@ class HuffmanDecodingException implements Exception {
 
   HuffmanDecodingException(this._message);
 
+  @override
   String toString() => 'HuffmanDecodingException: $_message';
 }
 
@@ -36,15 +35,15 @@ class HuffmanDecoder {
 
   /// Decodes [bytes] using a huffman tree.
   List<int> decode(List<int> bytes) {
-    var buffer = new BytesBuilder();
+    var buffer = BytesBuilder();
 
-    int currentByteOffset = 0;
-    HuffmanTreeNode node = _root;
-    int currentDepth = 0;
+    var currentByteOffset = 0;
+    var node = _root;
+    var currentDepth = 0;
     while (currentByteOffset < bytes.length) {
       var byte = bytes[currentByteOffset];
-      for (int currentBit = 7; currentBit >= 0; currentBit--) {
-        bool right = (byte >> currentBit) & 1 == 1;
+      for (var currentBit = 7; currentBit >= 0; currentBit--) {
+        var right = (byte >> currentBit) & 1 == 1;
         if (right) {
           node = node.right;
         } else {
@@ -53,7 +52,7 @@ class HuffmanDecoder {
         currentDepth++;
         if (node.value != null) {
           if (node.value == EOS_BYTE) {
-            throw new HuffmanDecodingException(
+            throw HuffmanDecodingException(
                 'More than 7 bit padding is not allowed. Found entire EOS '
                 'encoding');
           }
@@ -67,14 +66,16 @@ class HuffmanDecoder {
 
     if (node != _root) {
       if (currentDepth > 7) {
-        throw new HuffmanDecodingException(
+        throw HuffmanDecodingException(
             'Incomplete encoding of a byte or more than 7 bit padding.');
       }
 
-      while (node.right != null) node = node.right;
+      while (node.right != null) {
+        node = node.right;
+      }
 
       if (node.value != 256) {
-        throw new HuffmanDecodingException('Incomplete encoding of a byte.');
+        throw HuffmanDecodingException('Incomplete encoding of a byte.');
       }
     }
 
@@ -90,13 +91,13 @@ class HuffmanEncoder {
 
   /// Encodes [bytes] using a list of codewords.
   List<int> encode(List<int> bytes) {
-    var buffer = new BytesBuilder();
+    var buffer = BytesBuilder();
 
-    int currentByte = 0;
-    int currentBitOffset = 7;
+    var currentByte = 0;
+    var currentBitOffset = 7;
 
-    writeValue(int value, int numBits) {
-      int i = numBits - 1;
+    void writeValue(int value, int numBits) {
+      var i = numBits - 1;
       while (i >= 0) {
         if (currentBitOffset == 7 && i >= 7) {
           assert(currentByte == 0);
@@ -119,7 +120,7 @@ class HuffmanEncoder {
       }
     }
 
-    for (int i = 0; i < bytes.length; i++) {
+    for (var i = 0; i < bytes.length; i++) {
       var byte = bytes[i];
       var value = _codewords[byte];
       writeValue(value.encodedBytes, value.numBits);
@@ -153,25 +154,21 @@ class HuffmanTreeNode {
 
 /// Generates a huffman decoding tree.
 HuffmanTreeNode generateHuffmanTree(List<EncodedHuffmanValue> valueEncodings) {
-  HuffmanTreeNode root = new HuffmanTreeNode();
+  var root = HuffmanTreeNode();
 
-  for (int byteOffset = 0; byteOffset < valueEncodings.length; byteOffset++) {
+  for (var byteOffset = 0; byteOffset < valueEncodings.length; byteOffset++) {
     var entry = valueEncodings[byteOffset];
 
-    HuffmanTreeNode current = root;
-    for (int bitNr = 0; bitNr < entry.numBits; bitNr++) {
-      bool right =
+    var current = root;
+    for (var bitNr = 0; bitNr < entry.numBits; bitNr++) {
+      var right =
           ((entry.encodedBytes >> (entry.numBits - bitNr - 1)) & 1) == 1;
 
       if (right) {
-        if (current.right == null) {
-          current.right = new HuffmanTreeNode();
-        }
+        current.right ??= HuffmanTreeNode();
         current = current.right;
       } else {
-        if (current.left == null) {
-          current.left = new HuffmanTreeNode();
-        }
+        current.left ??= HuffmanTreeNode();
         current = current.left;
       }
     }

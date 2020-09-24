@@ -229,13 +229,12 @@ For example, the following snippet downloads data from the Internet, converts th
 
 ```dart
 final url = Uri.parse('http://ip-api.com/xml/');
-final request = await httpClient.getUrl(url);
+final request = await HttpClient().getUrl(url);
 final response = await request.close();
 await response
   .transform(utf8.decoder)
   .toXmlEvents()
   .normalizeEvents()
-  .flatten()
   .forEachEvent(onText: (event) => print(event.text));
 ```
 
@@ -243,14 +242,13 @@ Similarly, the following snippet extracts sub-trees with location information fr
 
 ```dart
 final url = Uri.parse('https://dart.dev/sitemap.xml');
-final request = await httpClient.getUrl(url);
+final request = await HttpClient().getUrl(url);
 final response = await request.close();
 await response
   .transform(utf8.decoder)
   .toXmlEvents()
   .selectSubtreeEvents((event) => event.name == 'loc')
   .toXmlNodes()
-  .flatten()
   .forEach((node) => print(node.innerText));
 ```
 
@@ -264,7 +262,6 @@ await Stream.fromIterable([shiporderXsd])
       event.localName == 'element' &&
       event.namespaceUri == 'http://www.w3.org/2001/XMLSchema')
   .toXmlNodes()
-  .flatten()
   .forEach((node) => print(node.toXmlString(pretty: true)));
 ```
 

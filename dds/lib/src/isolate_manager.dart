@@ -31,7 +31,7 @@ enum _IsolateState {
 }
 
 class _RunningIsolate {
-  _RunningIsolate(this.isolateManager, this.id, this.name);
+  _RunningIsolate(this.isolateManager, this.portId, this.name);
 
   // State setters.
   void pausedOnExit() => _state = _IsolateState.pauseExit;
@@ -52,7 +52,7 @@ class _RunningIsolate {
     if (shouldResume()) {
       clearResumeApprovals();
       await isolateManager.dds._vmServiceClient.sendRequest('resume', {
-        'isolateId': id,
+        'isolateId': 'isolates/$portId',
       });
     }
   }
@@ -85,6 +85,7 @@ class _RunningIsolate {
     if (_resumeApprovalsByName.isEmpty) {
       return false;
     }
+
     // If all the required approvals are present, we should resume.
     return _resumeApprovalsByName.containsAll(requiredClientApprovals);
   }
@@ -104,7 +105,7 @@ class _RunningIsolate {
 
   final _IsolateManager isolateManager;
   final String name;
-  final String id;
+  final String portId;
   final Set<String> _resumeApprovalsByName = {};
   _IsolateState _state;
 }
@@ -124,7 +125,7 @@ class _IsolateManager {
     }
 
     final isolateData = event['isolate'];
-    final id = isolateData['id'].asString;
+    final id = isolateData['number'].asString;
     final name = isolateData['name'].asString;
     _updateIsolateState(id, name, eventKind);
   }
@@ -165,32 +166,32 @@ class _IsolateManager {
     // Check the pause event for each isolate to determine whether or not the
     // isolate is already paused.
     for (final isolateRef in isolateRefs) {
-      final id = isolateRef['id'];
       final isolate = await dds._vmServiceClient.sendRequest('getIsolate', {
-        'isolateId': id,
+        'isolateId': isolateRef['id'],
       });
+      final portId = isolate['number'];
       final name = isolate['name'];
       if (isolate.containsKey('pauseEvent')) {
-        isolates[id] = _RunningIsolate(this, id, name);
+        isolates[portId] = _RunningIsolate(this, portId, name);
         final eventKind = isolate['pauseEvent']['kind'];
-        _updateIsolateState(id, name, eventKind);
+        _updateIsolateState(portId, name, eventKind);
       } else {
         // If the isolate doesn't have a pauseEvent, assume it's running.
-        isolateStarted(id, name);
+        isolateStarted(portId, name);
       }
     }
   }
 
   /// Initializes state for a newly started isolate.
-  void isolateStarted(String id, String name) {
-    final isolate = _RunningIsolate(this, id, name);
+  void isolateStarted(String portId, String name) {
+    final isolate = _RunningIsolate(this, portId, name);
     isolate.running();
-    isolates[id] = isolate;
+    isolates[portId] = isolate;
   }
 
   /// Cleans up state for an isolate that has exited.
-  void isolateExited(String id) {
-    isolates.remove(id);
+  void isolateExited(String portId) {
+    isolates.remove(portId);
   }
 
   /// Handles `resume` RPC requests. If the client requires that approval be
@@ -206,7 +207,8 @@ class _IsolateManager {
     json_rpc.Parameters parameters,
   ) async {
     final isolateId = parameters['isolateId'].asString;
-    final isolate = isolates[isolateId];
+    final portId = _isolateIdToPortId(isolateId);
+    final isolate = isolates[portId];
     if (isolate == null) {
       return _RPCResponses.collectedSentinel;
     }
@@ -231,6 +233,9 @@ class _IsolateManager {
     });
     return resumeResult;
   }
+
+  static String _isolateIdToPortId(String isolateId) =>
+      isolateId.substring('isolates/'.length);
 
   final _DartDevelopmentService dds;
   final Map<String, _RunningIsolate> isolates = {};

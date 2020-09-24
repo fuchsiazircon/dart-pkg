@@ -36,8 +36,14 @@ class _StreamManager {
     }
   }
 
-  static Map<String, dynamic> _buildStreamRegisteredEvent(
-          String namespace, String service, String alias) =>
+  void sendServiceRegisteredEvent(
+    _DartDevelopmentServiceClient client,
+    String service,
+    String alias,
+  ) {
+    final namespace = dds._getNamespace(client);
+    streamNotify(
+      kServiceStream,
       {
         'streamId': kServiceStream,
         'event': {
@@ -47,18 +53,8 @@ class _StreamManager {
           'service': service,
           'method': namespace + '.' + service,
           'alias': alias,
-        }
-      };
-
-  void sendServiceRegisteredEvent(
-    _DartDevelopmentServiceClient client,
-    String service,
-    String alias,
-  ) {
-    final namespace = dds._getNamespace(client);
-    streamNotify(
-      kServiceStream,
-      _buildStreamRegisteredEvent(namespace, service, alias),
+        },
+      },
       excludedClient: client,
     );
   }
@@ -121,15 +117,12 @@ class _StreamManager {
   ) async {
     assert(stream != null && stream.isNotEmpty);
     if (!streamListeners.containsKey(stream)) {
-      if ((stream == kDebugStream && client == null) ||
-          stream != kDebugStream) {
-        // This will return an RPC exception if the stream doesn't exist. This
-        // will throw and the exception will be forwarded to the client.
-        final result = await dds._vmServiceClient.sendRequest('streamListen', {
-          'streamId': stream,
-        });
-        assert(result['type'] == 'Success');
-      }
+      // This will return an RPC exception if the stream doesn't exist. This
+      // will throw and the exception will be forwarded to the client.
+      final result = await dds._vmServiceClient.sendRequest('streamListen', {
+        'streamId': stream,
+      });
+      assert(result['type'] == 'Success');
       streamListeners[stream] = <_DartDevelopmentServiceClient>[];
     }
     if (streamListeners[stream].contains(client)) {
@@ -139,25 +132,6 @@ class _StreamManager {
       streamListeners[stream].add(client);
       if (stream == kLoggingStream) {
         dds.loggingRepository.sendHistoricalLogs(client);
-      } else if (stream == kServiceStream) {
-        // Send all previously registered service extensions when a client
-        // subscribes to the Service stream.
-        for (final c in dds.clientManager.clients) {
-          if (c == client) {
-            continue;
-          }
-          final namespace = dds._getNamespace(c);
-          for (final service in c.services.keys) {
-            client.sendNotification(
-              'streamNotify',
-              _buildStreamRegisteredEvent(
-                namespace,
-                service,
-                c.services[service],
-              ),
-            );
-          }
-        }
       }
     }
   }
@@ -168,18 +142,16 @@ class _StreamManager {
   /// send a `streamCancel` request for `stream` to the VM service.
   Future<void> streamCancel(
     _DartDevelopmentServiceClient client,
-    String stream, {
-    bool cancelCoreStream = false,
-  }) async {
+    String stream,
+  ) async {
     assert(stream != null && stream.isNotEmpty);
     final listeners = streamListeners[stream];
-    if (client != null && (listeners == null || !listeners.contains(client))) {
+    if (listeners == null || !listeners.contains(client)) {
       throw kStreamNotSubscribedException;
     }
     listeners.remove(client);
     // Don't cancel streams DDS needs to function.
-    if (listeners.isEmpty &&
-        (!ddsCoreStreams.contains(stream) || cancelCoreStream)) {
+    if (listeners.isEmpty && !ddsCoreStreams.contains(stream)) {
       streamListeners.remove(stream);
       // Ensure the VM service hasn't shutdown.
       if (dds._vmServiceClient.isClosed) {

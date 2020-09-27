@@ -6,9 +6,10 @@ import 'hdr_slice.dart';
 /// A high dynamic range RGBA image stored in 16-bit or 32-bit floating-point
 /// channels.
 class HdrImage {
+  static const UINT = 0;
   static const HALF = 1;
   static const FLOAT = 2;
-  static const UINT = 0;
+  static const FLOAT64 = 3;
 
   /// Red value of a sample
   static const String R = 'R';
@@ -42,7 +43,10 @@ class HdrImage {
     if (channels < 0 || channels > 4) {
       return;
     }
-    if (format != HALF && format != FLOAT && format != UINT) {
+    if (format != HALF &&
+        format != FLOAT &&
+        format != FLOAT64 &&
+        format != UINT) {
       return;
     }
 
@@ -180,6 +184,9 @@ class HdrImage {
       depth.setFloat(x, y, c);
     }
   }
+
+  /// The number of channels used by the image
+  int get numChannels => slices.length;
 
   /// Does this image contain the given channel?
   bool hasChannel(String ch) => slices.containsKey(ch);

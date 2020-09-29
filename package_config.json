@@ -339,7 +339,7 @@
       "rootUri": "./js/"
     }, 
     {
-      "languageVersion": "2.6", 
+      "languageVersion": "2.7", 
       "name": "json_annotation", 
       "packageUri": "lib/", 
       "rootUri": "./json_annotation/"

@@ -51,6 +51,12 @@
       "rootUri": "./browser_launcher/"
     }, 
     {
+      "languageVersion": "2.9", 
+      "name": "build", 
+      "packageUri": "lib/", 
+      "rootUri": "./build/"
+    }, 
+    {
       "languageVersion": "2.6", 
       "name": "build_daemon", 
       "packageUri": "lib/", 
@@ -81,12 +87,6 @@
       "rootUri": "./charcode/"
     }, 
     {
-      "languageVersion": "2.3", 
-      "name": "checked_yaml", 
-      "packageUri": "lib/", 
-      "rootUri": "./checked_yaml/"
-    }, 
-    {
       "languageVersion": "2.0", 
       "name": "cli_util", 
       "packageUri": "lib/", 
@@ -97,6 +97,12 @@
       "name": "clock", 
       "packageUri": "lib/", 
       "rootUri": "./clock/"
+    }, 
+    {
+      "languageVersion": "2.7", 
+      "name": "code_builder", 
+      "packageUri": "lib/", 
+      "rootUri": "./code_builder/"
     }, 
     {
       "languageVersion": "2.10", 
@@ -193,12 +199,6 @@
       "name": "file", 
       "packageUri": "lib/", 
       "rootUri": "./file/"
-    }, 
-    {
-      "languageVersion": "2.1", 
-      "name": "file_testing", 
-      "packageUri": "lib/", 
-      "rootUri": "./file_testing/"
     }, 
     {
       "languageVersion": "2.1", 
@@ -339,12 +339,6 @@
       "rootUri": "./js/"
     }, 
     {
-      "languageVersion": "2.7", 
-      "name": "json_annotation", 
-      "packageUri": "lib/", 
-      "rootUri": "./json_annotation/"
-    }, 
-    {
       "languageVersion": "2.2", 
       "name": "json_rpc_2", 
       "packageUri": "lib/", 
@@ -399,7 +393,7 @@
       "rootUri": "./mime/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.7", 
       "name": "mockito", 
       "packageUri": "lib/", 
       "rootUri": "./mockito/"
@@ -525,12 +519,6 @@
       "rootUri": "./pub_semver/"
     }, 
     {
-      "languageVersion": "2.2", 
-      "name": "pubspec_parse", 
-      "packageUri": "lib/", 
-      "rootUri": "./pubspec_parse/"
-    }, 
-    {
       "languageVersion": "2.0", 
       "name": "quiver", 
       "packageUri": "lib/", 
@@ -571,6 +559,12 @@
       "name": "shelf_web_socket", 
       "packageUri": "lib/", 
       "rootUri": "./shelf_web_socket/"
+    }, 
+    {
+      "languageVersion": "2.7", 
+      "name": "source_gen", 
+      "packageUri": "lib/", 
+      "rootUri": "./source_gen/"
     }, 
     {
       "languageVersion": "2.10", 

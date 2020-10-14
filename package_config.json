@@ -87,12 +87,6 @@
       "rootUri": "./charcode/"
     }, 
     {
-      "languageVersion": "2.3", 
-      "name": "checked_yaml", 
-      "packageUri": "lib/", 
-      "rootUri": "./checked_yaml/"
-    }, 
-    {
       "languageVersion": "2.0", 
       "name": "cli_util", 
       "packageUri": "lib/", 
@@ -205,12 +199,6 @@
       "name": "file", 
       "packageUri": "lib/", 
       "rootUri": "./file/"
-    }, 
-    {
-      "languageVersion": "2.1", 
-      "name": "file_testing", 
-      "packageUri": "lib/", 
-      "rootUri": "./file_testing/"
     }, 
     {
       "languageVersion": "2.1", 
@@ -535,12 +523,6 @@
       "name": "pub_semver", 
       "packageUri": "lib/", 
       "rootUri": "./pub_semver/"
-    }, 
-    {
-      "languageVersion": "2.2", 
-      "name": "pubspec_parse", 
-      "packageUri": "lib/", 
-      "rootUri": "./pubspec_parse/"
     }, 
     {
       "languageVersion": "2.0", 

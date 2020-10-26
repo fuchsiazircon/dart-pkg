@@ -255,12 +255,6 @@
       "rootUri": "./flutter_template_images/"
     }, 
     {
-      "languageVersion": "2.2", 
-      "name": "front_end", 
-      "packageUri": "lib/", 
-      "rootUri": "./front_end/"
-    }, 
-    {
       "languageVersion": "2.0", 
       "name": "gcloud", 
       "packageUri": "lib/", 
@@ -367,12 +361,6 @@
       "name": "json_schema", 
       "packageUri": "lib/", 
       "rootUri": "./json_schema/"
-    }, 
-    {
-      "languageVersion": "2.2", 
-      "name": "kernel", 
-      "packageUri": "lib/", 
-      "rootUri": "./kernel/"
     }, 
     {
       "languageVersion": "1.0", 

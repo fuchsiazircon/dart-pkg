@@ -255,12 +255,6 @@
       "rootUri": "./flutter_template_images/"
     }, 
     {
-      "languageVersion": "2.2", 
-      "name": "front_end", 
-      "packageUri": "lib/", 
-      "rootUri": "./front_end/"
-    }, 
-    {
       "languageVersion": "2.0", 
       "name": "gcloud", 
       "packageUri": "lib/", 
@@ -369,12 +363,6 @@
       "rootUri": "./json_schema/"
     }, 
     {
-      "languageVersion": "2.2", 
-      "name": "kernel", 
-      "packageUri": "lib/", 
-      "rootUri": "./kernel/"
-    }, 
-    {
       "languageVersion": "1.0", 
       "name": "lists", 
       "packageUri": "lib/", 
@@ -451,12 +439,6 @@
       "name": "node_io", 
       "packageUri": "lib/", 
       "rootUri": "./node_io/"
-    }, 
-    {
-      "languageVersion": "1.24", 
-      "name": "node_preamble", 
-      "packageUri": "lib/", 
-      "rootUri": "./node_preamble/"
     }, 
     {
       "languageVersion": "2.7", 
@@ -655,12 +637,6 @@
       "name": "term_glyph", 
       "packageUri": "lib/", 
       "rootUri": "./term_glyph/"
-    }, 
-    {
-      "languageVersion": "2.10", 
-      "name": "test", 
-      "packageUri": "lib/", 
-      "rootUri": "./test/"
     }, 
     {
       "languageVersion": "2.10", 

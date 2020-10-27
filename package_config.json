@@ -573,7 +573,7 @@
       "rootUri": "./shelf_web_socket/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.10", 
       "name": "source_gen", 
       "packageUri": "lib/", 
       "rootUri": "./source_gen/"

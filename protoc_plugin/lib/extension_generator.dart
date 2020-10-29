@@ -39,7 +39,7 @@ class ExtensionGenerator {
   void resolve(GenerationContext ctx) {
     _field = ProtobufField.extension(_descriptor, _parent, ctx);
 
-    ProtobufContainer extendedType = ctx.getFieldType(_descriptor.extendee);
+    var extendedType = ctx.getFieldType(_descriptor.extendee);
     // TODO(skybrian) When would this be null?
     if (extendedType != null) {
       _extendedFullName = extendedType.fullName;
@@ -53,7 +53,7 @@ class ExtensionGenerator {
 
   String get name {
     if (_field == null) throw StateError("resolve not called");
-    String name = _extensionName;
+    var name = _extensionName;
     return _parent is MessageGenerator ? '${_parent.classname}.$name' : name;
   }
 
@@ -94,17 +94,22 @@ class ExtensionGenerator {
   void generate(IndentingWriter out) {
     if (_field == null) throw StateError("resolve not called");
 
-    String name = _extensionName;
+    var name = _extensionName;
+    final conditionalName = configurationDependent(
+        'protobuf.omit_field_names', quoted(_extensionName));
     var type = _field.baseType;
     var dartType = type.getDartType(fileGen);
+    final conditionalExtendedName = configurationDependent(
+        'protobuf.omit_message_names', quoted(_extendedFullName));
+
     String invocation;
-    List<String> positionals = <String>[];
-    positionals.add("'$_extendedFullName'");
-    positionals.add("'${_descriptor.jsonName}'");
+    var positionals = <String>[];
+    positionals.add(conditionalExtendedName);
+    positionals.add(conditionalName);
     positionals.add('${_field.number}');
     positionals.add(_field.typeConstant);
 
-    Map<String, String> named = <String, String>{};
+    var named = <String, String>{};
     named['protoName'] = _field.quotedProtoName;
     if (_field.isRepeated) {
       invocation = '$_protobufImportPrefix.Extension<$dartType>.repeated';
@@ -128,14 +133,15 @@ class ExtensionGenerator {
       }
     }
     assert(invocation != null);
+    var fieldDefinition = 'static final ';
     out.printAnnotated(
-        'static final $_protobufImportPrefix.Extension $name = '
+        '$fieldDefinition$name = '
         '$invocation(${ProtobufField._formatArguments(positionals, named)});\n',
         [
           NamedLocation(
               name: name,
               fieldPathSegment: List.from(fieldPath),
-              start: 'static final $_protobufImportPrefix.Extension '.length)
+              start: fieldDefinition.length)
         ]);
   }
 }

@@ -1,3 +1,12 @@
+## 0.2.19-nullsafety.4
+
+* Allow prerelease versions of the 2.12 sdk.
+
+## 0.2.19-nullsafety.3
+
+* Add capability to filter to a single exact test name in `Declarer`.
+* Add `markTestSkipped` API.
+
 ## 0.2.19-nullsafety.2
 
 * Allow `2.10` stable and `2.11.0-dev` SDKs.

@@ -4,6 +4,7 @@
 
 import 'package:shelf/shelf.dart';
 
+import '../../dwds.dart';
 import 'strategy.dart';
 
 /// A load strategy for the legacy module system.
@@ -17,7 +18,9 @@ class LegacyStrategy extends LoadStrategy {
   ///
   /// /packages/path/path.ddc.js -> packages/path/path
   ///
-  final String Function(String sourcePath) _moduleForServerPath;
+  final Future<String> Function(
+          MetadataProvider metadataProvider, String sourcePath)
+      _moduleForServerPath;
 
   /// Returns the server path for the provided module.
   ///
@@ -25,7 +28,17 @@ class LegacyStrategy extends LoadStrategy {
   ///
   ///   web/main -> main.ddc.js
   ///
-  final String Function(String module) _serverPathForModule;
+  final Future<String> Function(
+      MetadataProvider metadataProvider, String module) _serverPathForModule;
+
+  /// Returns the source map path for the provided module.
+  ///
+  /// For example:
+  ///
+  ///   web/main -> main.ddc.js.map
+  ///
+  final Future<String> Function(
+      MetadataProvider metadataProvider, String module) _sourceMapPathForModule;
 
   /// Returns the server path for the app uri.
   ///
@@ -41,8 +54,10 @@ class LegacyStrategy extends LoadStrategy {
     this.reloadConfiguration,
     this._moduleForServerPath,
     this._serverPathForModule,
+    this._sourceMapPathForModule,
     this._serverPathForAppUri,
-  );
+    AssetReader assetReader,
+  ) : super(assetReader);
 
   @override
   Handler get handler => (request) => null;
@@ -68,11 +83,18 @@ class LegacyStrategy extends LoadStrategy {
       'window.\$dartLoader.forceLoadModule("$clientScript");\n';
 
   @override
-  String moduleForServerPath(String serverPath) =>
-      _moduleForServerPath(serverPath);
+  Future<String> moduleForServerPath(
+          String entrypoint, String serverPath) async =>
+      _moduleForServerPath(metadataProviderFor(entrypoint), serverPath);
 
   @override
-  String serverPathForModule(String module) => _serverPathForModule(module);
+  Future<String> serverPathForModule(String entrypoint, String module) async =>
+      _serverPathForModule(metadataProviderFor(entrypoint), module);
+
+  @override
+  Future<String> sourceMapPathForModule(
+          String entrypoint, String module) async =>
+      _sourceMapPathForModule(metadataProviderFor(entrypoint), module);
 
   @override
   String serverPathForAppUri(String appUri) => _serverPathForAppUri(appUri);

@@ -1,3 +1,34 @@
+## 7.0.0
+
+- Add support for the Dart Development Service (DDS). Introduces 'single
+  client mode', which prevents additional direct connections to DWDS when
+  DDS is connected.
+- Update metadata reader version to `2.0.0`. Support reading metadata
+  versions `2.0.0` and `1.0.0`.
+- Support custom hosts and HTTPs traffic in a `ProxyServerAssetReader`.
+- Remove heuristics from require strategies and use metadata to look up
+  module paths.
+  - Fix issue where upgrading `build_web_compilers` would cause missing
+    module assets (JavaScript code and source maps).
+- Fix issue where open http connections prevent the process for exiting.
+- Add `ExpressionCompilationService` class that runs ddc in worker mode to
+  support expression evaluation for clients that use build systems to build
+  the code.
+- Require at least `devtools` and `devtools_server` version `0.9.2`.
+- Require at least `dds` version `1.4.1`.
+- Require at least `build_web_compilers` version  `2.12.0`.
+- Update min sdk constraint to `>=2.10.0`.
+- Update `MetadataProvider` to throw an `AbsoluteImportUriException` when
+  absolute file paths are used in an import uri.
+
+**Breaking changes:**
+- Change `ExpressionCompiler` to require a new `updateDependencies` method.
+- Update a number of `LoadStrategy` APIs to remove heuristics and rely on
+  the `MetadataProvider`.
+- No longer require a `LogWriter` and corresponding `verbose` arguement
+  but instead properly use `package:logger`.
+- `FrontendServerRequireStrategyProvider` now requires a `digestProvider`.
+
 ## 6.0.0
 
 - Depend on the latest `package:devtools` and `package:devtools_server`.

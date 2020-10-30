@@ -5,35 +5,41 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 
+import '../../dwds.dart';
+import '../debugging/metadata/provider.dart';
 import 'require.dart';
 import 'strategy.dart';
 
 /// Provides a [RequireStrategy] suitable for use with `package:build_runner`.
 class BuildRunnerRequireStrategyProvider {
-  final _extension = '.ddc';
   final Handler _assetHandler;
   final ReloadConfiguration _configuration;
-  final _serverPathToModule = <String, String>{};
+  final AssetReader _assetReader;
 
   RequireStrategy _requireStrategy;
 
-  BuildRunnerRequireStrategyProvider(this._assetHandler, this._configuration);
+  BuildRunnerRequireStrategyProvider(
+      this._assetHandler, this._configuration, this._assetReader);
 
   RequireStrategy get strategy => _requireStrategy ??= RequireStrategy(
         _configuration,
-        _extension,
         _moduleProvider,
         _digestsProvider,
         _moduleForServerPath,
         _serverPathForModule,
+        _sourceMapPathForModule,
         _serverPathForAppUri,
+        _assetReader,
       );
 
-  Future<Map<String, String>> _digestsProvider(String entrypoint) async {
-    var digestsPath = entrypoint.replaceAll('.dart.bootstrap.js', '.digests');
+  Future<Map<String, String>> _digestsProvider(
+      MetadataProvider metadataProvider) async {
+    var modules = await metadataProvider.modulePathToModule;
+
+    var digestsPath = metadataProvider.entrypoint
+        .replaceAll('.dart.bootstrap.js', '.digests');
     var response = await _assetHandler(
         Request('GET', Uri.parse('http://foo:0000/$digestsPath')));
     if (response.statusCode != HttpStatus.ok) {
@@ -42,44 +48,32 @@ class BuildRunnerRequireStrategyProvider {
     var body = await response.readAsString();
     return {
       for (var entry in (json.decode(body) as Map<String, dynamic>).entries)
-        entry.key.replaceAll('.ddc.js', ''): entry.value as String,
+        modules[entry.key]: entry.value as String,
     };
   }
 
-  /// Returns the module server path for the provided moduleId.
-  ///
-  ///  web/main -> main.ddc
-  ///  packages/path/path -> packages/path/path.ddc
-  ///
-  String _serverPath(String moduleId) {
-    var path = moduleId.startsWith('packages')
-        ? moduleId
-        : moduleId.split('/').skip(1).join('/');
-    return '$path.ddc';
-  }
+  Future<Map<String, String>> _moduleProvider(
+          MetadataProvider metadataProvider) async =>
+      (await metadataProvider.moduleToModulePath).map((key, value) =>
+          MapEntry(key, stripTopLevelDirectory(removeJsExtension(value))));
 
-  Future<Map<String, String>> _moduleProvider(String entrypoint) async {
-    var digests = await _digestsProvider(entrypoint);
-    var result = <String, String>{};
-    _serverPathToModule.clear();
-    for (var moduleId in digests.keys) {
-      var serverPath = _serverPath(moduleId);
-      _serverPathToModule[serverPath] = moduleId;
-      result[moduleId] = serverPath;
-    }
+  Future<String> _moduleForServerPath(
+          MetadataProvider metadataProvider, String serverPath) async =>
+      (await metadataProvider.modulePathToModule).map((key, value) => MapEntry(
+          stripTopLevelDirectory(key), value))[relativizePath(serverPath)];
+
+  Future<String> _serverPathForModule(
+      MetadataProvider metadataProvider, String module) async {
+    var result = stripTopLevelDirectory(
+        (await metadataProvider.moduleToModulePath)[module] ?? '');
     return result;
   }
 
-  String _moduleForServerPath(String serverPath) {
-    if (!serverPath.endsWith('$_extension.js')) return null;
-    serverPath =
-        serverPath.startsWith('/') ? serverPath.substring(1) : serverPath;
-    // Remove the .js from the path.
-    serverPath = p.withoutExtension(serverPath);
-    return _serverPathToModule[serverPath];
+  Future<String> _sourceMapPathForModule(
+      MetadataProvider metadataProvider, String module) async {
+    var path = (await metadataProvider.moduleToSourceMap)[module] ?? '';
+    return stripTopLevelDirectory(path);
   }
-
-  String _serverPathForModule(String module) => '${_serverPath(module)}.js';
 
   String _serverPathForAppUri(String appUri) {
     if (appUri.startsWith('org-dartlang-app:')) {

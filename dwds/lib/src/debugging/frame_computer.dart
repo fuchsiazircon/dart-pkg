@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:async';
-
 import 'package:vm_service/vm_service.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
 
@@ -74,6 +72,23 @@ class FrameComputer {
       await _collectAsyncFrames(dartFrames, frameIndex, asyncFrames);
     }
 
+    // The above method can return several kAsyncSuspensionMarkers together;
+    // remove duplicates.
+    if (dartFrames.length > 1) {
+      for (var i = dartFrames.length - 1; i >= 1; i--) {
+        if (dartFrames[i].kind == FrameKind.kAsyncSuspensionMarker &&
+            dartFrames[i - 1].kind == FrameKind.kAsyncSuspensionMarker) {
+          dartFrames.removeAt(i);
+        }
+      }
+    }
+
+    // Remove any trailing kAsyncSuspensionMarker frame.
+    if (dartFrames.isNotEmpty &&
+        dartFrames.last.kind == FrameKind.kAsyncSuspensionMarker) {
+      dartFrames.removeLast();
+    }
+
     return dartFrames;
   }
 
@@ -90,6 +105,7 @@ class FrameComputer {
           callFrame.scriptId, callFrame.lineNumber,
           columnNumber: callFrame.columnNumber);
       var tempWipFrame = WipCallFrame({
+        'url': callFrame.url,
         'functionName': callFrame.functionName,
         'location': location.json,
         'scopeChain': [],

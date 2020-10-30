@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.import 'dart:async';
 
-import 'dart:async';
-
 import 'package:path/path.dart' as p;
 import 'package:vm_service/vm_service.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
@@ -22,7 +20,6 @@ import 'debugger.dart';
 import 'execution_context.dart';
 import 'instance.dart';
 import 'libraries.dart';
-import 'metadata/provider.dart';
 
 /// An inspector for a running Dart application contained in the
 /// [WipConnection].
@@ -50,7 +47,6 @@ class AppInspector extends Domain {
   final AppConnection appConnection;
   final ExecutionContext _executionContext;
 
-  final MetadataProvider metadataProvider;
   final LibraryHelper libraryHelper;
   final ClassHelper classHelper;
   final InstanceHelper instanceHelper;
@@ -66,7 +62,6 @@ class AppInspector extends Domain {
     this.isolate,
     this.remoteDebugger,
     this.debugger,
-    this.metadataProvider,
     this.libraryHelper,
     this.classHelper,
     this.instanceHelper,
@@ -98,13 +93,16 @@ class AppInspector extends Domain {
     isolate.extensionRPCs.addAll(await _getExtensionRpcs());
   }
 
-  static IsolateRef _toIsolateRef(Isolate isolate) =>
-      IsolateRef(id: isolate.id, name: isolate.name, number: isolate.number);
+  static IsolateRef _toIsolateRef(Isolate isolate) => IsolateRef(
+        id: isolate.id,
+        name: isolate.name,
+        number: isolate.number,
+        isSystemIsolate: isolate.isSystemIsolate,
+      );
 
   static Future<AppInspector> initialize(
     AppConnection appConnection,
     RemoteDebugger remoteDebugger,
-    MetadataProvider metadataProvider,
     AssetReader assetReader,
     Locations locations,
     String root,
@@ -124,11 +122,17 @@ class AppInspector extends Domain {
         pauseEvent: Event(
             kind: EventKind.kPauseStart,
             timestamp: time,
-            isolate: IsolateRef(id: id, name: name, number: id)),
+            isolate: IsolateRef(
+              id: id,
+              name: name,
+              number: id,
+              isSystemIsolate: false,
+            )),
         livePorts: 0,
         libraries: [],
         breakpoints: [],
-        exceptionPauseMode: debugger.pauseState)
+        exceptionPauseMode: debugger.pauseState,
+        isSystemIsolate: false)
       ..extensionRPCs = [];
     AppInspector appInspector;
     var provider = () => appInspector;
@@ -140,7 +144,6 @@ class AppInspector extends Domain {
       isolate,
       remoteDebugger,
       debugger,
-      metadataProvider,
       libraryHelper,
       classHelper,
       instanceHelper,
@@ -404,31 +407,14 @@ function($argsString) {
     }
 
     final dartUri = DartUri(scriptRef.uri, _root);
-    final jsModule =
-        await _locations.modules.moduleForSource(dartUri.serverPath);
-    final jsScriptId = _locations.modules.scriptIdForModule(jsModule);
-
-    final possibleLocations = await remoteDebugger
-        .getPossibleBreakpoints(WipLocation.fromValues(jsScriptId, 0));
-
     final mappedLocations =
         await _locations.locationsForDart(dartUri.serverPath);
-
-    // Currently, there's not exact alignment between the source map information
-    // that DDC generates and the locations that V8 believes are executable.
-    // The 'possible breakpoints' source report is currently used by clients in
-    // order to visualize the lines at which the user can set breakpoints. In
-    // order to not under report or over report lines, we don't try and look for
-    // exact matches here, but instead report all DDC token position for lines
-    // where V8 thinks there is something executable.
-    final jsLines =
-        Set<int>.from(possibleLocations.map((loc) => loc.lineNumber + 1));
-    var tokenPositions = <int>[];
-    for (var location in mappedLocations) {
-      if (jsLines.contains(location.jsLocation.line)) {
-        tokenPositions.add(location.tokenPos);
-      }
-    }
+    // Unlike the Dart VM, the token positions match exactly to the possible
+    // breakpoints. This is because the token positions are derived from the
+    // DDC source maps which Chrome also uses.
+    var tokenPositions = <int>[
+      for (var location in mappedLocations) location.tokenPos
+    ];
     tokenPositions.sort();
 
     final range = SourceReportRange(
@@ -461,7 +447,9 @@ function($argsString) {
   /// reload the inspector will get re-created.
   Future<void> _populateScriptCaches() async {
     var libraryUris = [for (var library in isolate.libraries) library.uri];
-    var scripts = await metadataProvider.scripts;
+    var scripts = await globalLoadStrategy
+        .metadataProviderFor(appConnection.request.entrypointPath)
+        .scripts;
     // For all the non-dart: libraries, find their parts and create scriptRefs
     // for them.
     var userLibraries = libraryUris.where((uri) => !uri.startsWith('dart:'));

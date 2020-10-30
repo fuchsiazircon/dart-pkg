@@ -27,7 +27,10 @@ class ModuleMetadataVersion {
   ///
   /// TODO(annagrin): create metadata package, make version the same as the
   /// metadata package version, automate updating with the package update
-  static const ModuleMetadataVersion current = ModuleMetadataVersion(1, 0, 0);
+  static const ModuleMetadataVersion current = ModuleMetadataVersion(2, 0, 0);
+
+  /// Previous version supported by the metadata reader
+  static const ModuleMetadataVersion previous = ModuleMetadataVersion(1, 0, 0);
 
   /// Current metadata version created by the reader
   String get version => '$majorVersion.$minorVersion.$patchVersion';
@@ -36,7 +39,7 @@ class ModuleMetadataVersion {
   ///
   /// The minor and patch version changes never remove any fields that current
   /// version supports, so the reader can create current metadata version from
-  /// any file created with a later reader, as long as the major version does
+  /// any file created with a later writer, as long as the major version does
   /// not change.
   bool isCompatibleWith(String version) {
     var parts = version.split('.');
@@ -67,22 +70,16 @@ class LibraryMetadata {
   /// Example package:path/path.dart
   final String importUri;
 
-  /// Library fileUri
-  ///
-  /// Example file:///path/to/path/path.dart
-  final String fileUri;
-
   /// All file uris from the library
   ///
   /// Can be relative paths to the directory of the fileUri
   final List<String> partUris;
 
-  LibraryMetadata(this.name, this.importUri, this.fileUri, this.partUris);
+  LibraryMetadata(this.name, this.importUri, this.partUris);
 
   LibraryMetadata.fromJson(Map<String, dynamic> json)
       : name = json['name'] as String,
         importUri = json['importUri'] as String,
-        fileUri = json['fileUri'] as String,
         partUris =
             List.castFrom<dynamic, String>(json['partUris'] as List<dynamic>);
 
@@ -90,7 +87,6 @@ class LibraryMetadata {
     return {
       'name': name,
       'importUri': importUri,
-      'fileUri': fileUri,
       'partUris': [...partUris]
     };
   }
@@ -150,9 +146,12 @@ class ModuleMetadata {
         closureName = json['closureName'] as String,
         sourceMapUri = json['sourceMapUri'] as String,
         moduleUri = json['moduleUri'] as String {
-    var fileVersion = json['version'] as String;
-    if (!ModuleMetadataVersion.current.isCompatibleWith(version)) {
-      throw Exception('Unsupported metadata version $fileVersion');
+    if (!ModuleMetadataVersion.current.isCompatibleWith(version) &&
+        !ModuleMetadataVersion.previous.isCompatibleWith(version)) {
+      throw Exception('Unsupported metadata version $version. '
+          '\n  Supported versions: '
+          '\n    ${ModuleMetadataVersion.current.version} '
+          '\n    ${ModuleMetadataVersion.previous.version}');
     }
 
     for (var l in json['libraries'] as List<dynamic>) {

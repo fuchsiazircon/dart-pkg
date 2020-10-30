@@ -13,6 +13,9 @@ class ExpressionCompilationResult {
   /// if compilation has failed
   /// [isError] true if compilation has failed, false otherwise
   ExpressionCompilationResult(this.result, this.isError);
+
+  @override
+  String toString() => 'result: $result, isError:$isError';
 }
 
 /// Interface to provide means of compiling expressions from dart to JavaScript
@@ -46,4 +49,11 @@ abstract class ExpressionCompiler {
       Map<String, String> jsFrameValues,
       String moduleName,
       String expression);
+
+  /// (Re)loads full dill files for changed modules.
+  ///
+  /// [modules]: moduleName -> full dill path
+  ///
+  /// [updateDependencies] is called during isolate creation.
+  Future<bool> updateDependencies(Map<String, String> modules);
 }

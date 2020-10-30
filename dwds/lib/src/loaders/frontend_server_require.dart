@@ -3,52 +3,49 @@
 // found in the LICENSE file.
 
 import '../../dwds.dart';
+import 'require.dart';
+import 'strategy.dart';
 
 /// Provides a [RequireStrategy] suitable for use with Frontend Server.
 class FrontendServerRequireStrategyProvider {
   final ReloadConfiguration _configuration;
-  final Iterable<String> _modules;
-  final _extension = '.lib.js';
+  final AssetReader _assetReader;
+  final Future<Map<String, String>> Function() _digestsProvider;
+
   RequireStrategy _requireStrategy;
 
-  FrontendServerRequireStrategyProvider(this._modules, this._configuration);
+  FrontendServerRequireStrategyProvider(
+      this._configuration, this._assetReader, this._digestsProvider);
 
   RequireStrategy get strategy => _requireStrategy ??= RequireStrategy(
         _configuration,
-        _extension,
         _moduleProvider,
-        _digestsProvider,
+        (_) => _digestsProvider(),
         _moduleForServerPath,
         _serverPathForModule,
+        _sourceMapPathForModule,
         _serverPathForAppUri,
+        _assetReader,
       );
 
-  Future<Map<String, String>> _digestsProvider(String entrypoint) async {
-    // TODO(grouma) - provide actual digests.
-    return {};
-  }
+  Future<Map<String, String>> _moduleProvider(
+          MetadataProvider metadataProvider) async =>
+      (await metadataProvider.moduleToModulePath).map((key, value) =>
+          MapEntry(key, relativizePath(removeJsExtension(value))));
 
-  Future<Map<String, String>> _moduleProvider(String entrypoint) async {
-    final modulePaths = <String, String>{};
-    for (var module in _modules) {
-      module = module.startsWith('/') ? module.substring(1) : module;
-      var name = module.replaceAll('.lib.js', '');
-      var path = module.replaceAll('.js', '');
-      modulePaths[name] = path;
-    }
-    return modulePaths;
-  }
+  Future<String> _moduleForServerPath(
+          MetadataProvider metadataProvider, String serverPath) async =>
+      (await metadataProvider.modulePathToModule)[serverPath];
 
-  String _moduleForServerPath(String serverPath) {
-    if (serverPath.endsWith('.lib.js')) {
-      serverPath =
-          serverPath.startsWith('/') ? serverPath.substring(1) : serverPath;
-      return serverPath.replaceAll('.lib.js', '');
-    }
-    return null;
-  }
+  Future<String> _serverPathForModule(
+          MetadataProvider metadataProvider, String module) async =>
+      (await metadataProvider.moduleToModulePath)[module] ?? '';
 
-  String _serverPathForModule(String module) => '$module.lib.js';
+  Future<String> _sourceMapPathForModule(
+      MetadataProvider metadataProvider, String module) async {
+    var path = (await metadataProvider.moduleToSourceMap)[module] ?? '';
+    return relativizePath(path);
+  }
 
   String _serverPathForAppUri(String appUri) {
     if (appUri.startsWith('org-dartlang-app:')) {

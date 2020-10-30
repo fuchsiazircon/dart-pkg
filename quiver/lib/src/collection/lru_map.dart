@@ -12,10 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-part of quiver.collection;
+import 'dart:collection';
 
-/// An implementation of a [Map] which has a maximum size and uses a (Least
-/// Recently Used)[http://en.wikipedia.org/wiki/Cache_algorithms#LRU] algorithm
+import 'package:quiver/iterables.dart' show GeneratingIterable;
+
+/// An implementation of a [Map] which has a maximum size and uses a [Least
+/// Recently Used](http://en.wikipedia.org/wiki/Cache_algorithms#LRU) algorithm
 /// to remove items from the [Map] when the [maximumSize] is reached and new
 /// items are added.
 ///
@@ -55,7 +57,7 @@ class LinkedLruHashMap<K, V> implements LruMap<K, V> {
   LinkedLruHashMap._fromMap(this._entries, {int maximumSize})
       // This pattern is used instead of a default value because we want to
       // be able to respect null values coming in from MapCache.lru.
-      : _maximumSize = firstNonNull(maximumSize, _DEFAULT_MAXIMUM_SIZE);
+      : _maximumSize = maximumSize ?? _DEFAULT_MAXIMUM_SIZE;
 
   static const _DEFAULT_MAXIMUM_SIZE = 100;
 

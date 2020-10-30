@@ -18,7 +18,6 @@ import '../debugging/execution_context.dart';
 import '../debugging/inspector.dart';
 import '../debugging/instance.dart';
 import '../debugging/location.dart';
-import '../debugging/metadata/provider.dart';
 import '../debugging/modules.dart';
 import '../debugging/remote_debugger.dart';
 import '../loaders/strategy.dart';
@@ -65,8 +64,6 @@ class ChromeProxyService implements VmServiceInterface {
 
   final Locations _locations;
 
-  final MetadataProvider _metadataProvider;
-
   final Modules _modules;
 
   final _debuggerCompleter = Completer<Debugger>();
@@ -83,7 +80,9 @@ class ChromeProxyService implements VmServiceInterface {
   final _disabledBreakpoints = <Breakpoint>{};
   final _previousBreakpoints = <Breakpoint>{};
 
-  final LogWriter _logWriter;
+  final _logger = Logger('ChromeProxyService');
+
+  final ExpressionCompiler _compiler;
   ExpressionEvaluator _expressionEvaluator;
 
   ChromeProxyService._(
@@ -91,21 +90,23 @@ class ChromeProxyService implements VmServiceInterface {
     this.uri,
     this._assetReader,
     this.remoteDebugger,
-    this._metadataProvider,
     this._modules,
     this._locations,
     this.executionContext,
-    this._logWriter,
+    this._compiler,
   ) {
-    _debuggerCompleter.complete(Debugger.create(
+    var debugger = Debugger.create(
       remoteDebugger,
       _streamNotify,
       appInspectorProvider,
       _assetReader,
-      _modules,
       _locations,
       uri,
-    ));
+    );
+    _expressionEvaluator = _compiler == null
+        ? null
+        : ExpressionEvaluator(debugger, _locations, _modules, _compiler);
+    _debuggerCompleter.complete(debugger);
   }
 
   static Future<ChromeProxyService> create(
@@ -113,9 +114,7 @@ class ChromeProxyService implements VmServiceInterface {
       String tabUrl,
       AssetReader assetReader,
       LoadStrategy loadStrategy,
-      MetadataProvider metadataProvider,
       AppConnection appConnection,
-      LogWriter logWriter,
       ExecutionContext executionContext,
       ExpressionCompiler expressionCompiler) async {
     final vm = VM(
@@ -125,31 +124,43 @@ class ChromeProxyService implements VmServiceInterface {
       version: Platform.version,
       isolates: [],
       isolateGroups: [],
+      systemIsolates: [],
+      systemIsolateGroups: [],
       targetCPU: 'Web',
       hostCPU: 'DWDS',
       architectureBits: -1,
       pid: -1,
     );
 
-    var modules = Modules(metadataProvider, tabUrl);
+    var modules = Modules(tabUrl);
     var locations = Locations(assetReader, modules, tabUrl);
-    var service = ChromeProxyService._(vm, tabUrl, assetReader, remoteDebugger,
-        metadataProvider, modules, locations, executionContext, logWriter);
+    var service = ChromeProxyService._(
+      vm,
+      tabUrl,
+      assetReader,
+      remoteDebugger,
+      modules,
+      locations,
+      executionContext,
+      expressionCompiler,
+    );
     unawaited(service.createIsolate(appConnection));
-    await service.createEvaluator(expressionCompiler);
     return service;
   }
 
-  /// Creates expression evaluator to use in [evaluateInFrame]
-  ///
-  /// Expression evaluation is only supported with scenarios that
-  /// provide non-null [ExpressionCompiler] to [create].
-  /// Otherwise [evaluateInFrame] will throw unsupported exception.
-  Future<void> createEvaluator(ExpressionCompiler compiler) async {
-    _expressionEvaluator = compiler == null
-        ? null
-        : ExpressionEvaluator(
-            await _debugger, _locations, _modules, compiler, _logWriter);
+  /// Initializes metdata in [Locations], [Modules], and [ExpressionCompiler].
+  Future<void> _initializeEntrypoint(String entrypoint) async {
+    _locations.initialize(entrypoint);
+    _modules.initialize(entrypoint);
+    var metadataProvider = globalLoadStrategy.metadataProviderFor(entrypoint);
+    var modules = await metadataProvider.moduleToModulePath;
+    var dependencies = <String, String>{};
+    for (var module in modules.keys) {
+      var serverPath =
+          await globalLoadStrategy.serverPathForModule(entrypoint, module);
+      dependencies[module] = serverPath.replaceAll('.js', '.full.dill');
+    }
+    await _compiler?.updateDependencies(dependencies);
   }
 
   /// Creates a new isolate.
@@ -163,15 +174,12 @@ class ChromeProxyService implements VmServiceInterface {
           'Cannot create multiple isolates for the same app');
     }
 
-    _locations.clearCache();
+    await _initializeEntrypoint(appConnection.request.entrypointPath);
 
-    await _metadataProvider.initialize(appConnection.request.entrypointPath);
-    _modules.initialize();
     (await _debugger).notifyPausedAtStart();
     _inspector = await AppInspector.initialize(
       appConnection,
       remoteDebugger,
-      _metadataProvider,
       _assetReader,
       _locations,
       uri,
@@ -241,7 +249,7 @@ class ChromeProxyService implements VmServiceInterface {
     _inspector = null;
     _previousBreakpoints.clear();
     _previousBreakpoints.addAll(isolate.breakpoints);
-    _consoleSubscription.cancel();
+    _consoleSubscription?.cancel();
     _consoleSubscription = null;
   }
 
@@ -334,9 +342,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     if (_expressionEvaluator != null) {
       var isolate = _inspector?.isolate;
       if (isolate?.id != isolateId) {
-        // TODO: Throw an RPC error here.
-        throw ArgumentError.value(
-            isolateId, 'isolateId', 'Unrecognized isolate id');
+        throw RPCError('evaluateInFrame', RPCError.kInvalidParams,
+            'Unrecognized isolate id: $isolateId. Supported isolate: ${isolate.id}');
       }
 
       try {
@@ -347,13 +354,10 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
         // and reference errors from JavaScript evaluation in chrome
         if (result.type.contains('Error')) {
           if (!result.type.startsWith('CompilationError')) {
-            _logWriter(
-                Level.WARNING,
-                'Failed to evaluate expression \'$expression\': '
+            _logger.warning('Failed to evaluate expression \'$expression\': '
                 '${result.type}: ${result.value}.');
-            _logWriter(
-                Level.INFO,
-                'Please follow instructions at '
+
+            _logger.info('Please follow instructions at '
                 'https://github.com/dart-lang/webdev/issues/956 '
                 'to file a bug.');
           }
@@ -367,21 +371,17 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       } catch (e, s) {
         // Handle errors that throw exceptions, such as invalid JavaScript
         // generated by the expression evaluator
-        _logWriter(
-            Level.WARNING, 'Failed to evaluate expression \'$expression\'. ');
-        _logWriter(
-            Level.INFO,
-            'Please follow instructions at '
+        _logger.warning('Failed to evaluate expression \'$expression\'. ');
+        _logger.info('Please follow instructions at '
             'https://github.com/dart-lang/webdev/issues/956 '
             'to file a bug.');
-        _logWriter(Level.INFO, '$e:$s');
+        _logger.info('$e:$s');
         return ErrorRef(kind: 'error', message: '<unknown>', id: createId());
       }
     }
 
-    // TODO: Change this to a RPC error.
-    throw UnimplementedError(
-        'Expression evaluation is not supported for this configuration');
+    throw RPCError('evaluateInFrame', RPCError.kInvalidRequest,
+        'Expression evaluation is not supported for this configuration.');
   }
 
   @override
@@ -816,22 +816,6 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future<ClientName> getClientName() {
-    return _rpcNotSupportedFuture('getClientName');
-  }
-
-  @override
-  Future<Success> setClientName(String name) {
-    return _rpcNotSupportedFuture('setClientName');
-  }
-
-  @override
-  Future<Success> requirePermissionToResume(
-      {bool onPauseStart, bool onPauseReload, bool onPauseExit}) {
-    return _rpcNotSupportedFuture('requirePermissionToResume');
-  }
-
-  @override
   Future<ProtocolList> getSupportedProtocols() async {
     var version = semver.Version.parse(vmServiceVersion);
     return ProtocolList(protocols: [
@@ -852,8 +836,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   static RPCError _rpcNotSupported(String method) {
-    return RPCError(
-        method, RPCError.kMethodNotFound, 'Not supported on web devices');
+    return RPCError(method, RPCError.kMethodNotFound,
+        '$method: Not supported on web devices');
   }
 
   static Future<T> _rpcNotSupportedFuture<T>(String method) {
@@ -863,10 +847,6 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<ProcessMemoryUsage> getProcessMemoryUsage() =>
       _rpcNotSupportedFuture('getProcessMemoryUsage');
-
-  @override
-  Future<WebSocketTarget> getWebSocketTarget() =>
-      _rpcNotSupportedFuture('getWebSocketTarget');
 }
 
 /// The `type`s of [ConsoleAPIEvent]s that are treated as `stderr` logs.

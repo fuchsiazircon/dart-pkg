@@ -4,9 +4,24 @@
 
 import 'dart:convert';
 
+import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 
+import '../../dwds.dart';
 import 'strategy.dart';
+
+String relativizePath(String path) =>
+    path.startsWith('/') ? path.substring(1) : path;
+
+String removeJsExtension(String path) =>
+    path.endsWith('.js') ? p.withoutExtension(path) : path;
+
+String addJsExtension(String path) => '$path.js';
+
+// web/main.ddc.js -> main.ddc.js
+// packages/test/test.dart.js -> packages/test/test.dart.js
+String stripTopLevelDirectory(String path) =>
+    path.startsWith('packages') ? path : path.split('/').skip(1).join('/');
 
 /// JavaScript snippet to determine the base URL of the current path.
 const _baseUrlScript = '''
@@ -39,9 +54,6 @@ class RequireStrategy extends LoadStrategy {
   @override
   final ReloadConfiguration reloadConfiguration;
 
-  /// The module extension without .js, e.g. `.ddc`.
-  final String _moduleExtension;
-
   final String _requireDigestsPath = r'$requireDigestsPath';
 
   /// Returns a map of module name to corresponding server path (excluding .js)
@@ -52,7 +64,8 @@ class RequireStrategy extends LoadStrategy {
   ///   web/main -> main.ddc
   ///   packages/path/path -> packages/path/path.ddc
   ///
-  final Future<Map<String, String>> Function(String entrypoint) _moduleProvider;
+  final Future<Map<String, String>> Function(MetadataProvider metadataProvider)
+      _moduleProvider;
 
   /// Returns a map of module name to corresponding digest value.
   ///
@@ -61,7 +74,7 @@ class RequireStrategy extends LoadStrategy {
   ///   web/main -> 8363b363f74b41cac955024ab8b94a3f
   ///   packages/path/path -> d348c2a4647e998011fe305f74f22961
   ///
-  final Future<Map<String, String>> Function(String entrypoint)
+  final Future<Map<String, String>> Function(MetadataProvider metadataProvider)
       _digestsProvider;
 
   /// Returns the module for the corresponding server path.
@@ -70,7 +83,8 @@ class RequireStrategy extends LoadStrategy {
   ///
   /// /packages/path/path.ddc.js -> packages/path/path
   ///
-  final String Function(String sourcePath) _moduleForServerPath;
+  final Future<String> Function(MetadataProvider provider, String sourcePath)
+      _moduleForServerPath;
 
   /// Returns the server path for the provided module.
   ///
@@ -78,7 +92,17 @@ class RequireStrategy extends LoadStrategy {
   ///
   ///   web/main -> main.ddc.js
   ///
-  final String Function(String module) _serverPathForModule;
+  final Future<String> Function(MetadataProvider provider, String module)
+      _serverPathForModule;
+
+  /// Returns the source map path for the provided module.
+  ///
+  /// For example:
+  ///
+  ///   web/main -> main.ddc.js.map
+  ///
+  final Future<String> Function(MetadataProvider provider, String module)
+      _sourceMapPathForModule;
 
   /// Returns the server path for the app uri.
   ///
@@ -92,19 +116,22 @@ class RequireStrategy extends LoadStrategy {
 
   RequireStrategy(
     this.reloadConfiguration,
-    this._moduleExtension,
     this._moduleProvider,
     this._digestsProvider,
     this._moduleForServerPath,
     this._serverPathForModule,
+    this._sourceMapPathForModule,
     this._serverPathForAppUri,
-  );
+    AssetReader assetReader,
+  ) : super(assetReader);
 
   @override
   Handler get handler => (request) async {
         if (request.url.path.endsWith(_requireDigestsPath)) {
-          var digests =
-              await _digestsProvider(request.url.queryParameters['entrypoint']);
+          var metadataProvider =
+              metadataProviderFor(request.url.queryParameters['entrypoint']);
+          if (metadataProvider == null) return null;
+          var digests = await _digestsProvider(metadataProvider);
           return Response.ok(json.encode(digests));
         }
         return null;
@@ -176,19 +203,24 @@ requirejs.onResourceLoad = function (context, map, depArray) {
       'window.\$requireLoader.forceLoadModule("$clientScript");\n';
 
   Future<String> _requireLoaderSetup(String entrypoint) async {
-    var modulePaths = await _moduleProvider(entrypoint);
+    var metadataProvider = metadataProviderFor(entrypoint);
+    var modulePaths = await _moduleProvider(metadataProvider);
+    var moduleNames =
+        modulePaths.map((key, value) => MapEntry<String, String>(value, key));
     return '''
 $_baseUrlScript
 let modulePaths = ${const JsonEncoder.withIndent(" ").convert(modulePaths)};
+let moduleNames = ${const JsonEncoder.withIndent(" ").convert(moduleNames)};
 if(!window.\$requireLoader) {
    window.\$requireLoader = {
      digestsPath: '$_requireDigestsPath?entrypoint=$entrypoint',
      // Used in package:build_runner/src/server/build_updates_client/hot_reload_client.dart
      moduleParentsGraph: new Map(),
      moduleLoadingErrorCallbacks: new Map(),
-     forceLoadModule: function (moduleName, callback, onError) {
-       if (moduleName.endsWith('$_moduleExtension')) {
-         moduleName = moduleName.substring(0, moduleName.length - ${_moduleExtension.length});
+     forceLoadModule: function (modulePath, callback, onError) {
+       let moduleName = moduleNames[modulePath];
+       if (moduleName == null) {
+         moduleName = modulePath;
        }
        if (typeof onError != 'undefined') {
          var errorCallbacks = \$requireLoader.moduleLoadingErrorCallbacks;
@@ -214,11 +246,22 @@ if(!window.\$requireLoader) {
   }
 
   @override
-  String moduleForServerPath(String serverPath) =>
-      _moduleForServerPath(serverPath);
+  Future<String> moduleForServerPath(String entrypoint, String serverPath) {
+    var metadataProvider = metadataProviderFor(entrypoint);
+    return _moduleForServerPath(metadataProvider, serverPath);
+  }
 
   @override
-  String serverPathForModule(String module) => _serverPathForModule(module);
+  Future<String> serverPathForModule(String entrypoint, String module) {
+    var metadataProvider = metadataProviderFor(entrypoint);
+    return _serverPathForModule(metadataProvider, module);
+  }
+
+  @override
+  Future<String> sourceMapPathForModule(String entrypoint, String module) {
+    var metadataProvider = metadataProviderFor(entrypoint);
+    return _sourceMapPathForModule(metadataProvider, module);
+  }
 
   @override
   String serverPathForAppUri(String appUri) => _serverPathForAppUri(appUri);

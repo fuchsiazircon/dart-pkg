@@ -1,3 +1,56 @@
+## 0.9.3+4
+* Do not try to launch Chrome by default when running the server in `--machine` mode
+* Prevent exceptions launching Chrome from terminate the server
+
+## 0.9.3+3
+* Remove flutter dependency from devtools_shared
+
+## 0.9.3+2
+* Fix a bug causing "null" statuses in the Network profiler
+
+## 0.9.3+1
+* Added meta dependency to devtools_shared
+* Group GC events together in the timeline
+* Restore http logging state after hot restart
+* Cleanup for DevTools dialogs
+
+## 0.9.3
+* Add search to the Network profiler [#2333](https://github.com/flutter/devtools/pull/2333)
+* Add filtering to the Network profiler [#2340](https://github.com/flutter/devtools/pull/2340)
+* Fix timeline rendering issue for async instant events [#2342](https://github.com/flutter/devtools/pull/2342)
+* Display call graph and dominator tree for diffs in app size tool [#2344](https://github.com/flutter/devtools/pull/2344)
+* Fix NPE in banner messages [#2358](https://github.com/flutter/devtools/pull/2358)
+* Add "Dart DevTools" window title to web app [#2359](https://github.com/flutter/devtools/pull/2359)
+* Rename "code size tool" to "app size tool" [#2365](https://github.com/flutter/devtools/pull/2365)
+* Add search to Performance page CPU profiler [#2368](https://github.com/flutter/devtools/pull/2368)
+* Fix analytics bug giving the incorrect value for "first run" [#2369](https://github.com/flutter/devtools/pull/2369)
+* Collect RasterCache estimates from the Flutter engine in the Memory profiler [#2371](https://github.com/flutter/devtools/pull/2371)
+* Display HTTP and HTTPS response bodies in the Network profiler [#2374](https://github.com/flutter/devtools/pull/2374)
+* Pause should still record memory stats just not update charts [#2382](https://github.com/flutter/devtools/pull/2382)
+* Simplify the debugger's libraries view [#2386](https://github.com/flutter/devtools/pull/2386)
+* Make inspector polyfill compatible with both null safe and legacy Flutter [#2387](https://github.com/flutter/devtools/pull/2387)
+* Fixed RSS plotting and plotting RasterCache data [#2389](https://github.com/flutter/devtools/pull/2389)
+
+## 0.9.2
+* Fix a bug causing extra evaluation for primitive values
+* Fix an issue handling google3: paths [#2288](https://github.com/flutter/devtools/pull/2288)
+* Update dependencies to use package:vm_service 5.0.0+1
+
+## 0.9.1
+* Add opt-in for feature usage reporting
+* Add Code Size Debugging Tools to DevTools
+* Use MIME types for http requests in the Network profiler
+
+## 0.9.0
+* Add search functionality to Timeline flame chart [#2164](https://github.com/flutter/devtools/pull/2164)
+* Add socket profiling to Network page [#2191](https://github.com/flutter/devtools/pull/2191)
+* Support multiple memory snapshots and support automatic snapshots [#2105](https://github.com/flutter/devtools/pull/2105)
+* Add memory events pane and support for tracking # allocations of each class without a full snapshot [#2166](https://github.com/flutter/devtools/pull/2166)
+* Replace heatmap with treemap on the memory page [#2131](https://github.com/flutter/devtools/pull/2131)
+* Have the cmd-p keybinding toggle the libraries debugger pane [#2187](https://github.com/flutter/devtools/pull/2187)
+* Add support for non-primitive map keys [#2154](https://github.com/flutter/devtools/pull/2154)
+* Add tooltips to list items in the Debugger Libraries pane [#2167](https://github.com/flutter/devtools/pull/2167)
+
 ## 0.8.0+1
 * Build with fix for canvas kit crasher
 

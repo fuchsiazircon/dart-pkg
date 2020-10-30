@@ -4,16 +4,17 @@
 
 part of protobuf;
 
-typedef void FrozenMessageErrorHandler(String messageName, [String methodName]);
+typedef FrozenMessageErrorHandler = void Function(String messageName,
+    [String methodName]);
 
 void defaultFrozenMessageModificationHandler(String messageName,
     [String methodName]) {
   if (methodName != null) {
     throw UnsupportedError(
-        "Attempted to call $methodName on a read-only message ($messageName)");
+        'Attempted to call $methodName on a read-only message ($messageName)');
   }
   throw UnsupportedError(
-      "Attempted to change a read-only message ($messageName)");
+      'Attempted to change a read-only message ($messageName)');
 }
 
 /// Invoked when an attempt is made to modify a frozen message.
@@ -23,8 +24,23 @@ void defaultFrozenMessageModificationHandler(String messageName,
 ///
 /// If the handler returns normally, the modification is allowed, and execution
 /// proceeds as if the message was writable.
-FrozenMessageErrorHandler frozenMessageModificationHandler =
+FrozenMessageErrorHandler _frozenMessageModificationHandler =
     defaultFrozenMessageModificationHandler;
+FrozenMessageErrorHandler get frozenMessageModificationHandler =>
+    _frozenMessageModificationHandler;
+set frozenMessageModificationHandler(FrozenMessageErrorHandler value) {
+  _hashCodesCanBeMemoized = false;
+  _frozenMessageModificationHandler = value;
+}
+
+/// Indicator for whether the FieldSet hashCodes can be memoized.
+///
+/// HashCode memoization relies on the [defaultFrozenMessageModificationHandler]
+/// behavior--that is, after freezing, field set values can't ever be changed.
+/// This keeps track of whether an application has ever modified the
+/// [FrozenMessageErrorHandler] used, not allowing hashCodes to be memoized if
+/// it ever changed.
+bool _hashCodesCanBeMemoized = true;
 
 /// All the data in a GeneratedMessage.
 ///
@@ -35,7 +51,6 @@ class _FieldSet {
   final GeneratedMessage _message;
   final BuilderInfo _meta;
   final EventPlugin _eventPlugin;
-  bool _isReadOnly = false;
 
   /// The value of each non-extension field in a fixed-length array.
   /// The index of a field can be found in [FieldInfo.index].
@@ -48,23 +63,52 @@ class _FieldSet {
   /// Contains all the unknown fields, or null if there aren't any.
   UnknownFieldSet _unknownFields;
 
+  /// Encodes whether `this` has been frozen, and if so, also memoizes the
+  /// hash code.
+  ///
+  /// Will always be a `bool` or `int`.
+  ///
+  /// If the message is mutable: `false`
+  /// If the message is frozen and no hash code has been computed: `true`
+  /// If the message is frozen and a hash code has been computed: the hash
+  /// code as an `int`.
+  Object _frozenState = false;
+
+  /// Returns the value of [_frozenState] as if it were a boolean indicator
+  /// for whether `this` is read-only (has been frozen).
+  ///
+  /// If the value is not a `bool`, then it must contain the memoized hash code
+  /// value, in which case the proto must be read-only.
+  bool get _isReadOnly => _frozenState is bool ? _frozenState : true;
+
+  /// Returns the value of [_frozenState] if it contains the pre-computed value
+  /// of the hashCode for the frozen field sets.
+  ///
+  /// Computing the hashCode of a proto object can be very expensive for large
+  /// protos. Frozen protos don't allow any mutations, which means the contents
+  /// of the field set should be stable.
+  ///
+  /// If [_frozenState] contains a boolean, the hashCode hasn't been memoized,
+  /// so it will return null.
+  int get _memoizedHashCode => _frozenState is int ? _frozenState : null;
+
   // Maps a oneof decl index to the tag number which is currently set. If the
   // index is not present, the oneof field is unset.
   final Map<int, int> _oneofCases;
 
   _FieldSet(this._message, BuilderInfo meta, this._eventPlugin)
-      : this._meta = meta,
+      : _meta = meta,
         _values = _makeValueList(meta.byIndex.length),
         _oneofCases = meta.oneofs.isEmpty ? null : <int, int>{};
 
-  static _makeValueList(int length) {
+  static List _makeValueList(int length) {
     if (length == 0) return _zeroList;
     return List(length);
   }
 
   // Use a fixed length list and not a constant list to ensure that _values
   // always has the same implementation type.
-  static List _zeroList = List(0);
+  static final List _zeroList = List(0);
 
   // Metadata about multiple fields
 
@@ -109,7 +153,7 @@ class _FieldSet {
   FieldInfo _ensureInfo(int tagNumber) {
     var fi = _getFieldInfoOrNull(tagNumber);
     if (fi != null) return fi;
-    throw ArgumentError("tag $tagNumber not defined in $_messageName");
+    throw ArgumentError('tag $tagNumber not defined in $_messageName');
   }
 
   /// Returns the FieldInfo for a regular or extension field.
@@ -122,7 +166,7 @@ class _FieldSet {
 
   void _markReadOnly() {
     if (_isReadOnly) return;
-    _isReadOnly = true;
+    _frozenState = true;
     for (var field in _meta.sortedByTag) {
       if (field.isRepeated) {
         final entries = _values[field.index];
@@ -164,7 +208,7 @@ class _FieldSet {
   /// Works for both extended and non-extended fields.
   /// Creates repeated fields (unless read-only).
   /// Suitable for public API.
-  _getField(int tagNumber) {
+  dynamic _getField(int tagNumber) {
     var fi = _nonExtensionInfo(tagNumber);
     if (fi != null) {
       var value = _values[fi.index];
@@ -177,10 +221,10 @@ class _FieldSet {
         return _extensions._getFieldOrDefault(fi);
       }
     }
-    throw ArgumentError("tag $tagNumber not defined in $_messageName");
+    throw ArgumentError('tag $tagNumber not defined in $_messageName');
   }
 
-  _getDefault(FieldInfo fi) {
+  dynamic _getDefault(FieldInfo fi) {
     if (!fi.isRepeated) return fi.makeDefault();
     if (_isReadOnly) return fi.readonlyDefault;
 
@@ -217,7 +261,7 @@ class _FieldSet {
     return value;
   }
 
-  _getFieldOrNullByTag(int tagNumber) {
+  dynamic _getFieldOrNullByTag(int tagNumber) {
     var fi = _getFieldInfoOrNull(tagNumber);
     if (fi == null) return null;
     return _getFieldOrNull(fi);
@@ -227,7 +271,7 @@ class _FieldSet {
   ///
   /// Works for both extended and non-extend fields.
   /// Works for both repeated and non-repeated fields.
-  _getFieldOrNull(FieldInfo fi) {
+  dynamic _getFieldOrNull(FieldInfo fi) {
     if (fi.index != null) return _values[fi.index];
     if (!_hasExtensions) return null;
     return _extensions._getFieldOrNull(fi);
@@ -252,7 +296,7 @@ class _FieldSet {
         _oneofCases.remove(_meta.oneofs[fi.tagNumber]);
       }
 
-      int oneofIndex = _meta.oneofs[fi.tagNumber];
+      var oneofIndex = _meta.oneofs[fi.tagNumber];
       if (oneofIndex != null) _oneofCases[oneofIndex] = 0;
       return;
     }
@@ -279,7 +323,7 @@ class _FieldSet {
     var fi = _nonExtensionInfo(tagNumber);
     if (fi == null) {
       if (!_hasExtensions) {
-        throw ArgumentError("tag $tagNumber not defined in $_messageName");
+        throw ArgumentError('tag $tagNumber not defined in $_messageName');
       }
       _extensions._setField(tagNumber, value);
       return;
@@ -344,8 +388,8 @@ class _FieldSet {
 
   /// Sets a non-extended field and fires events.
   void _setNonExtensionFieldUnchecked(FieldInfo fi, value) {
-    int tag = fi.tagNumber;
-    int oneofIndex = _meta.oneofs[tag];
+    var tag = fi.tagNumber;
+    var oneofIndex = _meta.oneofs[tag];
     if (oneofIndex != null) {
       _clearField(_oneofCases[oneofIndex]);
       _oneofCases[oneofIndex] = tag;
@@ -468,9 +512,7 @@ class _FieldSet {
   /// The implementation of a generated getter for Int64 fields.
   Int64 _$getI64(int index) {
     var value = _values[index];
-    if (value == null) {
-      value = _getDefault(_nonExtensionInfoByIndex(index));
-    }
+    value ??= _getDefault(_nonExtensionInfoByIndex(index));
     Int64 result = value;
     return result;
   }
@@ -498,8 +540,8 @@ class _FieldSet {
     if (_hasObservers) {
       _eventPlugin.beforeSetField(_nonExtensionInfoByIndex(index), value);
     }
-    int tag = _meta.byIndex[index].tagNumber;
-    int oneofIndex = _meta.oneofs[tag];
+    var tag = _meta.byIndex[index].tagNumber;
+    var oneofIndex = _meta.oneofs[tag];
 
     if (oneofIndex != null) {
       _clearField(_oneofCases[oneofIndex]);
@@ -528,7 +570,7 @@ class _FieldSet {
         }
       }
       if (_hasExtensions) {
-        for (int key in _extensions._tagNumbers) {
+        for (var key in _extensions._tagNumbers) {
           var fi = _extensions._getInfoOrNull(key);
           _eventPlugin.beforeClearField(fi);
         }
@@ -592,7 +634,14 @@ class _FieldSet {
   ///
   /// The hash may change when any field changes (recursively).
   /// Therefore, protobufs used as map keys shouldn't be changed.
+  ///
+  /// If the protobuf contents have been frozen, and the
+  /// [FrozenMessageErrorHandler] has not been changed from the default
+  /// behavior, the hashCode can be memoized to speed up performance.
   int get _hashCode {
+    if (_hashCodesCanBeMemoized && _memoizedHashCode != null) {
+      return _memoizedHashCode;
+    }
     // Hashes the value of one field (recursively).
     int hashField(int hash, FieldInfo fi, value) {
       if (value is List && value.isEmpty) {
@@ -600,7 +649,11 @@ class _FieldSet {
       }
 
       hash = _HashUtils._combine(hash, fi.tagNumber);
-      if (!_isEnum(fi.type)) {
+      if (_isBytes(fi.type)) {
+        // Bytes are represented as a List<int> (Usually with byte-data).
+        // We special case that to match our equality semantics.
+        hash = _HashUtils._combine(hash, _HashUtils._hashObjects(value));
+      } else if (!_isEnum(fi.type)) {
         hash = _HashUtils._combine(hash, value.hashCode);
       } else if (fi.isRepeated) {
         hash = _HashUtils._hashObjects(value.map((enm) => enm.value));
@@ -629,12 +682,16 @@ class _FieldSet {
     }
 
     // Hash with descriptor.
-    int hash = _HashUtils._combine(0, _meta.hashCode);
+    var hash = _HashUtils._combine(0, _meta.hashCode);
     // Hash with fields.
     hash = hashEachField(hash);
     // Hash with unknown fields.
     if (_hasUnknownFields) {
       hash = _HashUtils._combine(hash, _unknownFields.hashCode);
+    }
+
+    if (_isReadOnly && _hashCodesCanBeMemoized) {
+      _frozenState = hash;
     }
     return hash;
   }
@@ -699,13 +756,13 @@ class _FieldSet {
     // this case, we can merge the non-extension fields without field lookups or
     // validation checks.
 
-    for (FieldInfo fi in other._infosSortedByTag) {
+    for (var fi in other._infosSortedByTag) {
       var value = other._values[fi.index];
       if (value != null) _mergeField(fi, value, isExtension: false);
     }
     if (other._hasExtensions) {
       var others = other._extensions;
-      for (int tagNumber in others._tagNumbers) {
+      for (var tagNumber in others._tagNumbers) {
         var extension = others._getInfoOrNull(tagNumber);
         var value = others._getFieldOrNull(extension);
         _mergeField(extension, value, isExtension: true);
@@ -718,17 +775,17 @@ class _FieldSet {
   }
 
   void _mergeField(FieldInfo otherFi, fieldValue, {bool isExtension}) {
-    int tagNumber = otherFi.tagNumber;
+    var tagNumber = otherFi.tagNumber;
 
     // Determine the FieldInfo to use.
     // Don't allow regular fields to be overwritten by extensions.
-    FieldInfo fi = _nonExtensionInfo(tagNumber);
+    var fi = _nonExtensionInfo(tagNumber);
     if (fi == null && isExtension) {
       // This will overwrite any existing extension field info.
       fi = otherFi;
     }
 
-    bool mustClone = _isGroupOrMessage(otherFi.type);
+    var mustClone = _isGroupOrMessage(otherFi.type);
 
     if (fi.isMapField) {
       MapFieldInfo f = fi;
@@ -736,7 +793,7 @@ class _FieldSet {
       PbMap map = f._ensureMapField(this);
       if (mustClone) {
         for (MapEntry entry in fieldValue.entries) {
-          map[entry.key] = _cloneMessage(entry.value);
+          map[entry.key] = (entry.value as GeneratedMessage).deepCopy();
         }
       } else {
         map.addAll(fieldValue);
@@ -749,8 +806,8 @@ class _FieldSet {
         // fieldValue must be a PbListBase of GeneratedMessage.
         PbListBase<GeneratedMessage> pbList = fieldValue;
         var repeatedFields = fi._ensureRepeatedField(this);
-        for (int i = 0; i < pbList.length; ++i) {
-          repeatedFields.add(_cloneMessage(pbList[i]));
+        for (var i = 0; i < pbList.length; ++i) {
+          repeatedFields.add(pbList[i].deepCopy());
         }
       } else {
         // fieldValue must be at least a PbListBase.
@@ -766,7 +823,7 @@ class _FieldSet {
           : _values[fi.index];
 
       if (currentFi == null) {
-        fieldValue = _cloneMessage(fieldValue);
+        fieldValue = (fieldValue as GeneratedMessage).deepCopy();
       } else {
         fieldValue = currentFi..mergeFromMessage(fieldValue);
       }
@@ -779,13 +836,6 @@ class _FieldSet {
       _setNonExtensionFieldUnchecked(fi, fieldValue);
     }
   }
-
-  // This function is declared as a static method rather than an in-place
-  // closure since dart2js does not currently hoist closures with no captured
-  // variables (See http://dartbug.com/26932), and dart2js will inline this
-  // version at the direct call site.
-  static GeneratedMessage _cloneMessage(GeneratedMessage message) =>
-      message.clone();
 
   // Error-checking
 
@@ -837,8 +887,8 @@ class _FieldSet {
   /// Map fields and repeated fields are copied.
   void _shallowCopyValues(_FieldSet original) {
     _values.setRange(0, original._values.length, original._values);
-    for (int index = 0; index < _meta.byIndex.length; index++) {
-      FieldInfo fieldInfo = _meta.byIndex[index];
+    for (var index = 0; index < _meta.byIndex.length; index++) {
+      var fieldInfo = _meta.byIndex[index];
       if (fieldInfo.isMapField) {
         PbMap map = _values[index];
         if (map != null) {

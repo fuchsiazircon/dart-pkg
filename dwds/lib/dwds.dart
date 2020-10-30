@@ -21,14 +21,16 @@ import 'src/readers/asset_reader.dart';
 import 'src/servers/devtools.dart';
 import 'src/servers/extension_backend.dart';
 import 'src/services/expression_compiler.dart';
-import 'src/utilities/shared.dart';
 
 export 'src/connections/app_connection.dart' show AppConnection;
 export 'src/connections/debug_connection.dart' show DebugConnection;
+export 'src/debugging/metadata/provider.dart' show MetadataProvider;
 export 'src/handlers/dev_handler.dart' show AppConnectionException;
 export 'src/handlers/socket_connections.dart';
 export 'src/loaders/build_runner_require.dart'
     show BuildRunnerRequireStrategyProvider;
+export 'src/loaders/frontend_server_require.dart'
+    show FrontendServerRequireStrategyProvider;
 export 'src/loaders/legacy.dart' show LegacyStrategy;
 export 'src/loaders/require.dart' show RequireStrategy;
 export 'src/loaders/strategy.dart' show LoadStrategy, ReloadConfiguration;
@@ -39,22 +41,27 @@ export 'src/readers/proxy_server_asset_reader.dart' show ProxyServerAssetReader;
 export 'src/services/chrome_proxy_service.dart' show ChromeDebugException;
 export 'src/services/expression_compiler.dart'
     show ExpressionCompilationResult, ExpressionCompiler;
+export 'src/services/expression_compiler_service.dart'
+    show ExpressionCompilerService;
 
 typedef ConnectionProvider = Future<ChromeConnection> Function();
 typedef UrlEncoder = Future<String> Function(String url);
 
 /// The Dart Web Debug Service.
 class Dwds {
+  static final _logger = Logger('DWDS');
   final Middleware middleware;
   final Handler handler;
   final DevTools _devTools;
   final DevHandler _devHandler;
+  final AssetReader _assetReader;
   final bool _enableDebugging;
 
   Dwds._(
     this.middleware,
     this._devTools,
     this._devHandler,
+    this._assetReader,
     this._enableDebugging,
   ) : handler = _devHandler.handler;
 
@@ -66,6 +73,7 @@ class Dwds {
   Future<void> stop() async {
     await _devTools?.close();
     await _devHandler.close();
+    await _assetReader.close();
   }
 
   Future<DebugConnection> debugConnection(AppConnection appConnection) async {
@@ -81,18 +89,16 @@ class Dwds {
     @required ConnectionProvider chromeConnection,
     @required LoadStrategy loadStrategy,
     @required bool enableDebugging,
+    // TODO(annagrin): make expressionCompiler argument required
+    // [issue 881](https://github.com/dart-lang/webdev/issues/881)
+    ExpressionCompiler expressionCompiler,
     bool enableDebugExtension,
     String hostname,
     bool useSseForDebugProxy,
     bool useSseForDebugBackend,
     bool serveDevTools,
-    LogWriter logWriter,
-    bool verbose,
     UrlEncoder urlEncoder,
-    bool useFileProvider = false,
-    // TODO(annagrin): make expressionCompiler argument required
-    // [issue 881](https://github.com/dart-lang/webdev/issues/881)
-    ExpressionCompiler expressionCompiler,
+    bool spawnDds = true,
   }) async {
     hostname ??= 'localhost';
     enableDebugging ??= true;
@@ -100,8 +106,6 @@ class Dwds {
     useSseForDebugProxy ??= true;
     useSseForDebugBackend ??= true;
     serveDevTools ??= true;
-    logWriter ??= (level, message) => print(message);
-    verbose ??= false;
     globalLoadStrategy = loadStrategy;
 
     DevTools devTools;
@@ -127,7 +131,7 @@ class Dwds {
       devTools = await DevTools.start(hostname);
       var uri =
           Uri(scheme: 'http', host: devTools.hostname, port: devTools.port);
-      logWriter(Level.INFO, 'Serving DevTools at $uri\n');
+      _logger.info('Serving DevTools at $uri\n');
     }
 
     var injected = DwdsInjector(
@@ -142,20 +146,20 @@ class Dwds {
       assetReader,
       loadStrategy,
       hostname,
-      verbose,
-      logWriter,
       extensionBackend,
       urlEncoder,
       useSseForDebugProxy,
       serveDevTools,
       expressionCompiler,
       injected,
+      spawnDds,
     );
 
     return Dwds._(
       injected.middleware,
       devTools,
       devHandler,
+      assetReader,
       enableDebugging,
     );
   }

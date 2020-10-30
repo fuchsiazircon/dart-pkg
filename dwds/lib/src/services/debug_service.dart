@@ -8,6 +8,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:dds/dds.dart';
 import 'package:http_multi_server/http_multi_server.dart';
 import 'package:pedantic/pedantic.dart';
 import 'package:shelf/shelf.dart' as shelf;
@@ -20,12 +21,14 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../dwds.dart';
 import '../debugging/execution_context.dart';
-import '../debugging/metadata/provider.dart';
 import '../debugging/remote_debugger.dart';
 import '../readers/asset_reader.dart';
 import '../utilities/shared.dart';
 import 'chrome_proxy_service.dart';
 import 'expression_compiler.dart';
+
+bool _acceptNewConnections = true;
+int _clientsConnected = 0;
 
 void Function(WebSocketChannel, String) _createNewConnectionHandler(
   ChromeProxyService chromeProxyService,
@@ -51,9 +54,18 @@ void Function(WebSocketChannel, String) _createNewConnectionHandler(
       if (onRequest != null) onRequest(request);
       return request;
     });
-
+    ++_clientsConnected;
     VmServerConnection(inputStream, responseController.sink,
-        serviceExtensionRegistry, chromeProxyService);
+            serviceExtensionRegistry, chromeProxyService)
+        .done
+        .whenComplete(() async {
+      --_clientsConnected;
+      if (!_acceptNewConnections && _clientsConnected == 0) {
+        // DDS has disconnected so we can allow for clients to connect directly
+        // to DWDS.
+        _acceptNewConnections = true;
+      }
+    });
   };
 }
 
@@ -80,9 +92,18 @@ Future<void> _handleSseConnections(
       if (onRequest != null) onRequest(request);
       return request;
     });
+    ++_clientsConnected;
     var vmServerConnection = VmServerConnection(inputStream,
         responseController.sink, serviceExtensionRegistry, chromeProxyService);
-    unawaited(vmServerConnection.done.whenComplete(sub.cancel));
+    unawaited(vmServerConnection.done.whenComplete(() {
+      --_clientsConnected;
+      if (!_acceptNewConnections && _clientsConnected == 0) {
+        // DDS has disconnected so we can allow for clients to connect directly
+        // to DWDS.
+        _acceptNewConnections = true;
+      }
+      return sub.cancel();
+    }));
   }
 }
 
@@ -90,13 +111,17 @@ Future<void> _handleSseConnections(
 ///
 /// Creates a [ChromeProxyService] from an existing Chrome instance.
 class DebugService {
+  static String _ddsUri;
+
   final VmServiceInterface chromeProxyService;
   final String hostname;
   final ServiceExtensionRegistry serviceExtensionRegistry;
   final int port;
+  final String authToken;
   final HttpServer _server;
-  final String _authToken;
   final bool _useSse;
+  final bool _spawnDds;
+  DartDevelopmentService _dds;
 
   /// Null until [close] is called.
   ///
@@ -107,22 +132,64 @@ class DebugService {
       this.chromeProxyService,
       this.hostname,
       this.port,
-      this._authToken,
+      this.authToken,
       this.serviceExtensionRegistry,
       this._server,
-      this._useSse);
+      this._useSse,
+      this._spawnDds);
 
-  Future<void> close() => _closed ??= _server.close();
+  Future<void> close() => _closed ??= Future.wait([
+        _server.close(),
+        if (_dds != null) _dds.shutdown(),
+      ]);
 
-  String get uri => _useSse
-      ? Uri(
-              scheme: 'sse',
-              host: hostname,
-              port: port,
-              path: '$_authToken/\$debugHandler')
-          .toString()
-      : Uri(scheme: 'ws', host: hostname, port: port, path: '$_authToken')
-          .toString();
+  Future<void> startDartDevelopmentService() async {
+    // Note: DDS can handle both web socket and SSE connections with no
+    // additional configuration.
+    _dds = await DartDevelopmentService.startDartDevelopmentService(
+      Uri(
+        scheme: 'http',
+        host: hostname,
+        port: port,
+        path: '$authToken',
+      ),
+      serviceUri: Uri(
+        scheme: 'http',
+        host: hostname,
+        port: 0,
+      ),
+      ipv6: await useIPv6ForHost(hostname),
+    );
+  }
+
+  String get uri {
+    if (_spawnDds && _dds != null) {
+      return (_useSse ? _dds.sseUri : _dds.wsUri).toString();
+    }
+    return (_useSse
+            ? Uri(
+                scheme: 'sse',
+                host: hostname,
+                port: port,
+                path: '$authToken/\$debugHandler',
+              )
+            : Uri(
+                scheme: 'ws',
+                host: hostname,
+                port: port,
+                path: '$authToken',
+              ))
+        .toString();
+  }
+
+  static bool yieldControlToDDS(String uri) {
+    if (_clientsConnected > 1) {
+      return false;
+    }
+    _ddsUri = uri;
+    _acceptNewConnections = false;
+    return true;
+  }
 
   static Future<DebugService> start(
       String hostname,
@@ -131,11 +198,10 @@ class DebugService {
       String tabUrl,
       AssetReader assetReader,
       LoadStrategy loadStrategy,
-      MetadataProvider metadataProvider,
       AppConnection appConnection,
-      LogWriter logWriter,
       {void Function(Map<String, dynamic>) onRequest,
       void Function(Map<String, dynamic>) onResponse,
+      bool spawnDds = true,
       bool useSse,
       ExpressionCompiler expressionCompiler}) async {
     useSse ??= false;
@@ -144,15 +210,14 @@ class DebugService {
         tabUrl,
         assetReader,
         loadStrategy,
-        metadataProvider,
         appConnection,
-        logWriter,
         executionContext,
         expressionCompiler);
     var authToken = _makeAuthToken();
     var serviceExtensionRegistry = ServiceExtensionRegistry();
     Handler handler;
-    if (useSse) {
+    // DDS will always connect to DWDS via web sockets.
+    if (useSse && !spawnDds) {
       var sseHandler = SseHandler(Uri.parse('/$authToken/\$debugHandler'));
       handler = sseHandler.handler;
       unawaited(_handleSseConnections(
@@ -163,6 +228,13 @@ class DebugService {
           chromeProxyService, serviceExtensionRegistry,
           onRequest: onRequest, onResponse: onResponse));
       handler = (shelf.Request request) {
+        if (!_acceptNewConnections) {
+          return shelf.Response.forbidden(
+            'Cannot connect directly to the VM service as a Dart Development '
+            'Service (DDS) instance has taken control and can be found at '
+            '$_ddsUri.',
+          );
+        }
         if (request.url.pathSegments.first != authToken) {
           return shelf.Response.forbidden('Incorrect auth token');
         }
@@ -180,6 +252,7 @@ class DebugService {
       serviceExtensionRegistry,
       server,
       useSse,
+      spawnDds,
     );
   }
 }

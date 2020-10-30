@@ -2,13 +2,30 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.import 'dart:async';
 
+import 'dart:async';
 import 'dart:convert';
 
-import '../../../dwds.dart';
+import 'package:async/async.dart';
+import 'package:logging/logging.dart';
+
+import '../../readers/asset_reader.dart';
 import 'module_metadata.dart';
 
-/// Provider of DDC meta data for a compiled application.
-abstract class MetadataProvider {
+/// A provider of metadata in which data is collected through DDC outputs.
+class MetadataProvider {
+  final AssetReader _assetReader;
+  final _logger = Logger('MetadataProvider');
+  final String entrypoint;
+  final _libraries = <String>[];
+  final _scriptToModule = <String, String>{};
+  final _moduleToSourceMap = <String, String>{};
+  final _modulePathToModule = <String, String>{};
+  final _moduleToModulePath = <String, String>{};
+  final _scripts = <String, List<String>>{};
+  final _metadataMemoizer = AsyncMemoizer();
+
+  MetadataProvider(this.entrypoint, this._assetReader);
+
   /// A list of all libraries in the Dart application.
   ///
   /// Example:
@@ -19,21 +36,24 @@ abstract class MetadataProvider {
   ///     org-dartlang-app:///web/main.dart
   ///  ]
   ///
-  Future<List<String>> get libraries;
+  Future<List<String>> get libraries async {
+    await _initialize();
+    return _libraries;
+  }
 
-  /// A map of script to corresponding parts.
+  /// A map of library uri to dart scripts.
   ///
   /// Example:
   ///
   /// {
   ///   org-dartlang-app:///web/main.dart :
-  ///     [
-  ///       org-dartlang-app:///web/a.part.dart,
-  ///       org-dartlang-app:///web/b.part.dart,
-  ///     ]
-  ///  }
+  ///   { web/main.dart  }
+  /// }
   ///
-  Future<Map<String, List<String>>> get scripts;
+  Future<Map<String, List<String>>> get scripts async {
+    await _initialize();
+    return _scripts;
+  }
 
   /// A map of script to containing module.
   ///
@@ -44,63 +64,95 @@ abstract class MetadataProvider {
   ///   web/main
   /// }
   ///
-  Future<Map<String, String>> get scriptToModule;
-
-  /// Initializes the provider for the given Dart application entrypoint.
-  Future<void> initialize(String entrypointPath);
-}
-
-/// A provider of metadata in which data is collected through DDC outputs.
-class FileMetadataProvider implements MetadataProvider {
-  final AssetReader _assetReader;
-
-  final List<String> _libraries = [];
-  final Map<String, String> _scriptToModule = {};
-  final Map<String, List<String>> _scripts = {};
-
-  FileMetadataProvider(this._assetReader);
-
-  @override
-  Future<List<String>> get libraries {
-    return Future.value(_libraries);
+  Future<Map<String, String>> get scriptToModule async {
+    await _initialize();
+    return _scriptToModule;
   }
 
-  @override
-  Future<Map<String, String>> get scriptToModule =>
-      Future.value(_scriptToModule);
+  /// A map of module name to source map path.
+  ///
+  /// Example:
+  ///
+  /// {
+  ///   org-dartlang-app:///web/main.dart :
+  ///   web/main.ddc.js.map
+  /// }
+  ///
+  ///
+  Future<Map<String, String>> get moduleToSourceMap async {
+    await _initialize();
+    return _moduleToSourceMap;
+  }
 
-  @override
-  Future<Map<String, List<String>>> get scripts => Future.value(_scripts);
+  /// A map of module path to module name
+  ///
+  /// Example:
+  ///
+  /// {
+  ///   web/main.ddc.js :
+  ///   web/main
+  /// }
+  ///
+  Future<Map<String, String>> get modulePathToModule async {
+    await _initialize();
+    return _modulePathToModule;
+  }
 
-  @override
-  Future<void> initialize(String entrypoint) async {
-    // The merged metadata resides next to the entrypoint.
-    // Assume that <name>.bootstrap.js has <name>.ddc_merged_metadata
-    if (entrypoint.endsWith('.bootstrap.js')) {
-      var serverPath =
-          entrypoint.replaceAll('.bootstrap.js', '.ddc_merged_metadata');
-      var merged = await _assetReader.metadataContents(serverPath);
-      if (merged != null) {
-        // read merged metadata if exists
-        for (var contents in merged.split('\n')) {
-          try {
-            _addMetadata(contents);
-          } catch (_) {
-            // DDC intentionally writes invalid metadata for some modules.
-            // Skip these errors.
+  /// A map of module to module path
+  ///
+  /// Example:
+  ///
+  /// {
+  ///   web/main
+  ///   web/main.ddc.js :
+  /// }
+  ///
+  Future<Map<String, String>> get moduleToModulePath async {
+    await _initialize();
+    return _moduleToModulePath;
+  }
+
+  Future<void> _initialize() async {
+    await _metadataMemoizer.runOnce(() async {
+      // The merged metadata resides next to the entrypoint.
+      // Assume that <name>.bootstrap.js has <name>.ddc_merged_metadata
+      if (entrypoint.endsWith('.bootstrap.js')) {
+        _logger.info('Loading debug metadata...');
+        var serverPath =
+            entrypoint.replaceAll('.bootstrap.js', '.ddc_merged_metadata');
+        var merged = await _assetReader.metadataContents(serverPath);
+        if (merged != null) {
+          for (var contents in merged.split('\n')) {
+            try {
+              if (contents == null ||
+                  contents.isEmpty ||
+                  contents.startsWith('// intentionally empty:')) continue;
+              var moduleJson = json.decode(contents);
+              var metadata =
+                  ModuleMetadata.fromJson(moduleJson as Map<String, dynamic>);
+              _addMetadata(metadata);
+              _logger
+                  .fine('Loaded debug metadata for module: ${metadata.name}');
+            } catch (e) {
+              _logger.warning('Failed to read metadata: $e');
+              rethrow;
+            }
           }
         }
+        _logger.info('Loaded debug metadata');
       }
-    }
+    });
   }
 
-  void _addMetadata(String contents) {
-    if (contents == null) return;
-
-    var moduleJson = json.decode(contents);
-    var metadata = ModuleMetadata.fromJson(moduleJson as Map<String, dynamic>);
+  void _addMetadata(ModuleMetadata metadata) {
+    _moduleToSourceMap[metadata.name] = metadata.sourceMapUri;
+    _modulePathToModule[metadata.moduleUri] = metadata.name;
+    _moduleToModulePath[metadata.name] = metadata.moduleUri;
 
     for (var library in metadata.libraries.values) {
+      if (library.importUri.startsWith('file:/')) {
+        throw AbsoluteImportUriException(library.importUri);
+      }
       _libraries.add(library.importUri);
       _scripts[library.importUri] = [];
 
@@ -110,4 +162,12 @@ class FileMetadataProvider implements MetadataProvider {
       }
     }
   }
+}
+
+class AbsoluteImportUriException implements Exception {
+  final String importUri;
+  AbsoluteImportUriException(this.importUri);
+
+  @override
+  String toString() => "AbsoluteImportUriError: '$importUri'";
 }

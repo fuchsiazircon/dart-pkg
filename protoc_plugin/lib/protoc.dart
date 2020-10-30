@@ -1,6 +1,5 @@
 library protoc;
 
-import 'dart:async';
 import 'dart:io';
 
 import 'package:dart_style/dart_style.dart';
@@ -15,6 +14,7 @@ import 'const_generator.dart' show writeJsonConst;
 import 'indenting_writer.dart';
 import 'names.dart';
 import 'mixins.dart';
+import 'string_escape.dart';
 
 part 'base_type.dart';
 part 'client_generator.dart';

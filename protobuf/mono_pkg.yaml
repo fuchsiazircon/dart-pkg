@@ -2,12 +2,12 @@
 stages:
   - format_analyzer_tests:
     - group:
-      - dartanalyzer: --fatal-infos --fatal-warnings .
+      - dartanalyzer: --fatal-infos --fatal-warnings lib test
       - dartfmt
       dart: [dev]
     - group:
       - dartanalyzer: --fatal-warnings .
-      dart: [2.0.0]
+      dart: [2.7.0]
     - group:
       - test
-      dart: [2.0.0, dev]
+      dart: [2.7.0, dev]

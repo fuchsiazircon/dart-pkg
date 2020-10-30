@@ -501,13 +501,13 @@
       "rootUri": "./process/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.7", 
       "name": "protobuf", 
       "packageUri": "lib/", 
       "rootUri": "./protobuf/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.7", 
       "name": "protoc_plugin", 
       "packageUri": "lib/", 
       "rootUri": "./protoc_plugin/"

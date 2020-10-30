@@ -11,7 +11,6 @@ import '../debugging/location.dart';
 import '../debugging/modules.dart';
 import '../utilities/ddc_names.dart';
 import '../utilities/objects.dart' as chrome;
-import '../utilities/shared.dart' show LogWriter;
 import 'expression_compiler.dart';
 
 class ErrorKind {
@@ -33,18 +32,14 @@ class ErrorKind {
 /// collect context for evaluation (scope, types, modules), and using
 /// ExpressionCompilerInterface to compile dart expressions to JavaScript.
 class ExpressionEvaluator {
-  final Debugger _debugger;
+  final Future<Debugger> _debugger;
   final Locations _locations;
   final Modules _modules;
   final ExpressionCompiler _compiler;
-  final LogWriter _logWriter;
+  final _logger = Logger('ExpressionEvaluator');
 
-  ExpressionEvaluator(this._debugger, this._locations, this._modules,
-      this._compiler, this._logWriter);
-
-  void _printTrace(String message) {
-    _logWriter(Level.INFO, message);
-  }
+  ExpressionEvaluator(
+      this._debugger, this._locations, this._modules, this._compiler);
 
   RemoteObject _createError(ErrorKind severity, String message) {
     return RemoteObject(
@@ -72,54 +67,47 @@ class ExpressionEvaluator {
       return _createError(ErrorKind.invalidInput, expression);
     }
 
-    // 1. get js scope and current JS location
+    // get js scope and current JS location
 
-    var jsFrame = _debugger.stackComputer.jsFrameForIndex(frameIndex);
+    var jsFrame = (await _debugger).stackComputer.jsFrameForIndex(frameIndex);
     if (jsFrame == null) {
       return _createError(
           ErrorKind.internal, 'No frame with index $frameIndex');
     }
 
     var functionName = jsFrame.functionName;
-    var jsLocation = JsLocation.fromZeroBased(jsFrame.location.scriptId,
-        jsFrame.location.lineNumber, jsFrame.location.columnNumber);
-
-    _printTrace('Expression evaluator: JS location: '
-        '$functionName, $jsLocation');
-
+    var jsLine = jsFrame.location.lineNumber + 1;
     var jsScope = await _collectLocalJsScope(jsFrame);
-    _printTrace('Expression evaluator: Local JS Scope: $jsScope');
 
-    // 2. find corresponding dart location and scope
+    // find corresponding dart location and scope
 
     // TODO(annagrin): handle unknown dart locations
     // Debugger does not map every js location to a dart location,
     // so this will result in expressions not evaluated in some
     // cases. Invent location matching strategy for those cases.
     // [issue 890](https://github.com/dart-lang/webdev/issues/890)
-    var locationMap =
-        await _locations.locationForJs(jsLocation.scriptId, jsLocation.line);
+    var locationMap = await _locations.locationForJs(jsFrame.url, jsLine);
 
     if (locationMap == null) {
       return _createError(
           ErrorKind.internal,
           'Cannot find Dart location for JS location: '
+          'url: ${jsFrame.url}'
           'function: $functionName, '
-          'location: $jsLocation');
+          'line: $jsLine');
     }
 
     var dartLocation = locationMap.dartLocation;
     var libraryUri =
         await _modules.libraryForSource(dartLocation.uri.serverPath);
 
-    _printTrace('Expression evaluator: dart Location: '
-        '$libraryUri:${dartLocation.line}:${dartLocation.column}');
-
     var currentModule =
         await _modules.moduleForSource(dartLocation.uri.serverPath);
     var modules = await _modules.modules();
 
-    _printTrace('Expression evaluator: current module: $currentModule');
+    _logger.finest(
+        'ExpressionEvaluator: evaluating "$expression" at $currentModule, '
+        '$libraryUri:${dartLocation.line}:${dartLocation.column}');
 
     // TODO(annagrin): Handle same file names under different roots
     // [issue 891](https://github.com/dart-lang/webdev/issues/891)
@@ -146,7 +134,7 @@ class ExpressionEvaluator {
         currentModule,
         expression);
 
-    // 5. send js expression to chrome to evaluate
+    // send js expression to chrome to evaluate
 
     var isError = compilationResult.isError;
     var jsExpression = compilationResult.result;
@@ -174,15 +162,13 @@ class ExpressionEvaluator {
       }
 
       error = error.replaceAll(
-          RegExp('org-dartlang-debug:synthetic_debug_expression:.* Error: '),
+          RegExp('org-dartlang-debug:synthetic_debug_expression:.*:.*Error: '),
           '');
       return _createError(ErrorKind.compilation, error);
     }
 
-    _printTrace('Expression evaluator: jsExpression: $jsExpression');
-
-    var result =
-        await _debugger.evaluateJsOnCallFrameIndex(frameIndex, jsExpression);
+    var result = await (await _debugger)
+        .evaluateJsOnCallFrameIndex(frameIndex, jsExpression);
 
     if (result.type == 'string') {
       var error = '${result.value}';
@@ -196,9 +182,10 @@ class ExpressionEvaluator {
       }
     }
 
-    _printTrace('Expression evaluator: result: $result');
+    // Return evaluation result or error
 
-    // 6. Return evaluation result or error
+    _logger.finest('ExpressionEvaluator: evaluated "$expression" to $result');
+
     return result;
   }
 
@@ -255,7 +242,7 @@ class ExpressionEvaluator {
     // skip library and main scope
     for (var scope in scopeChain) {
       var scopeProperties =
-          await _debugger.getProperties(scope.object.objectId);
+          await (await _debugger).getProperties(scope.object.objectId);
 
       collectVariables(scope.scope, scopeProperties);
     }

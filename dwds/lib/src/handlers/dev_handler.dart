@@ -23,7 +23,6 @@ import '../../dwds.dart';
 import '../connections/app_connection.dart';
 import '../connections/debug_connection.dart';
 import '../debugging/execution_context.dart';
-import '../debugging/metadata/provider.dart';
 import '../debugging/remote_debugger.dart';
 import '../debugging/webkit_debugger.dart';
 import '../dwds_vm_client.dart';
@@ -56,8 +55,7 @@ class DevHandler {
   final _servicesByAppId = <String, AppDebugServices>{};
   final _appConnectionByAppId = <String, AppConnection>{};
   final Stream<BuildResult> buildResults;
-  final bool _verbose;
-  final void Function(Level, String) _logWriter;
+  final _logger = Logger('DevHandler');
   final Future<ChromeConnection> Function() _chromeConnection;
   final ExtensionBackend _extensionBackend;
   final StreamController<DebugConnection> extensionDebugConnections =
@@ -65,6 +63,7 @@ class DevHandler {
   final UrlEncoder _urlEncoder;
   final bool _useSseForDebugProxy;
   final bool _serveDevTools;
+  final bool _spawnDds;
   final ExpressionCompiler _expressionCompiler;
   final DwdsInjector _injected;
 
@@ -82,14 +81,13 @@ class DevHandler {
       this._assetReader,
       this._loadStrategy,
       this._hostname,
-      this._verbose,
-      this._logWriter,
       this._extensionBackend,
       this._urlEncoder,
       this._useSseForDebugProxy,
       this._serveDevTools,
       this._expressionCompiler,
-      this._injected) {
+      this._injected,
+      this._spawnDds) {
     _subs.add(buildResults.listen(_emitBuildResults));
     _listen();
     if (_extensionBackend != null) {
@@ -179,8 +177,6 @@ class DevHandler {
 
     var webkitDebugger = WebkitDebugger(WipDebugger(tabConnection));
 
-    var metadataProvider = FileMetadataProvider(_assetReader);
-
     return DebugService.start(
       // We assume the user will connect to the debug service on the same
       // machine. This allows consumers of DWDS to provide a `hostname` for
@@ -192,15 +188,10 @@ class DevHandler {
       appTab.url,
       _assetReader,
       _loadStrategy,
-      metadataProvider,
       appConnection,
-      _logWriter,
       onResponse: (response) {
-        if (_verbose) {
-          if (response['error'] == null) return;
-          _logWriter(Level.WARNING,
-              'VmService proxy responded with an error:\n$response');
-        }
+        if (response['error'] == null) return;
+        _logger.finest('VmService proxy responded with an error:\n$response');
         if (_enableLogging) {
           _log('vm', '<== ${response.toString().replaceAll('\n', ' ')}');
         }
@@ -213,6 +204,7 @@ class DevHandler {
       // This will provide a websocket based service.
       useSse: false,
       expressionCompiler: _expressionCompiler,
+      spawnDds: _spawnDds,
     );
   }
 
@@ -233,12 +225,10 @@ class DevHandler {
       var appServices = await _createAppDebugServices(
           appConnection.request.appId, debugService);
       unawaited(appServices.chromeProxyService.remoteDebugger.onClose.first
-          .whenComplete(() {
-        appServices.close();
+          .whenComplete(() async {
+        await appServices.close();
         _servicesByAppId.remove(appConnection.request.appId);
-        _logWriter(
-            Level.INFO,
-            'Stopped debug service on '
+        _logger.info('Stopped debug service on '
             'ws://${debugService.hostname}:${debugService.port}\n');
       }));
       _servicesByAppId[appId] = appServices;
@@ -428,11 +418,12 @@ class DevHandler {
 
   Future<AppDebugServices> _createAppDebugServices(
       String appId, DebugService debugService) async {
-    _logWriter(
-        Level.INFO,
-        'Debug service listening on '
-        '${debugService.uri}\n');
     var webdevClient = await DwdsVmClient.create(debugService);
+    if (_spawnDds) {
+      await debugService.startDartDevelopmentService();
+    }
+    _logger.info('Debug service listening on '
+        '${debugService.uri}\n');
     return AppDebugServices(debugService, webdevClient);
   }
 
@@ -452,43 +443,37 @@ class DevHandler {
       if (connection == null) {
         // TODO(grouma) - Ideally we surface this warning to the extension so
         // that it can be displayed to the user through an alert.
-        _logWriter(Level.WARNING,
+        _logger.warning(
             'Not connected to an app with id: ${devToolsRequest.appId}');
         return;
       }
       var appId = devToolsRequest.appId;
       if (_servicesByAppId[appId] == null) {
-        var metadataProvider = FileMetadataProvider(_assetReader);
-
         var debugService = await DebugService.start(
-            _hostname,
-            extensionDebugger,
-            extensionDebugger.executionContext,
-            devToolsRequest.tabUrl,
-            _assetReader,
-            _loadStrategy,
-            metadataProvider,
-            connection,
-            _logWriter,
-            onResponse: _verbose
-                ? (response) {
-                    if (response['error'] == null) return;
-                    _logWriter(Level.WARNING,
-                        'VmService proxy responded with an error:\n$response');
-                  }
-                : null,
-            useSse: _useSseForDebugProxy,
-            expressionCompiler: _expressionCompiler);
+          _hostname,
+          extensionDebugger,
+          extensionDebugger.executionContext,
+          devToolsRequest.tabUrl,
+          _assetReader,
+          _loadStrategy,
+          connection,
+          onResponse: (response) {
+            if (response['error'] == null) return;
+            _logger
+                .finest('VmService proxy responded with an error:\n$response');
+          },
+          useSse: _useSseForDebugProxy,
+          expressionCompiler: _expressionCompiler,
+          spawnDds: _spawnDds,
+        );
         var appServices =
             await _createAppDebugServices(devToolsRequest.appId, debugService);
         unawaited(appServices.chromeProxyService.remoteDebugger.onClose.first
-            .whenComplete(() {
+            .whenComplete(() async {
           appServices.chromeProxyService.destroyIsolate();
-          appServices.close();
+          await appServices.close();
           _servicesByAppId.remove(devToolsRequest.appId);
-          _logWriter(
-              Level.INFO,
-              'Stopped debug service on '
+          _logger.info('Stopped debug service on '
               '${appServices.debugService.uri}\n');
         }));
         extensionDebugConnections.add(DebugConnection(appServices));

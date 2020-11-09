@@ -429,7 +429,7 @@
       "rootUri": "./nested/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.9", 
       "name": "node_interop", 
       "packageUri": "lib/", 
       "rootUri": "./node_interop/"

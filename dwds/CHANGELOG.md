@@ -1,3 +1,14 @@
+## 7.0.2 - Unreleased
+
+- Depend on the latest `pacakge:sse`.
+- Add more verbose logging around `hotRestart`, `fullReload` and
+  entrypoint injection.
+
+## 7.0.1
+
+- Fix an issue where we attempted to find locations for the special
+  `dart_library` module.
+
 ## 7.0.0
 
 - Add support for the Dart Development Service (DDS). Introduces 'single

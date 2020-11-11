@@ -33,13 +33,13 @@
       "rootUri": "./args/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "async", 
       "packageUri": "lib/", 
       "rootUri": "./async/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "boolean_selector", 
       "packageUri": "lib/", 
       "rootUri": "./boolean_selector/"
@@ -75,13 +75,13 @@
       "rootUri": "./built_value/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "characters", 
       "packageUri": "lib/", 
       "rootUri": "./characters/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "charcode", 
       "packageUri": "lib/", 
       "rootUri": "./charcode/"
@@ -99,7 +99,7 @@
       "rootUri": "./cli_util/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "clock", 
       "packageUri": "lib/", 
       "rootUri": "./clock/"
@@ -111,7 +111,7 @@
       "rootUri": "./code_builder/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "collection", 
       "packageUri": "lib/", 
       "rootUri": "./collection/"
@@ -195,13 +195,13 @@
       "rootUri": "./edit_distance/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "fake_async", 
       "packageUri": "lib/", 
       "rootUri": "./fake_async/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "file", 
       "packageUri": "lib/", 
       "rootUri": "./file/"
@@ -339,7 +339,7 @@
       "rootUri": "./io/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "js", 
       "packageUri": "lib/", 
       "rootUri": "./js/"
@@ -381,13 +381,13 @@
       "rootUri": "./markdown/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "matcher", 
       "packageUri": "lib/", 
       "rootUri": "./matcher/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "meta", 
       "packageUri": "lib/", 
       "rootUri": "./meta/"
@@ -453,7 +453,7 @@
       "rootUri": "./package_config/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "path", 
       "packageUri": "lib/", 
       "rootUri": "./path/"
@@ -471,7 +471,7 @@
       "rootUri": "./path_parsing/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "pedantic", 
       "packageUri": "lib/", 
       "rootUri": "./pedantic/"
@@ -483,19 +483,19 @@
       "rootUri": "./petitparser/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "platform", 
       "packageUri": "lib/", 
       "rootUri": "./platform/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "pool", 
       "packageUri": "lib/", 
       "rootUri": "./pool/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "process", 
       "packageUri": "lib/", 
       "rootUri": "./process/"
@@ -579,13 +579,13 @@
       "rootUri": "./source_gen/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "source_map_stack_trace", 
       "packageUri": "lib/", 
       "rootUri": "./source_map_stack_trace/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "source_maps", 
       "packageUri": "lib/", 
       "rootUri": "./source_maps/"
@@ -603,13 +603,13 @@
       "rootUri": "./sse/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "stack_trace", 
       "packageUri": "lib/", 
       "rootUri": "./stack_trace/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "stream_channel", 
       "packageUri": "lib/", 
       "rootUri": "./stream_channel/"
@@ -621,7 +621,7 @@
       "rootUri": "./stream_transform/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "string_scanner", 
       "packageUri": "lib/", 
       "rootUri": "./string_scanner/"
@@ -639,25 +639,25 @@
       "rootUri": "./sync_http/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "term_glyph", 
       "packageUri": "lib/", 
       "rootUri": "./term_glyph/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "test", 
       "packageUri": "lib/", 
       "rootUri": "./test/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "test_api", 
       "packageUri": "lib/", 
       "rootUri": "./test_api/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "test_core", 
       "packageUri": "lib/", 
       "rootUri": "./test_core/"
@@ -669,7 +669,7 @@
       "rootUri": "./tuple/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "typed_data", 
       "packageUri": "lib/", 
       "rootUri": "./typed_data/"
@@ -693,7 +693,7 @@
       "rootUri": "./uuid/"
     }, 
     {
-      "languageVersion": "2.10", 
+      "languageVersion": "2.12", 
       "name": "vector_math", 
       "packageUri": "lib/", 
       "rootUri": "./vector_math/"

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:image/image.dart';
+
 import '../../image_exception.dart';
 import '../../formats/decode_info.dart';
 import '../../hdr/hdr_slice.dart';
@@ -113,8 +115,12 @@ class ExrImage extends DecodeInfo {
         if (!framebuffer.hasChannel(ch.name)) {
           width = part.width;
           height = part.height;
-          framebuffer
-              .addSlice(HdrSlice(ch.name, part.width, part.height, ch.type));
+          framebuffer.addSlice(HdrSlice(
+              ch.name,
+              part.width,
+              part.height,
+              ch.type == ExrChannel.TYPE_UINT ? HdrImage.UINT : HdrImage.FLOAT,
+              8 * ch.size));
         }
       }
 

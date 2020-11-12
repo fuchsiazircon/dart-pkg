@@ -62,7 +62,7 @@ class TiffImage {
       var tag = p.readUint16();
       var type = p.readUint16();
       var numValues = p.readUint32();
-      var entry = TiffEntry(tag, type, numValues);
+      var entry = TiffEntry(tag, type, numValues, p3);
 
       // The value for the tag is either stored in another location,
       // or within the tag itself (if the size fits in 4 bytes).
@@ -77,23 +77,23 @@ class TiffImage {
       tags[entry.tag] = entry;
 
       if (entry.tag == TAG_IMAGE_WIDTH) {
-        width = entry.readValue(p3);
+        width = entry.readValue();
       } else if (entry.tag == TAG_IMAGE_LENGTH) {
-        height = entry.readValue(p3);
+        height = entry.readValue();
       } else if (entry.tag == TAG_PHOTOMETRIC_INTERPRETATION) {
-        photometricType = entry.readValue(p3);
+        photometricType = entry.readValue();
       } else if (entry.tag == TAG_COMPRESSION) {
-        compression = entry.readValue(p3);
+        compression = entry.readValue();
       } else if (entry.tag == TAG_BITS_PER_SAMPLE) {
-        bitsPerSample = entry.readValue(p3);
+        bitsPerSample = entry.readValue();
       } else if (entry.tag == TAG_SAMPLES_PER_PIXEL) {
-        samplesPerPixel = entry.readValue(p3);
+        samplesPerPixel = entry.readValue();
       } else if (entry.tag == TAG_PREDICTOR) {
-        predictor = entry.readValue(p3);
+        predictor = entry.readValue();
       } else if (entry.tag == TAG_SAMPLE_FORMAT) {
-        sampleFormat = entry.readValue(p3);
+        sampleFormat = entry.readValue();
       } else if (entry.tag == TAG_COLOR_MAP) {
-        colorMap = entry.readValues(p3);
+        colorMap = entry.readValues();
         colorMapRed = 0;
         colorMapGreen = colorMap.length ~/ 3;
         colorMapBlue = colorMapGreen * 2;
@@ -120,18 +120,18 @@ class TiffImage {
     if (hasTag(TAG_TILE_OFFSETS)) {
       tiled = true;
       // Image is in tiled format
-      tileWidth = _readTag(p3, TAG_TILE_WIDTH);
-      tileHeight = _readTag(p3, TAG_TILE_LENGTH);
-      tileOffsets = _readTagList(p3, TAG_TILE_OFFSETS);
-      tileByteCounts = _readTagList(p3, TAG_TILE_BYTE_COUNTS);
+      tileWidth = _readTag(TAG_TILE_WIDTH);
+      tileHeight = _readTag(TAG_TILE_LENGTH);
+      tileOffsets = _readTagList(TAG_TILE_OFFSETS);
+      tileByteCounts = _readTagList(TAG_TILE_BYTE_COUNTS);
     } else {
       tiled = false;
 
-      tileWidth = _readTag(p3, TAG_TILE_WIDTH, width);
+      tileWidth = _readTag(TAG_TILE_WIDTH, width);
       if (!hasTag(TAG_ROWS_PER_STRIP)) {
-        tileHeight = _readTag(p3, TAG_TILE_LENGTH, height);
+        tileHeight = _readTag(TAG_TILE_LENGTH, height);
       } else {
-        var l = _readTag(p3, TAG_ROWS_PER_STRIP);
+        var l = _readTag(TAG_ROWS_PER_STRIP);
         var infinity = 1;
         infinity = (infinity << 32) - 1;
         if (l == infinity) {
@@ -142,8 +142,8 @@ class TiffImage {
         }
       }
 
-      tileOffsets = _readTagList(p3, TAG_STRIP_OFFSETS);
-      tileByteCounts = _readTagList(p3, TAG_STRIP_BYTE_COUNTS);
+      tileOffsets = _readTagList(TAG_STRIP_OFFSETS);
+      tileByteCounts = _readTagList(TAG_STRIP_BYTE_COUNTS);
     }
 
     // Calculate number of tiles and the tileSize in bytes
@@ -151,10 +151,10 @@ class TiffImage {
     tilesY = (height + tileHeight - 1) ~/ tileHeight;
     tileSize = tileWidth * tileHeight * samplesPerPixel;
 
-    fillOrder = _readTag(p3, TAG_FILL_ORDER, 1);
-    t4Options = _readTag(p3, TAG_T4_OPTIONS, 0);
-    t6Options = _readTag(p3, TAG_T6_OPTIONS, 0);
-    extraSamples = _readTag(p3, TAG_EXTRA_SAMPLES, 0);
+    fillOrder = _readTag(TAG_FILL_ORDER, 1);
+    t4Options = _readTag(TAG_T4_OPTIONS, 0);
+    t6Options = _readTag(TAG_T6_OPTIONS, 0);
+    extraSamples = _readTag(TAG_EXTRA_SAMPLES, 0);
 
     // Determine which kind of image we are dealing with.
     switch (photometricType) {
@@ -203,7 +203,7 @@ class TiffImage {
           imageType = TYPE_RGB;
         } else {
           if (hasTag(TAG_YCBCR_SUBSAMPLING)) {
-            var v = tags[TAG_YCBCR_SUBSAMPLING].readValues(p3);
+            var v = tags[TAG_YCBCR_SUBSAMPLING].readValues();
             chromaSubH = v[0];
             chromaSubV = v[1];
           } else {
@@ -250,13 +250,10 @@ class TiffImage {
         samplesPerPixel,
         sampleFormat == FORMAT_UINT
             ? HdrImage.UINT
-            : bitsPerSample == 16
-                ? HdrImage.HALF
-                : bitsPerSample == 32
-                    ? HdrImage.FLOAT
-                    : bitsPerSample == 64
-                        ? HdrImage.FLOAT64
-                        : HdrImage.FLOAT);
+            : sampleFormat == FORMAT_INT
+                ? HdrImage.INT
+                : HdrImage.FLOAT,
+        bitsPerSample);
     for (var tileY = 0, ti = 0; tileY < tilesY; ++tileY) {
       for (var tileX = 0; tileX < tilesX; ++tileX, ++ti) {
         _decodeTile(p, tileX, tileY);
@@ -346,7 +343,6 @@ class TiffImage {
         return;
       }
 
-      var pi = 0;
       for (var y = 0, py = outY; y < tileHeight && py < height; ++y, ++py) {
         for (var x = 0, px = outX; x < tileWidth && px < width; ++x, ++px) {
           if (samplesPerPixel == 1) {
@@ -376,29 +372,35 @@ class TiffImage {
                 image.setPixel(px, py, c);
               }
             } else {
-              var gray = bdata[pi++];
-              var gray16 = gray;
-              // down-sample 16-bit to 8-bit..
-              if (bitsPerSample == 16) {
-                if (!p.bigEndian) {
-                  gray = bdata[pi++];
-                  gray16 = gray << 8 | gray16;
-                } else {
-                  gray16 = gray16 << 8 | bdata[pi++];
-                }
-              }
-
-              if (photometricType == 0) {
-                gray = 255 - gray;
-                gray16 = 0xffff - gray16;
+              var gray = 0;
+              if (bitsPerSample == 8) {
+                gray = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+              } else if (bitsPerSample == 16) {
+                gray = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+              } else if (bitsPerSample == 32) {
+                gray = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
               }
 
               if (hdrImage != null) {
-                var fg = gray16 / 0xffff;
-                hdrImage.setRed(px, py, fg);
+                hdrImage.setRed(px, py, gray);
               }
 
               if (image != null) {
+                gray = (bitsPerSample == 16)
+                    ? gray >> 8
+                    : (bitsPerSample == 32)
+                        ? gray >> 24
+                        : gray;
+                if (photometricType == 0) {
+                  gray = 255 - gray;
+                }
+
                 int c;
                 if (photometricType == 3 && colorMap != null) {
                   c = getColor(
@@ -413,25 +415,47 @@ class TiffImage {
               }
             }
           } else if (samplesPerPixel == 2) {
-            var gray = bdata[pi++];
-            var gray16 = gray;
-            if (bitsPerSample == 16) {
-              gray16 = gray16 << 8 | bdata[pi++];
-            }
-            var alpha = bdata[pi++];
-            var alpha16 = alpha;
-            if (bitsPerSample == 16) {
-              alpha16 = alpha16 << 8 | bdata[pi++];
+            var gray = 0;
+            var alpha = 0;
+            if (bitsPerSample == 8) {
+              gray = sampleFormat == TiffImage.FORMAT_INT
+                  ? bdata.readInt8()
+                  : bdata.readByte();
+              alpha = sampleFormat == TiffImage.FORMAT_INT
+                  ? bdata.readInt8()
+                  : bdata.readByte();
+            } else if (bitsPerSample == 16) {
+              gray = sampleFormat == TiffImage.FORMAT_INT
+                  ? bdata.readInt16()
+                  : bdata.readUint16();
+              alpha = sampleFormat == TiffImage.FORMAT_INT
+                  ? bdata.readInt16()
+                  : bdata.readUint16();
+            } else if (bitsPerSample == 32) {
+              gray = sampleFormat == TiffImage.FORMAT_INT
+                  ? bdata.readInt32()
+                  : bdata.readUint32();
+              alpha = sampleFormat == TiffImage.FORMAT_INT
+                  ? bdata.readInt32()
+                  : bdata.readUint32();
             }
 
             if (hdrImage != null) {
-              var fg = gray16 / 0xffff;
-              var fa = alpha16 / 0xffff;
-              hdrImage.setRed(px, py, fg);
-              hdrImage.setGreen(px, py, fg);
+              hdrImage.setRed(px, py, gray);
+              hdrImage.setGreen(px, py, alpha);
             }
 
             if (image != null) {
+              gray = (bitsPerSample == 16)
+                  ? gray >> 8
+                  : (bitsPerSample == 32)
+                      ? gray >> 24
+                      : gray;
+              alpha = (bitsPerSample == 16)
+                  ? alpha >> 8
+                  : (bitsPerSample == 32)
+                      ? alpha >> 24
+                      : alpha;
               var c = getColor(gray, gray, gray, alpha);
               image.setPixel(px, py, c);
             }
@@ -466,31 +490,63 @@ class TiffImage {
                 image.setPixel(px, py, c);
               }
             } else {
-              var r = bdata[pi++];
-              var r16 = r;
-              if (bitsPerSample == 16) {
-                r16 = r16 << 8 | bdata[pi++];
-              }
-
-              var g = bdata[pi++];
-              var g16 = r;
-              if (bitsPerSample == 16) {
-                g16 = g16 << 8 | bdata[pi++];
-              }
-
-              var b = bdata[pi++];
-              var b16 = r;
-              if (bitsPerSample == 16) {
-                b16 = b16 << 8 | bdata[pi++];
+              var r = 0;
+              var g = 0;
+              var b = 0;
+              if (bitsPerSample == 8) {
+                r = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+                g = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+                b = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+              } else if (bitsPerSample == 16) {
+                r = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+                g = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+                b = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+              } else if (bitsPerSample == 32) {
+                r = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
+                g = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
+                b = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
               }
 
               if (hdrImage != null) {
-                hdrImage.setRed(px, py, r16 / 0xffff);
-                hdrImage.setGreen(px, py, g16 / 0xffff);
-                hdrImage.setBlue(px, py, b16 / 0xffff);
+                hdrImage.setRed(px, py, r);
+                hdrImage.setGreen(px, py, g);
+                hdrImage.setBlue(px, py, b);
               }
 
               if (image != null) {
+                r = (bitsPerSample == 16)
+                    ? r >> 8
+                    : (bitsPerSample == 32)
+                        ? r >> 24
+                        : r;
+                g = (bitsPerSample == 16)
+                    ? g >> 8
+                    : (bitsPerSample == 32)
+                        ? g >> 24
+                        : g;
+                b = (bitsPerSample == 16)
+                    ? b >> 8
+                    : (bitsPerSample == 32)
+                        ? b >> 24
+                        : b;
                 var c = getColor(r, g, b, 255);
                 image.setPixel(px, py, c);
               }
@@ -532,38 +588,79 @@ class TiffImage {
                 image.setPixel(px, py, c);
               }
             } else {
-              var r = bdata[pi++];
-              var r16 = r;
-              if (bitsPerSample == 16) {
-                r16 = r16 << 8 | bdata[pi++];
-              }
-
-              var g = bdata[pi++];
-              var g16 = g;
-              if (bitsPerSample == 16) {
-                g16 = g16 << 8 | bdata[pi++];
-              }
-
-              var b = bdata[pi++];
-              var b16 = b;
-              if (bitsPerSample == 16) {
-                b16 = b16 << 8 | bdata[pi++];
-              }
-
-              var a = bdata[pi++];
-              var a16 = a;
-              if (bitsPerSample == 16) {
-                a16 = a16 << 8 | bdata[pi++];
+              var r = 0;
+              var g = 0;
+              var b = 0;
+              var a = 0;
+              if (bitsPerSample == 8) {
+                r = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+                g = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+                b = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+                a = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt8()
+                    : bdata.readByte();
+              } else if (bitsPerSample == 16) {
+                r = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+                g = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+                b = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+                a = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt16()
+                    : bdata.readUint16();
+              } else if (bitsPerSample == 32) {
+                r = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
+                g = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
+                b = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
+                a = sampleFormat == TiffImage.FORMAT_INT
+                    ? bdata.readInt32()
+                    : bdata.readUint32();
               }
 
               if (hdrImage != null) {
-                hdrImage.setRed(px, py, r16 / 0xffff);
-                hdrImage.setGreen(px, py, g16 / 0xffff);
-                hdrImage.setBlue(px, py, b16 / 0xffff);
-                hdrImage.setAlpha(px, py, a16 / 0xffff);
+                hdrImage.setRed(px, py, r);
+                hdrImage.setGreen(px, py, g);
+                hdrImage.setBlue(px, py, b);
+                hdrImage.setAlpha(px, py, a);
               }
 
               if (image != null) {
+                r = (bitsPerSample == 16)
+                    ? r >> 8
+                    : (bitsPerSample == 32)
+                        ? r >> 24
+                        : r;
+                g = (bitsPerSample == 16)
+                    ? g >> 8
+                    : (bitsPerSample == 32)
+                        ? g >> 24
+                        : g;
+                b = (bitsPerSample == 16)
+                    ? b >> 8
+                    : (bitsPerSample == 32)
+                        ? b >> 24
+                        : b;
+                a = (bitsPerSample == 16)
+                    ? a >> 8
+                    : (bitsPerSample == 32)
+                        ? a >> 24
+                        : a;
                 var c = getColor(r, g, b, a);
                 image.setPixel(px, py, c);
               }
@@ -751,18 +848,18 @@ class TiffImage {
     }
   }
 
-  int _readTag(InputBuffer p, int type, [int defaultValue = 0]) {
+  int _readTag(int type, [int defaultValue = 0]) {
     if (!hasTag(type)) {
       return defaultValue;
     }
-    return tags[type].readValue(p);
+    return tags[type].readValue();
   }
 
-  List<int> _readTagList(InputBuffer p, int type) {
+  List<int> _readTagList(int type) {
     if (!hasTag(type)) {
       return null;
     }
-    return tags[type].readValues(p);
+    return tags[type].readValues();
   }
 
   // Compression types
@@ -790,6 +887,10 @@ class TiffImage {
   static const COMPRESSION_SGILOG = 34676;
   static const COMPRESSION_SGILOG24 = 34677;
   static const COMPRESSION_JP2000 = 34712;
+
+  // Photometric types
+  static const PHOTOMETRIC_BLACKISZERO = 1;
+  static const PHOTOMETRIC_RGB = 2;
 
   // Image types
   static const TYPE_UNSUPPORTED = -1;

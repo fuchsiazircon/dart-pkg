@@ -1,5 +1,5 @@
 name: test_core
-version: 0.3.12-nullsafety.8
+version: 0.3.12-nullsafety.9
 description: A basic library for writing tests and running them on the VM.
 homepage: https://github.com/dart-lang/test/blob/master/pkgs/test_core
 
@@ -30,8 +30,4 @@ dependencies:
   # matcher is tightly constrained by test_api
   matcher: any
   # Use an exact version until the test_api package is stable.
-  test_api: 0.2.19-nullsafety.5
-
-# dependency_overrides:
-#   test_api:
-#     path: ../test_api
+  test_api: 0.2.19-nullsafety.6

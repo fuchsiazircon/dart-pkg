@@ -1,5 +1,5 @@
 name: test_api
-version: 0.2.19-nullsafety.5
+version: 0.2.19-nullsafety.6
 description: A library for writing Dart tests.
 homepage: https://github.com/dart-lang/test/blob/master/pkgs/test_api
 
@@ -28,9 +28,3 @@ dev_dependencies:
   test_process: ^1.0.0
   test: any
   test_core: any
-
-dependency_overrides:
-  test:
-    path: ../test
-  test_core:
-    path: ../test_core

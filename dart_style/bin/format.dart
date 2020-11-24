@@ -16,7 +16,8 @@ import 'package:dart_style/src/style_fix.dart';
 void main(List<String> args) {
   var parser = ArgParser(allowTrailingOptions: true);
 
-  defineOptions(parser, oldCli: true);
+  defineOptions(parser,
+      oldCli: true, verbose: args.contains('--verbose') || args.contains('-v'));
 
   ArgResults argResults;
   try {
@@ -33,6 +34,10 @@ void main(List<String> args) {
   if (argResults['version']) {
     print(dartStyleVersion);
     return;
+  }
+
+  if (argResults['verbose'] && !argResults['help']) {
+    usageError(parser, 'Can only use --verbose with --help.');
   }
 
   List<int> selection;
@@ -148,7 +153,7 @@ void usageError(ArgParser parser, String error) {
 void printUsage(ArgParser parser, [String error]) {
   var output = stdout;
 
-  var message = 'Idiomatically formats Dart source code.';
+  var message = 'Idiomatically format Dart source code.';
   if (error != null) {
     message = error;
     output = stdout;

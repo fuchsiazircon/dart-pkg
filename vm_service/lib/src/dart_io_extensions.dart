@@ -7,11 +7,20 @@
 import 'dart:collection';
 
 import 'package:meta/meta.dart';
+import 'package:vm_service/vm_service.dart';
 
 import 'vm_service.dart';
 
 extension DartIOExtension on VmService {
   static bool _factoriesRegistered = false;
+  static Map<String, Version> _isolateVersion = {};
+
+  Future<Version> _version(String isolateId) async {
+    if (_isolateVersion[isolateId] == null) {
+      _isolateVersion[isolateId] = await getDartIOVersion(isolateId);
+    }
+    return _isolateVersion[isolateId];
+  }
 
   /// The `getDartIOVersion` RPC returns the available version of the dart:io
   /// service protocol extensions.
@@ -20,13 +29,28 @@ extension DartIOExtension on VmService {
 
   /// Start profiling new socket connections. Statistics for sockets created
   /// before profiling was enabled will not be recorded.
+  @Deprecated('Use socketProfilingEnabled instead')
   Future<Success> startSocketProfiling(String isolateId) =>
       _callHelper('ext.dart.io.startSocketProfiling', isolateId);
 
   /// Pause recording socket statistics. [clearSocketProfile] must be called in
   /// order for collected statistics to be cleared.
+  @Deprecated('Use socketProfilingEnabled instead')
   Future<Success> pauseSocketProfiling(String isolateId) =>
       _callHelper('ext.dart.io.pauseSocketProfiling', isolateId);
+
+  /// The _socketProfilingEnabled_ RPC is used to enable/disable the socket profiler
+  /// and query its current state. If `enabled` is provided, the profiler state will
+  /// be updated to reflect the value of `enabled`.
+  ///
+  /// If the state of the socket profiler is changed, a `SocketProfilingStateChange`
+  /// event will be sent on the `Extension` stream.
+  Future<SocketProfilingState> socketProfilingEnabled(String isolateId,
+      [bool enabled]) async {
+    return _callHelper('ext.dart.io.socketProfilingEnabled', isolateId, args: {
+      if (enabled != null) 'enabled': enabled,
+    });
+  }
 
   /// Removes all statistics associated with prior and current sockets.
   Future<Success> clearSocketProfile(String isolateId) =>
@@ -34,8 +58,8 @@ extension DartIOExtension on VmService {
 
   /// The `getSocketProfile` RPC is used to retrieve socket statistics collected
   /// by the socket profiler. Only samples collected after the initial
-  /// [startSocketProfiling] or the last call to [clearSocketProfiling] will be
-  /// reported.
+  /// [socketProfilingEnabled] call or the last call to [clearSocketProfile]
+  /// will be reported.
   Future<SocketProfile> getSocketProfile(String isolateId) =>
       _callHelper('ext.dart.io.getSocketProfile', isolateId);
 
@@ -58,11 +82,26 @@ extension DartIOExtension on VmService {
         'enable': enable,
       });
 
+  /// The _httpEnableTimelineLogging_ RPC is used to set and inspect the value of
+  /// `HttpClient.enableTimelineLogging`, which determines if HTTP client requests
+  /// should be logged to the timeline. If `enabled` is provided, the state of
+  /// `HttpClient.enableTimelineLogging` will be updated to the value of `enabled`.
+  ///
+  /// If the value of `HttpClient.enableTimelineLogging` is changed, a
+  /// `HttpTimelineLoggingStateChange` event will be sent on the `Extension` stream.
   Future<HttpTimelineLoggingState> httpEnableTimelineLogging(String isolateId,
-          [bool enable]) =>
-      _callHelper('ext.dart.io.httpEnableTimelineLogging', isolateId, args: {
-        if (enable != null) 'enable': enable,
-      });
+      [bool enabled]) async {
+    final version = await _version(isolateId);
+    // Parameter name changed in version 1.4.
+    final enableKey =
+        ((version.major == 1 && version.minor > 3) || version.major >= 2)
+            ? 'enabled'
+            : 'enable';
+    return _callHelper('ext.dart.io.httpEnableTimelineLogging', isolateId,
+        args: {
+          if (enabled != null) enableKey: enabled,
+        });
+  }
 
   /// The `getOpenFiles` RPC is used to retrieve the list of files currently
   /// opened files by `dart:io` from a given isolate.
@@ -125,6 +164,7 @@ extension DartIOExtension on VmService {
     addTypeFactory('@SpawnedProcess', SpawnedProcessRef.parse);
     addTypeFactory('SocketProfile', SocketProfile.parse);
     addTypeFactory('SocketStatistic', SocketStatistic.parse);
+    addTypeFactory('SocketProfilingState', SocketProfilingState.parse);
     _factoriesRegistered = true;
   }
 }
@@ -196,23 +236,41 @@ class SocketProfile extends Response {
   }
 }
 
-/// A [HttpTimelineLoggingState] provides information about the current state of HTTP
-/// request logging for a given isolate.
-class HttpTimelineLoggingState extends Response {
-  static HttpTimelineLoggingState parse(Map json) =>
-      json == null ? null : HttpTimelineLoggingState._fromJson(json);
-
-  HttpTimelineLoggingState({@required this.enabled});
+/// A [Response] containing the enabled state of a service extension.
+abstract class _State extends Response {
+  _State({@required this.enabled});
 
   // TODO(bkonyi): make this part of the vm_service.dart library so we can
   // call super._fromJson.
-  HttpTimelineLoggingState._fromJson(Map<String, dynamic> json)
-      : enabled = json['enabled'] {
+  _State._fromJson(Map<String, dynamic> json) : enabled = json['enabled'] {
     type = json['type'];
   }
 
-  /// Whether or not HttpClient.enableTimelineLogging is set to true for a given isolate.
   final bool enabled;
+}
+
+/// A [HttpTimelineLoggingState] provides information about the current state of HTTP
+/// request logging for a given isolate.
+class HttpTimelineLoggingState extends _State {
+  static HttpTimelineLoggingState parse(Map json) =>
+      json == null ? null : HttpTimelineLoggingState._fromJson(json);
+
+  HttpTimelineLoggingState({@required bool enabled}) : super(enabled: enabled);
+
+  HttpTimelineLoggingState._fromJson(Map<String, dynamic> json)
+      : super._fromJson(json);
+}
+
+/// A [SocketProfilingState] provides information about the current state of
+/// socket profiling for a given isolate.
+class SocketProfilingState extends _State {
+  static SocketProfilingState parse(Map json) =>
+      json == null ? null : SocketProfilingState._fromJson(json);
+
+  SocketProfilingState({@required bool enabled}) : super(enabled: enabled);
+
+  SocketProfilingState._fromJson(Map<String, dynamic> json)
+      : super._fromJson(json);
 }
 
 /// A [SpawnedProcessRef] contains identifying information about a spawned process.

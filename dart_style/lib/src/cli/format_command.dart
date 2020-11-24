@@ -13,19 +13,19 @@ import 'output.dart';
 import 'show.dart';
 import 'summary.dart';
 
-class FormatCommand extends Command {
+class FormatCommand extends Command<int> {
   @override
   String get name => 'format';
 
   @override
-  String get description => 'Idiomatically formats Dart source code.';
+  String get description => 'Idiomatically format Dart source code.';
 
   @override
   String get invocation =>
       '${runner.executableName} $name [options...] <files or directories...>';
 
-  FormatCommand() {
-    defineOptions(argParser, oldCli: false);
+  FormatCommand({bool verbose = false}) {
+    defineOptions(argParser, oldCli: false, verbose: verbose);
   }
 
   @override
@@ -73,6 +73,11 @@ class FormatCommand extends Command {
     // If the user wants JSON output, default to no summary.
     if (!argResults.wasParsed('summary') && output == Output.json) {
       summary = Summary.none;
+    }
+
+    // Can't use --verbose with anything but --help.
+    if (argResults['verbose'] && !argResults['help']) {
+      usageException('Can only use --verbose with --help.');
     }
 
     // Can't use any summary with JSON output.

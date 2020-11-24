@@ -2,11 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:convert';
+
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/memory_file_system.dart';
-import 'package:analyzer/src/context/context.dart';
+import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/sdk/sdk.dart';
-import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/sdk.dart';
 import 'package:analyzer/src/generated/source.dart';
 import 'package:meta/meta.dart';
@@ -381,7 +382,11 @@ abstract class Iterable<E> {
 
   void forEach(void f(E element));
 
+  E lastWhere(bool test(E element), {E orElse()?});
+
   Iterable<R> map<R>(R f(E e));
+
+  E singleWhere(bool test(E element), {E orElse()?});
 
   List<E> toList({bool growable = true});
 
@@ -478,7 +483,9 @@ abstract class num implements Comparable<num> {
   int operator ~/(num other);
 
   num abs();
+  num clamp(num lowerLimit, num upperLimit);
   int floor();
+  num remainder(num other);
   int round();
   double toDouble();
   int toInt();
@@ -1079,11 +1086,6 @@ class MockSdk implements DartSdk {
 
   final Map<String, String> uriMap = {};
 
-  final AnalysisOptionsImpl _analysisOptions;
-
-  /// The [AnalysisContextImpl] which is used for all of the sources.
-  AnalysisContextImpl _analysisContext;
-
   @override
   final List<SdkLibrary> sdkLibraries = [];
 
@@ -1091,15 +1093,21 @@ class MockSdk implements DartSdk {
 
   /// Optional [additionalLibraries] should have unique URIs, and paths in
   /// their units are relative (will be put into `sdkRoot/lib`).
+  ///
+  /// [nullSafePackages], if supplied, is a list of packages names that should
+  /// be included in the null safety allow list.
   MockSdk({
     @required this.resourceProvider,
-    AnalysisOptionsImpl analysisOptions,
     List<MockSdkLibrary> additionalLibraries = const [],
-  }) : _analysisOptions = analysisOptions ?? AnalysisOptionsImpl() {
+    List<String> nullSafePackages = const [],
+  }) {
     _versionFile = resourceProvider
         .getFolder(resourceProvider.convertPath(sdkRoot))
         .getChildAssumingFile('version');
-    _versionFile.writeAsStringSync('2.10.0');
+    _versionFile.writeAsStringSync(
+      '${ExperimentStatus.currentVersion.major}.'
+      '${ExperimentStatus.currentVersion.minor}.0',
+    );
 
     for (MockSdkLibrary library in _LIBRARIES) {
       var convertedLibrary = library._toProvider(resourceProvider);
@@ -1156,19 +1164,20 @@ class MockSdk implements DartSdk {
       resourceProvider.convertPath(
         '$sdkRoot/lib/_internal/allowed_experiments.json',
       ),
-      r'''
-{
-  "version": 1,
-  "experimentSets": {
-    "nullSafety": ["non-nullable"]
-  },
-  "sdk": {
-    "default": {
-      "experimentSet": "nullSafety"
-    }
-  }
-}
-''',
+      json.encode({
+        'version': 1,
+        'experimentSets': {
+          'nullSafety': ['non-nullable']
+        },
+        'sdk': {
+          'default': {'experimentSet': 'nullSafety'}
+        },
+        if (nullSafePackages.isNotEmpty)
+          'packages': {
+            for (var package in nullSafePackages)
+              package: {'experimentSet': 'nullSafety'}
+          }
+      }),
     );
   }
 
@@ -1185,15 +1194,6 @@ class MockSdk implements DartSdk {
     } catch (_) {
       return null;
     }
-  }
-
-  @override
-  AnalysisContextImpl get context {
-    if (_analysisContext == null) {
-      var factory = SourceFactory([DartUriResolver(this)]);
-      _analysisContext = SdkAnalysisContext(_analysisOptions, factory);
-    }
-    return _analysisContext;
   }
 
   @override

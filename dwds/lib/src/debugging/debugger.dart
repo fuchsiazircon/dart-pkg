@@ -24,6 +24,7 @@ import 'dart_scope.dart';
 import 'frame_computer.dart';
 import 'location.dart';
 import 'remote_debugger.dart';
+import 'skip_list.dart';
 
 /// Converts from ExceptionPauseMode strings to [PauseState] enums.
 ///
@@ -46,6 +47,7 @@ class Debugger extends Domain {
   final StreamNotify _streamNotify;
   final AssetReader _assetReader;
   final Locations _locations;
+  final SkipLists _skipLists;
   final String _root;
 
   Debugger._(
@@ -54,6 +56,7 @@ class Debugger extends Domain {
     AppInspectorProvider provider,
     this._assetReader,
     this._locations,
+    this._skipLists,
     this._root,
   )   : _breakpoints = _Breakpoints(
             locations: _locations,
@@ -145,12 +148,17 @@ class Debugger extends Domain {
   /// Returns the current Dart stack for the paused debugger.
   ///
   /// Returns null if the debugger is not paused.
-  Future<Stack> getStack(String isolateId) async {
+  ///
+  /// The returned stack will contain up to [limit] frames if provided.
+  Future<Stack> getStack(String isolateId, {int limit}) async {
     checkIsolate('getStack', isolateId);
     if (stackComputer == null) return null;
 
-    var frames = await stackComputer.calculateFrames();
-    return Stack(frames: frames, messages: []);
+    var frames = await stackComputer.calculateFrames(limit: limit);
+    return Stack(
+        frames: frames,
+        messages: [],
+        truncated: limit != null && frames.length == limit);
   }
 
   static Future<Debugger> create(
@@ -159,6 +167,7 @@ class Debugger extends Domain {
     AppInspectorProvider appInspectorProvider,
     AssetReader assetReader,
     Locations locations,
+    SkipLists skipLists,
     String root,
   ) async {
     var debugger = Debugger._(
@@ -167,6 +176,7 @@ class Debugger extends Domain {
       appInspectorProvider,
       assetReader,
       locations,
+      skipLists,
       root,
     );
     await debugger._initialize();
@@ -177,13 +187,13 @@ class Debugger extends Domain {
     // We must add a listener before enabling the debugger otherwise we will
     // miss events.
     // Allow a null debugger/connection for unit tests.
-    runZoned(() {
+    runZonedGuarded(() {
       _remoteDebugger?.onScriptParsed?.listen((e) {
         _blackBoxIfNecessary(e.script);
       });
       _remoteDebugger?.onPaused?.listen(_pauseHandler);
       _remoteDebugger?.onResumed?.listen(_resumeHandler);
-    }, onError: (e, StackTrace s) {
+    }, (e, StackTrace s) {
       logger.warning('Error handling Chrome event', e, s);
     });
 
@@ -574,7 +584,17 @@ class Debugger extends Domain {
     } else {
       // If we don't have source location continue stepping.
       if (_isStepping && (await _sourceLocation(e)) == null) {
-        await _remoteDebugger.stepInto();
+        var frame = e.params['callFrames'][0];
+        var url = '${frame["url"]}';
+        var scriptId = '${frame["location"]["scriptId"]}';
+        // TODO(grouma) - In the future we should send all previously computed
+        // skipLists.
+        await _remoteDebugger.stepInto(params: {
+          'skipList': await _skipLists.compute(
+            scriptId,
+            await _locations.locationsForUrl(url),
+          )
+        });
         return;
       }
       event = Event(
@@ -587,11 +607,12 @@ class Debugger extends Domain {
     stackComputer = FrameComputer(
       this,
       e.getCallFrames().toList(),
-      asyncFrames: e.asyncStackTrace,
+      asyncStackTrace: e.asyncStackTrace,
     );
 
     try {
-      event.topFrame = await stackComputer.calculateTopFrame();
+      var frames = await stackComputer.calculateFrames(limit: 1);
+      event.topFrame = frames.isNotEmpty ? frames.first : null;
     } catch (e, s) {
       // TODO: Return information about the error to the user.
       logger.warning('Error calculating Dart frames', e, s);

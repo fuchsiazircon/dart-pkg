@@ -1,3 +1,22 @@
+# 1.3.10
+
+* Allow analyzer version 0.41.x.
+
+# 1.3.9
+
+* Don't duplicate comments on chained if elements (#966).
+
+# 1.3.8
+
+* Preserve `?` in initializing formal function-typed parameters (#960).
+
+# 1.3.7
+
+* Split help into verbose and non-verbose lists (#938).
+* Don't crash when non-ASCII whitespace is trimmed (#901).
+* Split all conditional expressions (`?:`) when they are nested (#927).
+* Handle `external` and `abstract` fields and variables (#946).
+
 # 1.3.6
 
 * Change the path used in error messages when reading from stdin from "<stdin>"

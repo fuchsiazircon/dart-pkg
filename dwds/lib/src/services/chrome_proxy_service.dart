@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:logging/logging.dart' hide LogRecord;
+import 'package:path/path.dart' as p;
 import 'package:pedantic/pedantic.dart';
 import 'package:pub_semver/pub_semver.dart' as semver;
 import 'package:vm_service/vm_service.dart';
@@ -20,6 +21,7 @@ import '../debugging/instance.dart';
 import '../debugging/location.dart';
 import '../debugging/modules.dart';
 import '../debugging/remote_debugger.dart';
+import '../debugging/skip_list.dart';
 import '../loaders/strategy.dart';
 import '../readers/asset_reader.dart';
 import '../utilities/dart_uri.dart';
@@ -64,6 +66,8 @@ class ChromeProxyService implements VmServiceInterface {
 
   final Locations _locations;
 
+  final SkipLists _skipLists;
+
   final Modules _modules;
 
   final _debuggerCompleter = Completer<Debugger>();
@@ -92,6 +96,7 @@ class ChromeProxyService implements VmServiceInterface {
     this.remoteDebugger,
     this._modules,
     this._locations,
+    this._skipLists,
     this.executionContext,
     this._compiler,
   ) {
@@ -101,6 +106,7 @@ class ChromeProxyService implements VmServiceInterface {
       appInspectorProvider,
       _assetReader,
       _locations,
+      _skipLists,
       uri,
     );
     _expressionEvaluator = _compiler == null
@@ -134,6 +140,7 @@ class ChromeProxyService implements VmServiceInterface {
 
     var modules = Modules(tabUrl);
     var locations = Locations(assetReader, modules, tabUrl);
+    var skipLists = SkipLists();
     var service = ChromeProxyService._(
       vm,
       tabUrl,
@@ -141,6 +148,7 @@ class ChromeProxyService implements VmServiceInterface {
       remoteDebugger,
       modules,
       locations,
+      skipLists,
       executionContext,
       expressionCompiler,
     );
@@ -152,13 +160,14 @@ class ChromeProxyService implements VmServiceInterface {
   Future<void> _initializeEntrypoint(String entrypoint) async {
     _locations.initialize(entrypoint);
     _modules.initialize(entrypoint);
+    _skipLists.initialize();
     var metadataProvider = globalLoadStrategy.metadataProviderFor(entrypoint);
     var modules = await metadataProvider.moduleToModulePath;
     var dependencies = <String, String>{};
     for (var module in modules.keys) {
       var serverPath =
           await globalLoadStrategy.serverPathForModule(entrypoint, module);
-      dependencies[module] = serverPath.replaceAll('.js', '.full.dill');
+      dependencies[module] = p.setExtension(serverPath, '.full.dill');
     }
     await _compiler?.updateDependencies(dependencies);
   }
@@ -343,7 +352,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       var isolate = _inspector?.isolate;
       if (isolate?.id != isolateId) {
         throw RPCError('evaluateInFrame', RPCError.kInvalidParams,
-            'Unrecognized isolate id: $isolateId. Supported isolate: ${isolate.id}');
+            'Unrecognized isolate id: $isolateId. Supported isolate: ${isolate?.id}');
       }
 
       try {
@@ -448,9 +457,11 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   /// Returns the current stack.
   ///
   /// Returns null if the corresponding isolate is not paused.
+  ///
+  /// The returned stack will contain up to [limit] frames if provided.
   @override
-  Future<Stack> getStack(String isolateId) async =>
-      (await _debugger).getStack(isolateId);
+  Future<Stack> getStack(String isolateId, {int limit}) async =>
+      (await _debugger).getStack(isolateId, limit: limit);
 
   @override
   Future<VM> getVM() async {
@@ -562,6 +573,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<Success> resume(String isolateId,
       {String step, int frameIndex}) async {
+    if (_inspector == null) throw StateError('No running isolate.');
     if (_inspector.appConnection.isStarted) {
       return await (await _debugger)
           .resume(isolateId, step: step, frameIndex: frameIndex);
@@ -847,6 +859,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<ProcessMemoryUsage> getProcessMemoryUsage() =>
       _rpcNotSupportedFuture('getProcessMemoryUsage');
+
+  @override
+  Future<PortList> getPorts(String isolateId) => throw UnimplementedError();
 }
 
 /// The `type`s of [ConsoleAPIEvent]s that are treated as `stderr` logs.

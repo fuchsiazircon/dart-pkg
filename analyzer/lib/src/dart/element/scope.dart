@@ -4,6 +4,7 @@
 
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/scope.dart';
+import 'package:analyzer/src/context/source.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart' as impl;
 import 'package:meta/meta.dart';
@@ -148,6 +149,15 @@ class LibraryScope extends EnclosedScope {
           }
         }
       }
+
+      if (name.startsWith(r'_$')) {
+        for (var partElement in _element.parts) {
+          if (partElement.isSynthetic &&
+              isGeneratedSource(partElement.source)) {
+            return true;
+          }
+        }
+      }
     }
 
     return false;
@@ -184,12 +194,16 @@ class PrefixScope implements Scope {
   final Map<String, Element> _getters = {};
   final Map<String, Element> _setters = {};
   final Set<ExtensionElement> _extensions = {};
+  LibraryElement _deferredLibrary;
 
   PrefixScope(this._library, PrefixElement prefix) {
     for (var import in _library.imports) {
       if (import.prefix == prefix) {
         var elements = impl.NamespaceBuilder().getImportedElements(import);
         elements.forEach(_add);
+        if (import.isDeferred) {
+          _deferredLibrary ??= import.importedLibrary;
+        }
       }
     }
   }
@@ -203,6 +217,10 @@ class PrefixScope implements Scope {
 
   @override
   ScopeLookupResult lookup2(String id) {
+    if (_deferredLibrary != null && id == FunctionElement.LOAD_LIBRARY_NAME) {
+      return ScopeLookupResult(_deferredLibrary.loadLibraryFunction, null);
+    }
+
     var getter = _getters[id];
     var setter = _setters[id];
     return ScopeLookupResult(getter, setter);

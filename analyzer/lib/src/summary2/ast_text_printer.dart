@@ -510,6 +510,7 @@ class AstTextPrinter extends ThrowingAstVisitor<void> {
     _token(node.functionKeyword);
     node.typeParameters?.accept(this);
     node.parameters.accept(this);
+    _token(node.question);
   }
 
   @override
@@ -906,6 +907,7 @@ class AstTextPrinter extends ThrowingAstVisitor<void> {
   @override
   void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
     _compilationUnitMember(node);
+    _token(node.externalKeyword);
     node.variables.accept(this);
     _token(node.semicolon);
   }
@@ -930,6 +932,7 @@ class AstTextPrinter extends ThrowingAstVisitor<void> {
   void visitTypeName(TypeName node) {
     node.name.accept(this);
     node.typeArguments?.accept(this);
+    _token(node.question);
   }
 
   @override

@@ -327,7 +327,7 @@
       "rootUri": "./image/"
     }, 
     {
-      "languageVersion": "2.12", 
+      "languageVersion": "2.5", 
       "name": "intl", 
       "packageUri": "lib/", 
       "rootUri": "./intl/"

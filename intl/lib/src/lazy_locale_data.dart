@@ -8,6 +8,7 @@
 
 library lazy_locale_data;
 
+import 'dart:async';
 import 'dart:convert';
 import 'intl_helpers.dart';
 
@@ -39,9 +40,10 @@ class LazyLocaleData {
   /// from the remote data (which typically comes in as a Map). The
   /// [keys] lists the set of remotely available locale names so we know which
   /// things can be fetched without having to check remotely.
-  LazyLocaleData(this._reader, this._creationFunction, this.availableLocales)
-      : map = {},
-        availableLocaleSet = Set.from(availableLocales);
+  LazyLocaleData(this._reader, this._creationFunction, this.availableLocales) {
+    map = Map();
+    availableLocaleSet = Set.from(availableLocales);
+  }
 
   ///  Tests if we have data for the locale available. Note that this returns
   /// true even if the data is known to be available remotely but not yet
@@ -56,7 +58,7 @@ class LazyLocaleData {
   /// [localeName] then throw an exception with a different message.
   dynamic operator [](String localeName) {
     if (containsKey(localeName)) {
-      dynamic data = map[localeName];
+      var data = map[localeName];
       if (data == null) {
         throw LocaleDataException('Locale $localeName has not been initialized.'
             ' Call initializeDateFormatting($localeName, <data url>) first');
@@ -70,7 +72,7 @@ class LazyLocaleData {
 
   /// Throw an exception indicating that the locale has no data available,
   /// either locally or remotely.
-  void unsupportedLocale(String localeName) {
+  void unsupportedLocale(localeName) {
     throw LocaleDataException('Locale $localeName has no data available');
   }
 
@@ -78,7 +80,6 @@ class LazyLocaleData {
   /// initializeDateFormatting instead.
   Future<void> initLocale(String localeName) {
     var data = _reader.read(localeName);
-    // ignore: void_checks
     return jsonData(data).then((input) {
       map[localeName] = _creationFunction(input);
     });

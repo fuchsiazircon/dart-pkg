@@ -41,8 +41,6 @@ const argTryPorts = 'try-ports';
 const argVerbose = 'verbose';
 const launchDevToolsService = 'launchDevTools';
 
-const defaultTryPorts = 10;
-
 const errorLaunchingBrowserCode = 500;
 
 ClientManager clients;
@@ -84,9 +82,8 @@ Future<void> _serveDevToolsWithArgs(
   final port = args[argPort] != null ? int.tryParse(args[argPort]) ?? 0 : 0;
   final bool headlessMode = args[argHeadlessMode];
   final bool debugMode = args[argDebugMode];
-  final numPortsToTry = args[argTryPorts] != null
-      ? int.tryParse(args[argTryPorts]) ?? defaultTryPorts
-      : defaultTryPorts;
+  final numPortsToTry =
+      args[argTryPorts] != null ? int.tryParse(args[argTryPorts]) ?? 1 : 1;
   final bool verboseMode = args[argVerbose];
   final String hostname = args[argHost];
 
@@ -150,7 +147,7 @@ Future<HttpServer> serveDevTools({
   bool verboseMode = false,
   String hostname,
   int port = 0,
-  int numPortsToTry = defaultTryPorts,
+  int numPortsToTry = 1,
   shelf.Handler handler,
   String serviceProtocolUri,
   String profileFilename,
@@ -499,7 +496,7 @@ ArgParser _createArgsParser(bool verbose) {
   parser
     ..addOption(
       argTryPorts,
-      defaultsTo: defaultTryPorts.toString(),
+      defaultsTo: '1',
       valueHelp: 'count',
       help: 'The number of ascending ports to try binding to before failing '
           'with an error. ',

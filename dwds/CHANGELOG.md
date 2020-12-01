@@ -1,4 +1,18 @@
-## 7.0.2 - Unreleased
+## 7.1.0
+
+- Fix a potential null issue while resuming.
+- Depend on the latest `package:vm_service`.
+- Fix crash in expression evaluatio on null isolate.
+- Fix incorrect file name detection for full kernel files.
+- Add `ExpressionCompilerService.startWithPlatform` API
+  to enable running expression compiler worker from
+  a given location.
+- Support Chrome `skipLists` to improve stepping performance.
+- Export `AbsoluteImportUriException`.
+- Depend on the latest `package:vm_service` which supports a new
+  `limit` parameter to `getStack`.
+
+## 7.0.2
 
 - Depend on the latest `pacakge:sse`.
 - Add more verbose logging around `hotRestart`, `fullReload` and

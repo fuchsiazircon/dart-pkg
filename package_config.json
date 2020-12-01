@@ -58,12 +58,6 @@
     }, 
     {
       "languageVersion": "2.6", 
-      "name": "build_daemon", 
-      "packageUri": "lib/", 
-      "rootUri": "./build_daemon/"
-    }, 
-    {
-      "languageVersion": "2.6", 
       "name": "built_collection", 
       "packageUri": "lib/", 
       "rootUri": "./built_collection/"
@@ -153,7 +147,7 @@
       "rootUri": "./dart2_constant/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.9", 
       "name": "dart_style", 
       "packageUri": "lib/", 
       "rootUri": "./dart_style/"
@@ -327,7 +321,7 @@
       "rootUri": "./image/"
     }, 
     {
-      "languageVersion": "2.5", 
+      "languageVersion": "2.12", 
       "name": "intl", 
       "packageUri": "lib/", 
       "rootUri": "./intl/"
@@ -613,12 +607,6 @@
       "name": "stream_channel", 
       "packageUri": "lib/", 
       "rootUri": "./stream_channel/"
-    }, 
-    {
-      "languageVersion": "2.6", 
-      "name": "stream_transform", 
-      "packageUri": "lib/", 
-      "rootUri": "./stream_transform/"
     }, 
     {
       "languageVersion": "2.12", 

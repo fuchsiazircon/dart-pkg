@@ -1,3 +1,7 @@
+## 0.9.9
+
+* Allow `package:analyzer` version `0.41.x`.
+
 ## 0.9.8
 
 * Add support for `allowSyntaxErrors` flag introduced in `package:build` version `1.4.0`.

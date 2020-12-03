@@ -1,4 +1,4 @@
-# See https://github.com/dart-lang/mono_repo for details
+# See https://github.com/google/mono_repo.dart for details
 dart:
 - 2.10.0
 - dev
@@ -13,7 +13,7 @@ stages:
     - dartanalyzer: --fatal-warnings .
     dart: 2.10.0
 - unit_test:
-  - command: pub run build_runner test -- -j 1
+  - test
 
 cache:
   directories:

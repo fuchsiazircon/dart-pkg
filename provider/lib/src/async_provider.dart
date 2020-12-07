@@ -128,6 +128,7 @@ DeferredStartListening<Future<T>, T> _futureStartListening<T>({
   T initialData,
   ErrorBuilder<T> catchError,
 }) {
+  // ignore: void_checks, false positive
   return (e, setState, controller, __) {
     if (!e.hasValue) {
       setState(initialData);
@@ -136,11 +137,15 @@ DeferredStartListening<Future<T>, T> _futureStartListening<T>({
     var canceled = false;
     controller?.then(
       (value) {
-        if (canceled) return;
+        if (canceled) {
+          return;
+        }
         setState(value);
       },
       onError: (dynamic error) {
-        if (canceled) return;
+        if (canceled) {
+          return;
+        }
         if (catchError != null) {
           setState(catchError(e, error));
         } else {

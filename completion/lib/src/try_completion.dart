@@ -15,12 +15,13 @@ const String completionCommandName = 'completion';
 const _compPointVar = 'COMP_POINT';
 
 void tryCompletion(
-    List<String> args,
-    List<String> Function(List<String> args, String compLine, int compPoint)
-        completer,
-    {@Deprecated('Useful for testing, but do not release with this set.')
-        logFile}) {
-  if (logFile != null) {
+  List<String> args,
+  List<String> Function(List<String> args, String compLine, int compPoint)
+      completer, {
+  @Deprecated('Useful for testing, but do not release with this set.')
+      bool logFile,
+}) {
+  if (logFile == true) {
     final logFile = File('_completion.log');
 
     void logLine(String content) {
@@ -45,6 +46,9 @@ void tryCompletion(
   String scriptName;
   try {
     scriptName = p.basename(Platform.script.toFilePath());
+  } on FileSystemException {
+    // Script may not have a current working directory.
+    scriptName = '<unknown>';
   } on UnsupportedError // ignore: avoid_catching_errors
   {
     scriptName = '<unknown>';

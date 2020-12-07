@@ -1,8 +1,24 @@
+## 7.1.1
+
+- Properly handle `requireJS` errors during hot restarts.
+- Fix an issue where Dart frame computation could result in a
+  stack overflow for highly nested calls.
+- Fix an issue where calling add breakpoint in quick succession
+  would corrupt the internal state.
+- Fix expression evaluation failure inside blocks.
+- Now log the encoded URI of the debug service to both the terminal
+  and application console.
+- No longer blacklist the Dart SDK as the `skipLists` support serves
+  the same purpose.
+- Fix an issue where running webdev with expression evaluation
+  enabled would fail to find `libraries.json` file and emit severe
+  error.
+
 ## 7.1.0
 
 - Fix a potential null issue while resuming.
 - Depend on the latest `package:vm_service`.
-- Fix crash in expression evaluatio on null isolate.
+- Fix crash in expression evaluation on null isolate.
 - Fix incorrect file name detection for full kernel files.
 - Add `ExpressionCompilerService.startWithPlatform` API
   to enable running expression compiler worker from

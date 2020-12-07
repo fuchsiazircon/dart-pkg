@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -82,6 +80,28 @@ class MultiProvider extends Nested {
   ///       return Text('$something');
   ///     },
   ///   ),
+  /// )
+  /// ```
+  ///
+  /// If the some provider in `providers` has a child, this will be ignored.
+  ///
+  /// This code:
+  /// ```dart
+  /// MultiProvider(
+  ///   providers: [
+  ///     Provider<Something>(create: (_) => Something(), child: SomeWidget()),
+  ///   ],
+  ///   child: Text('Something'),
+  /// )
+  /// ```
+  /// is equivalent to:
+  ///
+  /// ```dart
+  /// MultiProvider(
+  ///   providers: [
+  ///     Provider<Something>(create: (_) => Something()),
+  ///   ],
+  ///   child: Text('Something'),
   /// )
   /// ```
   ///
@@ -346,6 +366,7 @@ If you want to expose a variable that can be anything, consider changing
   ///   runApp(MyApp());
   /// }
   /// ```
+  // ignore: prefer_function_declarations_over_variables, false positive
   static void Function<T>(T value) debugCheckInvalidValueType = <T>(T value) {
     assert(() {
       if (value is Listenable || value is Stream) {
@@ -383,17 +404,17 @@ void main() {
 /// The error that will be thrown if [Provider.of] fails to find a [Provider]
 /// as an ancestor of the [BuildContext] used.
 class ProviderNotFoundException implements Exception {
-  /// The type of the value being retrieved
-  final Type valueType;
-
-  /// The type of the Widget requesting the value
-  final Type widgetType;
-
   /// Create a ProviderNotFound error with the type represented as a String.
   ProviderNotFoundException(
     this.valueType,
     this.widgetType,
   );
+
+  /// The type of the value being retrieved
+  final Type valueType;
+
+  /// The type of the Widget requesting the value
+  final Type widgetType;
 
   @override
   String toString() {
@@ -411,7 +432,7 @@ of your choice. There are a few common scenarios:
 - You used a `BuildContext` that is an ancestor of the provider you are trying to read.
 
   Make sure that $widgetType is under your MultiProvider/Provider<$valueType>.
-  This usually happen when you are creating a provider and trying to read it immediately.
+  This usually happens when you are creating a provider and trying to read it immediately.
 
   For example, instead of:
 

@@ -81,7 +81,7 @@
       "rootUri": "./charcode/"
     }, 
     {
-      "languageVersion": "2.3", 
+      "languageVersion": "2.7", 
       "name": "checked_yaml", 
       "packageUri": "lib/", 
       "rootUri": "./checked_yaml/"
@@ -519,7 +519,7 @@
       "rootUri": "./pub_semver/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.7", 
       "name": "pubspec_parse", 
       "packageUri": "lib/", 
       "rootUri": "./pubspec_parse/"

@@ -141,12 +141,6 @@
       "rootUri": "./csslib/"
     }, 
     {
-      "languageVersion": "2.0", 
-      "name": "dart2_constant", 
-      "packageUri": "lib/", 
-      "rootUri": "./dart2_constant/"
-    }, 
-    {
       "languageVersion": "2.9", 
       "name": "dart_style", 
       "packageUri": "lib/", 
@@ -349,12 +343,6 @@
       "name": "json_rpc_2", 
       "packageUri": "lib/", 
       "rootUri": "./json_rpc_2/"
-    }, 
-    {
-      "languageVersion": "1.8", 
-      "name": "json_schema", 
-      "packageUri": "lib/", 
-      "rootUri": "./json_schema/"
     }, 
     {
       "languageVersion": "1.0", 

@@ -555,7 +555,7 @@
       "rootUri": "./shelf_proxy/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.3", 
       "name": "shelf_static", 
       "packageUri": "lib/", 
       "rootUri": "./shelf_static/"

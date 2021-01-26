@@ -267,7 +267,7 @@
       "rootUri": "./googleapis/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.1", 
       "name": "googleapis_auth", 
       "packageUri": "lib/", 
       "rootUri": "./googleapis_auth/"

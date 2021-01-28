@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// ignore: deprecated_member_use
 export 'package:test_api/fake.dart' show Fake;
 
 export 'src/mock.dart'
@@ -40,6 +39,11 @@ export 'src/mock.dart'
         verifyZeroInteractions,
         VerificationResult,
         Verification,
+
+        // -- deprecated
+        typed, // ignore: deprecated_member_use_from_same_package
+        typedArgThat, // ignore: deprecated_member_use_from_same_package
+        typedCaptureThat, // ignore: deprecated_member_use_from_same_package
 
         // -- misc
         throwOnMissingStub,

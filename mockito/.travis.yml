@@ -31,6 +31,10 @@ jobs:
     #  script: ./tool/travis.sh dartdevc_test
     #  dart: 2.9.0
     #- stage: testing
+    #  name: "2.9.0 dart2js test"
+    #  script: ./tool/travis.sh dart2js_test
+    #  dart: 2.9.0
+    #- stage: testing
     #  name: "2.9.0 code coverage"
     #  script: ./tool/travis.sh coverage
     #  dart: 2.9.0
@@ -56,13 +60,17 @@ jobs:
       script: ./tool/travis.sh dartdevc_test
       dart: dev
     - stage: testing
+      name: "dev dart2js test"
+      script: ./tool/travis.sh dart2js_test
+      dart: dev
+    - stage: testing
       name: "dev code coverage"
       script: ./tool/travis.sh coverage
       dart: dev
 
 # Only building master means that we don't run two builds for each pull request.
 branches:
-    only: [master]
+    only: [master, v4_x]
 
 # Incremental pub cache and builds.
 cache:

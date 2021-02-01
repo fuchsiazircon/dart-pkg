@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @dart=2.9
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -23,20 +25,20 @@ class IssLocator {
   final Client client;
 
   /*late*/ Point<double> _position;
-  Future _ongoingRequest;
+  Future<void> /*?*/ _ongoingRequest;
 
   IssLocator(this.client);
 
   Point<double> get currentPosition => _position;
 
   /// Returns the current GPS position in [latitude, longitude] format.
-  Future update() async {
+  Future<void> update() async {
     _ongoingRequest ??= _doUpdate();
     await _ongoingRequest;
     _ongoingRequest = null;
   }
 
-  Future _doUpdate() async {
+  Future<void> _doUpdate() async {
     // Returns the point on the earth directly under the space station
     // at this moment.
     var rs = await client.get('http://api.open-notify.org/iss-now.json');
@@ -51,9 +53,8 @@ class IssLocator {
 class IssSpotter {
   final IssLocator locator;
   final Point<double> observer;
-  final String label;
 
-  IssSpotter(this.locator, this.observer, {this.label});
+  IssSpotter(this.locator, this.observer);
 
   // The ISS is defined to be visible if the distance from the observer to
   // the point on the earth directly under the space station is less than 80km.

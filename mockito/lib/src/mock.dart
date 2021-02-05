@@ -17,6 +17,7 @@ import 'dart:async';
 import 'package:meta/meta.dart';
 import 'package:mockito/src/call_pair.dart';
 import 'package:mockito/src/invocation_matcher.dart';
+// ignore: deprecated_member_use
 import 'package:test_api/fake.dart';
 // ignore: deprecated_member_use
 import 'package:test_api/test_api.dart';
@@ -28,8 +29,8 @@ import 'package:test_api/src/backend/invoker.dart';
 bool _whenInProgress = false;
 bool _untilCalledInProgress = false;
 bool _verificationInProgress = false;
-_WhenCall _whenCall;
-_UntilCall _untilCall;
+_WhenCall? _whenCall;
+_UntilCall? _untilCall;
 final List<_VerifyCall> _verifyCalls = <_VerifyCall>[];
 final _TimeStampProvider _timer = _TimeStampProvider();
 final List<dynamic> _capturedArgs = [];
@@ -49,11 +50,11 @@ void setDefaultResponse(
 /// The default behavior when not using this is to always return `null`.
 void throwOnMissingStub(
   Mock mock, {
-  void Function(Invocation) exceptionBuilder,
+  void Function(Invocation)? exceptionBuilder,
 }) {
   exceptionBuilder ??= mock._noSuchMethod;
   mock._defaultResponse =
-      () => CallPair<dynamic>.allInvocations(exceptionBuilder);
+      () => CallPair<dynamic>.allInvocations(exceptionBuilder!);
 }
 
 /// Extend or mixin this class to mark the implementation as a [Mock].
@@ -103,14 +104,19 @@ class Mock {
   final _realCalls = <RealCall>[];
   final _responses = <CallPair<dynamic>>[];
 
-  String _givenName;
-  int _givenHashCode;
+  String? _givenName;
+  int? _givenHashCode;
 
   _ReturnsCannedResponse _defaultResponse = () => _nullResponse;
 
   void _setExpected(CallPair<dynamic> cannedResponse) {
     _responses.add(cannedResponse);
   }
+
+  /// A sentinal value used as the default argument for noSuchMethod's
+  /// 'returnValueForMissingStub' parameter.
+  @protected
+  static const deferToDefaultResponse = Object();
 
   /// Handles method stubbing, method call verification, and real method calls.
   ///
@@ -120,7 +126,9 @@ class Mock {
   /// return type.
   @override
   @visibleForTesting
-  dynamic noSuchMethod(Invocation invocation, [Object /*?*/ returnValue]) {
+  dynamic noSuchMethod(Invocation invocation,
+      {Object? returnValue,
+      Object? returnValueForMissingStub = deferToDefaultResponse}) {
     // noSuchMethod is that 'magic' that allows us to ignore implementing fields
     // and methods and instead define them later at compile-time per instance.
     invocation = _useMatchedInvocationIfSet(invocation);
@@ -134,18 +142,25 @@ class Mock {
       _untilCall = _UntilCall(this, invocation);
       return returnValue;
     } else {
+      _ReturnsCannedResponse defaultResponse;
+      if (returnValueForMissingStub == deferToDefaultResponse) {
+        defaultResponse = _defaultResponse;
+      } else {
+        defaultResponse = () =>
+            CallPair<Object?>.allInvocations((_) => returnValueForMissingStub);
+      }
       _realCalls.add(RealCall(this, invocation));
       _invocationStreamController.add(invocation);
       var cannedResponse = _responses.lastWhere(
           (cr) => cr.call.matches(invocation, {}),
-          orElse: _defaultResponse);
+          orElse: defaultResponse);
       var response = cannedResponse.response(invocation);
       return response;
     }
   }
 
   dynamic _noSuchMethod(Invocation invocation) =>
-      const Object().noSuchMethod(invocation);
+      throw MissingStubError(invocation, this);
 
   @override
   int get hashCode => _givenHashCode ?? 0;
@@ -158,7 +173,7 @@ class Mock {
   @override
   String toString() => _givenName ?? runtimeType.toString();
 
-  String _realCallsToString([Iterable<RealCall> realCalls]) {
+  String _realCallsToString([Iterable<RealCall>? realCalls]) {
     var stringRepresentations =
         (realCalls ?? _realCalls).map((call) => call.toString());
     if (stringRepresentations.any((s) => s.contains('\n'))) {
@@ -173,6 +188,23 @@ class Mock {
 
   String _unverifiedCallsToString() =>
       _realCallsToString(_realCalls.where((call) => !call.verified));
+}
+
+/// An error which is thrown when no stub is found which matches the arguments
+/// of a real method call on a mock object.
+class MissingStubError extends Error {
+  final Invocation invocation;
+  final Object receiver;
+
+  MissingStubError(this.invocation, this.receiver);
+
+  @override
+  String toString() =>
+      "MissingStubError: '${_symbolToString(invocation.memberName)}'\n"
+      'No stub was found which matches the arguments of this method call:\n'
+      '${invocation.toPrettyString()}\n\n'
+      "Add a stub for this method using Mockito's 'when' API, or generate the "
+      "mock for ${receiver.runtimeType} with 'returnNullOnMissingStub: true'.";
 }
 
 typedef _ReturnsCannedResponse = CallPair<dynamic> Function();
@@ -347,7 +379,7 @@ class _InvocationForMatchedArguments extends Invocation {
     'This function does not provide value; hashCode and toString() can be '
     'stubbed individually. This function may be deleted as early as Mockito '
     '5.0.0')
-T named<T extends Mock>(T mock, {String name, int hashCode}) => mock
+T named<T extends Mock>(T mock, {String? name, int? hashCode}) => mock
   .._givenName = name
   .._givenHashCode = hashCode;
 
@@ -380,8 +412,8 @@ class PostExpectation<T> {
   }
 
   /// Store an exception to throw when this method stub is called.
-  void thenThrow(throwable) {
-    return _completeWhen((_) {
+  void thenThrow(Object throwable) {
+    return _completeWhen((Invocation _) {
       throw throwable;
     });
   }
@@ -399,7 +431,7 @@ class PostExpectation<T> {
           'No method stub was called from within `when()`. Was a real method '
           'called, or perhaps an extension method?');
     }
-    _whenCall._setExpected<T>(answer);
+    _whenCall!._setExpected<T>(answer);
     _whenCall = null;
     _whenInProgress = false;
   }
@@ -516,58 +548,13 @@ class RealCall {
 
   @override
   String toString() {
-    var argString = '';
-    var args = invocation.positionalArguments.map((v) => '$v');
-    if (args.any((arg) => arg.contains('\n'))) {
-      // As one or more arg contains newlines, put each on its own line, and
-      // indent each, for better readability.
-      argString += '\n' +
-          args
-              .map((arg) => arg.splitMapJoin('\n', onNonMatch: (m) => '    $m'))
-              .join(',\n');
-    } else {
-      // A compact String should be perfect.
-      argString += args.join(', ');
-    }
-    if (invocation.namedArguments.isNotEmpty) {
-      if (argString.isNotEmpty) argString += ', ';
-      var namedArgs = invocation.namedArguments.keys.map((key) =>
-          '${_symbolToString(key)}: ${invocation.namedArguments[key]}');
-      if (namedArgs.any((arg) => arg.contains('\n'))) {
-        // As one or more arg contains newlines, put each on its own line, and
-        // indent each, for better readability.
-        namedArgs = namedArgs
-            .map((arg) => arg.splitMapJoin('\n', onNonMatch: (m) => '    $m'));
-        argString += '{\n${namedArgs.join(',\n')}}';
-      } else {
-        // A compact String should be perfect.
-        argString += '{${namedArgs.join(', ')}}';
-      }
-    }
-
-    var method = _symbolToString(invocation.memberName);
-    if (invocation.isMethod) {
-      method = '$method($argString)';
-    } else if (invocation.isGetter) {
-      method = '$method';
-    } else if (invocation.isSetter) {
-      method = '$method=$argString';
-    } else {
-      throw StateError('Invocation should be getter, setter or a method call.');
-    }
-
     var verifiedText = verified ? '[VERIFIED] ' : '';
-    return '$verifiedText$mock.$method';
+    return '$verifiedText$mock.${invocation.toPrettyString()}';
   }
-
-  // This used to use MirrorSystem, which cleans up the Symbol() wrapper.
-  // Since this toString method is just used in Mockito's own tests, it's not
-  // a big deal to massage the toString a bit.
-  //
-  // Input: Symbol("someMethodName")
-  static String _symbolToString(Symbol symbol) =>
-      symbol.toString().split('"')[1];
 }
+
+// Converts a [Symbol] to a meaningful [String].
+String _symbolToString(Symbol symbol) => symbol.toString().split('"')[1];
 
 class _WhenCall {
   final Mock mock;
@@ -604,7 +591,7 @@ class _UntilCall {
 class _VerifyCall {
   final Mock mock;
   final Invocation verifyInvocation;
-  List<RealCall> matchingInvocations;
+  late List<RealCall> matchingInvocations;
 
   _VerifyCall(this.mock, this.verifyInvocation) {
     var expectedMatcher = InvocationMatcher(verifyInvocation);
@@ -682,25 +669,14 @@ Null captureAnyNamed(String named) => _registerMatcher(anything, true,
     named: named, argumentMatcher: 'captureAnyNamed');
 
 /// An argument matcher that matches an argument that matches [matcher].
-Null argThat(Matcher matcher, {String named}) =>
+Null argThat(Matcher matcher, {String? named}) =>
     _registerMatcher(matcher, false, named: named, argumentMatcher: 'argThat');
 
 /// An argument matcher that matches an argument that matches [matcher], and
 /// captures the argument for later access with `captured`.
-Null captureThat(Matcher matcher, {String named}) =>
+Null captureThat(Matcher matcher, {String? named}) =>
     _registerMatcher(matcher, true,
         named: named, argumentMatcher: 'captureThat');
-
-@Deprecated('ArgMatchers no longer need to be wrapped in Mockito 3.0')
-Null typed<T>(ArgMatcher matcher, {String named}) => null;
-
-@Deprecated('Replace with `argThat`')
-Null typedArgThat(Matcher matcher, {String named}) =>
-    argThat(matcher, named: named);
-
-@Deprecated('Replace with `captureThat`')
-Null typedCaptureThat(Matcher matcher, {String named}) =>
-    captureThat(matcher, named: named);
 
 /// Registers [matcher] into the stored arguments collections.
 ///
@@ -710,7 +686,7 @@ Null typedCaptureThat(Matcher matcher, {String named}) =>
 /// [argumentMatcher] is the name of the public API used to register [matcher],
 /// for error messages.
 Null _registerMatcher(Matcher matcher, bool capture,
-    {String named, String argumentMatcher}) {
+    {String? named, String? argumentMatcher}) {
   if (!_whenInProgress && !_untilCalledInProgress && !_verificationInProgress) {
     // It is not meaningful to store argument matchers outside of stubbing
     // (`when`), or verification (`verify` and `untilCalled`). Such argument
@@ -1059,7 +1035,7 @@ InvocationLoader get untilCalled {
   _untilCalledInProgress = true;
   return <T>(T _) {
     _untilCalledInProgress = false;
-    return _untilCall.invocationFuture;
+    return _untilCall!.invocationFuture;
   };
 }
 
@@ -1092,4 +1068,53 @@ void resetMockitoState() {
   _capturedArgs.clear();
   _storedArgs.clear();
   _storedNamedArgs.clear();
+}
+
+extension on Invocation {
+  /// Returns a pretty String representing a method (or getter or setter) call
+  /// including its arguments, separating elements with newlines when it should
+  /// improve readability.
+  String toPrettyString() {
+    String argString;
+    var args = positionalArguments.map((v) => '$v');
+    if (args.any((arg) => arg.contains('\n'))) {
+      // As one or more arg contains newlines, put each on its own line, and
+      // indent each, for better readability.
+      argString = '\n' +
+          args
+              .map((arg) => arg.splitMapJoin('\n', onNonMatch: (m) => '    $m'))
+              .join(',\n');
+    } else {
+      // A compact String should be perfect.
+      argString = args.join(', ');
+    }
+    if (namedArguments.isNotEmpty) {
+      if (argString.isNotEmpty) argString += ', ';
+      var namedArgs = namedArguments.keys
+          .map((key) => '${_symbolToString(key)}: ${namedArguments[key]}');
+      if (namedArgs.any((arg) => arg.contains('\n'))) {
+        // As one or more arg contains newlines, put each on its own line, and
+        // indent each, for better readability.
+        namedArgs = namedArgs
+            .map((arg) => arg.splitMapJoin('\n', onNonMatch: (m) => '    $m'));
+        argString += '{\n${namedArgs.join(',\n')}}';
+      } else {
+        // A compact String should be perfect.
+        argString += '{${namedArgs.join(', ')}}';
+      }
+    }
+
+    var method = _symbolToString(memberName);
+    if (isMethod) {
+      method = '$method($argString)';
+    } else if (isGetter) {
+      method = '$method';
+    } else if (isSetter) {
+      method = '$method=$argString';
+    } else {
+      throw StateError('Invocation should be getter, setter or a method call.');
+    }
+
+    return method;
+  }
 }

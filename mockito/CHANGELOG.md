@@ -1,6 +1,51 @@
-## 4.1.4
+## 5.0.0-nullsafety.7
 
-* Allow using analyzer 0.41.
+* Fix generation of duplicate mock getters and setters from inherited classes.
+
+## 5.0.0-nullsafety.6
+
+* Fix generation of method with a parameter with a default value which includes
+  a top-level function.
+* Migrate example code to null safety.
+* **Breaking change:** Change the error which is thrown if a method is called
+  and no method stub was found, from NoSuchMethodError to MissingStubError.
+* **Breaking change**: `Mock.noSuchMethod`'s optional positional parameter,
+  "returnValue" is changed to a named parameter, and a second named parameter is
+  added. Any manual mocks which call `Mock.noSuchMethod` with a second
+  positional argument will need to instead use the named parameter.
+* Allow real calls to mock methods which return `void` (like setters) or
+  `Future<void>`, even if unstubbed.
+
+## 5.0.0-nullsafety.5
+
+* Fix `noSuchMethod` invocation of setters in generated mocks.
+
+## 5.0.0-nullsafety.4
+
+* Annotate overridden getters and setters with `@override`.
+
+## 5.0.0-nullsafety.3
+
+* Improve static analysis of generated code.
+* Make implicit casts from dynamic in getters explicit.
+
+## 5.0.0-nullsafety.2
+
+* Fix issue with generated code which references a class declared in a part
+  ([#310](https://github.com/dart-lang/mockito/issues/310)).
+
+## 5.0.0-nullsafety.1
+
+* Fix an issue with generated mocks overriding methods from Object, such as
+  `operator ==` ([#306](https://github.com/dart-lang/mockito/issues/306)).
+* Fix an issue with relative imports in generated mocks.
+
+## 5.0.0-nullsafety.0
+
+* Migrate the core libraries and tests to null safety. The builder at
+  `lib/src/builder.dart` opts out of null safety.
+* Add `http` back to `dev_dependencies`. It's used by the example.
+* Remove deprecated `typed`, `typedArgThat`, and `typedCaptureThat` APIs.
 
 ## 4.1.3
 

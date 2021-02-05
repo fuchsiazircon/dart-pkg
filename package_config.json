@@ -195,6 +195,12 @@
       "rootUri": "./fake_async/"
     }, 
     {
+      "languageVersion": "2.6", 
+      "name": "ffi", 
+      "packageUri": "lib/", 
+      "rootUri": "./ffi/"
+    }, 
+    {
       "languageVersion": "2.12", 
       "name": "file", 
       "packageUri": "lib/", 
@@ -393,7 +399,7 @@
       "rootUri": "./mime/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.12", 
       "name": "mockito", 
       "packageUri": "lib/", 
       "rootUri": "./mockito/"

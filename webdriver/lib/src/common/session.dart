@@ -1,4 +1,4 @@
-import 'package:webdriver/src/common/spec.dart';
+import 'spec.dart';
 
 class SessionInfo {
   /// Id of the session.
@@ -10,7 +10,7 @@ class SessionInfo {
   final WebDriverSpec spec;
 
   /// Capabilities of the session.
-  final Map<String, dynamic> capabilities;
+  final Map<String, dynamic>? capabilities;
 
   SessionInfo(this.id, this.spec, this.capabilities);
 }

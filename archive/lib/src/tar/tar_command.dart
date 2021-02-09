@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:archive/archive.dart';
 import 'package:archive/archive_io.dart';
 
 /// Print the entries in the given tar file.
@@ -25,7 +24,7 @@ void listFiles(String path) {
 
 /// Extract the entries in the given tar file to a directory.
 Directory extractFiles(String inputPath, String outputPath) {
-  Directory temp_dir;
+  Directory? temp_dir;
   var tar_path = inputPath;
 
   if (inputPath.endsWith('tar.gz') || inputPath.endsWith('tgz')) {
@@ -44,15 +43,13 @@ Directory extractFiles(String inputPath, String outputPath) {
   }
 
   final input = InputFileStream(tar_path);
-
   final tarArchive = TarDecoder()..decodeBuffer(input);
 
   for (final file in tarArchive.files) {
     if (!file.isFile) {
       continue;
     }
-    final f = File(
-        '${outputPath}${Platform.pathSeparator}${file.filename}');
+    final f = File('${outputPath}${Platform.pathSeparator}${file.filename}');
     f.parent.createSync(recursive: true);
     f.writeAsBytesSync(file.contentBytes);
     print('  extracted ${file.filename}');

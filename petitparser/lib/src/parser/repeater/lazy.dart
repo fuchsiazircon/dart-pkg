@@ -1,5 +1,3 @@
-library petitparser.parser.repeater.lazy;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -110,5 +108,5 @@ class LazyRepeatingParser<T> extends LimitedRepeatingParser<T> {
 
   @override
   LazyRepeatingParser<T> copy() =>
-      LazyRepeatingParser<T>(delegate, limit, min, max);
+      LazyRepeatingParser<T>(delegate as Parser<T>, limit, min, max);
 }

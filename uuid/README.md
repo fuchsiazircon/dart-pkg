@@ -1,13 +1,8 @@
-[![Build Status](https://travis-ci.org/Daegalus/dart-uuid.svg?branch=master)](https://travis-ci.org/Daegalus/dart-uuid)
+![Build Status](https://github.com/Daegalus/dart-uuid/workflows/Dart/badge.svg?branch=nullsafety&event=push)
 
 # uuid
 
-**Version 2.0.0 has breaking API changes. Please review them below.**
-
 Simple, fast generation of [RFC4122](https://www.ietf.org/rfc/rfc4122.txt) UUIDs.
-
-Originally based on node-uuid by Robert Kieffer (I even copied this readme over and modified it.)
-Primarily because it works, well written, and so on. It has changed considerably since the start though.
 
 Features:
 
@@ -34,7 +29,7 @@ pub.dartlang.org: (you can use 'any' instead of a version if you just want the l
 
 ```yaml
 dependencies:
-  uuid: 2.2.2
+  uuid: 3.0.0-nullsafety.0
 ```
 
 ```dart

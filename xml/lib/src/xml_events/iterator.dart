@@ -8,30 +8,28 @@ import 'parser.dart';
 
 class XmlEventIterator extends Iterator<XmlEvent> {
   XmlEventIterator(String input, XmlEntityMapping entityMapping)
-      : eventParser = eventParserCache[entityMapping],
-        context = Success(input, 0, null);
+      : _eventParser = eventParserCache[entityMapping],
+        _context = Success(input, 0, null);
 
-  final Parser eventParser;
-  Result context;
+  final Parser _eventParser;
+  Result? _context;
+  XmlEvent? _current;
 
   @override
-  XmlEvent current;
+  XmlEvent get current => _current as XmlEvent;
 
   @override
   bool moveNext() {
-    if (context == null) {
-      return false;
-    }
-    final result = eventParser.parseOn(context);
-    if (result.isSuccess) {
-      context = result;
-      current = result.value;
-      return true;
-    } else {
-      if (context.position < context.buffer.length) {
+    final context = _context;
+    if (context != null) {
+      final result = _eventParser.parseOn(context);
+      if (result.isSuccess) {
+        _context = result;
+        _current = result.value;
+        return true;
+      } else if (context.position < context.buffer.length) {
         // In case of an error, skip one character and throw an exception.
-        context = context.failure(context.message, context.position + 1);
-        current = null;
+        _context = context.failure(result.message, context.position + 1);
         final lineAndColumn =
             Token.lineAndColumnOf(result.buffer, result.position);
         throw XmlParserException(result.message,
@@ -41,10 +39,11 @@ class XmlEventIterator extends Iterator<XmlEvent> {
             column: lineAndColumn[1]);
       } else {
         // In case of reaching the end, terminate the iterator.
-        context = null;
-        current = null;
+        _context = null;
+        _current = null;
         return false;
       }
     }
+    return false;
   }
 }

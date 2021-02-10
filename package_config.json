@@ -21,7 +21,7 @@
       "rootUri": "./analyzer/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "archive", 
       "packageUri": "lib/", 
       "rootUri": "./archive/"
@@ -129,7 +129,7 @@
       "rootUri": "./coverage/"
     }, 
     {
-      "languageVersion": "2.3", 
+      "languageVersion": "2.12", 
       "name": "crypto", 
       "packageUri": "lib/", 
       "rootUri": "./crypto/"
@@ -243,7 +243,7 @@
       "rootUri": "./flutter_staggered_grid_view/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.12", 
       "name": "flutter_svg", 
       "packageUri": "lib/", 
       "rootUri": "./flutter_svg/"
@@ -321,7 +321,7 @@
       "rootUri": "./http_parser/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "image", 
       "packageUri": "lib/", 
       "rootUri": "./image/"
@@ -459,13 +459,13 @@
       "rootUri": "./path/"
     }, 
     {
-      "languageVersion": "1.19", 
+      "languageVersion": "2.12", 
       "name": "path_drawing", 
       "packageUri": "lib/", 
       "rootUri": "./path_drawing/"
     }, 
     {
-      "languageVersion": "1.19", 
+      "languageVersion": "2.12", 
       "name": "path_parsing", 
       "packageUri": "lib/", 
       "rootUri": "./path_parsing/"
@@ -477,7 +477,7 @@
       "rootUri": "./pedantic/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.12", 
       "name": "petitparser", 
       "packageUri": "lib/", 
       "rootUri": "./petitparser/"
@@ -543,13 +543,13 @@
       "rootUri": "./retry/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.1", 
       "name": "shelf", 
       "packageUri": "lib/", 
       "rootUri": "./shelf/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.8", 
       "name": "shelf_packages_handler", 
       "packageUri": "lib/", 
       "rootUri": "./shelf_packages_handler/"
@@ -567,7 +567,7 @@
       "rootUri": "./shelf_static/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.1", 
       "name": "shelf_web_socket", 
       "packageUri": "lib/", 
       "rootUri": "./shelf_web_socket/"
@@ -627,7 +627,7 @@
       "rootUri": "./strings/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "sync_http", 
       "packageUri": "lib/", 
       "rootUri": "./sync_http/"
@@ -681,7 +681,7 @@
       "rootUri": "./usage/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.12", 
       "name": "uuid", 
       "packageUri": "lib/", 
       "rootUri": "./uuid/"
@@ -693,7 +693,7 @@
       "rootUri": "./vector_math/"
     }, 
     {
-      "languageVersion": "2.6", 
+      "languageVersion": "2.12", 
       "name": "vm_service", 
       "packageUri": "lib/", 
       "rootUri": "./vm_service/"
@@ -717,13 +717,13 @@
       "rootUri": "./watcher/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.10", 
       "name": "web_socket_channel", 
       "packageUri": "lib/", 
       "rootUri": "./web_socket_channel/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "webdriver", 
       "packageUri": "lib/", 
       "rootUri": "./webdriver/"
@@ -741,7 +741,7 @@
       "rootUri": "./webview_flutter/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.12", 
       "name": "xml", 
       "packageUri": "lib/", 
       "rootUri": "./xml/"

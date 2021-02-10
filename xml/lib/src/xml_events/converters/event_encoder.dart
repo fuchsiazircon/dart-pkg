@@ -1,7 +1,5 @@
 import 'dart:convert' show Converter, ChunkedConversionSink;
 
-import 'package:convert/convert.dart' show StringAccumulatorSink;
-
 import '../../xml/entities/default_mapping.dart';
 import '../../xml/entities/entity_mapping.dart';
 import '../../xml/utils/token.dart';
@@ -14,14 +12,13 @@ import '../events/end_element.dart';
 import '../events/processing.dart';
 import '../events/start_element.dart';
 import '../events/text.dart';
+import '../utils/conversion_sink.dart';
 import '../utils/event_attribute.dart';
 import '../visitor.dart';
 
 extension XmlEventEncoderExtension on Stream<List<XmlEvent>> {
   /// Converts a sequence of [XmlEvent] objects to a [String].
-  Stream<String> toXmlString(
-          {XmlEntityMapping entityMapping =
-              const XmlDefaultEntityMapping.xml()}) =>
+  Stream<String> toXmlString({XmlEntityMapping? entityMapping}) =>
       transform(XmlEventEncoder(entityMapping: entityMapping));
 }
 
@@ -29,16 +26,17 @@ extension XmlEventEncoderExtension on Stream<List<XmlEvent>> {
 class XmlEventEncoder extends Converter<List<XmlEvent>, String> {
   final XmlEntityMapping entityMapping;
 
-  const XmlEventEncoder(
-      {this.entityMapping = const XmlDefaultEntityMapping.xml()});
+  XmlEventEncoder({XmlEntityMapping? entityMapping})
+      : entityMapping = entityMapping ?? defaultEntityMapping;
 
   @override
   String convert(List<XmlEvent> input) {
-    final accumulator = StringAccumulatorSink();
-    final conversion = startChunkedConversion(accumulator);
-    conversion.add(input);
-    conversion.close();
-    return accumulator.string;
+    final buffer = StringBuffer();
+    final sink = ConversionSink<String>(buffer.write);
+    startChunkedConversion(sink)
+      ..add(input)
+      ..close();
+    return buffer.toString();
   }
 
   @override

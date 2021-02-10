@@ -17,11 +17,11 @@ library webdriver.core;
 import 'dart:async' show Future;
 import 'dart:collection' show UnmodifiableMapView;
 
-import 'package:webdriver/src/async/web_driver.dart';
-import 'package:webdriver/src/common/capabilities.dart';
-import 'package:webdriver/src/common/request_client.dart';
-import 'package:webdriver/src/common/spec.dart';
-import 'package:webdriver/src/common/utils.dart';
+import 'src/async/web_driver.dart';
+import 'src/common/capabilities.dart';
+import 'src/common/request_client.dart';
+import 'src/common/spec.dart';
+import 'src/common/utils.dart';
 
 export 'package:webdriver/src/async/alert.dart';
 export 'package:webdriver/src/async/common.dart';
@@ -51,8 +51,8 @@ final Uri defaultUri = Uri.parse('http://127.0.0.1:4444/wd/hub/');
 /// async_io.dart or async_html.dart.
 Future<WebDriver> createDriver(
     AsyncRequestClient Function(Uri prefix) createRequestClient,
-    {Uri uri,
-    Map<String, dynamic> desired,
+    {Uri? uri,
+    Map<String, dynamic>? desired,
     WebDriverSpec spec = WebDriverSpec.Auto}) async {
   uri ??= defaultUri;
 
@@ -70,7 +70,7 @@ Future<WebDriver> createDriver(
     throw 'Unexpected spec: ${session.spec}';
   }
 
-  return WebDriver(uri, session.id, UnmodifiableMapView(session.capabilities),
+  return WebDriver(uri, session.id, UnmodifiableMapView(session.capabilities!),
       createRequestClient(uri.resolve('session/${session.id}/')), session.spec);
 }
 
@@ -81,7 +81,7 @@ Future<WebDriver> createDriver(
 Future<WebDriver> fromExistingSession(
     AsyncRequestClient Function(Uri prefix) createRequestClient,
     String sessionId,
-    {Uri uri,
+    {Uri? uri,
     WebDriverSpec spec = WebDriverSpec.Auto}) async {
   uri ??= defaultUri;
 
@@ -91,14 +91,14 @@ Future<WebDriver> fromExistingSession(
   final handler = getHandler(spec);
 
   final session = await client.send(handler.session.buildInfoRequest(sessionId),
-      handler.session.parseInfoResponse);
+      (response) => handler.session.parseInfoResponse(response, sessionId));
 
   if (session.spec != WebDriverSpec.JsonWire &&
       session.spec != WebDriverSpec.W3c) {
     throw 'Unexpected spec: ${session.spec}';
   }
 
-  return WebDriver(uri, session.id, UnmodifiableMapView(session.capabilities),
+  return WebDriver(uri, session.id, UnmodifiableMapView(session.capabilities!),
       createRequestClient(uri.resolve('session/${session.id}/')), session.spec);
 }
 
@@ -113,8 +113,8 @@ WebDriver fromExistingSessionSync(
     AsyncRequestClient Function(Uri prefix) createRequestClient,
     String sessionId,
     WebDriverSpec spec,
-    {Uri uri,
-    Map<String, dynamic> capabilities}) {
+    {Uri? uri,
+    Map<String, dynamic>? capabilities}) {
   uri ??= defaultUri;
 
   capabilities ??= Capabilities.empty;

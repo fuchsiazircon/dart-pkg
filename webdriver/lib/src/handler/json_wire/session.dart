@@ -1,13 +1,13 @@
-import 'package:webdriver/src/common/request.dart';
-import 'package:webdriver/src/common/session.dart';
-import 'package:webdriver/src/common/spec.dart';
-import 'package:webdriver/src/common/webdriver_handler.dart';
-import 'package:webdriver/src/common/capabilities.dart';
-import 'package:webdriver/src/handler/json_wire/utils.dart';
+import '../../common/capabilities.dart';
+import '../../common/request.dart';
+import '../../common/session.dart';
+import '../../common/spec.dart';
+import '../../common/webdriver_handler.dart';
+import 'utils.dart';
 
 class JsonWireSessionHandler extends SessionHandler {
   @override
-  WebDriverRequest buildCreateRequest({Map<String, dynamic> desired}) {
+  WebDriverRequest buildCreateRequest({Map<String, dynamic>? desired}) {
     desired ??= Capabilities.empty;
     return WebDriverRequest.postRequest(
         'session', {'desiredCapabilities': desired});
@@ -22,9 +22,13 @@ class JsonWireSessionHandler extends SessionHandler {
       WebDriverRequest.getRequest('session/$id');
 
   @override
-  SessionInfo parseInfoResponse(WebDriverResponse response) {
+  SessionInfo parseInfoResponse(WebDriverResponse response,
+      [String? sessionId]) {
     final session = parseJsonWireResponse(response, valueOnly: false);
     return SessionInfo(
-        session['sessionId'], WebDriverSpec.JsonWire, session['value']);
+      session['sessionId'] as String,
+      WebDriverSpec.JsonWire,
+      session['value'] as Map<String, dynamic>?,
+    );
   }
 }

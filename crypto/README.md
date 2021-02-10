@@ -9,6 +9,8 @@ The following hashing algorithms are supported:
 * SHA-256
 * SHA-384
 * SHA-512
+* SHA-512/224
+* SHA-512/256
 * MD5
 * HMAC (i.e. HMAC-MD5, HMAC-SHA1, HMAC-SHA256)
 
@@ -54,7 +56,7 @@ void main() {
   var firstChunk = utf8.encode("foo");
   var secondChunk = utf8.encode("bar");
 
-  var output = new AccumulatorSink<Digest>();
+  var output = AccumulatorSink<Digest>();
   var input = sha1.startChunkedConversion(output);
   input.add(firstChunk);
   input.add(secondChunk); // call `add` for every chunk of input data
@@ -85,9 +87,9 @@ void main() {
   var key = utf8.encode('p@ssw0rd');
   var bytes = utf8.encode("foobar");
 
-  var hmacSha256 = new Hmac(sha256, key); // HMAC-SHA256
+  var hmacSha256 = Hmac(sha256, key); // HMAC-SHA256
   var digest = hmacSha256.convert(bytes);
-  
+
   print("HMAC digest as bytes: ${digest.bytes}");
   print("HMAC digest as hex string: $digest");
 }

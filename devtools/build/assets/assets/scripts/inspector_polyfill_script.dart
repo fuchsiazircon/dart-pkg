@@ -91,6 +91,10 @@ extension WidgetInspectorServicePrivateMethods on WidgetInspectorService {
   String _safeJsonEncode(Object object) {
     throw 'Dummy extension method to make the code type check when it calls private members';
   }
+
+  List<String> /*?*/ get _pubRootDirectories {
+    throw 'Dummy extension method to make the code type check when it calls private members';
+  }
 }
 
 // Returns json describing which service extensions failed to load.
@@ -130,7 +134,7 @@ String addServiceExtensions() {
           service: instance,
           addAdditionalPropertiesCallback: (node, delegate) {
             final Map<String, Object> additionalJson = <String, Object>{};
-            final Object value = node.value as Object;
+            final value = node.value;
             if (value is Element) {
               final renderObject = value.renderObject;
               if (renderObject != null) {
@@ -141,6 +145,25 @@ String addServiceExtensions() {
                             includeProperties: true,
                           ),
                         ) as Object;
+
+                final renderParent = renderObject.parent;
+                if (renderParent is RenderObject && subtreeDepth > 0) {
+                  final parentCreator = renderParent.debugCreator;
+                  if (parentCreator is DebugCreator) {
+                    additionalJson['parentRenderElement'] =
+                        parentCreator.element.toDiagnosticsNode().toJsonMap(
+                              delegate.copyWith(
+                                subtreeDepth: 0,
+                                includeProperties: true,
+                              ),
+                            ) as Object;
+                    // TODO(jacobr): also describe the path back up the tree to
+                    // the RenderParentElement from the current element. It
+                    // could be a surprising distance up the tree if a lot of
+                    // elements don't have their own RenderObjects.
+                  }
+                }
+
                 try {
                   final constraints = renderObject.constraints;
                   final constraintsProperty = <String, Object>{
@@ -159,19 +182,35 @@ String addServiceExtensions() {
                 } catch (e) {
                   // Not laid out yet.
                 }
-                if (renderObject is RenderBox) {
-                  additionalJson['size'] = <String, Object>{
-                    'width': renderObject.size.width.toString(),
-                    'height': renderObject.size.height.toString(),
-                  };
 
-                  final ParentData parentData =
-                      renderObject.parentData as ParentData;
-                  if (parentData is FlexParentData) {
-                    additionalJson['flexFactor'] = parentData.flex as int;
-                    additionalJson['flexFit'] =
-                        describeEnum(parentData.fit ?? FlexFit.tight);
+                try {
+                  if (renderObject is RenderBox) {
+                    additionalJson['isBox'] = true;
+                    additionalJson['size'] = <String, Object>{
+                      'width': renderObject.size.width.toString(),
+                      'height': renderObject.size.height.toString(),
+                    };
+
+                    final parentData = renderObject.parentData;
+                    if (parentData is FlexParentData) {
+                      additionalJson['flexFactor'] = parentData.flex as int;
+                      additionalJson['flexFit'] =
+                          describeEnum(parentData.fit ?? FlexFit.tight);
+                    } else if (parentData is BoxParentData) {
+                      final offset = parentData.offset;
+                      additionalJson['parentData'] = {
+                        'offsetX': offset.dx.toString(),
+                        'offsetY': offset.dy.toString(),
+                      };
+                    }
+                  } else if (renderObject is RenderView) {
+                    additionalJson['size'] = <String, Object>{
+                      'width': renderObject.size.width.toString(),
+                      'height': renderObject.size.height.toString(),
+                    };
                   }
+                } catch (e) {
+                  // Not laid out yet.
                 }
               }
             }
@@ -248,6 +287,14 @@ String addServiceExtensions() {
     return Future.value(<String, Object>{'result': succeed});
   }
 
+  Future<Map<String, dynamic>> getPubRootDirectories(
+    Map<String, String> parameters,
+  ) {
+    return Future.value(<String, Object>{
+      'result': WidgetInspectorService.instance._pubRootDirectories ?? [],
+    });
+  }
+
   final failures = <String, String>{};
   void registerHelper(String name, ServiceExtensionCallback callback) {
     try {
@@ -267,6 +314,7 @@ String addServiceExtensions() {
   registerHelper('setFlexFit', setFlexFit);
   registerHelper('setFlexFactor', setFlexFactor);
   registerHelper('setFlexProperties', setFlexProperties);
+  registerHelper('getPubRootDirectories', getPubRootDirectories);
   return WidgetInspectorService.instance._safeJsonEncode(failures);
   // INSPECTOR_POLYFILL_SCRIPT_END
 }

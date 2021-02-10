@@ -1,5 +1,3 @@
-library petitparser.core.parser;
-
 import 'package:meta/meta.dart';
 
 import '../context/context.dart';
@@ -10,7 +8,7 @@ import '../context/success.dart';
 /// Abstract base class of all parsers.
 @optionalTypeArgs
 abstract class Parser<T> {
-  const Parser();
+  Parser();
 
   /// Primitive method doing the actual parsing.
   ///
@@ -60,9 +58,9 @@ abstract class Parser<T> {
   ///
   /// The code automatically deals with recursive parsers and parsers that
   /// refer to other parsers. Do not override this method, instead customize
-  /// [Parser.hasEqualProperties] and [Parser.hasEqualChildren].
+  /// [Parser.hasEqualProperties] and [Parser.children].
   @nonVirtual
-  bool isEqualTo(Parser other, [Set<Parser> seen]) {
+  bool isEqualTo(Parser other, [Set<Parser>? seen]) {
     seen ??= {};
     if (this == other || seen.contains(this)) {
       return true;
@@ -78,7 +76,7 @@ abstract class Parser<T> {
   /// Override this method in all subclasses that add new state.
   @protected
   @mustCallSuper
-  bool hasEqualProperties(covariant Parser<T> other) => true;
+  bool hasEqualProperties(covariant Parser other) => true;
 
   /// Compare the children of two parsers.
   ///
@@ -86,7 +84,7 @@ abstract class Parser<T> {
   /// generically on the returned [Parser.children].
   @protected
   @mustCallSuper
-  bool hasEqualChildren(covariant Parser<T> other, Set<Parser> seen) {
+  bool hasEqualChildren(covariant Parser other, Set<Parser> seen) {
     final thisChildren = children, otherChildren = other.children;
     if (thisChildren.length != otherChildren.length) {
       return false;
@@ -107,6 +105,9 @@ abstract class Parser<T> {
   ///
   /// In contrast, `letter().or(digit()).children` returns a collection
   /// containing both the `letter()` and `digit()` parser.
+  ///
+  /// Override this method and [Parser.replace] in all subclasses that
+  /// reference other parsers.
   List<Parser> get children => const [];
 
   /// Changes the receiver by replacing [source] with [target]. Does nothing
@@ -121,6 +122,9 @@ abstract class Parser<T> {
   ///     final letter = letter();
   ///     final example = letter.plus();
   ///     example.replace(letter, digit());
+  ///
+  /// Override this method and [Parser.children] in all subclasses that
+  /// reference other parsers.
   void replace(Parser source, Parser target) {
     // no children, nothing to do
   }

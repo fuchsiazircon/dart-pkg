@@ -1,5 +1,3 @@
-library petitparser.parser.action.cast_list;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -17,7 +15,7 @@ class CastListParser<R> extends DelegateParser<List<R>> {
 
   @override
   Result<List<R>> parseOn(Context context) {
-    final Result<List> result = delegate.parseOn(context);
+    final result = delegate.parseOn(context);
     if (result.isSuccess) {
       return result.success(result.value.cast<R>());
     } else {

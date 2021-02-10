@@ -1,3 +1,7 @@
+## 3.6.1
+
+- Drop dependency on `package:uuid`.
+
 ## 3.6.0
 
 - Improve performance by buffering out of order messages in the server instead

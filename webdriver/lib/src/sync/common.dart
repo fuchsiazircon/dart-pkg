@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:webdriver/async_core.dart' as async_core;
-import 'package:webdriver/src/common/by.dart';
+import '../../async_core.dart' as async_core;
+import '../common/by.dart';
 
 import 'web_driver.dart';
 import 'web_element.dart';
@@ -25,16 +25,16 @@ const String jsonWireElementStr = 'ELEMENT';
 // Source: https://www.w3.org/TR/webdriver/#elements
 const String w3cElementStr = 'element-6066-11e4-a52e-4f735466cecf';
 
-typedef GetAttribute = String Function(String name);
+typedef GetAttribute = String? Function(String name);
 
 /// Simple class to provide access to indexed properties such as WebElement
 /// attributes or css styles.
 class Attributes {
-  GetAttribute _getAttribute;
+  final GetAttribute _getAttribute;
 
   Attributes(this._getAttribute);
 
-  String operator [](String name) => _getAttribute(name);
+  String? operator [](String name) => _getAttribute(name);
 }
 
 abstract class SearchContext {

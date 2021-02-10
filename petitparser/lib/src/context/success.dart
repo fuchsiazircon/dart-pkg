@@ -1,5 +1,3 @@
-library petitparser.context.success;
-
 import 'result.dart';
 
 /// An immutable parse result in case of a successful parse.
@@ -14,7 +12,8 @@ class Success<R> extends Result<R> {
   final R value;
 
   @override
-  String get message => null;
+  String get message =>
+      throw UnsupportedError('Successful parse results do not have a message.');
 
   @override
   Result<T> map<T>(T Function(R element) callback) => success(callback(value));

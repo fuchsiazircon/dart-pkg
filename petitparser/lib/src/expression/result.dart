@@ -1,8 +1,6 @@
-library petitparser.expression.result;
-
 // Helper class to associate operators and actions.
 class ExpressionResult {
-  final Object operator;
+  final dynamic operator;
   final Function action;
 
   ExpressionResult(this.operator, this.action);

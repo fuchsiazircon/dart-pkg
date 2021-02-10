@@ -15,12 +15,10 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/src/dart/ast/to_source_visitor.dart';
 import 'package:analyzer/src/dart/ast/token.dart';
-import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/fasta/token_utils.dart' as util show findPrevious;
 import 'package:analyzer/src/generated/engine.dart' show AnalysisEngine;
 import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/java_engine.dart';
-import 'package:analyzer/src/generated/parser.dart';
 import 'package:analyzer/src/generated/source.dart' show LineInfo, Source;
 import 'package:analyzer/src/generated/utilities_dart.dart';
 
@@ -1013,13 +1011,15 @@ class BlockFunctionBodyImpl extends FunctionBodyImpl
   Token get endToken => _block.endToken;
 
   @override
-  bool get isAsynchronous => keyword != null && keyword.lexeme == Parser.ASYNC;
+  bool get isAsynchronous =>
+      keyword != null && keyword.lexeme == Keyword.ASYNC.lexeme;
 
   @override
   bool get isGenerator => star != null;
 
   @override
-  bool get isSynchronous => keyword == null || keyword.lexeme != Parser.ASYNC;
+  bool get isSynchronous =>
+      keyword == null || keyword.lexeme != Keyword.ASYNC.lexeme;
 
   @override
   E accept<E>(AstVisitor<E> visitor) => visitor.visitBlockFunctionBody(this);
@@ -4933,7 +4933,7 @@ class FunctionExpressionImpl extends ExpressionImpl
 
   @override
   Iterable<SyntacticEntity> get childEntities =>
-      ChildEntities()..add(_parameters)..add(_body);
+      ChildEntities()..add(_typeParameters)..add(_parameters)..add(_body);
 
   @override
   Token get endToken {
@@ -5364,15 +5364,15 @@ class GenericFunctionTypeImpl extends TypeAnnotationImpl
 ///        metadata 'typedef' [SimpleIdentifier] [TypeParameterList]? =
 ///        [FunctionType] ';'
 class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
+  /// The type being defined by the alias.
+  TypeAnnotationImpl _type;
+
   /// The type parameters for the function type, or `null` if the function
   /// type does not have any type parameters.
   TypeParameterListImpl _typeParameters;
 
   @override
   Token equals;
-
-  /// The type of function being defined by the alias.
-  GenericFunctionTypeImpl _functionType;
 
   /// Returns a newly created generic type alias. Either or both of the
   /// [comment] and [metadata] can be `null` if the variable list does not have
@@ -5385,11 +5385,11 @@ class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
       SimpleIdentifierImpl name,
       TypeParameterListImpl typeParameters,
       this.equals,
-      GenericFunctionTypeImpl functionType,
+      TypeAnnotationImpl type,
       Token semicolon)
       : super(comment, metadata, typedefToken, name, semicolon) {
     _typeParameters = _becomeParentOf(typeParameters);
-    _functionType = _becomeParentOf(functionType);
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -5399,17 +5399,33 @@ class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
     ..add(name)
     ..add(_typeParameters)
     ..add(equals)
-    ..add(_functionType);
+    ..add(_type);
 
   @override
   Element get declaredElement => name.staticElement;
 
+  /// The type of function being defined by the alias.
+  ///
+  /// If the non-function type aliases feature is enabled, a type alias may have
+  /// a [_type] which is not a [GenericFunctionTypeImpl].  In that case `null`
+  /// is returned.
   @override
-  GenericFunctionType get functionType => _functionType;
+  GenericFunctionType get functionType {
+    var t = _type;
+    return t is GenericFunctionTypeImpl ? t : null;
+  }
 
   @override
   set functionType(GenericFunctionType functionType) {
-    _functionType = _becomeParentOf(functionType as GenericFunctionTypeImpl);
+    _type = _becomeParentOf(functionType as TypeAnnotationImpl);
+  }
+
+  @override
+  TypeAnnotation get type => _type;
+
+  /// Set the type being defined by the alias to the given [TypeAnnotation].
+  set type(TypeAnnotation typeAnnotation) {
+    _type = _becomeParentOf(typeAnnotation as TypeAnnotationImpl);
   }
 
   @override
@@ -5430,7 +5446,7 @@ class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
     super.visitChildren(visitor);
     name?.accept(visitor);
     _typeParameters?.accept(visitor);
-    _functionType?.accept(visitor);
+    _type?.accept(visitor);
   }
 }
 
@@ -5813,14 +5829,6 @@ class IndexExpressionImpl extends ExpressionImpl
   /// operator could not be resolved.
   @override
   MethodElement staticElement;
-
-  /// If this expression is both in a getter and setter context, the
-  /// [AuxiliaryElements] will be set to hold onto the static element from the
-  /// getter context.
-  @Deprecated('Use CompoundAssignmentExpression.readElement and/or '
-      'CompoundAssignmentExpression.writeElement')
-  @override
-  AuxiliaryElements auxiliaryElements;
 
   /// Initialize a newly created index expression that is a child of a cascade
   /// expression.
@@ -8833,14 +8841,6 @@ class SimpleIdentifierImpl extends IdentifierImpl implements SimpleIdentifier {
   /// information, or `null` if the AST structure has not been resolved or if
   /// this identifier could not be resolved.
   Element _staticElement;
-
-  /// If this expression is both in a getter and setter context, the
-  /// [AuxiliaryElements] will be set to hold onto the static element from the
-  /// getter context.
-  @Deprecated('Use CompoundAssignmentExpression.readElement and/or '
-      'CompoundAssignmentExpression.writeElement')
-  @override
-  AuxiliaryElements auxiliaryElements;
 
   @override
   List<DartType> tearOffTypeArgumentTypes;

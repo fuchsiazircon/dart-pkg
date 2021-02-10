@@ -1,5 +1,3 @@
-library petitparser.definition.reference;
-
 import 'package:meta/meta.dart';
 
 import '../context/context.dart';
@@ -11,9 +9,7 @@ class Reference extends Parser {
   final Function function;
   final List<Object> arguments;
 
-  const Reference(this.function, this.arguments)
-      : assert(function != null, 'function must not be null'),
-        assert(arguments != null, 'arguments must not be null');
+  Reference(this.function, this.arguments);
 
   Parser resolve() => Function.apply(function, arguments);
 
@@ -44,12 +40,16 @@ class Reference extends Parser {
   }
 
   @override
+  Result parseOn(Context context) =>
+      throw UnsupportedError('References cannot be parsed.');
+
+  @override
+  int fastParseOn(String buffer, int position) =>
+      throw UnsupportedError('References cannot be parsed.');
+
+  @override
   int get hashCode => function.hashCode;
 
   @override
   Reference copy() => throw UnsupportedError('References cannot be copied.');
-
-  @override
-  Result parseOn(Context context) =>
-      throw UnsupportedError('References cannot be parsed.');
 }

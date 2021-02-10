@@ -1,5 +1,3 @@
-library petitparser.parser.repeater.greedy;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -124,5 +122,5 @@ class GreedyRepeatingParser<T> extends LimitedRepeatingParser<T> {
 
   @override
   GreedyRepeatingParser<T> copy() =>
-      GreedyRepeatingParser<T>(delegate, limit, min, max);
+      GreedyRepeatingParser<T>(delegate as Parser<T>, limit, min, max);
 }

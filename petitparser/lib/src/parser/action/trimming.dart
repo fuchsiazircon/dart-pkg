@@ -1,5 +1,3 @@
-library petitparser.parser.action.trimming;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -15,7 +13,7 @@ extension TrimmingParserExtension<T> on Parser<T> {
   ///
   /// For example, the parser `letter().plus().trim()` returns `['a', 'b']`
   /// for the input `' ab\n'` and consumes the complete input string.
-  Parser<T> trim([Parser left, Parser right]) =>
+  Parser<T> trim([Parser? left, Parser? right]) =>
       TrimmingParser<T>(this, left ??= whitespace(), right ??= left);
 }
 
@@ -25,10 +23,7 @@ class TrimmingParser<T> extends DelegateParser<T> {
   Parser left;
   Parser right;
 
-  TrimmingParser(Parser<T> delegate, this.left, this.right)
-      : assert(left != null, 'left must not be null'),
-        assert(right != null, 'right must not be null'),
-        super(delegate);
+  TrimmingParser(Parser<T> delegate, this.left, this.right) : super(delegate);
 
   @override
   Result<T> parseOn(Context context) {
@@ -41,7 +36,7 @@ class TrimmingParser<T> extends DelegateParser<T> {
     }
 
     // Consume the delegate:
-    final result = delegate.parseOn(context);
+    final result = delegate.parseOn(context) as Result<T>;
     if (result.isFailure) {
       return result;
     }
@@ -70,7 +65,8 @@ class TrimmingParser<T> extends DelegateParser<T> {
   }
 
   @override
-  TrimmingParser<T> copy() => TrimmingParser<T>(delegate, left, right);
+  TrimmingParser<T> copy() =>
+      TrimmingParser<T>(delegate as Parser<T>, left, right);
 
   @override
   List<Parser> get children => [delegate, left, right];

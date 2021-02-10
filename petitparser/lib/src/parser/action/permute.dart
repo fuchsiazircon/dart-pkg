@@ -1,5 +1,3 @@
-library petitparser.parser.action.permute;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -22,21 +20,18 @@ extension PermuteParserExtension on Parser<List> {
 class PermuteParser<T> extends DelegateParser<List<T>> {
   final List<int> indexes;
 
-  PermuteParser(Parser<List<T>> delegate, this.indexes)
-      : assert(indexes != null, 'indexes must not be null'),
-        super(delegate);
+  PermuteParser(Parser<List> delegate, this.indexes) : super(delegate);
 
   @override
   Result<List<T>> parseOn(Context context) {
     final result = delegate.parseOn(context);
     if (result.isSuccess) {
-      final input = result.value;
-      final output = List(indexes.length);
-      for (var i = 0; i < indexes.length; i++) {
-        final index = indexes[i];
-        output[i] = input[index < 0 ? input.length + index : index];
-      }
-      return result.success(output);
+      final value = result.value;
+      final values = indexes
+          .map((index) => value[index < 0 ? value.length + index : index])
+          .cast<T>()
+          .toList(growable: false);
+      return result.success(values);
     } else {
       return result.failure(result.message);
     }
@@ -47,7 +42,8 @@ class PermuteParser<T> extends DelegateParser<List<T>> {
       delegate.fastParseOn(buffer, position);
 
   @override
-  PermuteParser<T> copy() => PermuteParser<T>(delegate, indexes);
+  PermuteParser<T> copy() =>
+      PermuteParser<T>(delegate as Parser<List>, indexes);
 
   @override
   bool hasEqualProperties(PermuteParser<T> other) =>

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:stack_trace/stack_trace.dart';
-import 'package:webdriver/src/common/command_event.dart';
+import 'command_event.dart';
 
 import 'request.dart';
 
@@ -40,18 +40,17 @@ abstract class SyncRequestClient extends RequestClient {
     trace = trace.foldFrames((f) => f.library.startsWith('package:webdriver/'),
         terse: true);
 
-    var exception;
-    T response;
+    Object? exception;
+    T? response;
     try {
-      response = process(sendRaw(request));
-      return response;
+      return response = process(sendRaw(request));
     } catch (e) {
       exception = e;
       rethrow;
     } finally {
       final event = WebDriverCommandEvent(
-          method: request.method.name,
-          endPoint: resolve(request.uri).toString(),
+          method: request.method!.name,
+          endPoint: resolve(request.uri!).toString(),
           params: request.body,
           startTime: startTime,
           endTime: DateTime.now(),
@@ -67,7 +66,8 @@ abstract class SyncRequestClient extends RequestClient {
   WebDriverResponse sendRaw(WebDriverRequest request);
 }
 
-typedef AsyncWebDriverListener = Future Function(WebDriverCommandEvent event);
+typedef AsyncWebDriverListener = Future<dynamic> Function(
+    WebDriverCommandEvent event);
 
 /// Async client to send to and receive from WebDriver.
 abstract class AsyncRequestClient extends RequestClient {
@@ -75,7 +75,7 @@ abstract class AsyncRequestClient extends RequestClient {
 
   AsyncRequestClient(Uri prefix) : super(prefix);
 
-  void addEventListener(SyncWebDriverListener listener) {
+  void addEventListener(AsyncWebDriverListener listener) {
     _commandListeners.add(listener);
   }
 
@@ -90,18 +90,17 @@ abstract class AsyncRequestClient extends RequestClient {
     trace = trace.foldFrames((f) => f.library.startsWith('package:webdriver/'),
         terse: true);
 
-    var exception;
-    T response;
+    Object? exception;
+    T? response;
     try {
-      response = process(await sendRaw(request));
-      return response;
+      return response = process(await sendRaw(request));
     } catch (e) {
       exception = e;
       rethrow;
     } finally {
       final event = WebDriverCommandEvent(
-          method: request.method.name,
-          endPoint: resolve(request.uri).toString(),
+          method: request.method!.name,
+          endPoint: resolve(request.uri!).toString(),
           params: request.body,
           startTime: startTime,
           endTime: DateTime.now(),

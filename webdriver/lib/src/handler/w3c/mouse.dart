@@ -1,7 +1,7 @@
-import 'package:webdriver/src/common/mouse.dart';
-import 'package:webdriver/src/common/request.dart';
-import 'package:webdriver/src/common/webdriver_handler.dart';
-import 'package:webdriver/src/handler/w3c/utils.dart';
+import '../../common/mouse.dart';
+import '../../common/request.dart';
+import '../../common/webdriver_handler.dart';
+import 'utils.dart';
 
 class W3cMouseHandler extends MouseHandler {
   @override
@@ -88,9 +88,9 @@ class W3cMouseHandler extends MouseHandler {
 
   @override
   WebDriverRequest buildMoveToRequest(
-          {String elementId,
-          int xOffset,
-          int yOffset,
+          {String? elementId,
+          int? xOffset,
+          int? yOffset,
           bool absolute = false}) =>
       WebDriverRequest.postRequest('actions', {
         'actions': [

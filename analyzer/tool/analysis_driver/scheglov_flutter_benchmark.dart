@@ -1,3 +1,4 @@
+// @dart = 2.9
 import 'dart:async';
 
 import 'package:analyzer/dart/analysis/analysis_context.dart';
@@ -10,28 +11,28 @@ import 'package:analyzer/src/dart/analysis/file_state.dart';
 import 'package:analyzer/src/dart/analysis/library_analyzer.dart';
 import 'package:analyzer/src/dart/analysis/library_context.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
-import 'package:analyzer/src/summary2/ast_binary_reader.dart';
-import 'package:analyzer/src/summary2/ast_binary_writer.dart';
 import 'package:analyzer/src/summary2/link.dart';
 import 'package:cli_util/cli_util.dart';
 import 'package:meta/meta.dart';
 
 main() async {
-//  var flutterPath = '/Users/scheglov/Source/flutter';
-//  var packagesPath = '$flutterPath/packages';
+  // var flutterPath = '/Users/scheglov/Source/flutter';
+  // var packagesPath = '$flutterPath/packages';
 //  var examplesPath = '$flutterPath/examples';
   var byteStore = _RemovableByteStore();
+  var bestErrorsTime = Duration(days: 1);
   while (true) {
     {
-      var contexts = _createContexts(
+      contexts = _createContexts(
         byteStore: byteStore,
         includedPaths: [
           //      '/Users/scheglov/Source/Dart/sdk.git/sdk/pkg/analyzer',
           //         '/Users/scheglov/Source/flutter/dev',
           // '/Users/scheglov/Source/flutter/examples',
-          '/Users/scheglov/Source/flutter/examples/hello_world',
+          // '/Users/scheglov/Source/flutter/examples/hello_world',
+          '/Users/scheglov/Source/flutter/packages/flutter/lib/src/cupertino',
           // '/Users/scheglov/Source/flutter/packages',
-          //        '$packagesPath/flutter',
+          // '$packagesPath/flutter',
           //        '$packagesPath/flutter_test',
           //        '$packagesPath/flutter_tools',
           //        '$examplesPath/flutter_gallery',
@@ -61,7 +62,16 @@ main() async {
             await sessionImpl.getErrors(file);
           }
         }
-        print('Computed errors in ${timer.elapsedMilliseconds} ms.');
+
+        var timerElapsed = timer.elapsed;
+        if (timerElapsed < bestErrorsTime) {
+          bestErrorsTime = timerElapsed;
+        }
+
+        print(
+          'Computed errors in ${timer.elapsedMilliseconds} ms. '
+          '(best: ${bestErrorsTime.inMilliseconds} ms)',
+        );
         print(
             '  timerFileStateRefresh: ${timerFileStateRefresh.elapsedMilliseconds} ms.');
         print('  timerLoad2: ${timerLoad2.elapsedMilliseconds} ms.');
@@ -83,6 +93,7 @@ main() async {
         print('    counterLinkedLibraries: $counterLinkedLibraries');
         print('    counterLoadedLibraries: $counterLoadedLibraries');
         print('    counterUnlinkedLinkedBytes: $counterUnlinkedLinkedBytes');
+        // print('      counterUnlinkedBytes: $counterUnlinkedBytes');
         //      print('    timerBundleFromBytes: ${timerBundleFromBytes.elapsedMilliseconds} ms.');
         print(
             '  timerLibraryAnalyzer: ${timerLibraryAnalyzer.elapsedMilliseconds} ms.');
@@ -97,38 +108,6 @@ main() async {
         print(
             '    timerLibraryAnalyzerVerify: ${timerLibraryAnalyzerVerify.elapsedMilliseconds} ms.');
         //      print('  counterFileStateRefresh: $counterFileStateRefresh');
-        print(
-            '  timerAstBinaryReader: ${timerAstBinaryReader.elapsedMilliseconds} ms.');
-        print(
-            '    timerAstBinaryReaderDirective: ${timerAstBinaryReaderDirective.elapsedMilliseconds} ms.');
-        print(
-            '    timerAstBinaryReaderClass: ${timerAstBinaryReaderClass.elapsedMilliseconds} ms.');
-        // print(
-        //     '    timerAstBinaryReaderDocumentationComment: ${timerAstBinaryReaderDocumentationComment.elapsedMilliseconds} ms.');
-        print(
-            '    timerAstBinaryReaderFunctionDeclaration: ${timerAstBinaryReaderFunctionDeclaration.elapsedMilliseconds} ms.');
-        print(
-            '    timerAstBinaryReaderMixin: ${timerAstBinaryReaderMixin.elapsedMilliseconds} ms.');
-        print(
-            '    timerAstBinaryReaderTopLevelVar: ${timerAstBinaryReaderTopLevelVar.elapsedMilliseconds} ms.');
-        print(
-            '    timerAstBinaryReaderFunctionBody: ${timerAstBinaryReaderFunctionBody.elapsedMilliseconds} ms.');
-        print(
-            '  timerAstBinaryWriter: ${timerAstBinaryWriter.elapsedMilliseconds} ms.');
-        print(
-            '      timerAstBinaryWriterDirective: ${timerAstBinaryWriterDirective.elapsedMilliseconds} ms.');
-        print(
-            '      timerAstBinaryWriterClass: ${timerAstBinaryWriterClass.elapsedMilliseconds} ms.');
-        // print(
-        //     '      timerAstBinaryWriterDocumentationComment: ${timerAstBinaryWriterDocumentationComment.elapsedMilliseconds} ms.');
-        print(
-            '      timerAstBinaryWriterMixin: ${timerAstBinaryWriterMixin.elapsedMilliseconds} ms.');
-        print(
-            '      timerAstBinaryWriterFunctionBody: ${timerAstBinaryWriterFunctionBody.elapsedMilliseconds} ms.');
-        print(
-            '      timerAstBinaryWriterTypedef: ${timerAstBinaryWriterTypedef.elapsedMilliseconds} ms.');
-        print(
-            '      timerAstBinaryWriterTopVar: ${timerAstBinaryWriterTopVar.elapsedMilliseconds} ms.');
         timerFileStateRefresh.reset();
         timerLoad2.reset();
         timerInputLibraries.reset();
@@ -149,24 +128,11 @@ main() async {
         timerLibraryAnalyzerResolve.reset();
         timerLibraryAnalyzerConst.reset();
         timerLibraryAnalyzerVerify.reset();
-        timerAstBinaryReader.reset();
-        timerAstBinaryReaderDirective.reset();
-        timerAstBinaryReaderClass.reset();
-        timerAstBinaryReaderFunctionDeclaration.reset();
-        timerAstBinaryReaderMixin.reset();
-        timerAstBinaryReaderTopLevelVar.reset();
-        timerAstBinaryReaderFunctionBody.reset();
-        timerAstBinaryWriter.reset();
-        timerAstBinaryWriterDirective.reset();
-        timerAstBinaryWriterClass.reset();
-        timerAstBinaryWriterMixin.reset();
-        timerAstBinaryWriterFunctionBody.reset();
-        timerAstBinaryWriterTypedef.reset();
-        timerAstBinaryWriterTopVar.reset();
         //      counterFileStateRefresh = 0;
         counterLinkedLibraries = 0;
         counterLoadedLibraries = 0;
         counterUnlinkedLinkedBytes = 0;
+        // counterUnlinkedBytes = 0;
         //      libraryRefCache.clear();
 
         //      print('  analyzeTimer: ${analyzeTimer.elapsedMilliseconds} ms.');
@@ -217,9 +183,11 @@ main() async {
 
     // byteStore.removeKeysEndingWith('');
     byteStore.removeKeysEndingWith('.resolved');
-    await Future.delayed(Duration(seconds: 5), () => 0);
+    await Future.delayed(Duration(milliseconds: 5), () => 0);
   }
 }
+
+List<AnalysisContext> contexts;
 
 List<AnalysisContext> _createContexts({
   @required ByteStore byteStore,
@@ -241,7 +209,7 @@ List<AnalysisContext> _createContexts({
       resourceProvider: resourceProvider,
     );
     var context = contextBuilder.createContext(
-     byteStore: byteStore,
+      byteStore: byteStore,
       contextRoot: root,
 //      performanceLog: PerformanceLog(stdout),
       sdkPath: getSdkPath(),
@@ -269,7 +237,8 @@ class _RemovableByteStore implements ByteStore {
   void removeKeysEndingWith(String end) {
     for (var key in keys.toList()) {
       if (key.endsWith(end)) {
-        print('[removeKeysEndingWith][key: $key]');
+        // var value = store.get(key);
+        // print('[removeKeysEndingWith][key: $key][length: ${value.length}]');
         keys.remove(key);
         store.put(key, null);
       }

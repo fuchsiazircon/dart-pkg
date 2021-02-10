@@ -1,12 +1,8 @@
 import 'dart:math';
 
-import 'package:webdriver/src/common/cookie.dart';
-import 'package:webdriver/src/common/log.dart';
-import 'package:webdriver/src/common/mouse.dart';
-import 'package:webdriver/src/common/session.dart';
-
-import 'by.dart';
+import '../../async_core.dart';
 import 'request.dart';
+import 'session.dart';
 
 /// Handler for spec related request building and response parsing.
 ///
@@ -57,7 +53,7 @@ abstract class WebDriverHandler {
 
 abstract class SessionHandler {
   /// Builds request for 'Create Session'.
-  WebDriverRequest buildCreateRequest({Map<String, dynamic> desired});
+  WebDriverRequest buildCreateRequest({Map<String, dynamic>? desired});
 
   /// Parses response for 'Create Session'.
   SessionInfo parseCreateResponse(WebDriverResponse response);
@@ -66,7 +62,8 @@ abstract class SessionHandler {
   WebDriverRequest buildInfoRequest(String id);
 
   /// Parses response for 'Get Session Info'.
-  SessionInfo parseInfoResponse(WebDriverResponse response);
+  SessionInfo parseInfoResponse(WebDriverResponse response,
+      [String? sessionId]);
 }
 
 abstract class CoreHandler {
@@ -90,6 +87,9 @@ abstract class CoreHandler {
 
   /// Builds request for 'Take Screenshot'.
   WebDriverRequest buildScreenshotRequest();
+
+  /// Builds request for 'Take Screenshot of Element'.
+  WebDriverRequest buildElementScreenshotRequest(String elementId);
 
   /// Parses response for 'Take Screenshot' to get a base64 encoded image.
   String parseScreenshotResponse(WebDriverResponse response);
@@ -182,7 +182,7 @@ abstract class ElementHandler {
   WebDriverRequest buildAttributeRequest(String elementId, String name);
 
   /// Parses response for 'Element Attribute'.
-  String parseAttributeResponse(WebDriverResponse response);
+  String? parseAttributeResponse(WebDriverResponse response);
 
   /// Builds request for 'Selenium Element Attribute'.
   ///
@@ -194,40 +194,45 @@ abstract class ElementHandler {
   ///
   /// This is deprecated, only used to support old pageloader.
   @deprecated
-  String parseSeleniumAttributeResponse(WebDriverResponse response);
+  String? parseSeleniumAttributeResponse(WebDriverResponse response);
 
   /// Builds request for 'Element Property'.
   WebDriverRequest buildPropertyRequest(String elementId, String name);
 
   /// Parses response for 'Element Property'.
-  String parsePropertyResponse(WebDriverResponse response);
+  String? parsePropertyResponse(WebDriverResponse response);
 
   /// Builds request for 'Element CSS Value'.
   WebDriverRequest buildCssPropertyRequest(String elementId, String name);
 
   /// Parses response for 'Element CSS Value'.
-  String parseCssPropertyResponse(WebDriverResponse response);
+  String? parseCssPropertyResponse(WebDriverResponse response);
 }
 
 abstract class ElementFinder {
   /// Builds request for finding elements.
-  WebDriverRequest buildFindElementsRequest(By by, [String contextId]);
+  WebDriverRequest buildFindElementsRequest(By by, [String? contextId]);
 
   /// Parses response got for finding elements to get [List] of element id.
   List<String> parseFindElementsResponse(WebDriverResponse response);
 
   /// Builds request for finding a single element.
-  WebDriverRequest buildFindElementRequest(By by, [String contextId]);
+  WebDriverRequest buildFindElementRequest(By by, [String? contextId]);
+
+  /// Parses response got for finding element to get the element id or `null`
+  /// if the element does not exist.
+  String? parseFindElementResponseCore(WebDriverResponse response);
 
   /// Parses response got for finding element to get the element id.
-  String parseFindElementResponse(WebDriverResponse response);
+  String parseFindElementResponse(WebDriverResponse response) =>
+      parseFindElementResponseCore(response)!;
 
   /// Builds request for finding the current active element.
   WebDriverRequest buildFindActiveElementRequest();
 
   /// Parses response got for finding current active element to get the element
   /// id.
-  String parseFindActiveElementResponse(WebDriverResponse response);
+  String? parseFindActiveElementResponse(WebDriverResponse response);
 }
 
 abstract class KeyboardHandler {
@@ -272,7 +277,7 @@ abstract class MouseHandler {
 
   /// Builds request for 'Mouse Move To'.
   WebDriverRequest buildMoveToRequest(
-      {String elementId, int xOffset, int yOffset, bool absolute = false});
+      {String? elementId, int? xOffset, int? yOffset, bool absolute = false});
 
   /// Parses response for 'Mouse Move To'.
   void parseMoveToResponse(WebDriverResponse response);
@@ -422,7 +427,7 @@ abstract class WindowHandler {
 
 abstract class FrameHandler {
   /// Builds request for 'Switch To Frame' with id.
-  WebDriverRequest buildSwitchByIdRequest([int id]);
+  WebDriverRequest buildSwitchByIdRequest([int? id]);
 
   /// Parses response for 'Switch To Frame' with id.
   void parseSwitchByIdResponse(WebDriverResponse response);

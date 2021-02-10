@@ -14,19 +14,16 @@
 
 library webdriver.support.stdio_stepper;
 
-import 'dart:async' show Future, Stream, StreamController;
+import 'dart:async' show StreamController;
 import 'dart:convert' show Encoding, json;
 import 'dart:io' show exit, Stdin, stdin, systemEncoding;
 
-import 'package:webdriver/src/async/stepper.dart';
+import '../src/async/stepper.dart';
 
-LineReader _stdinLineReader;
+LineReader? _stdinLineReader;
 
 /// A [LineReader] instance connected to 'dart:io' [stdin].
-LineReader get stdinLineReader {
-  _stdinLineReader ??= LineReader(stdin);
-  return _stdinLineReader;
-}
+LineReader get stdinLineReader => _stdinLineReader ??= LineReader(stdin);
 
 /// Provides a command line interface for stepping through or skipping
 /// WebDriver commands.
@@ -35,7 +32,7 @@ class StdioStepper implements Stepper {
 
   final LineReader _reader;
 
-  StdioStepper({LineReader reader}) : _reader = reader ?? stdinLineReader;
+  StdioStepper({LineReader? reader}) : _reader = reader ?? stdinLineReader;
 
   @override
   Future<bool> step(String method, String command, params) async {
@@ -62,8 +59,7 @@ class StdioStepper implements Stepper {
           return true;
         case 'quit':
         case 'q':
-          exit(-1);
-          return false;
+          return exit(-1);
         default:
           print('invalid command: `$command` enter `h` or `help` for help.');
       }
@@ -84,8 +80,8 @@ class StdioStepper implements Stepper {
 /// Converts a Stream<List<int> | int> to Stream<String> that fires an event
 /// for every line of data in the original Stream.
 class LineReader {
-  static const CR = 13;
-  static const LF = 10;
+  static const cr = 13;
+  static const lf = 10;
 
   bool _crPrevious = false;
   final _bytes = <int>[];
@@ -108,17 +104,17 @@ class LineReader {
     if (data is List<int>) {
       data.forEach(_addByte);
     } else {
-      _addByte(data);
+      _addByte(data as int);
     }
   }
 
   void _addByte(int byte) {
-    if (_crPrevious && byte == LF) {
+    if (_crPrevious && byte == lf) {
       _crPrevious = false;
       return;
     }
-    _crPrevious = byte == CR;
-    if (byte == CR || byte == LF) {
+    _crPrevious = byte == cr;
+    if (byte == cr || byte == lf) {
       _controller.add(encoding.decode(_bytes));
       _bytes.clear();
     } else {

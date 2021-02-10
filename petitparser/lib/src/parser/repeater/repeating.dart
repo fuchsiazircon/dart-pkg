@@ -1,5 +1,3 @@
-library petitparser.parser.repeater.repeating;
-
 import '../../core/parser.dart';
 import '../combinator/delegate.dart';
 import 'unbounded.dart';
@@ -10,10 +8,7 @@ abstract class RepeatingParser<T> extends DelegateParser<List<T>> {
   final int min;
   final int max;
 
-  RepeatingParser(Parser<T> parser, this.min, this.max)
-      : assert(min != null, 'min must not be null'),
-        assert(max != null, 'max must not be null'),
-        super(parser) {
+  RepeatingParser(Parser<T> parser, this.min, this.max) : super(parser) {
     if (min < 0) {
       throw ArgumentError(
           'Minimum repetitions must be positive, but got $min.');

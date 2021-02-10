@@ -1,5 +1,3 @@
-library petitparser.parser.action.continuation;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -39,15 +37,17 @@ extension ContinuationParserExtension<T> on Parser<T> {
 class ContinuationParser<T> extends DelegateParser<T> {
   final ContinuationHandler<T> handler;
 
-  ContinuationParser(Parser<T> delegate, this.handler)
-      : assert(handler != null, 'handler must not be null'),
-        super(delegate);
+  ContinuationParser(Parser<T> delegate, this.handler) : super(delegate);
 
   @override
-  Result<T> parseOn(Context context) => handler(super.parseOn, context);
+  Result<T> parseOn(Context context) => handler(_parseDelegateOn, context);
+
+  Result<T> _parseDelegateOn(Context context) =>
+      delegate.parseOn(context) as Result<T>;
 
   @override
-  ContinuationParser<T> copy() => ContinuationParser<T>(delegate, handler);
+  ContinuationParser<T> copy() =>
+      ContinuationParser<T>(delegate as Parser<T>, handler);
 
   @override
   bool hasEqualProperties(ContinuationParser<T> other) =>

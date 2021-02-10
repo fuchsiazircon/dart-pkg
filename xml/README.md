@@ -181,13 +181,15 @@ buildBook(builder, 'Voyages extraordinaries', 'fr', 18.20);
 bookshelfXml.firstElementChild.children.add(builder.buildFragment());
 ```
 
-### Streaming
+### Event-driven
 
-Reading large XML files and instantiating their DOM into the memory can be expensive. As an alternative this library provides the possibility to read and transform XML documents as a sequence of events using [Dart Streams](https://dart.dev/tutorials/language/streams). This approach is comparable to event-driven SAX parsing known from other libraries.
+Reading large XML files and instantiating their DOM into the memory can be expensive. As an alternative this library provides the possibility to read and transform XML documents as a sequence of events using Dart Iterables or [Streams](https://dart.dev/tutorials/language/streams). These approaches are comparable to event-driven SAX parsing known from other libraries.
 
 ```dart
 import 'package:xml/xml_events.dart';
 ```
+
+#### Iterables
 
 In the simplest case you can get a `Iterable<XmlEvent>` over the input string using the following code. This parses the input lazily, and only parses input when requested:
 
@@ -198,6 +200,10 @@ parseEvents(bookshelfXml)
     .where((text) => text.isNotEmpty)
     .forEach(print);
 ```
+
+This approach requires the whole input to be available at the beginning and does not work if the data itself is only available asynchronous, such as coming from a slow network connection. A more sophisticated API is provided with [Dart Streams](https://dart.dev/tutorials/language/streams).
+
+#### Streams
 
 To asynchronously parse and process events directly from a file or HTTP stream use the provided codecs to convert between strings, events and DOM tree nodes:
  
@@ -241,10 +247,8 @@ await response
 Similarly, the following snippet extracts sub-trees with location information from a `sitemap.xml` file, converts the XML events to XML nodes, and finally prints out the containing text: 
 
 ```dart
-final url = Uri.parse('https://dart.dev/sitemap.xml');
-final request = await HttpClient().getUrl(url);
-final response = await request.close();
-await response
+final file = File('sitemap.xml');
+await file.openRead()
   .transform(utf8.decoder)
   .toXmlEvents()
   .selectSubtreeEvents((event) => event.name == 'loc')
@@ -252,7 +256,7 @@ await response
   .forEach((node) => print(node.innerText));
 ```
 
-A common challenge when processing XML event streams is the lack of hierarchical information, thus it is very hard to figure out parent dependencies such as looking up a namespace URI. The `.withParentEvents()` transformation validates the hierarchy and annotates the events with their parent event. This enables features (such as the `namespaceUri` accessor) and makes mapping and selecting events considerably simpler. For example:
+A common challenge when processing XML event streams is the lack of hierarchical information, thus it is very hard to figure out parent dependencies such as looking up a namespace URI. The `.withParentEvents()` transformation validates the hierarchy and annotates the events with their parent event. This enables features (such as `parentEvent` and the `namespaceUri` accessor) and makes mapping and selecting events considerably simpler. For example:
 
 ```dart
 await Stream.fromIterable([shiporderXsd])
@@ -278,6 +282,7 @@ Furthermore, there are numerous packages depending on this package:
 - [Extensible Resource Descriptors](https://github.com/stevenroose/dart-xrd) is a library to read Extensible Resource Descriptors.
 - [xml2json](https://github.com/shamblett/xml2json) is an XML to JSON conversion package.
 - [spreadsheet_decoder](https://github.com/sestegra/spreadsheet_decoder) is a library for decoding and updating spreadsheets for ODS and XLSX files.
+- [excel](https://github.com/justkawal/excel) is a library for reading, updating and creating excel files with advanced features.
 - [and many more](https://pub.dev/packages?q=dependency%3Axml) ...
 
 ### Supports

@@ -15,12 +15,12 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:webdriver/src/async/common.dart';
-import 'package:webdriver/src/async/web_driver.dart';
-import 'package:webdriver/src/common/by.dart';
-import 'package:webdriver/src/common/request_client.dart';
-import 'package:webdriver/src/common/web_element.dart' as common;
-import 'package:webdriver/src/common/webdriver_handler.dart';
+import '../common/by.dart';
+import '../common/request_client.dart';
+import '../common/web_element.dart' as common;
+import '../common/webdriver_handler.dart';
+import 'common.dart';
+import 'web_driver.dart';
 
 class WebElement extends common.WebElement implements SearchContext {
   @override
@@ -30,14 +30,14 @@ class WebElement extends common.WebElement implements SearchContext {
   final String id;
 
   /// The context from which this element was found.
-  final SearchContext context;
+  final SearchContext? context;
 
   /// How the element was located from the context.
   final dynamic /* String | Finder */ locator;
 
   /// The index of this element in the set of element founds. If the method
   /// used to find this element always returns one element, then this is null.
-  final int index;
+  final int? index;
 
   final AsyncRequestClient _client;
 
@@ -75,7 +75,7 @@ class WebElement extends common.WebElement implements SearchContext {
       _handler.element.parseDisplayedResponse);
 
   /// The location within the document of this element.
-  Future<Point> get location => _client.send(
+  Future<Point<int>> get location => _client.send(
       _handler.element.buildLocationRequest(id),
       _handler.element.parseLocationResponse);
 
@@ -83,6 +83,13 @@ class WebElement extends common.WebElement implements SearchContext {
   Future<Rectangle<int>> get size => _client.send(
       _handler.element.buildSizeRequest(id),
       _handler.element.parseSizeResponse);
+
+  /// The bounds of this element.
+  Future<Rectangle<int>> get rect async {
+    final location = await this.location;
+    final size = await this.size;
+    return Rectangle<int>(location.x, location.y, size.width, size.height);
+  }
 
   /// The tag name for this element.
   Future<String> get name => _client.send(_handler.element.buildNameRequest(id),
@@ -108,7 +115,7 @@ class WebElement extends common.WebElement implements SearchContext {
         _handler.elementFinder.buildFindElementsRequest(by, id),
         _handler.elementFinder.parseFindElementsResponse);
 
-    int i = 0;
+    var i = 0;
     for (var id in ids) {
       yield driver.getElement(id, this, by, i);
       i++;
@@ -144,14 +151,14 @@ class WebElement extends common.WebElement implements SearchContext {
       _handler.element.parseCssPropertyResponse));
 
   Future<bool> equals(WebElement other) async =>
-      other is WebElement && other.driver == this.driver && other.id == this.id;
+      other is WebElement && other.driver == driver && other.id == id;
 
   @override
   int get hashCode => driver.hashCode * 3 + id.hashCode;
 
   @override
   bool operator ==(other) =>
-      other is WebElement && other.driver == this.driver && other.id == this.id;
+      other is WebElement && other.driver == driver && other.id == id;
 
   @override
   String toString() {

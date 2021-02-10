@@ -1,5 +1,3 @@
-library petitparser.parser.action.map;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -30,9 +28,7 @@ class MapParser<T, R> extends DelegateParser<R> {
   final bool hasSideEffects;
 
   MapParser(Parser<T> delegate, this.callback, [this.hasSideEffects = false])
-      : assert(callback != null, 'callback must not be null'),
-        assert(hasSideEffects != null, 'hasSideEffects must not be null'),
-        super(delegate);
+      : super(delegate);
 
   @override
   Result<R> parseOn(Context context) {
@@ -53,7 +49,8 @@ class MapParser<T, R> extends DelegateParser<R> {
   }
 
   @override
-  MapParser<T, R> copy() => MapParser<T, R>(delegate, callback, hasSideEffects);
+  MapParser<T, R> copy() =>
+      MapParser<T, R>(delegate as Parser<T>, callback, hasSideEffects);
 
   @override
   bool hasEqualProperties(MapParser<T, R> other) =>

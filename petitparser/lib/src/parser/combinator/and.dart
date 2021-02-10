@@ -1,5 +1,3 @@
-library petitparser.parser.combinator.and;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -27,7 +25,7 @@ class AndParser<T> extends DelegateParser<T> {
     if (result.isSuccess) {
       return context.success(result.value);
     } else {
-      return result;
+      return result as Result<T>;
     }
   }
 

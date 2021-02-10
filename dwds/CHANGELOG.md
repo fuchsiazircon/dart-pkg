@@ -1,3 +1,35 @@
+## 8.0.3
+
+- Fix an issue where failed hot restarts would hang indefinitely. 
+
+
+## 8.0.2
+
+- Change `ExpressionCompiler` to accept `FutureOr<int>` port configuration.
+- Depend on `package:vm_service` version `6.0.1-nullsafety.1`.
+
+## 8.0.1
+
+- Support null safe versions of `package:crypto`, `package:uuid` and
+  `package:webdriver`.
+
+## 8.0.0
+
+- Improve logging around execution contexts.
+- Remove the expression compilation dependency update from the create
+  isolate critical path.
+- Expose new event stream for future use with analytics.
+- Update `ExpressionCompiler` to include new `initialize` method which
+  has a parameter for the null safety mode.
+- Update `ExpressionCompilerService` to change how it is instantiated and
+  implement the new `initialize` method.
+- Provide summary module paths to the expression compiler
+- Depend on `package:vm_service` version `6.0.1-nullsafety.0`.
+
+**Breaking changes:**
+- Change `ExpressionCompiler.updateDependencies` method to include
+  module summary paths
+
 ## 7.1.1
 
 - Properly handle `requireJS` errors during hot restarts.

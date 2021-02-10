@@ -16,14 +16,14 @@ library webdriver.io;
 
 import 'dart:async' show Future;
 
-import 'package:webdriver/async_core.dart' as core
+import 'async_core.dart' as core
     show
         createDriver,
         fromExistingSession,
         fromExistingSessionSync,
         WebDriver,
         WebDriverSpec;
-import 'package:webdriver/src/request/async_io_request_client.dart';
+import 'src/request/async_io_request_client.dart';
 
 export 'package:webdriver/async_core.dart'
     hide createDriver, fromExistingSession, fromExistingSessionSync;
@@ -36,11 +36,15 @@ export 'package:webdriver/src/request/async_io_request_client.dart';
 /// [uri]. Therefore, if [uri] does not end with a trailing slash, the
 /// last path component will be dropped.
 Future<core.WebDriver> createDriver(
-        {Uri uri,
-        Map<String, dynamic> desired,
-        core.WebDriverSpec spec = core.WebDriverSpec.Auto}) =>
-    core.createDriver((prefix) => AsyncIoRequestClient(prefix),
-        uri: uri, desired: desired, spec: spec);
+        {Uri? uri,
+        Map<String, dynamic>? desired,
+        core.WebDriverSpec spec = core.WebDriverSpec.Auto,
+        Map<String, String> webDriverHeaders = const {}}) =>
+    core.createDriver(
+        (prefix) => AsyncIoRequestClient(prefix, headers: webDriverHeaders),
+        uri: uri,
+        desired: desired,
+        spec: spec);
 
 /// Creates an async WebDriver from existing session using
 /// [AsyncIoRequestClient].
@@ -50,7 +54,7 @@ Future<core.WebDriver> createDriver(
 /// [uri]. Therefore, if [uri] does not end with a trailing slash, the
 /// last path component will be dropped.
 Future<core.WebDriver> fromExistingSession(String sessionId,
-        {Uri uri, core.WebDriverSpec spec = core.WebDriverSpec.Auto}) =>
+        {Uri? uri, core.WebDriverSpec spec = core.WebDriverSpec.Auto}) =>
     core.fromExistingSession(
         (prefix) => AsyncIoRequestClient(prefix), sessionId,
         uri: uri, spec: spec);
@@ -68,7 +72,7 @@ Future<core.WebDriver> fromExistingSession(String sessionId,
 /// last path component will be dropped.
 core.WebDriver fromExistingSessionSync(
         String sessionId, core.WebDriverSpec spec,
-        {Uri uri, Map<String, dynamic> capabilities}) =>
+        {Uri? uri, Map<String, dynamic>? capabilities}) =>
     core.fromExistingSessionSync(
         (prefix) => AsyncIoRequestClient(prefix), sessionId, spec,
         uri: uri, capabilities: capabilities);

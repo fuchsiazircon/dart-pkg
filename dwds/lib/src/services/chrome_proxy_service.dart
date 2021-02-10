@@ -160,13 +160,39 @@ class ChromeProxyService implements VmServiceInterface {
     _locations.initialize(entrypoint);
     _modules.initialize(entrypoint);
     _skipLists.initialize();
+    // We do not need to wait for compiler dependencies to be udpated as the
+    // [ExpressionEvaluator] is robust to evaluation requests during updates.
+    unawaited(updateCompilerDependencies(entrypoint));
+  }
+
+  Future<void> updateCompilerDependencies(String entrypoint) async {
     var metadataProvider = globalLoadStrategy.metadataProviderFor(entrypoint);
+    var soundNullSafety = await metadataProvider.soundNullSafety;
+
+    _logger.info('Initializing expression compiler for $entrypoint '
+        'with sound null safety: $soundNullSafety');
+
+    await _compiler?.initialize(soundNullSafety: soundNullSafety);
+
     var modules = await metadataProvider.moduleToModulePath;
-    var dependencies = <String, String>{};
+    var dependencies = <String, ModuleInfo>{};
     for (var module in modules.keys) {
       var serverPath =
           await globalLoadStrategy.serverPathForModule(entrypoint, module);
-      dependencies[module] = p.setExtension(serverPath, '.full.dill');
+      dependencies[module] = ModuleInfo(
+          // TODO: Save locations of full kernel files in ddc metadata.
+          // Issue: https://github.com/dart-lang/sdk/issues/43684
+          p.setExtension(serverPath, '.full.dill'),
+          // Replace .ddk to find the summary in google3.
+          // All other cases are coming from build_web_compilers where '.ddk'
+          // is not a part of the name.
+          // TODO: Save locations of summary kernel files in ddc metadata.
+          // Issue: https://github.com/dart-lang/sdk/issues/44742
+          p.setExtension(
+              serverPath
+                  .replaceAll('.ddk.', '.ddc.')
+                  .replaceAll('.ddk_sns.', '.ddc_sns.'),
+              '.dill'));
     }
     await _compiler?.updateDependencies(dependencies);
   }
@@ -321,10 +347,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       throw RPCError(method, decodedResponse['code'] as int,
           decodedResponse['message'] as String, decodedResponse['data'] as Map);
     } else {
-      return Response(
-          // TODO(grouma): What should the type be?
-          type: '')
-        ..json = decodedResponse;
+      return Response()..json = decodedResponse;
     }
   }
 
@@ -727,7 +750,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
                   isolate: isolateRef)
                 ..extensionKind = event.args[1].value as String
                 ..extensionData = ExtensionData.parse(
-                    jsonDecode(event.args[2].value as String) as Map));
+                    jsonDecode(event.args[2].value as String)
+                        as Map<String, dynamic>));
           break;
         case 'dart.developer.inspect':
           // All inspected objects should be real objects.

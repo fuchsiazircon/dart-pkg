@@ -1,3 +1,7 @@
+## 3.0.0-nullsafety.0 - January 20, 2021
+
+* Migrate to null safety.
+
 ## 2.0.13 - January 02, 2020
 
 * Switch to dart strong mode; refactor code to resolve all dartanalyzer warnings.

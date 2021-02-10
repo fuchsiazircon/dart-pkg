@@ -1,8 +1,8 @@
-import 'package:webdriver/src/common/exception.dart';
-import 'package:webdriver/src/common/mouse.dart';
-import 'package:webdriver/src/common/request.dart';
-import 'package:webdriver/src/common/webdriver_handler.dart';
-import 'package:webdriver/src/handler/json_wire/utils.dart';
+import '../../common/exception.dart';
+import '../../common/mouse.dart';
+import '../../common/request.dart';
+import '../../common/webdriver_handler.dart';
+import 'utils.dart';
 
 class JsonWireMouseHandler extends MouseHandler {
   @override
@@ -45,7 +45,7 @@ class JsonWireMouseHandler extends MouseHandler {
 
   @override
   WebDriverRequest buildMoveToRequest(
-      {String elementId, int xOffset, int yOffset, bool absolute = false}) {
+      {String? elementId, int? xOffset, int? yOffset, bool absolute = false}) {
     if (absolute) {
       throw const InvalidArgumentException(
           0, 'Move to an absolute location is only supported in W3C spec.');
@@ -56,7 +56,7 @@ class JsonWireMouseHandler extends MouseHandler {
       body['element'] = elementId;
     }
 
-    if (xOffset is num && yOffset is num) {
+    if (xOffset != null && yOffset != null) {
       body['xoffset'] = xOffset.floor();
       body['yoffset'] = yOffset.floor();
     }

@@ -11,12 +11,7 @@ import 'hijack_exception.dart';
 import 'message.dart';
 import 'util.dart';
 
-/// A callback provided by a Shelf adapter that's used by [Request.hijack] to
-/// provide a [HijackCallback] with a socket.
-typedef _OnHijackCallback = void Function(
-    void Function(StreamChannel<List<int>> channel) callback);
-
-/// Represents an HTTP request to be processed by a Shelf application.
+/// An HTTP request to be processed by a Shelf application.
 class Request extends Message {
   /// The URL path from the current handler to the requested resource, relative
   /// to [handlerPath], plus any query parameters.
@@ -73,6 +68,9 @@ class Request extends Message {
   ///
   /// This is parsed from the If-Modified-Since header in [headers]. If
   /// [headers] doesn't have an If-Modified-Since header, this will be `null`.
+  ///
+  /// Throws [FormatException], if incoming HTTP request has an invalid
+  /// If-Modified-Since header.
   DateTime get ifModifiedSince {
     if (_ifModifiedSinceCache != null) return _ifModifiedSinceCache;
     if (!headers.containsKey('if-modified-since')) return null;
@@ -128,13 +126,13 @@ class Request extends Message {
   // TODO(kevmoo) finish documenting the rest of the arguments.
   Request(String method, Uri requestedUri,
       {String protocolVersion,
-      Map<String, String> headers,
+      Map<String, /* String | List<String> */ Object> headers,
       String handlerPath,
       Uri url,
       body,
       Encoding encoding,
       Map<String, Object> context,
-      void onHijack(void hijack(StreamChannel<List<int>> channel))})
+      void Function(void Function(StreamChannel<List<int>>)) onHijack})
       : this._(method, requestedUri,
             protocolVersion: protocolVersion,
             headers: headers,
@@ -151,24 +149,33 @@ class Request extends Message {
   /// Any [Request] created by calling [change] will pass [_onHijack] from the
   /// source [Request] to ensure that [hijack] can only be called once, even
   /// from a changed [Request].
-  Request._(this.method, Uri requestedUri,
+  Request._(this.method, this.requestedUri,
       {String protocolVersion,
-      Map<String, String> headers,
+      Map<String, /* String | List<String> */ Object> headers,
       String handlerPath,
       Uri url,
       body,
       Encoding encoding,
       Map<String, Object> context,
       _OnHijack onHijack})
-      : this.requestedUri = requestedUri,
-        this.protocolVersion =
-            protocolVersion == null ? '1.1' : protocolVersion,
-        this.url = _computeUrl(requestedUri, handlerPath, url),
-        this.handlerPath = _computeHandlerPath(requestedUri, handlerPath, url),
-        this._onHijack = onHijack,
+      : protocolVersion = protocolVersion ?? '1.1',
+        url = _computeUrl(requestedUri, handlerPath, url),
+        handlerPath = _computeHandlerPath(requestedUri, handlerPath, url),
+        _onHijack = onHijack,
         super(body, encoding: encoding, headers: headers, context: context) {
-    if (method.isEmpty)
+    if (method.isEmpty) {
       throw ArgumentError.value(method, 'method', 'cannot be empty.');
+    }
+
+    try {
+      // Trigger URI parsing methods that may throw format exception (in Request
+      // constructor or in handlers / routing).
+      requestedUri.pathSegments;
+      requestedUri.queryParametersAll;
+    } on FormatException catch (e) {
+      throw ArgumentError.value(
+          requestedUri, 'requestedUri', 'URI parsing failed: $e');
+    }
 
     if (!requestedUri.isAbsolute) {
       throw ArgumentError.value(
@@ -180,12 +187,20 @@ class Request extends Message {
           requestedUri, 'requestedUri', 'may not have a fragment.');
     }
 
-    if (this.handlerPath + this.url.path != this.requestedUri.path) {
+    // Notice that because relative paths must encode colon (':') as %3A we
+    // cannot actually combine this.handlerPath and this.url.path, but we can
+    // compare the pathSegments. In practice exposing this.url.path as a Uri
+    // and not a String is probably the underlying flaw here.
+    final handlerPart = Uri(path: this.handlerPath).pathSegments.join('/');
+    final rest = this.url.pathSegments.join('/');
+    final join = this.url.path.startsWith('/') ? '/' : '';
+    final pathSegments = '$handlerPart$join$rest';
+    if (pathSegments != requestedUri.pathSegments.join('/')) {
       throw ArgumentError.value(
           requestedUri,
           'requestedUri',
-          'handlerPath "$handlerPath" and url "$url" must '
-          'combine to equal requestedUri path "${requestedUri.path}".');
+          'handlerPath "${this.handlerPath}" and url "${this.url}" must '
+              'combine to equal requestedUri path "${requestedUri.path}".');
     }
   }
 
@@ -213,22 +228,23 @@ class Request extends Message {
   ///     request = request.change(path: "dir");
   ///     print(request.handlerPath); // => /static/dir/
   ///     print(request.url);        // => file.html
+  @override
   Request change(
-      {Map<String, String> headers,
+      {Map<String, /* String | List<String> */ Object> headers,
       Map<String, Object> context,
       String path,
       body}) {
-    headers = updateMap(this.headers, headers);
+    final headersAll = updateMap(this.headersAll, expandToHeadersAll(headers));
     context = updateMap(this.context, context);
 
-    if (body == null) body = getBody(this);
+    body ??= extractBody(this);
 
     var handlerPath = this.handlerPath;
     if (path != null) handlerPath += path;
 
-    return Request._(this.method, this.requestedUri,
-        protocolVersion: this.protocolVersion,
-        headers: headers,
+    return Request._(method, requestedUri,
+        protocolVersion: protocolVersion,
+        headers: headersAll,
         handlerPath: handlerPath,
         body: body,
         context: context,
@@ -246,7 +262,7 @@ class Request extends Message {
   /// hijacking, such as the `dart:io` adapter. In addition, a given request may
   /// only be hijacked once. [canHijack] can be used to detect whether this
   /// request can be hijacked.
-  void hijack(void callback(StreamChannel<List<int>> channel)) {
+  void hijack(void Function(StreamChannel<List<int>>) callback) {
     if (_onHijack == null) {
       throw StateError("This request can't be hijacked.");
     }
@@ -257,13 +273,10 @@ class Request extends Message {
   }
 }
 
-/// A class containing a callback for [Request.hijack] that also tracks whether
-/// the callback has been called.
+/// A callback for [Request.hijack] and tracking of whether it has been called.
 class _OnHijack {
-  /// The callback.
-  final _OnHijackCallback _callback;
+  final void Function(void Function(StreamChannel<List<int>>)) _callback;
 
-  /// Whether [this] has been called.
   bool called = false;
 
   _OnHijack(this._callback);
@@ -271,10 +284,10 @@ class _OnHijack {
   /// Calls [this].
   ///
   /// Throws a [StateError] if [this] has already been called.
-  void run(void callback(StreamChannel<List<int>> channel)) {
-    if (called) throw StateError("This request has already been hijacked.");
+  void run(void Function(StreamChannel<List<int>>) callback) {
+    if (called) throw StateError('This request has already been hijacked.');
     called = true;
-    newFuture(() => _callback(callback));
+    Future.microtask(() => _callback(callback));
   }
 }
 
@@ -285,8 +298,8 @@ class _OnHijack {
 Uri _computeUrl(Uri requestedUri, String handlerPath, Uri url) {
   if (handlerPath != null &&
       handlerPath != requestedUri.path &&
-      !handlerPath.endsWith("/")) {
-    handlerPath += "/";
+      !handlerPath.endsWith('/')) {
+    handlerPath += '/';
   }
 
   if (url != null) {
@@ -335,8 +348,8 @@ Uri _computeUrl(Uri requestedUri, String handlerPath, Uri url) {
 String _computeHandlerPath(Uri requestedUri, String handlerPath, Uri url) {
   if (handlerPath != null &&
       handlerPath != requestedUri.path &&
-      !handlerPath.endsWith("/")) {
-    handlerPath += "/";
+      !handlerPath.endsWith('/')) {
+    handlerPath += '/';
   }
 
   if (handlerPath != null) {

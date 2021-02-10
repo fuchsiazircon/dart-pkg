@@ -14,19 +14,18 @@
 
 import 'dart:math' show Point, Rectangle;
 
-import 'package:webdriver/src/common/request_client.dart';
-import 'package:webdriver/src/common/webdriver_handler.dart';
-import 'package:webdriver/src/common/web_element.dart' as common;
-
 import '../../async_core.dart' as async_core;
 import '../common/by.dart';
+import '../common/request_client.dart';
+import '../common/web_element.dart' as common;
+import '../common/webdriver_handler.dart';
 import 'common.dart';
-import 'web_driver.dart';
 
 // ignore: uri_does_not_exist
 import 'common_stub.dart'
-    // ignore: uri_does_not_exist
+// ignore: uri_does_not_exist
     if (dart.library.io) 'common_io.dart';
+import 'web_driver.dart';
 
 /// WebDriver representation and interactions with an HTML element.
 class WebElement extends common.WebElement implements SearchContext {
@@ -41,7 +40,7 @@ class WebElement extends common.WebElement implements SearchContext {
   async_core.SearchContext get asyncContext => asyncElement;
 
   /// The context from which this element was found.
-  final SearchContext context;
+  final SearchContext? context;
 
   @override
   final WebDriver driver;
@@ -55,10 +54,62 @@ class WebElement extends common.WebElement implements SearchContext {
 
   /// The index of this element in the set of element founds. If the method
   /// used to find this element always returns one element, then this is null.
-  final int index;
+  final int? index;
 
-  WebElement(this.driver, this._client, this._handler, this.id,
-      [this.context, this.locator, this.index]);
+  WebElement(
+    this.driver,
+    this._client,
+    this._handler,
+    this.id, [
+    this.context,
+    this.locator,
+    this.index,
+  ]);
+
+  WebElement? get parent {
+    final parentId = _parentId;
+    if (parentId == null) {
+      return null;
+    }
+    return WebElement(
+      driver,
+      _client,
+      _handler,
+      parentId,
+    );
+  }
+
+  String? get _parentId => _client.send(
+        _handler.element.buildPropertyRequest(id, 'parentElement'),
+        _handler.elementFinder.parseFindElementResponseCore,
+      );
+
+  static final _parentCache = <String, String?>{};
+
+  /// Gets a chain of parent elements, including the element itself.
+  List<String> get parents {
+    WebElement? p = this;
+    final result = <String>[];
+    while (p != null) {
+      var id = p.id;
+      if (_parentCache.containsKey(id)) {
+        break;
+      }
+      result.add(id);
+      _parentCache[id] = (p = p.parent)?.id;
+    }
+
+    if (p != null) {
+      // Hit cache in the previous loop.
+      String? id = p.id;
+      while (id != null) {
+        result.add(id);
+        id = _parentCache[id];
+      }
+    }
+
+    return result;
+  }
 
   /// Click on this element.
   void click() {
@@ -94,7 +145,8 @@ class WebElement extends common.WebElement implements SearchContext {
   ///
   /// This is assumed to be the upper left corner of the element, but its
   /// implementation is not well defined in the JSON spec.
-  Point get location => _client.send(_handler.element.buildLocationRequest(id),
+  Point<int> get location => _client.send(
+      _handler.element.buildLocationRequest(id),
       _handler.element.parseLocationResponse);
 
   /// The size of this element.
@@ -137,7 +189,7 @@ class WebElement extends common.WebElement implements SearchContext {
         _handler.elementFinder.parseFindElementsResponse);
 
     final elements = <WebElement>[];
-    int i = 0;
+    var i = 0;
     for (final id in ids) {
       elements.add(WebElement(driver, _client, _handler, id, this, by, i++));
     }
@@ -162,14 +214,14 @@ class WebElement extends common.WebElement implements SearchContext {
 
   /// Are these two elements the same underlying element in the DOM.
   bool equals(WebElement other) =>
-      other is WebElement && other.driver == this.driver && other.id == this.id;
+      other is WebElement && other.driver == driver && other.id == id;
 
   @override
   int get hashCode => driver.hashCode * 3 + id.hashCode;
 
   @override
   bool operator ==(other) =>
-      other is WebElement && other.driver == this.driver && other.id == this.id;
+      other is WebElement && other.driver == driver && other.id == id;
 
   @override
   String toString() {

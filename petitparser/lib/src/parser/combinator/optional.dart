@@ -1,5 +1,3 @@
-library petitparser.parser.combinator.optional;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -8,15 +6,22 @@ import 'delegate.dart';
 extension OptionalParserExtension<T> on Parser<T> {
   /// Returns new parser that accepts the receiver, if possible. The resulting
   /// parser returns the result of the receiver, or `null` if not applicable.
-  /// The returned value can be provided as an optional argument [otherwise].
   ///
   /// For example, the parser `letter().optional()` accepts a letter as input
   /// and returns that letter. When given something else the parser succeeds as
   /// well, does not consume anything and returns `null`.
-  Parser<T> optional([T otherwise]) => OptionalParser<T>(this, otherwise);
+  Parser<T?> optional() => OptionalParser<T?>(this, null);
+
+  /// Returns new parser that accepts the receiver, if possible. The resulting
+  /// parser returns the result of the receiver, or [value] if not applicable.
+  ///
+  /// For example, the parser `letter().optionalWith('!')` accepts a letter as
+  /// input and returns that letter. When given something else the parser
+  /// succeeds as well, does not consume anything and returns `'!'`.
+  Parser<T> optionalWith(T value) => OptionalParser<T>(this, value);
 }
 
-/// A parser that optionally parsers its delegate, or answers nil.
+/// A parser that optionally parsers its delegate, or answers null.
 class OptionalParser<T> extends DelegateParser<T> {
   final T otherwise;
 
@@ -26,7 +31,7 @@ class OptionalParser<T> extends DelegateParser<T> {
   Result<T> parseOn(Context context) {
     final result = delegate.parseOn(context);
     if (result.isSuccess) {
-      return result;
+      return result as Result<T>;
     } else {
       return context.success(otherwise);
     }
@@ -39,7 +44,8 @@ class OptionalParser<T> extends DelegateParser<T> {
   }
 
   @override
-  OptionalParser<T> copy() => OptionalParser<T>(delegate, otherwise);
+  OptionalParser<T> copy() =>
+      OptionalParser<T>(delegate as Parser<T>, otherwise);
 
   @override
   bool hasEqualProperties(OptionalParser<T> other) =>

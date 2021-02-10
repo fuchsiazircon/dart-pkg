@@ -1,3 +1,12 @@
+# 1.3.12
+
+- Allow the latest versions of `package:args` and `package:pub_semver`.
+
+# 1.3.11
+
+* Remove use of deprecated analyzer API and List constructor.
+* Fix performance issue with constructors that have no initializer list.
+
 # 1.3.10
 
 * Allow analyzer version 0.41.x.

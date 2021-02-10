@@ -1,5 +1,3 @@
-library petitparser.parser.repeater.possessive;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -43,7 +41,7 @@ extension PossessiveRepeatingParserExtension<T> on Parser<T> {
   ///
   /// For example, the parser `letter().repeat(2, 4)` accepts a sequence of
   /// two, three, or four letters and returns the accepted letters as a list.
-  Parser<List<T>> repeat(int min, [int max]) =>
+  Parser<List<T>> repeat(int min, [int? max]) =>
       PossessiveRepeatingParser<T>(this, min, max ?? min);
 }
 
@@ -101,5 +99,5 @@ class PossessiveRepeatingParser<T> extends RepeatingParser<T> {
 
   @override
   PossessiveRepeatingParser<T> copy() =>
-      PossessiveRepeatingParser<T>(delegate, min, max);
+      PossessiveRepeatingParser<T>(delegate as Parser<T>, min, max);
 }

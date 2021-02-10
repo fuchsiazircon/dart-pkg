@@ -1,5 +1,3 @@
-library petitparser.parser.action.pick;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -20,17 +18,15 @@ extension PickParserExtension on Parser<List> {
 class PickParser<T> extends DelegateParser<T> {
   final int index;
 
-  PickParser(Parser<List> delegate, this.index)
-      : assert(index != null, 'index must not be null'),
-        super(delegate);
+  PickParser(Parser<List> delegate, this.index) : super(delegate);
 
   @override
   Result<T> parseOn(Context context) {
     final result = delegate.parseOn(context);
     if (result.isSuccess) {
-      final input = result.value;
-      final output = input[index < 0 ? input.length + index : index];
-      return result.success(output);
+      final value = result.value;
+      final picked = value[index < 0 ? value.length + index : index];
+      return result.success(picked);
     } else {
       return result.failure(result.message);
     }
@@ -41,7 +37,7 @@ class PickParser<T> extends DelegateParser<T> {
       delegate.fastParseOn(buffer, position);
 
   @override
-  PickParser<T> copy() => PickParser<T>(delegate, index);
+  PickParser<T> copy() => PickParser<T>(delegate as Parser<List>, index);
 
   @override
   bool hasEqualProperties(PickParser<T> other) =>

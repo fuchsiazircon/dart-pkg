@@ -1,7 +1,6 @@
 import 'dart:convert' show ChunkedConversionSink;
 
 import '../../xml/utils/exceptions.dart';
-import '../converters/list_converter.dart';
 import '../event.dart';
 import '../events/cdata.dart';
 import '../events/comment.dart';
@@ -11,6 +10,7 @@ import '../events/end_element.dart';
 import '../events/processing.dart';
 import '../events/start_element.dart';
 import '../events/text.dart';
+import '../utils/list_converter.dart';
 import '../utils/parented.dart';
 import '../visitor.dart';
 
@@ -39,7 +39,7 @@ class _XmlWithParentEventsSink extends ChunkedConversionSink<List<XmlEvent>>
     with XmlEventVisitor {
   final Sink<List<XmlEvent>> sink;
 
-  XmlStartElementEvent currentParent;
+  XmlStartElementEvent? currentParent;
 
   _XmlWithParentEventsSink(this.sink);
 
@@ -52,7 +52,7 @@ class _XmlWithParentEventsSink extends ChunkedConversionSink<List<XmlEvent>>
   @override
   void close() {
     if (currentParent != null) {
-      throw XmlTagException.missingClosingTag(currentParent.name);
+      throw XmlTagException.missingClosingTag(currentParent!.name);
     }
     sink.close();
   }
@@ -77,11 +77,11 @@ class _XmlWithParentEventsSink extends ChunkedConversionSink<List<XmlEvent>>
   void visitEndElementEvent(XmlEndElementEvent event) {
     if (currentParent == null) {
       throw XmlTagException.unexpectedClosingTag(event.name);
-    } else if (currentParent.name != event.name) {
-      throw XmlTagException.mismatchClosingTag(currentParent.name, event.name);
+    } else if (currentParent!.name != event.name) {
+      throw XmlTagException.mismatchClosingTag(currentParent!.name, event.name);
     }
     event.attachParentEvent(currentParent);
-    currentParent = currentParent.parentEvent;
+    currentParent = currentParent!.parentEvent;
   }
 
   @override

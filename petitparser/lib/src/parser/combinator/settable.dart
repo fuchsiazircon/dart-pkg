@@ -1,5 +1,5 @@
-library petitparser.parser.combinator.settable;
-
+import '../../context/context.dart';
+import '../../context/result.dart';
 import '../../core/parser.dart';
 import '../combinator/delegate.dart';
 import '../misc/failure.dart';
@@ -34,9 +34,12 @@ class SettableParser<T> extends DelegateParser<T> {
   void set(Parser<T> parser) => replace(children[0], parser);
 
   @override
+  Result<T> parseOn(Context context) => delegate.parseOn(context) as Result<T>;
+
+  @override
   int fastParseOn(String buffer, int position) =>
       delegate.fastParseOn(buffer, position);
 
   @override
-  SettableParser<T> copy() => SettableParser<T>(delegate);
+  SettableParser<T> copy() => SettableParser<T>(delegate as Parser<T>);
 }

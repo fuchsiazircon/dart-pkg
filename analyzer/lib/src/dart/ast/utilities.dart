@@ -603,7 +603,7 @@ class AstCloner implements AstVisitor<AstNode> {
           cloneNode(node.name),
           cloneNode(node.typeParameters),
           cloneToken(node.equals),
-          cloneNode(node.functionType),
+          cloneNode(node.type),
           cloneToken(node.semicolon));
 
   @override
@@ -1745,7 +1745,7 @@ class AstComparator implements AstVisitor<bool> {
         isEqualNodes(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualTokens(node.equals, other.equals) &&
-        isEqualNodes(node.functionType, other.functionType);
+        isEqualNodes(node.type, other.type);
   }
 
   @override
@@ -3304,8 +3304,8 @@ class NodeReplacer implements AstVisitor<bool> {
     } else if (identical(node.typeParameters, _oldNode)) {
       node.typeParameters = _newNode as TypeParameterList;
       return true;
-    } else if (identical(node.functionType, _oldNode)) {
-      node.functionType = _newNode as GenericFunctionType;
+    } else if (identical(node.type, _oldNode)) {
+      (node as GenericTypeAliasImpl).type = _newNode as TypeAnnotation;
       return true;
     } else if (_replaceInList(node.metadata)) {
       return true;
@@ -4664,7 +4664,7 @@ class ResolutionCopier implements AstVisitor<bool> {
         _isEqualNodes(node.name, toNode.name),
         _isEqualNodes(node.typeParameters, toNode.typeParameters),
         _isEqualTokens(node.equals, toNode.equals),
-        _isEqualNodes(node.functionType, toNode.functionType),
+        _isEqualNodes(node.type, toNode.type),
         _isEqualTokens(node.semicolon, toNode.semicolon))) {
       return true;
     }
@@ -4738,8 +4738,6 @@ class ResolutionCopier implements AstVisitor<bool> {
         _isEqualTokens(node.leftBracket, toNode.leftBracket),
         _isEqualNodes(node.index, toNode.index),
         _isEqualTokens(node.rightBracket, toNode.rightBracket))) {
-      // ignore: deprecated_member_use_from_same_package
-      toNode.auxiliaryElements = node.auxiliaryElements;
       toNode.staticElement = node.staticElement;
       toNode.staticType = node.staticType;
       return true;
@@ -5137,8 +5135,6 @@ class ResolutionCopier implements AstVisitor<bool> {
     if (_isEqualTokens(node.token, toNode.token)) {
       toNode.staticElement = node.staticElement;
       toNode.staticType = node.staticType;
-      // ignore: deprecated_member_use_from_same_package
-      toNode.auxiliaryElements = node.auxiliaryElements;
       (toNode as SimpleIdentifierImpl).tearOffTypeArgumentTypes =
           node.tearOffTypeArgumentTypes;
       return true;

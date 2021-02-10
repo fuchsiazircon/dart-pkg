@@ -1,5 +1,3 @@
-library petitparser.matcher.pattern_iterator;
-
 import '../../core/parser.dart';
 import 'parser_match.dart';
 import 'parser_pattern.dart';
@@ -13,7 +11,7 @@ class PatternIterator extends Iterator<ParserMatch> {
   PatternIterator(this.pattern, this.parser, this.input, this.start);
 
   @override
-  ParserMatch current;
+  late ParserMatch current;
 
   @override
   bool moveNext() {
@@ -31,7 +29,6 @@ class PatternIterator extends Iterator<ParserMatch> {
         return true;
       }
     }
-    current = null;
     return false;
   }
 }

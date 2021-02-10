@@ -1,3 +1,13 @@
+
+## 3.0.0-nullsafety.0
+
+Null safety migration of this package.
+
+* Adds SHA-2 512/224 and SHA-2 512/256 from FIPS 180-4
+
+* Removes `newInstance` instance members on some classes
+  and updates documentation.
+
 ## 2.1.5
 
 * Improve example and package description to address package site maintenance
@@ -18,7 +28,7 @@
     publish`).
 
 ## 2.1.1
-  * Added a workaround for a bug in DDC (used in build_web_compilers 1.x). 
+  * Added a workaround for a bug in DDC (used in build_web_compilers 1.x).
   This bug is not present in DDK (used in build_web_compilers 2.x).
 
 ## 2.1.0
@@ -107,7 +117,7 @@ would use 2.0.0 as a lower bound should use 0.9.2 instead—for example, `crypto
 * `Hash.add`, `Hash.close`, and `Hash.newInstance` are deprecated.
   `Hash.convert` should be used for hashing single values, and
   `Hash.startChunkedConversion` should be used for hashing streamed values.
-  
+
 * `SHA1` and `SHA256` are deprecated. Use the top-level `sha1` and `sha256`
   fields instead.
 

@@ -1,5 +1,3 @@
-library petitparser.parser.action.flatten;
-
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
@@ -16,7 +14,7 @@ extension FlattenParserExtension<T> on Parser<T> {
   /// For example, the parser `letter().plus().flatten()` returns `'abc'`
   /// for the input `'abc'`. In contrast, the parser `letter().plus()` would
   /// return `['a', 'b', 'c']` for the same input instead.
-  Parser<String> flatten([String message]) => FlattenParser(this, message);
+  Parser<String> flatten([String? message]) => FlattenParser(this, message);
 }
 
 /// A parser that answers a substring of the range its delegate
@@ -24,7 +22,7 @@ extension FlattenParserExtension<T> on Parser<T> {
 class FlattenParser extends DelegateParser<String> {
   FlattenParser(Parser delegate, [this.message]) : super(delegate);
 
-  final String message;
+  final String? message;
 
   @override
   Result<String> parseOn(Context context) {
@@ -40,7 +38,7 @@ class FlattenParser extends DelegateParser<String> {
       // If we have a message we can switch to fast mode.
       final position = delegate.fastParseOn(context.buffer, context.position);
       if (position < 0) {
-        return context.failure(message);
+        return context.failure(message!);
       }
       final output = context.buffer.substring(context.position, position);
       return context.success(output, position);

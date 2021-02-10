@@ -10,33 +10,36 @@ import 'hash.dart';
 import 'sha512_fastsinks.dart' if (dart.library.js) 'sha512_slowsinks.dart';
 import 'utils.dart';
 
-/// An instance of [Sha2Sha384].
-///
-/// This instance provides convenient access to the [Sha384][rfc] hash function.
+/// An implementation of the [SHA-384][rfc] hash function.
 ///
 /// [rfc]: http://tools.ietf.org/html/rfc6234
-final sha384 = Sha384._();
+const Hash sha384 = _Sha384._();
 
-/// An instance of [Sha2Sha512].
-///
-/// This instance provides convenient access to the [Sha512][rfc] hash function.
+/// An implementation of the [SHA-512][rfc] hash function.
 ///
 /// [rfc]: http://tools.ietf.org/html/rfc6234
-final sha512 = Sha512._();
+const Hash sha512 = _Sha512._();
+
+/// An implementatino of the [SHA-512/224][FIPS] hash function.
+///
+/// [FIPS]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+const Hash sha512224 = _Sha512224();
+
+/// An implementatino of the [SHA-512/256][FIPS] hash function.
+///
+/// [FIPS]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+const Hash sha512256 = _Sha512256();
 
 /// An implementation of the [SHA-384][rfc] hash function.
 ///
 /// [rfc]: http://tools.ietf.org/html/rfc6234
 ///
-/// Note that it's almost always easier to use [sha384] rather than creating a
-/// new instance.
-class Sha384 extends Hash {
+/// Use the [sha384] object to perform SHA-384 hashing
+class _Sha384 extends Hash {
   @override
   final int blockSize = 32 * bytesPerWord;
 
-  Sha384._();
-
-  Sha384 newInstance() => Sha384._();
+  const _Sha384._();
 
   @override
   ByteConversionSink startChunkedConversion(Sink<Digest> sink) =>
@@ -47,15 +50,46 @@ class Sha384 extends Hash {
 ///
 /// [rfc]: http://tools.ietf.org/html/rfc6234
 ///
-/// Note that it's almost always easier to use [sha512] rather than creating a
-/// new instance.
-class Sha512 extends Sha384 {
-  Sha512._() : super._();
-
+/// Use the [sha512] object to perform SHA-512 hashing
+class _Sha512 extends Hash {
   @override
-  Sha512 newInstance() => Sha512._();
+  final int blockSize = 32 * bytesPerWord;
+
+  const _Sha512._();
 
   @override
   ByteConversionSink startChunkedConversion(Sink<Digest> sink) =>
       ByteConversionSink.from(Sha512Sink(sink));
+}
+
+/// An implementation of the [SHA-512/224][FIPS] hash function.
+///
+/// [FIPS]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+///
+/// Use the [sha512224] object to perform SHA-512/224 hashing
+class _Sha512224 extends Hash {
+  @override
+  final int blockSize = 32 * bytesPerWord;
+
+  const _Sha512224();
+
+  @override
+  ByteConversionSink startChunkedConversion(Sink<Digest> sink) =>
+      ByteConversionSink.from(Sha512224Sink(sink));
+}
+
+/// An implementation of the [SHA-512/256][FIPS] hash function.
+///
+/// [FIPS]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+///
+/// Use the [sha512256] object to perform SHA-512/256 hashing
+class _Sha512256 extends Hash {
+  @override
+  final int blockSize = 32 * bytesPerWord;
+
+  const _Sha512256();
+
+  @override
+  ByteConversionSink startChunkedConversion(Sink<Digest> sink) =>
+      ByteConversionSink.from(Sha512256Sink(sink));
 }

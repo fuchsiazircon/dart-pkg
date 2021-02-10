@@ -1,5 +1,3 @@
-library petitparser.definition.grammar;
-
 import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
@@ -71,14 +69,15 @@ abstract class GrammarDefinition {
   ///
   /// The optional arguments parametrize the called production.
   Parser ref(Function function,
-      [Object arg1,
-      Object arg2,
-      Object arg3,
-      Object arg4,
-      Object arg5,
-      Object arg6]) {
+      [Object? arg1,
+      Object? arg2,
+      Object? arg3,
+      Object? arg4,
+      Object? arg5,
+      Object? arg6]) {
     final arguments = [arg1, arg2, arg3, arg4, arg5, arg6]
         .takeWhile((each) => each != null)
+        .cast<Object>()
         .toList(growable: false);
     return Reference(function, arguments);
   }
@@ -88,9 +87,8 @@ abstract class GrammarDefinition {
   /// The optional [start] reference specifies a different starting production
   /// into the grammar. The optional [arguments] list parametrizes the called
   /// production.
-  Parser<T> build<T>({Function start, List arguments = const []}) {
-    return _resolve(Reference(start ?? this.start, arguments));
-  }
+  Parser<T> build<T>({Function? start, List<Object> arguments = const []}) =>
+      _resolve(Reference(start ?? this.start, arguments)) as Parser<T>;
 
   /// Internal helper to resolve a complete parser graph.
   Parser _resolve(Reference reference) {
@@ -102,18 +100,17 @@ abstract class GrammarDefinition {
         final references = {reference};
         parser = reference.resolve();
         while (parser is Reference) {
-          final Reference otherReference = parser;
-          if (references.contains(otherReference)) {
+          if (references.contains(parser)) {
             throw StateError('Recursive references detected: $references');
           }
-          references.add(otherReference);
-          parser = otherReference.resolve();
+          references.add(parser);
+          parser = parser.resolve();
         }
         for (final otherReference in references) {
-          mapping[otherReference] = parser;
+          mapping[otherReference] = parser!;
         }
       }
-      return parser;
+      return parser!;
     }
 
     final todo = [_dereference(reference)];
@@ -134,6 +131,6 @@ abstract class GrammarDefinition {
       }
     }
 
-    return mapping[reference];
+    return mapping[reference]!;
   }
 }

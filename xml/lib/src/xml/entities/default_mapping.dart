@@ -2,6 +2,9 @@ import '../utils/attribute_type.dart';
 import 'entity_mapping.dart';
 import 'named_entities.dart';
 
+/// The entity mapping used when nothing else is specified.
+XmlEntityMapping defaultEntityMapping = const XmlDefaultEntityMapping.xml();
+
 /// Default entity mapping for XML, HTML, and HTML5 entities.
 class XmlDefaultEntityMapping extends XmlEntityMapping {
   /// Named character references.
@@ -20,7 +23,7 @@ class XmlDefaultEntityMapping extends XmlEntityMapping {
   const XmlDefaultEntityMapping(this.entities);
 
   @override
-  String decodeEntity(String input) {
+  String? decodeEntity(String input) {
     if (input.length > 1 && input[0] == '#') {
       if (input.length > 2 && (input[1] == 'x' || input[1] == 'X')) {
         // Hexadecimal character reference.
@@ -49,7 +52,6 @@ class XmlDefaultEntityMapping extends XmlEntityMapping {
         return input.replaceAllMapped(
             _doubleQuoteAttributePattern, _doubleQuoteAttributeReplace);
     }
-    throw ArgumentError.value(type, 'type');
   }
 }
 

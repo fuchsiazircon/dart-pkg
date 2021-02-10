@@ -176,7 +176,7 @@ class ElementResolver extends SimpleAstVisitor<void> {
 
       if (prefixElement is PrefixElement) {
         var prefixScope = prefixElement.scope;
-        var lookupResult = prefixScope.lookup2(name.name);
+        var lookupResult = prefixScope.lookup(name.name);
         var element = lookupResult.getter ?? lookupResult.setter;
         element = _resolver.toLegacyElement(element);
         name.staticElement = element;
@@ -443,7 +443,7 @@ class ElementResolver extends SimpleAstVisitor<void> {
 
   @override
   void visitSuperConstructorInvocation(SuperConstructorInvocation node) {
-    ClassElementImpl enclosingClass = _resolver.enclosingClass;
+    var enclosingClass = _resolver.enclosingClass;
     if (enclosingClass == null) {
       // TODO(brianwilkerson) Report this error.
       return;
@@ -640,13 +640,13 @@ class ElementResolver extends SimpleAstVisitor<void> {
   /// which it could be resolved, or `null` if it could not be resolved. This
   /// does not record the results of the resolution.
   Element _resolveSimpleIdentifier(SimpleIdentifier identifier) {
-    var lookupResult = _resolver.nameScope.lookup2(identifier.name);
+    var lookupResult = _resolver.nameScope.lookup(identifier.name);
 
     Element element = lookupResult.getter;
     element = _resolver.toLegacyElement(element);
 
     if (element is PropertyAccessorElement && identifier.inSetterContext()) {
-      PropertyAccessorElement setter = lookupResult.setter;
+      var setter = lookupResult.setter;
       if (setter == null) {
         //
         // Check to see whether there might be a locally defined getter and
@@ -734,7 +734,8 @@ class ElementResolver extends SimpleAstVisitor<void> {
   /// Resolve each of the annotations in the given list of [annotations].
   static void _resolveAnnotations(NodeList<Annotation> annotations) {
     for (Annotation annotation in annotations) {
-      ElementAnnotationImpl elementAnnotation = annotation.elementAnnotation;
+      var elementAnnotation =
+          annotation.elementAnnotation as ElementAnnotationImpl;
       elementAnnotation.element = annotation.element;
     }
   }

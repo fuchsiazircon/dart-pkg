@@ -1,3 +1,10 @@
+## 0.2.4
+
+* Support the latest shelf release (`1.x.x`).
+* Require at least Dart 2.1
+* Allow omitting `protocols` argument even if the `onConnection` callback takes
+  a second argument.
+
 ## 0.2.3
 
 * Add `pingInterval` argument to `webSocketHandler`, to be passed through
@@ -39,15 +46,12 @@
   `web_socket_channel` package, rather than the deprecated class defined in
   `http_parser`.
 
-[WebSocketChannel]: https://www.dartdocs.org/documentation/web_socket_channel/latest/web_socket_channel/WebSocketChannel-class.html
+[WebSocketChannel]: https://pub.dev/documentation/web_socket_channel/latest/web_socket_channel/WebSocketChannel-class.html
 
 ## 0.1.0
 
-* **Breaking change**: `webSocketHandler()` now passes a
-  [`WebSocketChannel`][WebSocketChannel] to the `onConnection()` callback,
-  rather than a deprecated `CompatibleWebSocket`.
-
-[WebSocketChannel]: https://www.dartdocs.org/documentation/http_parser/2.1.0/http_parser/WebSocketChannel-class.html
+* **Breaking change**: `webSocketHandler()` now passes a `WebSocketChannel` to
+  the `onConnection()` callback, rather than a deprecated `CompatibleWebSocket`.
 
 ## 0.0.1+5
 

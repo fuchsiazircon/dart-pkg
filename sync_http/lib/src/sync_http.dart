@@ -13,37 +13,32 @@ part of sync.http;
 abstract class SyncHttpClient {
   /// Send a GET request to the provided URL.
   static SyncHttpClientRequest getUrl(Uri uri) =>
-      new SyncHttpClientRequest._('GET', uri, false);
+      SyncHttpClientRequest._('GET', uri, false);
 
   /// Send a POST request to the provided URL.
-  static SyncHttpClientRequest postUrl(uri) =>
-      new SyncHttpClientRequest._('POST', uri, true);
+  static SyncHttpClientRequest postUrl(Uri uri) =>
+      SyncHttpClientRequest._('POST', uri, true);
 
   /// Send a DELETE request to the provided URL.
-  static SyncHttpClientRequest deleteUrl(uri) =>
-      new SyncHttpClientRequest._('DELETE', uri, false);
+  static SyncHttpClientRequest deleteUrl(Uri uri) =>
+      SyncHttpClientRequest._('DELETE', uri, false);
 
   /// Send a PUT request to the provided URL.
-  static SyncHttpClientRequest putUrl(uri) =>
-      new SyncHttpClientRequest._('PUT', uri, true);
+  static SyncHttpClientRequest putUrl(Uri uri) =>
+      SyncHttpClientRequest._('PUT', uri, true);
 }
 
 /// HTTP request for a synchronous client connection.
 class SyncHttpClientRequest {
   static const String _protocolVersion = '1.1';
 
-  /// The length of the request body. Is set to null when no body exists.
-  int get contentLength => hasBody ? _body.length : null;
+  /// The length of the request body. Is set to `-1` when no body exists.
+  int get contentLength => hasBody ? _body!.length : -1;
 
-  HttpHeaders _headers;
+  HttpHeaders? _headers;
 
   /// The headers associated with the HTTP request.
-  HttpHeaders get headers {
-    if (_headers == null) {
-      _headers = new _SyncHttpClientRequestHeaders(this);
-    }
-    return _headers;
-  }
+  HttpHeaders get headers => _headers ??= _SyncHttpClientRequestHeaders(this);
 
   /// The type of HTTP request being made.
   final String method;
@@ -56,22 +51,24 @@ class SyncHttpClientRequest {
 
   /// The body of the HTTP request. This can be empty if there is no body
   /// associated with the request.
-  final BytesBuilder _body;
+  final BytesBuilder? _body;
 
   /// The synchronous socket used to initiate the HTTP request.
   final RawSynchronousSocket _socket;
 
   SyncHttpClientRequest._(this.method, Uri uri, bool body)
-      : this.uri = uri,
-        this._body = body ? new BytesBuilder() : null,
-        this._socket = RawSynchronousSocket.connectSync(uri.host, uri.port);
+      : uri = uri,
+        _body = body ? BytesBuilder() : null,
+        _socket = RawSynchronousSocket.connectSync(uri.host, uri.port);
 
   /// Write content into the body of the HTTP request.
-  void write(Object obj) {
+  void write(Object? obj) {
     if (hasBody) {
-      _body.add(encoding.encoder.convert(obj.toString()));
+      if (obj != null) {
+        _body!.add(encoding.encoder.convert(obj.toString()));
+      }
     } else {
-      throw new StateError('write not allowed for method $method');
+      throw StateError('write not allowed for method $method');
     }
   }
 
@@ -80,9 +77,9 @@ class SyncHttpClientRequest {
 
   /// Send the HTTP request and get the response.
   SyncHttpClientResponse close() {
-    String queryString = "";
+    var queryString = '';
     if (uri.hasQuery) {
-      StringBuffer query = new StringBuffer();
+      var query = StringBuffer();
       query.write('?');
       uri.queryParameters.forEach((k, v) {
         query.write(Uri.encodeComponent(k));
@@ -92,9 +89,8 @@ class SyncHttpClientRequest {
       });
       queryString = query.toString().substring(0, query.length - 1);
     }
-    StringBuffer buffer = new StringBuffer();
-    buffer
-        .write('$method ${uri.path}${queryString} HTTP/$_protocolVersion\r\n');
+    var buffer = StringBuffer();
+    buffer.write('$method ${uri.path}$queryString HTTP/$_protocolVersion\r\n');
     headers.forEach((name, values) {
       values.forEach((value) {
         buffer.write('$name: $value\r\n');
@@ -102,23 +98,24 @@ class SyncHttpClientRequest {
     });
     buffer.write('\r\n');
     if (hasBody) {
-      buffer.write(new String.fromCharCodes(_body.takeBytes()));
+      buffer.write(String.fromCharCodes(_body!.takeBytes()));
     }
     _socket.writeFromSync(buffer.toString().codeUnits);
-    return new SyncHttpClientResponse(_socket);
+    return SyncHttpClientResponse(_socket);
   }
 }
 
 class _SyncHttpClientRequestHeaders implements HttpHeaders {
-  Map<String, List> _headers = <String, List<String>>{};
+  final Map<String, List<String>> _headers = <String, List<String>>{};
 
   final SyncHttpClientRequest _request;
-  ContentType contentType;
+  @override
+  ContentType? contentType;
 
   _SyncHttpClientRequestHeaders(this._request);
 
   @override
-  List<String> operator [](String name) {
+  List<String>? operator [](String name) {
     switch (name) {
       case HttpHeaders.acceptCharsetHeader:
         return ['utf-8'];
@@ -159,15 +156,15 @@ class _SyncHttpClientRequestHeaders implements HttpHeaders {
       case HttpHeaders.expiresHeader:
       case HttpHeaders.ifModifiedSinceHeader:
       case HttpHeaders.hostHeader:
-        throw new UnsupportedError('Unsupported or immutable property: $name');
+        throw UnsupportedError('Unsupported or immutable property: $name');
       case HttpHeaders.contentTypeHeader:
-        contentType = value;
+        contentType = value as ContentType?;
         break;
       default:
         if (_headers[name] == null) {
           _headers[name] = <String>[];
         }
-        _headers[name].add(value);
+        _headers[name]!.add(value as String);
     }
   }
 
@@ -183,7 +180,7 @@ class _SyncHttpClientRequestHeaders implements HttpHeaders {
       case HttpHeaders.expiresHeader:
       case HttpHeaders.ifModifiedSinceHeader:
       case HttpHeaders.hostHeader:
-        throw new UnsupportedError('Unsupported or immutable property: $name');
+        throw UnsupportedError('Unsupported or immutable property: $name');
       case HttpHeaders.contentTypeHeader:
         if (contentType == value) {
           contentType = null;
@@ -191,8 +188,8 @@ class _SyncHttpClientRequestHeaders implements HttpHeaders {
         break;
       default:
         if (_headers[name] != null) {
-          _headers[name].remove(value);
-          if (_headers[name].isEmpty) {
+          _headers[name]!.remove(value);
+          if (_headers[name]!.isEmpty) {
             _headers.remove(name);
           }
         }
@@ -211,7 +208,7 @@ class _SyncHttpClientRequestHeaders implements HttpHeaders {
       case HttpHeaders.expiresHeader:
       case HttpHeaders.ifModifiedSinceHeader:
       case HttpHeaders.hostHeader:
-        throw new UnsupportedError('Unsupported or immutable property: $name');
+        throw UnsupportedError('Unsupported or immutable property: $name');
       case HttpHeaders.contentTypeHeader:
         contentType = null;
         break;
@@ -230,20 +227,20 @@ class _SyncHttpClientRequestHeaders implements HttpHeaders {
   /// Returns the values associated with key [name], if it exists, otherwise
   /// returns null.
   @override
-  String value(String name) {
+  String? value(String name) {
     var val = this[name];
     if (val == null || val.isEmpty) {
       return null;
     } else if (val.length == 1) {
       return val[0];
     } else {
-      throw new HttpException('header $name has more than one value');
+      throw HttpException('header $name has more than one value');
     }
   }
 
   /// Iterates over all header key-value pairs and applies [f].
   @override
-  void forEach(void f(String name, List<String> values)) {
+  void forEach(void Function(String name, List<String> values) f) {
     var forEachFunc = (String name) {
       var values = this[name];
       if (values != null && values.isNotEmpty) {
@@ -263,69 +260,70 @@ class _SyncHttpClientRequestHeaders implements HttpHeaders {
   }
 
   @override
-  bool get chunkedTransferEncoding => null;
+  bool get chunkedTransferEncoding =>
+      value(HttpHeaders.transferEncodingHeader)?.toLowerCase() == 'chunked';
 
   @override
-  void set chunkedTransferEncoding(bool _chunkedTransferEncoding) {
-    throw new UnsupportedError('chunked transfer is unsupported');
+  set chunkedTransferEncoding(bool _chunkedTransferEncoding) {
+    throw UnsupportedError('chunked transfer is unsupported');
   }
 
   @override
   int get contentLength => _request.contentLength;
 
   @override
-  void set contentLength(int _contentLength) {
-    throw new UnsupportedError('content length is automatically set');
+  set contentLength(int _contentLength) {
+    throw UnsupportedError('content length is automatically set');
   }
 
   @override
-  void set date(DateTime _date) {
-    throw new UnsupportedError('date is unsupported');
+  set date(DateTime? _date) {
+    throw UnsupportedError('date is unsupported');
   }
 
   @override
-  DateTime get date => null;
+  DateTime? get date => null;
 
   @override
-  void set expires(DateTime _expires) {
-    throw new UnsupportedError('expires is unsupported');
+  set expires(DateTime? _expires) {
+    throw UnsupportedError('expires is unsupported');
   }
 
   @override
-  DateTime get expires => null;
+  DateTime? get expires => null;
 
   @override
-  void set host(String _host) {
-    throw new UnsupportedError('host is automatically set');
+  set host(String? _host) {
+    throw UnsupportedError('host is automatically set');
   }
 
   @override
   String get host => _request.uri.host;
 
   @override
-  DateTime get ifModifiedSince => null;
+  DateTime? get ifModifiedSince => null;
 
   @override
-  void set ifModifiedSince(DateTime _ifModifiedSince) {
-    throw new UnsupportedError('if modified since is unsupported');
+  set ifModifiedSince(DateTime? _ifModifiedSince) {
+    throw UnsupportedError('if modified since is unsupported');
   }
 
   @override
   void noFolding(String name) {
-    throw new UnsupportedError('no folding is unsupported');
+    throw UnsupportedError('no folding is unsupported');
   }
 
   @override
   bool get persistentConnection => false;
 
   @override
-  void set persistentConnection(bool _persistentConnection) {
-    throw new UnsupportedError('persistence connections are unsupported');
+  set persistentConnection(bool _persistentConnection) {
+    throw UnsupportedError('persistence connections are unsupported');
   }
 
   @override
-  void set port(int _port) {
-    throw new UnsupportedError('port is automatically set');
+  set port(int? _port) {
+    throw UnsupportedError('port is automatically set');
   }
 
   @override
@@ -349,26 +347,26 @@ class SyncHttpClientResponse {
 
   /// A short textual description of the status code associated with the HTTP
   /// response.
-  final String reasonPhrase;
+  final String? reasonPhrase;
 
   /// The resulting HTTP status code associated with the HTTP response.
-  final int statusCode;
+  final int? statusCode;
 
   /// The body of the HTTP response.
-  final String body;
+  final String? body;
 
   /// Creates an instance of [SyncHttpClientResponse] that contains the response
   /// sent by the HTTP server over [socket].
   factory SyncHttpClientResponse(RawSynchronousSocket socket) {
-    int statusCode;
-    String reasonPhrase;
-    StringBuffer body = new StringBuffer();
-    Map<String, List<String>> headers = {};
+    int? statusCode;
+    String? reasonPhrase;
+    var body = StringBuffer();
+    var headers = <String, List<String>>{};
 
-    bool inHeader = false;
-    bool inBody = false;
-    int contentLength = 0;
-    int contentRead = 0;
+    var inHeader = false;
+    var inBody = false;
+    var contentLength = 0;
+    var contentRead = 0;
 
     void processLine(String line, int bytesRead, _LineDecoder decoder) {
       if (inBody) {
@@ -382,13 +380,12 @@ class SyncHttpClientResponse {
           }
           return;
         }
-        int separator = line.indexOf(':');
-        String name = line.substring(0, separator).toLowerCase().trim();
-        String value = line.substring(separator + 1).trim();
+        var separator = line.indexOf(':');
+        var name = line.substring(0, separator).toLowerCase().trim();
+        var value = line.substring(separator + 1).trim();
         if (name == HttpHeaders.transferEncodingHeader &&
             value.toLowerCase() != 'identity') {
-          throw new UnsupportedError(
-              'only identity transfer encoding is accepted');
+          throw UnsupportedError('only identity transfer encoding is accepted');
         }
         if (name == HttpHeaders.contentLengthHeader) {
           contentLength = int.parse(value);
@@ -396,18 +393,18 @@ class SyncHttpClientResponse {
         if (!headers.containsKey(name)) {
           headers[name] = [];
         }
-        headers[name].add(value);
+        headers[name]!.add(value);
       } else if (line.startsWith('HTTP/1.1') || line.startsWith('HTTP/1.0')) {
         statusCode = int.parse(
             line.substring('HTTP/1.x '.length, 'HTTP/1.x xxx'.length));
         reasonPhrase = line.substring('HTTP/1.x xxx '.length);
         inHeader = true;
       } else {
-        throw new UnsupportedError('unsupported http response format');
+        throw UnsupportedError('unsupported http response format');
       }
     }
 
-    var lineDecoder = new _LineDecoder.withCallback(processLine);
+    var lineDecoder = _LineDecoder.withCallback(processLine);
 
     try {
       while (!inHeader ||
@@ -415,7 +412,7 @@ class SyncHttpClientResponse {
           ((contentRead + lineDecoder.bufferedBytes) < contentLength)) {
         var bytes = socket.readSync(1024);
 
-        if (bytes == null || bytes.length == 0) {
+        if (bytes == null || bytes.isEmpty) {
           break;
         }
         lineDecoder.add(bytes);
@@ -428,16 +425,15 @@ class SyncHttpClientResponse {
       }
     }
 
-    return new SyncHttpClientResponse._(
+    return SyncHttpClientResponse._(headers,
         reasonPhrase: reasonPhrase,
         statusCode: statusCode,
-        body: body.toString(),
-        headers: headers);
+        body: body.toString());
   }
 
-  SyncHttpClientResponse._(
-      {this.reasonPhrase, this.statusCode, this.body, headers})
-      : this.headers = new _SyncHttpClientResponseHeaders(headers);
+  SyncHttpClientResponse._(Map<String, List<String>> headers,
+      {this.reasonPhrase, this.statusCode, this.body})
+      : headers = _SyncHttpClientResponseHeaders(headers);
 }
 
 class _SyncHttpClientResponseHeaders implements HttpHeaders {
@@ -446,37 +442,41 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
   _SyncHttpClientResponseHeaders(this._headers);
 
   @override
-  List<String> operator [](String name) => _headers[name];
+  List<String>? operator [](String name) => _headers[name];
 
   @override
   void add(String name, Object value, {bool preserveHeaderCase = false}) {
-    throw new UnsupportedError('Response headers are immutable');
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  bool get chunkedTransferEncoding => null;
+  bool get chunkedTransferEncoding =>
+      value(HttpHeaders.transferEncodingHeader)?.toLowerCase() == 'chunked';
 
   @override
-  void set chunkedTransferEncoding(bool _chunkedTransferEncoding) {
-    throw new UnsupportedError('Response headers are immutable');
+  set chunkedTransferEncoding(bool _chunkedTransferEncoding) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
   int get contentLength {
-    String val = value(HttpHeaders.contentLengthHeader);
+    var val = value(HttpHeaders.contentLengthHeader);
     if (val != null) {
-      return int.tryParse(val);
+      var parsed = int.tryParse(val);
+      if (parsed != null) {
+        return parsed;
+      }
     }
-    return null;
+    return -1;
   }
 
   @override
-  void set contentLength(int _contentLength) {
-    throw new UnsupportedError('Response headers are immutable');
+  set contentLength(int _contentLength) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  ContentType get contentType {
+  ContentType? get contentType {
     var val = value(HttpHeaders.contentTypeHeader);
     if (val != null) {
       return ContentType.parse(val);
@@ -485,17 +485,17 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
   }
 
   @override
-  void set contentType(ContentType _contentType) {
-    throw new UnsupportedError('Response headers are immutable');
+  set contentType(ContentType? _contentType) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  void set date(DateTime _date) {
-    throw new UnsupportedError('Response headers are immutable');
+  set date(DateTime? _date) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  DateTime get date {
+  DateTime? get date {
     var val = value(HttpHeaders.dateHeader);
     if (val != null) {
       return DateTime.parse(val);
@@ -504,12 +504,12 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
   }
 
   @override
-  void set expires(DateTime _expires) {
-    throw new UnsupportedError('Response headers are immutable');
+  set expires(DateTime? _expires) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  DateTime get expires {
+  DateTime? get expires {
     var val = value(HttpHeaders.expiresHeader);
     if (val != null) {
       return DateTime.parse(val);
@@ -518,15 +518,16 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
   }
 
   @override
-  void forEach(void f(String name, List<String> values)) => _headers.forEach(f);
+  void forEach(void Function(String name, List<String> values) f) =>
+      _headers.forEach(f);
 
   @override
-  void set host(String _host) {
-    throw new UnsupportedError('Response headers are immutable');
+  set host(String? _host) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  String get host {
+  String? get host {
     var val = value(HttpHeaders.hostHeader);
     if (val != null) {
       return Uri.parse(val).host;
@@ -535,7 +536,7 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
   }
 
   @override
-  DateTime get ifModifiedSince {
+  DateTime? get ifModifiedSince {
     var val = value(HttpHeaders.ifModifiedSinceHeader);
     if (val != null) {
       return DateTime.parse(val);
@@ -544,30 +545,30 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
   }
 
   @override
-  void set ifModifiedSince(DateTime _ifModifiedSince) {
-    throw new UnsupportedError('Response headers are immutable');
+  set ifModifiedSince(DateTime? _ifModifiedSince) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
   void noFolding(String name) {
-    throw new UnsupportedError('Response headers are immutable');
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
   bool get persistentConnection => false;
 
   @override
-  void set persistentConnection(bool _persistentConnection) {
-    throw new UnsupportedError('Response headers are immutable');
+  set persistentConnection(bool _persistentConnection) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  void set port(int _port) {
-    throw new UnsupportedError('Response headers are immutable');
+  set port(int? _port) {
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  int get port {
+  int? get port {
     var val = value(HttpHeaders.hostHeader);
     if (val != null) {
       return Uri.parse(val).port;
@@ -577,33 +578,33 @@ class _SyncHttpClientResponseHeaders implements HttpHeaders {
 
   @override
   void remove(String name, Object value) {
-    throw new UnsupportedError('Response headers are immutable');
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
   void removeAll(String name) {
-    throw new UnsupportedError('Response headers are immutable');
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
   void set(String name, Object value, {bool preserveHeaderCase = false}) {
-    throw new UnsupportedError('Response headers are immutable');
+    throw UnsupportedError('Response headers are immutable');
   }
 
   @override
-  String value(String name) {
+  String? value(String name) {
     var val = this[name];
     if (val == null || val.isEmpty) {
       return null;
     } else if (val.length == 1) {
       return val[0];
     } else {
-      throw new HttpException('header $name has more than one value');
+      throw HttpException('header $name has more than one value');
     }
   }
 
   @override
   void clear() {
-    throw new UnsupportedError('Response headers are immutable');
+    throw UnsupportedError('Response headers are immutable');
   }
 }

@@ -1,16 +1,18 @@
 class LogEntry {
-  final String message;
+  final String? message;
   final DateTime timestamp;
-  final String level;
+  final String? level;
 
   const LogEntry(this.message, this.timestamp, this.level);
 
   LogEntry.fromMap(Map map)
       : this(
-            map['message'],
-            DateTime.fromMillisecondsSinceEpoch(map['timestamp'].toInt(),
-                isUtc: true),
-            map['level']);
+            map['message'] as String?,
+            DateTime.fromMillisecondsSinceEpoch(
+              (map['timestamp'] as num).toInt(),
+              isUtc: true,
+            ),
+            map['level'] as String?);
 
   @override
   String toString() => '$level[$timestamp]: $message';

@@ -1,6 +1,5 @@
 [![pub package](https://img.shields.io/pub/v/characters.svg)](https://pub.dev/packages/characters)
-[![Build Status](https://travis-ci.org/dart-lang/characters.svg?branch=master)](https://travis-ci.org/dart-lang/characters)
-
+[![Build Status](https://github.com/dart-lang/characters/workflows/Dart%20CI/badge.svg)](https://github.com/dart-lang/characters/actions?query=workflow%3A"Dart+CI"+branch%3Amaster)
 
 [`Characters`][Characters] are strings viewed as
 sequences of **user-perceived character**s,
@@ -39,7 +38,7 @@ when needing to manipulate the text that a user is viewing, or entering,
 because string operations are not working at the grapheme cluster level.
 
 For example, to abbreviate a text to, say, the 15 first characters or glyphs,
-an string like "A 🇬🇧 text in English"
+a string like "A 🇬🇧 text in English"
 should abbreviate to "A 🇬🇧 text in Eng&mldr; when counting characters,
 but will become "A 🇬🇧 text in &mldr;"
 if counting code units using [`String`][String] operations.

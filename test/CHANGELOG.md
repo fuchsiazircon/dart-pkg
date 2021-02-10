@@ -1,3 +1,11 @@
+## 1.16.0-nullsafety.19
+
+* Use the `test_api` for stable null safety.
+
+## 1.16.0-nullsafety.18
+
+* Expand upper bound constraints for some null safe migrated packages.
+
 ## 1.16.0-nullsafety.17
 
 * Support the latest shelf release (`1.x.x`).

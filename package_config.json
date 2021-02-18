@@ -423,7 +423,7 @@
       "rootUri": "./native_stack_traces/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.12", 
       "name": "nested", 
       "packageUri": "lib/", 
       "rootUri": "./nested/"

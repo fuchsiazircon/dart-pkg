@@ -1,11 +1,10 @@
-[![Build Status](https://travis-ci.org/rrousselGit/nested.svg?branch=master)](https://travis-ci.org/rrousselGit/nested)
-[![pub package](https://img.shields.io/pub/v/nested.svg)](https://pub.dartlang.org/packages/nested) [![codecov](https://codecov.io/gh/rrousselGit/nested/branch/master/graph/badge.svg)](https://codecov.io/gh/rrousselGit/nested)
+[![pub package](https://img.shields.io/pub/v/nested.svg)](https://pub.dartlang.org/packages/nested) ![ci](https://github.com/rrousselGit/nested/workflows/ci/badge.svg)
 
-A widget that simplifies the syntax for deeply nested wodget trees.
+A widget that simplifies the syntax for deeply nested widget trees.
 
 ## Motivation
 
-Widgets tends to get pretty nested rapidly.
+Widgets tend to get pretty nested rapidly.
 It's not rare to see:
 
 ```dart
@@ -23,7 +22,7 @@ MyWidget(
 That's not very ideal.
 
 There's where `nested` propose a solution.
-Using `nested`, it is possible to flatten thhe previous tree into:
+Using `nested`, it is possible to flatten the previous tree into:
 
 ```dart
 Nested(
@@ -100,6 +99,6 @@ Nested(
 )
 ```
 
-[singlechildwidget]: https://pub.dartlang.org/documentation/nexted/latest/nexted/SingleChildWidget-class.html
-[singlechildstatelesswidget]: https://pub.dartlang.org/documentation/nexted/latest/nexted/SingleChildStatelessWidget-class.html
-[singlechildstatefulwidget]: https://pub.dartlang.org/documentation/nexted/latest/nexted/SingleChildStatefulWidget-class.html
+[singlechildwidget]: https://pub.dartlang.org/documentation/nested/latest/nested/SingleChildWidget-class.html
+[singlechildstatelesswidget]: https://pub.dartlang.org/documentation/nested/latest/nested/SingleChildStatelessWidget-class.html
+[singlechildstatefulwidget]: https://pub.dartlang.org/documentation/nested/latest/nested/SingleChildStatefulWidget-class.html

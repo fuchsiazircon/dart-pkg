@@ -12,7 +12,7 @@ import 'utils.dart';
 // TODO(jmesserly): we could use a better data structure here like a trie, if
 // we had it implemented in Dart.
 Map<String, List<String>> entitiesByFirstChar = (() {
-  var result = <String, List<String>>{};
+  final result = <String, List<String>>{};
   for (var k in entities.keys) {
     result.putIfAbsent(k[0], () => []).add(k);
   }
@@ -43,35 +43,33 @@ class HtmlTokenizer implements Iterator<Token> {
 
   /// This reference to the parser is used for correct CDATA handling.
   /// The [HtmlParser] will set this at construction time.
-  HtmlParser parser;
+  HtmlParser? parser;
 
-  final Queue<Token> tokenQueue;
+  final Queue<Token?> tokenQueue;
 
   /// Holds the token that is currently being processed.
-  Token currentToken;
+  Token? currentToken;
 
   /// Holds a reference to the method to be invoked for the next parser state.
-  // TODO(jmesserly): the type should be "Predicate" but a dart2js checked mode
-  // bug prevents us from doing that. See http://dartbug.com/12465
-  Function state;
+  late bool Function() state;
 
   final StringBuffer _buffer = StringBuffer();
 
-  int _lastOffset;
+  late int _lastOffset;
 
   // TODO(jmesserly): ideally this would be a LinkedHashMap and we wouldn't add
   // an item until it's ready. But the code doesn't have a clear notion of when
   // it's "done" with the attribute.
-  List<TagAttribute> _attributes;
-  Set<String> _attributeNames;
+  List<TagAttribute>? _attributes;
+  Set<String>? _attributeNames;
 
   HtmlTokenizer(doc,
-      {String encoding,
+      {String? encoding,
       bool parseMeta = true,
       this.lowercaseElementName = true,
       this.lowercaseAttrName = true,
       this.generateSpans = false,
-      String sourceUrl,
+      String? sourceUrl,
       this.attributeSpans = false})
       : stream =
             HtmlInputStream(doc, encoding, parseMeta, generateSpans, sourceUrl),
@@ -79,28 +77,28 @@ class HtmlTokenizer implements Iterator<Token> {
     reset();
   }
 
-  TagToken get currentTagToken => currentToken;
-  DoctypeToken get currentDoctypeToken => currentToken;
-  StringToken get currentStringToken => currentToken;
+  TagToken get currentTagToken => currentToken as TagToken;
+  DoctypeToken get currentDoctypeToken => currentToken as DoctypeToken;
+  StringToken get currentStringToken => currentToken as StringToken;
 
-  Token _current;
+  Token? _current;
   @override
-  Token get current => _current;
+  Token get current => _current!;
 
   final StringBuffer _attributeName = StringBuffer();
   final StringBuffer _attributeValue = StringBuffer();
 
   void _markAttributeEnd(int offset) {
-    _attributes.last.value = '$_attributeValue';
-    if (attributeSpans) _attributes.last.end = stream.position + offset;
+    _attributes!.last.value = '$_attributeValue';
+    if (attributeSpans) _attributes!.last.end = stream.position + offset;
   }
 
   void _markAttributeValueStart(int offset) {
-    if (attributeSpans) _attributes.last.startValue = stream.position + offset;
+    if (attributeSpans) _attributes!.last.startValue = stream.position + offset;
   }
 
   void _markAttributeValueEnd(int offset) {
-    if (attributeSpans) _attributes.last.endValue = stream.position + offset;
+    if (attributeSpans) _attributes!.last.endValue = stream.position + offset;
     _markAttributeEnd(offset);
   }
 
@@ -112,8 +110,8 @@ class HtmlTokenizer implements Iterator<Token> {
     _attributeName.clear();
     _attributeName.write(name);
     _attributeValue.clear();
-    var attr = TagAttribute();
-    _attributes.add(attr);
+    final attr = TagAttribute();
+    _attributes!.add(attr);
     if (attributeSpans) attr.start = stream.position - name.length;
   }
 
@@ -156,8 +154,8 @@ class HtmlTokenizer implements Iterator<Token> {
   /// Adds a token to the queue. Sets the span if needed.
   void _addToken(Token token) {
     if (generateSpans && token.span == null) {
-      var offset = stream.position;
-      token.span = stream.fileInfo.span(_lastOffset, offset);
+      final offset = stream.position;
+      token.span = stream.fileInfo!.span(_lastOffset, offset);
       if (token is! ParseErrorToken) {
         _lastOffset = offset;
       }
@@ -176,7 +174,7 @@ class HtmlTokenizer implements Iterator<Token> {
       radix = 16;
     }
 
-    var charStack = [];
+    final charStack = [];
 
     // Consume all the characters that are in range while making sure we
     // don't hit an EOF.
@@ -187,7 +185,7 @@ class HtmlTokenizer implements Iterator<Token> {
     }
 
     // Convert the set of characters consumed to an int.
-    var charAsInt = int.parse(charStack.join(), radix: radix);
+    final charAsInt = int.parse(charStack.join(), radix: radix);
 
     // Certain characters get replaced with others
     var char = replacementCharacters[charAsInt];
@@ -257,11 +255,11 @@ class HtmlTokenizer implements Iterator<Token> {
     return char;
   }
 
-  void consumeEntity({String allowedChar, bool fromAttribute = false}) {
+  void consumeEntity({String? allowedChar, bool fromAttribute = false}) {
     // Initialise to the default output for when no entity is matched
-    var output = '&';
+    String? output = '&';
 
-    var charStack = [stream.char()];
+    final charStack = [stream.char()];
     if (isWhitespace(charStack[0]) ||
         charStack[0] == '<' ||
         charStack[0] == '&' ||
@@ -295,10 +293,10 @@ class HtmlTokenizer implements Iterator<Token> {
       //
       // Consume characters and compare to these to a substring of the
       // entity names in the list until the substring no longer matches.
-      var filteredEntityList = entitiesByFirstChar[charStack[0]] ?? const [];
+      var filteredEntityList = entitiesByFirstChar[charStack[0]!] ?? const [];
 
       while (charStack.last != eof) {
-        var name = charStack.join();
+        final name = charStack.join();
         filteredEntityList =
             filteredEntityList.where((e) => e.startsWith(name)).toList();
 
@@ -310,14 +308,14 @@ class HtmlTokenizer implements Iterator<Token> {
 
       // At this point we have a string that starts with some characters
       // that may match an entity
-      String entityName;
+      String? entityName;
 
       // Try to find the longest entity the string will match to take care
       // of &noti for instance.
 
       int entityLen;
       for (entityLen = charStack.length - 1; entityLen > 1; entityLen--) {
-        var possibleEntityName = charStack.sublist(0, entityLen).join();
+        final possibleEntityName = charStack.sublist(0, entityLen).join();
         if (entities.containsKey(possibleEntityName)) {
           entityName = possibleEntityName;
           break;
@@ -325,7 +323,7 @@ class HtmlTokenizer implements Iterator<Token> {
       }
 
       if (entityName != null) {
-        var lastChar = entityName[entityName.length - 1];
+        final lastChar = entityName[entityName.length - 1];
         if (lastChar != ';') {
           _addToken(ParseErrorToken('named-entity-without-semicolon'));
         }
@@ -368,11 +366,11 @@ class HtmlTokenizer implements Iterator<Token> {
   /// the state to "data" because that's what's needed after a token has been
   /// emitted.
   void emitCurrentToken() {
-    var token = currentToken;
+    final token = currentToken!;
     // Add token to the queue to be yielded
     if (token is TagToken) {
       if (lowercaseElementName) {
-        token.name = asciiUpper2Lower(token.name);
+        token.name = token.name?.toAsciiLowerCase();
       }
       if (token is EndTagToken) {
         if (_attributes != null) {
@@ -386,8 +384,8 @@ class HtmlTokenizer implements Iterator<Token> {
         // Convert the list into a map where first key wins.
         token.data = LinkedHashMap<Object, String>();
         if (_attributes != null) {
-          for (var attr in _attributes) {
-            token.data.putIfAbsent(attr.name, () => attr.value);
+          for (var attr in _attributes!) {
+            token.data.putIfAbsent(attr.name!, () => attr.value);
           }
           if (attributeSpans) token.attributeSpans = _attributes;
         }
@@ -402,7 +400,7 @@ class HtmlTokenizer implements Iterator<Token> {
   // Below are the various tokenizer states worked out.
 
   bool dataState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '&') {
       state = entityDataState;
     } else if (data == '<') {
@@ -423,7 +421,7 @@ class HtmlTokenizer implements Iterator<Token> {
       // have already been appended to lastFourChars and will have broken
       // any <!-- or --> sequences
     } else {
-      var chars = stream.charsUntil('&<\u0000');
+      final chars = stream.charsUntil('&<\u0000');
       _addToken(CharactersToken('$data$chars'));
     }
     return true;
@@ -436,7 +434,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rcdataState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '&') {
       state = characterReferenceInRcdata;
     } else if (data == '<') {
@@ -454,7 +452,7 @@ class HtmlTokenizer implements Iterator<Token> {
       _addToken(SpaceCharactersToken(
           '$data${stream.charsUntil(spaceCharacters, true)}'));
     } else {
-      var chars = stream.charsUntil('&<');
+      final chars = stream.charsUntil('&<');
       _addToken(CharactersToken('$data$chars'));
     }
     return true;
@@ -467,7 +465,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rawtextState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '<') {
       state = rawtextLessThanSignState;
     } else if (data == '\u0000') {
@@ -477,14 +475,14 @@ class HtmlTokenizer implements Iterator<Token> {
       // Tokenization ends.
       return false;
     } else {
-      var chars = stream.charsUntil('<\u0000');
+      final chars = stream.charsUntil('<\u0000');
       _addToken(CharactersToken('$data$chars'));
     }
     return true;
   }
 
   bool scriptDataState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '<') {
       state = scriptDataLessThanSignState;
     } else if (data == '\u0000') {
@@ -494,14 +492,14 @@ class HtmlTokenizer implements Iterator<Token> {
       // Tokenization ends.
       return false;
     } else {
-      var chars = stream.charsUntil('<\u0000');
+      final chars = stream.charsUntil('<\u0000');
       _addToken(CharactersToken('$data$chars'));
     }
     return true;
   }
 
   bool plaintextState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == eof) {
       // Tokenization ends.
       return false;
@@ -515,7 +513,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool tagOpenState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '!') {
       state = markupDeclarationOpenState;
     } else if (data == '/') {
@@ -546,7 +544,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool closeTagOpenState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isLetter(data)) {
       currentToken = EndTagToken(data);
       state = tagNameState;
@@ -568,7 +566,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool tagNameState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       state = beforeAttributeNameState;
     } else if (data == '>') {
@@ -590,7 +588,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rcdataLessThanSignState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '/') {
       _buffer.clear();
       state = rcdataEndTagOpenState;
@@ -603,7 +601,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rcdataEndTagOpenState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isLetter(data)) {
       _buffer.write(data);
       state = rcdataEndTagNameState;
@@ -618,12 +616,12 @@ class HtmlTokenizer implements Iterator<Token> {
   bool _tokenIsAppropriate() {
     // TODO(jmesserly): this should use case insensitive compare instead.
     return currentToken is TagToken &&
-        currentTagToken.name.toLowerCase() == '$_buffer'.toLowerCase();
+        currentTagToken.name!.toLowerCase() == '$_buffer'.toLowerCase();
   }
 
   bool rcdataEndTagNameState() {
-    var appropriate = _tokenIsAppropriate();
-    var data = stream.char();
+    final appropriate = _tokenIsAppropriate();
+    final data = stream.char();
     if (isWhitespace(data) && appropriate) {
       currentToken = EndTagToken('$_buffer');
       state = beforeAttributeNameState;
@@ -645,7 +643,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rawtextLessThanSignState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '/') {
       _buffer.clear();
       state = rawtextEndTagOpenState;
@@ -658,7 +656,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rawtextEndTagOpenState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isLetter(data)) {
       _buffer.write(data);
       state = rawtextEndTagNameState;
@@ -671,8 +669,8 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool rawtextEndTagNameState() {
-    var appropriate = _tokenIsAppropriate();
-    var data = stream.char();
+    final appropriate = _tokenIsAppropriate();
+    final data = stream.char();
     if (isWhitespace(data) && appropriate) {
       currentToken = EndTagToken('$_buffer');
       state = beforeAttributeNameState;
@@ -694,7 +692,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataLessThanSignState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '/') {
       _buffer.clear();
       state = scriptDataEndTagOpenState;
@@ -710,7 +708,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEndTagOpenState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isLetter(data)) {
       _buffer.write(data);
       state = scriptDataEndTagNameState;
@@ -723,8 +721,8 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEndTagNameState() {
-    var appropriate = _tokenIsAppropriate();
-    var data = stream.char();
+    final appropriate = _tokenIsAppropriate();
+    final data = stream.char();
     if (isWhitespace(data) && appropriate) {
       currentToken = EndTagToken('$_buffer');
       state = beforeAttributeNameState;
@@ -746,7 +744,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapeStartState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
       state = scriptDataEscapeStartDashState;
@@ -758,7 +756,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapeStartDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
       state = scriptDataEscapedDashDashState;
@@ -770,7 +768,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
       state = scriptDataEscapedDashState;
@@ -782,14 +780,14 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       state = dataState;
     } else {
-      var chars = stream.charsUntil('<-\u0000');
+      final chars = stream.charsUntil('<-\u0000');
       _addToken(CharactersToken('$data$chars'));
     }
     return true;
   }
 
   bool scriptDataEscapedDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
       state = scriptDataEscapedDashDashState;
@@ -809,7 +807,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapedDashDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
     } else if (data == '<') {
@@ -831,7 +829,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapedLessThanSignState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '/') {
       _buffer.clear();
       state = scriptDataEscapedEndTagOpenState;
@@ -849,7 +847,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapedEndTagOpenState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isLetter(data)) {
       _buffer.clear();
       _buffer.write(data);
@@ -863,8 +861,8 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataEscapedEndTagNameState() {
-    var appropriate = _tokenIsAppropriate();
-    var data = stream.char();
+    final appropriate = _tokenIsAppropriate();
+    final data = stream.char();
     if (isWhitespace(data) && appropriate) {
       currentToken = EndTagToken('$_buffer');
       state = beforeAttributeNameState;
@@ -886,7 +884,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataDoubleEscapeStartState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data) || data == '/' || data == '>') {
       _addToken(CharactersToken(data));
       if ('$_buffer'.toLowerCase() == 'script') {
@@ -905,7 +903,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataDoubleEscapedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
       state = scriptDataDoubleEscapedDashState;
@@ -925,7 +923,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataDoubleEscapedDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
       state = scriptDataDoubleEscapedDashDashState;
@@ -949,7 +947,7 @@ class HtmlTokenizer implements Iterator<Token> {
   // TODO(jmesserly): report bug in original code
   // (was "Dash" instead of "DashDash")
   bool scriptDataDoubleEscapedDashDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       _addToken(CharactersToken('-'));
     } else if (data == '<') {
@@ -973,7 +971,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataDoubleEscapedLessThanSignState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '/') {
       _addToken(CharactersToken('/'));
       _buffer.clear();
@@ -986,7 +984,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool scriptDataDoubleEscapeEndState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data) || data == '/' || data == '>') {
       _addToken(CharactersToken(data));
       if ('$_buffer'.toLowerCase() == 'script') {
@@ -1005,10 +1003,10 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool beforeAttributeNameState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       stream.charsUntil(spaceCharacters, true);
-    } else if (isLetter(data)) {
+    } else if (data != null && isLetter(data)) {
       _addAttribute(data);
       state = attributeNameState;
     } else if (data == '>') {
@@ -1018,7 +1016,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('expected-attribute-name-but-got-eof'));
       state = dataState;
-    } else if ("'\"=<".contains(data)) {
+    } else if ("'\"=<".contains(data!)) {
       _addToken(ParseErrorToken('invalid-character-in-attribute-name'));
       _addAttribute(data);
       state = attributeNameState;
@@ -1034,7 +1032,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool attributeNameState() {
-    var data = stream.char();
+    final data = stream.char();
     var leavingThisState = true;
     var emitToken = false;
     if (data == '=') {
@@ -1059,7 +1057,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-attribute-name'));
       state = dataState;
-    } else if ("'\"<".contains(data)) {
+    } else if ("'\"<".contains(data!)) {
       _addToken(ParseErrorToken('invalid-character-in-attribute-name'));
       _attributeName.write(data);
       leavingThisState = false;
@@ -1076,14 +1074,14 @@ class HtmlTokenizer implements Iterator<Token> {
       // to attributes, but we do want to report the parse error in time.
       var attrName = _attributeName.toString();
       if (lowercaseAttrName) {
-        attrName = asciiUpper2Lower(attrName);
+        attrName = attrName.toAsciiLowerCase();
       }
-      _attributes.last.name = attrName;
+      _attributes!.last.name = attrName;
       _attributeNames ??= {};
-      if (_attributeNames.contains(attrName)) {
+      if (_attributeNames!.contains(attrName)) {
         _addToken(ParseErrorToken('duplicate-attribute'));
       }
-      _attributeNames.add(attrName);
+      _attributeNames!.add(attrName);
 
       // XXX Fix for above XXX
       if (emitToken) {
@@ -1094,14 +1092,14 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool afterAttributeNameState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       stream.charsUntil(spaceCharacters, true);
     } else if (data == '=') {
       state = beforeAttributeValueState;
     } else if (data == '>') {
       emitCurrentToken();
-    } else if (isLetter(data)) {
+    } else if (data != null && isLetter(data)) {
       _addAttribute(data);
       state = attributeNameState;
     } else if (data == '/') {
@@ -1113,7 +1111,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('expected-end-of-tag-but-got-eof'));
       state = dataState;
-    } else if ("'\"<".contains(data)) {
+    } else if ("'\"<".contains(data!)) {
       _addToken(ParseErrorToken('invalid-character-after-attribute-name'));
       _addAttribute(data);
       state = attributeNameState;
@@ -1125,7 +1123,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool beforeAttributeValueState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       stream.charsUntil(spaceCharacters, true);
     } else if (data == '"') {
@@ -1150,7 +1148,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('expected-attribute-value-but-got-eof'));
       state = dataState;
-    } else if ('=<`'.contains(data)) {
+    } else if ('=<`'.contains(data!)) {
       _addToken(ParseErrorToken('equals-in-unquoted-attribute-value'));
       _markAttributeValueStart(-1);
       _attributeValue.write(data);
@@ -1164,7 +1162,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool attributeValueDoubleQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '"') {
       _markAttributeValueEnd(-1);
       _markAttributeEnd(0);
@@ -1186,7 +1184,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool attributeValueSingleQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == "'") {
       _markAttributeValueEnd(-1);
       _markAttributeEnd(0);
@@ -1208,7 +1206,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool attributeValueUnQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       _markAttributeValueEnd(-1);
       state = beforeAttributeNameState;
@@ -1221,7 +1219,7 @@ class HtmlTokenizer implements Iterator<Token> {
       _addToken(ParseErrorToken('eof-in-attribute-value-no-quotes'));
       _markAttributeValueEnd(-1);
       state = dataState;
-    } else if ('"\'=<`'.contains(data)) {
+    } else if ('"\'=<`'.contains(data!)) {
       _addToken(
           ParseErrorToken('unexpected-character-in-unquoted-attribute-value'));
       _attributeValue.write(data);
@@ -1236,7 +1234,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool afterAttributeValueState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       state = beforeAttributeNameState;
     } else if (data == '>') {
@@ -1256,7 +1254,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool selfClosingStartTagState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '>') {
       currentTagToken.selfClosing = true;
       emitCurrentToken();
@@ -1288,7 +1286,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool markupDeclarationOpenState() {
-    var charStack = [stream.char()];
+    final charStack = [stream.char()];
     if (charStack.last == '-') {
       charStack.add(stream.char());
       if (charStack.last == '-') {
@@ -1299,9 +1297,9 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (charStack.last == 'd' || charStack.last == 'D') {
       var matched = true;
       for (var expected in const ['oO', 'cC', 'tT', 'yY', 'pP', 'eE']) {
-        var char = stream.char();
+        final char = stream.char();
         charStack.add(char);
-        if (char == eof || !expected.contains(char)) {
+        if (char == eof || !expected.contains(char!)) {
           matched = false;
           break;
         }
@@ -1313,9 +1311,9 @@ class HtmlTokenizer implements Iterator<Token> {
       }
     } else if (charStack.last == '[' &&
         parser != null &&
-        parser.tree.openElements.isNotEmpty &&
-        parser.tree.openElements.last.namespaceUri !=
-            parser.tree.defaultNamespace) {
+        parser!.tree.openElements.isNotEmpty &&
+        parser!.tree.openElements.last.namespaceUri !=
+            parser!.tree.defaultNamespace) {
       var matched = true;
       for (var expected in const ['C', 'D', 'A', 'T', 'A', '[']) {
         charStack.add(stream.char());
@@ -1340,7 +1338,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool commentStartState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       state = commentStartDashState;
     } else if (data == '\u0000') {
@@ -1348,21 +1346,21 @@ class HtmlTokenizer implements Iterator<Token> {
       currentStringToken.add('\uFFFD');
     } else if (data == '>') {
       _addToken(ParseErrorToken('incorrect-comment'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-comment'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
-      currentStringToken.add(data);
+      currentStringToken.add(data!);
       state = commentState;
     }
     return true;
   }
 
   bool commentStartDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       state = commentEndState;
     } else if (data == '\u0000') {
@@ -1370,21 +1368,21 @@ class HtmlTokenizer implements Iterator<Token> {
       currentStringToken.add('-\uFFFD');
     } else if (data == '>') {
       _addToken(ParseErrorToken('incorrect-comment'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-comment'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
-      currentStringToken.add('-').add(data);
+      currentStringToken.add('-').add(data!);
       state = commentState;
     }
     return true;
   }
 
   bool commentState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       state = commentEndDashState;
     } else if (data == '\u0000') {
@@ -1392,16 +1390,16 @@ class HtmlTokenizer implements Iterator<Token> {
       currentStringToken.add('\uFFFD');
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-comment'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
-      currentStringToken.add(data).add(stream.charsUntil('-\u0000'));
+      currentStringToken.add(data!).add(stream.charsUntil('-\u0000'));
     }
     return true;
   }
 
   bool commentEndDashState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '-') {
       state = commentEndState;
     } else if (data == '\u0000') {
@@ -1410,19 +1408,19 @@ class HtmlTokenizer implements Iterator<Token> {
       state = commentState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-comment-end-dash'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
-      currentStringToken.add('-').add(data);
+      currentStringToken.add('-').add(data!);
       state = commentState;
     }
     return true;
   }
 
   bool commentEndState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == '\u0000') {
       _addToken(ParseErrorToken('invalid-codepoint'));
@@ -1435,24 +1433,24 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '-') {
       _addToken(
           ParseErrorToken('unexpected-dash-after-double-dash-in-comment'));
-      currentStringToken.add(data);
+      currentStringToken.add(data!);
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-comment-double-dash'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       // XXX
       _addToken(ParseErrorToken('unexpected-char-in-comment'));
-      currentStringToken.add('--').add(data);
+      currentStringToken.add('--').add(data!);
       state = commentState;
     }
     return true;
   }
 
   bool commentEndBangState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == '-') {
       currentStringToken.add('--!');
@@ -1463,23 +1461,23 @@ class HtmlTokenizer implements Iterator<Token> {
       state = commentState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-comment-end-bang-state'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
-      currentStringToken.add('--!').add(data);
+      currentStringToken.add('--!').add(data!);
       state = commentState;
     }
     return true;
   }
 
   bool doctypeState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       state = beforeDoctypeNameState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('expected-doctype-name-but-got-eof'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       _addToken(ParseErrorToken('need-space-after-doctype'));
@@ -1490,13 +1488,13 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool beforeDoctypeNameState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       return true;
     } else if (data == '>') {
       _addToken(ParseErrorToken('expected-doctype-name-but-got-right-bracket'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == '\u0000') {
       _addToken(ParseErrorToken('invalid-codepoint'));
@@ -1505,7 +1503,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('expected-doctype-name-but-got-eof'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       currentDoctypeToken.name = data;
@@ -1515,13 +1513,13 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool doctypeNameState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
-      currentDoctypeToken.name = asciiUpper2Lower(currentDoctypeToken.name);
+      currentDoctypeToken.name = currentDoctypeToken.name?.toAsciiLowerCase();
       state = afterDoctypeNameState;
     } else if (data == '>') {
-      currentDoctypeToken.name = asciiUpper2Lower(currentDoctypeToken.name);
-      _addToken(currentToken);
+      currentDoctypeToken.name = currentDoctypeToken.name?.toAsciiLowerCase();
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == '\u0000') {
       _addToken(ParseErrorToken('invalid-codepoint'));
@@ -1530,8 +1528,8 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype-name'));
       currentDoctypeToken.correct = false;
-      currentDoctypeToken.name = asciiUpper2Lower(currentDoctypeToken.name);
-      _addToken(currentToken);
+      currentDoctypeToken.name = currentDoctypeToken.name?.toAsciiLowerCase();
+      _addToken(currentToken!);
       state = dataState;
     } else {
       currentDoctypeToken.name = '${currentDoctypeToken.name}$data';
@@ -1544,13 +1542,13 @@ class HtmlTokenizer implements Iterator<Token> {
     if (isWhitespace(data)) {
       return true;
     } else if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       currentDoctypeToken.correct = false;
       stream.unget(data);
       _addToken(ParseErrorToken('eof-in-doctype'));
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       if (data == 'p' || data == 'P') {
@@ -1558,7 +1556,7 @@ class HtmlTokenizer implements Iterator<Token> {
         var matched = true;
         for (var expected in const ['uU', 'bB', 'lL', 'iI', 'cC']) {
           data = stream.char();
-          if (data == eof || !expected.contains(data)) {
+          if (data == eof || !expected.contains(data!)) {
             matched = false;
             break;
           }
@@ -1571,7 +1569,7 @@ class HtmlTokenizer implements Iterator<Token> {
         var matched = true;
         for (var expected in const ['yY', 'sS', 'tT', 'eE', 'mM']) {
           data = stream.char();
-          if (data == eof || !expected.contains(data)) {
+          if (data == eof || !expected.contains(data!)) {
             matched = false;
             break;
           }
@@ -1596,7 +1594,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool afterDoctypePublicKeywordState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       state = beforeDoctypePublicIdentifierState;
     } else if (data == "'" || data == '"') {
@@ -1606,7 +1604,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       stream.unget(data);
@@ -1616,7 +1614,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool beforeDoctypePublicIdentifierState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       return true;
     } else if (data == '"') {
@@ -1628,12 +1626,12 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '>') {
       _addToken(ParseErrorToken('unexpected-end-of-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
@@ -1644,7 +1642,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool doctypePublicIdentifierDoubleQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '"') {
       state = afterDoctypePublicIdentifierState;
     } else if (data == '\u0000') {
@@ -1653,12 +1651,12 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '>') {
       _addToken(ParseErrorToken('unexpected-end-of-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       currentDoctypeToken.publicId = '${currentDoctypeToken.publicId}$data';
@@ -1667,7 +1665,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool doctypePublicIdentifierSingleQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == "'") {
       state = afterDoctypePublicIdentifierState;
     } else if (data == '\u0000') {
@@ -1676,12 +1674,12 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '>') {
       _addToken(ParseErrorToken('unexpected-end-of-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       currentDoctypeToken.publicId = '${currentDoctypeToken.publicId}$data';
@@ -1690,11 +1688,11 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool afterDoctypePublicIdentifierState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       state = betweenDoctypePublicAndSystemIdentifiersState;
     } else if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == '"') {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
@@ -1707,7 +1705,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
@@ -1718,11 +1716,11 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool betweenDoctypePublicAndSystemIdentifiersState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       return true;
     } else if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == '"') {
       currentDoctypeToken.systemId = '';
@@ -1733,7 +1731,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
@@ -1744,7 +1742,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool afterDoctypeSystemKeywordState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       state = beforeDoctypeSystemIdentifierState;
     } else if (data == "'" || data == '"') {
@@ -1754,7 +1752,7 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       stream.unget(data);
@@ -1764,7 +1762,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool beforeDoctypeSystemIdentifierState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       return true;
     } else if (data == '"') {
@@ -1776,12 +1774,12 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '>') {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
@@ -1792,7 +1790,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool doctypeSystemIdentifierDoubleQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '"') {
       state = afterDoctypeSystemIdentifierState;
     } else if (data == '\u0000') {
@@ -1801,12 +1799,12 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '>') {
       _addToken(ParseErrorToken('unexpected-end-of-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       currentDoctypeToken.systemId = '${currentDoctypeToken.systemId}$data';
@@ -1815,7 +1813,7 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool doctypeSystemIdentifierSingleQuotedState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == "'") {
       state = afterDoctypeSystemIdentifierState;
     } else if (data == '\u0000') {
@@ -1824,12 +1822,12 @@ class HtmlTokenizer implements Iterator<Token> {
     } else if (data == '>') {
       _addToken(ParseErrorToken('unexpected-end-of-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       currentDoctypeToken.systemId = '${currentDoctypeToken.systemId}$data';
@@ -1838,16 +1836,16 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool afterDoctypeSystemIdentifierState() {
-    var data = stream.char();
+    final data = stream.char();
     if (isWhitespace(data)) {
       return true;
     } else if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       _addToken(ParseErrorToken('eof-in-doctype'));
       currentDoctypeToken.correct = false;
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else {
       _addToken(ParseErrorToken('unexpected-char-in-doctype'));
@@ -1857,25 +1855,25 @@ class HtmlTokenizer implements Iterator<Token> {
   }
 
   bool bogusDoctypeState() {
-    var data = stream.char();
+    final data = stream.char();
     if (data == '>') {
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     } else if (data == eof) {
       // XXX EMIT
       stream.unget(data);
-      _addToken(currentToken);
+      _addToken(currentToken!);
       state = dataState;
     }
     return true;
   }
 
   bool cdataSectionState() {
-    var data = <String>[];
+    final data = <String>[];
     var matchedEnd = 0;
     while (true) {
       var ch = stream.char();
-      if (ch == eof) {
+      if (ch == null) {
         break;
       }
       // Deal with null here rather than in the parser

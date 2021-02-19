@@ -58,7 +58,7 @@ abstract class ProcessManager {
   /// file `test.dart` on Linux.
   ///
   ///     ProcessManager mgr = new LocalProcessManager();
-  ///     mgr.start('grep', ['-i', 'main', 'test.dart']).then((process) {
+  ///     mgr.start(['grep', '-i', 'main', 'test.dart']).then((process) {
   ///       stdout.addStream(process.stdout);
   ///       stderr.addStream(process.stderr);
   ///     });
@@ -81,11 +81,11 @@ abstract class ProcessManager {
   /// communication channels are closed. The process' exit code will
   /// not become available when it terminated.
   ///
-  /// The default value for `mode` is `ProcessStartMode.NORMAL`.
+  /// The default value for `mode` is `ProcessStartMode.normal`.
   Future<Process> start(
-    List<dynamic> command, {
-    String workingDirectory,
-    Map<String, String> environment,
+    List<Object> command, {
+    String? workingDirectory,
+    Map<String, String>? environment,
     bool includeParentEnvironment = true,
     bool runInShell = false,
     ProcessStartMode mode = ProcessStartMode.normal,
@@ -136,9 +136,9 @@ abstract class ProcessManager {
   ///       stderr.write(result.stderr);
   ///     });
   Future<ProcessResult> run(
-    List<dynamic> command, {
-    String workingDirectory,
-    Map<String, String> environment,
+    List<Object> command, {
+    String? workingDirectory,
+    Map<String, String>? environment,
     bool includeParentEnvironment = true,
     bool runInShell = false,
     Encoding stdoutEncoding = systemEncoding,
@@ -153,9 +153,9 @@ abstract class ProcessManager {
   /// Returns a `ProcessResult` with the result of running the process,
   /// i.e., exit code, standard out and standard in.
   ProcessResult runSync(
-    List<dynamic> command, {
-    String workingDirectory,
-    Map<String, String> environment,
+    List<Object> command, {
+    String? workingDirectory,
+    Map<String, String>? environment,
     bool includeParentEnvironment = true,
     bool runInShell = false,
     Encoding stdoutEncoding = systemEncoding,

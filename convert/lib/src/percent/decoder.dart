@@ -6,13 +6,13 @@ library convert.percent.decoder;
 
 import 'dart:convert';
 
-import 'package:charcode/ascii.dart';
 import 'package:typed_data/typed_data.dart';
 
+import '../charcodes.dart';
 import '../utils.dart';
 
 /// The canonical instance of [PercentDecoder].
-const percentDecoder = const PercentDecoder._();
+const percentDecoder = PercentDecoder._();
 
 const _lastPercent = -1;
 
@@ -29,11 +29,11 @@ class PercentDecoder extends Converter<String, List<int>> {
   const PercentDecoder._();
 
   List<int> convert(String string) {
-    var buffer = new Uint8Buffer();
+    var buffer = Uint8Buffer();
     var lastDigit = _decode(string.codeUnits, 0, string.length, buffer);
 
     if (lastDigit != null) {
-      throw new FormatException(
+      throw FormatException(
           "Input ended with incomplete encoded byte.", string, string.length);
     }
 
@@ -41,7 +41,7 @@ class PercentDecoder extends Converter<String, List<int>> {
   }
 
   StringConversionSink startChunkedConversion(Sink<List<int>> sink) =>
-      new _PercentDecoderSink(sink);
+      _PercentDecoderSink(sink);
 }
 
 /// A conversion sink for chunked percent-encoded decoding.
@@ -56,7 +56,7 @@ class _PercentDecoderSink extends StringConversionSinkBase {
   /// most recent string ended with `%`. Otherwise, the most recent string ended
   /// with a `%` followed by a hexadecimal digit, and this is that digit. Since
   /// it's the most significant digit, it's always a multiple of 16.
-  int _lastDigit;
+  int? _lastDigit;
 
   _PercentDecoderSink(this._sink);
 
@@ -68,7 +68,7 @@ class _PercentDecoderSink extends StringConversionSinkBase {
       return;
     }
 
-    var buffer = new Uint8Buffer();
+    var buffer = Uint8Buffer();
     var codeUnits = string.codeUnits;
     if (_lastDigit == _lastPercent) {
       _lastDigit = 16 * digitForCodeUnit(codeUnits, start);
@@ -81,7 +81,7 @@ class _PercentDecoderSink extends StringConversionSinkBase {
     }
 
     if (_lastDigit != null) {
-      buffer.add(_lastDigit + digitForCodeUnit(codeUnits, start));
+      buffer.add(_lastDigit! + digitForCodeUnit(codeUnits, start));
       start++;
     }
 
@@ -92,15 +92,15 @@ class _PercentDecoderSink extends StringConversionSinkBase {
   }
 
   ByteConversionSink asUtf8Sink(bool allowMalformed) =>
-      new _PercentDecoderByteSink(_sink);
+      _PercentDecoderByteSink(_sink);
 
   void close() => _close();
 
   /// Like [close], but includes [string] and [index] in the [FormatException]
   /// if one is thrown.
-  void _close([String string, int index]) {
+  void _close([String? string, int? index]) {
     if (_lastDigit != null) {
-      throw new FormatException(
+      throw FormatException(
           "Input ended with incomplete encoded byte.", string, index);
     }
 
@@ -120,7 +120,7 @@ class _PercentDecoderByteSink extends ByteConversionSinkBase {
   /// most recent string ended with `%`. Otherwise, the most recent string ended
   /// with a `%` followed by a hexadecimal digit, and this is that digit. Since
   /// it's the most significant digit, it's always a multiple of 16.
-  int _lastDigit;
+  int? _lastDigit;
 
   _PercentDecoderByteSink(this._sink);
 
@@ -134,7 +134,7 @@ class _PercentDecoderByteSink extends ByteConversionSinkBase {
       return;
     }
 
-    var buffer = new Uint8Buffer();
+    var buffer = Uint8Buffer();
     if (_lastDigit == _lastPercent) {
       _lastDigit = 16 * digitForCodeUnit(chunk, start);
       start++;
@@ -146,7 +146,7 @@ class _PercentDecoderByteSink extends ByteConversionSinkBase {
     }
 
     if (_lastDigit != null) {
-      buffer.add(_lastDigit + digitForCodeUnit(chunk, start));
+      buffer.add(_lastDigit! + digitForCodeUnit(chunk, start));
       start++;
     }
 
@@ -160,9 +160,9 @@ class _PercentDecoderByteSink extends ByteConversionSinkBase {
 
   /// Like [close], but includes [chunk] and [index] in the [FormatException]
   /// if one is thrown.
-  void _close([List<int> chunk, int index]) {
+  void _close([List<int>? chunk, int? index]) {
     if (_lastDigit != null) {
-      throw new FormatException(
+      throw FormatException(
           "Input ended with incomplete encoded byte.", chunk, index);
     }
 
@@ -177,7 +177,7 @@ class _PercentDecoderByteSink extends ByteConversionSinkBase {
 ///
 /// If there's a leftover digit at the end of the decoding, this returns that
 /// digit. Otherwise it returns `null`.
-int _decode(List<int> codeUnits, int start, int end, Uint8Buffer buffer) {
+int? _decode(List<int> codeUnits, int start, int end, Uint8Buffer buffer) {
   // A bitwise OR of all code units in [codeUnits]. This allows us to check for
   // out-of-range code units without adding more branches than necessary to the
   // core loop.
@@ -235,7 +235,7 @@ void _checkForInvalidCodeUnit(
   for (var i = start; i < end; i++) {
     var codeUnit = codeUnits[i];
     if (codeUnit >= 0 && codeUnit <= 0x7f) continue;
-    throw new FormatException(
+    throw FormatException(
         "Non-ASCII code unit "
         "U+${codeUnit.toRadixString(16).padLeft(4, '0')}",
         codeUnits,

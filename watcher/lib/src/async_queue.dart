@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:async';
 import 'dart:collection';
 
 typedef ItemProcessor<T> = Future<void> Function(T item);
@@ -32,9 +31,11 @@ class AsyncQueue<T> {
   /// The handler for errors thrown during processing.
   ///
   /// Used to avoid top-leveling asynchronous errors.
-  final Function _errorHandler;
+  final void Function(Object, StackTrace) _errorHandler;
 
-  AsyncQueue(this._processor, {Function onError}) : _errorHandler = onError;
+  AsyncQueue(this._processor,
+      {required void Function(Object, StackTrace) onError})
+      : _errorHandler = onError;
 
   /// Enqueues [item] to be processed and starts asynchronously processing it
   /// if a process isn't already running.

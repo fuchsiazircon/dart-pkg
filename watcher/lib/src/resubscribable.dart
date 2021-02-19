@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import '../watcher.dart';
-import 'watch_event.dart';
 
 /// A wrapper for [ManuallyClosedWatcher] that encapsulates support for closing
 /// the watcher when it has no subscribers and re-opening it when it's
@@ -29,7 +28,7 @@ abstract class ResubscribableWatcher implements Watcher {
 
   @override
   Stream<WatchEvent> get events => _eventsController.stream;
-  StreamController<WatchEvent> _eventsController;
+  late StreamController<WatchEvent> _eventsController;
 
   @override
   bool get isReady => _readyCompleter.isCompleted;
@@ -41,8 +40,8 @@ abstract class ResubscribableWatcher implements Watcher {
   /// Creates a new [ResubscribableWatcher] wrapping the watchers
   /// emitted by [_factory].
   ResubscribableWatcher(this.path, this._factory) {
-    ManuallyClosedWatcher watcher;
-    StreamSubscription subscription;
+    late ManuallyClosedWatcher watcher;
+    late StreamSubscription subscription;
 
     _eventsController = StreamController<WatchEvent>.broadcast(
         onListen: () async {

@@ -20,7 +20,7 @@ class HtmlInputStream {
   static const String defaultEncoding = 'utf-8';
 
   /// The name of the character encoding.
-  String charEncodingName;
+  String? charEncodingName;
 
   /// True if we are certain about [charEncodingName], false for tenative.
   bool charEncodingCertain = true;
@@ -28,30 +28,28 @@ class HtmlInputStream {
   final bool generateSpans;
 
   /// Location where the contents of the stream were found.
-  final String sourceUrl;
+  final String? sourceUrl;
 
-  List<int> _rawBytes;
+  List<int>? _rawBytes;
 
   /// Raw UTF-16 codes, used if a Dart String is passed in.
-  List<int> _rawChars;
+  List<int>? _rawChars;
 
-  Queue<String> errors;
+  var errors = Queue<String>();
 
-  SourceFile fileInfo;
+  SourceFile? fileInfo;
 
-  List<int> _lineStarts;
+  var _chars = <int>[];
 
-  List<int> _chars;
+  var _offset = 0;
 
-  int _offset;
-
-  /// Initialises the HtmlInputStream.
+  /// Initialise an HtmlInputStream.
   ///
   /// HtmlInputStream(source, [encoding]) -> Normalized stream from source
   /// for use by html5lib.
   ///
   /// [source] can be either a [String] or a [List<int>] containing the raw
-  /// bytes, or a file if [consoleSupport] is initialized.
+  /// bytes.
   ///
   /// The optional encoding parameter must be a string that indicates
   /// the encoding.  If specified, that encoding will be used,
@@ -60,7 +58,7 @@ class HtmlInputStream {
   ///
   /// [parseMeta] - Look for a <meta> element containing encoding information
   HtmlInputStream(source,
-      [String encoding,
+      [String? encoding,
       bool parseMeta = true,
       this.generateSpans = false,
       this.sourceUrl])
@@ -88,21 +86,20 @@ class HtmlInputStream {
     errors = Queue<String>();
 
     _offset = 0;
-    _lineStarts = <int>[0];
     _chars = <int>[];
 
-    _rawChars ??= _decodeBytes(charEncodingName, _rawBytes);
+    final rawChars = _rawChars ??= _decodeBytes(charEncodingName!, _rawBytes!);
 
     var skipNewline = false;
     var wasSurrogatePair = false;
-    for (var i = 0; i < _rawChars.length; i++) {
-      var c = _rawChars[i];
+    for (var i = 0; i < rawChars.length; i++) {
+      var c = rawChars[i];
       if (skipNewline) {
         skipNewline = false;
         if (c == NEWLINE) continue;
       }
 
-      final isSurrogatePair = _isSurrogatePair(_rawChars, i);
+      final isSurrogatePair = _isSurrogatePair(rawChars, i);
       if (!isSurrogatePair && !wasSurrogatePair) {
         if (_invalidUnicode(c)) {
           errors.add('invalid-codepoint');
@@ -120,7 +117,6 @@ class HtmlInputStream {
       }
 
       _chars.add(c);
-      if (c == NEWLINE) _lineStarts.add(_chars.length);
     }
 
     // Free decoded characters if they aren't needed anymore.
@@ -150,12 +146,12 @@ class HtmlInputStream {
     }
 
     // Substitute for equivalent encodings:
-    if (charEncodingName.toLowerCase() == 'iso-8859-1') {
+    if (charEncodingName!.toLowerCase() == 'iso-8859-1') {
       charEncodingName = 'windows-1252';
     }
   }
 
-  void changeEncoding(String newEncoding) {
+  void changeEncoding(String? newEncoding) {
     if (_rawBytes == null) {
       // We should never get here -- if encoding is certain we won't try to
       // change it.
@@ -183,17 +179,17 @@ class HtmlInputStream {
   /// Attempts to detect at BOM at the start of the stream. If
   /// an encoding can be determined from the BOM return the name of the
   /// encoding otherwise return null.
-  String detectBOM() {
+  String? detectBOM() {
     // Try detecting the BOM using bytes from the string
-    if (_hasUtf8Bom(_rawBytes)) {
+    if (_hasUtf8Bom(_rawBytes!)) {
       return 'utf-8';
     }
     return null;
   }
 
   /// Report the encoding declared by the meta element.
-  String detectEncodingMeta() {
-    var parser = EncodingParser(slice(_rawBytes, 0, numBytesMeta));
+  String? detectEncodingMeta() {
+    final parser = EncodingParser(slice(_rawBytes!, 0, numBytesMeta));
     var encoding = parser.getEncoding();
 
     if (const ['utf-16', 'utf-16-be', 'utf-16-le'].contains(encoding)) {
@@ -209,18 +205,18 @@ class HtmlInputStream {
 
   /// Read one character from the stream or queue if available. Return
   /// EOF when EOF is reached.
-  String char() {
+  String? char() {
     if (_offset >= _chars.length) return eof;
     return _isSurrogatePair(_chars, _offset)
         ? String.fromCharCodes([_chars[_offset++], _chars[_offset++]])
-        : String.fromCharCodes([_chars[_offset++]]);
+        : String.fromCharCode(_chars[_offset++]);
   }
 
-  String peekChar() {
+  String? peekChar() {
     if (_offset >= _chars.length) return eof;
     return _isSurrogatePair(_chars, _offset)
         ? String.fromCharCodes([_chars[_offset], _chars[_offset + 1]])
-        : String.fromCharCodes([_chars[_offset]]);
+        : String.fromCharCode(_chars[_offset]);
   }
 
   // Whether the current and next chars indicate a surrogate pair.
@@ -239,20 +235,20 @@ class HtmlInputStream {
   /// Returns a string of characters from the stream up to but not
   /// including any character in 'characters' or EOF.
   String charsUntil(String characters, [bool opposite = false]) {
-    var start = _offset;
-    String c;
-    while ((c = peekChar()) != null && characters.contains(c) == opposite) {
+    final start = _offset;
+    String? c;
+    while ((c = peekChar()) != null && characters.contains(c!) == opposite) {
       _offset += c.codeUnits.length;
     }
 
     return String.fromCharCodes(_chars.sublist(start, _offset));
   }
 
-  void unget(String ch) {
+  void unget(String? ch) {
     // Only one character is allowed to be ungotten at once - it must
     // be consumed again before any further call to unget
     if (ch != null) {
-      _offset -= ch.codeUnits.length;
+      _offset -= ch.length;
       assert(peekChar() == ch);
     }
   }
@@ -309,20 +305,20 @@ bool _invalidUnicode(int c) {
 
 /// Return the python codec name corresponding to an encoding or null if the
 /// string doesn't correspond to a valid encoding.
-String codecName(String encoding) {
+String? codecName(String? encoding) {
   final asciiPunctuation = RegExp(
       '[\u0009-\u000D\u0020-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007E]');
 
   if (encoding == null) return null;
-  var canonicalName = encoding.replaceAll(asciiPunctuation, '').toLowerCase();
+  final canonicalName = encoding.replaceAll(asciiPunctuation, '').toLowerCase();
   return encodings[canonicalName];
 }
 
 /// Returns true if the [bytes] starts with a UTF-8 byte order mark.
 /// Since UTF-8 doesn't have byte order, it's somewhat of a misnomer, but it is
 /// used in HTML to detect the UTF-
-bool _hasUtf8Bom(List<int> bytes, [int offset = 0, int length]) {
-  var end = length != null ? offset + length : bytes.length;
+bool _hasUtf8Bom(List<int> bytes, [int offset = 0, int? length]) {
+  final end = length != null ? offset + length : bytes.length;
   return (offset + 3) <= end &&
       bytes[offset] == 0xEF &&
       bytes[offset + 1] == 0xBB &&

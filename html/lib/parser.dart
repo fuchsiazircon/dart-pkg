@@ -37,8 +37,8 @@ import 'src/utils.dart';
 /// can additionally pass [sourceUrl] to indicate where the [input] was
 /// extracted from.
 Document parse(input,
-    {String encoding, bool generateSpans = false, String sourceUrl}) {
-  var p = HtmlParser(input,
+    {String? encoding, bool generateSpans = false, String? sourceUrl}) {
+  final p = HtmlParser(input,
       encoding: encoding, generateSpans: generateSpans, sourceUrl: sourceUrl);
   return p.parse();
 }
@@ -57,10 +57,10 @@ Document parse(input,
 /// from.
 DocumentFragment parseFragment(input,
     {String container = 'div',
-    String encoding,
+    String? encoding,
     bool generateSpans = false,
-    String sourceUrl}) {
-  var p = HtmlParser(input,
+    String? sourceUrl}) {
+  final p = HtmlParser(input,
       encoding: encoding, generateSpans: generateSpans, sourceUrl: sourceUrl);
   return p.parseFragment(container);
 }
@@ -80,8 +80,6 @@ class HtmlParser {
 
   final List<ParseError> errors = <ParseError>[];
 
-  String container;
-
   bool firstStartTag = false;
 
   // TODO(jmesserly): use enum?
@@ -89,42 +87,43 @@ class HtmlParser {
   String compatMode = 'no quirks';
 
   /// innerHTML container when parsing document fragment.
-  String innerHTML;
+  String? innerHTML;
 
-  Phase phase;
+  late Phase phase = _initialPhase;
 
-  Phase lastPhase;
+  Phase? originalPhase;
 
-  Phase originalPhase;
-
-  Phase beforeRCDataPhase;
-
-  bool framesetOK;
+  var framesetOK = true;
 
   // These fields hold the different phase singletons. At any given time one
   // of them will be active.
-  InitialPhase _initialPhase;
-  BeforeHtmlPhase _beforeHtmlPhase;
-  BeforeHeadPhase _beforeHeadPhase;
-  InHeadPhase _inHeadPhase;
-  AfterHeadPhase _afterHeadPhase;
-  InBodyPhase _inBodyPhase;
-  TextPhase _textPhase;
-  InTablePhase _inTablePhase;
-  InTableTextPhase _inTableTextPhase;
-  InCaptionPhase _inCaptionPhase;
-  InColumnGroupPhase _inColumnGroupPhase;
-  InTableBodyPhase _inTableBodyPhase;
-  InRowPhase _inRowPhase;
-  InCellPhase _inCellPhase;
-  InSelectPhase _inSelectPhase;
-  InSelectInTablePhase _inSelectInTablePhase;
-  InForeignContentPhase _inForeignContentPhase;
-  AfterBodyPhase _afterBodyPhase;
-  InFramesetPhase _inFramesetPhase;
-  AfterFramesetPhase _afterFramesetPhase;
-  AfterAfterBodyPhase _afterAfterBodyPhase;
-  AfterAfterFramesetPhase _afterAfterFramesetPhase;
+  late final _initialPhase = InitialPhase(this);
+  late final _beforeHtmlPhase = BeforeHtmlPhase(this);
+  late final _beforeHeadPhase = BeforeHeadPhase(this);
+  late final _inHeadPhase = InHeadPhase(this);
+  // TODO: html5lib did not implement the no script parsing mode
+  // More information here:
+  // http://www.whatwg.org/specs/web-apps/current-work/multipage/parsing.html#scripting-flag
+  // http://www.whatwg.org/specs/web-apps/current-work/multipage/tree-construction.html#parsing-main-inheadnoscript
+  // late final _inHeadNoscript = InHeadNoScriptPhase(this);
+  late final _afterHeadPhase = AfterHeadPhase(this);
+  late final _inBodyPhase = InBodyPhase(this);
+  late final _textPhase = TextPhase(this);
+  late final _inTablePhase = InTablePhase(this);
+  late final _inTableTextPhase = InTableTextPhase(this);
+  late final _inCaptionPhase = InCaptionPhase(this);
+  late final _inColumnGroupPhase = InColumnGroupPhase(this);
+  late final _inTableBodyPhase = InTableBodyPhase(this);
+  late final _inRowPhase = InRowPhase(this);
+  late final _inCellPhase = InCellPhase(this);
+  late final _inSelectPhase = InSelectPhase(this);
+  late final _inSelectInTablePhase = InSelectInTablePhase(this);
+  late final _inForeignContentPhase = InForeignContentPhase(this);
+  late final _afterBodyPhase = AfterBodyPhase(this);
+  late final _inFramesetPhase = InFramesetPhase(this);
+  late final _afterFramesetPhase = AfterFramesetPhase(this);
+  late final _afterAfterBodyPhase = AfterAfterBodyPhase(this);
+  late final _afterAfterFramesetPhase = AfterAfterFramesetPhase(this);
 
   /// Create an HtmlParser and configure the [tree] builder and [strict] mode.
   /// The [input] can be a [String], [List<int>] of bytes or an [HtmlTokenizer].
@@ -140,16 +139,16 @@ class HtmlParser {
   /// Set [lowercaseElementName] or [lowercaseAttrName] to false to disable the
   /// automatic conversion of element and attribute names to lower case. Note
   /// that standard way to parse HTML is to lowercase, which is what the browser
-  /// DOM will do if you request [Node.outerHTML], for example.
+  /// DOM will do if you request `Element.outerHTML`, for example.
   HtmlParser(input,
-      {String encoding,
+      {String? encoding,
       bool parseMeta = true,
       bool lowercaseElementName = true,
       bool lowercaseAttrName = true,
       this.strict = false,
       this.generateSpans = false,
-      String sourceUrl,
-      TreeBuilder tree})
+      String? sourceUrl,
+      TreeBuilder? tree})
       : tree = tree ?? TreeBuilder(true),
         tokenizer = (input is HtmlTokenizer
             ? input
@@ -161,33 +160,6 @@ class HtmlParser {
                 generateSpans: generateSpans,
                 sourceUrl: sourceUrl)) {
     tokenizer.parser = this;
-    _initialPhase = InitialPhase(this);
-    _beforeHtmlPhase = BeforeHtmlPhase(this);
-    _beforeHeadPhase = BeforeHeadPhase(this);
-    _inHeadPhase = InHeadPhase(this);
-    // TODO(jmesserly): html5lib did not implement the no script parsing mode
-    // More information here:
-    // http://www.whatwg.org/specs/web-apps/current-work/multipage/parsing.html#scripting-flag
-    // http://www.whatwg.org/specs/web-apps/current-work/multipage/tree-construction.html#parsing-main-inheadnoscript
-    // "inHeadNoscript": new InHeadNoScriptPhase(this);
-    _afterHeadPhase = AfterHeadPhase(this);
-    _inBodyPhase = InBodyPhase(this);
-    _textPhase = TextPhase(this);
-    _inTablePhase = InTablePhase(this);
-    _inTableTextPhase = InTableTextPhase(this);
-    _inCaptionPhase = InCaptionPhase(this);
-    _inColumnGroupPhase = InColumnGroupPhase(this);
-    _inTableBodyPhase = InTableBodyPhase(this);
-    _inRowPhase = InRowPhase(this);
-    _inCellPhase = InCellPhase(this);
-    _inSelectPhase = InSelectPhase(this);
-    _inSelectInTablePhase = InSelectInTablePhase(this);
-    _inForeignContentPhase = InForeignContentPhase(this);
-    _afterBodyPhase = AfterBodyPhase(this);
-    _inFramesetPhase = InFramesetPhase(this);
-    _afterFramesetPhase = AfterFramesetPhase(this);
-    _afterAfterBodyPhase = AfterAfterBodyPhase(this);
-    _afterAfterFramesetPhase = AfterAfterFramesetPhase(this);
   }
 
   bool get innerHTMLMode => innerHTML != null;
@@ -204,7 +176,7 @@ class HtmlParser {
   /// Pass a [container] to change the type of the containing element.
   /// After parsing, [errors] will be populated with parse errors, if any.
   DocumentFragment parseFragment([String container = 'div']) {
-    if (container == null) throw ArgumentError('container');
+    ArgumentError.checkNotNull(container, 'container');
     innerHTML = container.toLowerCase();
     _parse();
     return tree.getFragment();
@@ -252,16 +224,13 @@ class HtmlParser {
       phase = _initialPhase;
     }
 
-    lastPhase = null;
-    beforeRCDataPhase = null;
     framesetOK = true;
   }
 
   bool isHTMLIntegrationPoint(Element element) {
     if (element.localName == 'annotation-xml' &&
         element.namespaceUri == Namespaces.mathml) {
-      var enc = element.attributes['encoding'];
-      if (enc != null) enc = asciiUpper2Lower(enc);
+      final enc = element.attributes['encoding']?.toAsciiLowerCase();
       return enc == 'text/html' || enc == 'application/xhtml+xml';
     } else {
       return htmlIntegrationPointElements
@@ -277,13 +246,13 @@ class HtmlParser {
   bool inForeignContent(Token token, int type) {
     if (tree.openElements.isEmpty) return false;
 
-    var node = tree.openElements.last;
+    final node = tree.openElements.last;
     if (node.namespaceUri == tree.defaultNamespace) return false;
 
     if (isMathMLTextIntegrationPoint(node)) {
       if (type == TokenKind.startTag &&
           (token as StartTagToken).name != 'mglyph' &&
-          (token as StartTagToken).name != 'malignmark') {
+          token.name != 'malignmark') {
         return false;
       }
       if (type == TokenKind.characters || type == TokenKind.spaceCharacters) {
@@ -310,15 +279,15 @@ class HtmlParser {
 
   void mainLoop() {
     while (tokenizer.moveNext()) {
-      var token = tokenizer.current;
-      var newToken = token;
+      final token = tokenizer.current;
+      Token? newToken = token;
       int type;
       while (newToken != null) {
         type = newToken.kind;
 
         // Note: avoid "is" test here, see http://dartbug.com/4795
         if (type == TokenKind.parseError) {
-          ParseErrorToken error = newToken;
+          final error = newToken as ParseErrorToken;
           parseError(error.span, error.data, error.messageParams);
           newToken = null;
         } else {
@@ -329,22 +298,24 @@ class HtmlParser {
 
           switch (type) {
             case TokenKind.characters:
-              newToken = localPhase.processCharacters(newToken);
+              newToken =
+                  localPhase.processCharacters(newToken as CharactersToken);
               break;
             case TokenKind.spaceCharacters:
-              newToken = localPhase.processSpaceCharacters(newToken);
+              newToken = localPhase
+                  .processSpaceCharacters(newToken as SpaceCharactersToken);
               break;
             case TokenKind.startTag:
-              newToken = localPhase.processStartTag(newToken);
+              newToken = localPhase.processStartTag(newToken as StartTagToken);
               break;
             case TokenKind.endTag:
-              newToken = localPhase.processEndTag(newToken);
+              newToken = localPhase.processEndTag(newToken as EndTagToken);
               break;
             case TokenKind.comment:
-              newToken = localPhase.processComment(newToken);
+              newToken = localPhase.processComment(newToken as CommentToken);
               break;
             case TokenKind.doctype:
-              newToken = localPhase.processDoctype(newToken);
+              newToken = localPhase.processDoctype(newToken as DoctypeToken);
               break;
           }
         }
@@ -360,7 +331,7 @@ class HtmlParser {
 
     // When the loop finishes it's EOF
     var reprocess = true;
-    var reprocessPhases = [];
+    final reprocessPhases = [];
     while (reprocess) {
       reprocessPhases.add(phase);
       reprocess = phase.processEOF();
@@ -372,25 +343,23 @@ class HtmlParser {
 
   /// The last span available. Used for EOF errors if we don't have something
   /// better.
-  SourceSpan get _lastSpan {
-    if (tokenizer.stream.fileInfo == null) return null;
-    var pos = tokenizer.stream.position;
-    return tokenizer.stream.fileInfo.location(pos).pointSpan();
-  }
+  SourceSpan? get _lastSpan => tokenizer.stream.fileInfo
+      ?.location(tokenizer.stream.position)
+      .pointSpan();
 
-  void parseError(SourceSpan span, String errorcode,
-      [Map datavars = const {}]) {
+  void parseError(SourceSpan? span, String errorcode,
+      [Map? datavars = const {}]) {
     if (!generateSpans && span == null) {
       span = _lastSpan;
     }
 
-    var err = ParseError(errorcode, span, datavars);
+    final err = ParseError(errorcode, span, datavars);
     errors.add(err);
     if (strict) throw err;
   }
 
   void adjustMathMLAttributes(StartTagToken token) {
-    var orig = token.data.remove('definitionurl');
+    final orig = token.data.remove('definitionurl');
     if (orig != null) {
       token.data['definitionURL'] = orig;
     }
@@ -462,9 +431,9 @@ class HtmlParser {
       'zoomandpan': 'zoomAndPan'
     };
     for (var originalName in token.data.keys.toList()) {
-      var svgName = replacements[originalName];
+      final svgName = replacements[originalName as String];
       if (svgName != null) {
-        token.data[svgName] = token.data.remove(originalName);
+        token.data[svgName] = token.data.remove(originalName)!;
       }
     }
   }
@@ -488,9 +457,9 @@ class HtmlParser {
     };
 
     for (var originalName in token.data.keys.toList()) {
-      var foreignName = replacements[originalName];
+      final foreignName = replacements[originalName as String];
       if (foreignName != null) {
-        token.data[foreignName] = token.data.remove(originalName);
+        token.data[foreignName] = token.data.remove(originalName)!;
       }
     }
   }
@@ -500,7 +469,7 @@ class HtmlParser {
     // specification.)
     for (var node in tree.openElements.reversed) {
       var nodeName = node.localName;
-      var last = node == tree.openElements[0];
+      final last = node == tree.openElements[0];
       if (last) {
         assert(innerHTMLMode);
         nodeName = innerHTML;
@@ -571,7 +540,7 @@ class HtmlParser {
   void parseRCDataRawtext(Token token, String contentType) {
     assert(contentType == 'RAWTEXT' || contentType == 'RCDATA');
 
-    tree.insertElement(token);
+    tree.insertElement(token as StartTagToken);
 
     if (contentType == 'RAWTEXT') {
       tokenizer.state = tokenizer.rawtextState;
@@ -607,33 +576,33 @@ class Phase {
     throw UnimplementedError();
   }
 
-  Token processComment(CommentToken token) {
+  Token? processComment(CommentToken token) {
     // For most phases the following is correct. Where it's not it will be
     // overridden.
     tree.insertComment(token, tree.openElements.last);
     return null;
   }
 
-  Token processDoctype(DoctypeToken token) {
+  Token? processDoctype(DoctypeToken token) {
     parser.parseError(token.span, 'unexpected-doctype');
     return null;
   }
 
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     tree.insertText(token.data, token.span);
     return null;
   }
 
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     tree.insertText(token.data, token.span);
     return null;
   }
 
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     throw UnimplementedError();
   }
 
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     if (parser.firstStartTag == false && token.name == 'html') {
       parser.parseError(token.span, 'non-html-root');
     }
@@ -647,43 +616,41 @@ class Phase {
     return null;
   }
 
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     throw UnimplementedError();
   }
 
   /// Helper method for popping openElements.
   void popOpenElementsUntil(EndTagToken token) {
-    var name = token.name;
+    final name = token.name;
     var node = tree.openElements.removeLast();
     while (node.localName != name) {
       node = tree.openElements.removeLast();
     }
-    if (node != null) {
-      node.endSourceSpan = token.span;
-    }
+    node.endSourceSpan = token.span;
   }
 }
 
 class InitialPhase extends Phase {
-  InitialPhase(parser) : super(parser);
+  InitialPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return null;
   }
 
   @override
-  Token processComment(CommentToken token) {
+  Token? processComment(CommentToken token) {
     tree.insertComment(token, tree.document);
     return null;
   }
 
   @override
-  Token processDoctype(DoctypeToken token) {
-    var name = token.name;
-    var publicId = token.publicId;
-    var systemId = token.systemId;
-    var correct = token.correct;
+  Token? processDoctype(DoctypeToken token) {
+    final name = token.name;
+    var publicId = token.publicId?.toAsciiLowerCase();
+    final systemId = token.systemId;
+    final correct = token.correct;
 
     if ((name != 'html' ||
         publicId != null ||
@@ -694,10 +661,6 @@ class InitialPhase extends Phase {
     publicId ??= '';
 
     tree.insertDoctype(token);
-
-    if (publicId != '') {
-      publicId = asciiUpper2Lower(publicId);
-    }
 
     if (!correct ||
         token.name != 'html' ||
@@ -824,12 +787,12 @@ class InitialPhase extends Phase {
 }
 
 class BeforeHtmlPhase extends Phase {
-  BeforeHtmlPhase(parser) : super(parser);
+  BeforeHtmlPhase(HtmlParser parser) : super(parser);
 
   // helper methods
   void insertHtmlElement() {
     tree.insertRoot(
-        StartTagToken('html', data: LinkedHashMap<dynamic, String>()));
+        StartTagToken('html', data: LinkedHashMap<Object, String>()));
     parser.phase = parser._beforeHeadPhase;
   }
 
@@ -841,13 +804,13 @@ class BeforeHtmlPhase extends Phase {
   }
 
   @override
-  Token processComment(CommentToken token) {
+  Token? processComment(CommentToken token) {
     tree.insertComment(token, tree.document);
     return null;
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return null;
   }
 
@@ -868,7 +831,7 @@ class BeforeHtmlPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'head':
       case 'body':
@@ -885,10 +848,10 @@ class BeforeHtmlPhase extends Phase {
 }
 
 class BeforeHeadPhase extends Phase {
-  BeforeHeadPhase(parser) : super(parser);
+  BeforeHeadPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -901,7 +864,7 @@ class BeforeHeadPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'head':
       case 'body':
@@ -916,23 +879,23 @@ class BeforeHeadPhase extends Phase {
 
   @override
   bool processEOF() {
-    startTagHead(StartTagToken('head', data: LinkedHashMap<dynamic, String>()));
+    startTagHead(StartTagToken('head', data: LinkedHashMap<Object, String>()));
     return true;
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return null;
   }
 
   @override
   Token processCharacters(CharactersToken token) {
-    startTagHead(StartTagToken('head', data: LinkedHashMap<dynamic, String>()));
+    startTagHead(StartTagToken('head', data: LinkedHashMap<Object, String>()));
     return token;
   }
 
   @override
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -943,12 +906,12 @@ class BeforeHeadPhase extends Phase {
   }
 
   Token startTagOther(StartTagToken token) {
-    startTagHead(StartTagToken('head', data: LinkedHashMap<dynamic, String>()));
+    startTagHead(StartTagToken('head', data: LinkedHashMap<Object, String>()));
     return token;
   }
 
   Token endTagImplyHead(EndTagToken token) {
-    startTagHead(StartTagToken('head', data: LinkedHashMap<dynamic, String>()));
+    startTagHead(StartTagToken('head', data: LinkedHashMap<Object, String>()));
     return token;
   }
 
@@ -959,10 +922,10 @@ class BeforeHeadPhase extends Phase {
 }
 
 class InHeadPhase extends Phase {
-  InHeadPhase(parser) : super(parser);
+  InHeadPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -996,7 +959,7 @@ class InHeadPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'head':
         endTagHead(token);
@@ -1025,7 +988,7 @@ class InHeadPhase extends Phase {
   }
 
   @override
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -1044,15 +1007,15 @@ class InHeadPhase extends Phase {
     tree.openElements.removeLast();
     token.selfClosingAcknowledged = true;
 
-    var attributes = token.data;
+    final attributes = token.data;
     if (!parser.tokenizer.stream.charEncodingCertain) {
-      var charset = attributes['charset'];
-      var content = attributes['content'];
+      final charset = attributes['charset'];
+      final content = attributes['content'];
       if (charset != null) {
         parser.tokenizer.stream.changeEncoding(charset);
       } else if (content != null) {
-        var data = EncodingBytes(content);
-        var codec = ContentAttrParser(data).parse();
+        final data = EncodingBytes(content);
+        final codec = ContentAttrParser(data).parse();
         parser.tokenizer.stream.changeEncoding(codec);
       }
     }
@@ -1080,7 +1043,7 @@ class InHeadPhase extends Phase {
   }
 
   void endTagHead(EndTagToken token) {
-    var node = parser.tree.openElements.removeLast();
+    final node = parser.tree.openElements.removeLast();
     assert(node.localName == 'head');
     node.endSourceSpan = token.span;
     parser.phase = parser._afterHeadPhase;
@@ -1106,10 +1069,10 @@ class InHeadPhase extends Phase {
 // class InHeadNoScriptPhase extends Phase {
 
 class AfterHeadPhase extends Phase {
-  AfterHeadPhase(parser) : super(parser);
+  AfterHeadPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -1139,7 +1102,7 @@ class AfterHeadPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'body':
       case 'html':
@@ -1164,7 +1127,7 @@ class AfterHeadPhase extends Phase {
   }
 
   @override
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -1182,7 +1145,7 @@ class AfterHeadPhase extends Phase {
   void startTagFromHead(StartTagToken token) {
     parser.parseError(token.span, 'unexpected-start-tag-out-of-my-head',
         {'name': token.name});
-    tree.openElements.add(tree.headPointer);
+    tree.openElements.add(tree.headPointer as Element);
     parser._inHeadPhase.processStartTag(token);
     for (var node in tree.openElements.reversed) {
       if (node.localName == 'head') {
@@ -1212,7 +1175,7 @@ class AfterHeadPhase extends Phase {
 
   void anythingElse() {
     tree.insertElement(
-        StartTagToken('body', data: LinkedHashMap<dynamic, String>()));
+        StartTagToken('body', data: LinkedHashMap<Object, String>()));
     parser.phase = parser._inBodyPhase;
     parser.framesetOK = true;
   }
@@ -1225,10 +1188,10 @@ class InBodyPhase extends Phase {
 
   // http://www.whatwg.org/specs/web-apps/current-work///parsing-main-inbody
   // the really-really-really-very crazy mode
-  InBodyPhase(parser) : super(parser);
+  InBodyPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -1401,7 +1364,7 @@ class InBodyPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'body':
         endTagBody(token);
@@ -1501,15 +1464,15 @@ class InBodyPhase extends Phase {
   }
 
   // helper
-  void addFormattingElement(token) {
+  void addFormattingElement(StartTagToken token) {
     tree.insertElement(token);
-    var element = tree.openElements.last;
+    final element = tree.openElements.last;
 
-    var matchingElements = [];
-    for (Node node in tree.activeFormattingElements.reversed) {
-      if (node == Marker) {
+    final matchingElements = [];
+    for (Node? node in tree.activeFormattingElements.reversed) {
+      if (node == null) {
         break;
-      } else if (isMatchingFormattingElement(node, element)) {
+      } else if (isMatchingFormattingElement(node as Element, element)) {
         matchingElements.add(node);
       }
     }
@@ -1553,7 +1516,7 @@ class InBodyPhase extends Phase {
     var data = token.data;
     dropNewline = false;
     if (data.startsWith('\n')) {
-      var lastOpen = tree.openElements.last;
+      final lastOpen = tree.openElements.last;
       if (const ['pre', 'listing', 'textarea'].contains(lastOpen.localName) &&
           !lastOpen.hasContent()) {
         data = data.substring(1);
@@ -1566,7 +1529,7 @@ class InBodyPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     if (token.data == '\u0000') {
       //The tokenizer should always emit null on its own
       return null;
@@ -1580,7 +1543,7 @@ class InBodyPhase extends Phase {
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     if (dropNewline) {
       processSpaceCharactersDropNewline(token);
     } else {
@@ -1590,7 +1553,7 @@ class InBodyPhase extends Phase {
     return null;
   }
 
-  Token startTagProcessInHead(StartTagToken token) {
+  Token? startTagProcessInHead(StartTagToken token) {
     return parser._inHeadPhase.processStartTag(token);
   }
 
@@ -1614,7 +1577,7 @@ class InBodyPhase extends Phase {
       assert(parser.innerHTMLMode);
     } else if (parser.framesetOK) {
       if (tree.openElements[1].parentNode != null) {
-        tree.openElements[1].parentNode.nodes.remove(tree.openElements[1]);
+        tree.openElements[1].parentNode!.nodes.remove(tree.openElements[1]);
       }
       while (tree.openElements.last.localName != 'html') {
         tree.openElements.removeLast();
@@ -1660,7 +1623,7 @@ class InBodyPhase extends Phase {
       'dt': ['dt', 'dd'],
       'dd': ['dt', 'dd']
     };
-    var stopNames = stopNamesMap[token.name];
+    final stopNames = stopNamesMap[token.name!]!;
     for (var node in tree.openElements.reversed) {
       if (stopNames.contains(node.localName)) {
         parser.phase.processEndTag(EndTagToken(node.localName));
@@ -1700,7 +1663,7 @@ class InBodyPhase extends Phase {
   }
 
   void startTagA(StartTagToken token) {
-    var afeAElement = tree.elementInActiveFormattingElements('a');
+    final afeAElement = tree.elementInActiveFormattingElements('a');
     if (afeAElement != null) {
       parser.parseError(token.span, 'unexpected-start-tag-implies-end-tag',
           {'startName': 'a', 'endName': 'a'});
@@ -1729,7 +1692,7 @@ class InBodyPhase extends Phase {
     addFormattingElement(token);
   }
 
-  Token startTagButton(StartTagToken token) {
+  Token? startTagButton(StartTagToken token) {
     if (tree.elementInScope('button')) {
       parser.parseError(token.span, 'unexpected-start-tag-implies-end-tag',
           {'startName': 'button', 'endName': 'button'});
@@ -1746,7 +1709,7 @@ class InBodyPhase extends Phase {
   void startTagAppletMarqueeObject(StartTagToken token) {
     tree.reconstructActiveFormattingElements();
     tree.insertElement(token);
-    tree.activeFormattingElements.add(Marker);
+    tree.activeFormattingElements.add(null);
     parser.framesetOK = false;
   }
 
@@ -1779,9 +1742,9 @@ class InBodyPhase extends Phase {
   }
 
   void startTagInput(StartTagToken token) {
-    var savedFramesetOK = parser.framesetOK;
+    final savedFramesetOK = parser.framesetOK;
     startTagVoidFormatting(token);
-    if (asciiUpper2Lower(token.data['type']) == 'hidden') {
+    if (token.data['type']?.toAsciiLowerCase() == 'hidden') {
       //input type=hidden doesn't change framesetOK
       parser.framesetOK = savedFramesetOK;
     }
@@ -1816,29 +1779,27 @@ class InBodyPhase extends Phase {
     if (tree.formPointer != null) {
       return;
     }
-    var formAttrs = <dynamic, String>{};
-    var dataAction = token.data['action'];
+    final formAttrs = LinkedHashMap<Object, String>();
+    final dataAction = token.data['action'];
     if (dataAction != null) {
       formAttrs['action'] = dataAction;
     }
     processStartTag(StartTagToken('form', data: formAttrs));
+    processStartTag(StartTagToken('hr', data: LinkedHashMap<Object, String>()));
     processStartTag(
-        StartTagToken('hr', data: LinkedHashMap<dynamic, String>()));
-    processStartTag(
-        StartTagToken('label', data: LinkedHashMap<dynamic, String>()));
+        StartTagToken('label', data: LinkedHashMap<Object, String>()));
     // XXX Localization ...
     var prompt = token.data['prompt'];
     prompt ??= 'This is a searchable index. Enter search keywords: ';
     processCharacters(CharactersToken(prompt));
-    var attributes = LinkedHashMap<dynamic, String>.from(token.data);
+    final attributes = LinkedHashMap<Object, String>.from(token.data);
     attributes.remove('action');
     attributes.remove('prompt');
     attributes['name'] = 'isindex';
     processStartTag(StartTagToken('input',
         data: attributes, selfClosing: token.selfClosing));
     processEndTag(EndTagToken('label'));
-    processStartTag(
-        StartTagToken('hr', data: LinkedHashMap<dynamic, String>()));
+    processStartTag(StartTagToken('hr', data: LinkedHashMap<Object, String>()));
     processEndTag(EndTagToken('form'));
   }
 
@@ -1887,7 +1848,7 @@ class InBodyPhase extends Phase {
   void startTagRpRt(StartTagToken token) {
     if (tree.elementInScope('ruby')) {
       tree.generateImpliedEndTags();
-      var last = tree.openElements.last;
+      final last = tree.openElements.last;
       if (last.localName != 'ruby') {
         parser.parseError(last.sourceSpan, 'undefined-error');
       }
@@ -1933,7 +1894,7 @@ class InBodyPhase extends Phase {
         token.span, 'unexpected-start-tag-ignored', {'name': token.name});
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     tree.reconstructActiveFormattingElements();
     tree.insertElement(token);
     return null;
@@ -1941,8 +1902,7 @@ class InBodyPhase extends Phase {
 
   void endTagP(EndTagToken token) {
     if (!tree.elementInScope('p', variant: 'button')) {
-      startTagCloseP(
-          StartTagToken('p', data: LinkedHashMap<dynamic, String>()));
+      startTagCloseP(StartTagToken('p', data: LinkedHashMap<Object, String>()));
       parser.parseError(token.span, 'unexpected-end-tag', {'name': 'p'});
       endTagP(EndTagToken('p'));
     } else {
@@ -1990,7 +1950,7 @@ class InBodyPhase extends Phase {
     parser.phase = parser._afterBodyPhase;
   }
 
-  Token endTagHtml(EndTagToken token) {
+  Token? endTagHtml(EndTagToken token) {
     //We repeat the test for the body end tag token being ignored here
     if (tree.elementInScope('body')) {
       endTagBody(EndTagToken('body'));
@@ -2004,7 +1964,7 @@ class InBodyPhase extends Phase {
     if (token.name == 'pre') {
       dropNewline = false;
     }
-    var inScope = tree.elementInScope(token.name);
+    final inScope = tree.elementInScope(token.name);
     if (inScope) {
       tree.generateImpliedEndTags();
     }
@@ -2017,7 +1977,7 @@ class InBodyPhase extends Phase {
   }
 
   void endTagForm(EndTagToken token) {
-    var node = tree.formPointer;
+    final node = tree.formPointer;
     tree.formPointer = null;
     if (node == null || !tree.elementInScope(node)) {
       parser.parseError(token.span, 'unexpected-end-tag', {'name': 'form'});
@@ -2033,7 +1993,7 @@ class InBodyPhase extends Phase {
   }
 
   void endTagListItem(EndTagToken token) {
-    String variant;
+    String? variant;
     if (token.name == 'li') {
       variant = 'list';
     } else {
@@ -2068,9 +2028,7 @@ class InBodyPhase extends Phase {
         while (!headingElements.contains(node.localName)) {
           node = tree.openElements.removeLast();
         }
-        if (node != null) {
-          node.endSourceSpan = token.span;
-        }
+        node.endSourceSpan = token.span;
         break;
       }
     }
@@ -2088,7 +2046,7 @@ class InBodyPhase extends Phase {
       outerLoopCounter += 1;
 
       // Step 1 paragraph 1
-      var formattingElement =
+      final formattingElement =
           tree.elementInActiveFormattingElements(token.name);
       if (formattingElement == null ||
           (tree.openElements.contains(formattingElement) &&
@@ -2112,8 +2070,8 @@ class InBodyPhase extends Phase {
 
       // Step 2
       // Start of the adoption agency algorithm proper
-      var afeIndex = tree.openElements.indexOf(formattingElement);
-      Node furthestBlock;
+      final afeIndex = tree.openElements.indexOf(formattingElement);
+      Element? furthestBlock;
       for (var element in slice(tree.openElements, afeIndex)) {
         if (specialElements.contains(getElementNameTuple(element))) {
           furthestBlock = element;
@@ -2126,14 +2084,12 @@ class InBodyPhase extends Phase {
         while (element != formattingElement) {
           element = tree.openElements.removeLast();
         }
-        if (element != null) {
-          element.endSourceSpan = token.span;
-        }
+        element.endSourceSpan = token.span;
         tree.activeFormattingElements.remove(element);
         return;
       }
 
-      var commonAncestor = tree.openElements[afeIndex - 1];
+      final commonAncestor = tree.openElements[afeIndex - 1];
 
       // Step 5
       // The bookmark is supposed to help us identify where to reinsert
@@ -2168,7 +2124,7 @@ class InBodyPhase extends Phase {
         }
         // Step 6.5
         //cite = node.parent
-        var clone = node.clone(false);
+        final clone = node.clone(false);
         // Replace node with clone
         tree.activeFormattingElements[
             tree.activeFormattingElements.indexOf(node)] = clone;
@@ -2178,7 +2134,7 @@ class InBodyPhase extends Phase {
         // Step 6.6
         // Remove lastNode from its parents, if any
         if (lastNode.parentNode != null) {
-          lastNode.parentNode.nodes.remove(lastNode);
+          lastNode.parentNode!.nodes.remove(lastNode);
         }
         node.nodes.add(lastNode);
         // Step 7.7
@@ -2191,19 +2147,19 @@ class InBodyPhase extends Phase {
       // table, tbody, tfoot, thead, or tr we need to foster parent the
       // lastNode
       if (lastNode.parentNode != null) {
-        lastNode.parentNode.nodes.remove(lastNode);
+        lastNode.parentNode!.nodes.remove(lastNode);
       }
 
       if (const ['table', 'tbody', 'tfoot', 'thead', 'tr']
           .contains(commonAncestor.localName)) {
-        var nodePos = tree.getTableMisnestedNodePosition();
-        nodePos[0].insertBefore(lastNode, nodePos[1]);
+        final nodePos = tree.getTableMisnestedNodePosition();
+        nodePos[0]!.insertBefore(lastNode, nodePos[1]);
       } else {
         commonAncestor.nodes.add(lastNode);
       }
 
       // Step 8
-      var clone = formattingElement.clone(false);
+      final clone = formattingElement.clone(false);
 
       // Step 9
       furthestBlock.reparentChildren(clone);
@@ -2241,7 +2197,7 @@ class InBodyPhase extends Phase {
         {'originalName': 'br', 'newName': 'br element'});
     tree.reconstructActiveFormattingElements();
     tree.insertElement(
-        StartTagToken('br', data: LinkedHashMap<dynamic, String>()));
+        StartTagToken('br', data: LinkedHashMap<Object, String>()));
     tree.openElements.removeLast();
   }
 
@@ -2270,17 +2226,16 @@ class InBodyPhase extends Phase {
 }
 
 class TextPhase extends Phase {
-  TextPhase(parser) : super(parser);
+  TextPhase(HtmlParser parser) : super(parser);
 
   // "Tried to process start tag %s in RCDATA/RAWTEXT mode"%token.name
   @override
-  // ignore: missing_return
   Token processStartTag(StartTagToken token) {
-    assert(false);
+    throw StateError('Cannot process start stag in text phase');
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     if (token.name == 'script') {
       endTagScript(token);
       return null;
@@ -2290,41 +2245,41 @@ class TextPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     tree.insertText(token.data, token.span);
     return null;
   }
 
   @override
   bool processEOF() {
-    var last = tree.openElements.last;
+    final last = tree.openElements.last;
     parser.parseError(last.sourceSpan, 'expected-named-closing-tag-but-got-eof',
         {'name': last.localName});
     tree.openElements.removeLast();
-    parser.phase = parser.originalPhase;
+    parser.phase = parser.originalPhase!;
     return true;
   }
 
   void endTagScript(EndTagToken token) {
-    var node = tree.openElements.removeLast();
+    final node = tree.openElements.removeLast();
     assert(node.localName == 'script');
-    parser.phase = parser.originalPhase;
+    parser.phase = parser.originalPhase!;
     //The rest of this method is all stuff that only happens if
     //document.write works
   }
 
   void endTagOther(EndTagToken token) {
     tree.openElements.removeLast();
-    parser.phase = parser.originalPhase;
+    parser.phase = parser.originalPhase!;
   }
 }
 
 class InTablePhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-table
-  InTablePhase(parser) : super(parser);
+  InTablePhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -2363,7 +2318,7 @@ class InTablePhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'table':
         endTagTable(token);
@@ -2402,7 +2357,7 @@ class InTablePhase extends Phase {
   // processing methods
   @override
   bool processEOF() {
-    var last = tree.openElements.last;
+    final last = tree.openElements.last;
     if (last.localName != 'html') {
       parser.parseError(last.sourceSpan, 'eof-in-table');
     } else {
@@ -2413,8 +2368,8 @@ class InTablePhase extends Phase {
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
-    var originalPhase = parser.phase;
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
+    final originalPhase = parser.phase;
     parser.phase = parser._inTableTextPhase;
     parser._inTableTextPhase.originalPhase = originalPhase;
     parser.phase.processSpaceCharacters(token);
@@ -2422,8 +2377,8 @@ class InTablePhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
-    var originalPhase = parser.phase;
+  Token? processCharacters(CharactersToken token) {
+    final originalPhase = parser.phase;
     parser.phase = parser._inTableTextPhase;
     parser._inTableTextPhase.originalPhase = originalPhase;
     parser.phase.processCharacters(token);
@@ -2440,7 +2395,7 @@ class InTablePhase extends Phase {
 
   void startTagCaption(StartTagToken token) {
     clearStackToTableContext();
-    tree.activeFormattingElements.add(Marker);
+    tree.activeFormattingElements.add(null);
     tree.insertElement(token);
     parser.phase = parser._inCaptionPhase;
   }
@@ -2453,7 +2408,7 @@ class InTablePhase extends Phase {
 
   Token startTagCol(StartTagToken token) {
     startTagColgroup(
-        StartTagToken('colgroup', data: LinkedHashMap<dynamic, String>()));
+        StartTagToken('colgroup', data: LinkedHashMap<Object, String>()));
     return token;
   }
 
@@ -2465,11 +2420,11 @@ class InTablePhase extends Phase {
 
   Token startTagImplyTbody(StartTagToken token) {
     startTagRowGroup(
-        StartTagToken('tbody', data: LinkedHashMap<dynamic, String>()));
+        StartTagToken('tbody', data: LinkedHashMap<Object, String>()));
     return token;
   }
 
-  Token startTagTable(StartTagToken token) {
+  Token? startTagTable(StartTagToken token) {
     parser.parseError(token.span, 'unexpected-start-tag-implies-end-tag',
         {'startName': 'table', 'endName': 'table'});
     parser.phase.processEndTag(EndTagToken('table'));
@@ -2479,12 +2434,12 @@ class InTablePhase extends Phase {
     return null;
   }
 
-  Token startTagStyleScript(StartTagToken token) {
+  Token? startTagStyleScript(StartTagToken token) {
     return parser._inHeadPhase.processStartTag(token);
   }
 
   void startTagInput(StartTagToken token) {
-    if (asciiUpper2Lower(token.data['type']) == 'hidden') {
+    if (token.data['type']?.toAsciiLowerCase() == 'hidden') {
       parser.parseError(token.span, 'unexpected-hidden-input-in-table');
       tree.insertElement(token);
       // XXX associate with form
@@ -2515,7 +2470,7 @@ class InTablePhase extends Phase {
   void endTagTable(EndTagToken token) {
     if (tree.elementInScope('table', variant: 'table')) {
       tree.generateImpliedEndTags();
-      var last = tree.openElements.last;
+      final last = tree.openElements.last;
       if (last.localName != 'table') {
         parser.parseError(token.span, 'end-tag-too-early-named',
             {'gotName': 'table', 'expectedName': last.localName});
@@ -2523,7 +2478,7 @@ class InTablePhase extends Phase {
       while (tree.openElements.last.localName != 'table') {
         tree.openElements.removeLast();
       }
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
       parser.resetInsertionMode();
     } else {
@@ -2548,7 +2503,7 @@ class InTablePhase extends Phase {
 }
 
 class InTableTextPhase extends Phase {
-  Phase originalPhase;
+  Phase? originalPhase;
   List<StringToken> characterTokens;
 
   InTableTextPhase(HtmlParser parser)
@@ -2559,11 +2514,11 @@ class InTableTextPhase extends Phase {
     if (characterTokens.isEmpty) return;
 
     // TODO(sigmund,jmesserly): remove '' (dartbug.com/8480)
-    var data = characterTokens.map((t) => t.data).join('');
-    FileSpan span;
+    final data = characterTokens.map((t) => t.data).join('');
+    FileSpan? span;
 
     if (parser.generateSpans) {
-      span = characterTokens[0].span.expand(characterTokens.last.span);
+      span = characterTokens[0].span!.expand(characterTokens.last.span!);
     }
 
     if (!allWhitespace(data)) {
@@ -2577,19 +2532,19 @@ class InTableTextPhase extends Phase {
   @override
   Token processComment(CommentToken token) {
     flushCharacters();
-    parser.phase = originalPhase;
+    parser.phase = originalPhase!;
     return token;
   }
 
   @override
   bool processEOF() {
     flushCharacters();
-    parser.phase = originalPhase;
+    parser.phase = originalPhase!;
     return true;
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     if (token.data == '\u0000') {
       return null;
     }
@@ -2598,7 +2553,7 @@ class InTableTextPhase extends Phase {
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     //pretty sure we should never reach here
     characterTokens.add(token);
     // XXX assert(false);
@@ -2608,24 +2563,24 @@ class InTableTextPhase extends Phase {
   @override
   Token processStartTag(StartTagToken token) {
     flushCharacters();
-    parser.phase = originalPhase;
+    parser.phase = originalPhase!;
     return token;
   }
 
   @override
   Token processEndTag(EndTagToken token) {
     flushCharacters();
-    parser.phase = originalPhase;
+    parser.phase = originalPhase!;
     return token;
   }
 }
 
 class InCaptionPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-caption
-  InCaptionPhase(parser) : super(parser);
+  InCaptionPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -2645,7 +2600,7 @@ class InCaptionPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'caption':
         endTagCaption(token);
@@ -2680,14 +2635,14 @@ class InCaptionPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     return parser._inBodyPhase.processCharacters(token);
   }
 
-  Token startTagTableElement(StartTagToken token) {
+  Token? startTagTableElement(StartTagToken token) {
     parser.parseError(token.span, 'undefined-error');
     //XXX Have to duplicate logic here to find out if the tag is ignored
-    var ignoreEndTag = ignoreEndTagCaption();
+    final ignoreEndTag = ignoreEndTagCaption();
     parser.phase.processEndTag(EndTagToken('caption'));
     if (!ignoreEndTag) {
       return token;
@@ -2695,7 +2650,7 @@ class InCaptionPhase extends Phase {
     return null;
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -2712,7 +2667,7 @@ class InCaptionPhase extends Phase {
       while (tree.openElements.last.localName != 'caption') {
         tree.openElements.removeLast();
       }
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
       tree.clearActiveFormattingElements();
       parser.phase = parser._inTablePhase;
@@ -2723,9 +2678,9 @@ class InCaptionPhase extends Phase {
     }
   }
 
-  Token endTagTable(EndTagToken token) {
+  Token? endTagTable(EndTagToken token) {
     parser.parseError(token.span, 'undefined-error');
-    var ignoreEndTag = ignoreEndTagCaption();
+    final ignoreEndTag = ignoreEndTagCaption();
     parser.phase.processEndTag(EndTagToken('caption'));
     if (!ignoreEndTag) {
       return token;
@@ -2737,17 +2692,17 @@ class InCaptionPhase extends Phase {
     parser.parseError(token.span, 'unexpected-end-tag', {'name': token.name});
   }
 
-  Token endTagOther(EndTagToken token) {
+  Token? endTagOther(EndTagToken token) {
     return parser._inBodyPhase.processEndTag(token);
   }
 }
 
 class InColumnGroupPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-column
-  InColumnGroupPhase(parser) : super(parser);
+  InColumnGroupPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -2760,7 +2715,7 @@ class InColumnGroupPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'colgroup':
         endTagColgroup(token);
@@ -2779,7 +2734,7 @@ class InColumnGroupPhase extends Phase {
 
   @override
   bool processEOF() {
-    var ignoreEndTag = ignoreEndTagColgroup();
+    final ignoreEndTag = ignoreEndTagColgroup();
     if (ignoreEndTag) {
       assert(parser.innerHTMLMode);
       return false;
@@ -2790,8 +2745,8 @@ class InColumnGroupPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
-    var ignoreEndTag = ignoreEndTagColgroup();
+  Token? processCharacters(CharactersToken token) {
+    final ignoreEndTag = ignoreEndTagColgroup();
     endTagColgroup(EndTagToken('colgroup'));
     return ignoreEndTag ? null : token;
   }
@@ -2801,8 +2756,8 @@ class InColumnGroupPhase extends Phase {
     tree.openElements.removeLast();
   }
 
-  Token startTagOther(StartTagToken token) {
-    var ignoreEndTag = ignoreEndTagColgroup();
+  Token? startTagOther(StartTagToken token) {
+    final ignoreEndTag = ignoreEndTagColgroup();
     endTagColgroup(EndTagToken('colgroup'));
     return ignoreEndTag ? null : token;
   }
@@ -2813,7 +2768,7 @@ class InColumnGroupPhase extends Phase {
       assert(parser.innerHTMLMode);
       parser.parseError(token.span, 'undefined-error');
     } else {
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
       parser.phase = parser._inTablePhase;
     }
@@ -2823,8 +2778,8 @@ class InColumnGroupPhase extends Phase {
     parser.parseError(token.span, 'no-end-tag', {'name': 'col'});
   }
 
-  Token endTagOther(EndTagToken token) {
-    var ignoreEndTag = ignoreEndTagColgroup();
+  Token? endTagOther(EndTagToken token) {
+    final ignoreEndTag = ignoreEndTagColgroup();
     endTagColgroup(EndTagToken('colgroup'));
     return ignoreEndTag ? null : token;
   }
@@ -2832,10 +2787,10 @@ class InColumnGroupPhase extends Phase {
 
 class InTableBodyPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-table0
-  InTableBodyPhase(parser) : super(parser);
+  InTableBodyPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -2858,7 +2813,7 @@ class InTableBodyPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'tbody':
       case 'tfoot':
@@ -2884,7 +2839,7 @@ class InTableBodyPhase extends Phase {
 
   // helper methods
   void clearStackToTableBodyContext() {
-    var tableTags = const ['tbody', 'tfoot', 'thead', 'html'];
+    final tableTags = const ['tbody', 'tfoot', 'thead', 'html'];
     while (!tableTags.contains(tree.openElements.last.localName)) {
       //XXX parser.parseError(token.span, "unexpected-implied-end-tag-in-table",
       //  {"name": tree.openElements.last.name})
@@ -2903,12 +2858,12 @@ class InTableBodyPhase extends Phase {
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return parser._inTablePhase.processSpaceCharacters(token);
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     return parser._inTablePhase.processCharacters(token);
   }
 
@@ -2921,20 +2876,20 @@ class InTableBodyPhase extends Phase {
   Token startTagTableCell(StartTagToken token) {
     parser.parseError(
         token.span, 'unexpected-cell-in-table-body', {'name': token.name});
-    startTagTr(StartTagToken('tr', data: LinkedHashMap<dynamic, String>()));
+    startTagTr(StartTagToken('tr', data: LinkedHashMap<Object, String>()));
     return token;
   }
 
-  Token startTagTableOther(token) => endTagTable(token);
+  Token? startTagTableOther(TagToken token) => endTagTable(token);
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     return parser._inTablePhase.processStartTag(token);
   }
 
   void endTagTableRowGroup(EndTagToken token) {
     if (tree.elementInScope(token.name, variant: 'table')) {
       clearStackToTableBodyContext();
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
       parser.phase = parser._inTablePhase;
     } else {
@@ -2943,7 +2898,7 @@ class InTableBodyPhase extends Phase {
     }
   }
 
-  Token endTagTable(TagToken token) {
+  Token? endTagTable(TagToken token) {
     // XXX AT Any ideas on how to share this with endTagTable?
     if (tree.elementInScope('tbody', variant: 'table') ||
         tree.elementInScope('thead', variant: 'table') ||
@@ -2964,17 +2919,17 @@ class InTableBodyPhase extends Phase {
         token.span, 'unexpected-end-tag-in-table-body', {'name': token.name});
   }
 
-  Token endTagOther(EndTagToken token) {
+  Token? endTagOther(EndTagToken token) {
     return parser._inTablePhase.processEndTag(token);
   }
 }
 
 class InRowPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-row
-  InRowPhase(parser) : super(parser);
+  InRowPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -2996,7 +2951,7 @@ class InRowPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'tr':
         endTagTr(token);
@@ -3024,7 +2979,7 @@ class InRowPhase extends Phase {
   // helper methods (XXX unify this with other table helper methods)
   void clearStackToTableRowContext() {
     while (true) {
-      var last = tree.openElements.last;
+      final last = tree.openElements.last;
       if (last.localName == 'tr' || last.localName == 'html') break;
 
       parser.parseError(
@@ -3047,12 +3002,12 @@ class InRowPhase extends Phase {
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return parser._inTablePhase.processSpaceCharacters(token);
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     return parser._inTablePhase.processCharacters(token);
   }
 
@@ -3060,24 +3015,24 @@ class InRowPhase extends Phase {
     clearStackToTableRowContext();
     tree.insertElement(token);
     parser.phase = parser._inCellPhase;
-    tree.activeFormattingElements.add(Marker);
+    tree.activeFormattingElements.add(null);
   }
 
-  Token startTagTableOther(StartTagToken token) {
-    var ignoreEndTag = ignoreEndTagTr();
+  Token? startTagTableOther(StartTagToken token) {
+    final ignoreEndTag = ignoreEndTagTr();
     endTagTr(EndTagToken('tr'));
     // XXX how are we sure it's always ignored in the innerHTML case?
     return ignoreEndTag ? null : token;
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     return parser._inTablePhase.processStartTag(token);
   }
 
   void endTagTr(EndTagToken token) {
     if (!ignoreEndTagTr()) {
       clearStackToTableRowContext();
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
       parser.phase = parser._inTableBodyPhase;
     } else {
@@ -3087,15 +3042,15 @@ class InRowPhase extends Phase {
     }
   }
 
-  Token endTagTable(EndTagToken token) {
-    var ignoreEndTag = ignoreEndTagTr();
+  Token? endTagTable(EndTagToken token) {
+    final ignoreEndTag = ignoreEndTagTr();
     endTagTr(EndTagToken('tr'));
     // Reprocess the current tag if the tr end tag was not ignored
     // XXX how are we sure it's always ignored in the innerHTML case?
     return ignoreEndTag ? null : token;
   }
 
-  Token endTagTableRowGroup(EndTagToken token) {
+  Token? endTagTableRowGroup(EndTagToken token) {
     if (tree.elementInScope(token.name, variant: 'table')) {
       endTagTr(EndTagToken('tr'));
       return token;
@@ -3110,17 +3065,17 @@ class InRowPhase extends Phase {
         token.span, 'unexpected-end-tag-in-table-row', {'name': token.name});
   }
 
-  Token endTagOther(EndTagToken token) {
+  Token? endTagOther(EndTagToken token) {
     return parser._inTablePhase.processEndTag(token);
   }
 }
 
 class InCellPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-cell
-  InCellPhase(parser) : super(parser);
+  InCellPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -3140,7 +3095,7 @@ class InCellPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'td':
       case 'th':
@@ -3181,11 +3136,11 @@ class InCellPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     return parser._inBodyPhase.processCharacters(token);
   }
 
-  Token startTagTableOther(StartTagToken token) {
+  Token? startTagTableOther(StartTagToken token) {
     if (tree.elementInScope('td', variant: 'table') ||
         tree.elementInScope('th', variant: 'table')) {
       closeCell();
@@ -3198,7 +3153,7 @@ class InCellPhase extends Phase {
     }
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -3210,7 +3165,7 @@ class InCellPhase extends Phase {
             token.span, 'unexpected-cell-end-tag', {'name': token.name});
         popOpenElementsUntil(token);
       } else {
-        var node = tree.openElements.removeLast();
+        final node = tree.openElements.removeLast();
         node.endSourceSpan = token.span;
       }
       tree.clearActiveFormattingElements();
@@ -3224,7 +3179,7 @@ class InCellPhase extends Phase {
     parser.parseError(token.span, 'unexpected-end-tag', {'name': token.name});
   }
 
-  Token endTagImply(EndTagToken token) {
+  Token? endTagImply(EndTagToken token) {
     if (tree.elementInScope(token.name, variant: 'table')) {
       closeCell();
       return token;
@@ -3235,16 +3190,16 @@ class InCellPhase extends Phase {
     return null;
   }
 
-  Token endTagOther(EndTagToken token) {
+  Token? endTagOther(EndTagToken token) {
     return parser._inBodyPhase.processEndTag(token);
   }
 }
 
 class InSelectPhase extends Phase {
-  InSelectPhase(parser) : super(parser);
+  InSelectPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -3269,7 +3224,7 @@ class InSelectPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'option':
         endTagOption(token);
@@ -3289,7 +3244,7 @@ class InSelectPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-select
   @override
   bool processEOF() {
-    var last = tree.openElements.last;
+    final last = tree.openElements.last;
     if (last.localName != 'html') {
       parser.parseError(last.sourceSpan, 'eof-in-select');
     } else {
@@ -3299,7 +3254,7 @@ class InSelectPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     if (token.data == '\u0000') {
       return null;
     }
@@ -3330,7 +3285,7 @@ class InSelectPhase extends Phase {
     endTagSelect(EndTagToken('select'));
   }
 
-  Token startTagInput(StartTagToken token) {
+  Token? startTagInput(StartTagToken token) {
     parser.parseError(token.span, 'unexpected-input-in-select');
     if (tree.elementInScope('select', variant: 'select')) {
       endTagSelect(EndTagToken('select'));
@@ -3341,11 +3296,11 @@ class InSelectPhase extends Phase {
     return null;
   }
 
-  Token startTagScript(StartTagToken token) {
+  Token? startTagScript(StartTagToken token) {
     return parser._inHeadPhase.processStartTag(token);
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     parser.parseError(
         token.span, 'unexpected-start-tag-in-select', {'name': token.name});
     return null;
@@ -3353,7 +3308,7 @@ class InSelectPhase extends Phase {
 
   void endTagOption(EndTagToken token) {
     if (tree.openElements.last.localName == 'option') {
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
     } else {
       parser.parseError(
@@ -3370,7 +3325,7 @@ class InSelectPhase extends Phase {
     }
     // It also closes </optgroup>
     if (tree.openElements.last.localName == 'optgroup') {
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
       // But nothing else
     } else {
@@ -3397,10 +3352,10 @@ class InSelectPhase extends Phase {
 }
 
 class InSelectInTablePhase extends Phase {
-  InSelectInTablePhase(parser) : super(parser);
+  InSelectInTablePhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'caption':
       case 'table':
@@ -3417,7 +3372,7 @@ class InSelectInTablePhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'caption':
       case 'table':
@@ -3440,7 +3395,7 @@ class InSelectInTablePhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     return parser._inSelectPhase.processCharacters(token);
   }
 
@@ -3453,11 +3408,11 @@ class InSelectInTablePhase extends Phase {
     return token;
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     return parser._inSelectPhase.processStartTag(token);
   }
 
-  Token endTagTable(EndTagToken token) {
+  Token? endTagTable(EndTagToken token) {
     parser.parseError(
         token.span,
         'unexpected-table-element-end-tag-in-select-in-table',
@@ -3469,7 +3424,7 @@ class InSelectInTablePhase extends Phase {
     return null;
   }
 
-  Token endTagOther(EndTagToken token) {
+  Token? endTagOther(EndTagToken token) {
     return parser._inSelectPhase.processEndTag(token);
   }
 }
@@ -3523,7 +3478,7 @@ class InForeignContentPhase extends Phase {
     'var'
   ];
 
-  InForeignContentPhase(parser) : super(parser);
+  InForeignContentPhase(HtmlParser parser) : super(parser);
 
   void adjustSVGTagNames(token) {
     final replacements = const {
@@ -3565,14 +3520,14 @@ class InForeignContentPhase extends Phase {
       'textpath': 'textPath'
     };
 
-    var replace = replacements[token.name];
+    final replace = replacements[token.name];
     if (replace != null) {
       token.name = replace;
     }
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     if (token.data == '\u0000') {
       token.replaceData('\uFFFD');
     } else if (parser.framesetOK && !allWhitespace(token.data)) {
@@ -3582,8 +3537,8 @@ class InForeignContentPhase extends Phase {
   }
 
   @override
-  Token processStartTag(StartTagToken token) {
-    var currentNode = tree.openElements.last;
+  Token? processStartTag(StartTagToken token) {
+    final currentNode = tree.openElements.last;
     if (breakoutElements.contains(token.name) ||
         (token.name == 'font' &&
             (token.data.containsKey('color') ||
@@ -3616,21 +3571,21 @@ class InForeignContentPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     var nodeIndex = tree.openElements.length - 1;
     var node = tree.openElements.last;
-    if (asciiUpper2Lower(node.localName) != token.name) {
+    if (node.localName?.toAsciiLowerCase() != token.name) {
       parser.parseError(token.span, 'unexpected-end-tag', {'name': token.name});
     }
 
-    Token newToken;
+    Token? newToken;
     while (true) {
-      if (asciiUpper2Lower(node.localName) == token.name) {
+      if (node.localName?.toAsciiLowerCase() == token.name) {
         //XXX this isn't in the spec but it seems necessary
         if (parser.phase == parser._inTableTextPhase) {
-          InTableTextPhase inTableText = parser.phase;
+          final inTableText = parser.phase as InTableTextPhase;
           inTableText.flushCharacters();
-          parser.phase = inTableText.originalPhase;
+          parser.phase = inTableText.originalPhase!;
         }
         while (tree.openElements.removeLast() != node) {
           assert(tree.openElements.isNotEmpty);
@@ -3653,16 +3608,16 @@ class InForeignContentPhase extends Phase {
 }
 
 class AfterBodyPhase extends Phase {
-  AfterBodyPhase(parser) : super(parser);
+  AfterBodyPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     if (token.name == 'html') return startTagHtml(token);
     return startTagOther(token);
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     if (token.name == 'html') {
       endTagHtml(token);
       return null;
@@ -3675,7 +3630,7 @@ class AfterBodyPhase extends Phase {
   bool processEOF() => false;
 
   @override
-  Token processComment(CommentToken token) {
+  Token? processComment(CommentToken token) {
     // This is needed because data is to be appended to the <html> element
     // here and not to whatever is currently open.
     tree.insertComment(token, tree.openElements[0]);
@@ -3690,7 +3645,7 @@ class AfterBodyPhase extends Phase {
   }
 
   @override
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -3725,10 +3680,10 @@ class AfterBodyPhase extends Phase {
 
 class InFramesetPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///in-frameset
-  InFramesetPhase(parser) : super(parser);
+  InFramesetPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -3746,7 +3701,7 @@ class InFramesetPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'frameset':
         endTagFrameset(token);
@@ -3759,7 +3714,7 @@ class InFramesetPhase extends Phase {
 
   @override
   bool processEOF() {
-    var last = tree.openElements.last;
+    final last = tree.openElements.last;
     if (last.localName != 'html') {
       parser.parseError(last.sourceSpan, 'eof-in-frameset');
     } else {
@@ -3769,7 +3724,7 @@ class InFramesetPhase extends Phase {
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     parser.parseError(token.span, 'unexpected-char-in-frameset');
     return null;
   }
@@ -3783,11 +3738,11 @@ class InFramesetPhase extends Phase {
     tree.openElements.removeLast();
   }
 
-  Token startTagNoframes(StartTagToken token) {
+  Token? startTagNoframes(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
-  Token startTagOther(StartTagToken token) {
+  Token? startTagOther(StartTagToken token) {
     parser.parseError(
         token.span, 'unexpected-start-tag-in-frameset', {'name': token.name});
     return null;
@@ -3799,7 +3754,7 @@ class InFramesetPhase extends Phase {
       parser.parseError(
           token.span, 'unexpected-frameset-in-frameset-innerhtml');
     } else {
-      var node = tree.openElements.removeLast();
+      final node = tree.openElements.removeLast();
       node.endSourceSpan = token.span;
     }
     if (!parser.innerHTMLMode &&
@@ -3818,10 +3773,10 @@ class InFramesetPhase extends Phase {
 
 class AfterFramesetPhase extends Phase {
   // http://www.whatwg.org/specs/web-apps/current-work///after3
-  AfterFramesetPhase(parser) : super(parser);
+  AfterFramesetPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -3834,7 +3789,7 @@ class AfterFramesetPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     switch (token.name) {
       case 'html':
         endTagHtml(token);
@@ -3850,12 +3805,12 @@ class AfterFramesetPhase extends Phase {
   bool processEOF() => false;
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     parser.parseError(token.span, 'unexpected-char-after-frameset');
     return null;
   }
 
-  Token startTagNoframes(StartTagToken token) {
+  Token? startTagNoframes(StartTagToken token) {
     return parser._inHeadPhase.processStartTag(token);
   }
 
@@ -3875,10 +3830,10 @@ class AfterFramesetPhase extends Phase {
 }
 
 class AfterAfterBodyPhase extends Phase {
-  AfterAfterBodyPhase(parser) : super(parser);
+  AfterAfterBodyPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     if (token.name == 'html') return startTagHtml(token);
     return startTagOther(token);
   }
@@ -3887,13 +3842,13 @@ class AfterAfterBodyPhase extends Phase {
   bool processEOF() => false;
 
   @override
-  Token processComment(CommentToken token) {
+  Token? processComment(CommentToken token) {
     tree.insertComment(token, tree.document);
     return null;
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return parser._inBodyPhase.processSpaceCharacters(token);
   }
 
@@ -3905,7 +3860,7 @@ class AfterAfterBodyPhase extends Phase {
   }
 
   @override
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
@@ -3926,10 +3881,10 @@ class AfterAfterBodyPhase extends Phase {
 }
 
 class AfterAfterFramesetPhase extends Phase {
-  AfterAfterFramesetPhase(parser) : super(parser);
+  AfterAfterFramesetPhase(HtmlParser parser) : super(parser);
 
   @override
-  Token processStartTag(StartTagToken token) {
+  Token? processStartTag(StartTagToken token) {
     switch (token.name) {
       case 'html':
         return startTagHtml(token);
@@ -3945,28 +3900,28 @@ class AfterAfterFramesetPhase extends Phase {
   bool processEOF() => false;
 
   @override
-  Token processComment(CommentToken token) {
+  Token? processComment(CommentToken token) {
     tree.insertComment(token, tree.document);
     return null;
   }
 
   @override
-  Token processSpaceCharacters(SpaceCharactersToken token) {
+  Token? processSpaceCharacters(SpaceCharactersToken token) {
     return parser._inBodyPhase.processSpaceCharacters(token);
   }
 
   @override
-  Token processCharacters(CharactersToken token) {
+  Token? processCharacters(CharactersToken token) {
     parser.parseError(token.span, 'expected-eof-but-got-char');
     return null;
   }
 
   @override
-  Token startTagHtml(StartTagToken token) {
+  Token? startTagHtml(StartTagToken token) {
     return parser._inBodyPhase.processStartTag(token);
   }
 
-  Token startTagNoFrames(StartTagToken token) {
+  Token? startTagNoFrames(StartTagToken token) {
     return parser._inHeadPhase.processStartTag(token);
   }
 
@@ -3976,7 +3931,7 @@ class AfterAfterFramesetPhase extends Phase {
   }
 
   @override
-  Token processEndTag(EndTagToken token) {
+  Token? processEndTag(EndTagToken token) {
     parser.parseError(
         token.span, 'expected-eof-but-got-end-tag', {'name': token.name});
     return null;
@@ -3987,33 +3942,31 @@ class AfterAfterFramesetPhase extends Phase {
 class ParseError implements SourceSpanException {
   final String errorCode;
   @override
-  final SourceSpan span;
-  final Map data;
+  final SourceSpan? span;
+  final Map? data;
 
   ParseError(this.errorCode, this.span, this.data);
 
-  int get line => span.start.line;
+  int get line => span!.start.line;
 
-  int get column => span.start.column;
+  int get column => span!.start.column;
 
-  /// Gets the human readable error message for this error. Use
-  /// [span.getLocationMessage] or [toString] to get a message including span
-  /// information. If there is a file associated with the span, both
-  /// [span.getLocationMessage] and [toString] are equivalent. Otherwise,
-  /// [span.getLocationMessage] will not show any source url information, but
-  /// [toString] will include 'ParserError:' as a prefix.
+  /// Returns the human readable error message for this error.
+  ///
+  /// Use [SourceSpan.message] or the [toString] from the [span] field to get a
+  /// message including span information
   @override
-  String get message => formatStr(errorMessages[errorCode], data);
+  String get message => formatStr(errorMessages[errorCode]!, data);
 
   @override
   String toString({color}) {
-    var res = span.message(message, color: color);
-    return span.sourceUrl == null ? 'ParserError on $res' : 'On $res';
+    final res = span!.message(message, color: color);
+    return span!.sourceUrl == null ? 'ParserError on $res' : 'On $res';
   }
 }
 
 /// Convenience function to get the pair of namespace and localName.
-Pair<String, String> getElementNameTuple(Element e) {
-  var ns = e.namespaceUri ?? Namespaces.html;
+Pair<String, String?> getElementNameTuple(Element e) {
+  final ns = e.namespaceUri ?? Namespaces.html;
   return Pair(ns, e.localName);
 }

@@ -2,14 +2,13 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:async';
 import 'dart:io';
 
 /// A function that takes a file path and returns the last modified time for
 /// the file at that path.
 typedef MockTimeCallback = DateTime Function(String path);
 
-MockTimeCallback _mockTimeCallback;
+MockTimeCallback? _mockTimeCallback;
 
 /// Overrides the default behavior for accessing a file's modification time
 /// with [callback].
@@ -22,9 +21,11 @@ void mockGetModificationTime(MockTimeCallback callback) {
 }
 
 /// Gets the modification time for the file at [path].
-Future<DateTime> modificationTime(String path) async {
-  if (_mockTimeCallback != null) {
-    return _mockTimeCallback(path);
+/// Completes with `null` if the file does not exist.
+Future<DateTime?> modificationTime(String path) async {
+  var mockTimeCallback = _mockTimeCallback;
+  if (mockTimeCallback != null) {
+    return mockTimeCallback(path);
   }
 
   final stat = await FileStat.stat(path);

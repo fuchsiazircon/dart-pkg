@@ -8,28 +8,27 @@ import 'dart:collection';
 
 /// Returns `true` if [error] is a [FileSystemException] for a missing
 /// directory.
-bool isDirectoryNotFoundException(error) {
+bool isDirectoryNotFoundException(Object error) {
   if (error is! FileSystemException) return false;
 
   // See dartbug.com/12461 and tests/standalone/io/directory_error_test.dart.
   var notFoundCode = Platform.operatingSystem == 'windows' ? 3 : 2;
-  return error.osError.errorCode == notFoundCode;
+  return error.osError?.errorCode == notFoundCode;
 }
 
 /// Returns the union of all elements in each set in [sets].
 Set<T> unionAll<T>(Iterable<Set<T>> sets) =>
     sets.fold(<T>{}, (union, set) => union.union(set));
 
-/// A stream transformer that batches all events that are sent at the same time.
-///
-/// When multiple events are synchronously added to a stream controller, the
-/// [StreamController] implementation uses [scheduleMicrotask] to schedule the
-/// asynchronous firing of each event. In order to recreate the synchronous
-/// batches, this collates all the events that are received in "nearby"
-/// microtasks.
-class BatchedStreamTransformer<T> extends StreamTransformerBase<T, List<T>> {
-  @override
-  Stream<List<T>> bind(Stream<T> input) {
+extension BatchEvents<T> on Stream<T> {
+  /// Batches all events that are sent at the same time.
+  ///
+  /// When multiple events are synchronously added to a stream controller, the
+  /// [StreamController] implementation uses [scheduleMicrotask] to schedule the
+  /// asynchronous firing of each event. In order to recreate the synchronous
+  /// batches, this collates all the events that are received in "nearby"
+  /// microtasks.
+  Stream<List<T>> batchEvents() {
     var batch = Queue<T>();
     return StreamTransformer<T, List<T>>.fromHandlers(
         handleData: (event, sink) {
@@ -48,6 +47,6 @@ class BatchedStreamTransformer<T> extends StreamTransformerBase<T, List<T>> {
         batch.clear();
       }
       sink.close();
-    }).bind(input);
+    }).bind(this);
   }
 }

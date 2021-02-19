@@ -29,7 +29,7 @@ class LocalProcessManager implements ProcessManager {
 
   @override
   Future<Process> start(
-    covariant List<Object> command, {
+    List<Object> command, {
     String? workingDirectory,
     Map<String, String>? environment,
     bool includeParentEnvironment = true,
@@ -53,7 +53,7 @@ class LocalProcessManager implements ProcessManager {
 
   @override
   Future<ProcessResult> run(
-    covariant List<Object> command, {
+    List<Object> command, {
     String? workingDirectory,
     Map<String, String>? environment,
     bool includeParentEnvironment = true,
@@ -79,7 +79,7 @@ class LocalProcessManager implements ProcessManager {
 
   @override
   ProcessResult runSync(
-    covariant List<Object> command, {
+    List<Object> command, {
     String? workingDirectory,
     Map<String, String>? environment,
     bool includeParentEnvironment = true,
@@ -105,7 +105,8 @@ class LocalProcessManager implements ProcessManager {
 
   @override
   bool canRun(covariant String executable, {String? workingDirectory}) =>
-      getExecutablePath(executable, workingDirectory) != null;
+      getExecutablePath(executable, workingDirectory, errorOnNull: false) !=
+      null;
 
   @override
   bool killPid(int pid, [ProcessSignal signal = ProcessSignal.sigterm]) {
@@ -119,7 +120,8 @@ String _getExecutable(
   if (runInShell) {
     return commandName;
   }
-  String? exe = getExecutablePath(commandName, workingDirectory);
+  String? exe =
+      getExecutablePath(commandName, workingDirectory, errorOnNull: true);
   if (exe == null) {
     throw ArgumentError('Cannot find executable for $commandName.');
   }

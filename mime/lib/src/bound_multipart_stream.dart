@@ -1,7 +1,6 @@
 // Copyright (c) 2014, the Dart project authors.  Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
-library mime.bound_multipart_stream;
 
 import 'dart:async';
 import 'dart:convert';
@@ -9,7 +8,7 @@ import 'dart:convert';
 import 'char_code.dart';
 import 'mime_shared.dart';
 
-// Bytes for '()<>@,;:\\"/[]?={} \t'.
+/// Bytes for '()<>@,;:\\"/[]?={} \t'.
 const _SEPARATORS = [
   40,
   41,
@@ -63,8 +62,8 @@ class _MimeMultipart extends MimeMultipart {
   _MimeMultipart(this.headers, this._stream);
 
   @override
-  StreamSubscription<List<int>> listen(void Function(List<int> data) onData,
-      {void Function() onDone, Function onError, bool cancelOnError}) {
+  StreamSubscription<List<int>> listen(void Function(List<int> data)? onData,
+      {void Function()? onDone, Function? onError, bool? cancelOnError}) {
     return _stream.listen(onData,
         onDone: onDone, onError: onError, cancelOnError: cancelOnError);
   }
@@ -102,48 +101,49 @@ class BoundMultipartStream {
 
   int _controllerState = _CONTROLLER_STATE_IDLE;
 
-  StreamController<MimeMultipart> _controller;
+  final _controller = StreamController<MimeMultipart>(sync: true);
 
   Stream<MimeMultipart> get stream => _controller.stream;
 
-  StreamSubscription _subscription;
+  late StreamSubscription _subscription;
 
-  StreamController<List<int>> _multipartController;
-  Map<String, String> _headers;
+  StreamController<List<int>>? _multipartController;
+  Map<String, String>? _headers;
 
   int _state = _START;
   int _boundaryIndex = 2;
 
-  // Current index in the data buffer. If index is negative then it
-  // is the index into the artificial prefix of the boundary string.
-  int _index;
-  List<int> _buffer;
+  /// Current index into [_buffer].
+  ///
+  /// If index is negative then it is the index into the artificial prefix of
+  /// the boundary string.
+  int _index = 0;
+  List<int> _buffer = _placeholderBuffer;
 
   BoundMultipartStream(this._boundary, Stream<List<int>> stream) {
-    _controller = StreamController(
-        sync: true,
-        onPause: _pauseStream,
-        onResume: _resumeStream,
-        onCancel: () {
-          _controllerState = _CONTROLLER_STATE_CANCELED;
-          _tryPropagateControllerState();
-        },
-        onListen: () {
-          _controllerState = _CONTROLLER_STATE_ACTIVE;
-          _subscription = stream.listen((data) {
-            assert(_buffer == null);
-            _subscription.pause();
-            _buffer = data;
-            _index = 0;
-            _parse();
-          }, onDone: () {
-            if (_state != _DONE) {
-              _controller
-                  .addError(MimeMultipartException('Bad multipart ending'));
-            }
-            _controller.close();
-          }, onError: _controller.addError);
-        });
+    _controller
+      ..onPause = _pauseStream
+      ..onResume = _resumeStream
+      ..onCancel = () {
+        _controllerState = _CONTROLLER_STATE_CANCELED;
+        _tryPropagateControllerState();
+      }
+      ..onListen = () {
+        _controllerState = _CONTROLLER_STATE_ACTIVE;
+        _subscription = stream.listen((data) {
+          assert(_buffer == _placeholderBuffer);
+          _subscription.pause();
+          _buffer = data;
+          _index = 0;
+          _parse();
+        }, onDone: () {
+          if (_state != _DONE) {
+            _controller
+                .addError(MimeMultipartException('Bad multipart ending'));
+          }
+          _controller.close();
+        }, onError: _controller.addError);
+      };
   }
 
   void _resumeStream() {
@@ -177,12 +177,15 @@ class BoundMultipartStream {
 
   void _parse() {
     // Number of boundary bytes to artificially place before the supplied data.
-    var boundaryPrefix = 0;
+    // The data to parse might be 'artificially' prefixed with a
+    // partial match of the boundary.
+    var boundaryPrefix = _boundaryIndex;
     // Position where content starts. Will be null if no known content
     // start exists. Will be negative of the content starts in the
     // boundary prefix. Will be zero or position if the content starts
     // in the current buffer.
-    int contentStartIndex;
+    var contentStartIndex =
+        _state == _CONTENT && _boundaryIndex == 0 ? 0 : null;
 
     // Function to report content data for the current part. The data
     // reported is from the current content start index up til the
@@ -190,38 +193,25 @@ class BoundMultipartStream {
     // prefix of the boundary both the content start index and index
     // can be negative.
     void reportData() {
-      if (contentStartIndex < 0) {
+      if (contentStartIndex! < 0) {
         var contentLength = boundaryPrefix + _index - _boundaryIndex;
         if (contentLength <= boundaryPrefix) {
-          _multipartController.add(_boundary.sublist(0, contentLength));
+          _multipartController!.add(_boundary.sublist(0, contentLength));
         } else {
-          _multipartController.add(_boundary.sublist(0, boundaryPrefix));
-          _multipartController
+          _multipartController!.add(_boundary.sublist(0, boundaryPrefix));
+          _multipartController!
               .add(_buffer.sublist(0, contentLength - boundaryPrefix));
         }
       } else {
         var contentEndIndex = _index - _boundaryIndex;
-        _multipartController
+        _multipartController!
             .add(_buffer.sublist(contentStartIndex, contentEndIndex));
       }
     }
 
-    if (_state == _CONTENT && _boundaryIndex == 0) {
-      contentStartIndex = 0;
-    } else {
-      contentStartIndex = null;
-    }
-    // The data to parse might be 'artificially' prefixed with a
-    // partial match of the boundary.
-    boundaryPrefix = _boundaryIndex;
-
-    while ((_index < _buffer.length) && _state != _FAIL && _state != _DONE) {
-      int byte;
-      if (_index < 0) {
-        byte = _boundary[boundaryPrefix + _index];
-      } else {
-        byte = _buffer[_index];
-      }
+    while (_index < _buffer.length && _state != _FAIL && _state != _DONE) {
+      var byte =
+          _index < 0 ? _boundary[boundaryPrefix + _index] : _buffer[_index];
       switch (_state) {
         case _START:
           if (byte == _boundary[_boundaryIndex]) {
@@ -249,8 +239,8 @@ class BoundMultipartStream {
 
         case _BOUNDARY_END:
           _expectByteValue(byte, CharCode.LF);
+          _multipartController?.close();
           if (_multipartController != null) {
-            _multipartController.close();
             _multipartController = null;
             _tryPropagateControllerState();
           }
@@ -308,7 +298,7 @@ class BoundMultipartStream {
           } else {
             var headerField = utf8.decode(_headerField);
             var headerValue = utf8.decode(_headerValue);
-            _headers[headerField.toLowerCase()] = headerValue;
+            _headers![headerField.toLowerCase()] = headerValue;
             _headerField.clear();
             _headerValue.clear();
             if (byte == CharCode.CR) {
@@ -331,7 +321,7 @@ class BoundMultipartStream {
               onPause: _subscription.pause,
               onResume: _subscription.resume);
           _controller
-              .add(_MimeMultipart(_headers, _multipartController.stream));
+              .add(_MimeMultipart(_headers!, _multipartController!.stream));
           _headers = null;
           _state = _CONTENT;
           contentStartIndex = _index + 1;
@@ -346,7 +336,7 @@ class BoundMultipartStream {
                 reportData();
                 _index--;
               }
-              _multipartController.close();
+              _multipartController!.close();
               _multipartController = null;
               _tryPropagateControllerState();
               _boundaryIndex = 0;
@@ -375,8 +365,8 @@ class BoundMultipartStream {
 
         case _LAST_BOUNDARY_END:
           _expectByteValue(byte, CharCode.LF);
+          _multipartController?.close();
           if (_multipartController != null) {
-            _multipartController.close();
             _multipartController = null;
             _tryPropagateControllerState();
           }
@@ -400,9 +390,12 @@ class BoundMultipartStream {
 
     // Resume if at end.
     if (_index == _buffer.length) {
-      _buffer = null;
-      _index = null;
+      _buffer = _placeholderBuffer;
+      _index = 0;
       _subscription.resume();
     }
   }
 }
+
+// Used as a placeholder instead of having a nullable buffer.
+const _placeholderBuffer = <int>[];

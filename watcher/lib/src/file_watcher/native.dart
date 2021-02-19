@@ -33,7 +33,7 @@ class _NativeFileWatcher implements FileWatcher, ManuallyClosedWatcher {
   Future get ready => _readyCompleter.future;
   final _readyCompleter = Completer();
 
-  StreamSubscription _subscription;
+  StreamSubscription? _subscription;
 
   _NativeFileWatcher(this.path) {
     _listen();
@@ -47,7 +47,7 @@ class _NativeFileWatcher implements FileWatcher, ManuallyClosedWatcher {
     // Batch the events together so that we can dedup them.
     _subscription = File(path)
         .watch()
-        .transform(BatchedStreamTransformer<FileSystemEvent>())
+        .batchEvents()
         .listen(_onBatch, onError: _eventsController.addError, onDone: _onDone);
   }
 

@@ -10,7 +10,7 @@ import 'dart:typed_data';
 import '../utils.dart';
 
 /// The canonical instance of [HexDecoder].
-const hexDecoder = const HexDecoder._();
+const hexDecoder = HexDecoder._();
 
 /// A converter that decodes hexadecimal strings into byte arrays.
 ///
@@ -22,17 +22,17 @@ class HexDecoder extends Converter<String, List<int>> {
 
   List<int> convert(String string) {
     if (!string.length.isEven) {
-      throw new FormatException(
+      throw FormatException(
           "Invalid input length, must be even.", string, string.length);
     }
 
-    var bytes = new Uint8List(string.length ~/ 2);
+    var bytes = Uint8List(string.length ~/ 2);
     _decode(string.codeUnits, 0, string.length, bytes, 0);
     return bytes;
   }
 
   StringConversionSink startChunkedConversion(Sink<List<int>> sink) =>
-      new _HexDecoderSink(sink);
+      _HexDecoderSink(sink);
 }
 
 /// A conversion sink for chunked hexadecimal decoding.
@@ -45,7 +45,7 @@ class _HexDecoderSink extends StringConversionSinkBase {
   /// This will be non-`null` if the most recent string had an odd number of
   /// hexadecimal digits. Since it's the most significant digit, it's always a
   /// multiple of 16.
-  int _lastDigit;
+  int? _lastDigit;
 
   _HexDecoderSink(this._sink);
 
@@ -61,12 +61,12 @@ class _HexDecoderSink extends StringConversionSinkBase {
     Uint8List bytes;
     int bytesStart;
     if (_lastDigit == null) {
-      bytes = new Uint8List((end - start) ~/ 2);
+      bytes = Uint8List((end - start) ~/ 2);
       bytesStart = 0;
     } else {
       var hexPairs = (end - start - 1) ~/ 2;
-      bytes = new Uint8List(1 + hexPairs);
-      bytes[0] = _lastDigit + digitForCodeUnit(codeUnits, start);
+      bytes = Uint8List(1 + hexPairs);
+      bytes[0] = _lastDigit! + digitForCodeUnit(codeUnits, start);
       start++;
       bytesStart = 1;
     }
@@ -78,15 +78,15 @@ class _HexDecoderSink extends StringConversionSinkBase {
   }
 
   ByteConversionSink asUtf8Sink(bool allowMalformed) =>
-      new _HexDecoderByteSink(_sink);
+      _HexDecoderByteSink(_sink);
 
   void close() => _close();
 
   /// Like [close], but includes [string] and [index] in the [FormatException]
   /// if one is thrown.
-  void _close([String string, int index]) {
+  void _close([String? string, int? index]) {
     if (_lastDigit != null) {
-      throw new FormatException(
+      throw FormatException(
           "Input ended with incomplete encoded byte.", string, index);
     }
 
@@ -104,7 +104,7 @@ class _HexDecoderByteSink extends ByteConversionSinkBase {
   /// This will be non-`null` if the most recent string had an odd number of
   /// hexadecimal digits. Since it's the most significant digit, it's always a
   /// multiple of 16.
-  int _lastDigit;
+  int? _lastDigit;
 
   _HexDecoderByteSink(this._sink);
 
@@ -121,12 +121,12 @@ class _HexDecoderByteSink extends ByteConversionSinkBase {
     Uint8List bytes;
     int bytesStart;
     if (_lastDigit == null) {
-      bytes = new Uint8List((end - start) ~/ 2);
+      bytes = Uint8List((end - start) ~/ 2);
       bytesStart = 0;
     } else {
       var hexPairs = (end - start - 1) ~/ 2;
-      bytes = new Uint8List(1 + hexPairs);
-      bytes[0] = _lastDigit + digitForCodeUnit(chunk, start);
+      bytes = Uint8List(1 + hexPairs);
+      bytes[0] = _lastDigit! + digitForCodeUnit(chunk, start);
       start++;
       bytesStart = 1;
     }
@@ -141,9 +141,9 @@ class _HexDecoderByteSink extends ByteConversionSinkBase {
 
   /// Like [close], but includes [chunk] and [index] in the [FormatException]
   /// if one is thrown.
-  void _close([List<int> chunk, int index]) {
+  void _close([List<int>? chunk, int? index]) {
     if (_lastDigit != null) {
-      throw new FormatException(
+      throw FormatException(
           "Input ended with incomplete encoded byte.", chunk, index);
     }
 
@@ -158,7 +158,7 @@ class _HexDecoderByteSink extends ByteConversionSinkBase {
 ///
 /// If there's a leftover digit at the end of the decoding, this returns that
 /// digit. Otherwise it returns `null`.
-int _decode(List<int> codeUnits, int sourceStart, int sourceEnd,
+int? _decode(List<int> codeUnits, int sourceStart, int sourceEnd,
     List<int> destination, int destinationStart) {
   var destinationIndex = destinationStart;
   for (var i = sourceStart; i < sourceEnd - 1; i += 2) {

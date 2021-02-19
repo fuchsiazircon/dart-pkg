@@ -87,7 +87,7 @@
       "rootUri": "./checked_yaml/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "cli_util", 
       "packageUri": "lib/", 
       "rootUri": "./cli_util/"
@@ -117,7 +117,7 @@
       "rootUri": "./completion/"
     }, 
     {
-      "languageVersion": "1.17", 
+      "languageVersion": "2.12", 
       "name": "convert", 
       "packageUri": "lib/", 
       "rootUri": "./convert/"
@@ -135,7 +135,7 @@
       "rootUri": "./crypto/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.12", 
       "name": "csslib", 
       "packageUri": "lib/", 
       "rootUri": "./csslib/"
@@ -261,7 +261,7 @@
       "rootUri": "./gcloud/"
     }, 
     {
-      "languageVersion": "2.1", 
+      "languageVersion": "2.12", 
       "name": "glob", 
       "packageUri": "lib/", 
       "rootUri": "./glob/"
@@ -285,7 +285,7 @@
       "rootUri": "./grpc/"
     }, 
     {
-      "languageVersion": "2.3", 
+      "languageVersion": "2.12", 
       "name": "html", 
       "packageUri": "lib/", 
       "rootUri": "./html/"
@@ -393,7 +393,7 @@
       "rootUri": "./meta/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "mime", 
       "packageUri": "lib/", 
       "rootUri": "./mime/"
@@ -427,18 +427,6 @@
       "name": "nested", 
       "packageUri": "lib/", 
       "rootUri": "./nested/"
-    }, 
-    {
-      "languageVersion": "2.9", 
-      "name": "node_interop", 
-      "packageUri": "lib/", 
-      "rootUri": "./node_interop/"
-    }, 
-    {
-      "languageVersion": "2.2", 
-      "name": "node_io", 
-      "packageUri": "lib/", 
-      "rootUri": "./node_io/"
     }, 
     {
       "languageVersion": "1.24", 
@@ -711,7 +699,7 @@
       "rootUri": "./vm_snapshot_analysis/"
     }, 
     {
-      "languageVersion": "2.2", 
+      "languageVersion": "2.12", 
       "name": "watcher", 
       "packageUri": "lib/", 
       "rootUri": "./watcher/"
@@ -747,7 +735,7 @@
       "rootUri": "./xml/"
     }, 
     {
-      "languageVersion": "2.4", 
+      "languageVersion": "2.12", 
       "name": "yaml", 
       "packageUri": "lib/", 
       "rootUri": "./yaml/"

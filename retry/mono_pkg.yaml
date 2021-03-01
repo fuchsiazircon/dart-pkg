@@ -1,8 +1,8 @@
 dart:
-- stable
+  - beta
 stages:
-- analyze:
-  - dartanalyzer
-  - dartfmt
-- tests:
-  - test
+  - analyze:
+      - dartanalyzer
+      - dartfmt
+  - tests:
+      - test

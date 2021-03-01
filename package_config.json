@@ -525,7 +525,7 @@
       "rootUri": "./quiver/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "retry", 
       "packageUri": "lib/", 
       "rootUri": "./retry/"

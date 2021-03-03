@@ -723,7 +723,7 @@
       "rootUri": "./webkit_inspection_protocol/"
     }, 
     {
-      "languageVersion": "2.7", 
+      "languageVersion": "2.12", 
       "name": "webview_flutter", 
       "packageUri": "lib/", 
       "rootUri": "./webview_flutter/"

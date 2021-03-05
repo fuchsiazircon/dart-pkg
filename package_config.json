@@ -195,7 +195,7 @@
       "rootUri": "./fake_async/"
     }, 
     {
-      "languageVersion": "2.6", 
+      "languageVersion": "2.12", 
       "name": "ffi", 
       "packageUri": "lib/", 
       "rootUri": "./ffi/"

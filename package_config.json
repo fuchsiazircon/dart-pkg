@@ -333,7 +333,7 @@
       "rootUri": "./intl/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "io", 
       "packageUri": "lib/", 
       "rootUri": "./io/"
@@ -411,7 +411,7 @@
       "rootUri": "./multicast_dns/"
     }, 
     {
-      "languageVersion": "2.0", 
+      "languageVersion": "2.12", 
       "name": "mustache_template", 
       "packageUri": "lib/", 
       "rootUri": "./mustache_template/"

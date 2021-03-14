@@ -1,3 +1,16 @@
+## 3.1.2
+
+* Added the ability to override the timestamp encoded in a Zip file.
+
+## 3.1.1
+
+* Fix zip encoder so that zip files created on Windows will open correctly on Linux.
+
+## 3.1.0-dev
+
+* Added `const` constructors to `ZLibDecoder`, `ZLibEncoder`, and 
+  `ZLibDecoderBase`.
+
 ## 3.0.0 - February 3, 2021
 
 * Stable release supporting null safety.

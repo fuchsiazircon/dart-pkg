@@ -1,7 +1,7 @@
 Contains utilities for the Dart VM's `dart:io`.
 
 [![pub package](https://img.shields.io/pub/v/io.svg)](https://pub.dev/packages/io)
-[![Build Status](https://travis-ci.org/dart-lang/io.svg?branch=master)](https://travis-ci.org/dart-lang/io)
+[![ci](https://github.com/dart-lang/io/workflows/ci/badge.svg?branch=master)](https://github.com/dart-lang/io/actions?query=branch%3Amaster)
 
 ## Usage - `io.dart`
 
@@ -26,26 +26,26 @@ A higher-level service for spawning and communicating with processes.
 
 ```dart
 /// Runs `dartfmt` commands and `pub publish`.
-Future<Null> main() async {
-  final manager = new ProcessManager();
-  
+Future<void> main() async {
+  final manager = ProcessManager();
+
   // Runs dartfmt --version and outputs the result via stdout.
   print('Running dartfmt --version');
   var spawn = await manager.spawn('dartfmt', ['--version']);
   await spawn.exitCode;
-  
+
   // Runs dartfmt -n . and outputs the result via stdout.
   print('Running dartfmt -n .');
   spawn = await manager.spawn('dartfmt', ['-n', '.']);
   await spawn.exitCode;
-  
+
   // Runs pub publish. Upon hitting a blocking stdin state, you may directly
   // output to the processes's stdin via your own, similar to how a bash or
   // shell script would spawn a process.
   print('Running pub publish');
   spawn = await manager.spawn('pub', ['publish']);
   await spawn.exitCode;
-  
+
   // Closes stdin for the entire program.
   await sharedStdIn.terminate();
 }

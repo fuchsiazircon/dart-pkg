@@ -10,10 +10,10 @@ dart_library("shelf_static") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/convert",
-    "//third_party/dart-pkg/pub/mime",
     "//third_party/dart-pkg/pub/http_parser",
+    "//third_party/dart-pkg/pub/mime",
+    "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/shelf",
   ]
 

@@ -11,9 +11,9 @@ dart_library("built_value") {
 
   deps = [
     "//third_party/dart-pkg/pub/built_collection",
-    "//third_party/dart-pkg/pub/quiver",
-    "//third_party/dart-pkg/pub/fixnum",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/fixnum",
+    "//third_party/dart-pkg/pub/quiver",
   ]
 
   sources = [

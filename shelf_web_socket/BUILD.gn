@@ -10,9 +10,9 @@ dart_library("shelf_web_socket") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/web_socket_channel",
     "//third_party/dart-pkg/pub/shelf",
     "//third_party/dart-pkg/pub/stream_channel",
+    "//third_party/dart-pkg/pub/web_socket_channel",
   ]
 
   sources = [

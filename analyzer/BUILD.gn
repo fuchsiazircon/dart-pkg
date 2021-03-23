@@ -10,20 +10,20 @@ dart_library("analyzer") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/convert",
-    "//third_party/dart-pkg/pub/args",
-    "//third_party/dart-pkg/pub/pub_semver",
-    "//third_party/dart-pkg/pub/cli_util",
-    "//third_party/dart-pkg/pub/glob",
-    "//third_party/dart-pkg/pub/package_config",
     "//third_party/dart-pkg/pub/_fe_analyzer_shared",
-    "//third_party/dart-pkg/pub/crypto",
+    "//third_party/dart-pkg/pub/args",
+    "//third_party/dart-pkg/pub/cli_util",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/convert",
+    "//third_party/dart-pkg/pub/crypto",
+    "//third_party/dart-pkg/pub/glob",
+    "//third_party/dart-pkg/pub/meta",
+    "//third_party/dart-pkg/pub/package_config",
+    "//third_party/dart-pkg/pub/path",
+    "//third_party/dart-pkg/pub/pub_semver",
+    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/watcher",
     "//third_party/dart-pkg/pub/yaml",
-    "//third_party/dart-pkg/pub/meta",
-    "//third_party/dart-pkg/pub/path",
-    "//third_party/dart-pkg/pub/source_span",
   ]
 
   sources = [

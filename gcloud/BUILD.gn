@@ -10,10 +10,10 @@ dart_library("gcloud") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/googleapis",
-    "//third_party/dart-pkg/pub/meta",
-    "//third_party/dart-pkg/pub/http",
     "//third_party/dart-pkg/pub/_discoveryapis_commons",
+    "//third_party/dart-pkg/pub/googleapis",
+    "//third_party/dart-pkg/pub/http",
+    "//third_party/dart-pkg/pub/meta",
   ]
 
   sources = [

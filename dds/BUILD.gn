@@ -10,17 +10,17 @@ dart_library("dds") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/pedantic",
-    "//third_party/dart-pkg/pub/shelf_web_socket",
-    "//third_party/dart-pkg/pub/web_socket_channel",
-    "//third_party/dart-pkg/pub/shelf",
-    "//third_party/dart-pkg/pub/meta",
-    "//third_party/dart-pkg/pub/vm_service",
-    "//third_party/dart-pkg/pub/shelf_proxy",
-    "//third_party/dart-pkg/pub/json_rpc_2",
-    "//third_party/dart-pkg/pub/sse",
     "//third_party/dart-pkg/pub/async",
+    "//third_party/dart-pkg/pub/json_rpc_2",
+    "//third_party/dart-pkg/pub/meta",
+    "//third_party/dart-pkg/pub/pedantic",
+    "//third_party/dart-pkg/pub/shelf",
+    "//third_party/dart-pkg/pub/shelf_proxy",
+    "//third_party/dart-pkg/pub/shelf_web_socket",
+    "//third_party/dart-pkg/pub/sse",
     "//third_party/dart-pkg/pub/stream_channel",
+    "//third_party/dart-pkg/pub/vm_service",
+    "//third_party/dart-pkg/pub/web_socket_channel",
   ]
 
   sources = [

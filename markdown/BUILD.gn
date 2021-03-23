@@ -11,8 +11,8 @@ dart_library("markdown") {
 
   deps = [
     "//third_party/dart-pkg/pub/args",
-    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/charcode",
+    "//third_party/dart-pkg/pub/meta",
   ]
 
   sources = [

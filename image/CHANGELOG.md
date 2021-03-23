@@ -1,3 +1,9 @@
+## 3.0.2
+
+- Dithering support for GIF encoder.
+- Fix PNGEncoder issue if addFrame is called directly instead than encodeImage or encodeAnimation.
+- Optimization for drawImage.
+
 ## 3.0.1
 
 - Improve NeuralQuantizer to fix issue encoding small GIF images.

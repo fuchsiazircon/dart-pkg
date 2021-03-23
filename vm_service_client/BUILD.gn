@@ -10,14 +10,14 @@ dart_library("vm_service_client") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/stack_trace",
-    "//third_party/dart-pkg/pub/pub_semver",
-    "//third_party/dart-pkg/pub/web_socket_channel",
+    "//third_party/dart-pkg/pub/async",
     "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/json_rpc_2",
-    "//third_party/dart-pkg/pub/async",
-    "//third_party/dart-pkg/pub/stream_channel",
+    "//third_party/dart-pkg/pub/pub_semver",
     "//third_party/dart-pkg/pub/source_span",
+    "//third_party/dart-pkg/pub/stack_trace",
+    "//third_party/dart-pkg/pub/stream_channel",
+    "//third_party/dart-pkg/pub/web_socket_channel",
   ]
 
   sources = [

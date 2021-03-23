@@ -10,9 +10,9 @@ dart_library("xml") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/petitparser",
-    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/meta",
+    "//third_party/dart-pkg/pub/petitparser",
   ]
 
   sources = [

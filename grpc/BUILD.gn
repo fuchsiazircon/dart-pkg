@@ -11,8 +11,8 @@ dart_library("grpc") {
 
   deps = [
     "//third_party/dart-pkg/pub/async",
-    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/googleapis_auth",
+    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/http",
     "//third_party/dart-pkg/pub/http2",
   ]

@@ -10,15 +10,15 @@ dart_library("source_gen") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/pedantic",
-    "//third_party/dart-pkg/pub/async",
-    "//third_party/dart-pkg/pub/glob",
     "//third_party/dart-pkg/pub/analyzer",
-    "//third_party/dart-pkg/pub/meta",
+    "//third_party/dart-pkg/pub/async",
     "//third_party/dart-pkg/pub/build",
-    "//third_party/dart-pkg/pub/path",
-    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/dart_style",
+    "//third_party/dart-pkg/pub/glob",
+    "//third_party/dart-pkg/pub/meta",
+    "//third_party/dart-pkg/pub/path",
+    "//third_party/dart-pkg/pub/pedantic",
+    "//third_party/dart-pkg/pub/source_span",
   ]
 
   sources = [

@@ -5,9 +5,9 @@ import '../context/failure.dart';
 import '../context/result.dart';
 import '../context/success.dart';
 
-/// Abstract base class of all parsers.
+/// Abstract base class of all parsers that produce a parse result of type [R].
 @optionalTypeArgs
-abstract class Parser<T> {
+abstract class Parser<R> {
   Parser();
 
   /// Primitive method doing the actual parsing.
@@ -16,7 +16,7 @@ abstract class Parser<T> {
   /// parser specific logic. The methods takes a parse [context] and
   /// returns the resulting context, which is either a [Success] or
   /// [Failure] context.
-  Result<T> parseOn(Context context);
+  Result<R> parseOn(Context context);
 
   /// Primitive method doing the actual parsing.
   ///
@@ -47,12 +47,13 @@ abstract class Parser<T> {
   /// Similarly, `letter().plus().parse('123')` results in an instance of
   /// [Failure], where [Context.position] is `0` and [Failure.message] is
   /// ['letter expected'].
-  Result<T> parse(String input) => parseOn(Context(input, 0));
+  @nonVirtual
+  Result<R> parse(String input) => parseOn(Context(input, 0));
 
   /// Returns a shallow copy of the receiver.
   ///
   /// Override this method in all subclasses, return its own type.
-  Parser<T> copy();
+  Parser<R> copy();
 
   /// Recursively tests for structural equality of two parsers.
   ///
@@ -83,7 +84,7 @@ abstract class Parser<T> {
   /// Normally this method does not need to be overridden, as this method works
   /// generically on the returned [Parser.children].
   @protected
-  @mustCallSuper
+  @nonVirtual
   bool hasEqualChildren(covariant Parser other, Set<Parser> seen) {
     final thisChildren = children, otherChildren = other.children;
     if (thisChildren.length != otherChildren.length) {
@@ -125,7 +126,14 @@ abstract class Parser<T> {
   ///
   /// Override this method and [Parser.children] in all subclasses that
   /// reference other parsers.
-  void replace(Parser source, Parser target) {
-    // no children, nothing to do
-  }
+  @mustCallSuper
+  void replace(Parser source, Parser target) {}
+
+  /// Internal helper to capture the generic type [R] of the parse result from
+  /// extension methods. This makes it possible to wrap the parser without
+  /// loosing type information.
+  @internal
+  @nonVirtual
+  T captureResultGeneric<T>(T Function<R>(Parser<R> self) callback) =>
+      callback<R>(this);
 }

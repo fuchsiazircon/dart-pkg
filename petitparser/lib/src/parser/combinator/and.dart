@@ -16,16 +16,16 @@ extension AndParserExtension<T> on Parser<T> {
 
 /// The and-predicate, a parser that succeeds whenever its delegate does, but
 /// does not consume the input stream [Parr 1994, 1995].
-class AndParser<T> extends DelegateParser<T> {
-  AndParser(Parser delegate) : super(delegate);
+class AndParser<R> extends DelegateParser<R, R> {
+  AndParser(Parser<R> delegate) : super(delegate);
 
   @override
-  Result<T> parseOn(Context context) {
+  Result<R> parseOn(Context context) {
     final result = delegate.parseOn(context);
     if (result.isSuccess) {
       return context.success(result.value);
     } else {
-      return result as Result<T>;
+      return result;
     }
   }
 
@@ -36,5 +36,5 @@ class AndParser<T> extends DelegateParser<T> {
   }
 
   @override
-  AndParser<T> copy() => AndParser<T>(delegate);
+  AndParser<R> copy() => AndParser<R>(delegate);
 }

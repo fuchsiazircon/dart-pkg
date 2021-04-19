@@ -9,10 +9,8 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/resolver/variance.dart';
 import 'package:analyzer/src/summary2/function_type_builder.dart';
-import 'package:analyzer/src/summary2/lazy_ast.dart';
 import 'package:analyzer/src/summary2/link.dart';
 import 'package:analyzer/src/summary2/named_type_builder.dart';
-import 'package:meta/meta.dart';
 
 class VarianceBuilder {
   final Set<TypeAlias> _pending = Set.identity();
@@ -21,8 +19,10 @@ class VarianceBuilder {
   void perform(Linker linker) {
     for (var builder in linker.builders.values) {
       for (var unitContext in builder.context.units) {
-        for (var node in unitContext.unit.declarations) {
-          if (node is FunctionTypeAlias || node is GenericTypeAlias) {
+        for (var node in unitContext.unit!.declarations) {
+          if (node is FunctionTypeAlias) {
+            _pending.add(node);
+          } else if (node is GenericTypeAlias) {
             _pending.add(node);
           }
         }
@@ -31,7 +31,7 @@ class VarianceBuilder {
 
     for (var builder in linker.builders.values) {
       for (var unitContext in builder.context.units) {
-        for (var node in unitContext.unit.declarations) {
+        for (var node in unitContext.unit!.declarations) {
           if (node is ClassTypeAlias) {
             _typeParameters(node.typeParameters);
           } else if (node is ClassDeclaration) {
@@ -48,7 +48,7 @@ class VarianceBuilder {
     }
   }
 
-  Variance _compute(TypeParameterElement variable, DartType type) {
+  Variance _compute(TypeParameterElement variable, DartType? type) {
     if (type is TypeParameterType) {
       var element = type.element;
       if (element is TypeParameterElement) {
@@ -60,33 +60,34 @@ class VarianceBuilder {
       }
     } else if (type is NamedTypeBuilder) {
       var element = type.element;
+      var arguments = type.arguments;
       if (element is ClassElement) {
         var result = Variance.unrelated;
-        if (type.arguments.isNotEmpty) {
+        if (arguments.isNotEmpty) {
           var parameters = element.typeParameters;
-          for (int i = 0; i < type.arguments.length; ++i) {
+          for (var i = 0; i < arguments.length && i < parameters.length; i++) {
             var parameter = parameters[i] as TypeParameterElementImpl;
             result = result.meet(
               parameter.variance.combine(
-                _compute(variable, type.arguments[i]),
+                _compute(variable, arguments[i]),
               ),
             );
           }
         }
         return result;
-      } else if (element is FunctionTypeAliasElementImpl) {
-        _functionTypeAliasElement(element);
+      } else if (element is TypeAliasElementImpl) {
+        _typeAliasElement(element);
 
         var result = Variance.unrelated;
 
-        if (type.arguments.isNotEmpty) {
+        if (arguments.isNotEmpty) {
           var parameters = element.typeParameters;
-          for (var i = 0; i < type.arguments.length; ++i) {
+          for (var i = 0; i < arguments.length && i < parameters.length; i++) {
             var parameter = parameters[i] as TypeParameterElementImpl;
             var parameterVariance = parameter.variance;
             result = result.meet(
               parameterVariance.combine(
-                _compute(variable, type.arguments[i]),
+                _compute(variable, arguments[i]),
               ),
             );
           }
@@ -106,17 +107,15 @@ class VarianceBuilder {
 
   Variance _computeFunctionType(
     TypeParameterElement variable, {
-    @required DartType returnType,
-    @required List<TypeParameterElement> typeFormals,
-    @required List<ParameterElement> parameters,
+    required DartType? returnType,
+    required List<TypeParameterElement>? typeFormals,
+    required List<ParameterElement> parameters,
   }) {
     var result = Variance.unrelated;
 
-    if (result != null) {
-      result = result.meet(
-        _compute(variable, returnType),
-      );
-    }
+    result = result.meet(
+      _compute(variable, returnType),
+    );
 
     // If [variable] is referenced in a bound at all, it makes the
     // variance of [variable] in the entire type invariant.
@@ -149,7 +148,7 @@ class VarianceBuilder {
     // Recursion detected, recover.
     if (_visit.contains(node)) {
       for (var parameter in parameterList.typeParameters) {
-        LazyAst.setVariance(parameter, Variance.covariant);
+        _setVariance(parameter, Variance.covariant);
       }
       return;
     }
@@ -163,7 +162,7 @@ class VarianceBuilder {
     try {
       for (var parameter in parameterList.typeParameters) {
         var variance = _computeFunctionType(
-          parameter.declaredElement,
+          parameter.declaredElement!,
           returnType: node.returnType?.type,
           typeFormals: null,
           parameters: FunctionTypeBuilder.getParameters(
@@ -171,21 +170,10 @@ class VarianceBuilder {
             node.parameters,
           ),
         );
-        LazyAst.setVariance(parameter, variance);
+        _setVariance(parameter, variance);
       }
     } finally {
       _visit.remove(node);
-    }
-  }
-
-  void _functionTypeAliasElement(FunctionTypeAliasElementImpl element) {
-    var node = element.linkedNode;
-    if (node is GenericTypeAlias) {
-      _genericTypeAlias(node);
-    } else if (node is FunctionTypeAlias) {
-      _functionTypeAlias(node);
-    } else {
-      throw UnimplementedError('(${node.runtimeType}) $node');
     }
   }
 
@@ -198,7 +186,7 @@ class VarianceBuilder {
     // Recursion detected, recover.
     if (_visit.contains(node)) {
       for (var parameter in parameterList.typeParameters) {
-        LazyAst.setVariance(parameter, Variance.covariant);
+        _setVariance(parameter, Variance.covariant);
       }
       return;
     }
@@ -208,27 +196,38 @@ class VarianceBuilder {
       return;
     }
 
-    var type = node.functionType?.type;
+    var type = node.type.type;
 
     // Not a function type, recover.
     if (type == null) {
       for (var parameter in parameterList.typeParameters) {
-        LazyAst.setVariance(parameter, Variance.covariant);
+        _setVariance(parameter, Variance.covariant);
       }
     }
 
     _visit.add(node);
     try {
       for (var parameter in parameterList.typeParameters) {
-        var variance = _compute(parameter.declaredElement, type);
-        LazyAst.setVariance(parameter, variance);
+        var variance = _compute(parameter.declaredElement!, type);
+        _setVariance(parameter, variance);
       }
     } finally {
       _visit.remove(node);
     }
   }
 
-  void _typeParameters(TypeParameterList parameterList) {
+  void _typeAliasElement(TypeAliasElementImpl element) {
+    var node = element.linkedNode;
+    if (node is GenericTypeAlias) {
+      _genericTypeAlias(node);
+    } else if (node is FunctionTypeAlias) {
+      _functionTypeAlias(node);
+    } else {
+      throw UnimplementedError('(${node.runtimeType}) $node');
+    }
+  }
+
+  void _typeParameters(TypeParameterList? parameterList) {
     if (parameterList == null) {
       return;
     }
@@ -238,8 +237,13 @@ class VarianceBuilder {
       var varianceKeyword = parameterImpl.varianceKeyword;
       if (varianceKeyword != null) {
         var variance = Variance.fromKeywordString(varianceKeyword.lexeme);
-        LazyAst.setVariance(parameter, variance);
+        _setVariance(parameter, variance);
       }
     }
+  }
+
+  static void _setVariance(TypeParameter node, Variance variance) {
+    var element = node.declaredElement as TypeParameterElementImpl;
+    element.variance = variance;
   }
 }

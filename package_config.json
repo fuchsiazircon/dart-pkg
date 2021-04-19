@@ -9,13 +9,21 @@
       "rootUri": "./_discoveryapis_commons/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.2",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "_fe_analyzer_shared",
       "packageUri": "lib/",
       "rootUri": "./_fe_analyzer_shared/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.7",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "analyzer",
       "packageUri": "lib/",
       "rootUri": "./analyzer/"
@@ -27,7 +35,11 @@
       "rootUri": "./archive/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.3",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "args",
       "packageUri": "lib/",
       "rootUri": "./args/"
@@ -51,7 +63,11 @@
       "rootUri": "./browser_launcher/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.9",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "build",
       "packageUri": "lib/",
       "rootUri": "./build/"
@@ -111,7 +127,11 @@
       "rootUri": "./collection/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.3",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "completion",
       "packageUri": "lib/",
       "rootUri": "./completion/"
@@ -123,7 +143,11 @@
       "rootUri": "./convert/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.7",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "coverage",
       "packageUri": "lib/",
       "rootUri": "./coverage/"
@@ -141,6 +165,7 @@
       "rootUri": "./csslib/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
       "name": "dart2_constant",
       "packageUri": "lib/",
@@ -148,12 +173,19 @@
     },
     {
       "languageVersion": "2.9",
+=======
+      "languageVersion": "2.11",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "dart_style",
       "packageUri": "lib/",
       "rootUri": "./dart_style/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.6",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "dds",
       "packageUri": "lib/",
       "rootUri": "./dds/"
@@ -177,7 +209,11 @@
       "rootUri": "./devtools_shared/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.10",
+=======
+      "languageVersion": "2.13",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "dwds",
       "packageUri": "lib/",
       "rootUri": "./dwds/"
@@ -206,12 +242,15 @@
       "packageUri": "lib/",
       "rootUri": "./file/"
     },
+<<<<<<< HEAD
     {
       "languageVersion": "2.1",
       "name": "file_testing",
       "packageUri": "lib/",
       "rootUri": "./file_testing/"
     },
+=======
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
     {
       "languageVersion": "2.1",
       "name": "fixnum",
@@ -231,12 +270,15 @@
       "rootUri": "./flutter_image/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
       "name": "flutter_markdown",
       "packageUri": "lib/",
       "rootUri": "./flutter_markdown/"
     },
     {
+=======
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "languageVersion": "1.19",
       "name": "flutter_staggered_grid_view",
       "packageUri": "lib/",
@@ -260,12 +302,15 @@
       "packageUri": "lib/",
       "rootUri": "./gcloud/"
     },
+<<<<<<< HEAD
     {
       "languageVersion": "2.12",
       "name": "glob",
       "packageUri": "lib/",
       "rootUri": "./glob/"
     },
+=======
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
     {
       "languageVersion": "2.0",
       "name": "googleapis",
@@ -279,10 +324,17 @@
       "rootUri": "./googleapis_auth/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
       "name": "grpc",
       "packageUri": "lib/",
       "rootUri": "./grpc/"
+=======
+      "languageVersion": "2.12",
+      "name": "glob",
+      "packageUri": "lib/",
+      "rootUri": "./glob/"
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
     },
     {
       "languageVersion": "2.12",
@@ -297,12 +349,17 @@
       "rootUri": "./html_unescape/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.4",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "http",
       "packageUri": "lib/",
       "rootUri": "./http/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.5",
       "name": "http2",
       "packageUri": "lib/",
@@ -310,12 +367,19 @@
     },
     {
       "languageVersion": "2.1",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "http_multi_server",
       "packageUri": "lib/",
       "rootUri": "./http_multi_server/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.3",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "http_parser",
       "packageUri": "lib/",
       "rootUri": "./http_parser/"
@@ -369,13 +433,21 @@
       "rootUri": "./lists/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "logging",
       "packageUri": "lib/",
       "rootUri": "./logging/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.6",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "markdown",
       "packageUri": "lib/",
       "rootUri": "./markdown/"
@@ -405,7 +477,11 @@
       "rootUri": "./mockito/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.1",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "multicast_dns",
       "packageUri": "lib/",
       "rootUri": "./multicast_dns/"
@@ -417,7 +493,11 @@
       "rootUri": "./mustache_template/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.8",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "native_stack_traces",
       "packageUri": "lib/",
       "rootUri": "./native_stack_traces/"
@@ -429,13 +509,21 @@
       "rootUri": "./nested/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "1.24",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "node_preamble",
       "packageUri": "lib/",
       "rootUri": "./node_preamble/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.7",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "package_config",
       "packageUri": "lib/",
       "rootUri": "./package_config/"
@@ -507,7 +595,11 @@
       "rootUri": "./provider/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "pub_semver",
       "packageUri": "lib/",
       "rootUri": "./pub_semver/"
@@ -531,37 +623,61 @@
       "rootUri": "./retry/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.1",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "shelf",
       "packageUri": "lib/",
       "rootUri": "./shelf/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.8",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "shelf_packages_handler",
       "packageUri": "lib/",
       "rootUri": "./shelf_packages_handler/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "shelf_proxy",
       "packageUri": "lib/",
       "rootUri": "./shelf_proxy/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.3",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "shelf_static",
       "packageUri": "lib/",
       "rootUri": "./shelf_static/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.1",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "shelf_web_socket",
       "packageUri": "lib/",
       "rootUri": "./shelf_web_socket/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.10",
+=======
+      "languageVersion": "2.11",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "source_gen",
       "packageUri": "lib/",
       "rootUri": "./source_gen/"
@@ -663,7 +779,11 @@
       "rootUri": "./unicode/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.2",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "usage",
       "packageUri": "lib/",
       "rootUri": "./usage/"
@@ -686,12 +806,15 @@
       "packageUri": "lib/",
       "rootUri": "./vm_service/"
     },
+<<<<<<< HEAD
     {
       "languageVersion": "2.0",
       "name": "vm_service_client",
       "packageUri": "lib/",
       "rootUri": "./vm_service_client/"
     },
+=======
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
     {
       "languageVersion": "2.8",
       "name": "vm_snapshot_analysis",
@@ -705,7 +828,11 @@
       "rootUri": "./watcher/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.10",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "web_socket_channel",
       "packageUri": "lib/",
       "rootUri": "./web_socket_channel/"
@@ -717,7 +844,11 @@
       "rootUri": "./webdriver/"
     },
     {
+<<<<<<< HEAD
       "languageVersion": "2.0",
+=======
+      "languageVersion": "2.12",
+>>>>>>> 85a97919 ([manual-roll] manually roll to unblock rollers)
       "name": "webkit_inspection_protocol",
       "packageUri": "lib/",
       "rootUri": "./webkit_inspection_protocol/"

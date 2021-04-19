@@ -13,36 +13,39 @@ extension TrimmingParserExtension<T> on Parser<T> {
   ///
   /// For example, the parser `letter().plus().trim()` returns `['a', 'b']`
   /// for the input `' ab\n'` and consumes the complete input string.
-  Parser<T> trim([Parser? left, Parser? right]) =>
+  Parser<T> trim([Parser<void>? left, Parser<void>? right]) =>
       TrimmingParser<T>(this, left ??= whitespace(), right ??= left);
 }
 
 /// A parser that silently consumes input of another parser around
 /// its delegate.
-class TrimmingParser<T> extends DelegateParser<T> {
-  Parser left;
-  Parser right;
+class TrimmingParser<R> extends DelegateParser<R, R> {
+  TrimmingParser(Parser<R> delegate, this.left, this.right) : super(delegate);
 
-  TrimmingParser(Parser<T> delegate, this.left, this.right) : super(delegate);
+  /// Parser that consumes input before the delegate.
+  Parser<void> left;
+
+  /// Parser that consumes input after the delegate.
+  Parser<void> right;
 
   @override
-  Result<T> parseOn(Context context) {
+  Result<R> parseOn(Context context) {
     final buffer = context.buffer;
 
     // Trim the left part:
-    final before = trim_(left, buffer, context.position);
+    final before = _trim(left, buffer, context.position);
     if (before != context.position) {
       context = Context(buffer, before);
     }
 
     // Consume the delegate:
-    final result = delegate.parseOn(context) as Result<T>;
+    final result = delegate.parseOn(context);
     if (result.isFailure) {
       return result;
     }
 
     // Trim the right part:
-    final after = trim_(right, buffer, result.position);
+    final after = _trim(right, buffer, result.position);
     return after == result.position
         ? result
         : result.success(result.value, after);
@@ -50,11 +53,11 @@ class TrimmingParser<T> extends DelegateParser<T> {
 
   @override
   int fastParseOn(String buffer, int position) {
-    final result = delegate.fastParseOn(buffer, trim_(left, buffer, position));
-    return result < 0 ? -1 : trim_(right, buffer, result);
+    final result = delegate.fastParseOn(buffer, _trim(left, buffer, position));
+    return result < 0 ? -1 : _trim(right, buffer, result);
   }
 
-  int trim_(Parser parser, String buffer, int position) {
+  int _trim(Parser parser, String buffer, int position) {
     for (;;) {
       final result = parser.fastParseOn(buffer, position);
       if (result < 0) {
@@ -65,14 +68,13 @@ class TrimmingParser<T> extends DelegateParser<T> {
   }
 
   @override
-  TrimmingParser<T> copy() =>
-      TrimmingParser<T>(delegate as Parser<T>, left, right);
+  TrimmingParser<R> copy() => TrimmingParser<R>(delegate, left, right);
 
   @override
   List<Parser> get children => [delegate, left, right];
 
   @override
-  void replace(Parser source, Parser target) {
+  void replace(covariant Parser source, covariant Parser target) {
     super.replace(source, target);
     if (left == source) {
       left = target;

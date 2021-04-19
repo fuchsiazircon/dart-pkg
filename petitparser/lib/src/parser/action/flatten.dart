@@ -4,8 +4,8 @@ import '../../core/parser.dart';
 import '../combinator/delegate.dart';
 
 extension FlattenParserExtension<T> on Parser<T> {
-  /// Returns a parser that discards the result of the receiver, and returns
-  /// a sub-string of the consumed range in the string/list being parsed.
+  /// Returns a parser that discards the result of the receiver and answers
+  /// the sub-string its delegate consumes.
   ///
   /// If a [message] is provided, the flatten parser can switch to a fast mode
   /// where error tracking within the receiver is suppressed and in case of a
@@ -14,14 +14,15 @@ extension FlattenParserExtension<T> on Parser<T> {
   /// For example, the parser `letter().plus().flatten()` returns `'abc'`
   /// for the input `'abc'`. In contrast, the parser `letter().plus()` would
   /// return `['a', 'b', 'c']` for the same input instead.
-  Parser<String> flatten([String? message]) => FlattenParser(this, message);
+  Parser<String> flatten([String? message]) => FlattenParser<T>(this, message);
 }
 
-/// A parser that answers a substring of the range its delegate
-/// parses.
-class FlattenParser extends DelegateParser<String> {
-  FlattenParser(Parser delegate, [this.message]) : super(delegate);
+/// A parser that discards the result of the delegate and answers the
+/// sub-string its delegate consumes.
+class FlattenParser<T> extends DelegateParser<T, String> {
+  FlattenParser(Parser<T> delegate, [this.message]) : super(delegate);
 
+  /// Error message to indicate parse failures with.
   final String? message;
 
   @override
@@ -46,14 +47,13 @@ class FlattenParser extends DelegateParser<String> {
   }
 
   @override
-  int fastParseOn(String buffer, int position) {
-    return delegate.fastParseOn(buffer, position);
-  }
+  int fastParseOn(String buffer, int position) =>
+      delegate.fastParseOn(buffer, position);
 
   @override
-  bool hasEqualProperties(FlattenParser other) =>
+  bool hasEqualProperties(FlattenParser<T> other) =>
       super.hasEqualProperties(other) && message == other.message;
 
   @override
-  FlattenParser copy() => FlattenParser(delegate, message);
+  FlattenParser<T> copy() => FlattenParser<T>(delegate, message);
 }

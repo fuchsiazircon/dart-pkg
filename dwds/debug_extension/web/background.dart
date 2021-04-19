@@ -2,11 +2,14 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// @dart = 2.9
+
 @JS()
 library background;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:html';
 import 'dart:js';
 
 import 'package:async/async.dart';
@@ -14,6 +17,7 @@ import 'package:built_collection/built_collection.dart';
 import 'package:dwds/data/devtools_request.dart';
 import 'package:dwds/data/extension_request.dart';
 import 'package:dwds/data/serializers.dart';
+import 'package:dwds/src/sockets.dart';
 import 'package:js/js.dart';
 import 'package:js/js_util.dart' as js_util;
 import 'package:pedantic/pedantic.dart';
@@ -26,10 +30,19 @@ const _notADartAppAlert = 'No Dart application detected.'
     ' Dart debugging. This may require setting a flag. Check the documentation'
     ' for your development server.';
 
-// GENERATE:
-// pub run build_runner build web -o build -r
+// Extensions allowed for cross-extension communication.
+const _allowedExtensions = {
+  'nbkbficgbembimioedhceniahniffgpl', // AngularDart DevTools
+};
+
+// Events forwarded to allowed extensions.
+const _allowedEvents = {'Overlay.inspectNodeRequested'};
+
+// Map of Chrome tab ID to encoded vm service protocol URI.
+final _tabIdToEncodedUri = <int, String>{};
+
 void main() {
-  var startDebug = allowInterop((_) {
+  var startDebugging = allowInterop((_) {
     var query = QueryInfo(active: true, currentWindow: true);
     Tab currentTab;
 
@@ -93,14 +106,69 @@ void main() {
       callback(List.from(tabs));
     }));
   });
-  addListener(startDebug);
+  addListener(startDebugging);
 
   // For testing only.
   onFakeClick = allowInterop(() {
-    startDebug(null);
+    startDebugging(null);
   });
 
   isDartDebugExtension = true;
+
+  onMessageExternalAddListener(allowInterop(
+      (Request request, Sender sender, Function sendResponse) async {
+    if (_allowedExtensions.contains(sender.id)) {
+      if (request.name == 'chrome.debugger.sendCommand') {
+        try {
+          var options = request.options as SendCommandOptions;
+          sendCommand(Debuggee(tabId: request.tabId), options.method,
+              options.commandParams, allowInterop(([e]) {
+            // No arguments indicate that an error occurred.
+            if (e == null) {
+              sendResponse(ErrorResponse()..error = stringify(lastError));
+            } else {
+              sendResponse(e);
+            }
+          }));
+        } catch (e) {
+          sendResponse(ErrorResponse()..error = '$e');
+        }
+      } else if (request.name == 'dwds.encodedUri') {
+        sendResponse(_tabIdToEncodedUri[request.tabId] ?? '');
+      } else if (request.name == 'dwds.startDebugging') {
+        startDebugging(null);
+        // TODO(grouma) - Actually determine if debugging initiated
+        // successfully.
+        sendResponse(true);
+      } else {
+        sendResponse(
+            ErrorResponse()..error = 'Unknown request name: ${request.name}');
+      }
+    }
+  }));
+
+  addDebuggerListener(
+      allowInterop((Debuggee source, String method, Object params) async {
+    if (_allowedEvents.contains(method)) {
+      sendMessageToExtensions(Request(
+          name: 'chrome.debugger.event',
+          tabId: source.tabId,
+          options: DebugEvent(method: method, params: params)));
+    }
+  }));
+}
+
+void sendMessageToExtensions(Request request) {
+  for (var extensionId in _allowedExtensions) {
+    try {
+      sendMessage(extensionId, request, RequestOptions(), allowInterop(([e]) {
+        if (e == null) {
+          // Error sending message. Check lastError to silently fail.
+          lastError;
+        }
+      }));
+    } catch (_) {}
+  }
 }
 
 /// Attempts to attach to the Dart application in the provided Tab and execution
@@ -149,6 +217,30 @@ Future<void> _startSseClient(
   Tab currentTab,
   String dwdsVersion,
 ) async {
+  if (Version.parse(dwdsVersion ?? '0.0.0') >= Version.parse('9.1.0')) {
+    var authUri = uri.replace(path: authenticationPath);
+    if (authUri.scheme == 'ws') authUri = authUri.replace(scheme: 'http');
+    if (authUri.scheme == 'wss') authUri = authUri.replace(scheme: 'https');
+    var authUrl = authUri.toString();
+    try {
+      var response = await HttpRequest.request(authUrl,
+          method: 'GET', withCredentials: true);
+      if (!response.responseText
+          .contains('Dart Debug Authentication Success!')) {
+        throw Exception('Not authenticated.');
+      }
+    } catch (_) {
+      if (window.confirm(
+          'Authentication required.\n\nClick OK to authenticate then try again.')) {
+        // TODO(grouma) - see if we can get a callback on a successful auth
+        // and automatically reinitiate the dev workflow.
+        window.open(authUrl, 'Dart DevTools Authentication');
+        detach(Debuggee(tabId: currentTab.id), allowInterop(() {}));
+      }
+      return;
+    }
+  }
+
   // Specifies whether the debugger is attached.
   //
   // A debugger is detached if it is closed by user or the target is closed.
@@ -182,13 +274,23 @@ Future<void> _startSseClient(
                 ..result = stringify(e)))));
         }
       }));
+    } else if (message is ExtensionEvent) {
+      if (message.method == 'dwds.encodedUri') {
+        sendMessageToExtensions(Request(
+            name: 'dwds.encodedUri',
+            tabId: currentTab.id,
+            options: message.params));
+        _tabIdToEncodedUri[currentTab.id] = message.params;
+      }
     }
   }, onDone: () {
+    _tabIdToEncodedUri.remove(currentTab.id);
     attached = false;
     queue._attached = false;
     client.close();
     return;
   }, onError: (_) {
+    _tabIdToEncodedUri.remove(currentTab.id);
     alert('Lost app connection.');
     detach(Debuggee(tabId: currentTab.id), allowInterop(() {}));
     attached = false;
@@ -196,7 +298,6 @@ Future<void> _startSseClient(
     client.close();
   }, cancelOnError: true);
 
-  await client.onOpen.first;
   client.sink.add(jsonEncode(serializers.serialize(DevToolsRequest((b) => b
     ..appId = appId
     ..instanceId = instanceId
@@ -328,6 +429,14 @@ external void tabsOnCreatedAddListener(Function callback);
 @JS('chrome.tabs.onRemoved.addListener')
 external void tabsOnRemovedAddListener(Function callback);
 
+@JS('chrome.runtime.onMessageExternal.addListener')
+external void onMessageExternalAddListener(Function callback);
+
+@JS('chrome.runtime.sendMessage')
+external void sendMessage(
+    String id, Object message, Object options, Function callback);
+
+// Note: Not checking the lastError when one occurs throws a runtime exception.
 @JS('chrome.runtime.lastError')
 external ChromeError get lastError;
 
@@ -354,11 +463,10 @@ class RemoveInfo {
 @JS()
 @anonymous
 class Debuggee {
-  external dynamic get tabId;
+  external int get tabId;
   external String get extensionId;
   external String get targetId;
-  external factory Debuggee(
-      {dynamic tabId, String extensionId, String targetId});
+  external factory Debuggee({int tabId, String extensionId, String targetId});
 }
 
 @JS()
@@ -366,6 +474,44 @@ class Debuggee {
 class Tab {
   external int get id;
   external String get url;
+}
+
+@JS()
+@anonymous
+class Request {
+  external int get tabId;
+  external String get name;
+  external dynamic get options;
+  external factory Request({int tabId, String name, dynamic options});
+}
+
+@JS()
+@anonymous
+class DebugEvent {
+  external factory DebugEvent({String method, dynamic params});
+}
+
+@JS()
+@anonymous
+class RequestOptions {}
+
+@JS()
+@anonymous
+class SendCommandOptions {
+  external String get method;
+  external Object get commandParams;
+}
+
+@JS()
+@anonymous
+class Sender {
+  external String get id;
+}
+
+@JS()
+@anonymous
+class ErrorResponse {
+  external set error(String error);
 }
 
 @JS()
@@ -417,47 +563,3 @@ external set onFakeClick(void Function() f);
 
 @JS('window.isDartDebugExtension')
 external set isDartDebugExtension(_);
-
-abstract class SocketClient {
-  StreamSink<dynamic> get sink;
-  Stream<String> get stream;
-  Stream<void> get onOpen;
-  void close();
-}
-
-class SseSocketClient extends SocketClient {
-  final SseClient _client;
-  SseSocketClient(this._client);
-
-  @override
-  StreamSink<dynamic> get sink => _client.sink;
-
-  @override
-  Stream<String> get stream => _client.stream;
-
-  @override
-  Stream<void> get onOpen => _client.onOpen;
-
-  @override
-  void close() => _client.close();
-}
-
-class WebSocketClient extends SocketClient {
-  final WebSocketChannel _channel;
-  final StreamController<void> _openStreamController = StreamController<void>();
-  WebSocketClient(this._channel) {
-    _openStreamController.add(null);
-  }
-
-  @override
-  StreamSink<dynamic> get sink => _channel.sink;
-  @override
-  Stream<String> get stream =>
-      _channel.stream.map((dynamic o) => o?.toString());
-
-  @override
-  Stream<void> get onOpen => _openStreamController.stream;
-
-  @override
-  void close() => _channel.sink.close();
-}

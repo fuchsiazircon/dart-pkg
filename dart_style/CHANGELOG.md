@@ -1,3 +1,13 @@
+# 1.3.14
+
+* Add support for generic annotations.
+* `FormatCommand.run()` now returns the value set in `exitCode` during
+  formatting.
+
+# 1.3.13
+
+- Allow the latest version of `package:analyzer`.
+
 # 1.3.12
 
 - Allow the latest versions of `package:args` and `package:pub_semver`.

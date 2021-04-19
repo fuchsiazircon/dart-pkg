@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// @dart = 2.9
+
 import 'package:shelf/shelf.dart';
 
 import '../../dwds.dart';
@@ -21,6 +23,15 @@ class LegacyStrategy extends LoadStrategy {
   final Future<String> Function(
           MetadataProvider metadataProvider, String sourcePath)
       _moduleForServerPath;
+
+  /// Returns a map from module id to module info.
+  ///
+  /// For example:
+  ///
+  ///   web/main -> {main.ddc.full.dill, main.ddc.dill}
+  ///
+  final Future<Map<String, ModuleInfo>> Function(
+      MetadataProvider metadataProvider) _moduleInfoForProvider;
 
   /// Returns the server path for the provided module.
   ///
@@ -56,6 +67,7 @@ class LegacyStrategy extends LoadStrategy {
     this._serverPathForModule,
     this._sourceMapPathForModule,
     this._serverPathForAppUri,
+    this._moduleInfoForProvider,
     AssetReader assetReader,
   ) : super(assetReader);
 
@@ -64,6 +76,9 @@ class LegacyStrategy extends LoadStrategy {
 
   @override
   String get id => 'legacy';
+
+  @override
+  String get moduleFormat => 'ddc';
 
   @override
   String get loadLibrariesSnippet =>
@@ -86,6 +101,10 @@ class LegacyStrategy extends LoadStrategy {
   Future<String> moduleForServerPath(
           String entrypoint, String serverPath) async =>
       _moduleForServerPath(metadataProviderFor(entrypoint), serverPath);
+
+  @override
+  Future<Map<String, ModuleInfo>> moduleInfoForEntrypoint(String entrypoint) =>
+      _moduleInfoForProvider(metadataProviderFor(entrypoint));
 
   @override
   Future<String> serverPathForModule(String entrypoint, String module) async =>

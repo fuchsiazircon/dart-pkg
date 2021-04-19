@@ -7,14 +7,36 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/src/dart/element/type.dart';
-import 'package:meta/meta.dart';
+
+const Map<String, Set<String>> _nonSubtypableClassMap = {
+  'dart:async': _nonSubtypableDartAsyncClassNames,
+  'dart:core': _nonSubtypableDartCoreClassNames,
+};
+
+const Set<String> _nonSubtypableClassNames = {
+  ..._nonSubtypableDartCoreClassNames,
+  ..._nonSubtypableDartAsyncClassNames,
+};
+
+const Set<String> _nonSubtypableDartAsyncClassNames = {
+  'FutureOr',
+};
+
+const Set<String> _nonSubtypableDartCoreClassNames = {
+  'bool',
+  'double',
+  'int',
+  'Null',
+  'num',
+  'String',
+};
 
 /// Provide common functionality shared by the various TypeProvider
 /// implementations.
 abstract class TypeProviderBase implements TypeProvider {
   @override
   bool isObjectGetter(String id) {
-    PropertyAccessorElement element = objectType.element.getGetter(id);
+    var element = objectType.element.getGetter(id);
     return element != null && !element.isStatic;
   }
 
@@ -25,7 +47,7 @@ abstract class TypeProviderBase implements TypeProvider {
 
   @override
   bool isObjectMethod(String id) {
-    MethodElement element = objectType.element.getMethod(id);
+    var element = objectType.element.getMethod(id);
     return element != null && !element.isStatic;
   }
 }
@@ -38,56 +60,56 @@ class TypeProviderImpl extends TypeProviderBase {
   /// If `false`, then legacy types are returned.
   final bool isNonNullableByDefault;
 
-  ClassElement _boolElement;
-  ClassElement _doubleElement;
-  ClassElement _futureElement;
-  ClassElement _futureOrElement;
-  ClassElement _intElement;
-  ClassElement _iterableElement;
-  ClassElement _listElement;
-  ClassElement _mapElement;
-  ClassElement _nullElement;
-  ClassElement _numElement;
-  ClassElement _objectElement;
-  ClassElement _setElement;
-  ClassElement _streamElement;
-  ClassElement _stringElement;
-  ClassElement _symbolElement;
+  ClassElement? _boolElement;
+  ClassElement? _doubleElement;
+  ClassElement? _futureElement;
+  ClassElement? _futureOrElement;
+  ClassElement? _intElement;
+  ClassElement? _iterableElement;
+  ClassElement? _listElement;
+  ClassElement? _mapElement;
+  ClassElement? _nullElement;
+  ClassElement? _numElement;
+  ClassElement? _objectElement;
+  ClassElement? _setElement;
+  ClassElement? _streamElement;
+  ClassElement? _stringElement;
+  ClassElement? _symbolElement;
 
-  InterfaceType _boolType;
-  InterfaceType _deprecatedType;
-  InterfaceType _doubleType;
-  InterfaceType _doubleTypeQuestion;
-  InterfaceType _functionType;
-  InterfaceType _futureDynamicType;
-  InterfaceType _futureNullType;
-  InterfaceType _futureOrNullType;
-  InterfaceType _intType;
-  InterfaceType _intTypeQuestion;
-  InterfaceType _iterableDynamicType;
-  InterfaceType _iterableObjectType;
-  InterfaceType _mapObjectObjectType;
-  InterfaceType _nullType;
-  InterfaceType _numType;
-  InterfaceType _numTypeQuestion;
-  InterfaceType _objectType;
-  InterfaceType _stackTraceType;
-  InterfaceType _streamDynamicType;
-  InterfaceType _stringType;
-  InterfaceType _symbolType;
-  InterfaceType _typeType;
+  InterfaceType? _boolType;
+  InterfaceType? _deprecatedType;
+  InterfaceType? _doubleType;
+  InterfaceType? _doubleTypeQuestion;
+  InterfaceType? _functionType;
+  InterfaceType? _futureDynamicType;
+  InterfaceType? _futureNullType;
+  InterfaceType? _futureOrNullType;
+  InterfaceType? _intType;
+  InterfaceType? _intTypeQuestion;
+  InterfaceType? _iterableDynamicType;
+  InterfaceType? _iterableObjectType;
+  InterfaceType? _mapObjectObjectType;
+  InterfaceType? _nullType;
+  InterfaceType? _numType;
+  InterfaceType? _numTypeQuestion;
+  InterfaceType? _objectType;
+  InterfaceType? _stackTraceType;
+  InterfaceType? _streamDynamicType;
+  InterfaceType? _stringType;
+  InterfaceType? _symbolType;
+  InterfaceType? _typeType;
 
-  InterfaceTypeImpl _nullStar;
+  InterfaceType? _nullStar;
 
-  Set<ClassElement> _nonSubtypableClasses;
+  Set<ClassElement>? _nonSubtypableClasses;
 
   /// Initialize a newly created type provider to provide the types defined in
   /// the given [coreLibrary] and [asyncLibrary].
   TypeProviderImpl({
-    @required LibraryElement coreLibrary,
-    @required LibraryElement asyncLibrary,
-    @required bool isNonNullableByDefault,
-  })  : _coreLibrary = coreLibrary,
+    required LibraryElement coreLibrary,
+    required LibraryElement asyncLibrary,
+    required bool isNonNullableByDefault,
+  })   : _coreLibrary = coreLibrary,
         _asyncLibrary = asyncLibrary,
         isNonNullableByDefault = isNonNullableByDefault;
 
@@ -122,8 +144,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get boolType {
-    _boolType ??= _getType(_coreLibrary, "bool");
-    return _boolType;
+    return _boolType ??= _getType(_coreLibrary, "bool");
   }
 
   @override
@@ -136,8 +157,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get deprecatedType {
-    _deprecatedType ??= _getType(_coreLibrary, "Deprecated");
-    return _deprecatedType;
+    return _deprecatedType ??= _getType(_coreLibrary, "Deprecated");
   }
 
   @override
@@ -147,8 +167,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get doubleType {
-    _doubleType ??= _getType(_coreLibrary, "double");
-    return _doubleType;
+    return _doubleType ??= _getType(_coreLibrary, "double");
   }
 
   InterfaceType get doubleTypeQuestion =>
@@ -160,18 +179,16 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get functionType {
-    _functionType ??= _getType(_coreLibrary, "Function");
-    return _functionType;
+    return _functionType ??= _getType(_coreLibrary, "Function");
   }
 
   @override
   InterfaceType get futureDynamicType {
-    _futureDynamicType ??= InterfaceTypeImpl(
+    return _futureDynamicType ??= InterfaceTypeImpl(
       element: futureElement,
       typeArguments: [dynamicType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _futureDynamicType;
   }
 
   @override
@@ -181,12 +198,11 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get futureNullType {
-    _futureNullType ??= InterfaceTypeImpl(
+    return _futureNullType ??= InterfaceTypeImpl(
       element: futureElement,
       typeArguments: [nullType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _futureNullType;
   }
 
   @override
@@ -196,12 +212,11 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get futureOrNullType {
-    _futureOrNullType ??= InterfaceTypeImpl(
+    return _futureOrNullType ??= InterfaceTypeImpl(
       element: futureOrElement,
       typeArguments: [nullType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _futureOrNullType;
   }
 
   @override
@@ -211,8 +226,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get intType {
-    _intType ??= _getType(_coreLibrary, "int");
-    return _intType;
+    return _intType ??= _getType(_coreLibrary, "int");
   }
 
   InterfaceType get intTypeQuestion =>
@@ -221,12 +235,11 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get iterableDynamicType {
-    _iterableDynamicType ??= InterfaceTypeImpl(
+    return _iterableDynamicType ??= InterfaceTypeImpl(
       element: iterableElement,
       typeArguments: [dynamicType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _iterableDynamicType;
   }
 
   @override
@@ -236,12 +249,11 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get iterableObjectType {
-    _iterableObjectType ??= InterfaceTypeImpl(
+    return _iterableObjectType ??= InterfaceTypeImpl(
       element: iterableElement,
       typeArguments: [objectType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _iterableObjectType;
   }
 
   @override
@@ -256,12 +268,11 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get mapObjectObjectType {
-    _mapObjectObjectType ??= InterfaceTypeImpl(
+    return _mapObjectObjectType ??= InterfaceTypeImpl(
       element: mapElement,
       typeArguments: [objectType, objectType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _mapObjectObjectType;
   }
 
   @override
@@ -269,6 +280,7 @@ class TypeProviderImpl extends TypeProviderBase {
       ? NeverTypeImpl.instance
       : NeverTypeImpl.instanceLegacy;
 
+  @Deprecated('Use isNonSubtypableClass instead')
   @override
   Set<ClassElement> get nonSubtypableClasses => _nonSubtypableClasses ??= {
         boolElement,
@@ -285,7 +297,7 @@ class TypeProviderImpl extends TypeProviderBase {
     return _nullElement ??= _getClassElement(_coreLibrary, 'Null');
   }
 
-  InterfaceTypeImpl get nullStar {
+  InterfaceType get nullStar {
     return _nullStar ??= nullElement.instantiate(
       typeArguments: const [],
       nullabilitySuffix: NullabilitySuffix.star,
@@ -294,8 +306,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get nullType {
-    _nullType ??= _getType(_coreLibrary, "Null");
-    return _nullType;
+    return _nullType ??= _getType(_coreLibrary, "Null");
   }
 
   @override
@@ -305,8 +316,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get numType {
-    _numType ??= _getType(_coreLibrary, "num");
-    return _numType;
+    return _numType ??= _getType(_coreLibrary, "num");
   }
 
   InterfaceType get numTypeQuestion =>
@@ -319,8 +329,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get objectType {
-    _objectType ??= _getType(_coreLibrary, "Object");
-    return _objectType;
+    return _objectType ??= _getType(_coreLibrary, "Object");
   }
 
   @override
@@ -330,18 +339,16 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get stackTraceType {
-    _stackTraceType ??= _getType(_coreLibrary, "StackTrace");
-    return _stackTraceType;
+    return _stackTraceType ??= _getType(_coreLibrary, "StackTrace");
   }
 
   @override
   InterfaceType get streamDynamicType {
-    _streamDynamicType ??= InterfaceTypeImpl(
+    return _streamDynamicType ??= InterfaceTypeImpl(
       element: streamElement,
       typeArguments: [dynamicType],
       nullabilitySuffix: _nullabilitySuffix,
     );
-    return _streamDynamicType;
   }
 
   @override
@@ -356,8 +363,7 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get stringType {
-    _stringType ??= _getType(_coreLibrary, "String");
-    return _stringType;
+    return _stringType ??= _getType(_coreLibrary, "String");
   }
 
   @override
@@ -367,14 +373,12 @@ class TypeProviderImpl extends TypeProviderBase {
 
   @override
   InterfaceType get symbolType {
-    _symbolType ??= _getType(_coreLibrary, "Symbol");
-    return _symbolType;
+    return _symbolType ??= _getType(_coreLibrary, "Symbol");
   }
 
   @override
   InterfaceType get typeType {
-    _typeType ??= _getType(_coreLibrary, "Type");
-    return _typeType;
+    return _typeType ??= _getType(_coreLibrary, "Type");
   }
 
   @override
@@ -389,59 +393,112 @@ class TypeProviderImpl extends TypeProviderBase {
   }
 
   @override
-  InterfaceType futureOrType2(DartType valueType) {
+  InterfaceType futureOrType(DartType valueType) {
     return futureOrElement.instantiate(
       typeArguments: [valueType],
       nullabilitySuffix: _nullabilitySuffix,
     );
   }
 
+  @Deprecated('Use futureOrType instead')
   @override
-  InterfaceType futureType2(DartType valueType) {
+  InterfaceType futureOrType2(DartType valueType) {
+    return futureOrType(valueType);
+  }
+
+  @override
+  InterfaceType futureType(DartType valueType) {
     return futureElement.instantiate(
       typeArguments: [valueType],
       nullabilitySuffix: _nullabilitySuffix,
     );
   }
 
+  @Deprecated('Use futureType instead')
   @override
-  InterfaceType iterableType2(DartType elementType) {
+  InterfaceType futureType2(DartType valueType) {
+    return futureType(valueType);
+  }
+
+  @override
+  bool isNonSubtypableClass(ClassElement element) {
+    var name = element.name;
+    if (_nonSubtypableClassNames.contains(name)) {
+      var libraryUriStr = element.library.source.uri.toString();
+      var ofLibrary = _nonSubtypableClassMap[libraryUriStr];
+      return ofLibrary != null && ofLibrary.contains(name);
+    }
+    return false;
+  }
+
+  @override
+  InterfaceType iterableType(DartType elementType) {
     return iterableElement.instantiate(
       typeArguments: [elementType],
       nullabilitySuffix: _nullabilitySuffix,
     );
   }
 
+  @Deprecated('Use iterableType instead')
   @override
-  InterfaceType listType2(DartType elementType) {
+  InterfaceType iterableType2(DartType elementType) {
+    return iterableType(elementType);
+  }
+
+  @override
+  InterfaceType listType(DartType elementType) {
     return listElement.instantiate(
       typeArguments: [elementType],
       nullabilitySuffix: _nullabilitySuffix,
     );
   }
 
+  @Deprecated('Use listType instead')
   @override
-  InterfaceType mapType2(DartType keyType, DartType valueType) {
+  InterfaceType listType2(DartType elementType) {
+    return listType(elementType);
+  }
+
+  @override
+  InterfaceType mapType(DartType keyType, DartType valueType) {
     return mapElement.instantiate(
       typeArguments: [keyType, valueType],
       nullabilitySuffix: _nullabilitySuffix,
     );
   }
 
+  @Deprecated('Use mapType instead')
   @override
-  InterfaceType setType2(DartType elementType) {
+  InterfaceType mapType2(DartType keyType, DartType valueType) {
+    return mapType(keyType, valueType);
+  }
+
+  @override
+  InterfaceType setType(DartType elementType) {
     return setElement.instantiate(
       typeArguments: [elementType],
       nullabilitySuffix: _nullabilitySuffix,
     );
   }
 
+  @Deprecated('Use setType instead')
   @override
-  InterfaceType streamType2(DartType elementType) {
+  InterfaceType setType2(DartType elementType) {
+    return setType(elementType);
+  }
+
+  @override
+  InterfaceType streamType(DartType elementType) {
     return streamElement.instantiate(
       typeArguments: [elementType],
       nullabilitySuffix: _nullabilitySuffix,
     );
+  }
+
+  @Deprecated('Use streamType instead')
+  @override
+  InterfaceType streamType2(DartType elementType) {
+    return streamType(elementType);
   }
 
   /// Return the class with the given [name] from the given [library], or

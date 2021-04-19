@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// @dart = 2.9
+
 import 'dart:convert';
 
 import 'package:path/path.dart' as p;
@@ -114,6 +116,15 @@ class RequireStrategy extends LoadStrategy {
   /// an app URI.
   final String Function(String appUri) _serverPathForAppUri;
 
+  /// Returns a map from module id to module info.
+  ///
+  /// For example:
+  ///
+  ///   web/main -> {main.ddc.full.dill, main.ddc.dill}
+  ///
+  final Future<Map<String, ModuleInfo>> Function(
+      MetadataProvider metadataProvider) _moduleInfoForProvider;
+
   RequireStrategy(
     this.reloadConfiguration,
     this._moduleProvider,
@@ -122,6 +133,7 @@ class RequireStrategy extends LoadStrategy {
     this._serverPathForModule,
     this._sourceMapPathForModule,
     this._serverPathForAppUri,
+    this._moduleInfoForProvider,
     AssetReader assetReader,
   ) : super(assetReader);
 
@@ -139,6 +151,9 @@ class RequireStrategy extends LoadStrategy {
 
   @override
   String get id => 'require-js';
+
+  @override
+  String get moduleFormat => 'amd';
 
   @override
   String get loadLibrariesSnippet =>
@@ -262,4 +277,8 @@ if(!window.\$requireLoader) {
 
   @override
   String serverPathForAppUri(String appUri) => _serverPathForAppUri(appUri);
+
+  @override
+  Future<Map<String, ModuleInfo>> moduleInfoForEntrypoint(String entrypoint) =>
+      _moduleInfoForProvider(metadataProviderFor(entrypoint));
 }

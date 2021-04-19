@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.import 'dart:async';
 
+// @dart = 2.9
+
 import 'package:vm_service/vm_service.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
 
@@ -46,7 +48,8 @@ class ClassHelper extends Domain {
           fields: [],
           functions: [],
           subclasses: [],
-          id: classRef.id);
+          id: classRef.id,
+          traceAllocations: false);
     }
   }
 
@@ -170,6 +173,7 @@ class ClassHelper extends Domain {
         fields: fieldRefs,
         functions: methodRefs,
         subclasses: [],
-        id: classRef.id);
+        id: classRef.id,
+        traceAllocations: false);
   }
 }

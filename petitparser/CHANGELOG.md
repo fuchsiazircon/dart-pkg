@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.1.0
+
+* Add the option to select the failure join strategy on `ChoiceParser` parsers:
+  * `selectLast` is the default strategy, reporting the failure of the last parser tried.
+  * `selectFarthest` reports the parser failure the farthest down in the input string, preferring later failures over earlier ones.
+  * `selectFarthestJoined` is the same as above, but joins error messages that happen at the same position.
+* Properly type all delegate parsers in choice, sequence, repeat, action, ...
+  * Fix typing in `transformParser` and its users (debug tools, optimizers). To fix type your transformation function.
+  * Fix typing of `GrammarDefinition` and reference parsers. To take advantage replace uses of `ref` with `ref0`, `ref1`, ...
+  * Deprecate `GrammarParser`, a no longer needed wrapper around `GrammarDefinition`. Call `build()` on the definition to get the parser.
+* Improve documentation and add a tutorial section on `GrammarDefinition`.
+
 ## 4.0.0
 
 * Dart 2.12 requirement and null-safety.

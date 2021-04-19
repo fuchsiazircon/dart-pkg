@@ -12,9 +12,7 @@ import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/scope.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
-import 'package:analyzer/src/summary/idl.dart';
 import 'package:analyzer/src/summary2/function_type_builder.dart';
-import 'package:analyzer/src/summary2/lazy_ast.dart';
 import 'package:analyzer/src/summary2/linked_element_factory.dart';
 import 'package:analyzer/src/summary2/linking_node_scope.dart';
 import 'package:analyzer/src/summary2/named_type_builder.dart';
@@ -42,16 +40,13 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
   /// The depth-first number of the next [GenericFunctionType] node.
   int _nextGenericFunctionTypeId = 0;
 
-  Reference reference;
+  Reference? reference;
   Scope scope;
-
-  /// Is `true` if the current [ClassDeclaration] has a const constructor.
-  bool _hasConstConstructor = false;
 
   ReferenceResolver(
     this.nodesToBuildType,
     this.elementFactory,
-    LibraryElement libraryElement,
+    LibraryElementImpl libraryElement,
     this.unitReference,
     this.isNNBD,
     this.scope,
@@ -67,12 +62,12 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as ClassElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
     element.accessors; // create elements
     element.constructors; // create elements
     element.methods; // create elements
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(scope, element.typeParameters);
 
     node.typeParameters?.accept(this);
@@ -82,14 +77,6 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
 
     scope = ClassScope(scope, element);
     LinkingNodeContext(node, scope);
-
-    _hasConstConstructor = false;
-    for (var member in node.members) {
-      if (member is ConstructorDeclaration && member.constKeyword != null) {
-        _hasConstConstructor = true;
-        break;
-      }
-    }
 
     node.members.accept(this);
     nodesToBuildType.addDeclaration(node);
@@ -104,15 +91,15 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as ClassElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(scope, element.typeParameters);
     LinkingNodeContext(node, scope);
 
     node.typeParameters?.accept(this);
-    node.superclass?.accept(this);
-    node.withClause?.accept(this);
+    node.superclass.accept(this);
+    node.withClause.accept(this);
     node.implementsClause?.accept(this);
     nodesToBuildType.addDeclaration(node);
 
@@ -132,16 +119,13 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as ConstructorElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
     element.parameters; // create elements
 
     scope = TypeParameterScope(scope, element.typeParameters);
     LinkingNodeContext(node, scope);
 
-    node.parameters?.accept(this);
-    node.initializers.accept(
-      _SetGenericFunctionTypeIdVisitor(this),
-    );
+    node.parameters.accept(this);
 
     scope = outerScope;
     reference = outerReference;
@@ -150,9 +134,6 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
   @override
   void visitDefaultFormalParameter(DefaultFormalParameter node) {
     node.parameter.accept(this);
-    node.defaultValue?.accept(
-      _SetGenericFunctionTypeIdVisitor(this),
-    );
   }
 
   @override
@@ -172,9 +153,9 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as ExtensionElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(scope, element.typeParameters);
 
     node.typeParameters?.accept(this);
@@ -193,12 +174,6 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
     node.fields.accept(this);
-
-    if (node.fields.isConst ||
-        !node.isStatic && node.fields.isFinal && _hasConstConstructor) {
-      var visitor = _SetGenericFunctionTypeIdVisitor(this);
-      node.fields.variables.accept(visitor);
-    }
   }
 
   @override
@@ -210,7 +185,7 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     reference = element.reference;
     element.parameters; // create elements
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(scope, element.typeParameters);
 
     node.type?.accept(this);
@@ -233,10 +208,13 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as ExecutableElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
     element.parameters; // create elements
 
-    _createTypeParameterElements(node.functionExpression.typeParameters);
+    _createTypeParameterElements(
+      element,
+      node.functionExpression.typeParameters,
+    );
     scope = TypeParameterScope(outerScope, element.typeParameters);
     LinkingNodeContext(node, scope);
 
@@ -259,18 +237,18 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerScope = scope;
     var outerReference = reference;
 
-    var element = node.declaredElement as FunctionTypeAliasElementImpl;
-    reference = element.reference;
+    var element = node.declaredElement as TypeAliasElementImpl;
+    reference = element.reference!;
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(outerScope, element.typeParameters);
 
     node.returnType?.accept(this);
     node.typeParameters?.accept(this);
 
-    var functionElement = element.function;
-    reference = functionElement.reference;
-    functionElement.parameters; // create elements
+    var function = element.aliasedElement as GenericFunctionTypeElementImpl;
+    reference = function.reference!;
+    function.parameters; // create elements
     node.parameters.accept(this);
 
     nodesToBuildType.addDeclaration(node);
@@ -288,7 +266,7 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     reference = element.reference;
     element.parameters; // create elements
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(scope, element.typeParameters);
 
     node.returnType?.accept(this);
@@ -302,24 +280,23 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
 
   @override
   void visitGenericFunctionType(GenericFunctionType node) {
+    var nodeImpl = node as GenericFunctionTypeImpl;
     var outerScope = scope;
     var outerReference = reference;
 
+    // TODO(scheglov) remove reference
     var id = _nextGenericFunctionTypeId++;
-    LazyAst.setGenericFunctionTypeId(node, id);
-
     var containerRef = unitReference.getChild('@genericFunctionType');
     reference = containerRef.getChild('$id');
 
     var element = GenericFunctionTypeElementImpl.forLinkedNode(
-      unitReference.element,
-      reference,
+      unitReference.element as CompilationUnitElementImpl,
+      reference!,
       node,
     );
-    (node as GenericFunctionTypeImpl).declaredElement = element;
     element.parameters; // create elements
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(outerScope, element.typeParameters);
 
     node.returnType?.accept(this);
@@ -327,8 +304,8 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     node.parameters.accept(this);
 
     var nullabilitySuffix = _getNullabilitySuffix(node.question != null);
-    var builder = FunctionTypeBuilder.of(isNNBD, node, nullabilitySuffix);
-    (node as GenericFunctionTypeImpl).type = builder;
+    var builder = FunctionTypeBuilder.of(isNNBD, nodeImpl, nullabilitySuffix);
+    nodeImpl.type = builder;
     nodesToBuildType.addTypeBuilder(builder);
 
     scope = outerScope;
@@ -340,15 +317,22 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerScope = scope;
     var outerReference = reference;
 
-    var element = node.declaredElement as FunctionTypeAliasElementImpl;
-    reference = element.reference;
+    var element = node.declaredElement as TypeAliasElementImpl;
+    reference = element.reference!;
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(outerScope, element.typeParameters);
 
     node.typeParameters?.accept(this);
-    node.type?.accept(this);
+    node.type.accept(this);
     nodesToBuildType.addDeclaration(node);
+
+    var aliasedType = node.type;
+    if (aliasedType is GenericFunctionTypeImpl) {
+      element.encloseElement(
+        aliasedType.declaredElement as GenericFunctionTypeElementImpl,
+      );
+    }
 
     scope = outerScope;
     reference = outerReference;
@@ -365,10 +349,10 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as ExecutableElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
     element.parameters; // create elements
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
 
     scope = TypeParameterScope(scope, element.typeParameters);
     LinkingNodeContext(node, scope);
@@ -388,12 +372,12 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     var outerReference = reference;
 
     var element = node.declaredElement as MixinElementImpl;
-    reference = element.reference;
+    reference = element.reference!;
     element.accessors; // create elements
     element.constructors; // create elements
     element.methods; // create elements
 
-    _createTypeParameterElements(node.typeParameters);
+    _createTypeParameterElements(element, node.typeParameters);
     scope = TypeParameterScope(scope, element.typeParameters);
 
     node.typeParameters?.accept(this);
@@ -424,10 +408,6 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
   @override
   void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
     node.variables.accept(this);
-    if (node.variables.isConst) {
-      var visitor = _SetGenericFunctionTypeIdVisitor(this);
-      node.variables.variables.accept(visitor);
-    }
   }
 
   @override
@@ -436,11 +416,11 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
   }
 
   @override
-  void visitTypeName(TypeName node) {
+  void visitTypeName(covariant TypeNameImpl node) {
     var typeIdentifier = node.name;
 
-    Element element;
-    if (typeIdentifier is PrefixedIdentifier) {
+    Element? element;
+    if (typeIdentifier is PrefixedIdentifierImpl) {
       var prefix = typeIdentifier.prefix;
       var prefixName = prefix.name;
       var prefixElement = scope.lookup(prefixName).getter;
@@ -454,7 +434,7 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
         nameNode.staticElement = element;
       }
     } else {
-      var nameNode = typeIdentifier as SimpleIdentifier;
+      var nameNode = typeIdentifier as SimpleIdentifierImpl;
       var name = nameNode.name;
 
       if (name == 'void') {
@@ -469,7 +449,9 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     node.typeArguments?.accept(this);
 
     var nullabilitySuffix = _getNullabilitySuffix(node.question != null);
-    if (element is TypeParameterElement) {
+    if (element == null) {
+      node.type = DynamicTypeImpl.instance;
+    } else if (element is TypeParameterElement) {
       node.type = TypeParameterTypeImpl(
         element: element,
         nullabilitySuffix: nullabilitySuffix,
@@ -507,25 +489,26 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     node.mixinTypes.accept(this);
   }
 
-  void _createTypeParameterElement(TypeParameter node) {
-    var outerReference = this.reference;
-    var containerRef = outerReference.getChild('@typeParameter');
-    var reference = containerRef.getChild(node.name.name);
-    reference.node = node;
-
+  void _createTypeParameterElement(
+    ElementImpl enclosingElement,
+    TypeParameterImpl node,
+  ) {
     var element = TypeParameterElementImpl.forLinkedNode(
-      outerReference.element,
-      reference,
+      enclosingElement,
       node,
     );
     node.name.staticElement = element;
   }
 
-  void _createTypeParameterElements(TypeParameterList typeParameterList) {
+  void _createTypeParameterElements(
+    ElementImpl enclosingElement,
+    TypeParameterList? typeParameterList,
+  ) {
     if (typeParameterList == null) return;
 
     for (var typeParameter in typeParameterList.typeParameters) {
-      _createTypeParameterElement(typeParameter);
+      typeParameter as TypeParameterImpl;
+      _createTypeParameterElement(enclosingElement, typeParameter);
     }
   }
 
@@ -539,22 +522,5 @@ class ReferenceResolver extends ThrowingAstVisitor<void> {
     } else {
       return NullabilitySuffix.star;
     }
-  }
-}
-
-/// For consistency we set identifiers for [GenericFunctionType]s in constant
-/// variable initializers, and instance final fields of classes with constant
-/// constructors.
-class _SetGenericFunctionTypeIdVisitor extends RecursiveAstVisitor<void> {
-  final ReferenceResolver resolver;
-
-  _SetGenericFunctionTypeIdVisitor(this.resolver);
-
-  @override
-  void visitGenericFunctionType(GenericFunctionType node) {
-    var id = resolver._nextGenericFunctionTypeId++;
-    LazyAst.setGenericFunctionTypeId(node, id);
-
-    super.visitGenericFunctionType(node);
   }
 }

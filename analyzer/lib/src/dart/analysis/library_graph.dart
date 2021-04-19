@@ -8,6 +8,7 @@ import 'package:analyzer/src/dart/analysis/file_state.dart';
 import 'package:analyzer/src/summary/api_signature.dart';
 import 'package:analyzer/src/summary/link.dart' as graph
     show DependencyWalker, Node;
+import 'package:collection/collection.dart';
 
 /// Ensure that the [FileState.libraryCycle] for the [file] and anything it
 /// depends on is computed.
@@ -35,7 +36,7 @@ class LibraryCycle {
   /// transitive signatures of the cycles that the [libraries] reference
   /// directly.  So, indirectly it is based on the transitive closure of all
   /// files that [libraries] reference (but we don't compute these files).
-  String transitiveSignature;
+  String? transitiveSignature;
 
   /// The map from a library in [libraries] to its transitive signature.
   ///
@@ -109,23 +110,25 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
 
     // Sort libraries to produce stable signatures.
     scc.sort((first, second) {
-      var firstPath = first.file.path;
-      var secondPath = second.file.path;
+      var firstPath = first.file.path!;
+      var secondPath = second.file.path!;
       return firstPath.compareTo(secondPath);
     });
 
     // Append direct referenced cycles.
     for (var node in scc) {
       var file = node.file;
-      _appendDirectlyReferenced(cycle, signature, file.importedFiles);
-      _appendDirectlyReferenced(cycle, signature, file.exportedFiles);
+      _appendDirectlyReferenced(
+          cycle, signature, file.importedFiles.whereNotNull().toList());
+      _appendDirectlyReferenced(
+          cycle, signature, file.exportedFiles.whereNotNull().toList());
     }
 
     // Fill the cycle with libraries.
     for (var node in scc) {
       cycle.libraries.add(node.file);
 
-      signature.addLanguageVersion(node.file.packageLanguageVersion);
+      signature.addLanguageVersion(node.file.packageLanguageVersion!);
       signature.addString(node.file.uriStr);
 
       signature.addInt(node.file.libraryFiles.length);
@@ -142,7 +145,7 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
     for (var node in scc) {
       var librarySignatureBuilder = ApiSignature()
         ..addString(node.file.uriStr)
-        ..addString(cycle.transitiveSignature);
+        ..addString(cycle.transitiveSignature!);
       var librarySignature = librarySignatureBuilder.toHex();
 
       node.file.internal_setLibraryCycle(
@@ -170,7 +173,7 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
 
       if (cycle.directDependencies.add(referencedCycle)) {
         referencedCycle._directUsers.add(cycle);
-        signature.addString(referencedCycle.transitiveSignature);
+        signature.addString(referencedCycle.transitiveSignature!);
       }
     }
   }

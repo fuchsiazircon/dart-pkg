@@ -10,8 +10,8 @@ dart_library("checked_yaml") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/json_annotation",
+    "//third_party/dart-pkg/pub/source_span",
     "//third_party/dart-pkg/pub/yaml",
   ]
 

@@ -10,9 +10,9 @@ dart_library("protoc_plugin") {
   disable_analysis = true
 
   deps = [
+    "//third_party/dart-pkg/pub/fixnum",
     "//third_party/dart-pkg/pub/path",
     "//third_party/dart-pkg/pub/protobuf",
-    "//third_party/dart-pkg/pub/fixnum",
     "//third_party/dart-pkg/pub/dart_style",
   ]
 

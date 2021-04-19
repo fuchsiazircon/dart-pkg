@@ -107,7 +107,7 @@ class BlockParser {
   String get current => lines[_pos];
 
   /// Gets the line after the current one or `null` if there is none.
-  String get next {
+  String? get next {
     // Don't read past the end.
     if (_pos >= lines.length - 1) return null;
     return lines[_pos + 1];
@@ -119,7 +119,7 @@ class BlockParser {
   /// `peek(0)` is equivalent to [current].
   ///
   /// `peek(1)` is equivalent to [next].
-  String peek(int linesAhead) {
+  String? peek(int linesAhead) {
     if (linesAhead < 0) {
       throw ArgumentError('Invalid linesAhead: $linesAhead; must be >= 0.');
     }
@@ -143,7 +143,7 @@ class BlockParser {
   /// Gets whether or not the next line matches the given pattern.
   bool matchesNext(RegExp regex) {
     if (next == null) return false;
-    return regex.hasMatch(next);
+    return regex.hasMatch(next!);
   }
 
   List<Node> parseLines() {
@@ -168,17 +168,17 @@ abstract class BlockSyntax {
   /// Gets the regex used to identify the beginning of this block, if any.
   RegExp get pattern;
 
-  bool get canEndBlock => true;
+  bool canEndBlock(BlockParser parser) => true;
 
   bool canParse(BlockParser parser) {
     return pattern.hasMatch(parser.current);
   }
 
-  Node parse(BlockParser parser);
+  Node? parse(BlockParser parser);
 
-  List<String> parseChildLines(BlockParser parser) {
+  List<String?> parseChildLines(BlockParser parser) {
     // Grab all of the lines that form the block element.
-    var childLines = <String>[];
+    var childLines = <String?>[];
 
     while (!parser.isDone) {
       var match = pattern.firstMatch(parser.current);
@@ -193,12 +193,13 @@ abstract class BlockSyntax {
   /// Gets whether or not [parser]'s current line should end the previous block.
   static bool isAtBlockEnd(BlockParser parser) {
     if (parser.isDone) return true;
-    return parser.blockSyntaxes.any((s) => s.canParse(parser) && s.canEndBlock);
+    return parser.blockSyntaxes
+        .any((s) => s.canParse(parser) && s.canEndBlock(parser));
   }
 
   /// Generates a valid HTML anchor from the inner text of [element].
   static String generateAnchorHash(Element element) =>
-      element.children.first.textContent
+      element.children!.first.textContent
           .toLowerCase()
           .trim()
           .replaceAll(RegExp(r'[^a-z0-9 _-]'), '')
@@ -212,7 +213,7 @@ class EmptyBlockSyntax extends BlockSyntax {
   const EmptyBlockSyntax();
 
   @override
-  Node parse(BlockParser parser) {
+  Node? parse(BlockParser parser) {
     parser.encounteredBlankLine = true;
     parser.advance();
 
@@ -252,7 +253,7 @@ class SetextHeaderSyntax extends BlockSyntax {
   @override
   Node parse(BlockParser parser) {
     var lines = <String>[];
-    String tag;
+    String? tag;
     while (!parser.isDone) {
       var match = _setextPattern.firstMatch(parser.current);
       if (match == null) {
@@ -262,15 +263,15 @@ class SetextHeaderSyntax extends BlockSyntax {
         continue;
       } else {
         // The underline.
-        tag = (match[1][0] == '=') ? 'h1' : 'h2';
+        tag = (match[1]![0] == '=') ? 'h1' : 'h2';
         parser.advance();
         break;
       }
     }
 
-    var contents = UnparsedContent(lines.join('\n'));
+    var contents = UnparsedContent(lines.join('\n').trimRight());
 
-    return Element(tag /*!*/, [contents]);
+    return Element(tag!, [contents]);
   }
 
   bool _interperableAsParagraph(String line) =>
@@ -306,10 +307,10 @@ class HeaderSyntax extends BlockSyntax {
 
   @override
   Node parse(BlockParser parser) {
-    var match = pattern.firstMatch(parser.current);
+    var match = pattern.firstMatch(parser.current)!;
     parser.advance();
-    var level = match[1].length;
-    var contents = UnparsedContent(match[2].trim());
+    var level = match[1]!.length;
+    var contents = UnparsedContent(match[2]!.trim());
     return Element('h$level', [contents]);
   }
 }
@@ -341,7 +342,7 @@ class BlockquoteSyntax extends BlockSyntax {
     while (!parser.isDone) {
       var match = pattern.firstMatch(parser.current);
       if (match != null) {
-        childLines.add(match[1] /*!*/);
+        childLines.add(match[1]!);
         parser.advance();
         continue;
       }
@@ -378,13 +379,13 @@ class CodeBlockSyntax extends BlockSyntax {
   RegExp get pattern => _indentPattern;
 
   @override
-  bool get canEndBlock => false;
+  bool canEndBlock(BlockParser parser) => false;
 
   const CodeBlockSyntax();
 
   @override
-  List<String> parseChildLines(BlockParser parser) {
-    var childLines = <String>[];
+  List<String?> parseChildLines(BlockParser parser) {
+    var childLines = <String?>[];
 
     while (!parser.isDone) {
       var match = pattern.firstMatch(parser.current);
@@ -395,7 +396,7 @@ class CodeBlockSyntax extends BlockSyntax {
         // If there's a codeblock, then a newline, then a codeblock, keep the
         // code blocks together.
         var nextMatch =
-            parser.next != null ? pattern.firstMatch(parser.next) : null;
+            parser.next != null ? pattern.firstMatch(parser.next!) : null;
         if (parser.current.trim() == '' && nextMatch != null) {
           childLines.add('');
           childLines.add(nextMatch[1]);
@@ -438,18 +439,18 @@ class FencedCodeBlockSyntax extends BlockSyntax {
   bool canParse(BlockParser parser) {
     final match = pattern.firstMatch(parser.current);
     if (match == null) return false;
-    final codeFence = match.group(1);
+    final codeFence = match.group(1)!;
     final infoString = match.group(2);
     // From the CommonMark spec:
     //
     // > If the info string comes after a backtick fence, it may not contain
     // > any backtick characters.
     return (codeFence.codeUnitAt(0) != $backquote ||
-        !infoString.codeUnits.contains($backquote));
+        !infoString!.codeUnits.contains($backquote));
   }
 
   @override
-  List<String> parseChildLines(BlockParser parser, [String endBlock]) {
+  List<String> parseChildLines(BlockParser parser, [String? endBlock]) {
     endBlock ??= '';
 
     var childLines = <String>[];
@@ -457,7 +458,7 @@ class FencedCodeBlockSyntax extends BlockSyntax {
 
     while (!parser.isDone) {
       var match = pattern.firstMatch(parser.current);
-      if (match == null || !match[1].startsWith(endBlock)) {
+      if (match == null || !match[1]!.startsWith(endBlock)) {
         childLines.add(parser.current);
         parser.advance();
       } else {
@@ -472,9 +473,9 @@ class FencedCodeBlockSyntax extends BlockSyntax {
   @override
   Node parse(BlockParser parser) {
     // Get the syntax identifier, if there is one.
-    var match = pattern.firstMatch(parser.current);
+    var match = pattern.firstMatch(parser.current)!;
     var endBlock = match.group(1);
-    var infoString = match.group(2);
+    var infoString = match.group(2)!;
 
     var childLines = parseChildLines(parser, endBlock);
 
@@ -531,7 +532,7 @@ class HorizontalRuleSyntax extends BlockSyntax {
 ///     parser, not an HTML parser!
 abstract class BlockHtmlSyntax extends BlockSyntax {
   @override
-  bool get canEndBlock => true;
+  bool canEndBlock(BlockParser parser) => true;
 
   const BlockHtmlSyntax();
 }
@@ -573,13 +574,13 @@ class BlockTagBlockHtmlSyntax extends BlockHtmlSyntax {
       parser.advance();
     }
 
-    return Text(childLines.join('\n'));
+    return Text(childLines.join('\n').trimRight());
   }
 }
 
 class OtherTagBlockHtmlSyntax extends BlockTagBlockHtmlSyntax {
   @override
-  bool get canEndBlock => false;
+  bool canEndBlock(BlockParser parser) => false;
 
   // Really hacky way to detect "other" HTML. This matches:
   //
@@ -620,7 +621,7 @@ class LongBlockHtmlSyntax extends BlockHtmlSyntax {
     }
 
     parser.advance();
-    return Text(childLines.join('\n'));
+    return Text(childLines.join('\n').trimRight());
   }
 }
 
@@ -634,7 +635,17 @@ class ListItem {
 /// Base class for both ordered and unordered lists.
 abstract class ListSyntax extends BlockSyntax {
   @override
-  bool get canEndBlock => true;
+  bool canEndBlock(BlockParser parser) {
+    // An empty list cannot interrupt a paragraph. See
+    // https://spec.commonmark.org/0.29/#example-255.
+    // Ideally, [BlockSyntax.canEndBlock] should be changed to be a method
+    // which accepts a [BlockParser], but this would be a breaking change,
+    // so we're going with this temporarily.
+    var match = pattern.firstMatch(parser.current)!;
+    // The seventh group, in both [_olPattern] and [_ulPattern] is the text
+    // after the delimiter.
+    return match[7]?.isNotEmpty ?? false;
+  }
 
   String get listTag;
 
@@ -664,20 +675,20 @@ abstract class ListSyntax extends BlockSyntax {
       }
     }
 
-    /*late*/ Match match;
+    late Match? match;
     bool tryMatch(RegExp pattern) {
       match = pattern.firstMatch(parser.current);
       return match != null;
     }
 
-    String listMarker;
-    String indent;
+    String? listMarker;
+    String? indent;
     // In case the first number in an ordered list is not 1, use it as the
     // "start".
-    int startNumber;
+    int? startNumber;
 
     while (!parser.isDone) {
-      var leadingSpace = _whitespaceRe.matchAsPrefix(parser.current).group(0);
+      var leadingSpace = _whitespaceRe.matchAsPrefix(parser.current)!.group(0)!;
       var leadingExpandedTabLength = _expandedTabLength(leadingSpace);
       if (tryMatch(_emptyPattern)) {
         if (_emptyPattern.hasMatch(parser.next ?? '')) {
@@ -696,15 +707,15 @@ abstract class ListSyntax extends BlockSyntax {
         // Horizontal rule takes precedence to a new list item.
         break;
       } else if (tryMatch(_ulPattern) || tryMatch(_olPattern)) {
-        var precedingWhitespace = match[1] /*!*/;
-        var digits = match[2] ?? '';
+        var precedingWhitespace = match![1]!;
+        var digits = match![2] ?? '';
         if (startNumber == null && digits.isNotEmpty) {
           startNumber = int.parse(digits);
         }
-        var marker = match[3] /*!*/;
-        var firstWhitespace = match[5] ?? '';
-        var restWhitespace = match[6] ?? '';
-        var content = match[7] ?? '';
+        var marker = match![3]!;
+        var firstWhitespace = match![5] ?? '';
+        var restWhitespace = match![6] ?? '';
+        var content = match![7] ?? '';
         var isBlank = content.isEmpty;
         if (listMarker != null && listMarker != marker) {
           // Changing the bullet or ordered list delimiter starts a new list.
@@ -781,7 +792,7 @@ abstract class ListSyntax extends BlockSyntax {
             var child = children[i];
             if (child is Element && child.tag == 'p') {
               children.removeAt(i);
-              children.insertAll(i, child.children);
+              children.insertAll(i, child.children!);
             }
           }
         }
@@ -801,11 +812,6 @@ abstract class ListSyntax extends BlockSyntax {
     }
   }
 
-  @Deprecated(
-      'Public method was intended to be private; will be removed in a major '
-      'version release, as early as markdown 3.0.0')
-  void removeLeadingEmptyLine(ListItem item) => _removeLeadingEmptyLine(item);
-
   /// Removes any trailing empty lines and notes whether any items are separated
   /// by such lines.
   bool _removeTrailingEmptyLines(List<ListItem> items) {
@@ -822,12 +828,6 @@ abstract class ListSyntax extends BlockSyntax {
     }
     return anyEmpty;
   }
-
-  @Deprecated(
-      'Public method was intended to be private; will be removed in a major '
-      'version release, as early as markdown 3.0.0')
-  bool removeTrailingEmptyLines(List<ListItem> items) =>
-      _removeTrailingEmptyLines(items);
 
   static int _expandedTabLength(String input) {
     var length = 0;
@@ -863,7 +863,7 @@ class OrderedListSyntax extends ListSyntax {
 /// Parses tables.
 class TableSyntax extends BlockSyntax {
   @override
-  bool get canEndBlock => false;
+  bool canEndBlock(BlockParser parser) => false;
 
   @override
   RegExp get pattern => _dummyPattern;
@@ -883,11 +883,11 @@ class TableSyntax extends BlockSyntax {
   /// * a divider of hyphens and pipes (not rendered)
   /// * many body rows of body cells (`<td>` cells)
   @override
-  Node parse(BlockParser parser) {
-    var alignments = _parseAlignments(parser.next);
+  Node? parse(BlockParser parser) {
+    var alignments = _parseAlignments(parser.next!);
     var columnCount = alignments.length;
     var headRow = _parseRow(parser, alignments, 'th');
-    if (headRow.children.length != columnCount) {
+    if (headRow.children!.length != columnCount) {
       return null;
     }
     var head = Element('thead', [headRow]);
@@ -908,8 +908,8 @@ class TableSyntax extends BlockSyntax {
           children.removeLast();
         }
       }
-      while (row.children.length > columnCount) {
-        row.children.removeLast();
+      while (row.children!.length > columnCount) {
+        row.children!.removeLast();
       }
       rows.add(row);
     }
@@ -922,7 +922,7 @@ class TableSyntax extends BlockSyntax {
     }
   }
 
-  List<String> _parseAlignments(String line) {
+  List<String?> _parseAlignments(String line) {
     var startIndex = _walkPastOpeningPipe(line);
 
     var endIndex = line.length - 1;
@@ -948,18 +948,13 @@ class TableSyntax extends BlockSyntax {
     }).toList();
   }
 
-  @Deprecated(
-      'Public method was intended to be private; will be removed in a major '
-      'version release, as early as markdown 3.0.0')
-  List<String> parseAlignments(String line) => _parseAlignments(line);
-
   /// Parses a table row at the current line into a table row element, with
   /// parsed table cells.
   ///
   /// [alignments] is used to annotate an alignment on each cell, and
   /// [cellType] is used to declare either "td" or "th" cells.
   Element _parseRow(
-      BlockParser parser, List<String> alignments, String cellType) {
+      BlockParser parser, List<String?> alignments, String cellType) {
     var line = parser.current;
     var cells = <String>[];
     var index = _walkPastOpeningPipe(line);
@@ -1026,13 +1021,6 @@ class TableSyntax extends BlockSyntax {
     return Element('tr', row);
   }
 
-  @Deprecated(
-      'Public method was intended to be private; will be removed in a major '
-      'version release, as early as markdown 3.0.0')
-  Element parseRow(
-          BlockParser parser, List<String> alignments, String cellType) =>
-      _parseRow(parser, alignments, cellType);
-
   /// Walks past whitespace in [line] starting at [index].
   ///
   /// Returns the index of the first non-whitespace character.
@@ -1081,7 +1069,7 @@ class ParagraphSyntax extends BlockSyntax {
   RegExp get pattern => _dummyPattern;
 
   @override
-  bool get canEndBlock => false;
+  bool canEndBlock(BlockParser parser) => false;
 
   const ParagraphSyntax();
 
@@ -1103,14 +1091,14 @@ class ParagraphSyntax extends BlockSyntax {
       // Paragraph consisted solely of reference link definitions.
       return Text('');
     } else {
-      var contents = UnparsedContent(paragraphLines.join('\n'));
+      var contents = UnparsedContent(paragraphLines.join('\n').trimRight());
       return Element('p', [contents]);
     }
   }
 
   /// Extract reference link definitions from the front of the paragraph, and
   /// return the remaining paragraph lines.
-  List<String> _extractReflinkDefinitions(
+  List<String>? _extractReflinkDefinitions(
       BlockParser parser, List<String> lines) {
     bool lineStartsReflinkDefinition(int i) =>
         lines[i].startsWith(_reflinkDefinitionStart);
@@ -1208,13 +1196,13 @@ class ParagraphSyntax extends BlockSyntax {
       // Not a reference link definition.
       return false;
     }
-    if (match[0].length < contents.length) {
+    if (match.match.length < contents.length) {
       // Trailing text. No good.
       return false;
     }
 
-    var label = match[1];
-    var destination = (match[2] ?? match[3]) /*!*/;
+    var label = match[1]!;
+    var destination = match[2] ?? match[3]!;
     var title = match[4];
 
     // The label must contain at least one non-whitespace character.
@@ -1227,7 +1215,7 @@ class ParagraphSyntax extends BlockSyntax {
       title = null;
     } else {
       // Remove "", '', or ().
-      title = title.substring(1, title.length - 1);
+      title = title!.substring(1, title.length - 1);
     }
 
     // References are case-insensitive, and internal whitespace is compressed.

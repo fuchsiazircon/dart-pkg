@@ -8,16 +8,16 @@
 /// get to it. This function isn't exported to the public API of the package.
 Option newOption(
     String name,
-    String abbr,
-    String help,
-    String valueHelp,
-    Iterable<String> allowed,
-    Map<String, String> allowedHelp,
+    String? abbr,
+    String? help,
+    String? valueHelp,
+    Iterable<String>? allowed,
+    Map<String, String>? allowedHelp,
     defaultsTo,
-    Function callback,
+    Function? callback,
     OptionType type,
-    {bool negatable,
-    bool splitCommas,
+    {bool? negatable,
+    bool? splitCommas,
     bool hide = false}) {
   return Option._(name, abbr, help, valueHelp, allowed, allowedHelp, defaultsTo,
       callback, type,
@@ -35,28 +35,22 @@ class Option {
   ///
   /// For example, `abbr: "a"` will allow the user to pass `-a value` or
   /// `-avalue`.
-  final String abbr;
-
-  @Deprecated('Use abbr instead.')
-  String get abbreviation => abbr;
+  final String? abbr;
 
   /// A description of this option.
-  final String help;
+  final String? help;
 
   /// A name for the value this option takes.
-  final String valueHelp;
+  final String? valueHelp;
 
   /// A list of valid values for this option.
-  final List<String> allowed;
+  final List<String>? allowed;
 
   /// A map from values in [allowed] to documentation for those values.
-  final Map<String, String> allowedHelp;
+  final Map<String, String>? allowedHelp;
 
-  /// The value this option will have if the user doesn't explicitly pass it in
+  /// The value this option will have if the user doesn't explicitly pass it.
   final dynamic defaultsTo;
-
-  @Deprecated('Use defaultsTo instead.')
-  dynamic get defaultValue => defaultsTo;
 
   /// Whether this flag's value can be set to `false`.
   ///
@@ -64,10 +58,10 @@ class Option {
   /// value to `false`.
   ///
   /// This is `null` unless [type] is [OptionType.flag].
-  final bool negatable;
+  final bool? negatable;
 
   /// The callback to invoke with the option's value when the option is parsed.
-  final Function callback;
+  final Function? callback;
 
   /// Whether this is a flag, a single value option, or a multi-value option.
   final OptionType type;
@@ -93,13 +87,13 @@ class Option {
       this.abbr,
       this.help,
       this.valueHelp,
-      Iterable<String> allowed,
-      Map<String, String> allowedHelp,
+      Iterable<String>? allowed,
+      Map<String, String>? allowedHelp,
       this.defaultsTo,
       this.callback,
       OptionType type,
       {this.negatable,
-      bool splitCommas,
+      bool? splitCommas,
       this.hide = false})
       : allowed = allowed == null ? null : List.unmodifiable(allowed),
         allowedHelp =
@@ -119,6 +113,7 @@ class Option {
       throw ArgumentError('Name "$name" contains invalid characters.');
     }
 
+    var abbr = this.abbr;
     if (abbr != null) {
       if (abbr.length != 1) {
         throw ArgumentError('Abbreviation must be null or have length 1.');
@@ -138,11 +133,14 @@ class Option {
   /// For single-valued options, it will be [defaultsTo] if set or `null`
   /// otherwise. For multiple-valued options, it will be an empty list or a
   /// list containing [defaultsTo] if set.
-  dynamic getOrDefault(value) {
+  dynamic valueOrDefault(value) {
     if (value != null) return value;
     if (isMultiple) return defaultsTo ?? <String>[];
     return defaultsTo;
   }
+
+  @Deprecated('Use valueOrDefault instead.')
+  dynamic getOrDefault(value) => valueOrDefault(value);
 
   static final _invalidChars = RegExp(r'''[ \t\r\n"'\\/]''');
 }
@@ -153,9 +151,6 @@ class OptionType {
   ///
   /// The presence of the option name itself in the argument list means `true`.
   static const flag = OptionType._('OptionType.flag');
-
-  @Deprecated('Use OptionType.flag instead.')
-  static const FLAG = flag; // ignore: constant_identifier_names
 
   /// An option that takes a single value.
   ///
@@ -168,9 +163,6 @@ class OptionType {
   /// If the option is passed more than once, the last one wins.
   static const single = OptionType._('OptionType.single');
 
-  @Deprecated('Use OptionType.single instead.')
-  static const SINGLE = single; // ignore: constant_identifier_names
-
   /// An option that allows multiple values.
   ///
   /// Example:
@@ -180,9 +172,6 @@ class OptionType {
   /// In the parsed `ArgResults`, a multiple-valued option will always return
   /// a list, even if one or no values were passed.
   static const multiple = OptionType._('OptionType.multiple');
-
-  @Deprecated('Use OptionType.multiple instead.')
-  static const MULTIPLE = multiple; // ignore: constant_identifier_names
 
   final String name;
 

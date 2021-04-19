@@ -10,10 +10,10 @@ dart_library("pubspec_parse") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/yaml",
+    "//third_party/dart-pkg/pub/checked_yaml",
     "//third_party/dart-pkg/pub/json_annotation",
     "//third_party/dart-pkg/pub/pub_semver",
-    "//third_party/dart-pkg/pub/checked_yaml",
+    "//third_party/dart-pkg/pub/yaml",
   ]
 
   sources = [

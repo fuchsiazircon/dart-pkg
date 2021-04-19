@@ -10,11 +10,11 @@ dart_library("code_builder") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/matcher",
     "//third_party/dart-pkg/pub/built_collection",
-    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/built_value",
     "//third_party/dart-pkg/pub/collection",
+    "//third_party/dart-pkg/pub/matcher",
+    "//third_party/dart-pkg/pub/meta",
   ]
 
   sources = [

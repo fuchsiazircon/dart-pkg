@@ -10,8 +10,8 @@ dart_library("fake_async") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/collection",
     "//third_party/dart-pkg/pub/clock",
+    "//third_party/dart-pkg/pub/collection",
   ]
 
   sources = [

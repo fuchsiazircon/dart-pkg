@@ -1,3 +1,12 @@
+## 0.3.0
+
+* **Breaking** `TestException.message` is now nullable.
+  * Fixes handling of `null` messages in remote exceptions.
+
+## 0.2.20
+
+* Fix some strong null safety mode errors in the original migration.
+
 ## 0.2.19
 
 * Stable release for null safety.

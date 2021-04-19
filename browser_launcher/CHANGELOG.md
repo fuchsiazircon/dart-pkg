@@ -1,3 +1,11 @@
+## 0.1.10
+
+ - Support `webkit_inspection_protocol` version `^1.0.0`.
+
+## 0.1.9
+
+ - Add support for Chrome executables in `CHROME_PATH`.
+
 ## 0.1.8
 
 - Log `STDERR` on Chrome launch failure.

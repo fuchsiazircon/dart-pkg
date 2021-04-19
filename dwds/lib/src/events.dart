@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// @dart = 2.9
+
 import 'dart:async';
 
 class DwdsEvent {
@@ -9,6 +11,11 @@ class DwdsEvent {
   final Map<String, dynamic> payload;
 
   DwdsEvent(this.type, this.payload);
+
+  @override
+  String toString() {
+    return 'TYPE: $type Payload: $payload';
+  }
 }
 
 final _eventController = StreamController<DwdsEvent>.broadcast();

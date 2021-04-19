@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../scanner/error_token.dart' show UnmatchedToken;
-
 import '../scanner/token.dart'
     show
         BeginToken,
@@ -23,7 +22,12 @@ abstract class TokenStreamRewriter {
   /// open parenthesis. If [insertIdentifier] is true, then a synthetic
   /// identifier is included between the open and close parenthesis.
   Token insertParens(Token token, bool includeIdentifier) {
-    Token next = token.next;
+    // Assert that the token is not eof, though allow an eof-token if the offset
+    // is negative. The last part is because [syntheticPreviousToken] sometimes
+    // creates eof tokens that aren't the real eof-token that has a negative
+    // offset (which wouldn't be valid for the real eof).
+    assert(!token.isEof || token.offset < 0);
+    Token next = token.next!;
     int offset = next.charOffset;
     BeginToken leftParen =
         next = new SyntheticBeginToken(TokenType.OPEN_PAREN, offset);
@@ -35,7 +39,7 @@ abstract class TokenStreamRewriter {
     }
     next = _setNext(next, new SyntheticToken(TokenType.CLOSE_PAREN, offset));
     _setEndGroup(leftParen, next);
-    _setNext(next, token.next);
+    _setNext(next, token.next!);
 
     // A no-op rewriter could skip this step.
     _setNext(token, leftParen);
@@ -45,7 +49,12 @@ abstract class TokenStreamRewriter {
 
   /// Insert [newToken] after [token] and return [newToken].
   Token insertToken(Token token, Token newToken) {
-    _setNext(newToken, token.next);
+    // Assert that the token is not eof, though allow an eof-token if the offset
+    // is negative. The last part is because [syntheticPreviousToken] sometimes
+    // creates eof tokens that aren't the real eof-token that has a negative
+    // offset (which wouldn't be valid for the real eof).
+    assert(!token.isEof || token.offset < 0);
+    _setNext(newToken, token.next!);
 
     // A no-op rewriter could skip this step.
     _setNext(token, newToken);
@@ -56,18 +65,24 @@ abstract class TokenStreamRewriter {
   /// Move [endGroup] (a synthetic `)`, `]`, or `}` token) and associated
   /// error token after [token] in the token stream and return [endGroup].
   Token moveSynthetic(Token token, Token endGroup) {
+    // Assert that the token is not eof, though allow an eof-token if the offset
+    // is negative. The last part is because [syntheticPreviousToken] sometimes
+    // creates eof tokens that aren't the real eof-token that has a negative
+    // offset (which wouldn't be valid for the real eof).
+    assert(!token.isEof || token.offset < 0);
+    // ignore:unnecessary_null_comparison
     assert(endGroup.beforeSynthetic != null);
     if (token == endGroup) return endGroup;
-    Token errorToken;
+    Token? errorToken;
     if (endGroup.next is UnmatchedToken) {
       errorToken = endGroup.next;
     }
 
     // Remove endGroup from its current location
-    _setNext(endGroup.beforeSynthetic, (errorToken ?? endGroup).next);
+    _setNext(endGroup.beforeSynthetic!, (errorToken ?? endGroup).next!);
 
     // Insert endGroup into its new location
-    Token next = token.next;
+    Token next = token.next!;
     _setNext(token, endGroup);
     _setNext(errorToken ?? endGroup, next);
     _setOffset(endGroup, next.offset);
@@ -82,13 +97,13 @@ abstract class TokenStreamRewriter {
   /// the chain of tokens starting at the [replacementToken]. Return the
   /// [replacementToken].
   Token replaceTokenFollowing(Token previousToken, Token replacementToken) {
-    Token replacedToken = previousToken.next;
+    Token replacedToken = previousToken.next!;
     _setNext(previousToken, replacementToken);
 
     _setPrecedingComments(
         replacementToken as SimpleToken, replacedToken.precedingComments);
 
-    _setNext(_lastTokenInChain(replacementToken), replacedToken.next);
+    _setNext(_lastTokenInChain(replacementToken), replacedToken.next!);
 
     return replacementToken;
   }
@@ -99,14 +114,14 @@ abstract class TokenStreamRewriter {
   /// As a side-effect, this method also ensures that the tokens in the chain
   /// have their `previous` pointers set correctly.
   Token _lastTokenInChain(Token firstToken) {
-    Token previous;
+    Token? previous;
     Token current = firstToken;
-    while (current.next != null && current.next.type != TokenType.EOF) {
+    while (current.next != null && current.next!.type != TokenType.EOF) {
       if (previous != null) {
         _setPrevious(current, previous);
       }
       previous = current;
-      current = current.next;
+      current = current.next!;
     }
     if (previous != null) {
       _setPrevious(current, previous);
@@ -126,39 +141,39 @@ abstract class TokenStreamRewriter {
 
     // [token] <--> [a] <--> [b]
     ReplacementToken replacement =
-        new ReplacementToken(newTokenType, previousToken.next);
+        new ReplacementToken(newTokenType, previousToken.next!);
     insertToken(previousToken, replacement);
     // [token] <--> [replacement] <--> [a] <--> [b]
-    _setNext(replacement, replacement.next.next);
+    _setNext(replacement, replacement.next!.next!);
     // [token] <--> [replacement] <--> [b]
 
     return replacement;
   }
 
   /// Insert a synthetic identifier after [token] and return the new identifier.
-  Token insertSyntheticIdentifier(Token token, [String value]) {
+  Token insertSyntheticIdentifier(Token token, [String value = '']) {
     return insertToken(
         token,
-        new SyntheticStringToken(TokenType.IDENTIFIER, value ?? '',
-            token.next.charOffset, /* _length = */ 0));
+        new SyntheticStringToken(TokenType.IDENTIFIER, value,
+            token.next!.charOffset, /* _length = */ 0));
   }
 
   /// Insert a new synthetic [keyword] after [token] and return the new token.
   Token insertSyntheticKeyword(Token token, Keyword keyword) => insertToken(
-      token, new SyntheticKeywordToken(keyword, token.next.charOffset));
+      token, new SyntheticKeywordToken(keyword, token.next!.charOffset));
 
   /// Insert a new simple synthetic token of [newTokenType] after [token]
   /// and return the new token.
   Token insertSyntheticToken(Token token, TokenType newTokenType) {
     assert(newTokenType is! Keyword, 'use insertSyntheticKeyword instead');
     return insertToken(
-        token, new SyntheticToken(newTokenType, token.next.charOffset));
+        token, new SyntheticToken(newTokenType, token.next!.charOffset));
   }
 
   Token _setNext(Token setOn, Token nextToken);
   void _setEndGroup(BeginToken setOn, Token endGroup);
   void _setOffset(Token setOn, int offset);
-  void _setPrecedingComments(SimpleToken setOn, CommentToken comment);
+  void _setPrecedingComments(SimpleToken setOn, CommentToken? comment);
   void _setPrevious(Token setOn, Token previous);
 }
 
@@ -197,7 +212,7 @@ class TokenStreamRewriterImpl extends TokenStreamRewriter {
     setOn.offset = offset;
   }
 
-  void _setPrecedingComments(SimpleToken setOn, CommentToken comment) {
+  void _setPrecedingComments(SimpleToken setOn, CommentToken? comment) {
     setOn.precedingComments = comment;
   }
 
@@ -211,28 +226,21 @@ abstract class TokenStreamChange {
 }
 
 class NextTokenStreamChange implements TokenStreamChange {
-  Token setOn;
-  Token setOnNext;
-  Token nextToken;
-  Token nextTokenPrevious;
-  Token nextTokenBeforeSynthetic;
+  final Token setOn;
+  final Token? setOnNext;
+  final Token nextToken;
+  final Token? nextTokenPrevious;
+  final Token? nextTokenBeforeSynthetic;
 
-  NextTokenStreamChange(UndoableTokenStreamRewriter rewriter) {
+  NextTokenStreamChange(
+      UndoableTokenStreamRewriter rewriter, this.setOn, this.nextToken)
+      : setOnNext = setOn.next,
+        nextTokenPrevious = nextToken.previous,
+        nextTokenBeforeSynthetic = nextToken.beforeSynthetic {
     rewriter._changes.add(this);
-  }
-
-  Token setNext(Token setOn, Token nextToken) {
-    this.setOn = setOn;
-    this.setOnNext = setOn.next;
-    this.nextToken = nextToken;
-    this.nextTokenPrevious = nextToken.previous;
-    this.nextTokenBeforeSynthetic = nextToken.beforeSynthetic;
-
     setOn.next = nextToken;
     nextToken.previous = setOn;
     nextToken.beforeSynthetic = setOn;
-
-    return nextToken;
   }
 
   @override
@@ -244,17 +252,13 @@ class NextTokenStreamChange implements TokenStreamChange {
 }
 
 class EndGroupTokenStreamChange implements TokenStreamChange {
-  BeginToken setOn;
-  Token endGroup;
+  final BeginToken setOn;
+  final Token? endGroup;
 
-  EndGroupTokenStreamChange(UndoableTokenStreamRewriter rewriter) {
+  EndGroupTokenStreamChange(
+      UndoableTokenStreamRewriter rewriter, this.setOn, Token endGroup)
+      : endGroup = setOn.endGroup {
     rewriter._changes.add(this);
-  }
-
-  void setEndGroup(BeginToken setOn, Token endGroup) {
-    this.setOn = setOn;
-    this.endGroup = setOn.endGroup;
-
     setOn.endGroup = endGroup;
   }
 
@@ -265,17 +269,13 @@ class EndGroupTokenStreamChange implements TokenStreamChange {
 }
 
 class OffsetTokenStreamChange implements TokenStreamChange {
-  Token setOn;
-  int offset;
+  final Token setOn;
+  final int offset;
 
-  OffsetTokenStreamChange(UndoableTokenStreamRewriter rewriter) {
+  OffsetTokenStreamChange(
+      UndoableTokenStreamRewriter rewriter, this.setOn, int offset)
+      : offset = setOn.offset {
     rewriter._changes.add(this);
-  }
-
-  void setOffset(Token setOn, int offset) {
-    this.setOn = setOn;
-    this.offset = setOn.offset;
-
     setOn.offset = offset;
   }
 
@@ -286,17 +286,13 @@ class OffsetTokenStreamChange implements TokenStreamChange {
 }
 
 class PrecedingCommentsTokenStreamChange implements TokenStreamChange {
-  SimpleToken setOn;
-  CommentToken comment;
+  final SimpleToken setOn;
+  final CommentToken? comment;
 
-  PrecedingCommentsTokenStreamChange(UndoableTokenStreamRewriter rewriter) {
+  PrecedingCommentsTokenStreamChange(
+      UndoableTokenStreamRewriter rewriter, this.setOn, CommentToken? comment)
+      : comment = setOn.precedingComments {
     rewriter._changes.add(this);
-  }
-
-  void setPrecedingComments(SimpleToken setOn, CommentToken comment) {
-    this.setOn = setOn;
-    this.comment = setOn.precedingComments;
-
     setOn.precedingComments = comment;
   }
 
@@ -307,17 +303,13 @@ class PrecedingCommentsTokenStreamChange implements TokenStreamChange {
 }
 
 class PreviousTokenStreamChange implements TokenStreamChange {
-  Token setOn;
-  Token previous;
+  final Token setOn;
+  final Token previous;
 
-  PreviousTokenStreamChange(UndoableTokenStreamRewriter rewriter) {
+  PreviousTokenStreamChange(
+      UndoableTokenStreamRewriter rewriter, this.setOn, Token previous)
+      : previous = setOn.previous! {
     rewriter._changes.add(this);
-  }
-
-  void setPrevious(Token setOn, Token previous) {
-    this.setOn = setOn;
-    this.previous = setOn.previous;
-
     setOn.previous = previous;
   }
 
@@ -331,7 +323,7 @@ class PreviousTokenStreamChange implements TokenStreamChange {
 /// implementation does this by rewriting the previous token to point to the
 /// inserted token. It also allows to undo these changes.
 class UndoableTokenStreamRewriter extends TokenStreamRewriter {
-  List<TokenStreamChange> _changes = new List<TokenStreamChange>();
+  List<TokenStreamChange> _changes = <TokenStreamChange>[];
 
   void undo() {
     for (int i = _changes.length - 1; i >= 0; i--) {
@@ -343,27 +335,26 @@ class UndoableTokenStreamRewriter extends TokenStreamRewriter {
 
   @override
   void _setEndGroup(BeginToken setOn, Token endGroup) {
-    new EndGroupTokenStreamChange(this).setEndGroup(setOn, endGroup);
+    new EndGroupTokenStreamChange(this, setOn, endGroup);
   }
 
   @override
   Token _setNext(Token setOn, Token nextToken) {
-    return new NextTokenStreamChange(this).setNext(setOn, nextToken);
+    return new NextTokenStreamChange(this, setOn, nextToken).nextToken;
   }
 
   @override
   void _setOffset(Token setOn, int offset) {
-    new OffsetTokenStreamChange(this).setOffset(setOn, offset);
+    new OffsetTokenStreamChange(this, setOn, offset);
   }
 
   @override
-  void _setPrecedingComments(SimpleToken setOn, CommentToken comment) {
-    new PrecedingCommentsTokenStreamChange(this)
-        .setPrecedingComments(setOn, comment);
+  void _setPrecedingComments(SimpleToken setOn, CommentToken? comment) {
+    new PrecedingCommentsTokenStreamChange(this, setOn, comment);
   }
 
   @override
   void _setPrevious(Token setOn, Token previous) {
-    new PreviousTokenStreamChange(this).setPrevious(setOn, previous);
+    new PreviousTokenStreamChange(this, setOn, previous);
   }
 }

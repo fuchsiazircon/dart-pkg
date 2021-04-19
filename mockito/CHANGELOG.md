@@ -1,3 +1,32 @@
+## 5.0.4
+
+* Allow calling methods with void return types w/o stubbing.
+  [#367](https://github.com/dart-lang/mockito/issues/367)
+* Add type argument to dummy `Future` return value.
+  [#380](https://github.com/dart-lang/mockito/issues/380)
+
+## 5.0.3
+
+* Support 1.x releases of source_gen.
+
+## 5.0.2
+
+* Support the latest build packages and dart_style.
+
+## 5.0.1
+
+* Update to the latest test_api.
+* Fix mock generation of type which has a supertype which mixes in a mixin.
+* Fix mock generation of method which returns a non-nullable generic function
+  type.
+
+## 5.0.0
+
+* `verifyInOrder` now returns a `List<VerificationResult>` which stores
+  arguments which were captured in a call to `verifiyInOrder`.
+* **Breaking change:** Remove the public constructor for `VerificationResult`.
+* Doesn't allow `verify` been used inside the `verifyInOrder`.
+
 ## 5.0.0-nullsafety.7
 
 * Fix generation of duplicate mock getters and setters from inherited classes.

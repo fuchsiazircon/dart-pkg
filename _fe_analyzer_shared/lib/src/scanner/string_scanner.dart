@@ -22,23 +22,22 @@ import 'error_token.dart' show ErrorToken;
  */
 class StringScanner extends AbstractScanner {
   /** The file content. */
-  String string;
+  final String string;
 
   /** The current offset in [string]. */
   int scanOffset = -1;
 
   StringScanner(String string,
-      {ScannerConfiguration configuration,
+      {ScannerConfiguration? configuration,
       bool includeComments: false,
-      LanguageVersionChanged languageVersionChanged})
+      LanguageVersionChanged? languageVersionChanged})
       : string = ensureZeroTermination(string),
         super(configuration, includeComments, languageVersionChanged);
 
   StringScanner.recoveryOptionScanner(StringScanner copyFrom)
-      : super.recoveryOptionScanner(copyFrom) {
-    string = copyFrom.string;
-    scanOffset = copyFrom.scanOffset;
-  }
+      : string = copyFrom.string,
+        scanOffset = copyFrom.scanOffset,
+        super.recoveryOptionScanner(copyFrom);
 
   StringScanner createRecoveryOptionScanner() {
     return new StringScanner.recoveryOptionScanner(this);
@@ -54,7 +53,7 @@ class StringScanner extends AbstractScanner {
   static bool isLegalIdentifier(String identifier) {
     StringScanner scanner = new StringScanner(identifier);
     Token startToken = scanner.tokenize();
-    return startToken is! ErrorToken && startToken.next.isEof;
+    return startToken is! ErrorToken && startToken.next!.isEof;
   }
 
   int advance() => string.codeUnitAt(++scanOffset);

@@ -1,3 +1,16 @@
+## 1.0.1
+
+* List log levels in README.
+
+## 1.0.0
+
+* Stable null safety release.
+
+## 1.0.0-nullsafety.0
+
+* Migrate to null safety.
+* Removed the deprecated `LoggerHandler` typedef. 
+
 ## 0.11.4
 
 * Add top level `defaultLevel`.

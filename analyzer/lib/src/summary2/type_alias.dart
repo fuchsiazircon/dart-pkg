@@ -2,65 +2,30 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/element/nullability_suffix.dart';
-import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
-import 'package:analyzer/src/dart/element/type.dart';
-import 'package:analyzer/src/summary2/lazy_ast.dart';
 import 'package:analyzer/src/summary2/link.dart';
 
 class TypeAliasSelfReferenceFinder {
-  NullabilitySuffix _unitNullability;
-
   /// Check typedefs and mark the ones having self references.
   void perform(Linker linker) {
     for (var builder in linker.builders.values) {
       for (var unitContext in builder.context.units) {
-        _unitNullability =
-            unitContext.unit.featureSet.isEnabled(Feature.non_nullable)
-                ? NullabilitySuffix.none
-                : NullabilitySuffix.star;
-        for (var node in unitContext.unit.declarations) {
+        for (var node in unitContext.unit!.declarations) {
           if (node is FunctionTypeAlias) {
             var finder = _Finder(node);
             finder.functionTypeAlias(node);
-            LazyFunctionTypeAlias.setHasSelfReference(
-              node,
-              finder.hasSelfReference,
-            );
+            var element = node.declaredElement as TypeAliasElementImpl;
+            element.hasSelfReference = finder.hasSelfReference;
           } else if (node is GenericTypeAlias) {
             var finder = _Finder(node);
             finder.genericTypeAlias(node);
-            LazyGenericTypeAlias.setHasSelfReference(
-              node,
-              finder.hasSelfReference,
-            );
-            if (finder.hasSelfReference) {
-              _sanitizeGenericTypeAlias(node);
-            }
+            var element = node.declaredElement as TypeAliasElementImpl;
+            element.hasSelfReference = finder.hasSelfReference;
           }
         }
       }
     }
-  }
-
-  void _sanitizeGenericTypeAlias(GenericTypeAlias node) {
-    var typeParameterList = node.typeParameters;
-    if (typeParameterList != null) {
-      for (var typeParameter in typeParameterList.typeParameters) {
-        typeParameter.bound = null;
-      }
-    }
-    node.functionType.returnType = null;
-    node.functionType.parameters.parameters.clear();
-    (node.functionType as GenericFunctionTypeImpl).type = FunctionTypeImpl(
-      typeFormals: const [],
-      parameters: const [],
-      returnType: DynamicTypeImpl.instance,
-      nullabilitySuffix: _unitNullability,
-    );
   }
 }
 
@@ -78,15 +43,11 @@ class _Finder {
   }
 
   void genericTypeAlias(GenericTypeAlias node) {
-    var functionType = node.functionType;
-    if (functionType != null) {
-      _typeParameterList(functionType.typeParameters);
-      _formalParameterList(functionType.parameters);
-      _visit(functionType.returnType);
-    }
+    _typeParameterList(node.typeParameters);
+    _visit(node.type);
   }
 
-  void _argumentList(TypeArgumentList node) {
+  void _argumentList(TypeArgumentList? node) {
     if (node != null) {
       for (var argument in node.arguments) {
         _visit(argument);
@@ -111,7 +72,7 @@ class _Finder {
     }
   }
 
-  void _typeParameterList(TypeParameterList node) {
+  void _typeParameterList(TypeParameterList? node) {
     if (node != null) {
       for (var parameter in node.typeParameters) {
         _visit(parameter.bound);
@@ -119,7 +80,7 @@ class _Finder {
     }
   }
 
-  void _visit(TypeAnnotation node) {
+  void _visit(TypeAnnotation? node) {
     if (hasSelfReference) return;
     if (node == null) return;
 
@@ -127,7 +88,7 @@ class _Finder {
       var element = node.name.staticElement;
       if (element is ElementImpl &&
           element.enclosingElement != null &&
-          element.linkedContext.isLinking) {
+          element.linkedContext!.isLinking) {
         var typeNode = element.linkedNode;
         if (typeNode == self) {
           hasSelfReference = true;

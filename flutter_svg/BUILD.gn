@@ -10,11 +10,11 @@ dart_library("flutter_svg") {
   disable_analysis = true
 
   deps = [
-    "//third_party/dart-pkg/pub/xml",
-    "//third_party/dart-pkg/pub/vector_math",
-    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/git/flutter/packages/flutter",
+    "//third_party/dart-pkg/pub/meta",
     "//third_party/dart-pkg/pub/path_drawing",
+    "//third_party/dart-pkg/pub/vector_math",
+    "//third_party/dart-pkg/pub/xml",
   ]
 
   sources = [

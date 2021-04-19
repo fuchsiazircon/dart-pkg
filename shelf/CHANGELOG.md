@@ -1,3 +1,19 @@
+## 1.1.0
+
+* Change `Request.hijack` return type from `void` to `Never`. This may cause
+  analysis hints in packages using this method, but is not actually breaking
+  for apps.
+
+## 1.0.0
+
+* Stable null safety release.
+
+## 1.0.0-nullsafety.0
+
+* Update to support Dart null-safety.
+* Updated the `change` function on `Request` and `Response` to clear existing
+  values in `context` if the provided `context` value has `null` values.
+
 ## 0.7.9
 
 * Allow a `handlerPath` to lead up to a double `//` in a URI.

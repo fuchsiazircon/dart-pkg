@@ -8,13 +8,13 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
+import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/class_hierarchy.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/summary2/default_types_builder.dart';
-import 'package:analyzer/src/summary2/lazy_ast.dart';
 import 'package:analyzer/src/summary2/type_builder.dart';
 
 class NodesToBuildType {
@@ -51,8 +51,8 @@ class TypesBuilder {
   }
 
   FunctionType _buildFunctionType(
-    TypeParameterList typeParameterList,
-    TypeAnnotation returnTypeNode,
+    TypeParameterList? typeParameterList,
+    TypeAnnotation? returnTypeNode,
     FormalParameterList parameterList,
     NullabilitySuffix nullabilitySuffix,
   ) {
@@ -90,7 +90,8 @@ class TypesBuilder {
           returnType = _dynamicType;
         }
       }
-      LazyAst.setReturnType(node, returnType);
+      var element = node.declaredElement as ExecutableElementImpl;
+      element.returnType = returnType;
     } else if (node is FunctionTypeAlias) {
       _functionTypeAlias(node);
     } else if (node is FunctionTypedFormalParameter) {
@@ -108,16 +109,18 @@ class TypesBuilder {
           returnType = _dynamicType;
         }
       }
-      LazyAst.setReturnType(node, returnType);
+      var element = node.declaredElement as ExecutableElementImpl;
+      element.returnType = returnType;
     } else if (node is MixinDeclaration) {
       // TODO(scheglov) ???
     } else if (node is SimpleFormalParameter) {
-      LazyAst.setType(node, node.type?.type ?? _dynamicType);
+      var element = node.declaredElement as ParameterElementImpl;
+      element.type = node.type?.type ?? _dynamicType;
     } else if (node is VariableDeclarationList) {
       var type = node.type?.type;
       if (type != null) {
         for (var variable in node.variables) {
-          LazyAst.setType(variable, type);
+          (variable.declaredElement as VariableElementImpl).type = type;
         }
       }
     } else {
@@ -136,25 +139,25 @@ class TypesBuilder {
         parameterList,
         _nullability(node, node.question != null),
       );
-      LazyAst.setType(node, type);
+      var element = node.declaredElement as ParameterElementImpl;
+      element.type = type;
     } else {
-      LazyAst.setType(node, node.type?.type ?? _dynamicType);
+      var element = node.declaredElement as ParameterElementImpl;
+      element.type = node.type?.type ?? _dynamicType;
     }
   }
 
-  List<ParameterElementImpl> _formalParameters(FormalParameterList node) {
+  List<ParameterElement> _formalParameters(FormalParameterList node) {
     return node.parameters.asImpl.map((parameter) {
-      return ParameterElementImpl.synthetic(
-        parameter.identifier?.name ?? '',
-        _getType(parameter),
-        parameter.kind,
-      );
+      return parameter.declaredElement!;
     }).toList();
   }
 
   void _functionTypeAlias(FunctionTypeAlias node) {
     var returnTypeNode = node.returnType;
-    LazyAst.setReturnType(node, returnTypeNode?.type ?? _dynamicType);
+    var element = node.declaredElement as TypeAliasElement;
+    var function = element.aliasedElement as GenericFunctionTypeElementImpl;
+    function.returnType = returnTypeNode?.type ?? _dynamicType;
   }
 
   void _functionTypedFormalParameter(FunctionTypedFormalParameter node) {
@@ -164,12 +167,13 @@ class TypesBuilder {
       node.parameters,
       _nullability(node, node.question != null),
     );
-    LazyAst.setType(node, type);
+    var element = node.declaredElement as ParameterElementImpl;
+    element.type = type;
   }
 
   bool _isNonNullableByDefault(AstNode node) {
     var unit = node.thisOrAncestorOfType<CompilationUnit>();
-    return unit.featureSet.isEnabled(Feature.non_nullable);
+    return unit!.featureSet.isEnabled(Feature.non_nullable);
   }
 
   NullabilitySuffix _nullability(AstNode node, bool hasQuestion) {
@@ -184,21 +188,14 @@ class TypesBuilder {
     }
   }
 
-  List<TypeParameterElement> _typeParameters(TypeParameterList node) {
+  List<TypeParameterElement> _typeParameters(TypeParameterList? node) {
     if (node == null) {
       return const <TypeParameterElement>[];
     }
 
     return node.typeParameters
-        .map<TypeParameterElement>((p) => p.declaredElement)
+        .map<TypeParameterElement>((p) => p.declaredElement!)
         .toList();
-  }
-
-  static DartType _getType(FormalParameter node) {
-    if (node is DefaultFormalParameter) {
-      return _getType(node.parameter);
-    }
-    return LazyAst.getType(node);
   }
 }
 
@@ -209,7 +206,7 @@ class _MixinInference {
   final FeatureSet featureSet;
   final InterfaceType classType;
 
-  InterfacesMerger interfacesMerger;
+  late final InterfacesMerger interfacesMerger;
 
   _MixinInference(this.element, this.featureSet)
       : typeSystem = element.library.typeSystem,
@@ -226,16 +223,16 @@ class _MixinInference {
 
   bool get _nonNullableEnabled => featureSet.isEnabled(Feature.non_nullable);
 
-  void perform(WithClause withClause) {
+  void perform(WithClause? withClause) {
     if (withClause == null) return;
 
     for (var mixinNode in withClause.mixinTypes) {
-      var mixinType = _inferSingle(mixinNode);
+      var mixinType = _inferSingle(mixinNode as TypeNameImpl);
       interfacesMerger.addWithSupertypes(mixinType);
     }
   }
 
-  InterfaceType _findInterfaceTypeForElement(
+  InterfaceType? _findInterfaceTypeForElement(
     ClassElement element,
     List<InterfaceType> interfaceTypes,
   ) {
@@ -245,7 +242,7 @@ class _MixinInference {
     return null;
   }
 
-  List<InterfaceType> _findInterfaceTypesForConstraints(
+  List<InterfaceType>? _findInterfaceTypesForConstraints(
     List<InterfaceType> constraints,
     List<InterfaceType> interfaceTypes,
   ) {
@@ -266,8 +263,8 @@ class _MixinInference {
     return result;
   }
 
-  InterfaceType _inferSingle(TypeName mixinNode) {
-    var mixinType = _interfaceType(mixinNode.type);
+  InterfaceType _inferSingle(TypeNameImpl mixinNode) {
+    var mixinType = _interfaceType(mixinNode.typeOrThrow);
 
     if (mixinNode.typeArguments != null) {
       return mixinType;
@@ -306,6 +303,8 @@ class _MixinInference {
       mixinElement,
       mixinSupertypeConstraints,
       matchingInterfaceTypes,
+      genericMetadataIsEnabled:
+          mixinElement.library.featureSet.isEnabled(Feature.generic_metadata),
     );
     if (inferredTypeArguments != null) {
       var inferredMixin = mixinElement.instantiate(
@@ -332,7 +331,7 @@ class _MixinsInference {
   void perform(List<AstNode> declarations) {
     for (var node in declarations) {
       if (node is ClassDeclaration || node is ClassTypeAlias) {
-        ClassElementImpl element = (node as Declaration).declaredElement;
+        var element = (node as Declaration).declaredElement as ClassElementImpl;
         element.linkedMixinInferenceCallback = _callbackWhenRecursion;
       }
     }
@@ -355,13 +354,13 @@ class _MixinsInference {
 
   /// This method is invoked when mixins are asked from the [element], and
   /// we are not inferring the [element] now, i.e. there is no loop.
-  List<InterfaceType> _callbackWhenRecursion(ClassElementImpl element) {
-    _inferDeclaration(element.linkedNode);
+  List<InterfaceType>? _callbackWhenRecursion(ClassElementImpl element) {
+    _inferDeclaration(element.linkedNode!);
     // The inference was successful, let the element return actual mixins.
     return null;
   }
 
-  void _infer(ClassElementImpl element, WithClause withClause) {
+  void _infer(ClassElementImpl element, WithClause? withClause) {
     element.linkedMixinInferenceCallback = _callbackWhenLoop;
     try {
       var featureSet = _unitFeatureSet(element);
@@ -373,9 +372,11 @@ class _MixinsInference {
 
   void _inferDeclaration(AstNode node) {
     if (node is ClassDeclaration) {
-      _infer(node.declaredElement, node.withClause);
+      var element = node.declaredElement as ClassElementImpl;
+      _infer(element, node.withClause);
     } else if (node is ClassTypeAlias) {
-      _infer(node.declaredElement, node.withClause);
+      var element = node.declaredElement as ClassElementImpl;
+      _infer(element, node.withClause);
     }
   }
 
@@ -386,7 +387,7 @@ class _MixinsInference {
   void _resetHierarchies(List<AstNode> declarations) {
     for (var declaration in declarations) {
       if (declaration is ClassOrMixinDeclaration) {
-        var element = declaration.declaredElement;
+        var element = declaration.declaredElement as ClassElementImpl;
         var sessionImpl = element.library.session as AnalysisSessionImpl;
         sessionImpl.classHierarchy.remove(element);
       }
@@ -394,7 +395,7 @@ class _MixinsInference {
   }
 
   static FeatureSet _unitFeatureSet(ClassElementImpl element) {
-    var unit = element.linkedNode.parent as CompilationUnit;
+    var unit = element.linkedNode!.parent as CompilationUnit;
     return unit.featureSet;
   }
 }

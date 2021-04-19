@@ -3,25 +3,26 @@ import '../../context/result.dart';
 import '../../core/parser.dart';
 import '../combinator/delegate.dart';
 
-extension PickParserExtension on Parser<List> {
+extension PickParserExtension<T> on Parser<List<T>> {
   /// Returns a parser that transforms a successful parse result by returning
   /// the element at [index] of a list. A negative index can be used to access
   /// the elements from the back of the list.
   ///
   /// For example, the parser `letter().star().pick(-1)` returns the last
   /// letter parsed. For the input `'abc'` it returns `'c'`.
-  Parser<T> pick<T>(int index) => PickParser<T>(this, index);
+  Parser<T> pick(int index) => PickParser<T>(this, index);
 }
 
 /// A parser that performs a transformation with a given function on the
 /// successful parse result of the delegate.
-class PickParser<T> extends DelegateParser<T> {
+class PickParser<R> extends DelegateParser<List<R>, R> {
+  PickParser(Parser<List<R>> delegate, this.index) : super(delegate);
+
+  /// Indicates which element to return from the parsed list.
   final int index;
 
-  PickParser(Parser<List> delegate, this.index) : super(delegate);
-
   @override
-  Result<T> parseOn(Context context) {
+  Result<R> parseOn(Context context) {
     final result = delegate.parseOn(context);
     if (result.isSuccess) {
       final value = result.value;
@@ -37,9 +38,9 @@ class PickParser<T> extends DelegateParser<T> {
       delegate.fastParseOn(buffer, position);
 
   @override
-  PickParser<T> copy() => PickParser<T>(delegate as Parser<List>, index);
+  PickParser<R> copy() => PickParser<R>(delegate, index);
 
   @override
-  bool hasEqualProperties(PickParser<T> other) =>
+  bool hasEqualProperties(PickParser<R> other) =>
       super.hasEqualProperties(other) && index == other.index;
 }

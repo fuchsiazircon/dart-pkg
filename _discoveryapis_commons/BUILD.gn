@@ -9,9 +9,7 @@ dart_library("_discoveryapis_commons") {
 
   disable_analysis = true
 
-  deps = [
-    "//third_party/dart-pkg/pub/http",
-  ]
+  deps = [ "//third_party/dart-pkg/pub/http" ]
 
   sources = [
     "_discoveryapis_commons.dart",

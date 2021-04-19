@@ -71,10 +71,9 @@ class CharSequenceReader implements CharacterReader {
    * Initialize a newly created reader to read the characters in the given
    * [_sequence].
    */
-  CharSequenceReader(this._sequence) {
-    this._stringLength = _sequence.length;
-    this._charOffset = 0;
-  }
+  CharSequenceReader(this._sequence)
+      : _stringLength = _sequence.length,
+        _charOffset = 0;
 
   @override
   int get offset => _charOffset - 1;

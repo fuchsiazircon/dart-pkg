@@ -21,7 +21,13 @@ import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/dart/element/visitor.dart';
 import 'package:build/build.dart';
-import 'package:code_builder/code_builder.dart';
+// Do not expose [refer] in the default namespace.
+//
+// [refer] allows a reference to include or not include a URL. Omitting the URL
+// of an element, like a class, has resulted in many bugs. [_MockLibraryInfo]
+// provides a [refer] function and a [referBasic] function. The former requires
+// a URL to be passed.
+import 'package:code_builder/code_builder.dart' hide refer;
 import 'package:dart_style/dart_style.dart';
 import 'package:meta/meta.dart';
 import 'package:mockito/src/version.dart';
@@ -187,6 +193,7 @@ class _TypeVisitor extends RecursiveElementVisitor<void> {
     super.visitTypeParameterElement(element);
   }
 
+  /// Adds [type] to the collected [_elements].
   void _addType(analyzer.DartType type) {
     if (type == null) return;
 
@@ -195,13 +202,21 @@ class _TypeVisitor extends RecursiveElementVisitor<void> {
       (type.typeArguments ?? []).forEach(_addType);
     } else if (type is analyzer.FunctionType) {
       _addType(type.returnType);
-      var element = type.element;
-      if (element != null) {
-        if (element is FunctionTypeAliasElement) {
-          _elements.add(element);
-        } else {
-          _elements.add(element.enclosingElement as FunctionTypeAliasElement);
+
+      // [RecursiveElementVisitor] does not "step out of" the element model,
+      // into types, while traversing, so we must explicitly traverse [type]
+      // here, in order to visit contained elements.
+      if (type.typeFormals != null) {
+        for (var typeParameter in type.typeFormals) {
+          typeParameter.accept(this);
         }
+      }
+      for (var parameter in type.parameters) {
+        parameter.accept(this);
+      }
+      var aliasElement = type.aliasElement;
+      if (aliasElement != null) {
+        _elements.add(aliasElement);
       }
     }
   }
@@ -355,8 +370,8 @@ class _MockTargetGatherer {
   /// [InvalidMockitoAnnotationException] under various conditions.
   static analyzer.InterfaceType _determineDartType(
       analyzer.DartType typeToMock, TypeProvider typeProvider) {
-    final elementToMock = typeToMock.element;
-    if (elementToMock is ClassElement) {
+    if (typeToMock is analyzer.InterfaceType) {
+      final elementToMock = typeToMock.element;
       if (elementToMock.isEnum) {
         throw InvalidMockitoAnnotationException(
             'Mockito cannot mock an enum: ${elementToMock.displayName}');
@@ -382,17 +397,16 @@ class _MockTargetGatherer {
             "'${elementToMock.displayName}' for the following reasons:\n"
             '$joinedMessages');
       }
-      return typeToMock as analyzer.InterfaceType;
-    } else if (elementToMock is FunctionTypeAliasElement) {
+      return typeToMock;
+    }
+
+    var aliasElement = typeToMock.aliasElement;
+    if (aliasElement != null) {
       throw InvalidMockitoAnnotationException('Mockito cannot mock a typedef: '
-          '${elementToMock.displayName}');
-    } else if (elementToMock is GenericFunctionTypeElement &&
-        elementToMock.enclosingElement is FunctionTypeAliasElement) {
-      throw InvalidMockitoAnnotationException('Mockito cannot mock a typedef: '
-          '${elementToMock.enclosingElement.displayName}');
+          '${aliasElement.displayName}');
     } else {
       throw InvalidMockitoAnnotationException(
-          'Mockito cannot mock a non-class: ${elementToMock.displayName}');
+          'Mockito cannot mock a non-class: $typeToMock');
     }
   }
 
@@ -499,8 +513,8 @@ class _MockTargetGatherer {
 
     for (var parameter in function.parameters) {
       var parameterType = parameter.type;
-      var parameterTypeElement = parameterType.element;
       if (parameterType is analyzer.InterfaceType) {
+        var parameterTypeElement = parameterType.element;
         if (parameterTypeElement?.isPrivate ?? false) {
           // Technically, we can expand the type in the mock to something like
           // `Object?`. However, until there is a decent use case, we will not
@@ -518,8 +532,12 @@ class _MockTargetGatherer {
 
     errorMessages
         .addAll(_checkTypeParameters(function.typeFormals, enclosingElement));
-    errorMessages
-        .addAll(_checkTypeArguments(function.typeArguments, enclosingElement));
+
+    var aliasArguments = function.aliasArguments;
+    if (aliasArguments != null) {
+      errorMessages
+          .addAll(_checkTypeArguments(aliasArguments, enclosingElement));
+    }
 
     return errorMessages;
   }
@@ -653,7 +671,7 @@ class _MockLibraryInfo {
     return Class((cBuilder) {
       cBuilder
         ..name = mockTarget.mockName
-        ..extend = refer('Mock', 'package:mockito/mockito.dart')
+        ..extend = referImported('Mock', 'package:mockito/mockito.dart')
         // TODO(srawlins): Refer to [classToMock] properly, which will yield the
         // appropriate import prefix.
         ..docs.add('/// A class which mocks [$className].')
@@ -673,7 +691,8 @@ class _MockLibraryInfo {
         // implements the mock target with said type arguments. For example:
         // `class MockFoo extends Mock implements Foo<int> {}`
         for (var typeArgument in typeToMock.typeArguments) {
-          typeArguments.add(refer(typeArgument.element.name));
+          typeArguments.add(referImported(
+              typeArgument.element.name, _typeImport(typeArgument.element)));
         }
       } else if (classToMock.typeParameters != null) {
         // [typeToMock] is a simple reference to a generic type (for example:
@@ -723,10 +742,10 @@ class _MockLibraryInfo {
         continue;
       }
       overriddenFields.add(accessor.name);
-      if (accessor.isGetter != null && _returnTypeIsNonNullable(accessor)) {
+      if (accessor.isGetter && _returnTypeIsNonNullable(accessor)) {
         yield Method((mBuilder) => _buildOverridingGetter(mBuilder, accessor));
       }
-      if (accessor.isSetter != null && _hasNonNullableParameter(accessor)) {
+      if (accessor.isSetter) {
         yield Method((mBuilder) => _buildOverridingSetter(mBuilder, accessor));
       }
     }
@@ -735,8 +754,9 @@ class _MockLibraryInfo {
         yield* fieldOverrides(mixin, overriddenFields);
       }
     }
-    if (!type.superclass.isDartCoreObject) {
-      yield* fieldOverrides(type.superclass, overriddenFields);
+    var superclass = type.superclass;
+    if (superclass != null && !superclass.isDartCoreObject) {
+      yield* fieldOverrides(superclass, overriddenFields);
     }
   }
 
@@ -764,7 +784,8 @@ class _MockLibraryInfo {
         continue;
       }
       if (_returnTypeIsNonNullable(method) ||
-          _hasNonNullableParameter(method)) {
+          _hasNonNullableParameter(method) ||
+          _needsOverrideForVoidStub(method)) {
         yield Method((mBuilder) => _buildOverridingMethod(mBuilder, method,
             className: type.getDisplayString(withNullability: true)));
       }
@@ -774,8 +795,9 @@ class _MockLibraryInfo {
         yield* methodOverrides(mixin, overriddenMethods);
       }
     }
-    if (!type.superclass.isDartCoreObject) {
-      yield* methodOverrides(type.superclass, overriddenMethods);
+    var superclass = type.superclass;
+    if (superclass != null && !superclass.isDartCoreObject) {
+      yield* methodOverrides(superclass, overriddenMethods);
     }
   }
 
@@ -784,11 +806,14 @@ class _MockLibraryInfo {
   /// `throwOnMissingStub`.
   Constructor get _constructorWithThrowOnMissingStub =>
       Constructor((cBuilder) => cBuilder.body =
-          refer('throwOnMissingStub', 'package:mockito/mockito.dart')
+          referImported('throwOnMissingStub', 'package:mockito/mockito.dart')
               .call([refer('this').expression]).statement);
 
   bool _returnTypeIsNonNullable(ExecutableElement method) =>
       typeSystem.isPotentiallyNonNullable(method.returnType);
+
+  bool _needsOverrideForVoidStub(ExecutableElement method) =>
+      method.returnType.isVoid || method.returnType.isFutureOfVoid;
 
   // Returns whether [method] has at least one parameter whose type is
   // potentially non-nullable.
@@ -844,9 +869,6 @@ class _MockLibraryInfo {
       }
     }
 
-    if (_returnTypeIsNonNullable(method) &&
-        method.returnType is analyzer.TypeParameterType) {}
-
     final invocation = refer('Invocation').property('method').call([
       refer('#${method.displayName}'),
       literalList(invocationPositionalArgs),
@@ -856,9 +878,8 @@ class _MockLibraryInfo {
     Expression returnValueForMissingStub;
     if (method.returnType.isVoid) {
       returnValueForMissingStub = refer('null');
-    } else if (method.returnType ==
-        typeProvider.futureType2(typeProvider.voidType)) {
-      returnValueForMissingStub = refer('Future').property('value').call([]);
+    } else if (method.returnType.isFutureOfVoid) {
+      returnValueForMissingStub = _futureReference().property('value').call([]);
     }
     final namedArgs = {
       if (_returnTypeIsNonNullable(method))
@@ -898,7 +919,7 @@ class _MockLibraryInfo {
     } else if (interfaceType.isDartAsyncFuture ||
         interfaceType.isDartAsyncFutureOr) {
       var typeArgument = typeArguments.first;
-      return refer('Future')
+      return _futureReference(_typeReference(typeArgument))
           .property('value')
           .call([_dummyValue(typeArgument)]);
     } else if (interfaceType.isDartCoreInt) {
@@ -938,11 +959,23 @@ class _MockLibraryInfo {
     return _dummyValueImplementing(type as analyzer.InterfaceType);
   }
 
+  /// Returns a reference to [Future], optionally with a type argument for the
+  /// value of the Future.
+  TypeReference _futureReference([Reference valueType]) => TypeReference((b) {
+        b.symbol = 'Future';
+        if (valueType != null) {
+          b.types.add(valueType);
+        }
+      });
+
   Expression _dummyFunctionValue(analyzer.FunctionType type) {
     return Method((b) {
       // The positional parameters in a FunctionType have no names. This
       // counter lets us create unique dummy names.
       var counter = 0;
+      if (type.typeFormals != null) {
+        b.types.addAll(type.typeFormals.map(_typeParameterReference));
+      }
       for (final parameter in type.parameters) {
         if (parameter.isRequiredPositional) {
           b.requiredParameters
@@ -961,7 +994,7 @@ class _MockLibraryInfo {
       } else {
         b.body = _dummyValue(type.returnType).code;
       }
-    }).closure;
+    }).genericClosure;
   }
 
   Expression _dummyValueImplementing(analyzer.InterfaceType dartType) {
@@ -983,7 +1016,7 @@ class _MockLibraryInfo {
         fakeClasses.add(Class((cBuilder) {
           cBuilder
             ..name = fakeName
-            ..extend = refer('Fake', 'package:mockito/mockito.dart');
+            ..extend = referImported('Fake', 'package:mockito/mockito.dart');
           if (elementToFake.typeParameters != null) {
             for (var typeParameter in elementToFake.typeParameters) {
               cBuilder.types.add(_typeParameterReference(typeParameter));
@@ -1093,11 +1126,12 @@ class _MockLibraryInfo {
         // A top-level function, like `void f() {}` must be referenced by its
         // identifier, rather than a revived value.
         var element = object.toFunctionValue();
-        return refer(revivable.accessor, _typeImport(element));
+        return referImported(revivable.accessor, _typeImport(element));
       } else if (revivable.source.fragment.isEmpty) {
         // We can create this invocation by referring to a const field or
         // top-level variable.
-        return refer(revivable.accessor, _typeImport(object.type.element));
+        return referImported(
+            revivable.accessor, _typeImport(object.type.element));
       }
 
       final name = revivable.source.fragment;
@@ -1109,7 +1143,7 @@ class _MockLibraryInfo {
         for (var pair in revivable.namedArguments.entries)
           pair.key: _expressionFromDartObject(pair.value)
       };
-      final type = refer(name, _typeImport(object.type.element));
+      final type = referImported(name, _typeImport(object.type.element));
       if (revivable.accessor.isNotEmpty) {
         return type.constInstanceNamed(
           revivable.accessor,
@@ -1162,21 +1196,19 @@ class _MockLibraryInfo {
       ..annotations.addAll([refer('override')])
       ..type = MethodType.setter;
 
-    final invocationPositionalArgs = <Expression>[];
-    // There should only be one required positional parameter. Should we assert
-    // on that? Leave it alone?
-    for (final parameter in setter.parameters) {
-      if (parameter.isRequiredPositional) {
-        builder.requiredParameters.add(Parameter((pBuilder) => pBuilder
-          ..name = parameter.displayName
-          ..type = _typeReference(parameter.type, forceNullable: true)));
-        invocationPositionalArgs.add(refer(parameter.displayName));
-      }
+    Expression invocationPositionalArg;
+    assert(setter.parameters.length == 1);
+    final parameter = setter.parameters.single;
+    if (parameter.isRequiredPositional) {
+      builder.requiredParameters.add(Parameter((pBuilder) => pBuilder
+        ..name = parameter.displayName
+        ..type = _typeReference(parameter.type, forceNullable: true)));
+      invocationPositionalArg = refer(parameter.displayName);
     }
 
     final invocation = refer('Invocation').property('setter').call([
       refer('#${setter.displayName}'),
-      invocationPositionalArgs.single,
+      invocationPositionalArg,
     ]);
     final returnNoSuchMethod = refer('super')
         .property('noSuchMethod')
@@ -1220,7 +1252,7 @@ class _MockLibraryInfo {
           ..types.addAll(type.typeArguments.map(_typeReference));
       });
     } else if (type is analyzer.FunctionType) {
-      var element = type.element;
+      var element = type.aliasElement;
       if (element == null) {
         // [type] represents a FunctionTypedFormalParameter.
         return FunctionType((b) {
@@ -1241,18 +1273,11 @@ class _MockLibraryInfo {
         });
       }
       return TypeReference((b) {
-        Element typedef;
-        if (element is FunctionTypeAliasElement) {
-          typedef = element;
-        } else {
-          typedef = element.enclosingElement as FunctionTypeAliasElement;
-        }
-
         b
-          ..symbol = typedef.name
-          ..url = _typeImport(typedef)
+          ..symbol = element.name
+          ..url = _typeImport(element)
           ..isNullable = forceNullable || typeSystem.isNullable(type);
-        for (var typeArgument in type.typeArguments) {
+        for (var typeArgument in type.aliasArguments) {
           b.types.add(_typeReference(typeArgument));
         }
       });
@@ -1263,7 +1288,7 @@ class _MockLibraryInfo {
           ..isNullable = forceNullable || typeSystem.isNullable(type);
       });
     } else {
-      return refer(
+      return referImported(
         type.getDisplayString(withNullability: false),
         _typeImport(type.element),
       );
@@ -1285,6 +1310,16 @@ class _MockLibraryInfo {
 
     return assetUris[element];
   }
+
+  /// Returns a [Reference] to [symbol] with [url].
+  ///
+  /// This function overrides [code_builder.refer] so as to ensure that [url] is
+  /// given.
+  static Reference referImported(String symbol, String url) =>
+      Reference(symbol, url);
+
+  /// Returns a [Reference] to [symbol] with no URL.
+  static Reference refer(String symbol) => Reference(symbol);
 }
 
 /// An exception thrown when reviving a potentially deep value in a constant.
@@ -1323,4 +1358,11 @@ extension on Element {
       return 'unknown element';
     }
   }
+}
+
+extension on analyzer.DartType {
+  /// Returns whether this type is `Future<void>` or `Future<void>?`.
+  bool get isFutureOfVoid =>
+      isDartAsyncFuture &&
+      (this as analyzer.InterfaceType).typeArguments.first.isVoid;
 }

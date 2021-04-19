@@ -1,3 +1,16 @@
+## 1.0.2 - 2021-03-15
+
+* Fix an issue where the `--packages` argument wasn't passed to `format_coverage`. 
+
+## 1.0.1 - 2021-02-25
+
+* Allow the chrome `sourceUriProvider` to return `null`.
+
+## 1.0.0 - 2021-02-25
+
+* Migrate to null safety.
+* Removed support for SDK `1.x.x`.
+
 ## 0.15.2 - 2021-02-08
 
 * Update `args`, `logging`, and `package_config` deps to allow the latest

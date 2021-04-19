@@ -1,3 +1,21 @@
+## 2.0.0
+
+* Stable null safety release.
+
+## 2.0.0-nullsafety.0
+
+* Migrate to null safety.
+* **BREAKING** Remove APIs that had been marked as deprecated:
+
+  * Instead of the `allowMulti` and `splitCommas` arguments to
+    `ArgParser.addOption()`, use `ArgParser.addMultiOption()`.
+  * Instead of `ArgParser.getUsage()`, use `ArgParser.usage`.
+  * Instead of `Option.abbreviation`, use `Option.abbr`.
+  * Instead of `Option.defaultValue`, use `Option.defaultsTo`.
+  * Instead of `OptionType.FLAG/SINGLE/MULTIPLE`, use
+    `OptionType.flag/single/multiple`.
+* Add a more specific function type to the `callback` argument of `addOption`.
+
 ## 1.6.0
 
 * Remove `help` from the list of commands in usage.
@@ -175,7 +193,7 @@
 * Allow option values that look like options. This more closely matches the
   behavior of [`getopt`][getopt], the *de facto* standard for option parsing.
 
-[getopt]: http://man7.org/linux/man-pages/man3/getopt.3.html
+[getopt]: https://man7.org/linux/man-pages/man3/getopt.3.html
 
 ## 0.13.1
 

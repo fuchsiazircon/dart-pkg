@@ -2,10 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// TODO(nweiz): Remove this ignore when sdk#30084 is fixed or when args no
-// longer refers to its own deprecated members.
-// ignore_for_file: deprecated_member_use
-
 import 'dart:collection';
 
 import 'allow_anything_parser.dart';
@@ -44,7 +40,7 @@ class ArgParser {
   /// there is no whitespace at which to split).
   ///
   /// If null (the default), help messages are not wrapped.
-  final int usageLineLength;
+  final int? usageLineLength;
 
   /// Whether or not this parser treats unrecognized options as non-option
   /// arguments.
@@ -56,7 +52,7 @@ class ArgParser {
   /// flags and options that appear after positional arguments. If it's `false`,
   /// the parser stops parsing as soon as it finds an argument that is neither
   /// an option nor a command.
-  factory ArgParser({bool allowTrailingOptions = true, int usageLineLength}) =>
+  factory ArgParser({bool allowTrailingOptions = true, int? usageLineLength}) =>
       ArgParser._(<String, Option>{}, <String, ArgParser>{},
           allowTrailingOptions: allowTrailingOptions,
           usageLineLength: usageLineLength);
@@ -75,7 +71,7 @@ class ArgParser {
         options = UnmodifiableMapView(options),
         _commands = commands,
         commands = UnmodifiableMapView(commands),
-        allowTrailingOptions = allowTrailingOptions ?? false;
+        allowTrailingOptions = allowTrailingOptions;
 
   /// Defines a command.
   ///
@@ -85,7 +81,7 @@ class ArgParser {
   ///
   /// Note that adding commands this way will not impact the [usage] string. To
   /// add commands which are included in the usage string see `CommandRunner`.
-  ArgParser addCommand(String name, [ArgParser parser]) {
+  ArgParser addCommand(String name, [ArgParser? parser]) {
     // Make sure the name isn't in use.
     if (_commands.containsKey(name)) {
       throw ArgumentError('Duplicate command "$name".');
@@ -125,11 +121,11 @@ class ArgParser {
   /// * There is already an option named [name].
   /// * There is already an option using abbreviation [abbr].
   void addFlag(String name,
-      {String abbr,
-      String help,
-      bool defaultsTo = false,
+      {String? abbr,
+      String? help,
+      bool? defaultsTo = false,
       bool negatable = true,
-      void Function(bool) callback,
+      void Function(bool)? callback,
       bool hide = false}) {
     _addOption(
         name,
@@ -171,12 +167,10 @@ class ArgParser {
   /// user doesn't explicitly pass it in (or `null` by default).
   ///
   /// The [callback] argument is invoked with the option's value when the option
-  /// is parsed. Note that this makes argument parsing order-dependent in ways
-  /// that are often surprising, and its use is discouraged in favor of reading
-  /// values from the [ArgResults].
-  ///
-  /// The [allowMultiple] and [splitCommas] options are deprecated; the
-  /// [addMultiOption] method should be used instead.
+  /// is parsed, or with `null` if the option was not parsed.
+  /// Note that this makes argument parsing order-dependent in ways that are
+  /// often surprising, and its use is discouraged in favor of reading values
+  /// from the [ArgResults].
   ///
   /// If [hide] is `true`, this option won't be included in [usage].
   ///
@@ -184,36 +178,17 @@ class ArgParser {
   ///
   /// * There is already an option with name [name].
   /// * There is already an option using abbreviation [abbr].
-  /// * [splitCommas] is passed but [allowMultiple] is `false`.
   void addOption(String name,
-      {String abbr,
-      String help,
-      String valueHelp,
-      Iterable<String> allowed,
-      Map<String, String> allowedHelp,
-      String defaultsTo,
-      Function callback,
-      @Deprecated('Use addMultiOption() instead.') bool allowMultiple = false,
-      @Deprecated('Use addMultiOption() instead.') bool splitCommas,
+      {String? abbr,
+      String? help,
+      String? valueHelp,
+      Iterable<String>? allowed,
+      Map<String, String>? allowedHelp,
+      String? defaultsTo,
+      void Function(String?)? callback,
       bool hide = false}) {
-    if (!allowMultiple && splitCommas != null) {
-      throw ArgumentError(
-          'splitCommas may not be set if allowMultiple is false.');
-    }
-
-    _addOption(
-        name,
-        abbr,
-        help,
-        valueHelp,
-        allowed,
-        allowedHelp,
-        allowMultiple
-            ? (defaultsTo == null ? <String>[] : [defaultsTo])
-            : defaultsTo,
-        callback,
-        allowMultiple ? OptionType.multiple : OptionType.single,
-        splitCommas: splitCommas,
+    _addOption(name, abbr, help, valueHelp, allowed, allowedHelp, defaultsTo,
+        callback, OptionType.single,
         hide: hide);
   }
 
@@ -255,13 +230,13 @@ class ArgParser {
   /// * There is already an option with name [name].
   /// * There is already an option using abbreviation [abbr].
   void addMultiOption(String name,
-      {String abbr,
-      String help,
-      String valueHelp,
-      Iterable<String> allowed,
-      Map<String, String> allowedHelp,
-      Iterable<String> defaultsTo,
-      void Function(List<String>) callback,
+      {String? abbr,
+      String? help,
+      String? valueHelp,
+      Iterable<String>? allowed,
+      Map<String, String>? allowedHelp,
+      Iterable<String>? defaultsTo,
+      void Function(List<String>)? callback,
       bool splitCommas = true,
       bool hide = false}) {
     _addOption(
@@ -280,16 +255,16 @@ class ArgParser {
 
   void _addOption(
       String name,
-      String abbr,
-      String help,
-      String valueHelp,
-      Iterable<String> allowed,
-      Map<String, String> allowedHelp,
+      String? abbr,
+      String? help,
+      String? valueHelp,
+      Iterable<String>? allowed,
+      Map<String, String>? allowedHelp,
       defaultsTo,
-      Function callback,
+      Function? callback,
       OptionType type,
       {bool negatable = false,
-      bool splitCommas,
+      bool? splitCommas,
       bool hide = false}) {
     // Make sure the name isn't in use.
     if (_options.containsKey(name)) {
@@ -328,29 +303,28 @@ class ArgParser {
   /// Generates a string displaying usage information for the defined options.
   ///
   /// This is basically the help text shown on the command line.
-  @Deprecated('Replaced with get usage. getUsage() will be removed in args 1.0')
-  String getUsage() => usage;
-
-  /// Generates a string displaying usage information for the defined options.
-  ///
-  /// This is basically the help text shown on the command line.
   String get usage {
-    return Usage(_optionsAndSeparators, lineLength: usageLineLength).generate();
+    return generateUsage(_optionsAndSeparators, lineLength: usageLineLength);
   }
 
-  /// Get the default value for an option. Useful after parsing to test if the
-  /// user specified something other than the default.
-  dynamic getDefault(String option) {
-    if (!options.containsKey(option)) {
+  /// Returns the default value for [option].
+  dynamic defaultFor(String option) {
+    var value = options[option];
+    if (value == null) {
       throw ArgumentError('No option named $option');
     }
-    return options[option].defaultsTo;
+    return value.defaultsTo;
   }
+
+  @Deprecated('Use defaultFor instead.')
+  dynamic getDefault(String option) => defaultFor(option);
 
   /// Finds the option whose abbreviation is [abbr], or `null` if no option has
   /// that abbreviation.
-  Option findByAbbreviation(String abbr) {
-    return options.values
-        .firstWhere((option) => option.abbr == abbr, orElse: () => null);
+  Option? findByAbbreviation(String abbr) {
+    for (var option in options.values) {
+      if (option.abbr == abbr) return option;
+    }
+    return null;
   }
 }

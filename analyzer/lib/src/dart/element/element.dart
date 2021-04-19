@@ -17,6 +17,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/constant/compute.dart';
 import 'package:analyzer/src/dart/constant/evaluation.dart';
 import 'package:analyzer/src/dart/constant/value.dart';
@@ -31,7 +32,6 @@ import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart'
     show Namespace, NamespaceBuilder;
 import 'package:analyzer/src/dart/resolver/variance.dart';
-import 'package:analyzer/src/generated/constant.dart' show EvaluationResultImpl;
 import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:analyzer/src/generated/engine.dart'
     show AnalysisContext, AnalysisOptionsImpl;
@@ -41,27 +41,26 @@ import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/generated/utilities_collection.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
 import 'package:analyzer/src/generated/utilities_general.dart';
-import 'package:analyzer/src/summary/idl.dart';
 import 'package:analyzer/src/summary2/linked_unit_context.dart';
 import 'package:analyzer/src/summary2/reference.dart';
+import 'package:analyzer/src/task/inference_error.dart';
 import 'package:analyzer/src/util/comment.dart';
-import 'package:meta/meta.dart';
 
 /// A concrete implementation of a [ClassElement].
-abstract class AbstractClassElementImpl extends ElementImpl
+abstract class AbstractClassElementImpl extends _ExistingElementImpl
     implements ClassElement {
   /// The type defined by the class.
-  InterfaceType _thisType;
+  InterfaceType? _thisType;
 
   /// A list containing all of the accessors (getters and setters) contained in
   /// this class.
-  List<PropertyAccessorElement> _accessors;
+  List<PropertyAccessorElement> _accessors = _Sentinel.propertyAccessorElement;
 
   /// A list containing all of the fields contained in this class.
-  List<FieldElement> _fields;
+  List<FieldElement> _fields = _Sentinel.fieldElement;
 
   /// A list containing all of the methods contained in this class.
-  List<MethodElement> _methods;
+  List<MethodElement> _methods = _Sentinel.methodElement;
 
   /// Initialize a newly created class element to have the given [name] at the
   /// given [offset] in the file that contains the declaration of this element.
@@ -76,11 +75,6 @@ abstract class AbstractClassElementImpl extends ElementImpl
       CompilationUnitElementImpl enclosingUnit)
       : super.forSerialized(enclosingUnit);
 
-  @override
-  List<PropertyAccessorElement> get accessors {
-    return _accessors ?? const <PropertyAccessorElement>[];
-  }
-
   /// Set the accessors contained in this class to the given [accessors].
   set accessors(List<PropertyAccessorElement> accessors) {
     for (PropertyAccessorElement accessor in accessors) {
@@ -93,7 +87,9 @@ abstract class AbstractClassElementImpl extends ElementImpl
   String get displayName => name;
 
   @override
-  List<FieldElement> get fields => _fields ?? const <FieldElement>[];
+  CompilationUnitElementImpl get enclosingElement {
+    return _enclosingElement as CompilationUnitElementImpl;
+  }
 
   /// Set the fields contained in this class to the given [fields].
   set fields(List<FieldElement> fields) {
@@ -131,36 +127,14 @@ abstract class AbstractClassElementImpl extends ElementImpl
         nullabilitySuffix: _noneOrStarSuffix,
       );
     }
-    return _thisType;
+    return _thisType!;
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitClassElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitClassElement(this);
 
   @override
-  ElementImpl getChild(String identifier) {
-    //
-    // The casts in this method are safe because the set methods would have
-    // thrown a CCE if any of the elements in the arrays were not of the
-    // expected types.
-    //
-    for (PropertyAccessorElement accessor in accessors) {
-      PropertyAccessorElementImpl accessorImpl = accessor;
-      if (accessorImpl.identifier == identifier) {
-        return accessorImpl;
-      }
-    }
-    for (FieldElement field in fields) {
-      FieldElementImpl fieldImpl = field;
-      if (fieldImpl.identifier == identifier) {
-        return fieldImpl;
-      }
-    }
-    return null;
-  }
-
-  @override
-  FieldElement getField(String name) {
+  FieldElement? getField(String name) {
     for (FieldElement fieldElement in fields) {
       if (name == fieldElement.name) {
         return fieldElement;
@@ -170,7 +144,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
   }
 
   @override
-  PropertyAccessorElement getGetter(String getterName) {
+  PropertyAccessorElement? getGetter(String getterName) {
     int length = accessors.length;
     for (int i = 0; i < length; i++) {
       PropertyAccessorElement accessor = accessors[i];
@@ -182,7 +156,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
   }
 
   @override
-  MethodElement getMethod(String methodName) {
+  MethodElement? getMethod(String methodName) {
     int length = methods.length;
     for (int i = 0; i < length; i++) {
       MethodElement method = methods[i];
@@ -194,14 +168,14 @@ abstract class AbstractClassElementImpl extends ElementImpl
   }
 
   @override
-  PropertyAccessorElement getSetter(String setterName) {
+  PropertyAccessorElement? getSetter(String setterName) {
     return getSetterFromAccessors(setterName, accessors);
   }
 
   @override
   InterfaceType instantiate({
-    @required List<DartType> typeArguments,
-    @required NullabilitySuffix nullabilitySuffix,
+    required List<DartType> typeArguments,
+    required NullabilitySuffix nullabilitySuffix,
   }) {
     if (typeArguments.length != typeParameters.length) {
       var ta = 'typeArguments.length (${typeArguments.length})';
@@ -216,20 +190,20 @@ abstract class AbstractClassElementImpl extends ElementImpl
   }
 
   @override
-  MethodElement lookUpConcreteMethod(
+  MethodElement? lookUpConcreteMethod(
           String methodName, LibraryElement library) =>
       _first(_implementationsOfMethod(methodName).where(
           (MethodElement method) =>
               !method.isAbstract && method.isAccessibleIn(library)));
 
   @override
-  PropertyAccessorElement lookUpGetter(
+  PropertyAccessorElement? lookUpGetter(
           String getterName, LibraryElement library) =>
       _first(_implementationsOfGetter(getterName).where(
           (PropertyAccessorElement getter) => getter.isAccessibleIn(library)));
 
   @override
-  PropertyAccessorElement lookUpInheritedConcreteGetter(
+  PropertyAccessorElement? lookUpInheritedConcreteGetter(
           String getterName, LibraryElement library) =>
       _first(_implementationsOfGetter(getterName).where(
           (PropertyAccessorElement getter) =>
@@ -237,7 +211,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
               getter.isAccessibleIn(library) &&
               getter.enclosingElement != this));
 
-  ExecutableElement lookUpInheritedConcreteMember(
+  ExecutableElement? lookUpInheritedConcreteMember(
       String name, LibraryElement library) {
     if (name.endsWith('=')) {
       return lookUpInheritedConcreteSetter(name, library);
@@ -248,7 +222,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
   }
 
   @override
-  MethodElement lookUpInheritedConcreteMethod(
+  MethodElement? lookUpInheritedConcreteMethod(
           String methodName, LibraryElement library) =>
       _first(_implementationsOfMethod(methodName).where(
           (MethodElement method) =>
@@ -257,7 +231,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
               method.enclosingElement != this));
 
   @override
-  PropertyAccessorElement lookUpInheritedConcreteSetter(
+  PropertyAccessorElement? lookUpInheritedConcreteSetter(
           String setterName, LibraryElement library) =>
       _first(_implementationsOfSetter(setterName).where(
           (PropertyAccessorElement setter) =>
@@ -266,7 +240,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
               setter.enclosingElement != this));
 
   @override
-  MethodElement lookUpInheritedMethod(
+  MethodElement? lookUpInheritedMethod(
           String methodName, LibraryElement library) =>
       _first(_implementationsOfMethod(methodName).where(
           (MethodElement method) =>
@@ -274,12 +248,12 @@ abstract class AbstractClassElementImpl extends ElementImpl
               method.enclosingElement != this));
 
   @override
-  MethodElement lookUpMethod(String methodName, LibraryElement library) =>
+  MethodElement? lookUpMethod(String methodName, LibraryElement library) =>
       _first(_implementationsOfMethod(methodName)
           .where((MethodElement method) => method.isAccessibleIn(library)));
 
   @override
-  PropertyAccessorElement lookUpSetter(
+  PropertyAccessorElement? lookUpSetter(
           String setterName, LibraryElement library) =>
       _first(_implementationsOfSetter(setterName).where(
           (PropertyAccessorElement setter) => setter.isAccessibleIn(library)));
@@ -289,7 +263,8 @@ abstract class AbstractClassElementImpl extends ElementImpl
   /// This method should be used only for error recovery during analysis,
   /// when instance access to a static class member, defined in this class,
   /// or a superclass.
-  ExecutableElement lookupStaticGetter(String name, LibraryElement library) {
+  PropertyAccessorElement? lookupStaticGetter(
+      String name, LibraryElement library) {
     return _first(_implementationsOfGetter(name).where((element) {
       return element.isStatic && element.isAccessibleIn(library);
     }));
@@ -300,7 +275,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
   /// This method should be used only for error recovery during analysis,
   /// when instance access to a static class member, defined in this class,
   /// or a superclass.
-  ExecutableElement lookupStaticMethod(String name, LibraryElement library) {
+  MethodElement? lookupStaticMethod(String name, LibraryElement library) {
     return _first(_implementationsOfMethod(name).where((element) {
       return element.isStatic && element.isAccessibleIn(library);
     }));
@@ -311,7 +286,8 @@ abstract class AbstractClassElementImpl extends ElementImpl
   /// This method should be used only for error recovery during analysis,
   /// when instance access to a static class member, defined in this class,
   /// or a superclass.
-  ExecutableElement lookupStaticSetter(String name, LibraryElement library) {
+  PropertyAccessorElement? lookupStaticSetter(
+      String name, LibraryElement library) {
     return _first(_implementationsOfSetter(name).where((element) {
       return element.isStatic && element.isAccessibleIn(library);
     }));
@@ -337,15 +313,15 @@ abstract class AbstractClassElementImpl extends ElementImpl
   /// Object contains a definition of the getter it will occur last.
   Iterable<PropertyAccessorElement> _implementationsOfGetter(
       String getterName) sync* {
-    ClassElement classElement = this;
+    ClassElement? classElement = this;
     HashSet<ClassElement> visitedClasses = HashSet<ClassElement>();
     while (classElement != null && visitedClasses.add(classElement)) {
-      PropertyAccessorElement getter = classElement.getGetter(getterName);
+      var getter = classElement.getGetter(getterName);
       if (getter != null) {
         yield getter;
       }
       for (InterfaceType mixin in classElement.mixins.reversed) {
-        getter = mixin.element?.getGetter(getterName);
+        getter = mixin.element.getGetter(getterName);
         if (getter != null) {
           yield getter;
         }
@@ -366,15 +342,15 @@ abstract class AbstractClassElementImpl extends ElementImpl
   /// this class contains a definition of the method it will occur first, if
   /// Object contains a definition of the method it will occur last.
   Iterable<MethodElement> _implementationsOfMethod(String methodName) sync* {
-    ClassElement classElement = this;
+    ClassElement? classElement = this;
     HashSet<ClassElement> visitedClasses = HashSet<ClassElement>();
     while (classElement != null && visitedClasses.add(classElement)) {
-      MethodElement method = classElement.getMethod(methodName);
+      var method = classElement.getMethod(methodName);
       if (method != null) {
         yield method;
       }
       for (InterfaceType mixin in classElement.mixins.reversed) {
-        method = mixin.element?.getMethod(methodName);
+        method = mixin.element.getMethod(methodName);
         if (method != null) {
           yield method;
         }
@@ -396,15 +372,15 @@ abstract class AbstractClassElementImpl extends ElementImpl
   /// Object contains a definition of the setter it will occur last.
   Iterable<PropertyAccessorElement> _implementationsOfSetter(
       String setterName) sync* {
-    ClassElement classElement = this;
+    ClassElement? classElement = this;
     HashSet<ClassElement> visitedClasses = HashSet<ClassElement>();
     while (classElement != null && visitedClasses.add(classElement)) {
-      PropertyAccessorElement setter = classElement.getSetter(setterName);
+      var setter = classElement.getSetter(setterName);
       if (setter != null) {
         yield setter;
       }
       for (InterfaceType mixin in classElement.mixins.reversed) {
-        setter = mixin.element?.getSetter(setterName);
+        setter = mixin.element.getSetter(setterName);
         if (setter != null) {
           yield setter;
         }
@@ -413,7 +389,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
     }
   }
 
-  static PropertyAccessorElement getSetterFromAccessors(
+  static PropertyAccessorElement? getSetterFromAccessors(
       String setterName, List<PropertyAccessorElement> accessors) {
     // TODO (jwren) revisit- should we append '=' here or require clients to
     // include it?
@@ -431,7 +407,7 @@ abstract class AbstractClassElementImpl extends ElementImpl
 
   /// Return the first element from the given [iterable], or `null` if the
   /// iterable is empty.
-  static E _first<E>(Iterable<E> iterable) {
+  static E? _first<E>(Iterable<E> iterable) {
     if (iterable.isEmpty) {
       return null;
     }
@@ -443,15 +419,15 @@ abstract class AbstractClassElementImpl extends ElementImpl
 class ClassElementImpl extends AbstractClassElementImpl
     with TypeParameterizedElementMixin {
   /// The superclass of the class, or `null` for [Object].
-  InterfaceType _supertype;
+  InterfaceType? _supertype;
 
   /// A list containing all of the mixins that are applied to the class being
   /// extended in order to derive the superclass of this class.
-  List<InterfaceType> _mixins;
+  List<InterfaceType> _mixins = _Sentinel.interfaceType;
 
   /// A list containing all of the interfaces that are implemented by this
   /// class.
-  List<InterfaceType> _interfaces;
+  List<InterfaceType> _interfaces = _Sentinel.interfaceType;
 
   /// For classes which are not mixin applications, a list containing all of the
   /// constructors contained in this class, or `null` if the list of
@@ -460,14 +436,17 @@ class ClassElementImpl extends AbstractClassElementImpl
   /// For classes which are mixin applications, the list of constructors is
   /// computed on the fly by the [constructors] getter, and this field is
   /// `null`.
-  List<ConstructorElement> _constructors;
+  List<ConstructorElement> _constructors = _Sentinel.constructorElement;
 
   /// A flag indicating whether the types associated with the instance members
   /// of this class have been inferred.
-  bool _hasBeenInferred = false;
+  bool hasBeenInferred = false;
 
   /// This callback is set during mixins inference to handle reentrant calls.
-  List<InterfaceType> Function(ClassElementImpl) linkedMixinInferenceCallback;
+  List<InterfaceType>? Function(ClassElementImpl)? linkedMixinInferenceCallback;
+
+  /// TODO(scheglov) implement as modifier
+  bool _isSimplyBounded = true;
 
   /// Initialize a newly created class element to have the given [name] at the
   /// given [offset] in the file that contains the declaration of this element.
@@ -476,28 +455,30 @@ class ClassElementImpl extends AbstractClassElementImpl
   ClassElementImpl.forLinkedNode(CompilationUnitElementImpl enclosing,
       Reference reference, AstNode linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
-    if (linkedNode is ClassDeclaration) {
+    if (linkedNode is ClassDeclarationImpl) {
       linkedNode.name.staticElement = this;
-    } else if (linkedNode is ClassTypeAlias) {
+    } else if (linkedNode is ClassTypeAliasImpl) {
       linkedNode.name.staticElement = this;
     }
+    hasBeenInferred = !linkedContext!.isLinking;
   }
 
   @override
   List<PropertyAccessorElement> get accessors {
-    if (_accessors != null) return _accessors;
+    if (!identical(_accessors, _Sentinel.propertyAccessorElement)) {
+      return _accessors;
+    }
 
     if (linkedNode != null) {
       if (linkedNode is ClassOrMixinDeclaration) {
         _createPropertiesAndAccessors();
-        assert(_accessors != null);
         return _accessors;
       } else {
         return _accessors = const [];
       }
     }
 
-    return _accessors ??= const <PropertyAccessorElement>[];
+    return _accessors;
   }
 
   @override
@@ -507,24 +488,24 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   @override
-  int get codeLength {
+  int? get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
     return super.codeLength;
   }
 
   @override
-  int get codeOffset {
+  int? get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
     return super.codeOffset;
   }
 
   @override
   List<ConstructorElement> get constructors {
-    if (_constructors != null) {
+    if (!identical(_constructors, _Sentinel.constructorElement)) {
       return _constructors;
     }
 
@@ -533,9 +514,10 @@ class ClassElementImpl extends AbstractClassElementImpl
     }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var containerRef = reference.getChild('@constructor');
-      _constructors = context.getConstructors(linkedNode).map((node) {
+      linkedContext!.applyResolution(linkedNode!);
+      var context = enclosingUnit.linkedContext!;
+      var containerRef = reference!.getChild('@constructor');
+      _constructors = context.getConstructors(linkedNode!).map((node) {
         var name = node.name?.name ?? '';
         var reference = containerRef.getChild(name);
         var element = node.declaredElement;
@@ -552,7 +534,8 @@ class ClassElementImpl extends AbstractClassElementImpl
           )
             ..isSynthetic = true
             ..name = ''
-            ..nameOffset = -1,
+            ..nameOffset = -1
+            .._constantInitializers = const [],
         ];
       }
     }
@@ -579,10 +562,10 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
@@ -590,33 +573,21 @@ class ClassElementImpl extends AbstractClassElementImpl
 
   @override
   List<FieldElement> get fields {
-    if (_fields != null) return _fields;
+    if (!identical(_fields, _Sentinel.fieldElement)) {
+      return _fields;
+    }
 
     if (linkedNode != null) {
       if (linkedNode is ClassOrMixinDeclaration) {
+        linkedContext!.applyResolution(linkedNode!);
         _createPropertiesAndAccessors();
-        assert(_fields != null);
         return _fields;
       } else {
         _fields = const [];
       }
     }
 
-    return _fields ?? const <FieldElement>[];
-  }
-
-  bool get hasBeenInferred {
-    if (linkedNode != null) {
-      return linkedContext.hasOverrideInferenceDone(linkedNode);
-    }
-    return _hasBeenInferred;
-  }
-
-  set hasBeenInferred(bool hasBeenInferred) {
-    if (linkedNode != null) {
-      return linkedContext.setOverrideInferenceDone(linkedNode);
-    }
-    _hasBeenInferred = hasBeenInferred;
+    return _fields;
   }
 
   @override
@@ -642,12 +613,9 @@ class ClassElementImpl extends AbstractClassElementImpl
           classesToVisit.add(mixinElement);
         }
         // check super
-        InterfaceType supertype = currentElement.supertype;
+        InterfaceType? supertype = currentElement.supertype;
         if (supertype != null) {
-          ClassElement superElement = supertype.element;
-          if (superElement != null) {
-            classesToVisit.add(superElement);
-          }
+          classesToVisit.add(supertype.element);
         }
       }
     }
@@ -659,9 +627,9 @@ class ClassElementImpl extends AbstractClassElementImpl
   /// from the one declared in class `Object`, as per the Dart Language
   /// Specification (section 10.4).
   bool get hasNoSuchMethod {
-    MethodElement method = lookUpConcreteMethod(
+    MethodElement? method = lookUpConcreteMethod(
         FunctionElement.NO_SUCH_METHOD_METHOD_NAME, library);
-    ClassElement definingClass = method?.enclosingElement;
+    var definingClass = method?.enclosingElement as ClassElement?;
     return definingClass != null && !definingClass.isDartCoreObject;
   }
 
@@ -689,13 +657,14 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   List<InterfaceType> get interfacesInternal {
-    if (_interfaces != null) {
+    if (!identical(_interfaces, _Sentinel.interfaceType)) {
       return _interfaces;
     }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var implementsClause = context.getImplementsClause(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      var context = enclosingUnit.linkedContext!;
+      var implementsClause = context.getImplementsClause(linkedNode!);
       if (implementsClause != null) {
         return _interfaces = implementsClause.interfaces
             .map((node) => node.type)
@@ -706,13 +675,13 @@ class ClassElementImpl extends AbstractClassElementImpl
         return _interfaces = const [];
       }
     }
-    return _interfaces = const <InterfaceType>[];
+    return _interfaces;
   }
 
   @override
   bool get isAbstract {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isAbstract(linkedNode);
+      return enclosingUnit.linkedContext!.isAbstract(linkedNode!);
     }
     return hasModifier(Modifier.ABSTRACT);
   }
@@ -738,17 +707,24 @@ class ClassElementImpl extends AbstractClassElementImpl
     setModifier(Modifier.MIXIN_APPLICATION, isMixinApplication);
   }
 
+  /// TODO(scheglov) implement as modifier
   @override
   bool get isSimplyBounded {
     if (linkedNode != null) {
-      return linkedContext.isSimplyBounded(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
     }
-    return super.isSimplyBounded;
+    return _isSimplyBounded;
+  }
+
+  /// TODO(scheglov) implement as modifier
+  set isSimplyBounded(bool isSimplyBounded) {
+    _isSimplyBounded = isSimplyBounded;
   }
 
   @override
   bool get isValidMixin {
-    if (!supertype.isDartCoreObject) {
+    var supertype = this.supertype;
+    if (supertype != null && !supertype.isDartCoreObject) {
       return false;
     }
     for (ConstructorElement constructor in constructors) {
@@ -764,26 +740,27 @@ class ClassElementImpl extends AbstractClassElementImpl
 
   @override
   List<MethodElement> get methods {
-    if (_methods != null) {
+    if (!identical(_methods, _Sentinel.methodElement)) {
       return _methods;
     }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var containerRef = reference.getChild('@method');
+      linkedContext!.applyResolution(linkedNode!);
+      var context = enclosingUnit.linkedContext!;
+      var containerRef = reference!.getChild('@method');
       return _methods = context
-          .getMethods(linkedNode)
+          .getMethods(linkedNode as CompilationUnitMember)
           .where((node) => node.propertyKeyword == null)
           .map((node) {
         var name = node.name.name;
         var reference = containerRef.getChild(name);
-        var element = node.declaredElement as MethodElement;
+        var element = node.declaredElement as MethodElement?;
         element ??= MethodElementImpl.forLinkedNode(this, reference, node);
         return element;
       }).toList();
     }
 
-    return _methods = const <MethodElement>[];
+    return _methods;
   }
 
   /// Set the methods contained in this class to the given [methods].
@@ -797,16 +774,20 @@ class ClassElementImpl extends AbstractClassElementImpl
   @override
   List<InterfaceType> get mixins {
     if (linkedMixinInferenceCallback != null) {
-      _mixins = linkedMixinInferenceCallback(this);
+      var mixins = linkedMixinInferenceCallback!(this);
+      if (mixins != null) {
+        return _mixins = mixins;
+      }
     }
 
-    if (_mixins != null) {
+    if (!identical(_mixins, _Sentinel.interfaceType)) {
       return _mixins;
     }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var withClause = context.getWithClause(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      var context = enclosingUnit.linkedContext!;
+      var withClause = context.getWithClause(linkedNode!);
       if (withClause != null) {
         return _mixins = withClause.mixinTypes
             .map((node) => node.type)
@@ -817,7 +798,8 @@ class ClassElementImpl extends AbstractClassElementImpl
         return _mixins = const [];
       }
     }
-    return _mixins = const <InterfaceType>[];
+
+    return _mixins;
   }
 
   set mixins(List<InterfaceType> mixins) {
@@ -827,15 +809,15 @@ class ClassElementImpl extends AbstractClassElementImpl
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
-    return super.name;
+    return super.name!;
   }
 
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
     return super.nameOffset;
   }
@@ -846,17 +828,18 @@ class ClassElementImpl extends AbstractClassElementImpl
   List<String> get superInvokedNames => const <String>[];
 
   @override
-  InterfaceType get supertype {
-    if (_supertype != null) return _supertype;
+  InterfaceType? get supertype {
+    if (_supertype != null) return _supertype!;
 
     if (hasModifier(Modifier.DART_CORE_OBJECT)) {
       return null;
     }
 
     if (linkedNode != null) {
-      var type = linkedContext.getSuperclass(linkedNode)?.type;
+      linkedContext!.applyResolution(linkedNode!);
+      var type = linkedContext!.getSuperclass(linkedNode!)?.type;
       if (_isInterfaceTypeClass(type)) {
-        return _supertype = type;
+        return _supertype = type as InterfaceType;
       }
       if (library.isDartCore && name == 'Object') {
         setModifier(Modifier.DART_CORE_OBJECT, true);
@@ -867,7 +850,7 @@ class ClassElementImpl extends AbstractClassElementImpl
     return _supertype;
   }
 
-  set supertype(InterfaceType supertype) {
+  set supertype(InterfaceType? supertype) {
     _supertype = supertype;
   }
 
@@ -881,10 +864,9 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   @override
-  ConstructorElement get unnamedConstructor {
+  ConstructorElement? get unnamedConstructor {
     for (ConstructorElement element in constructors) {
-      String name = element.displayName;
-      if (name == null || name.isEmpty) {
+      if (element.name.isEmpty) {
         return element;
       }
     }
@@ -897,39 +879,7 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   @override
-  ElementImpl getChild(String identifier) {
-    ElementImpl child = super.getChild(identifier);
-    if (child != null) {
-      return child;
-    }
-    //
-    // The casts in this method are safe because the set methods would have
-    // thrown a CCE if any of the elements in the arrays were not of the
-    // expected types.
-    //
-    for (ConstructorElement constructor in constructors) {
-      ConstructorElementImpl constructorImpl = constructor;
-      if (constructorImpl.identifier == identifier) {
-        return constructorImpl;
-      }
-    }
-    for (MethodElement method in methods) {
-      MethodElementImpl methodImpl = method;
-      if (methodImpl.identifier == identifier) {
-        return methodImpl;
-      }
-    }
-    for (TypeParameterElement typeParameter in typeParameters) {
-      TypeParameterElementImpl typeParameterImpl = typeParameter;
-      if (typeParameterImpl.identifier == identifier) {
-        return typeParameterImpl;
-      }
-    }
-    return null;
-  }
-
-  @override
-  ConstructorElement getNamedConstructor(String name) =>
+  ConstructorElement? getNamedConstructor(String name) =>
       getNamedConstructorFromList(name, constructors);
 
   @override
@@ -945,7 +895,7 @@ class ClassElementImpl extends AbstractClassElementImpl
   /// application classes which have been visited on the way to reaching this
   /// one (this is used to detect cycles).
   List<ConstructorElement> _computeMixinAppConstructors(
-      [List<ClassElementImpl> visitedClasses]) {
+      [List<ClassElementImpl>? visitedClasses]) {
     if (supertype == null) {
       // Shouldn't ever happen, since the only classes with no supertype are
       // Object and mixins, and they aren't a mixin application. But for
@@ -954,7 +904,7 @@ class ClassElementImpl extends AbstractClassElementImpl
       return <ConstructorElement>[];
     }
 
-    ClassElementImpl superElement = supertype.element;
+    var superElement = supertype!.element as ClassElementImpl;
 
     // First get the list of constructors of the superclass which need to be
     // forwarded to this class.
@@ -990,11 +940,11 @@ class ClassElementImpl extends AbstractClassElementImpl
     var superClassParameters = superElement.typeParameters;
     List<DartType> argumentTypes = List<DartType>.filled(
         superClassParameters.length, DynamicTypeImpl.instance);
-    for (int i = 0; i < supertype.typeArguments.length; i++) {
+    for (int i = 0; i < supertype!.typeArguments.length; i++) {
       if (i >= argumentTypes.length) {
         break;
       }
-      argumentTypes[i] = supertype.typeArguments[i];
+      argumentTypes[i] = supertype!.typeArguments[i];
     }
     var substitution =
         Substitution.fromPairs(superClassParameters, argumentTypes);
@@ -1006,9 +956,14 @@ class ClassElementImpl extends AbstractClassElementImpl
     // substituting type parameters as appropriate.
     return constructorsToForward
         .map((ConstructorElement superclassConstructor) {
-      ConstructorElementImpl implicitConstructor =
-          ConstructorElementImpl(superclassConstructor.name, -1);
+      var containerRef = reference!.getChild('@constructor');
+      var name = superclassConstructor.name;
+      var implicitConstructor = ConstructorElementImpl.forLinkedNode(
+          this, containerRef.getChild(name), null);
       implicitConstructor.isSynthetic = true;
+      implicitConstructor.name = name;
+      implicitConstructor.nameOffset = -1;
+      implicitConstructor._constantInitializers = const [];
       implicitConstructor.redirectedConstructor = superclassConstructor;
       var hasMixinWithInstanceVariables = mixins.any(typeHasInstanceVariables);
       implicitConstructor.isConst =
@@ -1016,8 +971,7 @@ class ClassElementImpl extends AbstractClassElementImpl
       List<ParameterElement> superParameters = superclassConstructor.parameters;
       int count = superParameters.length;
       if (count > 0) {
-        List<ParameterElement> implicitParameters =
-            List<ParameterElement>(count);
+        var implicitParameters = <ParameterElement>[];
         for (int i = 0; i < count; i++) {
           ParameterElement superParameter = superParameters[i];
           ParameterElementImpl implicitParameter;
@@ -1035,7 +989,7 @@ class ClassElementImpl extends AbstractClassElementImpl
           implicitParameter.isSynthetic = true;
           implicitParameter.type =
               substitution.substituteType(superParameter.type);
-          implicitParameters[i] = implicitParameter;
+          implicitParameters.add(implicitParameter);
         }
         implicitConstructor.parameters = implicitParameters;
       }
@@ -1045,30 +999,28 @@ class ClassElementImpl extends AbstractClassElementImpl
   }
 
   void _createPropertiesAndAccessors() {
-    assert(_accessors == null);
-    assert(_fields == null);
+    assert(identical(_accessors, _Sentinel.propertyAccessorElement));
+    assert(identical(_fields, _Sentinel.fieldElement));
 
     var context = enclosingUnit.linkedContext;
     var accessorList = <PropertyAccessorElement>[];
     var fieldList = <FieldElement>[];
 
-    var fields = context.getFields(linkedNode);
+    var fields = context!.getFields(linkedNode as CompilationUnitMember);
     for (var field in fields) {
       var name = field.name.name;
-      var fieldElement = FieldElementImpl.forLinkedNodeFactory(
-        this,
-        reference.getChild('@field').getChild(name),
-        field,
-      );
+      var fieldElement = field.declaredElement as FieldElementImpl?;
+      fieldElement ??= FieldElementImpl.forLinkedNodeFactory(
+          this, reference!.getChild('@field').getChild(name), field);
       fieldList.add(fieldElement);
 
-      accessorList.add(fieldElement.getter);
+      accessorList.add(fieldElement.getter!);
       if (fieldElement.setter != null) {
-        accessorList.add(fieldElement.setter);
+        accessorList.add(fieldElement.setter!);
       }
     }
 
-    var methods = context.getMethods(linkedNode);
+    var methods = context.getMethods(linkedNode as CompilationUnitMember);
     for (var method in methods) {
       var isGetter = method.isGetter;
       var isSetter = method.isSetter;
@@ -1076,18 +1028,17 @@ class ClassElementImpl extends AbstractClassElementImpl
 
       var name = method.name.name;
       var containerRef = isGetter
-          ? reference.getChild('@getter')
-          : reference.getChild('@setter');
+          ? reference!.getChild('@getter')
+          : reference!.getChild('@setter');
 
-      var accessorElement = PropertyAccessorElementImpl.forLinkedNode(
-        this,
-        containerRef.getChild(name),
-        method,
-      );
+      var accessorElement =
+          method.declaredElement as PropertyAccessorElementImpl?;
+      accessorElement ??= PropertyAccessorElementImpl.forLinkedNode(
+          this, containerRef.getChild(name), method);
       accessorList.add(accessorElement);
 
-      var fieldRef = reference.getChild('@field').getChild(name);
-      FieldElementImpl field = fieldRef.element;
+      var fieldRef = reference!.getChild('@field').getChild(name);
+      var field = fieldRef.element as FieldElementImpl?;
       if (field == null) {
         field = FieldElementImpl(name, -1);
         fieldRef.element = field;
@@ -1114,13 +1065,16 @@ class ClassElementImpl extends AbstractClassElementImpl
 
   /// Return `true` if the given [type] is an [InterfaceType] that can be used
   /// as a class.
-  bool _isInterfaceTypeClass(DartType type) {
+  bool _isInterfaceTypeClass(DartType? type) {
     if (type is InterfaceType) {
       var element = type.element;
       if (element.isEnum || element.isMixin) {
         return false;
       }
-      if (type.isDartCoreFunction) {
+      if (type.isDartCoreFunction || type.isDartCoreNull) {
+        return false;
+      }
+      if (type.nullabilitySuffix == NullabilitySuffix.question) {
         return false;
       }
       return true;
@@ -1131,46 +1085,25 @@ class ClassElementImpl extends AbstractClassElementImpl
   /// Return `true` if the given [type] is an [InterfaceType] that can be used
   /// as an interface or a mixin.
   bool _isInterfaceTypeInterface(DartType type) {
-    return type is InterfaceType &&
-        !type.element.isEnum &&
-        !type.isDartCoreFunction;
-  }
-
-  static void collectAllSupertypes(List<InterfaceType> supertypes,
-      InterfaceType startingType, InterfaceType excludeType) {
-    List<InterfaceType> typesToVisit = <InterfaceType>[];
-    List<ClassElement> visitedClasses = <ClassElement>[];
-    typesToVisit.add(startingType);
-    while (typesToVisit.isNotEmpty) {
-      InterfaceType currentType = typesToVisit.removeAt(0);
-      ClassElement currentElement = currentType.element;
-      if (!visitedClasses.contains(currentElement)) {
-        visitedClasses.add(currentElement);
-        if (!identical(currentType, excludeType)) {
-          supertypes.add(currentType);
-        }
-        InterfaceType supertype = currentType.superclass;
-        if (supertype != null) {
-          typesToVisit.add(supertype);
-        }
-        for (InterfaceType type in currentType.superclassConstraints) {
-          typesToVisit.add(type);
-        }
-        for (InterfaceType type in currentType.interfaces) {
-          typesToVisit.add(type);
-        }
-        for (InterfaceType type in currentType.mixins) {
-          typesToVisit.add(type);
-        }
+    if (type is InterfaceType) {
+      if (type.element.isEnum) {
+        return false;
       }
+      if (type.isDartCoreFunction || type.isDartCoreNull) {
+        return false;
+      }
+      if (type.nullabilitySuffix == NullabilitySuffix.question) {
+        return false;
+      }
+      return true;
     }
+    return false;
   }
 
-  static ConstructorElement getNamedConstructorFromList(
+  static ConstructorElement? getNamedConstructorFromList(
       String name, List<ConstructorElement> constructors) {
     for (ConstructorElement element in constructors) {
-      String elementName = element.name;
-      if (elementName != null && elementName == name) {
+      if (element.name == name) {
         return element;
       }
     }
@@ -1182,14 +1115,14 @@ class ClassElementImpl extends AbstractClassElementImpl
 class CompilationUnitElementImpl extends UriReferencedElementImpl
     implements CompilationUnitElement {
   @override
-  final LinkedUnitContext linkedContext;
+  final LinkedUnitContext? linkedContext;
 
   /// The source that corresponds to this compilation unit.
   @override
-  Source source;
+  late Source source;
 
   @override
-  LineInfo lineInfo;
+  LineInfo? lineInfo;
 
   /// The source of the library containing this compilation unit.
   ///
@@ -1197,35 +1130,41 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   /// except that it does not require the containing [LibraryElement] to be
   /// computed.
   @override
-  Source librarySource;
+  late Source librarySource;
 
   /// A list containing all of the top-level accessors (getters and setters)
   /// contained in this compilation unit.
-  List<PropertyAccessorElement> _accessors;
+  List<PropertyAccessorElement> _accessors = _Sentinel.propertyAccessorElement;
 
   /// A list containing all of the enums contained in this compilation unit.
-  List<ClassElement> _enums;
+  List<ClassElement> _enums = _Sentinel.classElement;
 
   /// A list containing all of the extensions contained in this compilation
   /// unit.
-  List<ExtensionElement> _extensions;
+  List<ExtensionElement> _extensions = _Sentinel.extensionElement;
 
   /// A list containing all of the top-level functions contained in this
   /// compilation unit.
-  List<FunctionElement> _functions;
+  List<FunctionElement> _functions = _Sentinel.functionElement;
 
   /// A list containing all of the mixins contained in this compilation unit.
-  List<ClassElement> _mixins;
+  List<ClassElement> _mixins = _Sentinel.classElement;
 
   /// A list containing all of the function type aliases contained in this
   /// compilation unit.
-  List<FunctionTypeAliasElement> _typeAliases;
+  @Deprecated('Use typeAliases instead')
+  List<FunctionTypeAliasElement> _functionTypeAliases =
+      _Sentinel.functionTypeAliasElement;
+
+  /// A list containing all of the type aliases contained in this compilation
+  /// unit.
+  List<TypeAliasElement> _typeAliases = _Sentinel.typeAliasElement;
 
   /// A list containing all of the classes contained in this compilation unit.
-  List<ClassElement> _types;
+  List<ClassElement> _types = _Sentinel.classElement;
 
   /// A list containing all of the variables contained in this compilation unit.
-  List<TopLevelVariableElement> _variables;
+  List<TopLevelVariableElement> _variables = _Sentinel.topLevelVariables;
 
   /// Initialize a newly created compilation unit element to have the given
   /// [name].
@@ -1242,15 +1181,16 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   @override
   List<PropertyAccessorElement> get accessors {
-    if (_accessors != null) return _accessors;
-
-    if (linkedNode != null) {
-      _createPropertiesAndAccessors(this);
-      assert(_accessors != null);
+    if (!identical(_accessors, _Sentinel.propertyAccessorElement)) {
       return _accessors;
     }
 
-    return _accessors ?? const <PropertyAccessorElement>[];
+    if (linkedNode != null) {
+      _createPropertiesAndAccessors(this);
+      return _accessors;
+    }
+
+    return _accessors;
   }
 
   /// Set the top-level accessors (getters and setters) contained in this
@@ -1265,17 +1205,17 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   @override
   int get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
-    return super.codeLength;
+    return super.codeLength!;
   }
 
   @override
   int get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
-    return super.codeOffset;
+    return super.codeOffset!;
   }
 
   @override
@@ -1289,12 +1229,14 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   @override
   List<ClassElement> get enums {
-    if (_enums != null) return _enums;
+    if (!identical(_enums, _Sentinel.classElement)) {
+      return _enums;
+    }
 
     if (linkedNode != null) {
-      var containerRef = reference.getChild('@enum');
-      CompilationUnit linkedNode = this.linkedNode;
-      _enums = linkedNode.declarations.whereType<EnumDeclaration>().map((node) {
+      var containerRef = reference!.getChild('@enum');
+      _enums =
+          _linkedUnitDeclarations.whereType<EnumDeclarationImpl>().map((node) {
         var name = node.name.name;
         var reference = containerRef.getChild(name);
         var element = node.declaredElement;
@@ -1303,7 +1245,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
       }).toList();
     }
 
-    return _enums ??= const <ClassElement>[];
+    return _enums;
   }
 
   /// Set the enums contained in this compilation unit to the given [enums].
@@ -1316,17 +1258,20 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   @override
   List<ExtensionElement> get extensions {
-    if (_extensions != null) {
+    if (!identical(_extensions, _Sentinel.extensionElement)) {
       return _extensions;
     }
 
     if (linkedNode != null) {
-      CompilationUnit linkedNode = this.linkedNode;
-      var containerRef = reference.getChild('@extension');
+      var containerRef = reference!.getChild('@extension');
       _extensions = <ExtensionElement>[];
-      for (var node in linkedNode.declarations) {
-        if (node is ExtensionDeclaration) {
-          var refName = linkedContext.getExtensionRefName(node);
+      var nextUnnamedExtensionId = 0;
+      for (var node in _linkedUnitDeclarations) {
+        if (node is ExtensionDeclarationImpl) {
+          var nameIdentifier = node.name;
+          var refName = nameIdentifier != null
+              ? nameIdentifier.name
+              : 'extension-${nextUnnamedExtensionId++}';
           var reference = containerRef.getChild(refName);
           var element = node.declaredElement;
           element ??= ExtensionElementImpl.forLinkedNode(this, reference, node);
@@ -1335,7 +1280,8 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
       }
       return _extensions;
     }
-    return _extensions ?? const <ExtensionElement>[];
+
+    return _extensions;
   }
 
   /// Set the extensions contained in this compilation unit to the given
@@ -1349,23 +1295,25 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   @override
   List<FunctionElement> get functions {
-    if (_functions != null) return _functions;
+    if (!identical(_functions, _Sentinel.functionElement)) {
+      return _functions;
+    }
 
     if (linkedNode != null) {
-      CompilationUnit linkedNode = this.linkedNode;
-      var containerRef = reference.getChild('@function');
-      return _functions = linkedNode.declarations
-          .whereType<FunctionDeclaration>()
+      var containerRef = reference!.getChild('@function');
+      return _functions = _linkedUnitDeclarations
+          .whereType<FunctionDeclarationImpl>()
           .where((node) => !node.isGetter && !node.isSetter)
           .map((node) {
         var name = node.name.name;
         var reference = containerRef.getChild(name);
-        var element = node.declaredElement as FunctionElement;
+        var element = node.declaredElement as FunctionElement?;
         element ??= FunctionElementImpl.forLinkedNode(this, reference, node);
         return element;
       }).toList();
     }
-    return _functions ?? const <FunctionElement>[];
+
+    return _functions;
   }
 
   /// Set the top-level functions contained in this compilation unit to the
@@ -1377,38 +1325,20 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     _functions = functions;
   }
 
+  @Deprecated('Use typeAliases instead')
   @override
   List<FunctionTypeAliasElement> get functionTypeAliases {
-    if (_typeAliases != null) return _typeAliases;
-
-    if (linkedNode != null) {
-      CompilationUnit linkedNode = this.linkedNode;
-      var containerRef = reference.getChild('@typeAlias');
-      _typeAliases = <FunctionTypeAliasElement>[];
-      for (var node in linkedNode.declarations) {
-        String name;
-        if (node is FunctionTypeAlias) {
-          name = node.name.name;
-        } else if (node is GenericTypeAlias) {
-          name = node.name.name;
-        } else {
-          continue;
-        }
-
-        var reference = containerRef.getChild(name);
-        var element = node.declaredElement as FunctionTypeAliasElement;
-        element ??=
-            FunctionTypeAliasElementImpl.forLinkedNode(this, reference, node);
-        _typeAliases.add(element);
-      }
+    if (!identical(_functionTypeAliases, _Sentinel.functionTypeAliasElement)) {
+      return _functionTypeAliases;
     }
-
-    return _typeAliases ?? const <FunctionTypeAliasElement>[];
+    return _functionTypeAliases =
+        typeAliases.whereType<FunctionTypeAliasElement>().toList();
   }
 
   @override
   int get hashCode => source.hashCode;
 
+  @Deprecated('Not useful for clients')
   @override
   bool get hasLoadLibraryFunction {
     List<FunctionElement> functions = this.functions;
@@ -1426,7 +1356,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   @override
   bool get isSynthetic {
     if (linkedContext != null) {
-      return linkedContext.isSynthetic;
+      return linkedContext!.isSynthetic;
     }
     return super.isSynthetic;
   }
@@ -1436,41 +1366,49 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   @override
   List<ClassElement> get mixins {
-    if (_mixins != null) return _mixins;
+    if (!identical(_mixins, _Sentinel.classElement)) {
+      return _mixins;
+    }
 
     if (linkedNode != null) {
-      CompilationUnit linkedNode = this.linkedNode;
-      var containerRef = reference.getChild('@mixin');
-      var declarations = linkedNode.declarations;
-      return _mixins = declarations.whereType<MixinDeclaration>().map((node) {
+      var containerRef = reference!.getChild('@mixin');
+      var declarations = _linkedUnitDeclarations;
+      return _mixins =
+          declarations.whereType<MixinDeclarationImpl>().map((node) {
         var name = node.name.name;
         var reference = containerRef.getChild(name);
-        var element = node.declaredElement as MixinElementImpl;
+        var element = node.declaredElement as MixinElementImpl?;
         element ??= MixinElementImpl.forLinkedNode(this, reference, node);
         return element;
       }).toList();
     }
 
-    return _mixins ?? const <ClassElement>[];
+    return _mixins;
   }
 
   /// Set the mixins contained in this compilation unit to the given [mixins].
   set mixins(List<ClassElement> mixins) {
-    for (MixinElementImpl type in mixins) {
-      type.enclosingElement = this;
+    for (var type in mixins) {
+      (type as MixinElementImpl).enclosingElement = this;
     }
     _mixins = mixins;
   }
 
   @override
+  AnalysisSession get session => enclosingElement.session;
+
+  @override
   List<TopLevelVariableElement> get topLevelVariables {
-    if (linkedNode != null) {
-      if (_variables != null) return _variables;
-      _createPropertiesAndAccessors(this);
-      assert(_variables != null);
+    if (!identical(_variables, _Sentinel.topLevelVariables)) {
       return _variables;
     }
-    return _variables ?? const <TopLevelVariableElement>[];
+
+    if (linkedNode != null) {
+      _createPropertiesAndAccessors(this);
+      return _variables;
+    }
+
+    return _variables;
   }
 
   /// Set the top-level variables contained in this compilation unit to the
@@ -1482,27 +1420,58 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     _variables = variables;
   }
 
-  /// Set the function type aliases contained in this compilation unit to the
-  /// given [typeAliases].
-  set typeAliases(List<FunctionTypeAliasElement> typeAliases) {
-    for (FunctionTypeAliasElement typeAlias in typeAliases) {
+  @override
+  List<TypeAliasElement> get typeAliases {
+    if (!identical(_typeAliases, _Sentinel.typeAliasElement)) {
+      return _typeAliases;
+    }
+
+    if (linkedNode != null) {
+      var containerRef = reference!.getChild('@typeAlias');
+      _typeAliases = <TypeAliasElement>[];
+      for (var node in _linkedUnitDeclarations) {
+        String name;
+        if (node is FunctionTypeAlias) {
+          name = node.name.name;
+        } else if (node is GenericTypeAlias) {
+          name = node.name.name;
+        } else {
+          continue;
+        }
+
+        var reference = containerRef.getChild(name);
+        var element = node.declaredElement as TypeAliasElement?;
+        element ??= TypeAliasElementImpl.forLinkedNodeFactory(
+            this, reference, node as TypeAlias);
+        _typeAliases.add(element);
+      }
+    }
+
+    return _typeAliases;
+  }
+
+  /// Set the type aliases contained in this compilation unit to [typeAliases].
+  set typeAliases(List<TypeAliasElement> typeAliases) {
+    for (var typeAlias in typeAliases) {
       (typeAlias as ElementImpl).enclosingElement = this;
     }
     _typeAliases = typeAliases;
   }
 
   @override
-  TypeParameterizedElementMixin get typeParameterContext => null;
+  TypeParameterizedElementMixin? get typeParameterContext => null;
 
   @override
   List<ClassElement> get types {
-    if (_types != null) return _types;
+    if (!identical(_types, _Sentinel.classElement)) {
+      return _types;
+    }
 
     if (linkedNode != null) {
-      CompilationUnit linkedNode = this.linkedNode;
-      var containerRef = reference.getChild('@class');
+      var containerRef = reference!.getChild('@class');
       _types = <ClassElement>[];
-      for (var node in linkedNode.declarations) {
+      var declarations = _linkedUnitDeclarations;
+      for (var node in declarations) {
         if (node is ClassDeclaration) {
           var name = node.name.name;
           var reference = containerRef.getChild(name);
@@ -1520,7 +1489,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
       return _types;
     }
 
-    return _types ?? const <ClassElement>[];
+    return _types;
   }
 
   /// Set the types contained in this compilation unit to the given [types].
@@ -1537,12 +1506,16 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     _types = types;
   }
 
+  List<CompilationUnitMember> get _linkedUnitDeclarations {
+    return linkedContext!.unit_withDeclarations.declarations;
+  }
+
   @override
   bool operator ==(Object object) =>
       object is CompilationUnitElementImpl && source == object.source;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitCompilationUnitElement(this);
 
   @override
@@ -1551,52 +1524,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  ElementImpl getChild(String identifier) {
-    //
-    // The casts in this method are safe because the set methods would have
-    // thrown a CCE if any of the elements in the arrays were not of the
-    // expected types.
-    //
-    for (PropertyAccessorElement accessor in accessors) {
-      PropertyAccessorElementImpl accessorImpl = accessor;
-      if (accessorImpl.identifier == identifier) {
-        return accessorImpl;
-      }
-    }
-    for (TopLevelVariableElement variable in topLevelVariables) {
-      TopLevelVariableElementImpl variableImpl = variable;
-      if (variableImpl.identifier == identifier) {
-        return variableImpl;
-      }
-    }
-    for (FunctionElement function in functions) {
-      FunctionElementImpl functionImpl = function;
-      if (functionImpl.identifier == identifier) {
-        return functionImpl;
-      }
-    }
-    for (FunctionTypeAliasElementImpl typeAlias in functionTypeAliases) {
-      if (typeAlias.identifier == identifier) {
-        return typeAlias;
-      }
-    }
-    for (ClassElement type in types) {
-      ClassElementImpl typeImpl = type;
-      if (typeImpl.name == identifier) {
-        return typeImpl;
-      }
-    }
-    for (ClassElement type in enums) {
-      EnumElementImpl typeImpl = type;
-      if (typeImpl.identifier == identifier) {
-        return typeImpl;
-      }
-    }
-    return null;
-  }
-
-  @override
-  ClassElement getEnum(String enumName) {
+  ClassElement? getEnum(String enumName) {
     for (ClassElement enumDeclaration in enums) {
       if (enumDeclaration.name == enumName) {
         return enumDeclaration;
@@ -1606,7 +1534,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  ClassElement getType(String className) {
+  ClassElement? getType(String className) {
     for (ClassElement type in types) {
       if (type.name == className) {
         return type;
@@ -1622,15 +1550,17 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     safelyVisitChildren(enums, visitor);
     safelyVisitChildren(extensions, visitor);
     safelyVisitChildren(functions, visitor);
-    safelyVisitChildren(functionTypeAliases, visitor);
     safelyVisitChildren(mixins, visitor);
+    safelyVisitChildren(typeAliases, visitor);
     safelyVisitChildren(types, visitor);
     safelyVisitChildren(topLevelVariables, visitor);
   }
 
   static void _createPropertiesAndAccessors(CompilationUnitElementImpl unit) {
-    if (unit._variables != null) return;
-    assert(unit._accessors == null);
+    if (!identical(unit._variables, _Sentinel.topLevelVariables)) {
+      return;
+    }
+    assert(identical(unit._accessors, _Sentinel.propertyAccessorElement));
 
     var accessorMap =
         <CompilationUnitElementImpl, List<PropertyAccessorElement>>{};
@@ -1638,32 +1568,36 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
         <CompilationUnitElementImpl, List<TopLevelVariableElement>>{};
 
     var units = unit.library.units;
-    for (CompilationUnitElementImpl unit in units) {
-      var context = unit.linkedContext;
+    for (var unit in units) {
+      var unitImpl = unit as CompilationUnitElementImpl;
+      var context = unitImpl.linkedContext!;
 
       var accessorList = <PropertyAccessorElement>[];
-      accessorMap[unit] = accessorList;
+      accessorMap[unitImpl] = accessorList;
 
       var variableList = <TopLevelVariableElement>[];
-      variableMap[unit] = variableList;
+      variableMap[unitImpl] = variableList;
 
-      var unitNode = unit.linkedContext.unit_withDeclarations;
+      // TODO(scheglov) Bad, we want to read only functions / variables.
+      var unitNode = context.unit_withDeclarations;
       var unitDeclarations = unitNode.declarations;
 
       var variables = context.topLevelVariables(unitNode);
       for (var variable in variables) {
-        var name = variable.name.name;
-        var reference = unit.reference.getChild('@variable').getChild(name);
-        var variableElement = TopLevelVariableElementImpl.forLinkedNodeFactory(
-          unit,
-          reference,
-          variable,
-        );
+        var variableElement =
+            variable.declaredElement as TopLevelVariableElementImpl?;
+        if (variableElement == null) {
+          var name = variable.name.name;
+          var reference =
+              unitImpl.reference!.getChild('@variable').getChild(name);
+          variableElement = TopLevelVariableElementImpl.forLinkedNodeFactory(
+              unitImpl, reference, variable);
+        }
         variableList.add(variableElement);
 
-        accessorList.add(variableElement.getter);
+        accessorList.add(variableElement.getter!);
         if (variableElement.setter != null) {
-          accessorList.add(variableElement.setter);
+          accessorList.add(variableElement.setter!);
         }
       }
 
@@ -1675,22 +1609,22 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
           var name = node.name.name;
           var containerRef = isGetter
-              ? unit.reference.getChild('@getter')
-              : unit.reference.getChild('@setter');
+              ? unitImpl.reference!.getChild('@getter')
+              : unitImpl.reference!.getChild('@setter');
 
-          var accessorElement = PropertyAccessorElementImpl.forLinkedNode(
-            unit,
-            containerRef.getChild(name),
-            node,
-          );
+          var accessorElement =
+              node.declaredElement as PropertyAccessorElementImpl?;
+          accessorElement ??= PropertyAccessorElementImpl.forLinkedNode(
+              unitImpl, containerRef.getChild(name), node);
           accessorList.add(accessorElement);
 
-          var fieldRef = unit.reference.getChild('@field').getChild(name);
-          TopLevelVariableElementImpl field = fieldRef.element;
+          var fieldRef =
+              unitImpl.reference!.getChild('@variable').getChild(name);
+          var field = fieldRef.element as TopLevelVariableElementImpl?;
           if (field == null) {
             field = TopLevelVariableElementImpl(name, -1);
             fieldRef.element = field;
-            field.enclosingElement = unit;
+            field.enclosingElement = unitImpl;
             field.isSynthetic = true;
             field.isFinal = isGetter;
             variableList.add(field);
@@ -1708,9 +1642,10 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
       }
     }
 
-    for (CompilationUnitElementImpl unit in units) {
-      unit._accessors = accessorMap[unit];
-      unit._variables = variableMap[unit];
+    for (var unit in units) {
+      var unitImpl = unit as CompilationUnitElementImpl;
+      unitImpl._accessors = accessorMap[unit]!;
+      unitImpl._variables = variableMap[unit]!;
     }
   }
 }
@@ -1737,28 +1672,29 @@ class ConstFieldElementImpl extends FieldElementImpl with ConstVariableElement {
 class ConstFieldElementImpl_EnumValue extends ConstFieldElementImpl_ofEnum {
   final int _index;
 
-  ConstFieldElementImpl_EnumValue(EnumElementImpl enumElement, this._index)
-      : super(enumElement);
+  ConstFieldElementImpl_EnumValue(
+      EnumElementImpl enumElement, String name, this._index)
+      : super(enumElement, name);
 
   ConstFieldElementImpl_EnumValue.forLinkedNode(EnumElementImpl enumElement,
       Reference reference, AstNode linkedNode, this._index)
       : super.forLinkedNode(enumElement, reference, linkedNode);
 
   @override
-  Expression get constantInitializer => null;
+  Expression? get constantInitializer => null;
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
   }
 
   @override
-  EvaluationResultImpl get evaluationResult {
+  EvaluationResultImpl? get evaluationResult {
     if (_evaluationResult == null) {
       Map<String, DartObjectImpl> fieldMap = <String, DartObjectImpl>{
         'index': DartObjectImpl(
@@ -1793,7 +1729,7 @@ class ConstFieldElementImpl_EnumValue extends ConstFieldElementImpl_ofEnum {
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
     return super.name;
   }
@@ -1801,13 +1737,14 @@ class ConstFieldElementImpl_EnumValue extends ConstFieldElementImpl_ofEnum {
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
     return super.nameOffset;
   }
 
   @override
-  InterfaceType get type => ElementTypeProvider.current.getFieldType(this);
+  InterfaceType get type =>
+      ElementTypeProvider.current.getFieldType(this) as InterfaceType;
 
   @override
   InterfaceType get typeInternal => _enum.thisType;
@@ -1816,17 +1753,17 @@ class ConstFieldElementImpl_EnumValue extends ConstFieldElementImpl_ofEnum {
 /// The synthetic `values` field of an enum.
 class ConstFieldElementImpl_EnumValues extends ConstFieldElementImpl_ofEnum {
   ConstFieldElementImpl_EnumValues(EnumElementImpl enumElement)
-      : super(enumElement) {
+      : super(enumElement, 'values') {
     isSynthetic = true;
   }
 
   @override
   EvaluationResultImpl get evaluationResult {
     if (_evaluationResult == null) {
-      List<DartObjectImpl> constantValues = <DartObjectImpl>[];
+      var constantValues = <DartObjectImpl>[];
       for (FieldElement field in _enum.fields) {
         if (field is ConstFieldElementImpl_EnumValue) {
-          constantValues.add(field.evaluationResult.value);
+          constantValues.add(field.evaluationResult!.value!);
         }
       }
       _evaluationResult = EvaluationResultImpl(
@@ -1837,21 +1774,22 @@ class ConstFieldElementImpl_EnumValues extends ConstFieldElementImpl_ofEnum {
         ),
       );
     }
-    return _evaluationResult;
+    return _evaluationResult!;
   }
 
   @override
   String get name => 'values';
 
   @override
-  InterfaceType get type => ElementTypeProvider.current.getFieldType(this);
+  InterfaceType get type =>
+      ElementTypeProvider.current.getFieldType(this) as InterfaceType;
 
   @override
   InterfaceType get typeInternal {
     if (_type == null) {
-      return _type = library.typeProvider.listType2(_enum.thisType);
+      return _type = library.typeProvider.listType(_enum.thisType);
     }
-    return _type;
+    return _type as InterfaceType;
   }
 }
 
@@ -1859,7 +1797,7 @@ class ConstFieldElementImpl_EnumValues extends ConstFieldElementImpl_ofEnum {
 abstract class ConstFieldElementImpl_ofEnum extends ConstFieldElementImpl {
   final EnumElementImpl _enum;
 
-  ConstFieldElementImpl_ofEnum(this._enum) : super(null, -1) {
+  ConstFieldElementImpl_ofEnum(this._enum, String name) : super(name, -1) {
     enclosingElement = _enum;
   }
 
@@ -1916,18 +1854,19 @@ class ConstructorElementImpl extends ExecutableElementImpl
     with ConstructorElementMixin
     implements ConstructorElement {
   /// The constructor to which this constructor is redirecting.
-  ConstructorElement _redirectedConstructor;
+  ConstructorElement? _redirectedConstructor;
 
   /// The initializers for this constructor (used for evaluating constant
   /// instance creation expressions).
-  List<ConstructorInitializer> _constantInitializers;
+  List<ConstructorInitializer> _constantInitializers =
+      _Sentinel.constructorInitializer;
 
   /// The offset of the `.` before this constructor name or `null` if not named.
-  int _periodOffset;
+  int? _periodOffset;
 
   /// Return the offset of the character immediately following the last
   /// character of this constructor's name, or `null` if not named.
-  int _nameEnd;
+  int? _nameEnd;
 
   /// For every constructor we initially set this flag to `true`, and then
   /// set it to `false` during computing constant values if we detect that it
@@ -1942,7 +1881,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   ConstructorElementImpl(String name, int offset) : super(name, offset);
 
   ConstructorElementImpl.forLinkedNode(ClassElementImpl enclosingClass,
-      Reference reference, ConstructorDeclarationImpl linkedNode)
+      Reference reference, ConstructorDeclarationImpl? linkedNode)
       : super.forLinkedNode(enclosingClass, reference, linkedNode) {
     linkedNode?.declaredElement = this;
   }
@@ -1950,11 +1889,14 @@ class ConstructorElementImpl extends ExecutableElementImpl
   /// Return the constant initializers for this element, which will be empty if
   /// there are no initializers, or `null` if there was an error in the source.
   List<ConstructorInitializer> get constantInitializers {
-    if (_constantInitializers != null) return _constantInitializers;
+    if (!identical(_constantInitializers, _Sentinel.constructorInitializer)) {
+      return _constantInitializers;
+    }
 
     if (linkedNode != null) {
-      return _constantInitializers = linkedContext.getConstructorInitializers(
-        linkedNode,
+      linkedContext!.applyResolution(linkedNode!);
+      return _constantInitializers = linkedContext!.getConstructorInitializers(
+        linkedNode as ConstructorDeclaration,
       );
     }
 
@@ -1971,7 +1913,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   String get displayName {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
     return super.displayName;
   }
@@ -1983,7 +1925,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   bool get isConst {
     if (linkedNode != null) {
-      ConstructorDeclaration linkedNode = this.linkedNode;
+      var linkedNode = this.linkedNode as ConstructorDeclaration;
       return linkedNode.constKeyword != null;
     }
     return hasModifier(Modifier.CONST);
@@ -2007,7 +1949,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   bool get isFactory {
     if (linkedNode != null) {
-      ConstructorDeclaration linkedNode = this.linkedNode;
+      var linkedNode = this.linkedNode as ConstructorDeclaration;
       return linkedNode.factoryKeyword != null;
     }
     return hasModifier(Modifier.FACTORY);
@@ -2025,19 +1967,11 @@ class ConstructorElementImpl extends ExecutableElementImpl
   ElementKind get kind => ElementKind.CONSTRUCTOR;
 
   @override
-  String get name {
-    if (linkedNode != null) {
-      return reference.name;
-    }
-    return super.name;
-  }
-
-  @override
-  int get nameEnd {
+  int? get nameEnd {
     if (linkedNode != null) {
       var node = linkedNode as ConstructorDeclaration;
       if (node.name != null) {
-        return node.name.end;
+        return node.name!.end;
       } else {
         return node.returnType.end;
       }
@@ -2046,12 +1980,12 @@ class ConstructorElementImpl extends ExecutableElementImpl
     return _nameEnd;
   }
 
-  set nameEnd(int nameEnd) {
+  set nameEnd(int? nameEnd) {
     _nameEnd = nameEnd;
   }
 
   @override
-  int get periodOffset {
+  int? get periodOffset {
     if (linkedNode != null) {
       var node = linkedNode as ConstructorDeclaration;
       return node.period?.offset;
@@ -2060,21 +1994,24 @@ class ConstructorElementImpl extends ExecutableElementImpl
     return _periodOffset;
   }
 
-  set periodOffset(int periodOffset) {
+  set periodOffset(int? periodOffset) {
     _periodOffset = periodOffset;
   }
 
   @override
-  ConstructorElement get redirectedConstructor {
+  ConstructorElement? get redirectedConstructor {
     if (_redirectedConstructor != null) return _redirectedConstructor;
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
+      linkedContext!.applyResolution(linkedNode!);
+      var context = enclosingUnit.linkedContext!;
       if (isFactory) {
-        var node = context.getConstructorRedirected(linkedNode);
+        var node = context
+            .getConstructorRedirected(linkedNode as ConstructorDeclaration);
         return _redirectedConstructor = node?.staticElement;
       } else {
-        var initializers = context.getConstructorInitializers(linkedNode);
+        var initializers = context
+            .getConstructorInitializers(linkedNode as ConstructorDeclaration);
         for (var initializer in initializers) {
           if (initializer is RedirectingConstructorInvocation) {
             return _redirectedConstructor = initializer.staticElement;
@@ -2087,13 +2024,14 @@ class ConstructorElementImpl extends ExecutableElementImpl
     return _redirectedConstructor;
   }
 
-  set redirectedConstructor(ConstructorElement redirectedConstructor) {
+  set redirectedConstructor(ConstructorElement? redirectedConstructor) {
     _redirectedConstructor = redirectedConstructor;
   }
 
   @override
   InterfaceType get returnType =>
-      ElementTypeProvider.current.getExecutableReturnType(this);
+      ElementTypeProvider.current.getExecutableReturnType(this)
+          as InterfaceType;
 
   @override
   set returnType(DartType returnType) {
@@ -2102,7 +2040,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   InterfaceType get returnTypeInternal {
-    return _returnType ??= enclosingElement.thisType;
+    return (_returnType ??= enclosingElement.thisType) as InterfaceType;
   }
 
   @override
@@ -2125,7 +2063,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitConstructorElement(this);
 
   @override
@@ -2137,7 +2075,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   /// of formal parameters, are evaluated.
   void computeConstantDependencies() {
     if (!isConstantEvaluated) {
-      AnalysisOptionsImpl analysisOptions = context.analysisOptions;
+      var analysisOptions = context.analysisOptions as AnalysisOptionsImpl;
       computeConstants(library.typeProvider, library.typeSystem,
           context.declaredVariables, [this], analysisOptions.experimentStatus);
     }
@@ -2149,8 +2087,7 @@ mixin ConstructorElementMixin implements ConstructorElement {
   @override
   bool get isDefaultConstructor {
     // unnamed
-    var name = this.name;
-    if (name != null && name.isNotEmpty) {
+    if (name.isNotEmpty) {
       return false;
     }
     // no required parameters
@@ -2195,28 +2132,28 @@ mixin ConstVariableElement implements ElementImpl, ConstantEvaluationTarget {
   /// initializers.  However, analyzer also needs to handle incorrect Dart code,
   /// in which case there might be some constant variables that lack
   /// initializers.
-  Expression _constantInitializer;
+  Expression? _constantInitializer;
 
-  EvaluationResultImpl _evaluationResult;
+  EvaluationResultImpl? _evaluationResult;
 
-  Expression get constantInitializer {
-    if (_constantInitializer != null) return _constantInitializer;
+  Expression? get constantInitializer {
+    if (_constantInitializer != null) return _constantInitializer!;
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      return _constantInitializer = context.readInitializer(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      return _constantInitializer = linkedContext!.getInitializer(linkedNode!);
     }
 
     return _constantInitializer;
   }
 
-  set constantInitializer(Expression constantInitializer) {
+  set constantInitializer(Expression? constantInitializer) {
     _constantInitializer = constantInitializer;
   }
 
-  EvaluationResultImpl get evaluationResult => _evaluationResult;
+  EvaluationResultImpl? get evaluationResult => _evaluationResult;
 
-  set evaluationResult(EvaluationResultImpl evaluationResult) {
+  set evaluationResult(EvaluationResultImpl? evaluationResult) {
     _evaluationResult = evaluationResult;
   }
 
@@ -2227,10 +2164,10 @@ mixin ConstVariableElement implements ElementImpl, ConstantEvaluationTarget {
   /// to be computed if it had not previously been computed, or `null` if either
   /// this variable was not declared with the 'const' modifier or if the value
   /// of this variable could not be computed because of errors.
-  DartObject computeConstantValue() {
+  DartObject? computeConstantValue() {
     if (evaluationResult == null) {
-      AnalysisOptionsImpl analysisOptions = context.analysisOptions;
-      computeConstants(library.typeProvider, library.typeSystem,
+      var analysisOptions = context.analysisOptions as AnalysisOptionsImpl;
+      computeConstants(library!.typeProvider, library!.typeSystem,
           context.declaredVariables, [this], analysisOptions.experimentStatus);
     }
     return evaluationResult?.value;
@@ -2245,8 +2182,8 @@ class DefaultFieldFormalParameterElementImpl
   DefaultFieldFormalParameterElementImpl(String name, int nameOffset)
       : super(name, nameOffset);
 
-  DefaultFieldFormalParameterElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, AstNode linkedNode)
+  DefaultFieldFormalParameterElementImpl.forLinkedNode(ElementImpl enclosing,
+      Reference? reference, FormalParameterImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode);
 }
 
@@ -2255,11 +2192,11 @@ class DefaultParameterElementImpl extends ParameterElementImpl
     with ConstVariableElement {
   /// Initialize a newly created parameter element to have the given [name] and
   /// [nameOffset].
-  DefaultParameterElementImpl(String name, int nameOffset)
+  DefaultParameterElementImpl(String? name, int nameOffset)
       : super(name, nameOffset);
 
-  DefaultParameterElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, AstNode linkedNode)
+  DefaultParameterElementImpl.forLinkedNode(ElementImpl enclosing,
+      Reference? reference, FormalParameterImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode);
 }
 
@@ -2281,7 +2218,7 @@ class DynamicElementImpl extends ElementImpl implements TypeDefiningElement {
   ElementKind get kind => ElementKind.DYNAMIC;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => null;
+  T? accept<T>(ElementVisitor<T> visitor) => null;
 }
 
 /// A concrete implementation of an [ElementAnnotation].
@@ -2389,19 +2326,19 @@ class ElementAnnotationImpl implements ElementAnnotation {
   static const String _VISIBLE_FOR_TESTING_VARIABLE_NAME = "visibleForTesting";
 
   @override
-  Element element;
+  Element? element;
 
   /// The compilation unit in which this annotation appears.
   CompilationUnitElementImpl compilationUnit;
 
   /// The AST of the annotation itself, cloned from the resolved AST for the
   /// source code.
-  Annotation annotationAst;
+  late Annotation annotationAst;
 
   /// The result of evaluating this annotation as a compile-time constant
   /// expression, or `null` if the compilation unit containing the variable has
   /// not been resolved.
-  EvaluationResultImpl evaluationResult;
+  EvaluationResultImpl? evaluationResult;
 
   /// Initialize a newly created annotation. The given [compilationUnit] is the
   /// compilation unit in which the annotation appears.
@@ -2415,142 +2352,90 @@ class ElementAnnotationImpl implements ElementAnnotation {
   AnalysisContext get context => compilationUnit.library.context;
 
   @override
-  bool get isAlwaysThrows =>
-      element is PropertyAccessorElement &&
-      element.name == _ALWAYS_THROWS_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isAlwaysThrows => _isPackageMetaGetter(_ALWAYS_THROWS_VARIABLE_NAME);
 
   @override
   bool get isConstantEvaluated => evaluationResult != null;
 
   @override
   bool get isDeprecated {
-    if (element?.library?.isDartCore == true) {
-      if (element is ConstructorElement) {
-        return element.enclosingElement.name == _DEPRECATED_CLASS_NAME;
-      } else if (element is PropertyAccessorElement) {
-        return element.name == _DEPRECATED_VARIABLE_NAME;
-      }
+    var element = this.element;
+    if (element is ConstructorElement) {
+      return element.library.isDartCore &&
+          element.enclosingElement.name == _DEPRECATED_CLASS_NAME;
+    } else if (element is PropertyAccessorElement) {
+      return element.library.isDartCore &&
+          element.name == _DEPRECATED_VARIABLE_NAME;
     }
     return false;
   }
 
   @override
-  bool get isDoNotStore =>
-      element is PropertyAccessorElement &&
-      element.name == _DO_NOT_STORE_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isDoNotStore => _isPackageMetaGetter(_DO_NOT_STORE_VARIABLE_NAME);
 
   @override
-  bool get isFactory =>
-      element is PropertyAccessorElement &&
-      element.name == _FACTORY_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isFactory => _isPackageMetaGetter(_FACTORY_VARIABLE_NAME);
 
   @override
-  bool get isImmutable =>
-      element is PropertyAccessorElement &&
-      element.name == _IMMUTABLE_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isImmutable => _isPackageMetaGetter(_IMMUTABLE_VARIABLE_NAME);
 
   @override
-  bool get isInternal =>
-      element is PropertyAccessorElement &&
-      element.name == _INTERNAL_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isInternal => _isPackageMetaGetter(_INTERNAL_VARIABLE_NAME);
 
   @override
-  bool get isIsTest =>
-      element is PropertyAccessorElement &&
-      element.name == _IS_TEST_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isIsTest => _isPackageMetaGetter(_IS_TEST_VARIABLE_NAME);
 
   @override
-  bool get isIsTestGroup =>
-      element is PropertyAccessorElement &&
-      element.name == _IS_TEST_GROUP_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isIsTestGroup => _isPackageMetaGetter(_IS_TEST_GROUP_VARIABLE_NAME);
 
   @override
   bool get isJS =>
-      element is ConstructorElement &&
-      element.enclosingElement.name == _JS_CLASS_NAME &&
-      element.library?.name == _JS_LIB_NAME;
+      _isConstructor(libraryName: _JS_LIB_NAME, className: _JS_CLASS_NAME);
 
   @override
-  bool get isLiteral =>
-      element is PropertyAccessorElement &&
-      element.name == _LITERAL_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isLiteral => _isPackageMetaGetter(_LITERAL_VARIABLE_NAME);
 
   @override
   bool get isMustCallSuper =>
-      element is PropertyAccessorElement &&
-      element.name == _MUST_CALL_SUPER_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+      _isPackageMetaGetter(_MUST_CALL_SUPER_VARIABLE_NAME);
 
   @override
-  bool get isNonVirtual =>
-      element is PropertyAccessorElement &&
-      element.name == _NON_VIRTUAL_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isNonVirtual => _isPackageMetaGetter(_NON_VIRTUAL_VARIABLE_NAME);
 
   @override
   bool get isOptionalTypeArgs =>
-      element is PropertyAccessorElement &&
-      element.name == _OPTIONAL_TYPE_ARGS_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+      _isPackageMetaGetter(_OPTIONAL_TYPE_ARGS_VARIABLE_NAME);
 
   @override
-  bool get isOverride =>
-      element is PropertyAccessorElement &&
-      element.name == _OVERRIDE_VARIABLE_NAME &&
-      element.library?.isDartCore == true;
+  bool get isOverride => _isDartCoreGetter(_OVERRIDE_VARIABLE_NAME);
 
   @override
-  bool get isProtected =>
-      element is PropertyAccessorElement &&
-      element.name == _PROTECTED_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isProtected => _isPackageMetaGetter(_PROTECTED_VARIABLE_NAME);
 
   @override
-  bool get isProxy =>
-      element is PropertyAccessorElement &&
-      element.name == PROXY_VARIABLE_NAME &&
-      element.library?.isDartCore == true;
+  bool get isProxy => _isDartCoreGetter(PROXY_VARIABLE_NAME);
 
   @override
   bool get isRequired =>
-      element is ConstructorElement &&
-          element.enclosingElement.name == _REQUIRED_CLASS_NAME &&
-          element.library?.name == _META_LIB_NAME ||
-      element is PropertyAccessorElement &&
-          element.name == _REQUIRED_VARIABLE_NAME &&
-          element.library?.name == _META_LIB_NAME;
+      _isConstructor(
+          libraryName: _META_LIB_NAME, className: _REQUIRED_CLASS_NAME) ||
+      _isPackageMetaGetter(_REQUIRED_VARIABLE_NAME);
 
   @override
-  bool get isSealed =>
-      element is PropertyAccessorElement &&
-      element.name == _SEALED_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+  bool get isSealed => _isPackageMetaGetter(_SEALED_VARIABLE_NAME);
 
   @override
-  bool get isTarget =>
-      element is ConstructorElement &&
-      element.enclosingElement.name == _TARGET_CLASS_NAME &&
-      element.library?.name == _META_META_LIB_NAME;
+  bool get isTarget => _isConstructor(
+      libraryName: _META_META_LIB_NAME, className: _TARGET_CLASS_NAME);
 
   @override
-  bool get isVisibleForTemplate =>
-      element is PropertyAccessorElement &&
-      element.name == _VISIBLE_FOR_TEMPLATE_VARIABLE_NAME &&
-      element.library?.name == _NG_META_LIB_NAME;
+  bool get isVisibleForTemplate => _isTopGetter(
+      libraryName: _NG_META_LIB_NAME,
+      name: _VISIBLE_FOR_TEMPLATE_VARIABLE_NAME);
 
   @override
   bool get isVisibleForTesting =>
-      element is PropertyAccessorElement &&
-      element.name == _VISIBLE_FOR_TESTING_VARIABLE_NAME &&
-      element.library?.name == _META_LIB_NAME;
+      _isPackageMetaGetter(_VISIBLE_FOR_TESTING_VARIABLE_NAME);
 
   @override
   LibraryElement get library => compilationUnit.library;
@@ -2563,10 +2448,10 @@ class ElementAnnotationImpl implements ElementAnnotation {
   Source get source => compilationUnit.source;
 
   @override
-  DartObject computeConstantValue() {
+  DartObject? computeConstantValue() {
     if (evaluationResult == null) {
-      AnalysisOptionsImpl analysisOptions = context.analysisOptions;
-      LibraryElement library = compilationUnit.library;
+      var analysisOptions = context.analysisOptions as AnalysisOptionsImpl;
+      var library = compilationUnit.library;
       computeConstants(library.typeProvider, library.typeSystem,
           context.declaredVariables, [this], analysisOptions.experimentStatus);
     }
@@ -2578,6 +2463,40 @@ class ElementAnnotationImpl implements ElementAnnotation {
 
   @override
   String toString() => '@$element';
+
+  bool _isConstructor({
+    required String libraryName,
+    required String className,
+  }) {
+    var element = this.element;
+    return element is ConstructorElement &&
+        element.enclosingElement.name == className &&
+        element.library.name == libraryName;
+  }
+
+  bool _isDartCoreGetter(String name) {
+    return _isTopGetter(
+      libraryName: 'dart.core',
+      name: name,
+    );
+  }
+
+  bool _isPackageMetaGetter(String name) {
+    return _isTopGetter(
+      libraryName: _META_LIB_NAME,
+      name: name,
+    );
+  }
+
+  bool _isTopGetter({
+    required String libraryName,
+    required String name,
+  }) {
+    var element = this.element;
+    return element is PropertyAccessorElement &&
+        element.name == name &&
+        element.library.name == libraryName;
+  }
 }
 
 /// A base class for concrete implementations of an [Element].
@@ -2593,13 +2512,13 @@ abstract class ElementImpl implements Element {
 
   /// The enclosing element of this element, or `null` if this element is at the
   /// root of the element structure.
-  ElementImpl _enclosingElement;
+  ElementImpl? _enclosingElement;
 
-  Reference reference;
-  final AstNode linkedNode;
+  Reference? reference;
+  final AstNode? linkedNode;
 
   /// The name of this element.
-  String _name;
+  String? _name;
 
   /// The offset of the name of this element in the file that contains the
   /// declaration of this element.
@@ -2609,32 +2528,32 @@ abstract class ElementImpl implements Element {
   int _modifiers = 0;
 
   /// A list containing all of the metadata associated with this element.
-  List<ElementAnnotation> _metadata;
+  List<ElementAnnotation> _metadata = _Sentinel.elementAnnotation;
 
   /// A cached copy of the calculated hashCode for this element.
-  int _cachedHashCode;
+  int? _cachedHashCode;
 
   /// A cached copy of the calculated location for this element.
-  ElementLocation _cachedLocation;
+  ElementLocation? _cachedLocation;
 
   /// The documentation comment for this element.
-  String _docComment;
+  String? _docComment;
 
   /// The offset of the beginning of the element's code in the file that
   /// contains the element, or `null` if the element is synthetic.
-  int _codeOffset;
+  int? _codeOffset;
 
   /// The length of the element's code, or `null` if the element is synthetic.
-  int _codeLength;
+  int? _codeLength;
 
   /// The language version for the library.
-  LibraryLanguageVersion _languageVersion;
+  LibraryLanguageVersion? _languageVersion;
 
   /// Initialize a newly created element to have the given [name] at the given
   /// [_nameOffset].
-  ElementImpl(String name, this._nameOffset, {this.reference})
+  ElementImpl(String? name, this._nameOffset, {this.reference})
       : linkedNode = null {
-    _name = StringUtilities.intern(name);
+    _name = name != null ? StringUtilities.intern(name) : null;
     reference?.element = this;
   }
 
@@ -2650,46 +2569,43 @@ abstract class ElementImpl implements Element {
         linkedNode = null;
 
   /// The length of the element's code, or `null` if the element is synthetic.
-  int get codeLength => _codeLength;
+  int? get codeLength => _codeLength;
 
   /// The offset of the beginning of the element's code in the file that
   /// contains the element, or `null` if the element is synthetic.
-  int get codeOffset => _codeOffset;
+  int? get codeOffset => _codeOffset;
 
   @override
   AnalysisContext get context {
-    if (_enclosingElement == null) {
-      return null;
-    }
-    return _enclosingElement.context;
+    return _enclosingElement!.context;
   }
 
   @override
   Element get declaration => this;
 
   @override
-  String get displayName => _name;
+  String get displayName => _name ?? '';
 
   @override
-  String get documentationComment => _docComment;
+  String? get documentationComment => _docComment;
 
   /// The documentation comment source for this element.
-  set documentationComment(String doc) {
+  set documentationComment(String? doc) {
     _docComment = doc?.replaceAll('\r\n', '\n');
   }
 
   @override
-  Element get enclosingElement => _enclosingElement;
+  Element? get enclosingElement => _enclosingElement;
 
   /// Set the enclosing element of this element to the given [element].
-  set enclosingElement(Element element) {
-    _enclosingElement = element as ElementImpl;
+  set enclosingElement(Element? element) {
+    _enclosingElement = element as ElementImpl?;
   }
 
   /// Return the enclosing unit element (which might be the same as `this`), or
   /// `null` if this element is not contained in any compilation unit.
   CompilationUnitElementImpl get enclosingUnit {
-    return _enclosingElement?.enclosingUnit;
+    return _enclosingElement!.enclosingUnit;
   }
 
   @override
@@ -2917,7 +2833,11 @@ abstract class ElementImpl implements Element {
 
   /// Return an identifier that uniquely identifies this element among the
   /// children of this element's parent.
-  String get identifier => name;
+  String get identifier => name!;
+
+  bool get isNonFunctionTypeAliasesEnabled {
+    return library!.featureSet.isEnabled(Feature.nonfunction_type_aliases);
+  }
 
   @override
   bool get isPrivate {
@@ -2934,7 +2854,7 @@ abstract class ElementImpl implements Element {
   @override
   bool get isSynthetic {
     if (linkedNode != null) {
-      return linkedNode.isSynthetic;
+      return linkedNode!.isSynthetic;
     }
     return hasModifier(Modifier.SYNTHETIC);
   }
@@ -2945,34 +2865,33 @@ abstract class ElementImpl implements Element {
   }
 
   @override
-  LibraryElement get library => thisOrAncestorOfType();
+  LibraryElementImpl? get library => thisOrAncestorOfType();
 
   @override
-  Source get librarySource => library?.source;
+  Source? get librarySource => library?.source;
 
-  LinkedUnitContext get linkedContext {
-    return _enclosingElement.linkedContext;
+  LinkedUnitContext? get linkedContext {
+    return (enclosingElement as ElementImpl).linkedContext;
   }
 
   @override
   ElementLocation get location {
-    if (_cachedLocation == null) {
-      if (library == null) {
-        return ElementLocationImpl.con1(this);
-      }
-      _cachedLocation = ElementLocationImpl.con1(this);
-    }
-    return _cachedLocation;
+    return _cachedLocation ??= ElementLocationImpl.con1(this);
   }
 
   @override
   List<ElementAnnotation> get metadata {
+    if (!identical(_metadata, _Sentinel.elementAnnotation)) {
+      return _metadata;
+    }
+
     if (linkedNode != null) {
-      if (_metadata != null) return _metadata;
-      var metadata = linkedContext.getMetadata(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      var metadata = linkedContext!.getMetadata(linkedNode!);
       return _metadata = _buildAnnotations2(enclosingUnit, metadata);
     }
-    return _metadata ?? const <ElementAnnotation>[];
+
+    return _metadata;
   }
 
   set metadata(List<ElementAnnotation> metadata) {
@@ -2980,15 +2899,15 @@ abstract class ElementImpl implements Element {
   }
 
   @override
-  String get name => _name;
+  String? get name => _name;
 
   /// Changes the name of this element.
-  set name(String name) {
+  set name(String? name) {
     _name = name;
   }
 
   @override
-  int get nameLength => displayName != null ? displayName.length : 0;
+  int get nameLength => displayName.length;
 
   @override
   int get nameOffset => _nameOffset;
@@ -3000,27 +2919,24 @@ abstract class ElementImpl implements Element {
   }
 
   @override
-  AnalysisSession get session {
-    return _enclosingElement?.session;
+  AnalysisSession? get session {
+    return enclosingElement?.session;
   }
 
   @override
-  Source get source {
-    if (_enclosingElement == null) {
-      return null;
-    }
-    return _enclosingElement.source;
+  Source? get source {
+    return enclosingElement?.source;
   }
 
   /// Return the context to resolve type parameters in, or `null` if neither
   /// this element nor any of its ancestors is of a kind that can declare type
   /// parameters.
-  TypeParameterizedElementMixin get typeParameterContext {
+  TypeParameterizedElementMixin? get typeParameterContext {
     return _enclosingElement?.typeParameterContext;
   }
 
   NullabilitySuffix get _noneOrStarSuffix {
-    return library?.isNonNullableByDefault == true
+    return library!.isNonNullableByDefault == true
         ? NullabilitySuffix.none
         : NullabilitySuffix.star;
   }
@@ -3052,12 +2968,8 @@ abstract class ElementImpl implements Element {
     }
   }
 
-  /// Return the child of this element that is uniquely identified by the given
-  /// [identifier], or `null` if there is no such child.
-  ElementImpl getChild(String identifier) => null;
-
   @override
-  String getDisplayString({@required bool withNullability}) {
+  String getDisplayString({required bool withNullability}) {
     var builder = ElementDisplayStringBuilder(
       skipAllDynamicArguments: false,
       withNullability: withNullability,
@@ -3067,13 +2979,10 @@ abstract class ElementImpl implements Element {
   }
 
   @override
-  String getExtendedDisplayName(String shortName) {
+  String getExtendedDisplayName(String? shortName) {
     shortName ??= displayName;
-    Source source = this.source;
-    if (source != null) {
-      return "$shortName (${source.fullName})";
-    }
-    return shortName;
+    var source = this.source;
+    return "$shortName (${source?.fullName})";
   }
 
   /// Return `true` if this element has the given [modifier] associated with it.
@@ -3081,8 +2990,8 @@ abstract class ElementImpl implements Element {
       BooleanArray.get(_modifiers, modifier.ordinal);
 
   @override
-  bool isAccessibleIn(LibraryElement library) {
-    if (Identifier.isPrivateName(name)) {
+  bool isAccessibleIn(LibraryElement? library) {
+    if (Identifier.isPrivateName(name!)) {
       return library == this.library;
     }
     return true;
@@ -3090,10 +2999,8 @@ abstract class ElementImpl implements Element {
 
   /// Use the given [visitor] to visit all of the [children] in the given array.
   void safelyVisitChildren(List<Element> children, ElementVisitor visitor) {
-    if (children != null) {
-      for (Element child in children) {
-        child.accept(visitor);
-      }
+    for (Element child in children) {
+      child.accept(visitor);
     }
   }
 
@@ -3111,7 +3018,7 @@ abstract class ElementImpl implements Element {
 
   @override
   E thisOrAncestorMatching<E extends Element>(Predicate<Element> predicate) {
-    Element element = this;
+    Element? element = this;
     while (element != null && !predicate(element)) {
       element = element.enclosingElement;
     }
@@ -3119,12 +3026,12 @@ abstract class ElementImpl implements Element {
   }
 
   @override
-  E thisOrAncestorOfType<E extends Element>() {
-    Element element = this;
+  E? thisOrAncestorOfType<E extends Element>() {
+    Element? element = this;
     while (element != null && element is! E) {
       element = element.enclosingElement;
     }
-    return element as E;
+    return element as E?;
   }
 
   @override
@@ -3145,25 +3052,14 @@ abstract class ElementImpl implements Element {
       return const <ElementAnnotation>[];
     }
 
-    var annotations = List<ElementAnnotation>(length);
+    var annotations = <ElementAnnotation>[];
     for (int i = 0; i < length; i++) {
       var ast = nodeList[i];
-      annotations[i] = ElementAnnotationImpl(unit)
+      annotations.add(ElementAnnotationImpl(unit)
         ..annotationAst = ast
-        ..element = ast.element;
+        ..element = ast.element);
     }
     return annotations;
-  }
-
-  /// If the given [type] is a generic function type, then the element
-  /// associated with the type is implicitly a child of this element and should
-  /// be visited by the given [visitor].
-  void _safelyVisitPossibleChild(DartType type, ElementVisitor visitor) {
-    Element element = type?.element;
-    if (element is GenericFunctionTypeElementImpl &&
-        element.enclosingElement is! FunctionTypeAliasElement) {
-      element.accept(visitor);
-    }
   }
 }
 
@@ -3189,21 +3085,21 @@ class ElementLocationImpl implements ElementLocation {
   static const int _SEPARATOR_CHAR = 0x3B;
 
   /// The path to the element whose location is represented by this object.
-  List<String> _components;
+  late final List<String> _components;
 
   /// The object managing [indexKeyId] and [indexLocationId].
-  Object indexOwner;
+  Object? indexOwner;
 
   /// A cached id of this location in index.
-  int indexKeyId;
+  int? indexKeyId;
 
   /// A cached id of this location in index.
-  int indexLocationId;
+  int? indexLocationId;
 
   /// Initialize a newly created location to represent the given [element].
   ElementLocationImpl.con1(Element element) {
     List<String> components = <String>[];
-    Element ancestor = element;
+    Element? ancestor = element;
     while (ancestor != null) {
       components.insert(0, (ancestor as ElementImpl).identifier);
       ancestor = ancestor.enclosingElement;
@@ -3319,36 +3215,39 @@ class EnumElementImpl extends AbstractClassElementImpl {
   EnumElementImpl(String name, int offset) : super(name, offset);
 
   EnumElementImpl.forLinkedNode(CompilationUnitElementImpl enclosing,
-      Reference reference, EnumDeclaration linkedNode)
+      Reference reference, EnumDeclarationImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
     linkedNode.name.staticElement = this;
   }
 
   @override
   List<PropertyAccessorElement> get accessors {
-    if (_accessors == null) {
-      if (linkedNode != null) {
-        _resynthesizeMembers2();
-      }
+    if (!identical(_accessors, _Sentinel.propertyAccessorElement)) {
+      return _accessors;
     }
-    return _accessors ?? const <PropertyAccessorElement>[];
+
+    if (linkedNode != null) {
+      _resynthesizeMembers2();
+    }
+
+    return _accessors;
   }
 
   @override
   List<InterfaceType> get allSupertypes => <InterfaceType>[supertype];
 
   @override
-  int get codeLength {
+  int? get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
     return super.codeLength;
   }
 
   @override
-  int get codeOffset {
+  int? get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
     return super.codeOffset;
   }
@@ -3367,10 +3266,10 @@ class EnumElementImpl extends AbstractClassElementImpl {
   }
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
@@ -3378,12 +3277,15 @@ class EnumElementImpl extends AbstractClassElementImpl {
 
   @override
   List<FieldElement> get fields {
-    if (_fields == null) {
-      if (linkedNode != null) {
-        _resynthesizeMembers2();
-      }
+    if (!identical(_fields, _Sentinel.fieldElement)) {
+      return _fields;
     }
-    return _fields ?? const <FieldElement>[];
+
+    if (linkedNode != null) {
+      _resynthesizeMembers2();
+    }
+
+    return _fields;
   }
 
   @override
@@ -3415,12 +3317,15 @@ class EnumElementImpl extends AbstractClassElementImpl {
 
   @override
   List<MethodElement> get methods {
-    if (_methods == null) {
-      if (linkedNode != null) {
-        _resynthesizeMembers2();
-      }
+    if (!identical(_methods, _Sentinel.methodElement)) {
+      return _methods;
     }
-    return _methods ?? const <MethodElement>[];
+
+    if (linkedNode != null) {
+      _resynthesizeMembers2();
+    }
+
+    return _methods;
   }
 
   @override
@@ -3429,15 +3334,15 @@ class EnumElementImpl extends AbstractClassElementImpl {
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
-    return super.name;
+    return super.name!;
   }
 
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
 
     return super.nameOffset;
@@ -3451,7 +3356,7 @@ class EnumElementImpl extends AbstractClassElementImpl {
       const <TypeParameterElement>[];
 
   @override
-  ConstructorElement get unnamedConstructor => null;
+  ConstructorElement? get unnamedConstructor => null;
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
@@ -3465,13 +3370,13 @@ class EnumElementImpl extends AbstractClassElementImpl {
     method.enclosingElement = this;
     if (linkedNode != null) {
       method.returnType = library.typeProvider.stringType;
-      method.reference = reference.getChild('@method').getChild('toString');
+      method.reference = reference!.getChild('@method').getChild('toString');
     }
     _methods = <MethodElement>[method];
   }
 
   @override
-  ConstructorElement getNamedConstructor(String name) => null;
+  ConstructorElement? getNamedConstructor(String name) => null;
 
   void _resynthesizeMembers2() {
     var fields = <FieldElementImpl>[];
@@ -3486,7 +3391,7 @@ class EnumElementImpl extends AbstractClassElementImpl {
         ..type = library.typeProvider.intType;
       fields.add(field);
       getters.add(PropertyAccessorElementImpl_ImplicitGetter(field,
-          reference: reference.getChild('@getter').getChild('index'))
+          reference: reference!.getChild('@getter').getChild('index'))
         ..enclosingElement = this);
     }
 
@@ -3495,13 +3400,13 @@ class EnumElementImpl extends AbstractClassElementImpl {
       var field = ConstFieldElementImpl_EnumValues(this);
       fields.add(field);
       getters.add(PropertyAccessorElementImpl_ImplicitGetter(field,
-          reference: reference.getChild('@getter').getChild('values'))
+          reference: reference!.getChild('@getter').getChild('values'))
         ..enclosingElement = this);
     }
 
     // Build fields for all enum constants.
-    var containerRef = reference.getChild('@constant');
-    var constants = linkedContext.getEnumConstants(linkedNode);
+    var containerRef = reference!.getChild('@constant');
+    var constants = (linkedNode as EnumDeclaration).constants;
     for (var i = 0; i < constants.length; ++i) {
       var constant = constants[i];
       var name = constant.name.name;
@@ -3509,7 +3414,7 @@ class EnumElementImpl extends AbstractClassElementImpl {
       var field = ConstFieldElementImpl_EnumValue.forLinkedNode(
           this, reference, constant, i);
       fields.add(field);
-      getters.add(field.getter);
+      getters.add(field.getter as PropertyAccessorElementImpl);
     }
 
     _fields = fields;
@@ -3519,47 +3424,47 @@ class EnumElementImpl extends AbstractClassElementImpl {
 }
 
 /// A base class for concrete implementations of an [ExecutableElement].
-abstract class ExecutableElementImpl extends ElementImpl
+abstract class ExecutableElementImpl extends _ExistingElementImpl
     with TypeParameterizedElementMixin
     implements ExecutableElement, ElementImplWithFunctionType {
   /// A list containing all of the parameters defined by this executable
   /// element.
-  List<ParameterElement> _parameters;
+  List<ParameterElement> _parameters = _Sentinel.parameterElement;
 
   /// The inferred return type of this executable element.
-  DartType _returnType;
+  DartType? _returnType;
 
   /// The type of function defined by this executable element.
-  FunctionType _type;
+  FunctionType? _type;
 
   /// Initialize a newly created executable element to have the given [name] and
   /// [offset].
-  ExecutableElementImpl(String name, int offset, {Reference reference})
+  ExecutableElementImpl(String name, int offset, {Reference? reference})
       : super(name, offset, reference: reference);
 
   /// Initialize using the given linked node.
   ExecutableElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, AstNode linkedNode)
+      ElementImpl enclosing, Reference reference, AstNode? linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
-    if (linkedNode is MethodDeclaration) {
+    if (linkedNode is MethodDeclarationImpl) {
       linkedNode.name.staticElement = this;
-    } else if (linkedNode is FunctionDeclaration) {
+    } else if (linkedNode is FunctionDeclarationImpl) {
       linkedNode.name.staticElement = this;
     }
   }
 
   @override
-  int get codeLength {
+  int? get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
     return super.codeLength;
   }
 
   @override
-  int get codeOffset {
+  int? get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
     return super.codeOffset;
   }
@@ -3567,25 +3472,28 @@ abstract class ExecutableElementImpl extends ElementImpl
   @override
   String get displayName {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
     return super.displayName;
   }
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
   }
 
   @override
+  Element get enclosingElement => super.enclosingElement!;
+
+  @override
   bool get hasImplicitReturnType {
     if (linkedNode != null) {
-      return linkedContext.hasImplicitReturnType(linkedNode);
+      return linkedContext!.hasImplicitReturnType(linkedNode!);
     }
     return hasModifier(Modifier.IMPLICIT_TYPE);
   }
@@ -3598,7 +3506,8 @@ abstract class ExecutableElementImpl extends ElementImpl
   @override
   bool get isAbstract {
     if (linkedNode != null) {
-      return !isExternal && enclosingUnit.linkedContext.isAbstract(linkedNode);
+      return !isExternal &&
+          enclosingUnit.linkedContext!.isAbstract(linkedNode!);
     }
     return hasModifier(Modifier.ABSTRACT);
   }
@@ -3606,7 +3515,7 @@ abstract class ExecutableElementImpl extends ElementImpl
   @override
   bool get isAsynchronous {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isAsynchronous(linkedNode);
+      return enclosingUnit.linkedContext!.isAsynchronous(linkedNode!);
     }
     return hasModifier(Modifier.ASYNCHRONOUS);
   }
@@ -3619,7 +3528,7 @@ abstract class ExecutableElementImpl extends ElementImpl
   @override
   bool get isExternal {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isExternal(linkedNode);
+      return enclosingUnit.linkedContext!.isExternal(linkedNode!);
     }
     return hasModifier(Modifier.EXTERNAL);
   }
@@ -3632,7 +3541,7 @@ abstract class ExecutableElementImpl extends ElementImpl
   @override
   bool get isGenerator {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isGenerator(linkedNode);
+      return enclosingUnit.linkedContext!.isGenerator(linkedNode!);
     }
     return hasModifier(Modifier.GENERATOR);
   }
@@ -3651,15 +3560,15 @@ abstract class ExecutableElementImpl extends ElementImpl
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
-    return super.name;
+    return super.name!;
   }
 
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
 
     return super.nameOffset;
@@ -3683,12 +3592,15 @@ abstract class ExecutableElementImpl extends ElementImpl
   ///
   /// In most cases, the [parameters] getter should be used instead.
   List<ParameterElement> get parametersInternal {
-    if (_parameters != null) return _parameters;
+    if (!identical(_parameters, _Sentinel.parameterElement)) {
+      return _parameters;
+    }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var containerRef = reference.getChild('@parameter');
-      var formalParameters = context.getFormalParameters(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      var context = enclosingUnit.linkedContext!;
+      var containerRef = reference!.getChild('@parameter');
+      var formalParameters = context.getFormalParameters(linkedNode!);
       _parameters = ParameterElementImpl.forLinkedNodeList(
         this,
         context,
@@ -3697,7 +3609,7 @@ abstract class ExecutableElementImpl extends ElementImpl
       );
     }
 
-    return _parameters ??= const <ParameterElement>[];
+    return _parameters;
   }
 
   @override
@@ -3705,9 +3617,6 @@ abstract class ExecutableElementImpl extends ElementImpl
       ElementTypeProvider.current.getExecutableReturnType(this);
 
   set returnType(DartType returnType) {
-    if (linkedNode != null) {
-      linkedContext.setReturnType(linkedNode, returnType);
-    }
     _returnType = returnType;
     // We do this because of return type inference. At the moment when we
     // create a local function element we don't know yet its return type,
@@ -3721,13 +3630,13 @@ abstract class ExecutableElementImpl extends ElementImpl
 
   @override
   DartType get returnTypeInternal {
-    if (_returnType != null) return _returnType;
+    if (_returnType != null) return _returnType!;
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      return _returnType = context.getReturnType(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      return _returnType!;
     }
-    return _returnType;
+    return _returnType!;
   }
 
   @override
@@ -3739,7 +3648,7 @@ abstract class ExecutableElementImpl extends ElementImpl
 
   @override
   FunctionType get typeInternal {
-    if (_type != null) return _type;
+    if (_type != null) return _type!;
 
     return _type = FunctionTypeImpl(
       typeFormals: typeParameters,
@@ -3765,20 +3674,8 @@ abstract class ExecutableElementImpl extends ElementImpl
   }
 
   @override
-  ElementImpl getChild(String identifier) {
-    for (ParameterElement parameter in parameters) {
-      ParameterElementImpl parameterImpl = parameter;
-      if (parameterImpl.identifier == identifier) {
-        return parameterImpl;
-      }
-    }
-    return null;
-  }
-
-  @override
   void visitChildren(ElementVisitor visitor) {
     super.visitChildren(visitor);
-    _safelyVisitPossibleChild(returnType, visitor);
     safelyVisitChildren(typeParameters, visitor);
     safelyVisitChildren(parameters, visitor);
   }
@@ -3788,32 +3685,36 @@ abstract class ExecutableElementImpl extends ElementImpl
 class ExportElementImpl extends UriReferencedElementImpl
     implements ExportElement {
   /// The library that is exported from this library by this export directive.
-  LibraryElement _exportedLibrary;
+  LibraryElement? _exportedLibrary;
 
   /// The combinators that were specified as part of the export directive in the
   /// order in which they were specified.
-  List<NamespaceCombinator> _combinators;
+  List<NamespaceCombinator> _combinators = _Sentinel.namespaceCombinator;
 
   /// Initialize a newly created export element at the given [offset].
   ExportElementImpl(int offset) : super(null, offset);
 
   ExportElementImpl.forLinkedNode(
-      LibraryElementImpl enclosing, ExportDirective linkedNode)
-      : super.forLinkedNode(enclosing, null, linkedNode);
+      LibraryElementImpl enclosing, ExportDirectiveImpl linkedNode)
+      : super.forLinkedNode(enclosing, null, linkedNode) {
+    linkedNode.element = this;
+  }
 
   @override
   List<NamespaceCombinator> get combinators {
-    if (_combinators != null) return _combinators;
+    if (!identical(_combinators, _Sentinel.namespaceCombinator)) {
+      return _combinators;
+    }
 
     if (linkedNode != null) {
-      ExportDirective node = linkedNode;
+      var node = linkedNode as ExportDirective;
       return _combinators = ImportElementImpl._buildCombinators2(
-        enclosingUnit.linkedContext,
+        enclosingUnit.linkedContext!,
         node.combinators,
       );
     }
 
-    return _combinators ?? const <NamespaceCombinator>[];
+    return _combinators;
   }
 
   set combinators(List<NamespaceCombinator> combinators) {
@@ -3822,27 +3723,27 @@ class ExportElementImpl extends UriReferencedElementImpl
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
-    LibraryElementImpl enclosingLibrary = enclosingElement;
+    var enclosingLibrary = enclosingElement as LibraryElementImpl;
     return enclosingLibrary._definingCompilationUnit;
   }
 
   @override
-  LibraryElement get exportedLibrary {
+  LibraryElement? get exportedLibrary {
     if (_exportedLibrary != null) return _exportedLibrary;
 
     if (linkedNode != null) {
-      return _exportedLibrary = linkedContext.directiveLibrary(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
     }
 
     return _exportedLibrary;
   }
 
-  set exportedLibrary(LibraryElement exportedLibrary) {
+  set exportedLibrary(LibraryElement? exportedLibrary) {
     _exportedLibrary = exportedLibrary;
   }
 
   @override
-  String get identifier => exportedLibrary.name;
+  String get identifier => exportedLibrary!.name!;
 
   @override
   ElementKind get kind => ElementKind.EXPORT;
@@ -3850,16 +3751,16 @@ class ExportElementImpl extends UriReferencedElementImpl
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return linkedContext.getDirectiveOffset(linkedNode);
+      return linkedContext!.getDirectiveOffset(linkedNode as Directive);
     }
 
     return super.nameOffset;
   }
 
   @override
-  String get uri {
+  String? get uri {
     if (linkedNode != null) {
-      ExportDirective node = linkedNode;
+      var node = linkedNode as ExportDirective;
       return node.uri.stringValue;
     }
 
@@ -3867,7 +3768,7 @@ class ExportElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitExportElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitExportElement(this);
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
@@ -3876,21 +3777,21 @@ class ExportElementImpl extends UriReferencedElementImpl
 }
 
 /// A concrete implementation of an [ExtensionElement].
-class ExtensionElementImpl extends ElementImpl
+class ExtensionElementImpl extends _ExistingElementImpl
     with TypeParameterizedElementMixin
     implements ExtensionElement {
   /// The type being extended.
-  DartType _extendedType;
+  DartType? _extendedType;
 
   /// A list containing all of the accessors (getters and setters) contained in
   /// this extension.
-  List<PropertyAccessorElement> _accessors;
+  List<PropertyAccessorElement> _accessors = _Sentinel.propertyAccessorElement;
 
   /// A list containing all of the fields contained in this extension.
-  List<FieldElement> _fields;
+  List<FieldElement> _fields = _Sentinel.fieldElement;
 
   /// A list containing all of the methods contained in this extension.
-  List<MethodElement> _methods;
+  List<MethodElement> _methods = _Sentinel.methodElement;
 
   /// Initialize a newly created extension element to have the given [name] at
   /// the given [offset] in the file that contains the declaration of this
@@ -3906,21 +3807,18 @@ class ExtensionElementImpl extends ElementImpl
 
   @override
   List<PropertyAccessorElement> get accessors {
-    if (_accessors != null) {
+    if (!identical(_accessors, _Sentinel.propertyAccessorElement)) {
       return _accessors;
     }
 
     if (linkedNode != null) {
       if (linkedNode is ExtensionDeclaration) {
         _createPropertiesAndAccessors();
-        assert(_accessors != null);
         return _accessors;
-      } else {
-        return _accessors = const [];
       }
     }
 
-    return _accessors ??= const <PropertyAccessorElement>[];
+    return _accessors;
   }
 
   set accessors(List<PropertyAccessorElement> accessors) {
@@ -3931,17 +3829,17 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   @override
-  int get codeLength {
+  int? get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
     return super.codeLength;
   }
 
   @override
-  int get codeOffset {
+  int? get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
     return super.codeOffset;
   }
@@ -3950,13 +3848,18 @@ class ExtensionElementImpl extends ElementImpl
   String get displayName => name ?? '';
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
+  }
+
+  @override
+  CompilationUnitElementImpl get enclosingElement {
+    return _enclosingElement as CompilationUnitElementImpl;
   }
 
   @override
@@ -3968,32 +3871,33 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   DartType get extendedTypeInternal {
-    if (_extendedType != null) return _extendedType;
+    if (_extendedType != null) return _extendedType!;
 
     if (linkedNode != null) {
-      return _extendedType = linkedContext.getExtendedType(linkedNode).type;
+      var linkedNode = this.linkedNode as ExtensionDeclaration;
+      linkedContext!.applyResolution(linkedNode);
+      return _extendedType = linkedNode.extendedType.typeOrThrow;
     }
 
-    return _extendedType;
+    return _extendedType!;
   }
 
   @override
   List<FieldElement> get fields {
-    if (_fields != null) {
+    if (!identical(_fields, _Sentinel.fieldElement)) {
       return _fields;
     }
 
     if (linkedNode != null) {
       if (linkedNode is ExtensionDeclaration) {
         _createPropertiesAndAccessors();
-        assert(_fields != null);
         return _fields;
       } else {
-        return _fields = const [];
+        return _fields;
       }
     }
 
-    return _fields ?? const <FieldElement>[];
+    return _fields;
   }
 
   set fields(List<FieldElement> fields) {
@@ -4006,7 +3910,7 @@ class ExtensionElementImpl extends ElementImpl
   @override
   String get identifier {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
     return super.identifier;
   }
@@ -4019,25 +3923,26 @@ class ExtensionElementImpl extends ElementImpl
 
   @override
   List<MethodElement> get methods {
-    if (_methods != null) {
+    if (!identical(_methods, _Sentinel.methodElement)) {
       return _methods;
     }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var containerRef = reference.getChild('@method');
+      var context = enclosingUnit.linkedContext!;
+      var containerRef = reference!.getChild('@method');
       return _methods = context
-          .getMethods(linkedNode)
+          .getMethods(linkedNode as CompilationUnitMember)
           .where((node) => node.propertyKeyword == null)
           .map((node) {
         var name = node.name.name;
         var reference = containerRef.getChild(name);
-        var element = node.declaredElement as MethodElement;
+        var element = node.declaredElement as MethodElement?;
         element ??= MethodElementImpl.forLinkedNode(this, reference, node);
         return element;
       }).toList();
     }
-    return _methods = const <MethodElement>[];
+
+    return _methods;
   }
 
   /// Set the methods contained in this extension to the given [methods].
@@ -4049,7 +3954,7 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   @override
-  String get name {
+  String? get name {
     if (linkedNode != null) {
       return (linkedNode as ExtensionDeclaration).name?.name;
     }
@@ -4059,7 +3964,7 @@ class ExtensionElementImpl extends ElementImpl
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
 
     return super.nameOffset;
@@ -4075,7 +3980,7 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) {
+  T? accept<T>(ElementVisitor<T> visitor) {
     return visitor.visitExtensionElement(this);
   }
 
@@ -4085,7 +3990,7 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   @override
-  PropertyAccessorElement getGetter(String getterName) {
+  PropertyAccessorElement? getGetter(String getterName) {
     int length = accessors.length;
     for (int i = 0; i < length; i++) {
       PropertyAccessorElement accessor = accessors[i];
@@ -4097,7 +4002,7 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   @override
-  MethodElement getMethod(String methodName) {
+  MethodElement? getMethod(String methodName) {
     int length = methods.length;
     for (int i = 0; i < length; i++) {
       MethodElement method = methods[i];
@@ -4109,7 +4014,7 @@ class ExtensionElementImpl extends ElementImpl
   }
 
   @override
-  PropertyAccessorElement getSetter(String setterName) {
+  PropertyAccessorElement? getSetter(String setterName) {
     return AbstractClassElementImpl.getSetterFromAccessors(
         setterName, accessors);
   }
@@ -4125,30 +4030,28 @@ class ExtensionElementImpl extends ElementImpl
 
   /// Create the accessors and fields when [linkedNode] is not `null`.
   void _createPropertiesAndAccessors() {
-    assert(_accessors == null);
-    assert(_fields == null);
+    assert(identical(_accessors, _Sentinel.propertyAccessorElement));
+    assert(identical(_fields, _Sentinel.fieldElement));
 
-    var context = enclosingUnit.linkedContext;
+    var context = enclosingUnit.linkedContext!;
     var accessorList = <PropertyAccessorElement>[];
     var fieldList = <FieldElement>[];
 
-    var fields = context.getFields(linkedNode);
+    var fields = context.getFields(linkedNode as CompilationUnitMember);
     for (var field in fields) {
       var name = field.name.name;
-      var fieldElement = FieldElementImpl.forLinkedNodeFactory(
-        this,
-        reference.getChild('@field').getChild(name),
-        field,
-      );
+      var fieldElement = field.declaredElement as FieldElementImpl?;
+      fieldElement ??= FieldElementImpl.forLinkedNodeFactory(
+          this, reference!.getChild('@field').getChild(name), field);
       fieldList.add(fieldElement);
 
-      accessorList.add(fieldElement.getter);
+      accessorList.add(fieldElement.getter!);
       if (fieldElement.setter != null) {
-        accessorList.add(fieldElement.setter);
+        accessorList.add(fieldElement.setter!);
       }
     }
 
-    var methods = context.getMethods(linkedNode);
+    var methods = context.getMethods(linkedNode as CompilationUnitMember);
     for (var method in methods) {
       var isGetter = method.isGetter;
       var isSetter = method.isSetter;
@@ -4156,18 +4059,17 @@ class ExtensionElementImpl extends ElementImpl
 
       var name = method.name.name;
       var containerRef = isGetter
-          ? reference.getChild('@getter')
-          : reference.getChild('@setter');
+          ? reference!.getChild('@getter')
+          : reference!.getChild('@setter');
 
-      var accessorElement = PropertyAccessorElementImpl.forLinkedNode(
-        this,
-        containerRef.getChild(name),
-        method,
-      );
+      var accessorElement =
+          method.declaredElement as PropertyAccessorElementImpl?;
+      accessorElement ??= PropertyAccessorElementImpl.forLinkedNode(
+          this, containerRef.getChild(name), method);
       accessorList.add(accessorElement);
 
-      var fieldRef = reference.getChild('@field').getChild(name);
-      FieldElementImpl field = fieldRef.element;
+      var fieldRef = reference!.getChild('@field').getChild(name);
+      var field = fieldRef.element as FieldElementImpl?;
       if (field == null) {
         field = FieldElementImpl(name, -1);
         fieldRef.element = field;
@@ -4198,6 +4100,10 @@ class ExtensionElementImpl extends ElementImpl
 /// A concrete implementation of a [FieldElement].
 class FieldElementImpl extends PropertyInducingElementImpl
     implements FieldElement {
+  /// True if this field inherits from a covariant parameter. This happens
+  /// when it overrides a field in a supertype that is covariant.
+  bool inheritsCovariant = false;
+
   /// Initialize a newly created synthetic field element to have the given
   /// [name] at the given [offset].
   FieldElementImpl(String name, int offset) : super(name, offset);
@@ -4205,8 +4111,11 @@ class FieldElementImpl extends PropertyInducingElementImpl
   FieldElementImpl.forLinkedNode(
       ElementImpl enclosing, Reference reference, AstNode linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
+    if (linkedNode is VariableDeclarationImpl) {
+      linkedNode.name.staticElement = this;
+    }
     if (!linkedNode.isSynthetic) {
-      var enclosingRef = enclosing.reference;
+      var enclosingRef = enclosing.reference!;
 
       getter = PropertyAccessorElementImpl_ImplicitGetter(
         this,
@@ -4224,7 +4133,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
 
   factory FieldElementImpl.forLinkedNodeFactory(
       ElementImpl enclosing, Reference reference, AstNode linkedNode) {
-    var context = enclosing.enclosingUnit.linkedContext;
+    var context = enclosing.enclosingUnit.linkedContext!;
     if (context.shouldBeConstFieldElement(linkedNode)) {
       return ConstFieldElementImpl.forLinkedNode(
         enclosing,
@@ -4241,7 +4150,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   @override
   bool get isAbstract {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isAbstract(linkedNode);
+      return enclosingUnit.linkedContext!.isAbstract(linkedNode!);
     }
     return hasModifier(Modifier.ABSTRACT);
   }
@@ -4249,7 +4158,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   @override
   bool get isCovariant {
     if (linkedNode != null) {
-      return linkedContext.isExplicitlyCovariant(linkedNode);
+      return linkedContext!.isExplicitlyCovariant(linkedNode!);
     }
 
     return hasModifier(Modifier.COVARIANT);
@@ -4269,7 +4178,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   @override
   bool get isExternal {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isExternal(linkedNode);
+      return enclosingUnit.linkedContext!.isExternal(linkedNode!);
     }
     return hasModifier(Modifier.EXTERNAL);
   }
@@ -4277,7 +4186,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   @override
   bool get isStatic {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isStatic(linkedNode);
+      return enclosingUnit.linkedContext!.isStatic(linkedNode!);
     }
     return hasModifier(Modifier.STATIC);
   }
@@ -4291,7 +4200,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   ElementKind get kind => ElementKind.FIELD;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitFieldElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitFieldElement(this);
 }
 
 /// A [ParameterElementImpl] that has the additional information of the
@@ -4299,30 +4208,30 @@ class FieldElementImpl extends PropertyInducingElementImpl
 class FieldFormalParameterElementImpl extends ParameterElementImpl
     implements FieldFormalParameterElement {
   /// The field associated with this field formal parameter.
-  FieldElement _field;
+  FieldElement? _field;
 
   /// Initialize a newly created parameter element to have the given [name] and
   /// [nameOffset].
   FieldFormalParameterElementImpl(String name, int nameOffset)
       : super(name, nameOffset);
 
-  FieldFormalParameterElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, AstNode linkedNode)
+  FieldFormalParameterElementImpl.forLinkedNode(ElementImpl enclosing,
+      Reference? reference, FormalParameterImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode);
 
   @override
-  FieldElement get field {
+  FieldElement? get field {
     if (_field == null) {
-      String fieldName;
+      String? fieldName;
       if (linkedNode != null) {
-        fieldName = linkedContext.getFieldFormalParameterName(linkedNode);
+        fieldName = linkedContext!.getFieldFormalParameterName(linkedNode!);
       }
       if (fieldName != null) {
-        Element enclosingConstructor = enclosingElement;
+        Element enclosingConstructor = enclosingElement!;
         if (enclosingConstructor is ConstructorElement) {
           Element enclosingClass = enclosingConstructor.enclosingElement;
           if (enclosingClass is ClassElement) {
-            FieldElement field = enclosingClass.getField(fieldName);
+            var field = enclosingClass.getField(fieldName);
             if (field != null && !field.isSynthetic) {
               _field = field;
             }
@@ -4333,7 +4242,7 @@ class FieldFormalParameterElementImpl extends ParameterElementImpl
     return _field;
   }
 
-  set field(FieldElement field) {
+  set field(FieldElement? field) {
     _field = field;
   }
 
@@ -4346,7 +4255,7 @@ class FieldFormalParameterElementImpl extends ParameterElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitFieldFormalParameterElement(this);
 }
 
@@ -4358,7 +4267,7 @@ class FunctionElementImpl extends ExecutableElementImpl
   FunctionElementImpl(String name, int offset) : super(name, offset);
 
   FunctionElementImpl.forLinkedNode(ElementImpl enclosing, Reference reference,
-      FunctionDeclaration linkedNode)
+      FunctionDeclarationImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
     linkedNode.name.staticElement = this;
   }
@@ -4383,7 +4292,7 @@ class FunctionElementImpl extends ExecutableElementImpl
   @override
   String get displayName {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
     return super.displayName;
   }
@@ -4391,7 +4300,7 @@ class FunctionElementImpl extends ExecutableElementImpl
   @override
   String get identifier {
     String identifier = super.identifier;
-    Element enclosing = enclosingElement;
+    Element? enclosing = enclosingElement;
     if (enclosing is ExecutableElement || enclosing is VariableElement) {
       identifier += "@$nameOffset";
     }
@@ -4410,220 +4319,45 @@ class FunctionElementImpl extends ExecutableElementImpl
   ElementKind get kind => ElementKind.FUNCTION;
 
   @override
-  String get name {
-    if (linkedNode != null) {
-      return reference.name;
-    }
-    return super.name;
-  }
-
-  @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitFunctionElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitFunctionElement(this);
 }
 
-/// An element that represents [FunctionTypeAlias] or [GenericTypeAlias].
-///
-/// Clients may not extend, implement or mix-in this class.
-class FunctionTypeAliasElementImpl extends ElementImpl
-    with TypeParameterizedElementMixin
+@Deprecated('Use TypeAliasElement instead')
+class FunctionTypeAliasElementImpl extends TypeAliasElementImpl
     implements FunctionTypeAliasElement {
-  /// The element representing the generic function type.
-  GenericFunctionTypeElementImpl _function;
-
-  /// Initialize a newly created type alias element to have the given [name].
-  FunctionTypeAliasElementImpl(String name, int offset) : super(name, offset);
-
   FunctionTypeAliasElementImpl.forLinkedNode(
-      CompilationUnitElementImpl enclosingUnit,
-      Reference reference,
-      AstNode linkedNode)
-      : super.forLinkedNode(enclosingUnit, reference, linkedNode) {
-    if (linkedNode is FunctionTypeAlias) {
-      linkedNode.name.staticElement = this;
-    } else {
-      (linkedNode as GenericTypeAlias).name.staticElement = this;
-    }
-  }
+    CompilationUnitElementImpl enclosingUnit,
+    Reference reference,
+    TypeAlias linkedNode,
+  ) : super.forLinkedNode(enclosingUnit, reference, linkedNode);
 
-  @override
-  int get codeLength {
-    if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
-    }
-    return super.codeLength;
-  }
-
-  @override
-  int get codeOffset {
-    if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
-    }
-    return super.codeOffset;
-  }
-
-  @override
-  String get displayName => name;
-
-  @override
-  String get documentationComment {
-    if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
-      return getCommentNodeRawText(comment);
-    }
-    return super.documentationComment;
-  }
-
-  @override
-  CompilationUnitElement get enclosingElement =>
-      super.enclosingElement as CompilationUnitElement;
-
-  @override
-  CompilationUnitElementImpl get enclosingUnit =>
-      _enclosingElement as CompilationUnitElementImpl;
-
+  @Deprecated('Use aliasedElement instead')
   @override
   GenericFunctionTypeElementImpl get function {
-    if (_function != null) return _function;
-
-    if (linkedNode != null) {
-      if (linkedNode is GenericTypeAlias) {
-        var context = enclosingUnit.linkedContext;
-        var function = context.getGeneticTypeAliasFunction(linkedNode);
-        if (function != null) {
-          var reference = context.getGenericFunctionTypeReference(function);
-          _function = reference.element;
-          encloseElement(_function);
-          return _function;
-        } else {
-          return _function = GenericFunctionTypeElementImpl.forOffset(-1)
-            ..typeParameters = const <TypeParameterElement>[]
-            ..parameters = const <ParameterElement>[]
-            ..returnType = DynamicTypeImpl.instance;
-        }
-      } else {
-        return _function = GenericFunctionTypeElementImpl.forLinkedNode(
-          this,
-          reference.getChild('@function'),
-          linkedNode,
-        );
-      }
-    }
-
-    return _function;
-  }
-
-  /// Set the function element representing the generic function type on the
-  /// right side of the equals to the given [function].
-  set function(GenericFunctionTypeElementImpl function) {
-    if (function != null) {
-      function.enclosingElement = this;
-    }
-    _function = function;
-  }
-
-  /// Return `true` if the element has direct or indirect reference to itself
-  /// from anywhere except a class element or type parameter bounds.
-  bool get hasSelfReference {
-    if (linkedNode != null) {
-      return linkedContext.getHasTypedefSelfReference(linkedNode);
-    }
-    return false;
+    return aliasedElement as GenericFunctionTypeElementImpl;
   }
 
   @override
-  bool get isSimplyBounded {
-    if (linkedNode != null) {
-      return linkedContext.isSimplyBounded(linkedNode);
-    }
-    return super.isSimplyBounded;
+  T? accept<T>(ElementVisitor<T> visitor) {
+    visitor.visitFunctionTypeAliasElement(this);
+    return visitor.visitTypeAliasElement(this);
   }
 
-  @override
-  ElementKind get kind => ElementKind.FUNCTION_TYPE_ALIAS;
-
-  @override
-  String get name {
-    if (linkedNode != null) {
-      return reference.name;
-    }
-    return super.name;
-  }
-
-  @override
-  int get nameOffset {
-    if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
-    }
-
-    return super.nameOffset;
-  }
-
-  /// Set the type parameters defined for this type to the given
-  /// [typeParameters].
-  set typeParameters(List<TypeParameterElement> typeParameters) {
-    for (TypeParameterElement typeParameter in typeParameters) {
-      (typeParameter as TypeParameterElementImpl).enclosingElement = this;
-    }
-    _typeParameterElements = typeParameters;
-  }
-
-  @override
-  T accept<T>(ElementVisitor<T> visitor) =>
-      visitor.visitFunctionTypeAliasElement(this);
-
-  @override
-  void appendTo(ElementDisplayStringBuilder builder) {
-    builder.writeFunctionTypeAliasElement(this);
-  }
-
-  @override
-  ElementImpl getChild(String identifier) {
-    for (TypeParameterElement typeParameter in typeParameters) {
-      TypeParameterElementImpl typeParameterImpl = typeParameter;
-      if (typeParameterImpl.identifier == identifier) {
-        return typeParameterImpl;
-      }
-    }
-    return null;
-  }
-
+  @Deprecated('Use TypeAliasElement instead')
   @override
   FunctionType instantiate({
-    @required List<DartType> typeArguments,
-    @required NullabilitySuffix nullabilitySuffix,
+    required List<DartType> typeArguments,
+    required NullabilitySuffix nullabilitySuffix,
   }) {
-    if (function == null) {
-      return null;
-    }
-
-    if (typeArguments.length != typeParameters.length) {
-      throw ArgumentError("typeArguments.length (${typeArguments.length}) != "
-          "typeParameters.length (${typeParameters.length})");
-    }
-
-    var substitution = Substitution.fromPairs(typeParameters, typeArguments);
-    var type = substitution.substituteType(function.type) as FunctionType;
-
-    var resultNullability = type.nullabilitySuffix == NullabilitySuffix.question
-        ? NullabilitySuffix.question
-        : nullabilitySuffix;
-
-    return FunctionTypeImpl(
-      typeFormals: type.typeFormals,
-      parameters: type.parameters,
-      returnType: type.returnType,
-      nullabilitySuffix: resultNullability,
-      element: this,
+    var type = super.instantiate(
       typeArguments: typeArguments,
+      nullabilitySuffix: nullabilitySuffix,
     );
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(typeParameters, visitor);
-    function?.accept(visitor);
+    if (type is FunctionType) {
+      return type;
+    } else {
+      return _errorFunctionType(nullabilitySuffix);
+    }
   }
 }
 
@@ -4631,34 +4365,38 @@ class FunctionTypeAliasElementImpl extends ElementImpl
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionTypedElementImpl
-    implements ElementImpl, FunctionTypedElement {
+    implements _ExistingElementImpl, FunctionTypedElement {
   set returnType(DartType returnType);
 }
 
 /// The element used for a generic function type.
 ///
 /// Clients may not extend, implement or mix-in this class.
-class GenericFunctionTypeElementImpl extends ElementImpl
+class GenericFunctionTypeElementImpl extends _ExistingElementImpl
     with TypeParameterizedElementMixin
     implements
         GenericFunctionTypeElement,
         FunctionTypedElementImpl,
         ElementImplWithFunctionType {
   /// The declared return type of the function.
-  DartType _returnType;
+  DartType? _returnType;
 
   /// The elements representing the parameters of the function.
-  List<ParameterElement> _parameters;
+  List<ParameterElement> _parameters = _Sentinel.parameterElement;
 
   /// Is `true` if the type has the question mark, so is nullable.
   bool _isNullable = false;
 
   /// The type defined by this element.
-  FunctionType _type;
+  FunctionType? _type;
 
   GenericFunctionTypeElementImpl.forLinkedNode(
-      ElementImpl enclosingElement, Reference reference, AstNode linkedNode)
-      : super.forLinkedNode(enclosingElement, reference, linkedNode);
+      ElementImpl enclosingElement, Reference? reference, AstNode linkedNode)
+      : super.forLinkedNode(enclosingElement, reference, linkedNode) {
+    if (linkedNode is GenericFunctionTypeImpl) {
+      linkedNode.declaredElement = this;
+    }
+  }
 
   /// Initialize a newly created function element to have no name and the given
   /// [nameOffset]. This is used for function expressions, that have no name.
@@ -4689,18 +4427,21 @@ class GenericFunctionTypeElementImpl extends ElementImpl
 
   @override
   List<ParameterElement> get parameters {
-    if (_parameters == null) {
-      if (linkedNode != null) {
-        var context = enclosingUnit.linkedContext;
-        return _parameters = ParameterElementImpl.forLinkedNodeList(
-          this,
-          context,
-          reference.getChild('@parameter'),
-          context.getFormalParameters(linkedNode),
-        );
-      }
+    if (!identical(_parameters, _Sentinel.parameterElement)) {
+      return _parameters;
     }
-    return _parameters ?? const <ParameterElement>[];
+
+    if (linkedNode != null) {
+      var context = enclosingUnit.linkedContext!;
+      return _parameters = ParameterElementImpl.forLinkedNodeList(
+        this,
+        context,
+        null,
+        context.getFormalParameters(linkedNode!),
+      );
+    }
+
+    return _parameters;
   }
 
   /// Set the parameters defined by this function type element to the given
@@ -4727,11 +4468,11 @@ class GenericFunctionTypeElementImpl extends ElementImpl
   DartType get returnTypeInternal {
     if (_returnType == null) {
       if (linkedNode != null) {
-        var context = enclosingUnit.linkedContext;
-        return _returnType = context.getReturnType(linkedNode);
+        var context = enclosingUnit.linkedContext!;
+        return _returnType = context.getReturnType(linkedNode!);
       }
     }
-    return _returnType;
+    return _returnType!;
   }
 
   @override
@@ -4745,7 +4486,7 @@ class GenericFunctionTypeElementImpl extends ElementImpl
 
   @override
   FunctionType get typeInternal {
-    if (_type != null) return _type;
+    if (_type != null) return _type!;
 
     return _type = FunctionTypeImpl(
       typeFormals: typeParameters,
@@ -4777,7 +4518,7 @@ class GenericFunctionTypeElementImpl extends ElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) {
+  T? accept<T>(ElementVisitor<T> visitor) {
     return visitor.visitGenericFunctionTypeElement(this);
   }
 
@@ -4789,7 +4530,6 @@ class GenericFunctionTypeElementImpl extends ElementImpl
   @override
   void visitChildren(ElementVisitor visitor) {
     super.visitChildren(visitor);
-    _safelyVisitPossibleChild(returnType, visitor);
     safelyVisitChildren(typeParameters, visitor);
     safelyVisitChildren(parameters, visitor);
   }
@@ -4797,12 +4537,12 @@ class GenericFunctionTypeElementImpl extends ElementImpl
 
 /// A concrete implementation of a [HideElementCombinator].
 class HideElementCombinatorImpl implements HideElementCombinator {
-  final LinkedUnitContext linkedContext;
-  final HideCombinator linkedNode;
+  final LinkedUnitContext? linkedContext;
+  final HideCombinator? linkedNode;
 
   /// The names that are not to be made visible in the importing library even if
   /// they are defined in the imported library.
-  List<String> _hiddenNames;
+  List<String> _hiddenNames = _Sentinel.string;
 
   HideElementCombinatorImpl()
       : linkedContext = null,
@@ -4812,13 +4552,15 @@ class HideElementCombinatorImpl implements HideElementCombinator {
 
   @override
   List<String> get hiddenNames {
-    if (_hiddenNames != null) return _hiddenNames;
-
-    if (linkedNode != null) {
-      return _hiddenNames = linkedNode.hiddenNames.map((i) => i.name).toList();
+    if (!identical(_hiddenNames, _Sentinel.string)) {
+      return _hiddenNames;
     }
 
-    return _hiddenNames ?? const <String>[];
+    if (linkedNode != null) {
+      return _hiddenNames = linkedNode!.hiddenNames.map((i) => i.name).toList();
+    }
+
+    return _hiddenNames;
   }
 
   set hiddenNames(List<String> hiddenNames) {
@@ -4848,40 +4590,44 @@ class ImportElementImpl extends UriReferencedElementImpl
   int _prefixOffset = 0;
 
   /// The library that is imported into this library by this import directive.
-  LibraryElement _importedLibrary;
+  LibraryElement? _importedLibrary;
 
   /// The combinators that were specified as part of the import directive in the
   /// order in which they were specified.
-  List<NamespaceCombinator> _combinators;
+  List<NamespaceCombinator> _combinators = _Sentinel.namespaceCombinator;
 
   /// The prefix that was specified as part of the import directive, or `null
   ///` if there was no prefix specified.
-  PrefixElement _prefix;
+  PrefixElement? _prefix;
 
   /// The cached value of [namespace].
-  Namespace _namespace;
+  Namespace? _namespace;
 
   /// Initialize a newly created import element at the given [offset].
   /// The offset may be `-1` if the import is synthetic.
   ImportElementImpl(int offset) : super(null, offset);
 
   ImportElementImpl.forLinkedNode(
-      LibraryElementImpl enclosing, ImportDirective linkedNode)
-      : super.forLinkedNode(enclosing, null, linkedNode);
+      LibraryElementImpl enclosing, ImportDirectiveImpl linkedNode)
+      : super.forLinkedNode(enclosing, null, linkedNode) {
+    linkedNode.element = this;
+  }
 
   @override
   List<NamespaceCombinator> get combinators {
-    if (_combinators != null) return _combinators;
+    if (!identical(_combinators, _Sentinel.namespaceCombinator)) {
+      return _combinators;
+    }
 
     if (linkedNode != null) {
-      ImportDirective node = linkedNode;
+      var node = linkedNode as ImportDirective;
       return _combinators = ImportElementImpl._buildCombinators2(
-        enclosingUnit.linkedContext,
+        enclosingUnit.linkedContext!,
         node.combinators,
       );
     }
 
-    return _combinators ?? const <NamespaceCombinator>[];
+    return _combinators;
   }
 
   set combinators(List<NamespaceCombinator> combinators) {
@@ -4890,32 +4636,32 @@ class ImportElementImpl extends UriReferencedElementImpl
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
-    LibraryElementImpl enclosingLibrary = enclosingElement;
+    var enclosingLibrary = enclosingElement as LibraryElementImpl;
     return enclosingLibrary._definingCompilationUnit;
   }
 
   @override
-  String get identifier => "${importedLibrary.identifier}@$nameOffset";
+  String get identifier => "${importedLibrary?.identifier}@$nameOffset";
 
   @override
-  LibraryElement get importedLibrary {
+  LibraryElement? get importedLibrary {
     if (_importedLibrary != null) return _importedLibrary;
 
     if (linkedNode != null) {
-      return _importedLibrary = linkedContext.directiveLibrary(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
     }
 
     return _importedLibrary;
   }
 
-  set importedLibrary(LibraryElement importedLibrary) {
+  set importedLibrary(LibraryElement? importedLibrary) {
     _importedLibrary = importedLibrary;
   }
 
   @override
   bool get isDeferred {
     if (linkedNode != null) {
-      ImportDirective linkedNode = this.linkedNode;
+      var linkedNode = this.linkedNode as ImportDirective;
       return linkedNode.deferredKeyword != null;
     }
     return hasModifier(Modifier.DEFERRED);
@@ -4932,7 +4678,7 @@ class ImportElementImpl extends UriReferencedElementImpl
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return linkedContext.getDirectiveOffset(linkedNode);
+      return linkedContext!.getDirectiveOffset(linkedNode as Directive);
     }
 
     return super.nameOffset;
@@ -4945,18 +4691,18 @@ class ImportElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  PrefixElement get prefix {
+  PrefixElement? get prefix {
     if (_prefix != null) return _prefix;
 
     if (linkedNode != null) {
-      ImportDirective linkedNode = this.linkedNode;
+      var linkedNode = this.linkedNode as ImportDirective;
       var prefix = linkedNode.prefix;
       if (prefix != null) {
         var name = prefix.name;
         var library = enclosingElement as LibraryElementImpl;
         _prefix = PrefixElementImpl.forLinkedNode(
           library,
-          library.reference.getChild('@prefix').getChild(name),
+          library.reference!.getChild('@prefix').getChild(name),
           prefix,
         );
       }
@@ -4965,14 +4711,14 @@ class ImportElementImpl extends UriReferencedElementImpl
     return _prefix;
   }
 
-  set prefix(PrefixElement prefix) {
+  set prefix(PrefixElement? prefix) {
     _prefix = prefix;
   }
 
   @override
   int get prefixOffset {
     if (linkedNode != null) {
-      ImportDirective node = linkedNode;
+      var node = linkedNode as ImportDirective;
       return node.prefix?.offset ?? -1;
     }
     return _prefixOffset;
@@ -4983,9 +4729,9 @@ class ImportElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  String get uri {
+  String? get uri {
     if (linkedNode != null) {
-      ImportDirective node = linkedNode;
+      var node = linkedNode as ImportDirective;
       return node.uri.stringValue;
     }
 
@@ -4993,7 +4739,7 @@ class ImportElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitImportElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitImportElement(this);
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
@@ -5058,11 +4804,15 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   ElementKind get kind => ElementKind.LABEL;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitLabelElement(this);
+  String get name => super.name!;
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitLabelElement(this);
 }
 
 /// A concrete implementation of a [LibraryElement].
-class LibraryElementImpl extends ElementImpl implements LibraryElement {
+class LibraryElementImpl extends _ExistingElementImpl
+    implements LibraryElement {
   /// The analysis context in which this library is defined.
   @override
   final AnalysisContext context;
@@ -5070,33 +4820,35 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   @override
   final AnalysisSession session;
 
-  @override
-  TypeProviderImpl typeProvider;
+  bool hasTypeProviderSystemSet = false;
 
   @override
-  TypeSystemImpl typeSystem;
+  late TypeProviderImpl typeProvider;
+
+  @override
+  late TypeSystemImpl typeSystem;
 
   /// The context of the defining unit.
   @override
-  final LinkedUnitContext linkedContext;
+  final LinkedUnitContext? linkedContext;
 
   @override
   final FeatureSet featureSet;
 
   /// The compilation unit that defines this library.
-  CompilationUnitElement _definingCompilationUnit;
+  late CompilationUnitElementImpl _definingCompilationUnit;
 
   /// The entry point for this library, or `null` if this library does not have
   /// an entry point.
-  FunctionElement _entryPoint;
+  FunctionElement? _entryPoint;
 
   /// A list containing specifications of all of the imports defined in this
   /// library.
-  List<ImportElement> _imports;
+  List<ImportElement> _imports = _Sentinel.importElement;
 
   /// A list containing specifications of all of the exports defined in this
   /// library.
-  List<ExportElement> _exports;
+  List<ExportElement> _exports = _Sentinel.exportElement;
 
   /// A list containing all of the compilation units that are included in this
   /// library using a `part` directive.
@@ -5105,24 +4857,24 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   /// The element representing the synthetic function `loadLibrary` that is
   /// defined for this library, or `null` if the element has not yet been
   /// created.
-  FunctionElement _loadLibraryFunction;
+  late FunctionElement _loadLibraryFunction;
 
   @override
   final int nameLength;
 
   /// The export [Namespace] of this library, `null` if it has not been
   /// computed yet.
-  Namespace _exportNamespace;
+  Namespace? _exportNamespace;
 
   /// The public [Namespace] of this library, `null` if it has not been
   /// computed yet.
-  Namespace _publicNamespace;
+  Namespace? _publicNamespace;
 
   /// The cached list of prefixes.
-  List<PrefixElement> _prefixes;
+  List<PrefixElement>? _prefixes;
 
   /// The scope of this library, `null` if it has not been created yet.
-  LibraryScope _scope;
+  LibraryScope? _scope;
 
   /// Initialize a newly created library element in the given [context] to have
   /// the given [name] and [offset].
@@ -5148,20 +4900,12 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   int get codeLength {
-    CompilationUnitElement unit = _definingCompilationUnit;
-    if (unit is CompilationUnitElementImpl) {
-      return unit.codeLength;
-    }
-    return null;
+    return _definingCompilationUnit.codeLength;
   }
 
   @override
   int get codeOffset {
-    CompilationUnitElement unit = _definingCompilationUnit;
-    if (unit is CompilationUnitElementImpl) {
-      return unit.codeOffset;
-    }
-    return null;
+    return _definingCompilationUnit.codeOffset;
   }
 
   @override
@@ -5177,17 +4921,22 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   }
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var comment = linkedContext.getLibraryDocumentationComment(linkedNode);
+      var comment = linkedContext!.getLibraryDocumentationComment();
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
   }
 
   @override
-  FunctionElement get entryPoint {
-    if (_entryPoint != null) return _entryPoint;
+  CompilationUnitElementImpl get enclosingUnit {
+    return _definingCompilationUnit;
+  }
+
+  @override
+  FunctionElement? get entryPoint {
+    if (_entryPoint != null) return _entryPoint!;
 
     if (linkedContext != null) {
       var namespace = library.exportNamespace;
@@ -5201,7 +4950,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
     return _entryPoint;
   }
 
-  set entryPoint(FunctionElement entryPoint) {
+  set entryPoint(FunctionElement? entryPoint) {
     _entryPoint = entryPoint;
   }
 
@@ -5209,7 +4958,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   List<LibraryElement> get exportedLibraries {
     HashSet<LibraryElement> libraries = HashSet<LibraryElement>();
     for (ExportElement element in exports) {
-      LibraryElement library = element.exportedLibrary;
+      var library = element.exportedLibrary;
       if (library != null) {
         libraries.add(library);
       }
@@ -5219,14 +4968,14 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   Namespace get exportNamespace {
-    if (_exportNamespace != null) return _exportNamespace;
+    if (_exportNamespace != null) return _exportNamespace!;
 
     if (linkedNode != null) {
-      var elements = linkedContext.bundleContext.elementFactory;
+      var elements = linkedContext!.elementFactory;
       return _exportNamespace = elements.buildExportNamespace(source.uri);
     }
 
-    return _exportNamespace;
+    return _exportNamespace!;
   }
 
   set exportNamespace(Namespace exportNamespace) {
@@ -5235,17 +4984,19 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   List<ExportElement> get exports {
-    if (_exports != null) return _exports;
+    if (!identical(_exports, _Sentinel.exportElement)) {
+      return _exports;
+    }
 
     if (linkedNode != null) {
-      var unit = linkedContext.unit_withDirectives;
+      var unit = linkedContext!.unit_withDirectives;
       return _exports = unit.directives
           .whereType<ExportDirective>()
-          .map((node) => ExportElementImpl.forLinkedNode(this, node))
+          .map((node) => node.element!)
           .toList();
     }
 
-    return _exports ??= const <ExportElement>[];
+    return _exports;
   }
 
   /// Set the specifications of all of the exports defined in this library to
@@ -5260,12 +5011,15 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   @override
   bool get hasExtUri {
     if (linkedNode != null) {
-      var unit = linkedContext.unit_withDirectives;
+      var unit = linkedContext!.unit_withDirectives;
       for (var import in unit.directives) {
         if (import is ImportDirective) {
-          var uriStr = linkedContext.getSelectedUri(import);
-          if (DartUriResolver.isDartExtUri(uriStr)) {
-            return true;
+          var uriLiteral = import.uri;
+          if (uriLiteral is SimpleStringLiteral) {
+            var uriStr = uriLiteral.value;
+            if (DartUriResolver.isDartExtUri(uriStr)) {
+              return true;
+            }
           }
         }
       }
@@ -5280,13 +5034,11 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
     setModifier(Modifier.HAS_EXT_URI, hasExtUri);
   }
 
+  @Deprecated('Not useful for clients')
   @override
   bool get hasLoadLibraryFunction {
-    if (_definingCompilationUnit.hasLoadLibraryFunction) {
-      return true;
-    }
-    for (int i = 0; i < _parts.length; i++) {
-      if (_parts[i].hasLoadLibraryFunction) {
+    for (int i = 0; i < units.length; i++) {
+      if (units[i].hasLoadLibraryFunction) {
         return true;
       }
     }
@@ -5300,7 +5052,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   List<LibraryElement> get importedLibraries {
     HashSet<LibraryElement> libraries = HashSet<LibraryElement>();
     for (ImportElement element in imports) {
-      LibraryElement library = element.importedLibrary;
+      var library = element.importedLibrary;
       if (library != null) {
         libraries.add(library);
       }
@@ -5310,22 +5062,24 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   List<ImportElement> get imports {
-    if (_imports != null) return _imports;
+    if (!identical(_imports, _Sentinel.importElement)) {
+      return _imports;
+    }
 
     if (linkedNode != null) {
-      var unit = linkedContext.unit_withDirectives;
+      var unit = linkedContext!.unit_withDirectives;
       _imports = unit.directives
           .whereType<ImportDirective>()
-          .map((node) => ImportElementImpl.forLinkedNode(this, node))
+          .map((node) => node.element!)
           .toList();
       var hasCore = _imports.any((import) {
         return import.importedLibrary?.isDartCore ?? false;
       });
       if (!hasCore) {
-        var elements = linkedContext.bundleContext.elementFactory;
+        var elements = linkedContext!.elementFactory;
         _imports.add(
           ImportElementImpl(-1)
-            ..importedLibrary = elements.libraryOfUri('dart:core')
+            ..importedLibrary = elements.libraryOfUri2('dart:core')
             ..isSynthetic = true
             ..uri = 'dart:core',
         );
@@ -5333,7 +5087,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
       return _imports;
     }
 
-    return _imports ??= const <ImportElement>[];
+    return _imports;
   }
 
   /// Set the specifications of all of the imports defined in this library to
@@ -5341,7 +5095,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   set imports(List<ImportElement> imports) {
     for (ImportElement importElement in imports) {
       (importElement as ImportElementImpl).enclosingElement = this;
-      PrefixElementImpl prefix = importElement.prefix as PrefixElementImpl;
+      var prefix = importElement.prefix as PrefixElementImpl?;
       if (prefix != null) {
         prefix.enclosingElement = this;
       }
@@ -5362,11 +5116,8 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   bool get isInSdk {
-    Uri uri = definingCompilationUnit.source?.uri;
-    if (uri != null) {
-      return DartUriResolver.isDartUri(uri);
-    }
-    return false;
+    var uri = definingCompilationUnit.source.uri;
+    return DartUriResolver.isDartUri(uri);
   }
 
   @override
@@ -5381,11 +5132,11 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   /// 'dart:html' libraries.
   bool get isOrImportsBrowserLibrary {
     List<LibraryElement> visited = <LibraryElement>[];
-    Source htmlLibSource = context.sourceFactory.forUri(DartSdk.DART_HTML);
+    var htmlLibSource = context.sourceFactory.forUri(DartSdk.DART_HTML);
     visited.add(this);
     for (int index = 0; index < visited.length; index++) {
       LibraryElement library = visited[index];
-      Source source = library.definingCompilationUnit.source;
+      var source = library.definingCompilationUnit.source;
       if (source == htmlLibSource) {
         return true;
       }
@@ -5406,7 +5157,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   @override
   bool get isSynthetic {
     if (linkedNode != null) {
-      return linkedContext.isSynthetic;
+      return linkedContext!.isSynthetic;
     }
     return super.isSynthetic;
   }
@@ -5416,36 +5167,38 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   LibraryLanguageVersion get languageVersion {
-    if (_languageVersion != null) return _languageVersion;
+    if (_languageVersion != null) return _languageVersion!;
 
     if (linkedNode != null) {
-      _languageVersion = linkedContext.getLanguageVersion(linkedNode);
-      return _languageVersion;
+      _languageVersion =
+          linkedContext!.getLanguageVersion(linkedNode as CompilationUnit);
+      return _languageVersion!;
     }
 
     _languageVersion = LibraryLanguageVersion(
       package: ExperimentStatus.currentVersion,
       override: null,
     );
-    return _languageVersion;
+    return _languageVersion!;
   }
 
   @override
-  LibraryElement get library => this;
+  LibraryElementImpl get library => this;
 
   @override
   FunctionElement get loadLibraryFunction {
-    assert(_loadLibraryFunction != null);
     return _loadLibraryFunction;
   }
 
   @override
   List<ElementAnnotation> get metadata {
-    if (_metadata != null) return _metadata;
+    if (!identical(_metadata, _Sentinel.elementAnnotation)) {
+      return _metadata;
+    }
 
     if (linkedNode != null) {
-      var metadata = linkedContext.getLibraryMetadata(linkedNode);
-      return _metadata = _buildAnnotations2(definingCompilationUnit, metadata);
+      var metadata = linkedContext!.getLibraryMetadata();
+      return _metadata = _buildAnnotations2(_definingCompilationUnit, metadata);
     }
 
     return super.metadata;
@@ -5471,14 +5224,14 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   Namespace get publicNamespace {
-    if (_publicNamespace != null) return _publicNamespace;
+    if (_publicNamespace != null) return _publicNamespace!;
 
     if (linkedNode != null) {
       return _publicNamespace =
           NamespaceBuilder().createPublicNamespaceForLibrary(this);
     }
 
-    return _publicNamespace;
+    return _publicNamespace!;
   }
 
   set publicNamespace(Namespace publicNamespace) {
@@ -5492,9 +5245,6 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 
   @override
   Source get source {
-    if (_definingCompilationUnit == null) {
-      return null;
-    }
     return _definingCompilationUnit.source;
   }
 
@@ -5504,10 +5254,10 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
       yield* unit.accessors;
       yield* unit.enums;
       yield* unit.extensions;
-      yield* unit.functionTypeAliases;
       yield* unit.functions;
       yield* unit.mixins;
       yield* unit.topLevelVariables;
+      yield* unit.typeAliases;
       yield* unit.types;
     }
   }
@@ -5521,7 +5271,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitLibraryElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitLibraryElement(this);
 
   /// Create the [FunctionElement] to be returned by [loadLibraryFunction].
   /// The [typeProvider] must be already set.
@@ -5533,35 +5283,8 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
           ..returnType = typeProvider.futureDynamicType;
   }
 
-  @override
-  ElementImpl getChild(String identifier) {
-    CompilationUnitElementImpl unitImpl = _definingCompilationUnit;
-    if (unitImpl.identifier == identifier) {
-      return unitImpl;
-    }
-    for (CompilationUnitElement part in _parts) {
-      CompilationUnitElementImpl partImpl = part;
-      if (partImpl.identifier == identifier) {
-        return partImpl;
-      }
-    }
-    for (ImportElement importElement in imports) {
-      ImportElementImpl importElementImpl = importElement;
-      if (importElementImpl.identifier == identifier) {
-        return importElementImpl;
-      }
-    }
-    for (ExportElement exportElement in exports) {
-      ExportElementImpl exportElementImpl = exportElement;
-      if (exportElementImpl.identifier == identifier) {
-        return exportElementImpl;
-      }
-    }
-    return null;
-  }
-
-  ClassElement getEnum(String name) {
-    ClassElement element = _definingCompilationUnit.getEnum(name);
+  ClassElement? getEnum(String name) {
+    var element = _definingCompilationUnit.getEnum(name);
     if (element != null) {
       return element;
     }
@@ -5580,14 +5303,14 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   }
 
   @override
-  ClassElement getType(String className) {
+  ClassElement? getType(String className) {
     return getTypeFromParts(className, _definingCompilationUnit, _parts);
   }
 
   @override
   T toLegacyElementIfOptOut<T extends Element>(T element) {
     if (isNonNullableByDefault) return element;
-    return Member.legacy(element);
+    return Member.legacy(element) as T;
   }
 
   @override
@@ -5599,7 +5322,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
   @override
   void visitChildren(ElementVisitor visitor) {
     super.visitChildren(visitor);
-    _definingCompilationUnit?.accept(visitor);
+    _definingCompilationUnit.accept(visitor);
     safelyVisitChildren(exports, visitor);
     safelyVisitChildren(imports, visitor);
     safelyVisitChildren(_parts, visitor);
@@ -5609,7 +5332,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
       List<ImportElement> imports) {
     HashSet<PrefixElement> prefixes = HashSet<PrefixElement>();
     for (ImportElement element in imports) {
-      PrefixElement prefix = element.prefix;
+      var prefix = element.prefix;
       if (prefix != null) {
         prefixes.add(prefix);
       }
@@ -5629,11 +5352,11 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
     return importList;
   }
 
-  static ClassElement getTypeFromParts(
+  static ClassElement? getTypeFromParts(
       String className,
       CompilationUnitElement definingCompilationUnit,
       List<CompilationUnitElement> parts) {
-    ClassElement type = definingCompilationUnit.getType(className);
+    var type = definingCompilationUnit.getType(className);
     if (type != null) {
       return type;
     }
@@ -5651,7 +5374,7 @@ class LibraryElementImpl extends ElementImpl implements LibraryElement {
 class LocalVariableElementImpl extends NonParameterVariableElementImpl
     implements LocalVariableElement {
   @override
-  bool hasInitializer;
+  late bool hasInitializer;
 
   /// Initialize a newly created method element to have the given [name] and
   /// [offset].
@@ -5676,18 +5399,27 @@ class LocalVariableElementImpl extends NonParameterVariableElementImpl
   ElementKind get kind => ElementKind.LOCAL_VARIABLE;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitLocalVariableElement(this);
 }
 
 /// A concrete implementation of a [MethodElement].
 class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
+  /// Is `true` if this method is `operator==`, and there is no explicit
+  /// type specified for its formal parameter, in this method or in any
+  /// overridden methods other than the one declared in `Object`.
+  bool isOperatorEqualWithParameterTypeFromObject = false;
+
+  /// The error reported during type inference for this variable, or `null` if
+  /// this variable is not a subject of type inference, or there was no error.
+  TopLevelInferenceError? typeInferenceError;
+
   /// Initialize a newly created method element to have the given [name] at the
   /// given [offset].
   MethodElementImpl(String name, int offset) : super(name, offset);
 
   MethodElementImpl.forLinkedNode(TypeParameterizedElementMixin enclosingClass,
-      Reference reference, MethodDeclaration linkedNode)
+      Reference reference, MethodDeclarationImpl linkedNode)
       : super.forLinkedNode(enclosingClass, reference, linkedNode) {
     linkedNode.name.staticElement = this;
   }
@@ -5722,27 +5454,10 @@ class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
         first == 0x24);
   }
 
-  /// Return `true` if this method is `operator==`, and there is no explicit
-  /// type specified for its formal parameter, in this method or in any
-  /// overridden methods other than the one declared in `Object`.
-  bool get isOperatorEqualWithParameterTypeFromObject {
-    if (linkedNode != null) {
-      return linkedContext.hasOperatorEqualParameterTypeFromObject(linkedNode);
-    }
-    return false;
-  }
-
-  /// See [isOperatorEqualWithParameterTypeFromObject].
-  set isOperatorEqualWithParameterTypeFromObject(bool value) {
-    if (linkedNode != null) {
-      linkedContext.setOperatorEqualParameterTypeFromObject(linkedNode, value);
-    }
-  }
-
   @override
   bool get isStatic {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isStatic(linkedNode);
+      return enclosingUnit.linkedContext!.isStatic(linkedNode!);
     }
     return hasModifier(Modifier.STATIC);
   }
@@ -5761,23 +5476,11 @@ class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
     if (name == '-' && parametersInternal.isEmpty) {
       return 'unary-';
     }
-    return super.name;
-  }
-
-  /// Return the error reported during type inference for this method, or
-  /// `null` if this method is not a subject of type inference, or there was
-  /// no error.
-  TopLevelInferenceError get typeInferenceError {
-    if (linkedNode != null) {
-      return linkedContext.getTypeInferenceError(linkedNode);
-    }
-
-    // We don't support type inference errors without linking.
-    return null;
+    return name;
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitMethodElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitMethodElement(this);
 }
 
 /// A [ClassElementImpl] representing a mixin declaration.
@@ -5788,19 +5491,17 @@ class MixinElementImpl extends ClassElementImpl {
 
   /// A list containing all of the superclass constraints that are defined for
   /// the mixin.
-  List<InterfaceType> _superclassConstraints;
+  List<InterfaceType> _superclassConstraints = _Sentinel.interfaceType;
 
-  /// Names of methods, getters, setters, and operators that this mixin
-  /// declaration super-invokes.  For setters this includes the trailing "=".
-  /// The list will be empty if this class is not a mixin declaration.
-  List<String> _superInvokedNames;
+  @override
+  late List<String> superInvokedNames;
 
   /// Initialize a newly created class element to have the given [name] at the
   /// given [offset] in the file that contains the declaration of this element.
   MixinElementImpl(String name, int offset) : super(name, offset);
 
   MixinElementImpl.forLinkedNode(CompilationUnitElementImpl enclosing,
-      Reference reference, MixinDeclaration linkedNode)
+      Reference reference, MixinDeclarationImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
     linkedNode.name.staticElement = this;
   }
@@ -5816,11 +5517,15 @@ class MixinElementImpl extends ClassElementImpl {
 
   @override
   List<InterfaceType> get superclassConstraints {
-    if (_superclassConstraints != null) return _superclassConstraints;
+    if (!identical(_superclassConstraints, _Sentinel.interfaceType)) {
+      return _superclassConstraints;
+    }
 
-    if (linkedNode != null) {
-      List<InterfaceType> constraints;
-      var onClause = enclosingUnit.linkedContext.getOnClause(linkedNode);
+    var linkedNode = this.linkedNode;
+    if (linkedNode is MixinDeclaration) {
+      linkedContext!.applyResolution(linkedNode);
+      List<InterfaceType>? constraints;
+      var onClause = linkedNode.onClause;
       if (onClause != null) {
         constraints = onClause.superclassConstraints
             .map((node) => node.type)
@@ -5834,7 +5539,7 @@ class MixinElementImpl extends ClassElementImpl {
       return _superclassConstraints = constraints;
     }
 
-    return _superclassConstraints ?? const <InterfaceType>[];
+    return _superclassConstraints;
   }
 
   set superclassConstraints(List<InterfaceType> superclassConstraints) {
@@ -5842,26 +5547,10 @@ class MixinElementImpl extends ClassElementImpl {
   }
 
   @override
-  List<String> get superInvokedNames {
-    if (_superInvokedNames != null) return _superInvokedNames;
-
-    if (linkedNode != null) {
-      return _superInvokedNames =
-          linkedContext.getMixinSuperInvokedNames(linkedNode);
-    }
-
-    return _superInvokedNames ?? const <String>[];
-  }
-
-  set superInvokedNames(List<String> superInvokedNames) {
-    _superInvokedNames = superInvokedNames;
-  }
+  InterfaceType? get supertype => null;
 
   @override
-  InterfaceType get supertype => null;
-
-  @override
-  set supertype(InterfaceType supertype) {
+  set supertype(InterfaceType? supertype) {
     throw StateError('Attempt to set a supertype for a mixin declaratio.');
   }
 
@@ -6008,16 +5697,16 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
       this.context, this.session, this.name, this.conflictingElements);
 
   @override
-  Element get declaration => null;
+  Element? get declaration => null;
 
   @override
   String get displayName => name;
 
   @override
-  String get documentationComment => null;
+  String? get documentationComment => null;
 
   @override
-  Element get enclosingElement => null;
+  Element? get enclosingElement => null;
 
   @override
   bool get hasAlwaysThrows => false;
@@ -6075,11 +5764,7 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
 
   @override
   bool get isPrivate {
-    String name = displayName;
-    if (name == null) {
-      return false;
-    }
-    return Identifier.isPrivateName(name);
+    throw UnimplementedError();
   }
 
   @override
@@ -6094,32 +5779,32 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   ElementKind get kind => ElementKind.ERROR;
 
   @override
-  LibraryElement get library => null;
+  LibraryElement? get library => null;
 
   @override
-  Source get librarySource => null;
+  Source? get librarySource => null;
 
   @override
-  ElementLocation get location => null;
+  ElementLocation? get location => null;
 
   @override
   List<ElementAnnotation> get metadata => const <ElementAnnotation>[];
 
   @override
-  int get nameLength => displayName != null ? displayName.length : 0;
+  int get nameLength => 0;
 
   @override
   int get nameOffset => -1;
 
   @override
-  Source get source => null;
+  Source? get source => null;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitMultiplyDefinedElement(this);
 
   @override
-  String getDisplayString({@required bool withNullability}) {
+  String getDisplayString({required bool withNullability}) {
     var elementsStr = conflictingElements.map((e) {
       return e.getDisplayString(
         withNullability: withNullability,
@@ -6129,7 +5814,7 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   }
 
   @override
-  String getExtendedDisplayName(String shortName) {
+  String getExtendedDisplayName(String? shortName) {
     if (shortName != null) {
       return shortName;
     }
@@ -6137,7 +5822,7 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   }
 
   @override
-  bool isAccessibleIn(LibraryElement library) {
+  bool isAccessibleIn(LibraryElement? library) {
     for (Element element in conflictingElements) {
       if (element.isAccessibleIn(library)) {
         return true;
@@ -6147,11 +5832,11 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   }
 
   @override
-  E thisOrAncestorMatching<E extends Element>(Predicate<Element> predicate) =>
+  E? thisOrAncestorMatching<E extends Element>(Predicate<Element> predicate) =>
       null;
 
   @override
-  E thisOrAncestorOfType<E extends Element>() => null;
+  E? thisOrAncestorOfType<E extends Element>() => null;
 
   @override
   String toString() {
@@ -6185,8 +5870,7 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
 /// The synthetic element representing the declaration of the type `Never`.
 class NeverElementImpl extends ElementImpl implements TypeDefiningElement {
   /// Return the unique instance of this class.
-  static NeverElementImpl get instance =>
-      NeverTypeImpl.instance.element as NeverElementImpl;
+  static NeverElementImpl get instance => NeverTypeImpl.instance.element;
 
   /// Initialize a newly created instance of this class. Instances of this class
   /// should <b>not</b> be created except as part of creating the type
@@ -6200,10 +5884,10 @@ class NeverElementImpl extends ElementImpl implements TypeDefiningElement {
   ElementKind get kind => ElementKind.NEVER;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => null;
+  T? accept<T>(ElementVisitor<T> visitor) => null;
 
   DartType instantiate({
-    @required NullabilitySuffix nullabilitySuffix,
+    required NullabilitySuffix nullabilitySuffix,
   }) {
     switch (nullabilitySuffix) {
       case NullabilitySuffix.question:
@@ -6213,12 +5897,12 @@ class NeverElementImpl extends ElementImpl implements TypeDefiningElement {
       case NullabilitySuffix.none:
         return NeverTypeImpl.instance;
     }
-    throw StateError('Unsupported nullability: $nullabilitySuffix');
   }
 }
 
 /// A [VariableElementImpl], which is not a parameter.
-abstract class NonParameterVariableElementImpl extends VariableElementImpl {
+abstract class NonParameterVariableElementImpl extends VariableElementImpl
+    with _HasLibraryMixin {
   /// Initialize a newly created variable element to have the given [name] and
   /// [offset].
   NonParameterVariableElementImpl(String name, int offset)
@@ -6229,47 +5913,51 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl {
       : super.forLinkedNode(enclosing, reference, linkedNode);
 
   @override
-  int get codeLength {
+  int? get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
     return super.codeLength;
   }
 
   @override
-  int get codeOffset {
+  int? get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
     return super.codeOffset;
   }
 
   @override
-  String get documentationComment {
+  String? get documentationComment {
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var comment = context.getDocumentationComment(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
       return getCommentNodeRawText(comment);
     }
     return super.documentationComment;
   }
 
   @override
+  Element get enclosingElement => super.enclosingElement!;
+
+  @override
   bool get hasImplicitType {
     if (linkedNode != null) {
-      return linkedContext.hasImplicitType(linkedNode);
+      return linkedContext!.hasImplicitType(linkedNode!);
     }
     return super.hasImplicitType;
   }
 
   bool get hasInitializer {
-    return linkedNode != null && linkedContext.hasInitializer(linkedNode);
+    return linkedNode != null &&
+        linkedContext!.hasInitializer(linkedNode as VariableDeclarationImpl);
   }
 
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
     return super.name;
   }
@@ -6277,7 +5965,7 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl {
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
 
     return super.nameOffset;
@@ -6288,9 +5976,6 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl {
 
   @override
   set type(DartType type) {
-    if (linkedNode != null) {
-      return linkedContext.setVariableType(linkedNode, type);
-    }
     _type = type;
   }
 }
@@ -6302,33 +5987,37 @@ class ParameterElementImpl extends VariableElementImpl
   /// A list containing all of the parameters defined by this parameter element.
   /// There will only be parameters if this parameter is a function typed
   /// parameter.
-  List<ParameterElement> _parameters;
+  List<ParameterElement> _parameters = _Sentinel.parameterElement;
 
   /// A list containing all of the type parameters defined for this parameter
   /// element. There will only be parameters if this parameter is a function
   /// typed parameter.
-  List<TypeParameterElement> _typeParameters;
+  List<TypeParameterElement> _typeParameters = _Sentinel.typeParameterElement;
 
   /// The kind of this parameter.
-  ParameterKind _parameterKind;
+  ParameterKind? _parameterKind;
 
   /// The Dart code of the default value.
-  String _defaultValueCode;
+  String? _defaultValueCode;
 
-  bool _inheritsCovariant = false;
+  /// True if this parameter inherits from a covariant parameter. This happens
+  /// when it overrides a method in a supertype that has a corresponding
+  /// covariant parameter.
+  bool inheritsCovariant = false;
 
   /// Initialize a newly created parameter element to have the given [name] and
   /// [nameOffset].
-  ParameterElementImpl(String name, int nameOffset) : super(name, nameOffset);
+  ParameterElementImpl(String? name, int nameOffset) : super(name, nameOffset);
 
-  ParameterElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, FormalParameter linkedNode)
+  ParameterElementImpl.forLinkedNode(ElementImpl enclosing,
+      Reference? reference, FormalParameterImpl linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
+    assert(linkedNode.isNamed || reference == null);
     FormalParameterImpl.setDeclaredElement(linkedNode, this);
   }
 
   factory ParameterElementImpl.forLinkedNodeFactory(
-      ElementImpl enclosing, Reference reference, FormalParameter node) {
+      ElementImpl enclosing, Reference? reference, FormalParameterImpl node) {
     if (node is FieldFormalParameter) {
       return FieldFormalParameterElementImpl.forLinkedNode(
         enclosing,
@@ -6345,7 +6034,7 @@ class ParameterElementImpl extends VariableElementImpl
 
   /// Creates a synthetic parameter with [name], [type] and [kind].
   factory ParameterElementImpl.synthetic(
-      String name, DartType type, ParameterKind kind) {
+      String? name, DartType type, ParameterKind kind) {
     ParameterElementImpl element = ParameterElementImpl(name, -1);
     element.type = type;
     element.isSynthetic = true;
@@ -6354,36 +6043,23 @@ class ParameterElementImpl extends VariableElementImpl
   }
 
   @override
-  int get codeLength {
-    if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
-    }
-    return super.codeLength;
-  }
-
-  @override
-  int get codeOffset {
-    if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
-    }
-    return super.codeOffset;
-  }
-
-  @override
   ParameterElement get declaration => this;
 
   @override
-  String get defaultValueCode {
-    if (linkedNode != null) {
-      return linkedContext.getDefaultValueCode(linkedNode);
+  String? get defaultValueCode {
+    var linkedNode = this.linkedNode;
+    if (linkedNode is DefaultFormalParameter) {
+      return linkedNode.defaultValue?.toSource();
     }
 
     return _defaultValueCode;
   }
 
   /// Set Dart code of the default value.
-  set defaultValueCode(String defaultValueCode) {
-    _defaultValueCode = StringUtilities.intern(defaultValueCode);
+  set defaultValueCode(String? defaultValueCode) {
+    _defaultValueCode = defaultValueCode != null
+        ? StringUtilities.intern(defaultValueCode)
+        : null;
   }
 
   @override
@@ -6394,28 +6070,9 @@ class ParameterElementImpl extends VariableElementImpl
   @override
   bool get hasImplicitType {
     if (linkedNode != null) {
-      return linkedContext.hasImplicitType(linkedNode);
+      return linkedContext!.hasImplicitType(linkedNode!);
     }
     return super.hasImplicitType;
-  }
-
-  /// True if this parameter inherits from a covariant parameter. This happens
-  /// when it overrides a method in a supertype that has a corresponding
-  /// covariant parameter.
-  bool get inheritsCovariant {
-    if (linkedNode != null) {
-      return linkedContext.getInheritsCovariant(linkedNode);
-    }
-    return _inheritsCovariant;
-  }
-
-  /// Record whether or not this parameter inherits from a covariant parameter.
-  set inheritsCovariant(bool value) {
-    if (linkedNode != null) {
-      linkedContext.setInheritsCovariant(linkedNode, value);
-      return;
-    }
-    _inheritsCovariant = value;
   }
 
   @override
@@ -6429,7 +6086,7 @@ class ParameterElementImpl extends VariableElementImpl
   /// Return true if this parameter is explicitly marked as being covariant.
   bool get isExplicitlyCovariant {
     if (linkedNode != null) {
-      return linkedContext.isExplicitlyCovariant(linkedNode);
+      return linkedContext!.isExplicitlyCovariant(linkedNode!);
     }
     return hasModifier(Modifier.COVARIANT);
   }
@@ -6443,7 +6100,7 @@ class ParameterElementImpl extends VariableElementImpl
   @override
   bool get isFinal {
     if (linkedNode != null) {
-      FormalParameter linkedNode = this.linkedNode;
+      var linkedNode = this.linkedNode as FormalParameter;
       return linkedNode.isFinal;
     }
     return super.isFinal;
@@ -6461,7 +6118,8 @@ class ParameterElementImpl extends VariableElementImpl
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return linkedContext!
+          .getFormalParameterName(linkedNode as FormalParameter);
     }
     return super.name;
   }
@@ -6469,7 +6127,7 @@ class ParameterElementImpl extends VariableElementImpl
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
 
     return super.nameOffset;
@@ -6477,13 +6135,15 @@ class ParameterElementImpl extends VariableElementImpl
 
   @override
   ParameterKind get parameterKind {
-    if (_parameterKind != null) return _parameterKind;
+    if (_parameterKind != null) return _parameterKind!;
 
     if (linkedNode != null) {
       var linkedNode = this.linkedNode as FormalParameterImpl;
       return linkedNode.kind;
     }
-    return _parameterKind;
+
+    // TODO(migration): Make it impossible by construction.
+    throw StateError('The kind must set.');
   }
 
   set parameterKind(ParameterKind parameterKind) {
@@ -6492,25 +6152,26 @@ class ParameterElementImpl extends VariableElementImpl
 
   @override
   List<ParameterElement> get parameters {
-    if (_parameters != null) return _parameters;
+    if (!identical(_parameters, _Sentinel.parameterElement)) {
+      return _parameters;
+    }
 
     if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      var formalParameters = context.getFormalParameters(linkedNode);
+      var context = enclosingUnit.linkedContext!;
+      var formalParameters = context.getFormalParameters(linkedNode!);
       if (formalParameters != null) {
-        var containerRef = reference.getChild('@parameter');
         return _parameters = ParameterElementImpl.forLinkedNodeList(
           this,
           context,
-          containerRef,
+          null,
           formalParameters,
         );
       } else {
-        return _parameters ??= const <ParameterElement>[];
+        return _parameters;
       }
     }
 
-    return _parameters ??= const <ParameterElement>[];
+    return _parameters;
   }
 
   /// Set the parameters defined by this executable element to the given
@@ -6523,39 +6184,26 @@ class ParameterElementImpl extends VariableElementImpl
   }
 
   @override
-  DartType get type => ElementTypeProvider.current.getVariableType(this);
-
-  @override
-  DartType get typeInternal {
-    if (linkedNode != null) {
-      if (_type != null) return _type;
-      var context = enclosingUnit.linkedContext;
-      return _type = context.getType(linkedNode);
-    }
-    return super.typeInternal;
-  }
-
-  @override
   List<TypeParameterElement> get typeParameters {
-    if (_typeParameters != null) return _typeParameters;
+    if (!identical(_typeParameters, _Sentinel.typeParameterElement)) {
+      return _typeParameters;
+    }
 
     if (linkedNode != null) {
-      var typeParameters = linkedContext.getTypeParameters2(linkedNode);
+      var typeParameters = linkedContext!.getTypeParameters2(linkedNode!);
       if (typeParameters == null) {
         return _typeParameters = const [];
       }
-      var containerRef = reference.getChild('@typeParameter');
-      return _typeParameters =
-          typeParameters.typeParameters.map<TypeParameterElement>((node) {
-        var reference = containerRef.getChild(node.name.name);
+      return _typeParameters = typeParameters.typeParameters
+          .cast<TypeParameterImpl>()
+          .map<TypeParameterElement>((node) {
         var element = node.declaredElement;
-        element ??=
-            TypeParameterElementImpl.forLinkedNode(this, reference, node);
+        element ??= TypeParameterElementImpl.forLinkedNode(this, node);
         return element;
       }).toList();
     }
 
-    return _typeParameters ??= const <TypeParameterElement>[];
+    return _typeParameters;
   }
 
   /// Set the type parameters defined by this parameter element to the given
@@ -6568,7 +6216,8 @@ class ParameterElementImpl extends VariableElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitParameterElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) =>
+      visitor.visitParameterElement(this);
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
@@ -6581,11 +6230,14 @@ class ParameterElementImpl extends VariableElementImpl
     safelyVisitChildren(parameters, visitor);
   }
 
+  /// TODO(scheglov) Do we need this method at all?
+  /// We should create all parameter elements during applying resolution.
+  /// Or when we build elements before linking.
   static List<ParameterElement> forLinkedNodeList(
       ElementImpl enclosing,
       LinkedUnitContext context,
-      Reference containerRef,
-      List<FormalParameter> formalParameters) {
+      Reference? containerRef,
+      List<FormalParameter>? formalParameters) {
     if (formalParameters == null) {
       return const [];
     }
@@ -6596,11 +6248,14 @@ class ParameterElementImpl extends VariableElementImpl
         return element;
       }
 
-      if (node is DefaultFormalParameter) {
+      if (node is DefaultFormalParameterImpl) {
         NormalFormalParameter parameterNode = node.parameter;
-        var name = parameterNode.identifier?.name ?? '';
-        var reference = containerRef.getChild(name);
-        reference.node = node;
+        Reference? reference;
+        if (node.isNamed) {
+          var name = parameterNode.identifier?.name ?? '';
+          reference = containerRef?.getChild(name);
+          reference?.node = node;
+        }
         if (parameterNode is FieldFormalParameter) {
           return DefaultFieldFormalParameterElementImpl.forLinkedNode(
             enclosing,
@@ -6615,24 +6270,8 @@ class ParameterElementImpl extends VariableElementImpl
           );
         }
       } else {
-        if (node.identifier == null) {
-          return ParameterElementImpl.forLinkedNodeFactory(
-            enclosing,
-            containerRef.getChild(''),
-            node,
-          );
-        } else {
-          var name = node.identifier.name;
-          var reference = containerRef.getChild(name);
-          if (reference.hasElementFor(node)) {
-            return reference.element as ParameterElement;
-          }
-          return ParameterElementImpl.forLinkedNodeFactory(
-            enclosing,
-            reference,
-            node,
-          );
-        }
+        return ParameterElementImpl.forLinkedNodeFactory(
+            enclosing, null, node as FormalParameterImpl);
       }
     }).toList();
   }
@@ -6653,24 +6292,18 @@ class ParameterElementImpl_ofImplicitSetter extends ParameterElementImpl {
 
   @override
   bool get inheritsCovariant {
-    PropertyInducingElement variable = setter.variable;
+    var variable = setter.variable;
     if (variable is FieldElementImpl) {
-      if (variable.linkedNode != null) {
-        var context = variable.linkedContext;
-        return context.getInheritsCovariant(variable.linkedNode);
-      }
+      return variable.inheritsCovariant;
     }
     return false;
   }
 
   @override
   set inheritsCovariant(bool value) {
-    PropertyInducingElement variable = setter.variable;
+    var variable = setter.variable;
     if (variable is FieldElementImpl) {
-      if (variable.linkedNode != null) {
-        var context = variable.linkedContext;
-        return context.setInheritsCovariant(variable.linkedNode, value);
-      }
+      variable.inheritsCovariant = value;
     }
   }
 
@@ -6684,7 +6317,7 @@ class ParameterElementImpl_ofImplicitSetter extends ParameterElementImpl {
 
   @override
   bool get isExplicitlyCovariant {
-    PropertyInducingElement variable = setter.variable;
+    var variable = setter.variable;
     if (variable is FieldElementImpl) {
       return variable.isCovariant;
     }
@@ -6754,9 +6387,9 @@ mixin ParameterElementMixin implements ParameterElement {
 }
 
 /// A concrete implementation of a [PrefixElement].
-class PrefixElementImpl extends ElementImpl implements PrefixElement {
+class PrefixElementImpl extends _ExistingElementImpl implements PrefixElement {
   /// The scope of this prefix, `null` if it has not been created yet.
-  PrefixScope _scope;
+  PrefixScope? _scope;
 
   /// Initialize a newly created method element to have the given [name] and
   /// [nameOffset].
@@ -6779,9 +6412,9 @@ class PrefixElementImpl extends ElementImpl implements PrefixElement {
   @override
   String get name {
     if (linkedNode != null) {
-      return reference.name;
+      return reference!.name;
     }
-    return super.name;
+    return super.name!;
   }
 
   @override
@@ -6796,7 +6429,7 @@ class PrefixElementImpl extends ElementImpl implements PrefixElement {
   Scope get scope => _scope ??= PrefixScope(enclosingElement, this);
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) => visitor.visitPrefixElement(this);
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitPrefixElement(this);
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
@@ -6809,7 +6442,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
     implements PropertyAccessorElement {
   /// The variable associated with this accessor.
   @override
-  PropertyInducingElement variable;
+  late PropertyInducingElement variable;
 
   /// Initialize a newly created property accessor element to have the given
   /// [name] and [offset].
@@ -6822,7 +6455,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   /// Initialize a newly created synthetic property accessor element to be
   /// associated with the given [variable].
   PropertyAccessorElementImpl.forVariable(PropertyInducingElementImpl variable,
-      {Reference reference})
+      {Reference? reference})
       : super(variable.name, variable.nameOffset, reference: reference) {
     this.variable = variable;
     isAbstract = variable is FieldElementImpl && variable.isAbstract;
@@ -6831,16 +6464,16 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  PropertyAccessorElement get correspondingGetter {
-    if (isGetter || variable == null) {
+  PropertyAccessorElement? get correspondingGetter {
+    if (isGetter) {
       return null;
     }
     return variable.getter;
   }
 
   @override
-  PropertyAccessorElement get correspondingSetter {
-    if (isSetter || variable == null) {
+  PropertyAccessorElement? get correspondingSetter {
+    if (isSetter) {
       return null;
     }
     return variable.setter;
@@ -6864,7 +6497,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   @override
   bool get isGetter {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isGetter(linkedNode);
+      return enclosingUnit.linkedContext!.isGetter(linkedNode!);
     }
     return hasModifier(Modifier.GETTER);
   }
@@ -6877,7 +6510,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   @override
   bool get isSetter {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isSetter(linkedNode);
+      return enclosingUnit.linkedContext!.isSetter(linkedNode!);
     }
     return hasModifier(Modifier.SETTER);
   }
@@ -6890,7 +6523,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   @override
   bool get isStatic {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isStatic(linkedNode);
+      return enclosingUnit.linkedContext!.isStatic(linkedNode!);
     }
     return hasModifier(Modifier.STATIC);
   }
@@ -6911,7 +6544,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   @override
   String get name {
     if (linkedNode != null) {
-      var name = reference.name;
+      var name = reference!.name;
       if (isSetter) {
         return '$name=';
       }
@@ -6924,7 +6557,7 @@ class PropertyAccessorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitPropertyAccessorElement(this);
 
   @override
@@ -6942,11 +6575,14 @@ class PropertyAccessorElementImpl_ImplicitGetter
   /// Create the implicit getter and bind it to the [property].
   PropertyAccessorElementImpl_ImplicitGetter(
       PropertyInducingElementImpl property,
-      {Reference reference})
+      {Reference? reference})
       : super.forVariable(property, reference: reference) {
     property.getter = this;
-    enclosingElement = property.enclosingElement;
+    reference?.element = this;
   }
+
+  @override
+  Element get enclosingElement => variable.enclosingElement!;
 
   @override
   bool get hasImplicitReturnType => variable.hasImplicitType;
@@ -6976,7 +6612,7 @@ class PropertyAccessorElementImpl_ImplicitGetter
 
   @override
   FunctionType get typeInternal {
-    if (_type != null) return _type;
+    if (_type != null) return _type!;
 
     var type = FunctionTypeImpl(
       typeFormals: const <TypeParameterElement>[],
@@ -6987,9 +6623,7 @@ class PropertyAccessorElementImpl_ImplicitGetter
     );
 
     // Don't cache, because types change during top-level inference.
-    if (enclosingElement != null &&
-        linkedContext != null &&
-        !linkedContext.isLinking) {
+    if (linkedContext != null && !linkedContext!.isLinking) {
       _type = type;
     }
 
@@ -7003,11 +6637,13 @@ class PropertyAccessorElementImpl_ImplicitSetter
   /// Create the implicit setter and bind it to the [property].
   PropertyAccessorElementImpl_ImplicitSetter(
       PropertyInducingElementImpl property,
-      {Reference reference})
+      {Reference? reference})
       : super.forVariable(property, reference: reference) {
     property.setter = this;
-    enclosingElement = property.enclosingElement;
   }
+
+  @override
+  Element get enclosingElement => variable.enclosingElement!;
 
   @override
   bool get isSetter => true;
@@ -7018,7 +6654,11 @@ class PropertyAccessorElementImpl_ImplicitSetter
 
   @override
   List<ParameterElement> get parametersInternal {
-    return _parameters ??= <ParameterElement>[
+    if (!identical(_parameters, _Sentinel.parameterElement)) {
+      return _parameters;
+    }
+
+    return _parameters = <ParameterElement>[
       ParameterElementImpl_ofImplicitSetter(this)
     ];
   }
@@ -7045,7 +6685,7 @@ class PropertyAccessorElementImpl_ImplicitSetter
 
   @override
   FunctionType get typeInternal {
-    if (_type != null) return _type;
+    if (_type != null) return _type!;
 
     var type = FunctionTypeImpl(
       typeFormals: const <TypeParameterElement>[],
@@ -7056,9 +6696,7 @@ class PropertyAccessorElementImpl_ImplicitSetter
     );
 
     // Don't cache, because types change during top-level inference.
-    if (enclosingElement != null &&
-        linkedContext != null &&
-        !linkedContext.isLinking) {
+    if (linkedContext != null && !linkedContext!.isLinking) {
       _type = type;
     }
 
@@ -7071,17 +6709,21 @@ abstract class PropertyInducingElementImpl
     extends NonParameterVariableElementImpl implements PropertyInducingElement {
   /// The getter associated with this element.
   @override
-  PropertyAccessorElement getter;
+  PropertyAccessorElement? getter;
 
   /// The setter associated with this element, or `null` if the element is
   /// effectively `final` and therefore does not have a setter associated with
   /// it.
   @override
-  PropertyAccessorElement setter;
+  PropertyAccessorElement? setter;
 
   /// This field is set during linking, and performs type inference for
   /// this property. After linking this field is always `null`.
-  PropertyInducingElementTypeInference typeInference;
+  PropertyInducingElementTypeInference? typeInference;
+
+  /// The error reported during type inference for this variable, or `null` if
+  /// this variable is not a subject of type inference, or there was no error.
+  TopLevelInferenceError? typeInferenceError;
 
   /// Initialize a newly created synthetic element to have the given [name] and
   /// [offset].
@@ -7091,13 +6733,15 @@ abstract class PropertyInducingElementImpl
       ElementImpl enclosing, Reference reference, AstNode linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode);
 
+  bool get hasTypeInferred => _type != null;
+
   @override
   bool get isConstantEvaluated => true;
 
   @override
   bool get isLate {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isLate(linkedNode);
+      return enclosingUnit.linkedContext!.isLate(linkedNode!);
     }
     return hasModifier(Modifier.LATE);
   }
@@ -7105,23 +6749,12 @@ abstract class PropertyInducingElementImpl
   @override
   DartType get type => ElementTypeProvider.current.getFieldType(this);
 
-  /// Return the error reported during type inference for this variable, or
-  /// `null` if this variable is not a subject of type inference, or there was
-  /// no error.
-  TopLevelInferenceError get typeInferenceError {
-    if (linkedNode != null) {
-      return linkedContext.getTypeInferenceError(linkedNode);
-    }
-
-    // We don't support type inference errors without linking.
-    return null;
-  }
-
   @override
   DartType get typeInternal {
+    if (_type != null) return _type!;
+
     if (linkedNode != null) {
-      if (_type != null) return _type;
-      _type = linkedContext.getType(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
 
       // While performing inference during linking, the first step is to collect
       // dependencies. During this step we resolve the expression, but we might
@@ -7129,17 +6762,17 @@ abstract class PropertyInducingElementImpl
       // we give some type. A better solution would be to infer recursively, but
       // we are not doing this yet.
       if (_type == null) {
-        assert(linkedContext.isLinking);
+        assert(linkedContext!.isLinking);
         return DynamicTypeImpl.instance;
       }
 
-      return _type;
+      return _type!;
     }
     if (isSynthetic && _type == null) {
       if (getter != null) {
-        _type = getter.returnType;
+        _type = getter!.returnType;
       } else if (setter != null) {
-        List<ParameterElement> parameters = setter.parameters;
+        List<ParameterElement> parameters = setter!.parameters;
         _type = parameters.isNotEmpty
             ? parameters[0].type
             : DynamicTypeImpl.instance;
@@ -7172,12 +6805,12 @@ abstract class PropertyInducingElementTypeInference {
 
 /// A concrete implementation of a [ShowElementCombinator].
 class ShowElementCombinatorImpl implements ShowElementCombinator {
-  final LinkedUnitContext linkedContext;
-  final ShowCombinator linkedNode;
+  final LinkedUnitContext? linkedContext;
+  final ShowCombinator? linkedNode;
 
   /// The names that are to be made visible in the importing library if they are
   /// defined in the imported library.
-  List<String> _shownNames;
+  List<String> _shownNames = _Sentinel.string;
 
   /// The offset of the character immediately following the last character of
   /// this node.
@@ -7195,7 +6828,7 @@ class ShowElementCombinatorImpl implements ShowElementCombinator {
   @override
   int get end {
     if (linkedNode != null) {
-      return linkedContext.getCombinatorEnd(linkedNode);
+      return linkedNode!.end;
     }
     return _end;
   }
@@ -7207,7 +6840,7 @@ class ShowElementCombinatorImpl implements ShowElementCombinator {
   @override
   int get offset {
     if (linkedNode != null) {
-      return linkedNode.keyword.offset;
+      return linkedNode!.keyword.offset;
     }
     return _offset;
   }
@@ -7218,13 +6851,15 @@ class ShowElementCombinatorImpl implements ShowElementCombinator {
 
   @override
   List<String> get shownNames {
-    if (_shownNames != null) return _shownNames;
-
-    if (linkedNode != null) {
-      return _shownNames = linkedNode.shownNames.map((i) => i.name).toList();
+    if (!identical(_shownNames, _Sentinel.string)) {
+      return _shownNames;
     }
 
-    return _shownNames ?? const <String>[];
+    if (linkedNode != null) {
+      return _shownNames = linkedNode!.shownNames.map((i) => i.name).toList();
+    }
+
+    return _shownNames;
   }
 
   set shownNames(List<String> shownNames) {
@@ -7256,8 +6891,11 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
   TopLevelVariableElementImpl.forLinkedNode(
       ElementImpl enclosing, Reference reference, AstNode linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode) {
+    if (linkedNode is VariableDeclarationImpl) {
+      linkedNode.name.staticElement = this;
+    }
     if (!linkedNode.isSynthetic) {
-      var enclosingRef = enclosing.reference;
+      var enclosingRef = enclosing.reference!;
 
       getter = PropertyAccessorElementImpl_ImplicitGetter(
         this,
@@ -7275,7 +6913,7 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
 
   factory TopLevelVariableElementImpl.forLinkedNodeFactory(
       ElementImpl enclosing, Reference reference, AstNode linkedNode) {
-    if (enclosing.enclosingUnit.linkedContext.isConst(linkedNode)) {
+    if (enclosing.enclosingUnit.linkedContext!.isConst(linkedNode)) {
       return ConstTopLevelVariableElementImpl.forLinkedNode(
         enclosing,
         reference,
@@ -7295,7 +6933,7 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
   @override
   bool get isExternal {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isExternal(linkedNode);
+      return enclosingUnit.linkedContext!.isExternal(linkedNode!);
     }
     return hasModifier(Modifier.EXTERNAL);
   }
@@ -7307,8 +6945,274 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
   ElementKind get kind => ElementKind.TOP_LEVEL_VARIABLE;
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitTopLevelVariableElement(this);
+}
+
+/// An element that represents [GenericTypeAlias].
+///
+/// Clients may not extend, implement or mix-in this class.
+class TypeAliasElementImpl extends _ExistingElementImpl
+    with TypeParameterizedElementMixin
+    implements TypeAliasElement {
+  /// TODO(scheglov) implement as modifier
+  @override
+  bool isSimplyBounded = true;
+
+  /// Is `true` if the element has direct or indirect reference to itself
+  /// from anywhere except a class element or type parameter bounds.
+  bool hasSelfReference = false;
+
+  bool _isAliasedElementReady = false;
+  ElementImpl? _aliasedElement;
+  DartType? _aliasedType;
+
+  TypeAliasElementImpl(String name, int nameOffset) : super(name, nameOffset);
+
+  TypeAliasElementImpl.forLinkedNode(
+    CompilationUnitElementImpl enclosingUnit,
+    Reference reference,
+    TypeAlias linkedNode,
+  ) : super.forLinkedNode(enclosingUnit, reference, linkedNode) {
+    var nameNode = linkedNode is FunctionTypeAliasImpl
+        ? linkedNode.name
+        : (linkedNode as GenericTypeAliasImpl).name;
+    nameNode.staticElement = this;
+  }
+
+  factory TypeAliasElementImpl.forLinkedNodeFactory(
+    CompilationUnitElementImpl enclosingUnit,
+    Reference reference,
+    TypeAlias linkedNode,
+  ) {
+    if (linkedNode is FunctionTypeAlias) {
+      // ignore: deprecated_member_use_from_same_package
+      return FunctionTypeAliasElementImpl.forLinkedNode(
+          enclosingUnit, reference, linkedNode);
+    } else {
+      var aliasedType = (linkedNode as GenericTypeAlias).type;
+      if (aliasedType is GenericFunctionType ||
+          !enclosingUnit.isNonFunctionTypeAliasesEnabled) {
+        // ignore: deprecated_member_use_from_same_package
+        return FunctionTypeAliasElementImpl.forLinkedNode(
+            enclosingUnit, reference, linkedNode);
+      } else {
+        return TypeAliasElementImpl.forLinkedNode(
+            enclosingUnit, reference, linkedNode);
+      }
+    }
+  }
+
+  @override
+  ElementImpl? get aliasedElement {
+    _ensureAliasedElement();
+    return _aliasedElement;
+  }
+
+  @override
+  DartType get aliasedType {
+    if (_aliasedType != null) return _aliasedType!;
+
+    _ensureAliasedElement();
+
+    var linkedNode = this.linkedNode;
+    if (linkedNode is GenericTypeAlias) {
+      var typeNode = linkedNode.type;
+      if (isNonFunctionTypeAliasesEnabled) {
+        _aliasedType = typeNode.type;
+        assert(_aliasedType != null);
+      } else if (typeNode is GenericFunctionType) {
+        _aliasedType = typeNode.type;
+        assert(_aliasedType != null);
+      } else {
+        _aliasedType = _errorFunctionType(NullabilitySuffix.none);
+      }
+    } else if (linkedNode is FunctionTypeAlias) {
+      _aliasedType = (_aliasedElement as GenericFunctionTypeElementImpl).type;
+    }
+
+    return _aliasedType!;
+  }
+
+  set aliasedType(DartType rawType) {
+    _aliasedType = rawType;
+  }
+
+  @override
+  int get codeLength {
+    if (linkedNode != null) {
+      return linkedContext!.getCodeLength(linkedNode!);
+    }
+    return super.codeLength!;
+  }
+
+  @override
+  int get codeOffset {
+    if (linkedNode != null) {
+      return linkedContext!.getCodeOffset(linkedNode!);
+    }
+    return super.codeOffset!;
+  }
+
+  @override
+  String get displayName => name;
+
+  @override
+  String? get documentationComment {
+    if (linkedNode != null) {
+      var context = enclosingUnit.linkedContext!;
+      var comment = context.getDocumentationComment(linkedNode!);
+      return getCommentNodeRawText(comment);
+    }
+    return super.documentationComment;
+  }
+
+  @override
+  CompilationUnitElement get enclosingElement =>
+      super.enclosingElement as CompilationUnitElement;
+
+  @override
+  ElementKind get kind {
+    if (isNonFunctionTypeAliasesEnabled) {
+      return ElementKind.TYPE_ALIAS;
+    } else {
+      return ElementKind.FUNCTION_TYPE_ALIAS;
+    }
+  }
+
+  @override
+  String get name {
+    if (linkedNode != null) {
+      return reference!.name;
+    }
+    return super.name!;
+  }
+
+  @override
+  int get nameOffset {
+    if (linkedNode != null) {
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
+    }
+
+    return super.nameOffset;
+  }
+
+  /// Set the type parameters defined for this type to the given
+  /// [typeParameters].
+  set typeParameters(List<TypeParameterElement> typeParameters) {
+    for (TypeParameterElement typeParameter in typeParameters) {
+      (typeParameter as TypeParameterElementImpl).enclosingElement = this;
+    }
+    _typeParameterElements = typeParameters;
+  }
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) {
+    return visitor.visitTypeAliasElement(this);
+  }
+
+  @override
+  void appendTo(ElementDisplayStringBuilder builder) {
+    builder.writeTypeAliasElement(this);
+  }
+
+  @override
+  DartType instantiate({
+    required List<DartType> typeArguments,
+    required NullabilitySuffix nullabilitySuffix,
+  }) {
+    if (hasSelfReference) {
+      if (isNonFunctionTypeAliasesEnabled) {
+        return DynamicTypeImpl.instance;
+      } else {
+        return _errorFunctionType(nullabilitySuffix);
+      }
+    }
+
+    var substitution = Substitution.fromPairs(typeParameters, typeArguments);
+    var type = substitution.substituteType(aliasedType);
+
+    var resultNullability = type.nullabilitySuffix == NullabilitySuffix.question
+        ? NullabilitySuffix.question
+        : nullabilitySuffix;
+
+    if (type is FunctionType) {
+      return FunctionTypeImpl(
+        typeFormals: type.typeFormals,
+        parameters: type.parameters,
+        returnType: type.returnType,
+        nullabilitySuffix: resultNullability,
+        aliasElement: this,
+        aliasArguments: typeArguments,
+      );
+    } else if (type is InterfaceType) {
+      return InterfaceTypeImpl(
+        element: type.element,
+        typeArguments: type.typeArguments,
+        nullabilitySuffix: resultNullability,
+        aliasElement: this,
+        aliasArguments: typeArguments,
+      );
+    } else if (type is TypeParameterType) {
+      return TypeParameterTypeImpl(
+        element: type.element,
+        nullabilitySuffix: resultNullability,
+        aliasElement: this,
+        aliasArguments: typeArguments,
+      );
+    } else {
+      return (type as TypeImpl).withNullability(resultNullability);
+    }
+  }
+
+  void _ensureAliasedElement() {
+    if (_isAliasedElementReady) return;
+    _isAliasedElementReady = true;
+
+    var linkedNode = this.linkedNode;
+    if (linkedNode != null) {
+      if (linkedNode is GenericTypeAlias) {
+        var type = linkedNode.type;
+        if (type is GenericFunctionTypeImpl) {
+          _aliasedElement =
+              type.declaredElement as GenericFunctionTypeElementImpl?;
+          // TODO(scheglov) Do we need this?
+          // We probably should set it when linking and when applying.
+          // TODO(scheglov) And remove the reference!.
+          _aliasedElement ??= GenericFunctionTypeElementImpl.forLinkedNode(
+            this,
+            reference!.getChild('@function'),
+            type,
+          );
+        } else if (isNonFunctionTypeAliasesEnabled) {
+          // No element for `typedef A<T> = List<T>;`
+        } else {
+          _aliasedElement = GenericFunctionTypeElementImpl.forOffset(-1)
+            ..enclosingElement = this
+            ..typeParameters = const <TypeParameterElement>[]
+            ..parameters = const <ParameterElement>[]
+            ..returnType = DynamicTypeImpl.instance;
+        }
+      } else {
+        // TODO(scheglov) Same as above (both).
+        _aliasedElement = GenericFunctionTypeElementImpl.forLinkedNode(
+          this,
+          reference!.getChild('@function'),
+          linkedNode,
+        );
+      }
+      linkedContext!.applyResolution(linkedNode);
+    }
+  }
+
+  FunctionTypeImpl _errorFunctionType(NullabilitySuffix nullabilitySuffix) {
+    return FunctionTypeImpl(
+      typeFormals: const [],
+      parameters: const [],
+      returnType: DynamicTypeImpl.instance,
+      nullabilitySuffix: nullabilitySuffix,
+    );
+  }
 }
 
 /// A concrete implementation of a [TypeParameterElement].
@@ -7317,23 +7221,23 @@ class TypeParameterElementImpl extends ElementImpl
   /// The default value of the type parameter. It is used to provide the
   /// corresponding missing type argument in type annotations and as the
   /// fall-back type value in type inference.
-  DartType _defaultType;
+  DartType? defaultType;
 
   /// The type representing the bound associated with this parameter, or `null`
   /// if this parameter does not have an explicit bound.
-  DartType _bound;
+  DartType? _bound;
 
   /// The value representing the variance modifier keyword, or `null` if
   /// there is no explicit variance modifier, meaning legacy covariance.
-  Variance _variance;
+  Variance? _variance;
 
   /// Initialize a newly created method element to have the given [name] and
   /// [offset].
   TypeParameterElementImpl(String name, int offset) : super(name, offset);
 
   TypeParameterElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, TypeParameter linkedNode)
-      : super.forLinkedNode(enclosing, reference, linkedNode) {
+      ElementImpl enclosing, TypeParameterImpl linkedNode)
+      : super.forLinkedNode(enclosing, null, linkedNode) {
     linkedNode.name.staticElement = this;
   }
 
@@ -7344,18 +7248,19 @@ class TypeParameterElementImpl extends ElementImpl
   }
 
   @override
-  DartType get bound => ElementTypeProvider.current.getTypeParameterBound(this);
+  DartType? get bound =>
+      ElementTypeProvider.current.getTypeParameterBound(this);
 
-  set bound(DartType bound) {
+  set bound(DartType? bound) {
     _bound = bound;
   }
 
-  DartType get boundInternal {
+  DartType? get boundInternal {
     if (_bound != null) return _bound;
 
-    if (linkedNode != null) {
-      var context = enclosingUnit.linkedContext;
-      return _bound = context.getTypeParameterBound(linkedNode)?.type;
+    var linkedNode = this.linkedNode;
+    if (linkedNode is TypeParameter) {
+      return _bound = linkedNode.bound?.type;
     }
 
     return _bound;
@@ -7364,45 +7269,26 @@ class TypeParameterElementImpl extends ElementImpl
   @override
   int get codeLength {
     if (linkedNode != null) {
-      return linkedContext.getCodeLength(linkedNode);
+      return linkedContext!.getCodeLength(linkedNode!);
     }
-    return super.codeLength;
+    return super.codeLength!;
   }
 
   @override
   int get codeOffset {
     if (linkedNode != null) {
-      return linkedContext.getCodeOffset(linkedNode);
+      return linkedContext!.getCodeOffset(linkedNode!);
     }
-    return super.codeOffset;
+    return super.codeOffset!;
   }
 
   @override
   TypeParameterElement get declaration => this;
 
-  /// The default value of the type parameter. It is used to provide the
-  /// corresponding missing type argument in type annotations and as the
-  /// fall-back type value in type inference.
-  DartType get defaultType {
-    if (_defaultType != null) return _defaultType;
-
-    if (linkedNode != null) {
-      return _defaultType = linkedContext.getDefaultType(linkedNode);
-    }
-    return null;
-  }
-
-  set defaultType(DartType defaultType) {
-    _defaultType = defaultType;
-  }
-
   @override
   String get displayName => name;
 
   bool get isLegacyCovariant {
-    if (linkedNode != null) {
-      return linkedContext.getTypeParameterVariance(linkedNode) == null;
-    }
     return _variance == null;
   }
 
@@ -7412,32 +7298,26 @@ class TypeParameterElementImpl extends ElementImpl
   @override
   String get name {
     if (linkedNode != null) {
-      TypeParameter node = linkedNode;
+      var node = linkedNode as TypeParameter;
       return node.name.name;
     }
-    return super.name;
+    return super.name!;
   }
 
   @override
   int get nameOffset {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.getNameOffset(linkedNode);
+      return enclosingUnit.linkedContext!.getNameOffset(linkedNode!);
     }
 
     return super.nameOffset;
   }
 
   Variance get variance {
-    if (_variance != null) return _variance;
-
-    if (linkedNode != null) {
-      _variance = linkedContext.getTypeParameterVariance(linkedNode);
-    }
-
     return _variance ?? Variance.covariant;
   }
 
-  set variance(Variance newVariance) => _variance = newVariance;
+  set variance(Variance? newVariance) => _variance = newVariance;
 
   @override
   bool operator ==(Object other) {
@@ -7454,7 +7334,7 @@ class TypeParameterElementImpl extends ElementImpl
   }
 
   @override
-  T accept<T>(ElementVisitor<T> visitor) =>
+  T? accept<T>(ElementVisitor<T> visitor) =>
       visitor.visitTypeParameterElement(this);
 
   @override
@@ -7464,7 +7344,7 @@ class TypeParameterElementImpl extends ElementImpl
 
   @override
   TypeParameterType instantiate({
-    @required NullabilitySuffix nullabilitySuffix,
+    required NullabilitySuffix nullabilitySuffix,
   }) {
     return TypeParameterTypeImpl(
       element: this,
@@ -7475,41 +7355,43 @@ class TypeParameterElementImpl extends ElementImpl
 
 /// Mixin representing an element which can have type parameters.
 mixin TypeParameterizedElementMixin
-    implements TypeParameterizedElement, ElementImpl {
+    implements _ExistingElementImpl, TypeParameterizedElement {
   /// A cached list containing the type parameters declared by this element
   /// directly, or `null` if the elements have not been created yet. This does
   /// not include type parameters that are declared by any enclosing elements.
-  List<TypeParameterElement> _typeParameterElements;
+  List<TypeParameterElement> _typeParameterElements =
+      _Sentinel.typeParameterElement;
 
   @override
   bool get isSimplyBounded => true;
 
   @override
   List<TypeParameterElement> get typeParameters {
-    if (_typeParameterElements != null) return _typeParameterElements;
+    if (!identical(_typeParameterElements, _Sentinel.typeParameterElement)) {
+      return _typeParameterElements;
+    }
 
     if (linkedNode != null) {
-      var typeParameters = linkedContext.getTypeParameters2(linkedNode);
+      linkedContext!.applyResolution(linkedNode!);
+      var typeParameters = linkedContext!.getTypeParameters2(linkedNode!);
       if (typeParameters == null) {
         return _typeParameterElements = const [];
       }
-      var containerRef = reference.getChild('@typeParameter');
-      return _typeParameterElements =
-          typeParameters.typeParameters.map<TypeParameterElement>((node) {
-        var reference = containerRef.getChild(node.name.name);
-        if (reference.hasElementFor(node)) {
-          return reference.element as TypeParameterElement /*!*/;
-        }
-        return TypeParameterElementImpl.forLinkedNode(this, reference, node);
+      return _typeParameterElements = typeParameters.typeParameters
+          .cast<TypeParameterImpl>()
+          .map<TypeParameterElement>((node) {
+        var element = node.declaredElement;
+        element ??= TypeParameterElementImpl.forLinkedNode(this, node);
+        return element;
       }).toList();
     }
 
-    return _typeParameterElements ?? const <TypeParameterElement>[];
+    return _typeParameterElements;
   }
 }
 
 /// A concrete implementation of a [UriReferencedElement].
-abstract class UriReferencedElementImpl extends ElementImpl
+abstract class UriReferencedElementImpl extends _ExistingElementImpl
     implements UriReferencedElement {
   /// The offset of the URI in the file, or `-1` if this node is synthetic.
   int _uriOffset = -1;
@@ -7519,14 +7401,14 @@ abstract class UriReferencedElementImpl extends ElementImpl
   int _uriEnd = -1;
 
   /// The URI that is specified by this directive.
-  String _uri;
+  String? _uri;
 
   /// Initialize a newly created import element to have the given [name] and
   /// [offset]. The offset may be `-1` if the element is synthetic.
-  UriReferencedElementImpl(String name, int offset) : super(name, offset);
+  UriReferencedElementImpl(String? name, int offset) : super(name, offset);
 
   UriReferencedElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, AstNode linkedNode)
+      ElementImpl enclosing, Reference? reference, AstNode linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode);
 
   /// Initialize using the given serialized information.
@@ -7535,10 +7417,10 @@ abstract class UriReferencedElementImpl extends ElementImpl
 
   /// Return the URI that is specified by this directive.
   @override
-  String get uri => _uri;
+  String? get uri => _uri;
 
   /// Set the URI that is specified by this directive to be the given [uri].
-  set uri(String uri) {
+  set uri(String? uri) {
     _uri = uri;
   }
 
@@ -7568,14 +7450,14 @@ abstract class UriReferencedElementImpl extends ElementImpl
 abstract class VariableElementImpl extends ElementImpl
     implements VariableElement {
   /// The type of this variable.
-  DartType _type;
+  DartType? _type;
 
   /// Initialize a newly created variable element to have the given [name] and
   /// [offset].
-  VariableElementImpl(String name, int offset) : super(name, offset);
+  VariableElementImpl(String? name, int offset) : super(name, offset);
 
   VariableElementImpl.forLinkedNode(
-      ElementImpl enclosing, Reference reference, AstNode linkedNode)
+      ElementImpl enclosing, Reference? reference, AstNode linkedNode)
       : super.forLinkedNode(enclosing, reference, linkedNode);
 
   /// Initialize using the given serialized information.
@@ -7589,7 +7471,7 @@ abstract class VariableElementImpl extends ElementImpl
   /// initializers.  However, analyzer also needs to handle incorrect Dart code,
   /// in which case there might be some constant variables that lack
   /// initializers.
-  Expression get constantInitializer => null;
+  Expression? get constantInitializer => null;
 
   @override
   VariableElement get declaration => this;
@@ -7601,11 +7483,11 @@ abstract class VariableElementImpl extends ElementImpl
   /// compile-time constant expression, or `null` if this variable is not a
   /// 'const' variable, if it does not have an initializer, or if the
   /// compilation unit containing the variable has not been resolved.
-  EvaluationResultImpl get evaluationResult => null;
+  EvaluationResultImpl? get evaluationResult => null;
 
   /// Set the result of evaluating this variable's initializer as a compile-time
   /// constant expression to the given [result].
-  set evaluationResult(EvaluationResultImpl result) {
+  set evaluationResult(EvaluationResultImpl? result) {
     throw StateError("Invalid attempt to set a compile-time constant result");
   }
 
@@ -7622,7 +7504,7 @@ abstract class VariableElementImpl extends ElementImpl
   @override
   bool get isConst {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isConst(linkedNode);
+      return enclosingUnit.linkedContext!.isConst(linkedNode!);
     }
     return hasModifier(Modifier.CONST);
   }
@@ -7638,7 +7520,7 @@ abstract class VariableElementImpl extends ElementImpl
   @override
   bool get isFinal {
     if (linkedNode != null) {
-      return enclosingUnit.linkedContext.isFinal(linkedNode);
+      return enclosingUnit.linkedContext!.isFinal(linkedNode!);
     }
     return hasModifier(Modifier.FINAL);
   }
@@ -7652,12 +7534,12 @@ abstract class VariableElementImpl extends ElementImpl
   bool get isStatic => hasModifier(Modifier.STATIC);
 
   @override
+  String get name => super.name!;
+
+  @override
   DartType get type => ElementTypeProvider.current.getVariableType(this);
 
   set type(DartType type) {
-    if (linkedNode != null) {
-      return linkedContext.setVariableType(linkedNode, type);
-    }
     _type = type;
   }
 
@@ -7665,7 +7547,7 @@ abstract class VariableElementImpl extends ElementImpl
   /// [ElementTypeProvider].
   ///
   /// In most cases, the element's `returnType` getter should be used instead.
-  DartType get typeInternal => _type;
+  DartType get typeInternal => _type!;
 
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
@@ -7673,5 +7555,62 @@ abstract class VariableElementImpl extends ElementImpl
   }
 
   @override
-  DartObject computeConstantValue() => null;
+  DartObject? computeConstantValue() => null;
+}
+
+abstract class _ExistingElementImpl extends ElementImpl with _HasLibraryMixin {
+  _ExistingElementImpl(String? name, int offset, {Reference? reference})
+      : super(name, offset, reference: reference);
+
+  _ExistingElementImpl.forLinkedNode(
+      ElementImpl? enclosingElement, Reference? reference, AstNode? linkedNode)
+      : super.forLinkedNode(enclosingElement, reference, linkedNode);
+
+  /// Initialize using the given serialized information.
+  _ExistingElementImpl.forSerialized(ElementImpl enclosingUnit)
+      : super.forSerialized(enclosingUnit);
+}
+
+mixin _HasLibraryMixin on ElementImpl {
+  @override
+  LibraryElementImpl get library => thisOrAncestorOfType()!;
+
+  @override
+  Source get librarySource => library.source;
+
+  @override
+  Source get source => enclosingElement!.source!;
+}
+
+/// Instances of [List]s that are used as "not yet computed" values, they
+/// must be not `null`, and not identical to `const <T>[]`.
+class _Sentinel {
+  static final List<ClassElement> classElement = List.unmodifiable([]);
+  static final List<ConstructorElement> constructorElement =
+      List.unmodifiable([]);
+  static final List<ConstructorInitializer> constructorInitializer =
+      List.unmodifiable([]);
+  static final List<ElementAnnotation> elementAnnotation =
+      List.unmodifiable([]);
+  static final List<ExportElement> exportElement = List.unmodifiable([]);
+  static final List<ExtensionElement> extensionElement = List.unmodifiable([]);
+  static final List<FieldElement> fieldElement = List.unmodifiable([]);
+  static final List<FunctionElement> functionElement = List.unmodifiable([]);
+  @Deprecated('Use TypeAliasElement instead')
+  static final List<FunctionTypeAliasElement> functionTypeAliasElement =
+      List.unmodifiable([]);
+  static final List<ImportElement> importElement = List.unmodifiable([]);
+  static final List<InterfaceType> interfaceType = List.unmodifiable([]);
+  static final List<MethodElement> methodElement = List.unmodifiable([]);
+  static final List<NamespaceCombinator> namespaceCombinator =
+      List.unmodifiable([]);
+  static final List<ParameterElement> parameterElement = List.unmodifiable([]);
+  static final List<PropertyAccessorElement> propertyAccessorElement =
+      List.unmodifiable([]);
+  static final List<String> string = List.unmodifiable([]);
+  static final List<TopLevelVariableElement> topLevelVariables =
+      List.unmodifiable([]);
+  static final List<TypeAliasElement> typeAliasElement = List.unmodifiable([]);
+  static final List<TypeParameterElement> typeParameterElement =
+      List.unmodifiable([]);
 }

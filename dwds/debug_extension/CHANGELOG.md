@@ -1,3 +1,29 @@
+## 1.21
+
+- Detect authentication issues and prompt accordingly.
+
+## 1.20
+
+- Return response when `dwds.startDebugging` is called.
+
+
+## 1.19
+
+- Support cross-extension communication for use with Google specific extensions.
+
+## 1.18
+
+- Depend on the latest `package:sse`.
+
+## 1.17
+
+- Depend on the latest `package:sse`.
+
+## 1.16
+
+- Depend on the latest `package:sse`.
+
+
 ## 1.15
 
 - No longer send script parsed events when skipLists are supported,

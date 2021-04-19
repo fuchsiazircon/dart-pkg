@@ -10,7 +10,7 @@ class Tag {
   static int get longestTagLength => getArgsCompletions.name.length;
 }
 
-void log(Object o, [Tag tag]) {
+void log(Object o, [Tag? tag]) {
   String safe;
 
   try {
@@ -27,12 +27,12 @@ void log(Object o, [Tag tag]) {
 
   final loggerName = startArgs.join('.');
 
-  logging.Logger(loggerName)..info(safe);
+  logging.Logger(loggerName).info(safe);
 }
 
 String helpfulToString(Object input) {
   if (input is Iterable) {
-    final items = input.map(helpfulToString).toList();
+    final items = input.cast<Object>().map(helpfulToString).toList();
 
     if (items.isEmpty) {
       return '-empty-';

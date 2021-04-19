@@ -1,743 +1,707 @@
 {
-  "configVersion": 2, 
-  "generator": "package_importer.py", 
+  "configVersion": 2,
+  "generator": "package_importer.py",
   "packages": [
     {
-      "languageVersion": "2.0", 
-      "name": "_discoveryapis_commons", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "_discoveryapis_commons",
+      "packageUri": "lib/",
       "rootUri": "./_discoveryapis_commons/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "_fe_analyzer_shared", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "_fe_analyzer_shared",
+      "packageUri": "lib/",
       "rootUri": "./_fe_analyzer_shared/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "analyzer", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "analyzer",
+      "packageUri": "lib/",
       "rootUri": "./analyzer/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "archive", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "archive",
+      "packageUri": "lib/",
       "rootUri": "./archive/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "args", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "args",
+      "packageUri": "lib/",
       "rootUri": "./args/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "async", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "async",
+      "packageUri": "lib/",
       "rootUri": "./async/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "boolean_selector", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "boolean_selector",
+      "packageUri": "lib/",
       "rootUri": "./boolean_selector/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "browser_launcher", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.2",
+      "name": "browser_launcher",
+      "packageUri": "lib/",
       "rootUri": "./browser_launcher/"
-    }, 
+    },
     {
-      "languageVersion": "2.9", 
-      "name": "build", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "build",
+      "packageUri": "lib/",
       "rootUri": "./build/"
-    }, 
+    },
     {
-      "languageVersion": "2.6", 
-      "name": "built_collection", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.6",
+      "name": "built_collection",
+      "packageUri": "lib/",
       "rootUri": "./built_collection/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "built_value", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.3",
+      "name": "built_value",
+      "packageUri": "lib/",
       "rootUri": "./built_value/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "characters", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "characters",
+      "packageUri": "lib/",
       "rootUri": "./characters/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "charcode", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "charcode",
+      "packageUri": "lib/",
       "rootUri": "./charcode/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "checked_yaml", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "checked_yaml",
+      "packageUri": "lib/",
       "rootUri": "./checked_yaml/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "cli_util", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "cli_util",
+      "packageUri": "lib/",
       "rootUri": "./cli_util/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "clock", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "clock",
+      "packageUri": "lib/",
       "rootUri": "./clock/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "code_builder", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "code_builder",
+      "packageUri": "lib/",
       "rootUri": "./code_builder/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "collection", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "collection",
+      "packageUri": "lib/",
       "rootUri": "./collection/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "completion", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "completion",
+      "packageUri": "lib/",
       "rootUri": "./completion/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "convert", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "convert",
+      "packageUri": "lib/",
       "rootUri": "./convert/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "coverage", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "coverage",
+      "packageUri": "lib/",
       "rootUri": "./coverage/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "crypto", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "crypto",
+      "packageUri": "lib/",
       "rootUri": "./crypto/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "csslib", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "csslib",
+      "packageUri": "lib/",
       "rootUri": "./csslib/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "dart2_constant", 
-      "packageUri": "lib/", 
-      "rootUri": "./dart2_constant/"
-    }, 
-    {
-      "languageVersion": "2.9", 
-      "name": "dart_style", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.11",
+      "name": "dart_style",
+      "packageUri": "lib/",
       "rootUri": "./dart_style/"
-    }, 
+    },
     {
-      "languageVersion": "2.6", 
-      "name": "dds", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "dds",
+      "packageUri": "lib/",
       "rootUri": "./dds/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "devtools", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.3",
+      "name": "devtools",
+      "packageUri": "lib/",
       "rootUri": "./devtools/"
-    }, 
+    },
     {
-      "languageVersion": "2.6", 
-      "name": "devtools_server", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.6",
+      "name": "devtools_server",
+      "packageUri": "lib/",
       "rootUri": "./devtools_server/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "devtools_shared", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.3",
+      "name": "devtools_shared",
+      "packageUri": "lib/",
       "rootUri": "./devtools_shared/"
-    }, 
+    },
     {
-      "languageVersion": "2.10", 
-      "name": "dwds", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.13",
+      "name": "dwds",
+      "packageUri": "lib/",
       "rootUri": "./dwds/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "edit_distance", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "edit_distance",
+      "packageUri": "lib/",
       "rootUri": "./edit_distance/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "fake_async", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "fake_async",
+      "packageUri": "lib/",
       "rootUri": "./fake_async/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "ffi", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "ffi",
+      "packageUri": "lib/",
       "rootUri": "./ffi/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "file", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "file",
+      "packageUri": "lib/",
       "rootUri": "./file/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "file_testing", 
-      "packageUri": "lib/", 
-      "rootUri": "./file_testing/"
-    }, 
-    {
-      "languageVersion": "2.1", 
-      "name": "fixnum", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.1",
+      "name": "fixnum",
+      "packageUri": "lib/",
       "rootUri": "./fixnum/"
-    }, 
+    },
     {
-      "languageVersion": "1.24", 
-      "name": "flutter_flux", 
-      "packageUri": "lib/", 
+      "languageVersion": "1.24",
+      "name": "flutter_flux",
+      "packageUri": "lib/",
       "rootUri": "./flutter_flux/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "flutter_image", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "flutter_image",
+      "packageUri": "lib/",
       "rootUri": "./flutter_image/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "flutter_markdown", 
-      "packageUri": "lib/", 
-      "rootUri": "./flutter_markdown/"
-    }, 
-    {
-      "languageVersion": "1.19", 
-      "name": "flutter_staggered_grid_view", 
-      "packageUri": "lib/", 
+      "languageVersion": "1.19",
+      "name": "flutter_staggered_grid_view",
+      "packageUri": "lib/",
       "rootUri": "./flutter_staggered_grid_view/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "flutter_svg", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "flutter_svg",
+      "packageUri": "lib/",
       "rootUri": "./flutter_svg/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "flutter_template_images", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.1",
+      "name": "flutter_template_images",
+      "packageUri": "lib/",
       "rootUri": "./flutter_template_images/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "gcloud", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "gcloud",
+      "packageUri": "lib/",
       "rootUri": "./gcloud/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "glob", 
-      "packageUri": "lib/", 
-      "rootUri": "./glob/"
-    }, 
-    {
-      "languageVersion": "2.0", 
-      "name": "googleapis", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "googleapis",
+      "packageUri": "lib/",
       "rootUri": "./googleapis/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "googleapis_auth", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.1",
+      "name": "googleapis_auth",
+      "packageUri": "lib/",
       "rootUri": "./googleapis_auth/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "grpc", 
-      "packageUri": "lib/", 
-      "rootUri": "./grpc/"
-    }, 
+      "languageVersion": "2.12",
+      "name": "glob",
+      "packageUri": "lib/",
+      "rootUri": "./glob/"
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "html", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "html",
+      "packageUri": "lib/",
       "rootUri": "./html/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "html_unescape", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.1",
+      "name": "html_unescape",
+      "packageUri": "lib/",
       "rootUri": "./html_unescape/"
-    }, 
+    },
     {
-      "languageVersion": "2.4", 
-      "name": "http", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "http",
+      "packageUri": "lib/",
       "rootUri": "./http/"
-    }, 
+    },
     {
-      "languageVersion": "2.5", 
-      "name": "http2", 
-      "packageUri": "lib/", 
-      "rootUri": "./http2/"
-    }, 
-    {
-      "languageVersion": "2.1", 
-      "name": "http_multi_server", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "http_multi_server",
+      "packageUri": "lib/",
       "rootUri": "./http_multi_server/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "http_parser", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "http_parser",
+      "packageUri": "lib/",
       "rootUri": "./http_parser/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "image", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "image",
+      "packageUri": "lib/",
       "rootUri": "./image/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "intl", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "intl",
+      "packageUri": "lib/",
       "rootUri": "./intl/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "io", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "io",
+      "packageUri": "lib/",
       "rootUri": "./io/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "js", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "js",
+      "packageUri": "lib/",
       "rootUri": "./js/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "json_annotation", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "json_annotation",
+      "packageUri": "lib/",
       "rootUri": "./json_annotation/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "json_rpc_2", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.2",
+      "name": "json_rpc_2",
+      "packageUri": "lib/",
       "rootUri": "./json_rpc_2/"
-    }, 
+    },
     {
-      "languageVersion": "1.8", 
-      "name": "json_schema", 
-      "packageUri": "lib/", 
+      "languageVersion": "1.8",
+      "name": "json_schema",
+      "packageUri": "lib/",
       "rootUri": "./json_schema/"
-    }, 
+    },
     {
-      "languageVersion": "1.0", 
-      "name": "lists", 
-      "packageUri": "lib/", 
+      "languageVersion": "1.0",
+      "name": "lists",
+      "packageUri": "lib/",
       "rootUri": "./lists/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "logging", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "logging",
+      "packageUri": "lib/",
       "rootUri": "./logging/"
-    }, 
+    },
     {
-      "languageVersion": "2.6", 
-      "name": "markdown", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "markdown",
+      "packageUri": "lib/",
       "rootUri": "./markdown/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "matcher", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "matcher",
+      "packageUri": "lib/",
       "rootUri": "./matcher/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "meta", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "meta",
+      "packageUri": "lib/",
       "rootUri": "./meta/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "mime", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "mime",
+      "packageUri": "lib/",
       "rootUri": "./mime/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "mockito", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "mockito",
+      "packageUri": "lib/",
       "rootUri": "./mockito/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "multicast_dns", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "multicast_dns",
+      "packageUri": "lib/",
       "rootUri": "./multicast_dns/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "mustache_template", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "mustache_template",
+      "packageUri": "lib/",
       "rootUri": "./mustache_template/"
-    }, 
+    },
     {
-      "languageVersion": "2.8", 
-      "name": "native_stack_traces", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "native_stack_traces",
+      "packageUri": "lib/",
       "rootUri": "./native_stack_traces/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "nested", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "nested",
+      "packageUri": "lib/",
       "rootUri": "./nested/"
-    }, 
+    },
     {
-      "languageVersion": "1.24", 
-      "name": "node_preamble", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "node_preamble",
+      "packageUri": "lib/",
       "rootUri": "./node_preamble/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "package_config", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "package_config",
+      "packageUri": "lib/",
       "rootUri": "./package_config/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "path", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "path",
+      "packageUri": "lib/",
       "rootUri": "./path/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "path_drawing", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "path_drawing",
+      "packageUri": "lib/",
       "rootUri": "./path_drawing/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "path_parsing", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "path_parsing",
+      "packageUri": "lib/",
       "rootUri": "./path_parsing/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "pedantic", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "pedantic",
+      "packageUri": "lib/",
       "rootUri": "./pedantic/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "petitparser", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "petitparser",
+      "packageUri": "lib/",
       "rootUri": "./petitparser/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "platform", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "platform",
+      "packageUri": "lib/",
       "rootUri": "./platform/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "pool", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "pool",
+      "packageUri": "lib/",
       "rootUri": "./pool/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "process", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "process",
+      "packageUri": "lib/",
       "rootUri": "./process/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "protobuf", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "protobuf",
+      "packageUri": "lib/",
       "rootUri": "./protobuf/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "protoc_plugin", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "protoc_plugin",
+      "packageUri": "lib/",
       "rootUri": "./protoc_plugin/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "provider", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "provider",
+      "packageUri": "lib/",
       "rootUri": "./provider/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "pub_semver", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "pub_semver",
+      "packageUri": "lib/",
       "rootUri": "./pub_semver/"
-    }, 
+    },
     {
-      "languageVersion": "2.7", 
-      "name": "pubspec_parse", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.7",
+      "name": "pubspec_parse",
+      "packageUri": "lib/",
       "rootUri": "./pubspec_parse/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "quiver", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "quiver",
+      "packageUri": "lib/",
       "rootUri": "./quiver/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "retry", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "retry",
+      "packageUri": "lib/",
       "rootUri": "./retry/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "shelf", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "shelf",
+      "packageUri": "lib/",
       "rootUri": "./shelf/"
-    }, 
+    },
     {
-      "languageVersion": "2.8", 
-      "name": "shelf_packages_handler", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "shelf_packages_handler",
+      "packageUri": "lib/",
       "rootUri": "./shelf_packages_handler/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "shelf_proxy", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "shelf_proxy",
+      "packageUri": "lib/",
       "rootUri": "./shelf_proxy/"
-    }, 
+    },
     {
-      "languageVersion": "2.3", 
-      "name": "shelf_static", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "shelf_static",
+      "packageUri": "lib/",
       "rootUri": "./shelf_static/"
-    }, 
+    },
     {
-      "languageVersion": "2.1", 
-      "name": "shelf_web_socket", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "shelf_web_socket",
+      "packageUri": "lib/",
       "rootUri": "./shelf_web_socket/"
-    }, 
+    },
     {
-      "languageVersion": "2.10", 
-      "name": "source_gen", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.11",
+      "name": "source_gen",
+      "packageUri": "lib/",
       "rootUri": "./source_gen/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "source_map_stack_trace", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "source_map_stack_trace",
+      "packageUri": "lib/",
       "rootUri": "./source_map_stack_trace/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "source_maps", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "source_maps",
+      "packageUri": "lib/",
       "rootUri": "./source_maps/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "source_span", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "source_span",
+      "packageUri": "lib/",
       "rootUri": "./source_span/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "sse", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.2",
+      "name": "sse",
+      "packageUri": "lib/",
       "rootUri": "./sse/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "stack_trace", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "stack_trace",
+      "packageUri": "lib/",
       "rootUri": "./stack_trace/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "stream_channel", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "stream_channel",
+      "packageUri": "lib/",
       "rootUri": "./stream_channel/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "string_scanner", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "string_scanner",
+      "packageUri": "lib/",
       "rootUri": "./string_scanner/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "strings", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.2",
+      "name": "strings",
+      "packageUri": "lib/",
       "rootUri": "./strings/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "sync_http", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "sync_http",
+      "packageUri": "lib/",
       "rootUri": "./sync_http/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "term_glyph", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "term_glyph",
+      "packageUri": "lib/",
       "rootUri": "./term_glyph/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "test", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "test",
+      "packageUri": "lib/",
       "rootUri": "./test/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "test_api", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "test_api",
+      "packageUri": "lib/",
       "rootUri": "./test_api/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "test_core", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "test_core",
+      "packageUri": "lib/",
       "rootUri": "./test_core/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "tuple", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.0",
+      "name": "tuple",
+      "packageUri": "lib/",
       "rootUri": "./tuple/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "typed_data", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "typed_data",
+      "packageUri": "lib/",
       "rootUri": "./typed_data/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "unicode", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.2",
+      "name": "unicode",
+      "packageUri": "lib/",
       "rootUri": "./unicode/"
-    }, 
+    },
     {
-      "languageVersion": "2.2", 
-      "name": "usage", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "usage",
+      "packageUri": "lib/",
       "rootUri": "./usage/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "uuid", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "uuid",
+      "packageUri": "lib/",
       "rootUri": "./uuid/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "vector_math", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "vector_math",
+      "packageUri": "lib/",
       "rootUri": "./vector_math/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "vm_service", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "vm_service",
+      "packageUri": "lib/",
       "rootUri": "./vm_service/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "vm_service_client", 
-      "packageUri": "lib/", 
-      "rootUri": "./vm_service_client/"
-    }, 
-    {
-      "languageVersion": "2.8", 
-      "name": "vm_snapshot_analysis", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.8",
+      "name": "vm_snapshot_analysis",
+      "packageUri": "lib/",
       "rootUri": "./vm_snapshot_analysis/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "watcher", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "watcher",
+      "packageUri": "lib/",
       "rootUri": "./watcher/"
-    }, 
+    },
     {
-      "languageVersion": "2.10", 
-      "name": "web_socket_channel", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "web_socket_channel",
+      "packageUri": "lib/",
       "rootUri": "./web_socket_channel/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "webdriver", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "webdriver",
+      "packageUri": "lib/",
       "rootUri": "./webdriver/"
-    }, 
+    },
     {
-      "languageVersion": "2.0", 
-      "name": "webkit_inspection_protocol", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "webkit_inspection_protocol",
+      "packageUri": "lib/",
       "rootUri": "./webkit_inspection_protocol/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "webview_flutter", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "webview_flutter",
+      "packageUri": "lib/",
       "rootUri": "./webview_flutter/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "xml", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "xml",
+      "packageUri": "lib/",
       "rootUri": "./xml/"
-    }, 
+    },
     {
-      "languageVersion": "2.12", 
-      "name": "yaml", 
-      "packageUri": "lib/", 
+      "languageVersion": "2.12",
+      "name": "yaml",
+      "packageUri": "lib/",
       "rootUri": "./yaml/"
     }
   ]

@@ -11,7 +11,7 @@ dart_library("googleapis") {
 
   deps = [
     "//third_party/dart-pkg/pub/http",
-    "//third_party/dart-pkg/pub/_discoveryapis_commons",
+    "//third_party/dart-pkg/pub2/_discoveryapis_commons",
   ]
 
   sources = [

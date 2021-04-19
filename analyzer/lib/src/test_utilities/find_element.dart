@@ -13,13 +13,13 @@ class FindElement extends _FindElementBase {
   FindElement(this.unit);
 
   @override
-  CompilationUnitElement get unitElement => unit.declaredElement;
+  CompilationUnitElement get unitElement => unit.declaredElement!;
 
   ExportElement export(String targetUri) {
-    ExportElement result;
+    ExportElement? result;
 
     for (var export in unitElement.library.exports) {
-      var exportedUri = export.exportedLibrary.source.uri.toString();
+      var exportedUri = export.exportedLibrary?.source.uri.toString();
       if (exportedUri == targetUri) {
         if (result != null) {
           throw StateError('Not unique: $targetUri');
@@ -47,16 +47,17 @@ class FindElement extends _FindElementBase {
     throw StateError('Not found: $name');
   }
 
-  ImportElement import(String targetUri) {
-    ImportElement importElement;
+  ImportElement import(String targetUri, {bool mustBeUnique = true}) {
+    ImportElement? importElement;
 
     for (var import in unitElement.library.imports) {
-      var importedUri = import.importedLibrary.source.uri.toString();
+      var importedUri = import.importedLibrary?.source.uri.toString();
       if (importedUri == targetUri) {
-        if (importElement != null) {
+        if (importElement == null) {
+          importElement = import;
+        } else if (mustBeUnique) {
           throw StateError('Not unique: $targetUri');
         }
-        importElement = import;
       }
     }
 
@@ -66,13 +67,37 @@ class FindElement extends _FindElementBase {
     throw StateError('Not found: $targetUri');
   }
 
-  ImportFindElement importFind(String targetUri) {
-    var import = this.import(targetUri);
+  ImportFindElement importFind(String targetUri, {bool mustBeUnique = true}) {
+    var import = this.import(targetUri, mustBeUnique: mustBeUnique);
     return ImportFindElement(import);
   }
 
+  LabelElement label(String name) {
+    LabelElement? result;
+
+    void updateResult(Element element) {
+      if (element is LabelElement && element.name == name) {
+        if (result != null) {
+          throw StateError('Not unique: $name');
+        }
+        result = element;
+      }
+    }
+
+    unit.accept(FunctionAstVisitor(
+      label: (node) {
+        updateResult(node.label.staticElement!);
+      },
+    ));
+
+    if (result == null) {
+      throw StateError('Not found: $name');
+    }
+    return result!;
+  }
+
   FunctionElement localFunction(String name) {
-    FunctionElement result;
+    FunctionElement? result;
 
     unit.accept(FunctionAstVisitor(
       functionDeclarationStatement: (node) {
@@ -89,11 +114,11 @@ class FindElement extends _FindElementBase {
     if (result == null) {
       throw StateError('Not found: $name');
     }
-    return result;
+    return result!;
   }
 
   LocalVariableElement localVar(String name) {
-    LocalVariableElement result;
+    LocalVariableElement? result;
 
     void updateResult(Element element) {
       if (element is LocalVariableElement && element.name == name) {
@@ -106,26 +131,27 @@ class FindElement extends _FindElementBase {
 
     unit.accept(FunctionAstVisitor(
       declaredIdentifier: (node) {
-        updateResult(node.declaredElement);
+        updateResult(node.declaredElement!);
       },
       simpleIdentifier: (node) {
         if (node.parent is CatchClause) {
-          updateResult(node.staticElement);
+          updateResult(node.staticElement!);
         }
       },
       variableDeclaration: (node) {
-        updateResult(node.declaredElement);
+        updateResult(node.declaredElement!);
       },
     ));
 
     if (result == null) {
       throw StateError('Not found: $name');
     }
-    return result;
+    return result!;
   }
 
+  @override
   ParameterElement parameter(String name) {
-    ParameterElement result;
+    ParameterElement? result;
 
     void findIn(List<ParameterElement> parameters) {
       for (var parameter in parameters) {
@@ -147,8 +173,11 @@ class FindElement extends _FindElementBase {
     findInExecutables(unitElement.accessors);
     findInExecutables(unitElement.functions);
 
-    for (var function in unitElement.functionTypeAliases) {
-      findIn(function.function.parameters);
+    for (var alias in unitElement.typeAliases) {
+      var aliasedElement = alias.aliasedElement;
+      if (aliasedElement is GenericFunctionTypeElement) {
+        findIn(aliasedElement.parameters);
+      }
     }
 
     for (var extension_ in unitElement.extensions) {
@@ -171,30 +200,53 @@ class FindElement extends _FindElementBase {
     unit.accept(
       FunctionAstVisitor(functionExpression: (node, local) {
         if (local) {
-          var functionElement = node.declaredElement;
+          var functionElement = node.declaredElement!;
           findIn(functionElement.parameters);
         }
       }),
     );
 
     if (result != null) {
-      return result;
+      return result!;
     }
     throw StateError('Not found: $name');
+  }
+
+  CompilationUnitElement part(String targetUri) {
+    CompilationUnitElement? partElement;
+
+    for (var part in unitElement.library.parts) {
+      if (part.uri == targetUri) {
+        if (partElement != null) {
+          throw StateError('Not unique: $targetUri');
+        }
+        partElement = part;
+      }
+    }
+
+    if (partElement != null) {
+      return partElement;
+    }
+    throw StateError('Not found: $targetUri');
+  }
+
+  PartFindElement partFind(String targetUri) {
+    var part = this.part(targetUri);
+    return PartFindElement(part);
   }
 
   PrefixElement prefix(String name) {
     for (var import_ in unitElement.library.imports) {
       var prefix = import_.prefix;
       if (prefix?.name == name) {
-        return prefix;
+        return prefix!;
       }
     }
     throw StateError('Not found: $name');
   }
 
   TypeParameterElement typeParameter(String name) {
-    TypeParameterElement result;
+    TypeParameterElement? result;
 
     void findIn(List<TypeParameterElement> typeParameters) {
       for (var typeParameter in typeParameters) {
@@ -218,9 +270,13 @@ class FindElement extends _FindElementBase {
       findIn(type.typeParameters);
     }
 
-    for (var type in unitElement.functionTypeAliases) {
-      findIn(type.typeParameters);
-      findIn(type.function.typeParameters);
+    for (var alias in unitElement.typeAliases) {
+      findIn(alias.typeParameters);
+
+      var aliasedElement = alias.aliasedElement;
+      if (aliasedElement is GenericFunctionTypeElement) {
+        findIn(aliasedElement.typeParameters);
+      }
     }
 
     for (var class_ in unitElement.types) {
@@ -232,7 +288,7 @@ class FindElement extends _FindElementBase {
     }
 
     if (result != null) {
-      return result;
+      return result!;
     }
     throw StateError('Not found: $name');
   }
@@ -244,14 +300,21 @@ class ImportFindElement extends _FindElementBase {
 
   ImportFindElement(this.import);
 
-  LibraryElement get importedLibrary => import.importedLibrary;
+  LibraryElement get importedLibrary => import.importedLibrary!;
 
-  PrefixElement get prefix => import.prefix;
+  PrefixElement? get prefix => import.prefix;
 
   @override
   CompilationUnitElement get unitElement {
     return importedLibrary.definingCompilationUnit;
   }
+}
+
+class PartFindElement extends _FindElementBase {
+  @override
+  final CompilationUnitElement unitElement;
+
+  PartFindElement(this.unitElement);
 }
 
 abstract class _FindElementBase {
@@ -280,9 +343,9 @@ abstract class _FindElementBase {
     throw StateError('Not found: $name');
   }
 
-  ConstructorElement constructor(String name, {String of}) {
+  ConstructorElement constructor(String name, {String? of}) {
     assert(name != '');
-    ConstructorElement result;
+    ConstructorElement? result;
     for (var class_ in unitElement.types) {
       if (of == null || class_.name == of) {
         for (var constructor in class_.constructors) {
@@ -319,8 +382,8 @@ abstract class _FindElementBase {
     throw StateError('Not found: $name');
   }
 
-  FieldElement field(String name, {String of}) {
-    FieldElement result;
+  FieldElement field(String name, {String? of}) {
+    FieldElement? result;
 
     void findIn(List<FieldElement> fields) {
       for (var field in fields) {
@@ -362,22 +425,13 @@ abstract class _FindElementBase {
     }
 
     if (result != null) {
-      return result;
+      return result!;
     }
     throw StateError('Not found: $name');
   }
 
-  FunctionTypeAliasElement functionTypeAlias(String name) {
-    for (var element in unitElement.functionTypeAliases) {
-      if (element.name == name) {
-        return element;
-      }
-    }
-    throw StateError('Not found: $name');
-  }
-
-  PropertyAccessorElement getter(String name, {String of}) {
-    PropertyAccessorElement result;
+  PropertyAccessorElement getter(String name, {String? of}) {
+    PropertyAccessorElement? result;
 
     void findIn(List<PropertyAccessorElement> accessors) {
       for (var accessor in accessors) {
@@ -419,13 +473,13 @@ abstract class _FindElementBase {
     }
 
     if (result != null) {
-      return result;
+      return result!;
     }
     throw StateError('Not found: $name');
   }
 
-  MethodElement method(String name, {String of}) {
-    MethodElement result;
+  MethodElement method(String name, {String? of}) {
+    MethodElement? result;
 
     void findIn(List<MethodElement> methods) {
       for (var method in methods) {
@@ -460,7 +514,7 @@ abstract class _FindElementBase {
     }
 
     if (result != null) {
-      return result;
+      return result!;
     }
     throw StateError('Not found: $name');
   }
@@ -474,8 +528,30 @@ abstract class _FindElementBase {
     throw StateError('Not found: $name');
   }
 
-  PropertyAccessorElement setter(String name, {String of}) {
-    PropertyAccessorElement result;
+  ParameterElement parameter(String name) {
+    ParameterElement? result;
+
+    for (var class_ in unitElement.types) {
+      for (var constructor in class_.constructors) {
+        for (var parameter in constructor.parameters) {
+          if (parameter.name == name) {
+            if (result != null) {
+              throw StateError('Not unique: $name');
+            }
+            result = parameter;
+          }
+        }
+      }
+    }
+
+    if (result != null) {
+      return result;
+    }
+    throw StateError('Not found: $name');
+  }
+
+  PropertyAccessorElement setter(String name, {String? of}) {
+    PropertyAccessorElement? result;
 
     void findIn(List<PropertyAccessorElement> accessors) {
       for (var accessor in accessors) {
@@ -510,7 +586,7 @@ abstract class _FindElementBase {
     }
 
     if (result != null) {
-      return result;
+      return result!;
     }
     throw StateError('Not found: $name');
   }
@@ -525,11 +601,11 @@ abstract class _FindElementBase {
   }
 
   PropertyAccessorElement topGet(String name) {
-    return topVar(name).getter;
+    return topVar(name).getter!;
   }
 
   PropertyAccessorElement topSet(String name) {
-    return topVar(name).setter;
+    return topVar(name).setter!;
   }
 
   TopLevelVariableElement topVar(String name) {
@@ -541,7 +617,16 @@ abstract class _FindElementBase {
     throw StateError('Not found: $name');
   }
 
+  TypeAliasElement typeAlias(String name) {
+    for (var element in unitElement.typeAliases) {
+      if (element.name == name) {
+        return element;
+      }
+    }
+    throw StateError('Not found: $name');
+  }
+
   ConstructorElement unnamedConstructor(String name) {
-    return class_(name).unnamedConstructor;
+    return class_(name).unnamedConstructor!;
   }
 }

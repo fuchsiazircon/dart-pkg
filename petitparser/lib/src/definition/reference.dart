@@ -5,19 +5,19 @@ import '../context/result.dart';
 import '../core/parser.dart';
 
 @immutable
-class Reference extends Parser {
-  final Function function;
-  final List<Object> arguments;
-
+class Reference<R> extends Parser<R> {
   Reference(this.function, this.arguments);
 
-  Parser resolve() => Function.apply(function, arguments);
+  final Function function;
+  final List arguments;
+
+  Parser<R> resolve() => Function.apply(function, arguments);
 
   @override
   bool operator ==(Object other) {
     if (other is Reference) {
-      if (other.function != function ||
-          other.arguments.length != arguments.length) {
+      if (function != other.function ||
+          arguments.length != other.arguments.length) {
         return false;
       }
       for (var i = 0; i < arguments.length; i++) {
@@ -40,7 +40,7 @@ class Reference extends Parser {
   }
 
   @override
-  Result parseOn(Context context) =>
+  Result<R> parseOn(Context context) =>
       throw UnsupportedError('References cannot be parsed.');
 
   @override
@@ -51,5 +51,5 @@ class Reference extends Parser {
   int get hashCode => function.hashCode;
 
   @override
-  Reference copy() => throw UnsupportedError('References cannot be copied.');
+  Reference<R> copy() => throw UnsupportedError('References cannot be copied.');
 }

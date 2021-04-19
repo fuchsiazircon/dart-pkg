@@ -1,3 +1,12 @@
+# 2.0.0
+
+- Stable null safety release.
+
+# 2.0.0-nullsafety.0
+
+- Migrate to null safety.
+- `Version.primary` now throws `StateError` if the `versions` argument is empty.
+
 # 1.4.4
 
 - Fix a bug of `VersionRange.union` where ranges bounded at infinity would get

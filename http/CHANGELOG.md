@@ -1,3 +1,21 @@
+## 0.13.1
+
+* Fix code samples in `README` to pass a `Uri` instance.
+
+## 0.13.0
+
+* Stable null safety release.
+
+## 0.13.0-nullsafety.0
+
+* Migrate to null safety.
+* Add `const` constructor to `ByteStream`.
+* Migrate `BrowserClient` from `blob` to `arraybuffer`.
+* **Breaking** All APIs which previously allowed a `String` or `Uri` to be
+  passed now require a `Uri`.
+* **Breaking** Added a `body` and `encoding` argument to `Client.delete`. This
+  is only breaking for implementations which override that method.
+
 ## 0.12.2
 
 * Fix error handler callback type for response stream errors to avoid masking

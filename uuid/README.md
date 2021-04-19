@@ -1,6 +1,7 @@
 **Version 3.0.x has breaking changes, please review changelog and documentation.**
+**UuidValue is still Experimental and the API for it is in flux, please pay attention to changelogs and versions.**
 
-![Build Status](https://github.com/Daegalus/dart-uuid/workflows/Dart/badge.svg?branch=nullsafety&event=push)
+[![Build Status](https://github.com/Daegalus/dart-uuid/workflows/Dart/badge.svg?branch=nullsafety&event=push)](https://github.com/Daegalus/dart-uuid/actions)
 
 # uuid
 
@@ -31,7 +32,7 @@ pub.dartlang.org: (you can use 'any' instead of a version if you just want the l
 
 ```yaml
 dependencies:
-  uuid: 3.0.1
+  uuid: 3.0.4
 ```
 
 ```dart
@@ -273,7 +274,9 @@ print(uuidValue) -> // -> 'c74a196f-f19d-5ea9-bffd-a2742432fc9c'
 uuidValue.toBytes() -> // -> [...]
 ```
 
-### uuid.parse(String uuid, {List<int> buffer: null, int offset: 0}) -> List<int>
+### uuid.parse(String uuid, {List<int> buffer: null, int offset: 0, bool validate: true, ValidationMode validationMode: ValidationMode.strictRFC4122}) -> List<int>
+
+### uuid.parseAsByteList(String uuid, {List<int> buffer: null, int offset: 0, bool validate: true, ValidationMode validationMode: ValidationMode.strictRFC4122}) -> Uint8List
 
 ### uuid.unparse(List<int> buffer, {int offset: 0}) -> String
 
@@ -282,6 +285,7 @@ Parse and unparse UUIDs
 * `id` - (String) UUID(-like) string
 * `buffer` - (List) Array or buffer where UUID bytes are to be written. Default: A new Array or Buffer is used
 * `offset` - (Int | Number) Starting index in `buffer` at which to begin writing. Default: 0
+* `validate` - (bool, default: true) Allows you to disable UUID validation, mostly useful for Microsoft GUID nonsense.
 
 **Throws**: 
 parse() -> FormatException - when not a valid UUID

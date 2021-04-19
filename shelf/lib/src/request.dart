@@ -54,13 +54,13 @@ class Request extends Message {
   /// The callback wrapper for hijacking this request.
   ///
   /// This will be `null` if this request can't be hijacked.
-  final _OnHijack _onHijack;
+  final _OnHijack? _onHijack;
 
   /// Whether this request can be hijacked.
   ///
   /// This will be `false` either if the adapter doesn't support hijacking, or
   /// if the request has already been hijacked.
-  bool get canHijack => _onHijack != null && !_onHijack.called;
+  bool get canHijack => _onHijack != null && !_onHijack!.called;
 
   /// If this is non-`null` and the requested resource hasn't been modified
   /// since this date and time, the server should return a 304 Not Modified
@@ -71,14 +71,14 @@ class Request extends Message {
   ///
   /// Throws [FormatException], if incoming HTTP request has an invalid
   /// If-Modified-Since header.
-  DateTime get ifModifiedSince {
+  DateTime? get ifModifiedSince {
     if (_ifModifiedSinceCache != null) return _ifModifiedSinceCache;
     if (!headers.containsKey('if-modified-since')) return null;
-    _ifModifiedSinceCache = parseHttpDate(headers['if-modified-since']);
+    _ifModifiedSinceCache = parseHttpDate(headers['if-modified-since']!);
     return _ifModifiedSinceCache;
   }
 
-  DateTime _ifModifiedSinceCache;
+  DateTime? _ifModifiedSinceCache;
 
   /// Creates a new [Request].
   ///
@@ -97,6 +97,8 @@ class Request extends Message {
   /// If [encoding] is passed, the "encoding" field of the Content-Type header
   /// in [headers] will be set appropriately. If there is no existing
   /// Content-Type header, it will be set to "application/octet-stream".
+  /// [headers] must contain values that are either `String` or `List<String>`.
+  /// An empty list will cause the header to be omitted.
   ///
   /// The default value for [protocolVersion] is '1.1'.
   ///
@@ -124,16 +126,18 @@ class Request extends Message {
   ///
   /// See also [hijack].
   // TODO(kevmoo) finish documenting the rest of the arguments.
-  Request(String method, Uri requestedUri,
-      {String protocolVersion,
-      Map<String, /* String | List<String> */ Object> headers,
-      String handlerPath,
-      Uri url,
-      body,
-      Encoding encoding,
-      Map<String, Object> context,
-      void Function(void Function(StreamChannel<List<int>>)) onHijack})
-      : this._(method, requestedUri,
+  Request(
+    String method,
+    Uri requestedUri, {
+    String? protocolVersion,
+    Map<String, /* String | List<String> */ Object>? headers,
+    String? handlerPath,
+    Uri? url,
+    body,
+    Encoding? encoding,
+    Map<String, Object>? context,
+    void Function(void Function(StreamChannel<List<int>>))? onHijack,
+  }) : this._(method, requestedUri,
             protocolVersion: protocolVersion,
             headers: headers,
             url: url,
@@ -149,16 +153,18 @@ class Request extends Message {
   /// Any [Request] created by calling [change] will pass [_onHijack] from the
   /// source [Request] to ensure that [hijack] can only be called once, even
   /// from a changed [Request].
-  Request._(this.method, this.requestedUri,
-      {String protocolVersion,
-      Map<String, /* String | List<String> */ Object> headers,
-      String handlerPath,
-      Uri url,
-      body,
-      Encoding encoding,
-      Map<String, Object> context,
-      _OnHijack onHijack})
-      : protocolVersion = protocolVersion ?? '1.1',
+  Request._(
+    this.method,
+    this.requestedUri, {
+    String? protocolVersion,
+    Map<String, /* String | List<String> */ Object>? headers,
+    String? handlerPath,
+    Uri? url,
+    body,
+    Encoding? encoding,
+    Map<String, Object>? context,
+    _OnHijack? onHijack,
+  })  : protocolVersion = protocolVersion ?? '1.1',
         url = _computeUrl(requestedUri, handlerPath, url),
         handlerPath = _computeHandlerPath(requestedUri, handlerPath, url),
         _onHijack = onHijack,
@@ -210,7 +216,13 @@ class Request extends Message {
   /// New key-value pairs in [context] and [headers] will be added to the copied
   /// [Request]. If [context] or [headers] includes a key that already exists,
   /// the key-value pair will replace the corresponding entry in the copied
-  /// [Request]. All other context and header values from the [Request] will be
+  /// [Request]. If [context] or [headers] contains a `null` value the
+  /// corresponding `key` will be removed if it exists, otherwise the `null`
+  /// value will be ignored.
+  /// For [headers] a value which is an empty list will also cause the
+  /// corresponding key to be removed.
+  ///
+  /// All other context and header values from the [Request] will be
   /// included in the copied [Request] unchanged.
   ///
   /// [body] is the request body. It may be either a [String], a [List<int>], a
@@ -229,13 +241,14 @@ class Request extends Message {
   ///     print(request.handlerPath); // => /static/dir/
   ///     print(request.url);        // => file.html
   @override
-  Request change(
-      {Map<String, /* String | List<String> */ Object> headers,
-      Map<String, Object> context,
-      String path,
-      body}) {
-    final headersAll = updateMap(this.headersAll, expandToHeadersAll(headers));
-    context = updateMap(this.context, context);
+  Request change({
+    Map<String, /* String | List<String> */ Object?>? headers,
+    Map<String, Object?>? context,
+    String? path,
+    body,
+  }) {
+    final headersAll = updateHeaders(this.headersAll, headers);
+    final newContext = updateMap<String, Object>(this.context, context);
 
     body ??= extractBody(this);
 
@@ -247,7 +260,7 @@ class Request extends Message {
         headers: headersAll,
         handlerPath: handlerPath,
         body: body,
-        context: context,
+        context: newContext,
         onHijack: _onHijack);
   }
 
@@ -262,12 +275,12 @@ class Request extends Message {
   /// hijacking, such as the `dart:io` adapter. In addition, a given request may
   /// only be hijacked once. [canHijack] can be used to detect whether this
   /// request can be hijacked.
-  void hijack(void Function(StreamChannel<List<int>>) callback) {
+  Never hijack(void Function(StreamChannel<List<int>>) callback) {
     if (_onHijack == null) {
       throw StateError("This request can't be hijacked.");
     }
 
-    _onHijack.run(callback);
+    _onHijack!.run(callback);
 
     throw const HijackException();
   }
@@ -295,7 +308,7 @@ class _OnHijack {
 ///
 /// If [url] is `null`, the value is inferred from [requestedUri] and
 /// [handlerPath] if available. Otherwise [url] is returned.
-Uri _computeUrl(Uri requestedUri, String handlerPath, Uri url) {
+Uri _computeUrl(Uri requestedUri, String? handlerPath, Uri? url) {
   if (handlerPath != null &&
       handlerPath != requestedUri.path &&
       !handlerPath.endsWith('/')) {
@@ -345,7 +358,7 @@ Uri _computeUrl(Uri requestedUri, String handlerPath, Uri url) {
 ///
 /// If [handlerPath] is `null`, the value is inferred from [requestedUri] and
 /// [url] if available. Otherwise [handlerPath] is returned.
-String _computeHandlerPath(Uri requestedUri, String handlerPath, Uri url) {
+String _computeHandlerPath(Uri requestedUri, String? handlerPath, Uri? url) {
   if (handlerPath != null &&
       handlerPath != requestedUri.path &&
       !handlerPath.endsWith('/')) {

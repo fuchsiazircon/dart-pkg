@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- Stable null safe version of package.
+
+## 0.4.0-nullsafety
+
+- Unstable null safe version of package.
+
+## 0.3.8
+
+- Support columns when present in line number programs.
+
 ## 0.3.7
 
 - Added buildId accessor for retrieving GNU build IDs from DWARF files that

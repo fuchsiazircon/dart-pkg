@@ -1,7 +1,6 @@
 ## Web Server Middleware for Dart
 
-[![Build Status](https://travis-ci.org/dart-lang/shelf.svg?branch=master)](https://travis-ci.org/dart-lang/shelf)
-[![Coverage Status](https://coveralls.io/repos/dart-lang/shelf/badge.svg?branch=master)](https://coveralls.io/r/dart-lang/shelf)
+[![CI](https://github.com/dart-lang/shelf/workflows/CI/badge.svg?branch=master)](https://github.com/dart-lang/shelf/actions?query=workflow%3ACI+branch%3Amaster)
 
 ## Introduction
 
@@ -22,17 +21,16 @@ See `example/example.dart`
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as io;
 
-void main() {
+Future<void> main() async {
   var handler = const shelf.Pipeline().addMiddleware(shelf.logRequests())
       .addHandler(_echoRequest);
 
-  io.serve(handler, 'localhost', 8080).then((server) {
-    print('Serving at http://${server.address.host}:${server.port}');
-  });
+  var server = await io.serve(handler, 'localhost', 8080);
+  print('Serving at http://${server.address.host}:${server.port}');
 }
 
 shelf.Response _echoRequest(shelf.Request request) {
-  return new shelf.Response.ok('Request for "${request.url}"');
+  return shelf.Response.ok('Request for "${request.url}"');
 }
 ```
 
@@ -80,7 +78,7 @@ routing correctly. This can be easily accomplished using
 // In an imaginary routing middleware...
 var component = request.url.pathComponents.first;
 var handler = _handlers[component];
-if (handler == null) return new Response.notFound(null);
+if (handler == null) return Response.notFound(null);
 
 // Create a new request just like this one but with whatever URL comes after
 // [component] instead.
@@ -122,9 +120,12 @@ to capture only errors that would otherwise be top-leveled:
 /// If [this] is called in a non-root error zone, it will just run [callback]
 /// and return the result. Otherwise, it will capture any errors using
 /// [runZoned] and pass them to [onError].
-catchTopLevelErrors(callback(), void onError(error, StackTrace stackTrace)) {
-  if (Zone.current.inSameErrorZone(Zone.ROOT)) {
-    return runZoned(callback, onError: onError);
+void catchTopLevelErrors(
+  void Function() callback,
+  void Function(Object error, StackTrace stackTrace) onError,
+) {
+  if (Zone.current.inSameErrorZone(Zone.root)) {
+    return runZonedGuarded(callback, onError);
   } else {
     return callback();
   }
@@ -139,18 +140,18 @@ An adapter that knows its own URL should provide an implementation of the
 ### Request Requirements
 
 When implementing an adapter, some rules must be followed. The adapter must not
-pass the `url` or `handlerPath` parameters to [new shelf.Request][]; it should
+pass the `url` or `handlerPath` parameters to [shelf.Request][]; it should
 only pass `requestedUri`. If it passes the `context` parameter, all keys must
 begin with the adapter's package name followed by a period. If multiple headers
 with the same name are received, the adapter must collapse them into a single
 header separated by commas as per [RFC 2616 section 4.2][].
 
-[new shelf.Request]: https://pub.dev/documentation/shelf/latest/shelf/Request/Request.html
+[shelf.Request]: https://pub.dev/documentation/shelf/latest/shelf/Request/Request.html
 
-[RFC 2616 section 4.2]: http://www.w3.org/Protocols/rfc2616/rfc2616-sec4.html
+[RFC 2616 section 4.2]: https://www.w3.org/Protocols/rfc2616/rfc2616-sec4.html
 
 If the underlying request uses a chunked transfer coding, the adapter must
-decode the body before passing it to [new shelf.Request][] and should remove the
+decode the body before passing it to [shelf.Request][] and should remove the
 `Transfer-Encoding` header. This ensures that message bodies are chunked if and
 only if the headers declare that they are.
 

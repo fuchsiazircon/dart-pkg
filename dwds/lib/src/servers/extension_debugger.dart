@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// @dart = 2.9
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -108,6 +110,13 @@ class ExtensionDebugger implements RemoteDebugger {
     onGlobalObjectCleared.listen((_) {
       _scripts.clear();
     });
+  }
+
+  void sendEvent(String method, String params) {
+    sseConnection.sink
+        .add(jsonEncode(serializers.serialize(ExtensionEvent((b) => b
+          ..method = method
+          ..params = params))));
   }
 
   /// Sends a [command] with optional [params] to Dart Debug Extension

@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.import 'dart:async';
 
+// @dart = 2.9
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -120,6 +122,20 @@ class MetadataProvider {
   Future<Map<String, String>> get moduleToModulePath async {
     await _initialize();
     return _moduleToModulePath;
+  }
+
+  /// A list of module ids
+  ///
+  /// Example:
+  ///
+  /// [
+  ///   web/main,
+  ///   web/foo/bar
+  /// ]
+  ///
+  Future<List<String>> get modules async {
+    await _initialize();
+    return _moduleToModulePath.keys.toList();
   }
 
   Future<void> _initialize() async {

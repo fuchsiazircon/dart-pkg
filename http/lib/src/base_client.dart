@@ -23,21 +23,14 @@ abstract class BaseClient implements Client {
       _sendUnstreamed('HEAD', url, headers);
 
   @override
-  Future<Response> get(dynamic url, {Map<String, String>? headers}) {
-    if (url is String) {
-      url = Uri.parse(url);
-    }
-    return _sendUnstreamed('GET', url as Uri, headers);
+  Future<Response> get(Uri url, {Map<String, String>? headers}) {
+    return _sendUnstreamed('GET', url, headers);
   }
 
-
   @override
-  Future<Response> post(dynamic url,
-          {Map<String, String>? headers, Object? body, Encoding? encoding}) {
-    if (url is String) {
-      url = Uri.parse(url);
-    }
-    return _sendUnstreamed('POST', url as Uri, headers, body, encoding);
+  Future<Response> post(Uri url,
+      {Map<String, String>? headers, Object? body, Encoding? encoding}) {
+    return _sendUnstreamed('POST', url, headers, body, encoding);
   }
 
   @override

@@ -219,6 +219,12 @@
       "rootUri": "./flutter_image/"
     },
     {
+      "languageVersion": "2.12",
+      "name": "flutter_mobx",
+      "packageUri": "lib/",
+      "rootUri": "./flutter_mobx/"
+    },
+    {
       "languageVersion": "1.19",
       "name": "flutter_staggered_grid_view",
       "packageUri": "lib/",
@@ -273,7 +279,6 @@
       "rootUri": "./http/"
     },
     {
-
       "languageVersion": "2.12",
       "name": "http_multi_server",
       "packageUri": "lib/",
@@ -344,6 +349,18 @@
       "name": "markdown",
       "packageUri": "lib/",
       "rootUri": "./markdown/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "mobx",
+      "packageUri": "lib/",
+      "rootUri": "./mobx/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "mobx_codegen",
+      "packageUri": "lib/",
+      "rootUri": "./mobx_codegen/"
     },
     {
       "languageVersion": "2.12",

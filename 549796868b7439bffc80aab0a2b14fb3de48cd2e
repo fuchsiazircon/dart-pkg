@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d75a39f7_020c8943",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 23237
+      },
+      "writtenOn": "2021-04-22T03:45:14Z",
+      "side": 1,
+      "message": "I was able to successfully compile ermine with mobx package: https://fxrev.dev/519506",
+      "revId": "549796868b7439bffc80aab0a2b14fb3de48cd2e",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}

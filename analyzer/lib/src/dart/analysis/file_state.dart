@@ -35,6 +35,7 @@ import 'package:analyzer/src/summary/format.dart';
 import 'package:analyzer/src/summary/idl.dart';
 import 'package:analyzer/src/summary/package_bundle_reader.dart';
 import 'package:analyzer/src/summary2/bundle_writer.dart';
+import 'package:analyzer/src/util/either.dart';
 import 'package:analyzer/src/workspace/workspace.dart';
 import 'package:collection/collection.dart';
 import 'package:convert/convert.dart';
@@ -47,6 +48,13 @@ var counterUnlinkedBytes = 0;
 var counterUnlinkedLinkedBytes = 0;
 int fileObjectId = 0;
 var timerFileStateRefresh = Stopwatch();
+
+/// A library from [SummaryDataStore].
+class ExternalLibrary {
+  final Uri uri;
+
+  ExternalLibrary(this.uri);
+}
 
 /// [FileContentOverlay] is used to temporary override content of files.
 class FileContentOverlay {
@@ -84,24 +92,18 @@ class FileState {
   final FileSystemState _fsState;
 
   /// The absolute path of the file.
-  final String? path;
+  final String path;
 
   /// The absolute URI of the file.
   final Uri uri;
 
   /// The [Source] of the file with the [uri].
-  final Source? source;
+  final Source source;
 
   /// The [WorkspacePackage] that contains this file.
   ///
   /// It might be `null` if the file is outside of the workspace.
   final WorkspacePackage? workspacePackage;
-
-  /// Return `true` if this file is a stub created for a file in the provided
-  /// external summary store. The values of most properties are not the same
-  /// as they would be if the file were actually read from the file system.
-  /// The value of the property [uri] is correct.
-  final bool isInExternalSummaries;
 
   /// The [FeatureSet] for all files in the analysis context.
   ///
@@ -109,12 +111,12 @@ class FileState {
   /// possibly additional enabled experiments (from the analysis options file,
   /// or from SDK allowed experiments).
   ///
-  /// This feature set is then restricted, with the [_packageLanguageVersion],
+  /// This feature set is then restricted, with the [packageLanguageVersion],
   /// or with a `@dart` language override token in the file header.
-  final FeatureSet? _contextFeatureSet;
+  final FeatureSet _contextFeatureSet;
 
   /// The language version for the package that contains this file.
-  final Version? packageLanguageVersion;
+  final Version packageLanguageVersion;
 
   int id = fileObjectId++;
   int? refreshId;
@@ -158,19 +160,7 @@ class FileState {
     this.workspacePackage,
     this._contextFeatureSet,
     this.packageLanguageVersion,
-  ) : isInExternalSummaries = false;
-
-  FileState._external(this._fsState, this.uri)
-      : isInExternalSummaries = true,
-        path = null,
-        source = null,
-        workspacePackage = null,
-        _exists = true,
-        _contextFeatureSet = null,
-        packageLanguageVersion = null {
-    _apiSignature = Uint8List(16);
-    _libraryCycle = LibraryCycle.external();
-  }
+  );
 
   /// The unlinked API signature of the file.
   List<int> get apiSignature => _apiSignature!;
@@ -221,8 +211,12 @@ class FileState {
       _exportedFiles = <FileState?>[];
       for (var directive in _unlinked2!.exports) {
         var uri = _selectRelativeUri(directive);
-        var file = _fileForRelativeUri(uri);
-        _exportedFiles!.add(file);
+        _fileForRelativeUri(uri).map(
+          (file) {
+            _exportedFiles!.add(file);
+          },
+          (_) {},
+        );
       }
     }
     return _exportedFiles!;
@@ -237,8 +231,12 @@ class FileState {
       _importedFiles = <FileState?>[];
       for (var directive in _unlinked2!.imports) {
         var uri = _selectRelativeUri(directive);
-        var file = _fileForRelativeUri(uri);
-        _importedFiles!.add(file);
+        _fileForRelativeUri(uri).map(
+          (file) {
+            _importedFiles!.add(file);
+          },
+          (_) {},
+        );
       }
     }
     return _importedFiles!;
@@ -310,13 +308,17 @@ class FileState {
     if (_partedFiles == null) {
       _partedFiles = <FileState?>[];
       for (var uri in _unlinked2!.parts) {
-        var file = _fileForRelativeUri(uri);
-        _partedFiles!.add(file);
-        if (file != null) {
-          _fsState._partToLibraries
-              .putIfAbsent(file, () => <FileState>[])
-              .add(this);
-        }
+        _fileForRelativeUri(uri).map(
+          (file) {
+            _partedFiles!.add(file);
+            if (file != null) {
+              _fsState._partToLibraries
+                  .putIfAbsent(file, () => <FileState>[])
+                  .add(this);
+            }
+          },
+          (_) {},
+        );
       }
     }
     return _partedFiles!;
@@ -369,7 +371,7 @@ class FileState {
 
   String get _invalidTransitiveSignature {
     return (ApiSignature()
-          ..addString(path!)
+          ..addString(path)
           ..addBytes(unlinkedSignature))
         .toHex();
   }
@@ -432,7 +434,7 @@ class FileState {
     _invalidateCurrentUnresolvedData();
 
     {
-      var rawFileState = _fsState._fileContentCache.get(path!, allowCached);
+      var rawFileState = _fsState._fileContentCache.get(path, allowCached);
       _content = rawFileState.content;
       _exists = rawFileState.exists;
       _contentHash = rawFileState.contentHash;
@@ -442,8 +444,8 @@ class FileState {
     {
       var signature = ApiSignature();
       signature.addUint32List(_fsState._saltForUnlinked);
-      signature.addFeatureSet(_contextFeatureSet!);
-      signature.addLanguageVersion(packageLanguageVersion!);
+      signature.addFeatureSet(_contextFeatureSet);
+      signature.addLanguageVersion(packageLanguageVersion);
       signature.addString(_contentHash!);
       signature.addBool(_exists!);
       _unlinkedSignature = signature.toByteList();
@@ -520,11 +522,7 @@ class FileState {
 
   @override
   String toString() {
-    if (path == null) {
-      return '<unresolved>';
-    } else {
-      return '[id: $id][rid: $refreshId]$uri = $path';
-    }
+    return '[id: $id][rid: $refreshId]$uri = $path';
   }
 
   CompilationUnitImpl _createEmptyCompilationUnit() {
@@ -532,13 +530,13 @@ class FileState {
     var unit = astFactory.compilationUnit(
       beginToken: token,
       endToken: token,
-      featureSet: _contextFeatureSet!,
+      featureSet: _contextFeatureSet,
     );
 
     unit.lineInfo = LineInfo(const <int>[0]);
 
     unit.languageVersion = LibraryLanguageVersion(
-      package: packageLanguageVersion!,
+      package: packageLanguageVersion,
       override: null,
     );
 
@@ -547,16 +545,18 @@ class FileState {
 
   /// Return the [FileState] for the given [relativeUri], or `null` if the
   /// URI cannot be parsed, cannot correspond any file, etc.
-  FileState? _fileForRelativeUri(String relativeUri) {
+  Either2<FileState?, ExternalLibrary> _fileForRelativeUri(
+    String relativeUri,
+  ) {
     if (relativeUri.isEmpty) {
-      return null;
+      return Either2.t1(null);
     }
 
     Uri absoluteUri;
     try {
       absoluteUri = resolveRelativeUri(uri, Uri.parse(relativeUri));
     } on FormatException {
-      return null;
+      return Either2.t1(null);
     }
 
     return _fsState.getFileForUri(absoluteUri);
@@ -606,23 +606,19 @@ class FileState {
   }
 
   CompilationUnitImpl _parse(AnalysisErrorListener errorListener) {
-    if (source == null) {
-      return _createEmptyCompilationUnit();
-    }
-
     CharSequenceReader reader = CharSequenceReader(content);
-    Scanner scanner = Scanner(source!, reader, errorListener)
+    Scanner scanner = Scanner(source, reader, errorListener)
       ..configureFeatures(
-        featureSetForOverriding: _contextFeatureSet!,
-        featureSet: _contextFeatureSet!.restrictToVersion(
-          packageLanguageVersion!,
+        featureSetForOverriding: _contextFeatureSet,
+        featureSet: _contextFeatureSet.restrictToVersion(
+          packageLanguageVersion,
         ),
       );
     Token token = scanner.tokenize(reportScannerErrors: false);
     LineInfo lineInfo = LineInfo(scanner.lineStarts);
 
     Parser parser = Parser(
-      source!,
+      source,
       errorListener,
       featureSet: scanner.featureSet,
     );
@@ -631,7 +627,7 @@ class FileState {
     var unit = parser.parseCompilationUnit(token);
     unit.lineInfo = lineInfo;
     unit.languageVersion = LibraryLanguageVersion(
-      package: packageLanguageVersion!,
+      package: packageLanguageVersion,
       override: scanner.overrideVersion,
     );
 
@@ -894,30 +890,34 @@ class FileSystemState {
     return file;
   }
 
-  /// Return the [FileState] for the given absolute [uri]. May return the
-  /// "unresolved" file if the [uri] is invalid, e.g. a `package:` URI without
-  /// a package name. The returned file has the last known state since if was
-  /// last refreshed.
-  FileState? getFileForUri(Uri uri) {
+  /// The given [uri] must be absolute.
+  ///
+  /// If [uri] corresponds to a library from the summary store, return a
+  /// [ExternalLibrary].
+  ///
+  /// Otherwise the [uri] is resolved to a file, and the corresponding
+  /// [FileState] is returned. Might be `null` if the [uri] cannot be resolved
+  /// to a file, for example because it is invalid (e.g. a `package:` URI
+  /// without a package name), or we don't know this package. The returned
+  /// file has the last known state since if was last refreshed.
+  Either2<FileState?, ExternalLibrary> getFileForUri(Uri uri) {
+    // If the external store has this URI, create a stub file for it.
+    // We are given all required unlinked and linked summaries for it.
+    if (externalSummaries != null) {
+      String uriStr = uri.toString();
+      if (externalSummaries!.hasLinkedLibrary(uriStr)) {
+        return Either2.t2(ExternalLibrary(uri));
+      }
+    }
+
     FileState? file = _uriToFile[uri];
     if (file == null) {
-      // If the external store has this URI, create a stub file for it.
-      // We are given all required unlinked and linked summaries for it.
-      if (externalSummaries != null) {
-        String uriStr = uri.toString();
-        if (externalSummaries!.hasLinkedLibrary(uriStr)) {
-          file = FileState._external(this, uri);
-          _uriToFile[uri] = file;
-          return file;
-        }
-      }
-
       Source? uriSource = _sourceFactory.resolveUri(null, uri.toString());
 
       // If the URI cannot be resolved, for example because the factory
       // does not understand the scheme, return the unresolved file instance.
       if (uriSource == null) {
-        return null;
+        return Either2.t1(null);
       }
 
       String path = uriSource.fullName;
@@ -933,7 +933,7 @@ class FileSystemState {
       _addFileWithPath(path, file);
       file.refresh(allowCached: true);
     }
-    return file;
+    return Either2.t1(file);
   }
 
   /// Return the list of all [FileState]s corresponding to the given [path]. The

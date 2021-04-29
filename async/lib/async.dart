@@ -5,7 +5,7 @@
 /// Utilities that expand on the asynchronous features of the `dart:async` library.
 ///
 /// {@youtube 560 315 https://www.youtube.com/watch?v=r0tHiCjW2w0}
-library pkg.async;
+library async;
 
 export 'src/async_cache.dart';
 export 'src/async_memoizer.dart';
@@ -27,13 +27,16 @@ export 'src/result/error.dart';
 export 'src/result/future.dart';
 export 'src/result/value.dart';
 export 'src/single_subscription_transformer.dart';
+export 'src/stream_closer.dart';
 export 'src/stream_completer.dart';
 export 'src/stream_group.dart';
 export 'src/stream_queue.dart';
 export 'src/stream_sink_completer.dart';
+export 'src/stream_sink_extensions.dart';
 export 'src/stream_sink_transformer.dart';
 export 'src/stream_splitter.dart';
 export 'src/stream_subscription_transformer.dart';
 export 'src/stream_zip.dart';
 export 'src/subscription_stream.dart';
 export 'src/typed_stream_transformer.dart';
+export 'src/chunked_stream_reader.dart';

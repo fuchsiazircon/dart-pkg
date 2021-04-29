@@ -6,9 +6,9 @@ import 'dart:io' as io;
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/context_root.dart';
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
-import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/summary/link.dart' as graph
     show DependencyWalker, Node;
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
@@ -103,19 +103,21 @@ class MigrationReadyLibraryFinder {
     var session = context.currentSession;
     var pathContext = context.contextRoot.resourceProvider.pathContext;
     var walker = _MigrationWalker();
+    var totalFiles = 0;
     for (var filePath in context.contextRoot.analyzedFiles()) {
       if (file_paths.isDart(pathContext, filePath)) {
-        var sourceKind = await session.getSourceKind(filePath);
-        if (sourceKind == SourceKind.LIBRARY) {
-          var uri = session.uriConverter.pathToUri(filePath)!;
-          var libraryElement = await session.getLibraryByUri('$uri');
-          var libraryNode = walker.getNode(libraryElement);
+        totalFiles++;
+        var uri = session.uriConverter.pathToUri(filePath)!;
+        var libraryResult = await session.getLibraryByUri2('$uri');
+        if (libraryResult is LibraryElementResult) {
+          var libraryNode = walker.getNode(libraryResult.element);
           if (!libraryNode.isEvaluated) {
             walker.walk(libraryNode);
           }
         }
       }
     }
+    print('Total files: $totalFiles');
   }
 }
 

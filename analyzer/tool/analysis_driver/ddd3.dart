@@ -1,4 +1,5 @@
 // @dart = 2.9
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/file_system/file_system.dart';
@@ -19,7 +20,7 @@ main() async {
     var analyzedFiles = analysisContext.contextRoot.analyzedFiles();
     for (var path in analyzedFiles) {
       if (path.endsWith('.dart')) {
-        var parsedUnit = session.getParsedUnit(path);
+        var parsedUnit = session.getParsedUnit2(path) as ParsedUnitResult;
         parsedUnit.unit.accept(A());
       }
     }

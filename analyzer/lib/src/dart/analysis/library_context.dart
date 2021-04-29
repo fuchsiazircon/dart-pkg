@@ -63,8 +63,7 @@ class LibraryContext {
     required DeclaredVariables declaredVariables,
     required SourceFactory sourceFactory,
     required this.externalSummaries,
-    required FileState targetLibrary,
-  })   : logger = logger,
+  })  : logger = logger,
         byteStore = byteStore,
         analysisSession = session {
     var synchronousSession =
@@ -72,7 +71,6 @@ class LibraryContext {
     analysisContext = AnalysisContextImpl(synchronousSession, sourceFactory);
 
     _createElementFactory();
-    load2(targetLibrary);
   }
 
   /// Computes a [CompilationUnitElement] for the given library/unit pair.
@@ -86,8 +84,9 @@ class LibraryContext {
   }
 
   /// Get the [LibraryElement] for the given library.
-  LibraryElement getLibraryElement(FileState library) {
-    return elementFactory.libraryOfUri2(library.uriStr);
+  LibraryElement getLibraryElement(Uri uri) {
+    _createElementFactoryTypeProvider();
+    return elementFactory.libraryOfUri2('$uri');
   }
 
   /// Return `true` if the given [uri] is known to be a library.
@@ -139,7 +138,7 @@ class LibraryContext {
         librariesLinkedTimer.start();
 
         testView.linkedCycles.add(
-          cycle.libraries.map((e) => e.path!).toSet(),
+          cycle.libraries.map((e) => e.path).toSet(),
         );
 
         timerInputLibraries.start();
@@ -147,7 +146,6 @@ class LibraryContext {
         var inputLibraries = <link2.LinkInputLibrary>[];
         for (var libraryFile in cycle.libraries) {
           var librarySource = libraryFile.source;
-          if (librarySource == null) continue;
 
           var inputUnits = <link2.LinkInputUnit>[];
           var partIndex = -1;
@@ -164,7 +162,7 @@ class LibraryContext {
             inputUnits.add(
               link2.LinkInputUnit(
                 partUriStr,
-                file.source!,
+                file.source,
                 isSynthetic,
                 unit,
               ),
@@ -317,7 +315,7 @@ class LibraryContext {
     var fileContentMap = <String, String>{};
     for (var libraryFile in cycle.libraries) {
       for (var file in libraryFile.libraryFiles) {
-        fileContentMap[file.path!] = file.content;
+        fileContentMap[file.path] = file.content;
       }
     }
     throw CaughtExceptionWithFiles(exception, stackTrace, fileContentMap);

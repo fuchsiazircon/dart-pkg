@@ -1,3 +1,29 @@
+## 11.0.1
+
+- Make adding and removing breakpoints match VM behavior:
+  - Allow adding existing breakpoints.
+  - Throw `RPCError` when removing non-existent breakpoints.
+
+
+## 11.0.0
+
+- Do not send `kServiceExtensionAdded` events to subscribers
+  on the terminating isolate during hot restart.
+- Support `vm_service` version `6.2.0`.
+- Fix missing sdk libraries in `getObject()` calls.
+- Fix incorrect `rootLib` returned by `ChromeProxyService`.
+- Fix not working breakpoints in library part files.
+- Fix data race in calculating locations for a module.
+- Fix uninitialized isolate after hot restart.
+- Fix intermittent failure caused by evaluation not waiting for dependencies
+  to be updated.
+- The injected client now posts a top level event when the Dart application is loaded.
+  This event is intended to be consumed by the Dart Debug Extension.
+
+**Breaking changes:**
+- `Dwds.start` no longer supports automatically injecting a devtools server. A `devtoolsLauncher`
+  callback must be provided to support launching devtools.
+
 ## 10.0.1
 
 - Support `webkit_inspection_protocol` version `^1.0.0`.
@@ -25,14 +51,14 @@
 ## 9.0.0
 
 - Fix an issue where relative worker paths provided to the `ExpressionCompilerService`
-  would cause a crash. 
+  would cause a crash.
 - Fix an issue where the injected client connection could be lost while the application
   is paused.
 - Support keep-alive for debug service connections.
 - Depend on the latest `package:sse`.
 - Filter out DDC temporary variables from the variable inspection view.
 - Add `DwdsEvent`s around stepping and evaluation.
-- Send an event to the Dart Debug Extension that contains VM service protocol URI. 
+- Send an event to the Dart Debug Extension that contains VM service protocol URI.
 - Depend on `package:vm_service` version `6.1.0+1`.
 - Update the `keepAlive` configs to prevent accidental reuse of a connection after stopping
   a debug session.
@@ -44,7 +70,7 @@
 
 ## 8.0.3
 
-- Fix an issue where failed hot restarts would hang indefinitely. 
+- Fix an issue where failed hot restarts would hang indefinitely.
 
 ## 8.0.2
 
@@ -193,7 +219,7 @@
 - Update the `require_restarter` to rerun main after a hot restart to align with
   the legacy strategy. We therefore no longer send a `RunRequest` after a hot
   restart.
-- Compute only the required top frame for a paused event. 
+- Compute only the required top frame for a paused event.
 - Change `streamListen` to return an `RPCError` / error code `-32601` for streams
   that are not handled.
 - Populate information about async Dart frames.

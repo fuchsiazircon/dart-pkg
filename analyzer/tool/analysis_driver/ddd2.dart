@@ -21,13 +21,13 @@ main() async {
   var context = collection.contextFor(path);
   var session = context.currentSession;
 
-  await session.getUnitElement(path);
+  await session.getUnitElement2(path);
   print('After getUnitElement');
   await Future.delayed(Duration(seconds: 1), () => 0);
   print('After getUnitElement2');
 
   // AnalysisDriver.shouldCleanLibraryContext = false;
-  await session.getResolvedLibrary(path);
+  await session.getResolvedLibrary2(path);
   print('After getResolvedLibrary');
 
   await Future.delayed(Duration(days: 1), () => 0);

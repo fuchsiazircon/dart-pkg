@@ -3,12 +3,6 @@
   "generator": "package_importer.py",
   "packages": [
     {
-      "languageVersion": "2.0",
-      "name": "_discoveryapis_commons",
-      "packageUri": "lib/",
-      "rootUri": "./_discoveryapis_commons/"
-    },
-    {
       "languageVersion": "2.12",
       "name": "_fe_analyzer_shared",
       "packageUri": "lib/",
@@ -43,12 +37,6 @@
       "name": "boolean_selector",
       "packageUri": "lib/",
       "rootUri": "./boolean_selector/"
-    },
-    {
-      "languageVersion": "2.2",
-      "name": "browser_launcher",
-      "packageUri": "lib/",
-      "rootUri": "./browser_launcher/"
     },
     {
       "languageVersion": "2.12",
@@ -153,24 +141,6 @@
       "rootUri": "./dds/"
     },
     {
-      "languageVersion": "2.3",
-      "name": "devtools",
-      "packageUri": "lib/",
-      "rootUri": "./devtools/"
-    },
-    {
-      "languageVersion": "2.6",
-      "name": "devtools_server",
-      "packageUri": "lib/",
-      "rootUri": "./devtools_server/"
-    },
-    {
-      "languageVersion": "2.3",
-      "name": "devtools_shared",
-      "packageUri": "lib/",
-      "rootUri": "./devtools_shared/"
-    },
-    {
       "languageVersion": "2.13",
       "name": "dwds",
       "packageUri": "lib/",
@@ -243,22 +213,10 @@
       "rootUri": "./flutter_template_images/"
     },
     {
-      "languageVersion": "2.0",
-      "name": "gcloud",
+      "languageVersion": "2.12",
+      "name": "glob",
       "packageUri": "lib/",
-      "rootUri": "./gcloud/"
-    },
-    {
-      "languageVersion": "2.0",
-      "name": "googleapis",
-      "packageUri": "lib/",
-      "rootUri": "./googleapis/"
-    },
-    {
-      "languageVersion": "2.1",
-      "name": "googleapis_auth",
-      "packageUri": "lib/",
-      "rootUri": "./googleapis_auth/"
+      "rootUri": "./glob/"
     },
     {
       "languageVersion": "2.12",
@@ -327,12 +285,6 @@
       "rootUri": "./json_rpc_2/"
     },
     {
-      "languageVersion": "1.8",
-      "name": "json_schema",
-      "packageUri": "lib/",
-      "rootUri": "./json_schema/"
-    },
-    {
       "languageVersion": "1.0",
       "name": "lists",
       "packageUri": "lib/",
@@ -352,18 +304,6 @@
     },
     {
       "languageVersion": "2.12",
-      "name": "mobx",
-      "packageUri": "lib/",
-      "rootUri": "./mobx/"
-    },
-    {
-      "languageVersion": "2.12",
-      "name": "mobx_codegen",
-      "packageUri": "lib/",
-      "rootUri": "./mobx_codegen/"
-    },
-    {
-      "languageVersion": "2.12",
       "name": "matcher",
       "packageUri": "lib/",
       "rootUri": "./matcher/"
@@ -379,6 +319,12 @@
       "name": "mime",
       "packageUri": "lib/",
       "rootUri": "./mime/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "mobx",
+      "packageUri": "lib/",
+      "rootUri": "./mobx/"
     },
     {
       "languageVersion": "2.12",
@@ -669,7 +615,7 @@
       "rootUri": "./vm_service/"
     },
     {
-      "languageVersion": "2.8",
+      "languageVersion": "2.12",
       "name": "vm_snapshot_analysis",
       "packageUri": "lib/",
       "rootUri": "./vm_snapshot_analysis/"
@@ -703,6 +649,12 @@
       "name": "webview_flutter",
       "packageUri": "lib/",
       "rootUri": "./webview_flutter/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "win32",
+      "packageUri": "lib/",
+      "rootUri": "./win32/"
     },
     {
       "languageVersion": "2.12",

@@ -1,5 +1,5 @@
 name: http_multi_server
-version: 3.0.0
+version: 3.0.1
 
 description: >-
   A dart:io HttpServer wrapper that handles requests from multiple servers.
@@ -14,4 +14,7 @@ dependencies:
 dev_dependencies:
   http: ^0.13.0
   pedantic: ^1.10.0
+  test: ^1.16.0
+
+dependency_overrides:
   test: ^1.16.0

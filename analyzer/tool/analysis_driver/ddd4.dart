@@ -1,3 +1,4 @@
+import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/file_system/file_system.dart';
@@ -15,7 +16,8 @@ main() async {
 
   var session = collection.contextFor(analyzer).currentSession;
   var unitResult =
-      await session.getResolvedUnit('$analyzer/lib/dart/ast/ast.dart');
+      await session.getResolvedUnit2('$analyzer/lib/dart/ast/ast.dart')
+          as ResolvedUnitResult;
   unitResult.unit!.accept(_MyVisitor());
 
   // var nodeType = unitResult!.element.getType('AstNode')!.instantiate(

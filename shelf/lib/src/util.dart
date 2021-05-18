@@ -58,6 +58,18 @@ Map<String, Object> addHeader(
   return headers;
 }
 
+/// Removed the header with case-insensitive name [name].
+///
+/// Returns a new map without modifying [headers].
+Map<String, Object> removeHeader(
+  Map<String, Object>? headers,
+  String name,
+) {
+  headers = headers == null ? {} : Map.from(headers);
+  headers.removeWhere((header, value) => equalsIgnoreAsciiCase(header, name));
+  return headers;
+}
+
 /// Returns the header with the given [name] in [headers].
 ///
 /// This works even if [headers] is `null`, or if it's not yet a
@@ -122,7 +134,7 @@ List<String> expandHeaderValue(Object v) {
 }
 
 /// Multiple header values are joined with commas.
-/// See http://tools.ietf.org/html/draft-ietf-httpbis-p1-messaging-21#page-22
+/// See https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-p1-messaging-21#page-22
 String? joinHeaderValues(List<String>? values) {
   if (values == null) return null;
   if (values.isEmpty) return '';

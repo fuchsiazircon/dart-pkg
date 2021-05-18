@@ -1,7 +1,17 @@
-## [1.0.1] - 2020-03-30
+## 3.0.0
+
+* Reverts to the 1.0 layout, since the new app template never landed.
+* Added additional icons for winuwp template.
+
+## 2.0.0
+
+* Move assets common to all app templates to a new `app_shared` directory.
+* Create `list_detail_app` directory and assets to support new app template.
+
+## 1.0.1
 
 * Moved Windows app template icon for new folder structure.
 
-## [1.0.0] - 2020-03-16
+## 1.0.0
 
 * Windows app template icon.

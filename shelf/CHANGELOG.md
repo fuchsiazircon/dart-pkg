@@ -1,3 +1,20 @@
+## 1.1.4
+
+* Documentation improvements.
+
+## 1.1.3
+
+* Automatically remove `content-length` header from a `Response.notModified`.
+  Restores some of the safety around malformed requests that was removed in
+  `1.1.2` where we started allowing `content-length` for some responses without
+  bodies.
+* Documentation cleanup.
+
+## 1.1.2
+
+* Allow an explicit non-zero content-length header if the body is empty.
+  (Needed to correctly support HEAD requests).
+
 ## 1.1.1
 
 * Avoid wrapping response bodies that already contained `List<int>` or

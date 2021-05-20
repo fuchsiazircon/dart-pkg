@@ -40,6 +40,12 @@
     },
     {
       "languageVersion": "2.12",
+      "name": "browser_launcher",
+      "packageUri": "lib/",
+      "rootUri": "./browser_launcher/"
+    },
+    {
+      "languageVersion": "2.12",
       "name": "build",
       "packageUri": "lib/",
       "rootUri": "./build/"
@@ -169,6 +175,12 @@
       "name": "file",
       "packageUri": "lib/",
       "rootUri": "./file/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "file_testing",
+      "packageUri": "lib/",
+      "rootUri": "./file_testing/"
     },
     {
       "languageVersion": "2.1",

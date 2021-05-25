@@ -177,12 +177,6 @@
       "rootUri": "./file/"
     },
     {
-      "languageVersion": "2.12",
-      "name": "file_testing",
-      "packageUri": "lib/",
-      "rootUri": "./file_testing/"
-    },
-    {
       "languageVersion": "2.1",
       "name": "fixnum",
       "packageUri": "lib/",

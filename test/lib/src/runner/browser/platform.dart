@@ -16,10 +16,9 @@ import 'package:shelf_packages_handler/shelf_packages_handler.dart';
 import 'package:shelf_static/shelf_static.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:stream_channel/stream_channel.dart';
-import 'package:test_api/src/backend/runtime.dart'; // ignore: implementation_imports
-import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementation_imports
-import 'package:test_api/src/util/stack_trace_mapper.dart'; // ignore: implementation_imports
-import 'package:test_api/src/utils.dart'; // ignore: implementation_imports
+// ignore: deprecated_member_use
+import 'package:test_api/backend.dart'
+    show Runtime, StackTraceMapper, SuitePlatform;
 import 'package:test_core/src/runner/compiler_pool.dart'; // ignore: implementation_imports
 import 'package:test_core/src/runner/configuration.dart'; // ignore: implementation_imports
 import 'package:test_core/src/runner/load_exception.dart'; // ignore: implementation_imports
@@ -28,12 +27,14 @@ import 'package:test_core/src/runner/platform.dart'; // ignore: implementation_i
 import 'package:test_core/src/runner/plugin/customizable_platform.dart'; // ignore: implementation_imports
 import 'package:test_core/src/runner/runner_suite.dart'; // ignore: implementation_imports
 import 'package:test_core/src/runner/suite.dart'; // ignore: implementation_imports
+import 'package:test_core/src/util/errors.dart'; // ignore: implementation_imports
 import 'package:test_core/src/util/io.dart'; // ignore: implementation_imports
 import 'package:test_core/src/util/package_config.dart'; // ignore: implementation_imports
 import 'package:test_core/src/util/stack_trace_mapper.dart'; // ignore: implementation_imports
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:yaml/yaml.dart';
 
+import '../../util/math.dart';
 import '../../util/one_off_handler.dart';
 import '../../util/package_map.dart';
 import '../../util/path_handler.dart';
@@ -207,7 +208,7 @@ class BrowserPlatform extends PlatformPlugin
   /// Throws an [ArgumentError] if `platform.platform` isn't a browser.
   @override
   Future<RunnerSuite?> load(String path, SuitePlatform platform,
-      SuiteConfiguration suiteConfig, Object message) async {
+      SuiteConfiguration suiteConfig, Map<String, Object?> message) async {
     var browser = platform.runtime;
     assert(suiteConfig.runtimes.contains(browser.identifier));
 
@@ -472,19 +473,13 @@ class BrowserPlatform extends PlatformPlugin
   /// Returns a [Future] that completes once the server is closed and its
   /// resources have been fully released.
   @override
-  Future<void> close() => _closeMemo.runOnce(() async {
-        var futures =
-            _browserManagers.values.map<Future<dynamic>>((future) async {
-          var result = await future;
-          if (result == null) return;
-
-          await result.close();
-        }).toList();
-
-        futures.add(_server.close());
-        futures.add(_compilers.close());
-
-        await Future.wait(futures);
+  Future<void> close() async => _closeMemo.runOnce(() async {
+        await Future.wait([
+          for (var browser in _browserManagers.values)
+            browser.then((b) => b?.close()),
+          _server.close(),
+          _compilers.close(),
+        ]);
 
         if (_config.pubServeUrl == null) {
           Directory(_compiledDir!).deleteSync(recursive: true);

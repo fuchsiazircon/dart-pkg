@@ -122,8 +122,8 @@ fails, to ensure that it has a chance to clean up after itself.
 import 'package:test/test.dart';
 
 void main() {
-  HttpServer server;
-  Uri url;
+  late HttpServer server;
+  late Uri url;
   setUp(() async {
     server = await HttpServer.bind('localhost', 0);
     url = Uri.parse('http://${server.address.host}:${server.port}');
@@ -233,7 +233,7 @@ void main() {
 }
 ```
 
-[`@TestOn`]: https://pub.dev/documentation/test_api/latest/test_api/TestOn-class.html
+[`@TestOn`]: https://pub.dev/documentation/test_api/latest/test_api.scaffolding/TestOn-class.html
 
 The string you pass to `@TestOn` is what's called a "platform selector", and it
 specifies exactly which platforms a test can run on. It can be as simple as the
@@ -257,9 +257,6 @@ only supports boolean operations. The following identifiers are defined:
 * `vm`: Whether the test is running on the command-line Dart VM.
 
 * `chrome`: Whether the test is running on Google Chrome.
-
-* `phantomjs`: Whether the test is running on
-  [PhantomJS](http://phantomjs.org/).
 
 * `firefox`: Whether the test is running on Mozilla Firefox.
 
@@ -343,7 +340,24 @@ void main() {
 }
 ```
 
-There are also a number of useful functions and matchers for more advanced
+### Uncaught Async Errors
+
+Any uncaught asynchronous error throws within the zone that a test is running in
+will cause the test to be considered a failure. This can cause a test which was
+previously considered complete and passing to change into a failure if the
+uncaught async error is raised late. If all test cases within the suite have
+completed this may cause some errors to be missed, or to surface in only some
+runs.
+
+Avoid uncaught async errors by ensuring that all futures have an error handler
+[before they complete as an error][early-handler].
+
+[early-handler]:https://dart.dev/guides/libraries/futures-error-handling#potential-problem-failing-to-register-error-handlers-early
+
+
+### Future Matchers
+
+There are a number of useful functions and matchers for more advanced
 asynchrony. The [`completion()`] matcher can be used to test `Futures`; it
 ensures that the test doesn't finish until the `Future` completes, and runs a
 matcher against that `Future`'s value.
@@ -778,6 +792,29 @@ A configuration file can do much more than just set global defaults. See
 
 [package config]: https://github.com/dart-lang/test/blob/master/pkgs/test/doc/configuration.md
 
+### Compiler flags
+
+The test runner does not support general purpose flags to control compilation
+such as `-D` defines or flags like `--no-sound-null-safety`. In most cases it is
+preferable to avoid writing tests that depend on the fine grained compiler
+configuration. For instance to choose between sound and unsound null safety,
+prefer to choose a language version for each test which has the desired behavior
+by default - choose a language version below `2.12` to disable sound null
+safety, and a language version above `2.12` to enable sound null safety. When
+fine grained configuration is unavoidable the approach varies by platform.
+
+Compilation for browser and node tests can be configured by passing arguments to
+`dart2js` with `--dart2js-args` options.
+
+Fine grained compilation configuration is not supported for the VM. Any
+configuration which impacts runtime behavior for the entire VM, such as `-D`
+defines (when used for non-const values) and runtime behavior experiments, will
+influence both the test runner and the isolates spawned to run test suites.
+Experiments which are breaking may cause incompatibilities with the test runner.
+These may be specified with a `DART_VM_OPTIONS` environment variable when
+running with `pub run test`, or by passing them to the `dart` command before the
+`test` subcommand when using `dart test`.
+
 ## Debugging
 
 Tests can be debugged interactively using platforms' built-in development tools.
@@ -789,8 +826,8 @@ VM use [the Dart Observatory][observatory]'s .
 
 The first step when debugging is to pass the `--pause-after-load` flag to the
 test runner. This pauses the browser after each test suite has loaded, so that
-you have time to open the development tools and set breakpoints. For PhantomJS,
-and the Dart VM it will print the remote debugger URL.
+you have time to open the development tools and set breakpoints. For the Dart VM
+it will print the remote debugger URL.
 
 Once you've set breakpoints, either click the big arrow in the middle of the web
 page or press Enter in your terminal to start the tests running. When you hit a

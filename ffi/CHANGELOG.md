@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.2
+
+Fixed unhandled exception in `withZoneArena` (#107).
+
+## 1.1.1
+
+Adds a sanity check to `Pointer<Utf8>` and `Pointer<Utf16>` extension methods
+that receiver is not `nullptr`.
+
+## 1.1.0
+
+Adds the `arena` allocator.
+
+Moves from static analysis with lints in package:pedantic to package:lints.
+
 ## 1.0.0
 
 Bumping the version of this package to `1.0.0`.

@@ -220,6 +220,12 @@
     },
     {
       "languageVersion": "2.12",
+      "name": "frontend_server_client",
+      "packageUri": "lib/",
+      "rootUri": "./frontend_server_client/"
+    },
+    {
+      "languageVersion": "2.12",
       "name": "glob",
       "packageUri": "lib/",
       "rootUri": "./glob/"
@@ -655,12 +661,6 @@
       "name": "webview_flutter",
       "packageUri": "lib/",
       "rootUri": "./webview_flutter/"
-    },
-    {
-      "languageVersion": "2.12",
-      "name": "win32",
-      "packageUri": "lib/",
-      "rootUri": "./win32/"
     },
     {
       "languageVersion": "2.12",

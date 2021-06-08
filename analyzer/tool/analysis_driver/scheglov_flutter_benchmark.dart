@@ -2,18 +2,17 @@
 import 'dart:async';
 
 import 'package:analyzer/dart/analysis/analysis_context.dart';
-import 'package:analyzer/dart/analysis/context_locator.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
-import 'package:analyzer/src/dart/analysis/context_builder.dart';
+// import 'package:analyzer/src/dart/analysis/file_content_cache.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
 import 'package:analyzer/src/dart/analysis/library_analyzer.dart';
 import 'package:analyzer/src/dart/analysis/library_context.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
 import 'package:analyzer/src/summary2/link.dart';
-import 'package:cli_util/cli_util.dart';
 import 'package:meta/meta.dart';
 
 main() async {
@@ -31,8 +30,10 @@ main() async {
           //         '/Users/scheglov/Source/flutter/dev',
           // '/Users/scheglov/Source/flutter/examples',
           // '/Users/scheglov/Source/flutter/examples/hello_world',
-          '/Users/scheglov/Source/flutter/packages/flutter/lib/src/cupertino',
-          // '/Users/scheglov/Source/flutter/packages',
+          // '/Users/scheglov/Source/flutter/packages/flutter/lib/src/cupertino',
+          // '/Users/scheglov/Source/flutter/packages/flutter/lib/src/cupertino/button.dart',
+          // '/Users/scheglov/Source/flutter/packages/flutter/lib',
+          '/Users/scheglov/Source/flutter/packages',
           // '$packagesPath/flutter',
           //        '$packagesPath/flutter_test',
           //        '$packagesPath/flutter_tools',
@@ -96,6 +97,10 @@ main() async {
         print('    counterUnlinkedLinkedBytes: $counterUnlinkedLinkedBytes');
         // print('      counterUnlinkedBytes: $counterUnlinkedBytes');
         //      print('    timerBundleFromBytes: ${timerBundleFromBytes.elapsedMilliseconds} ms.');
+        // print(
+        //     '  timerReadLibraryElement: ${timerReadLibraryElement.elapsedMilliseconds} ms.');
+        // print(
+        //     '    timerReadLibraryElementApplyInformative: ${timerReadLibraryElementApplyInformative.elapsedMilliseconds} ms.');
         print(
             '  timerLibraryAnalyzer: ${timerLibraryAnalyzer.elapsedMilliseconds} ms.');
         print(
@@ -129,6 +134,8 @@ main() async {
         timerLibraryAnalyzerResolve.reset();
         timerLibraryAnalyzerConst.reset();
         timerLibraryAnalyzerVerify.reset();
+        // timerReadLibraryElement.reset();
+        // timerReadLibraryElementApplyInformative.reset();
         //      counterFileStateRefresh = 0;
         counterLinkedLibraries = 0;
         counterLoadedLibraries = 0;
@@ -195,29 +202,47 @@ List<AnalysisContext> _createContexts({
   @required List<String> includedPaths,
 }) {
   ResourceProvider resourceProvider = PhysicalResourceProvider.INSTANCE;
-  final List<AnalysisContext> contexts = [];
-  var contextLocator = ContextLocator(
+
+  var contextCollection = AnalysisContextCollectionImpl(
+    byteStore: byteStore,
     resourceProvider: resourceProvider,
+    includedPaths: includedPaths,
+    excludedPaths: [
+      '/Users/scheglov/Source/flutter/packages/flutter_tools/test/data',
+      '/Users/scheglov/Source/flutter/packages/flutter_test/test/test_config',
+      '/Users/scheglov/Source/flutter/packages/flutter/lib/src/material/animated_icons/data',
+    ],
+    // fileContentCache: FileContentCache(resourceProvider),
   );
-  var roots =
-      contextLocator.locateRoots(includedPaths: includedPaths, excludedPaths: [
-    '/Users/scheglov/Source/flutter/packages/flutter_tools/test/data',
-    '/Users/scheglov/Source/flutter/packages/flutter_test/test/test_config',
-    '/Users/scheglov/Source/flutter/packages/flutter/lib/src/material/animated_icons/data',
-  ]);
-  for (var root in roots) {
-    var contextBuilder = ContextBuilderImpl(
-      resourceProvider: resourceProvider,
-    );
-    var context = contextBuilder.createContext(
-      byteStore: byteStore,
-      contextRoot: root,
-//      performanceLog: PerformanceLog(stdout),
-      sdkPath: getSdkPath(),
-    );
-    contexts.add(context);
-  }
-  return contexts;
+  return contextCollection.contexts;
+
+//   final List<AnalysisContext> contexts = [];
+//   var contextLocator = ContextLocator(
+//     resourceProvider: resourceProvider,
+//   );
+//   var roots =
+//       contextLocator.locateRoots(includedPaths: includedPaths, excludedPaths: [
+//     '/Users/scheglov/Source/flutter/packages/flutter_tools/test/data',
+//     '/Users/scheglov/Source/flutter/packages/flutter_test/test/test_config',
+//     '/Users/scheglov/Source/flutter/packages/flutter/lib/src/material/animated_icons/data',
+//   ]);
+//   for (var root in roots) {
+//     var contextBuilder = ContextBuilderImpl(
+//       resourceProvider: resourceProvider,
+//     );
+//     var context = contextBuilder.createContext(
+//       byteStore: byteStore,
+//       contextRoot: root,
+// //      performanceLog: PerformanceLog(stdout),
+//       sdkPath: getSdkPath(),
+//       fileContentCache: FileContentCache(
+//         resourceProvider,
+//         Duration(minutes: 5),
+//       ),
+//     );
+//     contexts.add(context);
+//   }
+//   return contexts;
 }
 
 class _RemovableByteStore implements ByteStore {

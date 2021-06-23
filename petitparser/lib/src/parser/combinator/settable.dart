@@ -3,6 +3,7 @@ import '../../context/result.dart';
 import '../../core/parser.dart';
 import '../combinator/delegate.dart';
 import '../misc/failure.dart';
+import '../utils/resolvable.dart';
 
 extension SettableParserExtension<T> on Parser<T> {
   /// Returns a parser that points to the receiver, but can be changed to point
@@ -27,11 +28,15 @@ SettableParser<R> undefined<R>([String message = 'undefined parser']) =>
 
 /// A parser that is not defined, but that can be set at a later
 /// point in time.
-class SettableParser<R> extends DelegateParser<R, R> {
+class SettableParser<R> extends DelegateParser<R, R>
+    implements ResolvableParser<R> {
   SettableParser(Parser<R> delegate) : super(delegate);
 
   /// Sets the receiver to delegate to [parser].
   void set(Parser<R> parser) => replace(children[0], parser);
+
+  @override
+  Parser<R> resolve() => delegate;
 
   @override
   Result<R> parseOn(Context context) => delegate.parseOn(context);

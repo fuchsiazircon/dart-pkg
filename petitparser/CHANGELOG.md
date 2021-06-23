@@ -1,10 +1,21 @@
 # Changelog
 
+## 4.2.0
+
+* Dart 2.13 requirement.
+* `ref0`, `ref1`, `ref2`, ... is now also usable outside of `GrammarDefinition`.
+  * Use `resolve` to inline all the referenced parsers, which now also works with `SettableParser`.
+  * Deprecated `removeSettables`, that is superseded by the more powerful `resolve` operation.
+* Add the possibility to join multiple `Token` and transform their values.
+* Add `Analyzer` to compute nullability, as well as first-, follow-, and cycle-sets of parsers.
+* Add a `linter` that performs a series of checks on grammar graphs.
+* Expand the tutorial with a section on testing.
+
 ## 4.1.0
 
 * Add the option to select the failure join strategy on `ChoiceParser` parsers:
   * `selectLast` is the default strategy, reporting the failure of the last parser tried.
-  * `selectFarthest` reports the parser failure the farthest down in the input string, preferring later failures over earlier ones.
+  * `selectFarthest` reports the parser failure the farthest down in the input string, preferring later failures to earlier ones.
   * `selectFarthestJoined` is the same as above, but joins error messages that happen at the same position.
 * Properly type all delegate parsers in choice, sequence, repeat, action, ...
   * Fix typing in `transformParser` and its users (debug tools, optimizers). To fix type your transformation function.

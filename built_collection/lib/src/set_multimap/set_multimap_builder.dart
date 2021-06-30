@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.set_multimap;
+part of '../set_multimap.dart';
 
 /// The Built Collection builder for [BuiltSetMultimap].
 ///
@@ -14,37 +14,24 @@ part of built_collection.set_multimap;
 class SetMultimapBuilder<K, V> {
   // BuiltSets copied from another instance so they can be reused directly for
   // keys without changes.
-  Map<K, BuiltSet<V>> _builtMap;
+  late Map<K, BuiltSet<V>> _builtMap;
   // Instance that _builtMap belongs to. If present, _builtMap must not be
   // mutated.
-  _BuiltSetMultimap<K, V> _builtMapOwner;
+  _BuiltSetMultimap<K, V>? _builtMapOwner;
   // SetBuilders for keys that are being changed.
-  Map<K, SetBuilder<V>> _builderMap;
+  late Map<K, SetBuilder<V>> _builderMap;
 
   /// Instantiates with elements from a [Map], [SetMultimap] or
   /// [BuiltSetMultimap].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong:
-  ///   `new SetMultimapBuilder({1: ['1'], 2: ['2'], 3: ['3']})`.
-  ///
-  /// Right:
-  ///   `new SetMultimapBuilder<int, String>({1: ['1'], 2: ['2'], 3: ['3']})`,
-  ///
-  /// Rejects nulls. Rejects keys and values of the wrong type.
   factory SetMultimapBuilder([multimap = const {}]) {
     return SetMultimapBuilder<K, V>._uninitialized()..replace(multimap);
   }
 
   /// Converts to a [BuiltSetMultimap].
-  ///
-  /// The `SetMultimapBuilder` can be modified again and used to create any
-  /// number of `BuiltSetMultimap`s.
   BuiltSetMultimap<K, V> build() {
     if (_builtMapOwner == null) {
       for (var key in _builderMap.keys) {
-        var builtSet = _builderMap[key].build();
+        var builtSet = _builderMap[key]!.build();
         if (builtSet.isEmpty) {
           _builtMap.remove(key);
         } else {
@@ -54,7 +41,7 @@ class SetMultimapBuilder<K, V> {
 
       _builtMapOwner = _BuiltSetMultimap<K, V>.withSafeMap(_builtMap);
     }
-    return _builtMapOwner;
+    return _builtMapOwner!;
   }
 
   /// Applies a function to `this`.
@@ -67,13 +54,12 @@ class SetMultimapBuilder<K, V> {
   void replace(dynamic multimap) {
     if (multimap is _BuiltSetMultimap<K, V>) {
       _setOwner(multimap);
-    } else if (multimap is Map ||
-        multimap is SetMultimap ||
-        multimap is BuiltSetMultimap) {
+    } else if (multimap is Map) {
+      _setWithCopyAndCheck(multimap.keys, (k) => multimap[k]);
+    } else if (multimap is BuiltSetMultimap) {
       _setWithCopyAndCheck(multimap.keys, (k) => multimap[k]);
     } else {
-      throw ArgumentError('expected Map, SetMultimap or BuiltSetMultimap, '
-          'got ${multimap.runtimeType}');
+      _setWithCopyAndCheck(multimap.keys, (k) => multimap[k]);
     }
   }
 
@@ -86,9 +72,9 @@ class SetMultimapBuilder<K, V> {
   /// [key] and [value] default to the identity function. [values] is ignored
   /// if not specified.
   void addIterable<T>(Iterable<T> iterable,
-      {K Function(T) key,
-      V Function(T) value,
-      Iterable<V> Function(T) values}) {
+      {K Function(T)? key,
+      V Function(T)? value,
+      Iterable<V> Function(T)? values}) {
     if (value != null && values != null) {
       throw ArgumentError('expected value or values to be set, got both');
     }
@@ -125,16 +111,8 @@ class SetMultimapBuilder<K, V> {
     });
   }
 
-  /// As [SetMultimap.addAll].
-  void addAll(SetMultimap<K, V> other) {
-    // _disown is called in add.
-    other.forEach((key, value) {
-      add(key, value);
-    });
-  }
-
   /// As [SetMultimap.remove] but returns nothing.
-  void remove(Object key, V value) {
+  void remove(Object? key, V? value) {
     if (key is K) {
       _makeWriteableCopy();
       _getValuesBuilder(key).remove(value);
@@ -142,7 +120,7 @@ class SetMultimapBuilder<K, V> {
   }
 
   /// As [SetMultimap.removeAll] but returns nothing.
-  void removeAll(Object key) {
+  void removeAll(Object? key) {
     if (key is K) {
       _makeWriteableCopy();
 
@@ -182,9 +160,7 @@ class SetMultimapBuilder<K, V> {
     }
   }
 
-  SetMultimapBuilder._uninitialized() {
-    _checkGenericTypeParameter();
-  }
+  SetMultimapBuilder._uninitialized();
 
   void _setOwner(_BuiltSetMultimap<K, V> builtSetMultimap) {
     _builtMapOwner = builtSetMultimap;
@@ -213,24 +189,17 @@ class SetMultimapBuilder<K, V> {
     }
   }
 
-  void _checkGenericTypeParameter() {
-    if (K == dynamic) {
-      throw UnsupportedError('explicit key type required, '
-          'for example "new SetMultimapBuilder<int, int>"');
-    }
-    if (V == dynamic) {
-      throw UnsupportedError('explicit value type required, '
-          'for example "new SetMultimapBuilder<int, int>"');
-    }
-  }
-
   void _checkKey(K key) {
+    if (isSoundMode) return;
+    if (null is K) return;
     if (identical(key, null)) {
       throw ArgumentError('invalid key: $key');
     }
   }
 
   void _checkValue(V value) {
+    if (isSoundMode) return;
+    if (null is V) return;
     if (identical(value, null)) {
       throw ArgumentError('invalid value: $value');
     }

@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.list_multimap;
+part of '../list_multimap.dart';
 
 /// The Built Collection builder for [BuiltListMultimap].
 ///
@@ -14,25 +14,15 @@ part of built_collection.list_multimap;
 class ListMultimapBuilder<K, V> {
   // BuiltLists copied from another instance so they can be reused directly for
   // keys without changes.
-  Map<K, BuiltList<V>> _builtMap;
+  late Map<K, BuiltList<V>> _builtMap;
   // Instance that _builtMap belongs to. If present, _builtMap must not be
   // mutated.
-  _BuiltListMultimap<K, V> _builtMapOwner;
+  _BuiltListMultimap<K, V>? _builtMapOwner;
   // ListBuilders for keys that are being changed.
-  Map<K, ListBuilder<V>> _builderMap;
+  late Map<K, ListBuilder<V>> _builderMap;
 
   /// Instantiates with elements from a [Map], [ListMultimap] or
   /// [BuiltListMultimap].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong:
-  ///   `new ListMultimapBuilder({1: ['1'], 2: ['2'], 3: ['3']})`.
-  ///
-  /// Right:
-  ///   `new ListMultimapBuilder<int, String>({1: ['1'], 2: ['2'], 3: ['3']})`,
-  ///
-  /// Rejects nulls. Rejects keys and values of the wrong type.
   factory ListMultimapBuilder([multimap = const {}]) {
     return ListMultimapBuilder<K, V>._uninitialized()..replace(multimap);
   }
@@ -44,7 +34,7 @@ class ListMultimapBuilder<K, V> {
   BuiltListMultimap<K, V> build() {
     if (_builtMapOwner == null) {
       for (var key in _builderMap.keys) {
-        var builtList = _builderMap[key].build();
+        var builtList = _builderMap[key]!.build();
         if (builtList.isEmpty) {
           _builtMap.remove(key);
         } else {
@@ -54,7 +44,7 @@ class ListMultimapBuilder<K, V> {
 
       _builtMapOwner = _BuiltListMultimap<K, V>.withSafeMap(_builtMap);
     }
-    return _builtMapOwner;
+    return _builtMapOwner!;
   }
 
   /// Applies a function to `this`.
@@ -69,13 +59,12 @@ class ListMultimapBuilder<K, V> {
   void replace(dynamic multimap) {
     if (multimap is _BuiltListMultimap<K, V>) {
       _setOwner(multimap);
-    } else if (multimap is Map ||
-        multimap is ListMultimap ||
-        multimap is BuiltListMultimap) {
+    } else if (multimap is Map) {
+      _setWithCopyAndCheck(multimap.keys, (k) => multimap[k]);
+    } else if (multimap is BuiltListMultimap) {
       _setWithCopyAndCheck(multimap.keys, (k) => multimap[k]);
     } else {
-      throw ArgumentError('expected Map, ListMultimap or BuiltListMultimap, '
-          'got ${multimap.runtimeType}');
+      _setWithCopyAndCheck(multimap.keys, (k) => multimap[k]);
     }
   }
 
@@ -88,9 +77,9 @@ class ListMultimapBuilder<K, V> {
   /// [key] and [value] default to the identity function. [values] is ignored
   /// if not specified.
   void addIterable<T>(Iterable<T> iterable,
-      {K Function(T) key,
-      V Function(T) value,
-      Iterable<V> Function(T) values}) {
+      {K Function(T)? key,
+      V Function(T)? value,
+      Iterable<V> Function(T)? values}) {
     if (value != null && values != null) {
       throw ArgumentError('expected value or values to be set, got both');
     }
@@ -127,23 +116,15 @@ class ListMultimapBuilder<K, V> {
     });
   }
 
-  /// As [ListMultimap.addAll].
-  void addAll(ListMultimap<K, V> other) {
-    // _disown is called in add.
-    other.forEach((key, value) {
-      add(key, value);
-    });
-  }
-
   /// As [ListMultimap.remove].
-  bool remove(Object key, V value) {
+  bool remove(Object? key, V? value) {
     if (key is! K) return false;
     _makeWriteableCopy();
     return _getValuesBuilder(key).remove(value);
   }
 
   /// As [ListMultimap.removeAll], but results are [BuiltList]s.
-  BuiltList<V> removeAll(Object key) {
+  BuiltList<V> removeAll(Object? key) {
     if (key is! K) return BuiltList<V>();
     _makeWriteableCopy();
     var builder = _builderMap[key];
@@ -167,7 +148,7 @@ class ListMultimapBuilder<K, V> {
   }
 
   /// As [ListMultimap], but results are [ListBuilder]s.
-  ListBuilder<V> operator [](Object key) {
+  ListBuilder<V> operator [](Object? key) {
     _makeWriteableCopy();
     return key is K ? _getValuesBuilder(key) : ListBuilder<V>();
   }
@@ -195,9 +176,7 @@ class ListMultimapBuilder<K, V> {
     }
   }
 
-  ListMultimapBuilder._uninitialized() {
-    _checkGenericTypeParameter();
-  }
+  ListMultimapBuilder._uninitialized();
 
   void _setOwner(_BuiltListMultimap<K, V> builtListMultimap) {
     _builtMapOwner = builtListMultimap;
@@ -226,24 +205,17 @@ class ListMultimapBuilder<K, V> {
     }
   }
 
-  void _checkGenericTypeParameter() {
-    if (K == dynamic) {
-      throw UnsupportedError('explicit key type required, '
-          'for example "new ListMultimapBuilder<int, int>"');
-    }
-    if (V == dynamic) {
-      throw UnsupportedError('explicit value type required, '
-          'for example "new ListMultimapBuilder<int, int>"');
-    }
-  }
-
   void _checkKey(K key) {
+    if (isSoundMode) return;
+    if (null is K) return;
     if (identical(key, null)) {
       throw ArgumentError('null key');
     }
   }
 
   void _checkValue(V value) {
+    if (isSoundMode) return;
+    if (null is V) return;
     if (identical(value, null)) {
       throw ArgumentError('null value');
     }

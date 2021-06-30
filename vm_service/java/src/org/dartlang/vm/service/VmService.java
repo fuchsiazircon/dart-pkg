@@ -81,7 +81,7 @@ public class VmService extends VmServiceBase {
   /**
    * The minor version number of the protocol supported by this client.
    */
-  public static final int versionMinor = 44;
+  public static final int versionMinor = 46;
 
   /**
    * The [addBreakpoint] RPC is used to add a breakpoint at a specific line of some script.
@@ -676,6 +676,18 @@ public class VmService extends VmServiceBase {
   }
 
   /**
+   * The [setBreakpointState] RPC allows for breakpoints to be enabled or disabled, without
+   * requiring for the breakpoint to be completely removed.
+   */
+  public void setBreakpointState(String isolateId, String breakpointId, boolean enable, BreakpointConsumer consumer) {
+    final JsonObject params = new JsonObject();
+    params.addProperty("isolateId", isolateId);
+    params.addProperty("breakpointId", breakpointId);
+    params.addProperty("enable", enable);
+    request("setBreakpointState", params, consumer);
+  }
+
+  /**
    * The [setExceptionPauseMode] RPC is used to control if an isolate pauses when an exception is
    * thrown.
    * @param mode An [ExceptionPauseMode] indicates how the isolate pauses when an exception is
@@ -816,6 +828,12 @@ public class VmService extends VmServiceBase {
       }
       if (responseType.equals("Sentinel")) {
         ((AddBreakpointWithScriptUriConsumer) consumer).received(new Sentinel(json));
+        return;
+      }
+    }
+    if (consumer instanceof BreakpointConsumer) {
+      if (responseType.equals("Breakpoint")) {
+        ((BreakpointConsumer) consumer).received(new Breakpoint(json));
         return;
       }
     }

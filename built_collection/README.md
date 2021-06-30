@@ -3,7 +3,7 @@
 ## Introduction
 
 Built Collections are immutable collections using the
-[builder pattern](http://en.wikipedia.org/wiki/Builder_pattern).
+[builder pattern](https://en.wikipedia.org/wiki/Builder_pattern).
 
 Each of the core SDK collections is split in two: a mutable builder class
 and an immutable "built" class. Builders are for computation,
@@ -22,22 +22,9 @@ Built Collections:
 * are immutable, if the elements/keys/values used are immutable;
 * are comparable;
 * are hashable;
-* reject nulls;
-* require generic type parameters;
-* reject wrong-type elements;
 * use copy-on-write to avoid copying unnecessarily.
 
 See below for details on each of these points.
-
-
-## A note about strong mode
-
-Please note that from version `1.1.0` built_collection must be used in
-conjunction with
-[strong mode](https://github.com/dart-lang/dev_compiler/blob/master/STRONG_MODE.md)
-to get all the type guarantees. That is, your project must have no warnings or
-errors when analyzed with the strong mode analyzer. This allows some runtime
-checks to be skipped because the equivalent check can be done statically.
 
 
 ## Recommended Style
@@ -90,26 +77,6 @@ can be stored inside collections that need hashing, such as hash sets and
 hash maps. They also use the cached hash code to speed up repeated
 comparisons.
 
-
-## Built Collections Reject Nulls
-
-A `null` in a collection is usually a bug, so Built Collections and their
-builders throw if given a `null` element, key or value.
-
-
-## Built Collections Require Generic Type Parameters
-
-A `List<dynamic>` is error-prone because it can be assigned to a `List` of
-any type without warning. So, all Built Collections must be created with
-explicit element, key or value types.
-
-
-## Built Collections Reject Wrong-type Elements, Keys and Values
-
-Collections that happen to contain elements, keys or values that are not of
-the right type can lead to difficult-to-find bugs. So, all Built
-Collections and their builders are aggressive about validating types, even
-with checked mode disabled.
 
 
 ## Built Collections Avoid Copying Unnecessarily

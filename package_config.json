@@ -51,13 +51,13 @@
       "rootUri": "./build/"
     },
     {
-      "languageVersion": "2.6",
+      "languageVersion": "2.12",
       "name": "built_collection",
       "packageUri": "lib/",
       "rootUri": "./built_collection/"
     },
     {
-      "languageVersion": "2.3",
+      "languageVersion": "2.12",
       "name": "built_value",
       "packageUri": "lib/",
       "rootUri": "./built_value/"
@@ -93,7 +93,7 @@
       "rootUri": "./clock/"
     },
     {
-      "languageVersion": "2.7",
+      "languageVersion": "2.12",
       "name": "code_builder",
       "packageUri": "lib/",
       "rootUri": "./code_builder/"
@@ -135,7 +135,7 @@
       "rootUri": "./csslib/"
     },
     {
-      "languageVersion": "2.11",
+      "languageVersion": "2.12",
       "name": "dart_style",
       "packageUri": "lib/",
       "rootUri": "./dart_style/"
@@ -145,6 +145,12 @@
       "name": "dds",
       "packageUri": "lib/",
       "rootUri": "./dds/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "devtools_shared",
+      "packageUri": "lib/",
+      "rootUri": "./devtools_shared/"
     },
     {
       "languageVersion": "2.13",
@@ -177,7 +183,7 @@
       "rootUri": "./file/"
     },
     {
-      "languageVersion": "2.1",
+      "languageVersion": "2.12",
       "name": "fixnum",
       "packageUri": "lib/",
       "rootUri": "./fixnum/"
@@ -291,7 +297,7 @@
       "rootUri": "./json_annotation/"
     },
     {
-      "languageVersion": "2.2",
+      "languageVersion": "2.12",
       "name": "json_rpc_2",
       "packageUri": "lib/",
       "rootUri": "./json_rpc_2/"
@@ -430,18 +436,6 @@
     },
     {
       "languageVersion": "2.7",
-      "name": "protobuf",
-      "packageUri": "lib/",
-      "rootUri": "./protobuf/"
-    },
-    {
-      "languageVersion": "2.7",
-      "name": "protoc_plugin",
-      "packageUri": "lib/",
-      "rootUri": "./protoc_plugin/"
-    },
-    {
-      "languageVersion": "2.7",
       "name": "provider",
       "packageUri": "lib/",
       "rootUri": "./provider/"
@@ -501,7 +495,7 @@
       "rootUri": "./shelf_web_socket/"
     },
     {
-      "languageVersion": "2.11",
+      "languageVersion": "2.12",
       "name": "source_gen",
       "packageUri": "lib/",
       "rootUri": "./source_gen/"
@@ -525,7 +519,7 @@
       "rootUri": "./source_span/"
     },
     {
-      "languageVersion": "2.2",
+      "languageVersion": "2.12",
       "name": "sse",
       "packageUri": "lib/",
       "rootUri": "./sse/"

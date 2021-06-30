@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.set;
+part of '../set.dart';
 
 typedef _SetFactory<E> = Set<E> Function();
 
@@ -16,48 +16,28 @@ typedef _SetFactory<E> = Set<E> Function();
 /// [Built Collection library documentation](#built_collection/built_collection)
 /// for the general properties of Built Collections.
 abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
-  final _SetFactory<E> _setFactory;
+  final _SetFactory<E>? _setFactory;
   final Set<E> _set;
-  int _hashCode;
+  int? _hashCode;
 
   /// Instantiates with elements from an [Iterable].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new BuiltSet([1, 2, 3])`.
-  ///
-  /// Right: `new BuiltSet<int>([1, 2, 3])`.
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory BuiltSet([Iterable iterable = const []]) => BuiltSet.from(iterable);
 
   /// Instantiates with elements from an [Iterable].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new BuiltSet([1, 2, 3])`.
-  ///
-  /// Right: `new BuiltSet<int>([1, 2, 3])`.
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory BuiltSet.from(Iterable iterable) {
     if (iterable is _BuiltSet && iterable.hasExactElementType(E)) {
       return iterable as BuiltSet<E>;
     } else {
-      return _BuiltSet<E>.copyAndCheckTypes(iterable);
+      return _BuiltSet<E>.from(iterable);
     }
   }
 
   /// Instantiates with elements from an [Iterable<E>].
-  ///
-  /// `E` must not be `dynamic`.
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory BuiltSet.of(Iterable<E> iterable) {
     if (iterable is _BuiltSet<E> && iterable.hasExactElementType(E)) {
       return iterable;
     } else {
-      return _BuiltSet<E>.copyAndCheckForNull(iterable);
+      return _BuiltSet<E>.of(iterable);
     }
   }
 
@@ -68,7 +48,8 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
   /// Converts to a [SetBuilder] for modification.
   ///
   /// The `BuiltSet` remains immutable and can continue to be used.
-  SetBuilder<E> toBuilder() => SetBuilder<E>._fromBuiltSet(this);
+  SetBuilder<E> toBuilder() =>
+      SetBuilder<E>._fromBuiltSet(this as _BuiltSet<E>);
 
   /// Converts to a [SetBuilder], applies updates to it, and builds.
   BuiltSet<E> rebuild(Function(SetBuilder<E>) updates) =>
@@ -88,7 +69,7 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
   int get hashCode {
     _hashCode ??= hashObjects(
         _set.map((e) => e.hashCode).toList(growable: false)..sort());
-    return _hashCode;
+    return _hashCode!;
   }
 
   /// Deep equality.
@@ -96,7 +77,7 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
   /// A `BuiltSet` is only equal to another `BuiltSet` with equal elements in
   /// any order.
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     if (identical(other, this)) return true;
     if (other is! BuiltSet) return false;
     if (other.length != length) return false;
@@ -120,18 +101,20 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
   int get length => _set.length;
 
   /// As [Set.containsAll].
-  bool containsAll(Iterable<Object> other) => _set.containsAll(other);
+  bool containsAll(Iterable<Object?> other) => _set.containsAll(other);
 
-  /// As [Set.difference] but takes and returns a `BuiltSet<E>`.
-  BuiltSet<E> difference(BuiltSet<Object> other) =>
+  /// As [Set.difference] but takes a `BuiltSet<Object?>` and returns a
+  /// `BuiltSet<E>`.
+  BuiltSet<E> difference(BuiltSet<Object?> other) =>
       _BuiltSet<E>.withSafeSet(_setFactory, _set.difference(other._set));
 
-  /// As [Set.intersection] but takes and returns a `BuiltSet<E>`.
-  BuiltSet<E> intersection(BuiltSet<Object> other) =>
+  /// As [Set.intersection] but takes a `BuiltSet<Object?>` and returns a
+  /// `BuiltSet<E>`.
+  BuiltSet<E> intersection(BuiltSet<Object?> other) =>
       _BuiltSet<E>.withSafeSet(_setFactory, _set.intersection(other._set));
 
   /// As [Set.lookup].
-  E lookup(Object object) => _set.lookup(object);
+  E? lookup(Object? object) => _set.lookup(object);
 
   /// As [Set.union] but takes and returns a `BuiltSet<E>`.
   BuiltSet<E> union(BuiltSet<E> other) =>
@@ -161,7 +144,7 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
   Iterable<T> expand<T>(Iterable<T> Function(E) f) => _set.expand(f);
 
   @override
-  bool contains(Object element) => _set.contains(element);
+  bool contains(Object? element) => _set.contains(element);
 
   @override
   void forEach(void Function(E) f) => _set.forEach(f);
@@ -224,15 +207,15 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
   E get single => _set.single;
 
   @override
-  E firstWhere(bool Function(E) test, {E Function() orElse}) =>
+  E firstWhere(bool Function(E) test, {E Function()? orElse}) =>
       _set.firstWhere(test, orElse: orElse);
 
   @override
-  E lastWhere(bool Function(E) test, {E Function() orElse}) =>
+  E lastWhere(bool Function(E) test, {E Function()? orElse}) =>
       _set.lastWhere(test, orElse: orElse);
 
   @override
-  E singleWhere(bool Function(E) test, {E Function() orElse}) =>
+  E singleWhere(bool Function(E) test, {E Function()? orElse}) =>
       _set.singleWhere(test, orElse: orElse);
 
   @override
@@ -240,35 +223,29 @@ abstract class BuiltSet<E> implements Iterable<E>, BuiltIterable<E> {
 
   // Internal.
 
-  BuiltSet._(this._setFactory, this._set) {
-    if (E == dynamic) {
-      throw UnsupportedError(
-          'explicit element type required, for example "new BuiltSet<int>"');
-    }
-  }
+  BuiltSet._(this._setFactory, this._set);
 }
 
 /// Default implementation of the public [BuiltSet] interface.
 class _BuiltSet<E> extends BuiltSet<E> {
-  _BuiltSet.withSafeSet(_SetFactory<E> setFactory, Set<E> set)
+  _BuiltSet.withSafeSet(_SetFactory<E>? setFactory, Set<E> set)
       : super._(setFactory, set);
 
-  _BuiltSet.copyAndCheckTypes(Iterable iterable) : super._(null, <E>{}) {
-    for (var element in iterable) {
-      if (element is E) {
-        _set.add(element);
-      } else {
-        throw ArgumentError('iterable contained invalid element: $element');
-      }
-    }
+  _BuiltSet.from(Iterable iterable) : super._(null, Set<E>.from(iterable)) {
+    _maybeCheckForNull();
   }
 
-  _BuiltSet.copyAndCheckForNull(Iterable iterable) : super._(null, <E>{}) {
-    for (var element in iterable) {
+  _BuiltSet.of(Iterable<E> iterable) : super._(null, <E>{}..addAll(iterable)) {
+    _maybeCheckForNull();
+  }
+
+  bool get _needsNullCheck => !isSoundMode && null is! E;
+
+  void _maybeCheckForNull() {
+    if (!_needsNullCheck) return;
+    for (var element in _set) {
       if (identical(element, null)) {
         throw ArgumentError('iterable contained invalid element: null');
-      } else {
-        _set.add(element);
       }
     }
   }
@@ -281,7 +258,7 @@ extension BuiltSetExtension<T> on Set<T> {
   /// Converts to a [BuiltSet].
   BuiltSet<T> build() {
     // We know a `Set` is not a `BuiltSet`, so we have to copy.
-    return _BuiltSet<T>.copyAndCheckForNull(this);
+    return _BuiltSet<T>.of(this);
   }
 }
 

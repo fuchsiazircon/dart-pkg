@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.list_multimap;
+part of '../list_multimap.dart';
 
 /// The Built Collection [ListMultimap].
 ///
@@ -21,34 +21,22 @@ abstract class BuiltListMultimap<K, V> {
   final BuiltList<V> _emptyList = BuiltList<V>();
 
   // Cached.
-  int _hashCode;
-  Iterable<K> _keys;
-  Iterable<V> _values;
+  int? _hashCode;
+  Iterable<K>? _keys;
+  Iterable<V>? _values;
 
   /// Instantiates with elements from a [Map], [ListMultimap] or
   /// [BuiltListMultimap].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong:
-  ///   `new BuiltListMultimap({1: ['1'], 2: ['2'], 3: ['3']})`.
-  ///
-  /// Right:
-  ///   `new BuiltListMultimap<int, String>({1: ['1'], 2: ['2'], 3: ['3']})`,
-  ///
-  /// Rejects nulls. Rejects keys and values of the wrong type.
   factory BuiltListMultimap([multimap = const {}]) {
     if (multimap is _BuiltListMultimap &&
         multimap.hasExactKeyAndValueTypes(K, V)) {
       return multimap as BuiltListMultimap<K, V>;
-    } else if (multimap is Map ||
-        multimap is ListMultimap ||
-        multimap is BuiltListMultimap) {
-      return _BuiltListMultimap<K, V>.copyAndCheck(
-          multimap.keys, (k) => multimap[k]);
+    } else if (multimap is Map) {
+      return _BuiltListMultimap<K, V>.copy(multimap.keys, (k) => multimap[k]);
+    } else if (multimap is BuiltListMultimap) {
+      return _BuiltListMultimap<K, V>.copy(multimap.keys, (k) => multimap[k]);
     } else {
-      throw ArgumentError('expected Map, ListMultimap or BuiltListMultimap, '
-          'got ${multimap.runtimeType}');
+      return _BuiltListMultimap<K, V>.copy(multimap.keys, (k) => multimap[k]);
     }
   }
 
@@ -88,7 +76,7 @@ abstract class BuiltListMultimap<K, V> {
         .map((key) => hash2(key.hashCode, _map[key].hashCode))
         .toList(growable: false)
           ..sort());
-    return _hashCode;
+    return _hashCode!;
   }
 
   /// Deep equality.
@@ -96,7 +84,7 @@ abstract class BuiltListMultimap<K, V> {
   /// A `BuiltListMultimap` is only equal to another `BuiltListMultimap` with
   /// equal key/values pairs in any order.
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     if (identical(other, this)) return true;
     if (other is! BuiltListMultimap) return false;
     if (other.length != length) return false;
@@ -119,16 +107,16 @@ abstract class BuiltListMultimap<K, V> {
   // ListMultimap.
 
   /// As [ListMultimap], but results are [BuiltList]s and not mutable.
-  BuiltList<V> operator [](Object key) {
+  BuiltList<V> operator [](Object? key) {
     var result = _map[key];
-    return identical(result, null) ? _emptyList : result;
+    return result ?? _emptyList;
   }
 
   /// As [ListMultimap.containsKey].
-  bool containsKey(Object key) => _map.containsKey(key);
+  bool containsKey(Object? key) => _map.containsKey(key);
 
   /// As [ListMultimap.containsValue].
-  bool containsValue(Object value) => values.contains(value);
+  bool containsValue(Object? value) => values.contains(value);
 
   /// As [ListMultimap.forEach].
   void forEach(void Function(K, V) f) {
@@ -156,7 +144,7 @@ abstract class BuiltListMultimap<K, V> {
   /// instance.
   Iterable<K> get keys {
     _keys ??= _map.keys;
-    return _keys;
+    return _keys!;
   }
 
   /// As [ListMultimap.length].
@@ -166,28 +154,19 @@ abstract class BuiltListMultimap<K, V> {
   /// same instance.
   Iterable<V> get values {
     _values ??= _map.values.expand((x) => x);
-    return _values;
+    return _values!;
   }
 
   // Internal.
 
-  BuiltListMultimap._(this._map) {
-    if (K == dynamic) {
-      throw UnsupportedError('explicit key type required, '
-          'for example "new BuiltListMultimap<int, int>"');
-    }
-    if (V == dynamic) {
-      throw UnsupportedError('explicit value type required,'
-          ' for example "new BuiltListMultimap<int, int>"');
-    }
-  }
+  BuiltListMultimap._(this._map);
 }
 
 /// Default implementation of the public [BuiltListMultimap] interface.
 class _BuiltListMultimap<K, V> extends BuiltListMultimap<K, V> {
   _BuiltListMultimap.withSafeMap(Map<K, BuiltList<V>> map) : super._(map);
 
-  _BuiltListMultimap.copyAndCheck(Iterable keys, Function lookup)
+  _BuiltListMultimap.copy(Iterable keys, Function lookup)
       : super._(<K, BuiltList<V>>{}) {
     for (var key in keys) {
       if (key is K) {

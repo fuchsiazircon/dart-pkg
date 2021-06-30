@@ -1,5 +1,22 @@
 # Changelog
 
+## 5.1.0
+
+- Allow collections with nullable types, for example `BuiltList<T?>`.
+- Allow key/value types to be `dynamic`. This can be useful occasionally, and
+  with Dart 2 and null safety it's much harder to use `dynamic` by accident.
+
+## 5.0.0
+
+- Stable null safe release.
+
+## 5.0.0-nullsafety.0
+
+- Migrate to NNBD.
+- Deps on `package:collection` and `package:quiver` have been removed.
+- Multimap builders no longer have `addAll` methods that accept multimaps from
+  quiver. But, the constructors still work with quiver multimaps.
+
 ## 4.3.2
 
 - Add an `example` folder with some example code.

@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.list;
+part of '../list.dart';
 
 /// The Built Collection [List].
 ///
@@ -15,47 +15,29 @@ part of built_collection.list;
 /// for the general properties of Built Collections.
 abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
   final List<E> _list;
-  int _hashCode;
+  int? _hashCode;
 
   /// Instantiates with elements from an [Iterable].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new BuiltList([1, 2, 3])`.
-  ///
-  /// Right: `new BuiltList<int>([1, 2, 3])`.
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory BuiltList([Iterable iterable = const []]) =>
       BuiltList<E>.from(iterable);
 
   /// Instantiates with elements from an [Iterable].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new BuiltList.from([1, 2, 3])`.
-  ///
-  /// Right: `new BuiltList<int>.from([1, 2, 3])`.
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory BuiltList.from(Iterable iterable) {
     if (iterable is _BuiltList && iterable.hasExactElementType(E)) {
       return iterable as BuiltList<E>;
     } else {
-      return _BuiltList<E>.copyAndCheckTypes(iterable);
+      return _BuiltList<E>.from(iterable);
     }
   }
 
   /// Instantiates with elements from an [Iterable<E>].
   ///
   /// `E` must not be `dynamic`.
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory BuiltList.of(Iterable<E> iterable) {
     if (iterable is _BuiltList<E> && iterable.hasExactElementType(E)) {
       return iterable;
     } else {
-      return _BuiltList<E>.copyAndCheckForNull(iterable);
+      return _BuiltList<E>.of(iterable);
     }
   }
 
@@ -85,7 +67,7 @@ abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
   @override
   int get hashCode {
     _hashCode ??= hashObjects(_list);
-    return _hashCode;
+    return _hashCode!;
   }
 
   /// Deep equality.
@@ -93,7 +75,7 @@ abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
   /// A `BuiltList` is only equal to another `BuiltList` with equal elements in
   /// the same order.
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     if (identical(other, this)) return true;
     if (other is! BuiltList) return false;
     if (other.length != length) return false;
@@ -133,18 +115,18 @@ abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
   int indexOf(E element, [int start = 0]) => _list.indexOf(element, start);
 
   /// As [List.lastIndexOf].
-  int lastIndexOf(E element, [int start]) => _list.lastIndexOf(element, start);
+  int lastIndexOf(E element, [int? start]) => _list.lastIndexOf(element, start);
 
   /// As [List.indexWhere].
   int indexWhere(bool Function(E) test, [int start = 0]) =>
       _list.indexWhere(test, start);
 
   /// As [List.lastIndexWhere].
-  int lastIndexWhere(bool Function(E) test, [int start]) =>
+  int lastIndexWhere(bool Function(E) test, [int? start]) =>
       _list.lastIndexWhere(test, start);
 
   /// As [List.sublist] but returns a `BuiltList<E>`.
-  BuiltList<E> sublist(int start, [int end]) =>
+  BuiltList<E> sublist(int start, [int? end]) =>
       _BuiltList<E>.withSafeList(_list.sublist(start, end));
 
   /// As [List.getRange].
@@ -171,7 +153,7 @@ abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
   Iterable<T> expand<T>(Iterable<T> Function(E) f) => _list.expand(f);
 
   @override
-  bool contains(Object element) => _list.contains(element);
+  bool contains(Object? element) => _list.contains(element);
 
   @override
   void forEach(void Function(E) f) => _list.forEach(f);
@@ -237,15 +219,15 @@ abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
   E get single => _list.single;
 
   @override
-  E firstWhere(bool Function(E) test, {E Function() orElse}) =>
+  E firstWhere(bool Function(E) test, {E Function()? orElse}) =>
       _list.firstWhere(test, orElse: orElse);
 
   @override
-  E lastWhere(bool Function(E) test, {E Function() orElse}) =>
+  E lastWhere(bool Function(E) test, {E Function()? orElse}) =>
       _list.lastWhere(test, orElse: orElse);
 
   @override
-  E singleWhere(bool Function(E) test, {E Function() orElse}) =>
+  E singleWhere(bool Function(E) test, {E Function()? orElse}) =>
       _list.singleWhere(test, orElse: orElse);
 
   @override
@@ -256,29 +238,27 @@ abstract class BuiltList<E> implements Iterable<E>, BuiltIterable<E> {
 
   // Internal.
 
-  BuiltList._(this._list) {
-    if (E == dynamic) {
-      throw UnsupportedError(
-          'explicit element type required, for example "new BuiltList<int>"');
-    }
-  }
+  BuiltList._(this._list);
 }
 
 /// Default implementation of the public [BuiltList] interface.
 class _BuiltList<E> extends BuiltList<E> {
   _BuiltList.withSafeList(List<E> list) : super._(list);
 
-  _BuiltList.copyAndCheckTypes([Iterable iterable = const []])
+  _BuiltList.from([Iterable iterable = const []])
       : super._(List<E>.from(iterable, growable: false)) {
-    for (var element in _list) {
-      if (element is! E) {
-        throw ArgumentError('iterable contained invalid element: $element');
-      }
-    }
+    _maybeCheckForNull();
   }
 
-  _BuiltList.copyAndCheckForNull(Iterable<E> iterable)
+  _BuiltList.of(Iterable<E> iterable)
       : super._(List<E>.from(iterable, growable: false)) {
+    _maybeCheckForNull();
+  }
+
+  bool get _needsNullCheck => !isSoundMode && null is! E;
+
+  void _maybeCheckForNull() {
+    if (!_needsNullCheck) return;
     for (var element in _list) {
       if (identical(element, null)) {
         throw ArgumentError('iterable contained invalid element: null');
@@ -294,7 +274,7 @@ extension BuiltListExtension<T> on List<T> {
   /// Converts to a [BuiltList].
   BuiltList<T> build() {
     // We know a `List` is not a `BuiltList`, so we have to copy.
-    return _BuiltList<T>.copyAndCheckForNull(this);
+    return _BuiltList<T>.of(this);
   }
 }
 

@@ -16,25 +16,21 @@ import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
 
 import '../../data/build_result.dart';
 import '../../data/connect_request.dart';
+import '../../data/debug_event.dart';
 import '../../data/devtools_request.dart';
 import '../../data/error_response.dart';
 import '../../data/isolate_events.dart';
+import '../../data/register_event.dart';
 import '../../data/serializers.dart';
 import '../../dwds.dart';
-import '../connections/app_connection.dart';
-import '../connections/debug_connection.dart';
 import '../debugging/execution_context.dart';
 import '../debugging/remote_debugger.dart';
 import '../debugging/webkit_debugger.dart';
 import '../dwds_vm_client.dart';
 import '../events.dart';
-import '../handlers/socket_connections.dart';
-import '../readers/asset_reader.dart';
-import '../servers/devtools.dart';
 import '../servers/extension_backend.dart';
 import '../services/app_debug_services.dart';
 import '../services/debug_service.dart';
-import '../services/expression_compiler.dart';
 import 'injector.dart';
 
 /// When enabled, this logs VM service protocol and Chrome debug protocol
@@ -264,6 +260,14 @@ class DevHandler {
             await _handleIsolateExit(appConnection);
           } else if (message is IsolateStart) {
             await _handleIsolateStart(appConnection, injectedConnection);
+          } else if (message is DebugEvent) {
+            await _servicesByAppId[appConnection.request.appId]
+                ?.chromeProxyService
+                ?.parseDebugEvent(message);
+          } else if (message is RegisterEvent) {
+            await _servicesByAppId[appConnection.request.appId]
+                ?.chromeProxyService
+                ?.parseRegisterEvent(message);
           }
         }
       } catch (e, s) {

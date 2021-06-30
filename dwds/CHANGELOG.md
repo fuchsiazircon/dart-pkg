@@ -1,3 +1,14 @@
+## 11.1.1
+
+- Update versions of `package:sse`, `package:vm_service`, `package:dds`.
+
+## 11.1.0
+
+- Add global functions to the injected client for `dart.developer.postEvent`
+  and `dart.developer.registerExtension`.
+- Register new service extension `ext.dwds.emitEvent` so clients can emit
+  events. This is intended to be used for analytics.
+
 ## 11.0.2
 
 - Implement `_flutter.listViews` extension method in dwds vm client.

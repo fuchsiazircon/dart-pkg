@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.set;
+part of '../set.dart';
 
 /// The Built Collection builder for [BuiltSet].
 ///
@@ -13,19 +13,11 @@ part of built_collection.set;
 /// for the general properties of Built Collections.
 class SetBuilder<E> {
   /// Used by [_createSet] to instantiate [_set]. The default value is `null`.
-  _SetFactory<E> _setFactory;
-  Set<E> _set;
-  _BuiltSet<E> _setOwner;
+  _SetFactory<E>? _setFactory;
+  late Set<E> _set;
+  _BuiltSet<E>? _setOwner;
 
   /// Instantiates with elements from an [Iterable].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new SetBuilder([1, 2, 3])`.
-  ///
-  /// Right: `new SetBuilder<int>([1, 2, 3])`,
-  ///
-  /// Rejects nulls. Rejects elements of the wrong type.
   factory SetBuilder([Iterable iterable = const []]) {
     return SetBuilder<E>._uninitialized()..replace(iterable);
   }
@@ -36,7 +28,7 @@ class SetBuilder<E> {
   /// of `BuiltSet`s.
   BuiltSet<E> build() {
     _setOwner ??= _BuiltSet<E>.withSafeSet(_setFactory, _set);
-    return _setOwner;
+    return _setOwner!;
   }
 
   /// Applies a function to `this`.
@@ -79,9 +71,7 @@ class SetBuilder<E> {
   ///
   /// Use [withDefaultBase] to reset `base` to the default value.
   void withBase(_SetFactory<E> base) {
-    if (base == null) {
-      throw ArgumentError.notNull('base');
-    }
+    ArgumentError.checkNotNull(base, 'base');
     _setFactory = base;
     _setSafeSet(_createSet()..addAll(_set));
   }
@@ -106,14 +96,14 @@ class SetBuilder<E> {
 
   /// As [Set.add].
   bool add(E value) {
-    _checkElement(value);
+    _maybeCheckElement(value);
     return _safeSet.add(value);
   }
 
   /// As [Set.addAll].
   void addAll(Iterable<E> iterable) {
     iterable = evaluateIterable(iterable);
-    _checkElements(iterable);
+    _maybeCheckElements(iterable);
     _safeSet.addAll(iterable);
   }
 
@@ -123,10 +113,10 @@ class SetBuilder<E> {
   }
 
   /// As [Set.remove].
-  bool remove(Object value) => _safeSet.remove(value);
+  bool remove(Object? value) => _safeSet.remove(value);
 
   /// As [Set.removeAll].
-  void removeAll(Iterable<Object> elements) {
+  void removeAll(Iterable<Object?> elements) {
     _safeSet.removeAll(elements);
   }
 
@@ -136,7 +126,7 @@ class SetBuilder<E> {
   }
 
   /// As [Set.retainAll].
-  void retainAll(Iterable<Object> elements) {
+  void retainAll(Iterable<Object?> elements) {
     _safeSet.retainAll(elements);
   }
 
@@ -152,7 +142,7 @@ class SetBuilder<E> {
   /// As [Iterable.map], but updates the builder in place. Returns nothing.
   void map(E Function(E) f) {
     var result = _createSet()..addAll(_set.map(f));
-    _checkElements(result);
+    _maybeCheckElements(result);
     _setSafeSet(result);
   }
 
@@ -164,7 +154,7 @@ class SetBuilder<E> {
   /// As [Iterable.expand], but updates the builder in place. Returns nothing.
   void expand(Iterable<E> Function(E) f) {
     var result = _createSet()..addAll(_set.expand(f));
-    _checkElements(result);
+    _maybeCheckElements(result);
     _setSafeSet(result);
   }
 
@@ -192,9 +182,7 @@ class SetBuilder<E> {
 
   // Internal.
 
-  SetBuilder._uninitialized() {
-    _checkGenericTypeParameter();
-  }
+  SetBuilder._uninitialized();
 
   SetBuilder._fromBuiltSet(_BuiltSet<E> set)
       : _setFactory = set._setFactory,
@@ -221,13 +209,12 @@ class SetBuilder<E> {
     return _set;
   }
 
-  Set<E> _createSet() => _setFactory != null ? _setFactory() : <E>{};
+  Set<E> _createSet() => _setFactory != null ? _setFactory!() : <E>{};
 
-  void _checkGenericTypeParameter() {
-    if (E == dynamic) {
-      throw UnsupportedError('explicit element type required, '
-          'for example "new SetBuilder<int>"');
-    }
+  bool get _needsNullCheck => !isSoundMode && null is! E;
+
+  void _maybeCheckElement(E element) {
+    if (_needsNullCheck) _checkElement(element);
   }
 
   void _checkElement(E element) {
@@ -236,7 +223,8 @@ class SetBuilder<E> {
     }
   }
 
-  void _checkElements(Iterable<E> elements) {
+  void _maybeCheckElements(Iterable<E> elements) {
+    if (!_needsNullCheck) return;
     for (var element in elements) {
       _checkElement(element);
     }

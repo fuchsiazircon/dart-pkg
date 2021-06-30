@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// @dart=2.9
+import 'dart:collection';
 
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -28,8 +28,8 @@ import 'package:build/build.dart';
 // provides a [refer] function and a [referBasic] function. The former requires
 // a URL to be passed.
 import 'package:code_builder/code_builder.dart' hide refer;
+import 'package:collection/collection.dart';
 import 'package:dart_style/dart_style.dart';
-import 'package:meta/meta.dart';
 import 'package:mockito/src/version.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_gen/source_gen.dart';
@@ -59,8 +59,8 @@ class MockBuilder implements Builder {
     final mockTargetGatherer = _MockTargetGatherer(entryLib);
 
     var entryAssetId = await buildStep.resolver.assetIdForElement(entryLib);
-    final assetUris = await _resolveAssetUris(
-        buildStep.resolver, mockTargetGatherer._mockTargets, entryAssetId.path);
+    final assetUris = await _resolveAssetUris(buildStep.resolver,
+        mockTargetGatherer._mockTargets, entryAssetId.path, entryLib);
 
     final mockLibraryInfo = _MockLibraryInfo(mockTargetGatherer._mockTargets,
         assetUris: assetUris, entryLib: entryLib);
@@ -74,13 +74,18 @@ class MockBuilder implements Builder {
     final mockLibrary = Library((b) {
       // These comments are added after import directives; leading newlines
       // are necessary.
+      b.body.add(
+          Code('\n\n// ignore_for_file: avoid_redundant_argument_values\n'));
       // We don't properly prefix imported class names in doc comments.
-      b.body.add(Code('\n\n// ignore_for_file: comment_references\n'));
+      b.body.add(Code('// ignore_for_file: comment_references\n'));
+      // `Mock.noSuchMethod` is `@visibleForTesting`, but the generated code is
+      // not always in a test directory; the Mockito `example/iss` tests, for
+      // example.
+      b.body.add(Code(
+          '// ignore_for_file: invalid_use_of_visible_for_testing_member\n'));
+      b.body.add(Code('// ignore_for_file: prefer_const_constructors\n'));
       // The code_builder `asA` API unconditionally adds defensive parentheses.
       b.body.add(Code('// ignore_for_file: unnecessary_parenthesis\n\n'));
-      b.body.add(Code('// ignore_for_file: prefer_const_constructors\n\n'));
-      b.body
-          .add(Code('// ignore_for_file: avoid_redundant_argument_values\n\n'));
       b.body.addAll(mockLibraryInfo.fakeClasses);
       b.body.addAll(mockLibraryInfo.mockClasses);
     });
@@ -99,10 +104,14 @@ $rawOutput
     await buildStep.writeAsString(mockLibraryAsset, mockLibraryContent);
   }
 
-  Future<Map<Element, String>> _resolveAssetUris(Resolver resolver,
-      List<_MockTarget> mockTargets, String entryAssetPath) async {
+  Future<Map<Element, String>> _resolveAssetUris(
+      Resolver resolver,
+      List<_MockTarget> mockTargets,
+      String entryAssetPath,
+      LibraryElement entryLib) async {
     final typeVisitor = _TypeVisitor();
     final seenTypes = <analyzer.InterfaceType>{};
+    final librariesWithTypes = <LibraryElement>{};
 
     void addTypesFrom(analyzer.InterfaceType type) {
       // Prevent infinite recursion.
@@ -110,9 +119,10 @@ $rawOutput
         return;
       }
       seenTypes.add(type);
+      librariesWithTypes.add(type.element.library);
       type.element.accept(typeVisitor);
       // For a type like `Foo<Bar>`, add the `Bar`.
-      (type.typeArguments ?? [])
+      type.typeArguments
           .whereType<analyzer.InterfaceType>()
           .forEach(addTypesFrom);
       // For a type like `Foo extends Bar<Baz>`, add the `Baz`.
@@ -127,14 +137,28 @@ $rawOutput
 
     final typeUris = <Element, String>{};
 
-    for (var element in typeVisitor._elements) {
-      if (element.library.isInSdk) {
-        typeUris[element] = element.library.source.uri.toString();
+    final elements = [
+      // Types which may be referenced.
+      ...typeVisitor._elements,
+      // Fallback generator functions which may be referenced.
+      for (final mockTarget in mockTargets)
+        ...mockTarget.fallbackGenerators.values,
+    ];
+
+    for (final element in elements) {
+      final elementLibrary = element.library!;
+      if (elementLibrary.isInSdk) {
+        if (elementLibrary.name!.startsWith('dart._')) {
+          typeUris[element] = _findPublicExportOf(
+              Queue.of(librariesWithTypes), elementLibrary)!;
+        } else {
+          typeUris[element] = elementLibrary.source.uri.toString();
+        }
         continue;
       }
 
       try {
-        var typeAssetId = await resolver.assetIdForElement(element.library);
+        final typeAssetId = await resolver.assetIdForElement(elementLibrary);
 
         if (typeAssetId.path.startsWith('lib/')) {
           typeUris[element] = typeAssetId.uri.toString();
@@ -144,12 +168,32 @@ $rawOutput
         }
       } on UnresolvableAssetException {
         // Asset may be in a summary.
-        typeUris[element] = element.library.source.uri.toString();
+        typeUris[element] = elementLibrary.source.uri.toString();
         continue;
       }
     }
 
     return typeUris;
+  }
+
+  /// Returns the String import path of the correct public library which
+  /// exports [privateLibrary], selecting from the imports of [inputLibraries].
+  static String? _findPublicExportOf(
+      Queue<LibraryElement> inputLibraries, LibraryElement privateLibrary) {
+    final libraries = Queue.of([
+      for (final library in inputLibraries) ...library.importedLibraries,
+    ]);
+
+    while (libraries.isNotEmpty) {
+      final library = libraries.removeFirst();
+      if (library.exportedLibraries.contains(privateLibrary)) {
+        return library.source.uri.toString();
+      }
+      // A library may provide [privateLibrary] by exporting a library which
+      // provides it (directly or via further exporting).
+      libraries.addAll(library.exportedLibraries);
+    }
+    return null;
   }
 
   @override
@@ -185,7 +229,7 @@ class _TypeVisitor extends RecursiveElementVisitor<void> {
   void visitParameterElement(ParameterElement element) {
     _addType(element.type);
     if (element.hasDefaultValue) {
-      _addTypesFromConstant(element.computeConstantValue());
+      _addTypesFromConstant(element.computeConstantValue()!);
     }
     super.visitParameterElement(element);
   }
@@ -197,15 +241,15 @@ class _TypeVisitor extends RecursiveElementVisitor<void> {
   }
 
   /// Adds [type] to the collected [_elements].
-  void _addType(analyzer.DartType type) {
+  void _addType(analyzer.DartType? type) {
     if (type == null) return;
 
     if (type is analyzer.InterfaceType) {
       final alreadyVisitedElement = _elements.contains(type.element);
       _elements.add(type.element);
-      (type.typeArguments ?? []).forEach(_addType);
+      type.typeArguments.forEach(_addType);
       if (!alreadyVisitedElement) {
-        (type.element.typeParameters ?? []).forEach(visitTypeParameterElement);
+        type.element.typeParameters.forEach(visitTypeParameterElement);
       }
     } else if (type is analyzer.FunctionType) {
       _addType(type.returnType);
@@ -248,11 +292,11 @@ class _TypeVisitor extends RecursiveElementVisitor<void> {
       }
     } else if (constant.isMap) {
       for (var pair in constant.mapValue.entries) {
-        _addTypesFromConstant(pair.key);
-        _addTypesFromConstant(pair.value);
+        _addTypesFromConstant(pair.key!);
+        _addTypesFromConstant(pair.value!);
       }
     } else if (object.toFunctionValue() != null) {
-      _elements.add(object.toFunctionValue());
+      _elements.add(object.toFunctionValue()!);
     } else {
       // If [constant] is not null, a literal, or a type, then it must be an
       // object constructed with `const`. Revive it.
@@ -277,7 +321,14 @@ class _MockTarget {
 
   final bool returnNullOnMissingStub;
 
-  _MockTarget(this.classType, this.mockName, {this.returnNullOnMissingStub});
+  final Map<String, ExecutableElement> fallbackGenerators;
+
+  _MockTarget(
+    this.classType,
+    this.mockName, {
+    required this.returnNullOnMissingStub,
+    required this.fallbackGenerators,
+  });
 
   ClassElement get classElement => classType.element;
 }
@@ -305,7 +356,7 @@ class _MockTargetGatherer {
       for (final annotation in element.metadata) {
         if (annotation == null) continue;
         if (annotation.element is! ConstructorElement) continue;
-        final annotationClass = annotation.element.enclosingElement.name;
+        final annotationClass = annotation.element!.enclosingElement!.name;
         // TODO(srawlins): check library as well.
         if (annotationClass == 'GenerateMocks') {
           mockTargets
@@ -319,15 +370,15 @@ class _MockTargetGatherer {
 
   static Iterable<_MockTarget> _mockTargetsFromGenerateMocks(
       ElementAnnotation annotation, LibraryElement entryLib) {
-    final generateMocksValue = annotation.computeConstantValue();
-    final classesField = generateMocksValue.getField('classes');
+    final generateMocksValue = annotation.computeConstantValue()!;
+    final classesField = generateMocksValue.getField('classes')!;
     if (classesField.isNull) {
       throw InvalidMockitoAnnotationException(
           'The GenerateMocks "classes" argument is missing, includes an '
           'unknown type, or includes an extension');
     }
     final mockTargets = <_MockTarget>[];
-    for (var objectToMock in classesField.toListValue()) {
+    for (var objectToMock in classesField.toListValue()!) {
       final typeToMock = objectToMock.toTypeValue();
       if (typeToMock == null) {
         throw InvalidMockitoAnnotationException(
@@ -338,18 +389,20 @@ class _MockTargetGatherer {
             'Mockito cannot mock `dynamic`');
       }
       final type = _determineDartType(typeToMock, entryLib.typeProvider);
-      // [type] is `Foo<dynamic>` for generic classes. Switch to declaration,
-      // which will yield `Foo<T>`.
+      // For a generic class like `Foo<T>` or `Foo<T extends num>`, a type
+      // literal (`Foo`) cannot express type arguments. The type argument(s) on
+      // `type` have been instantiated to bounds here. Switch to the
+      // declaration, which will be an uninstantiated type.
       final declarationType =
           (type.element.declaration as ClassElement).thisType;
       final mockName = 'Mock${declarationType.element.name}';
       mockTargets.add(_MockTarget(declarationType, mockName,
-          returnNullOnMissingStub: false));
+          returnNullOnMissingStub: false, fallbackGenerators: {}));
     }
     final customMocksField = generateMocksValue.getField('customMocks');
     if (customMocksField != null && !customMocksField.isNull) {
-      for (var mockSpec in customMocksField.toListValue()) {
-        final mockSpecType = mockSpec.type;
+      for (var mockSpec in customMocksField.toListValue()!) {
+        final mockSpecType = mockSpec.type as analyzer.InterfaceType;
         assert(mockSpecType.typeArguments.length == 1);
         final typeToMock = mockSpecType.typeArguments.single;
         if (typeToMock.isDynamic) {
@@ -358,15 +411,46 @@ class _MockTargetGatherer {
               'arguments on MockSpec(), in @GenerateMocks.');
         }
         var type = _determineDartType(typeToMock, entryLib.typeProvider);
-        final mockName = mockSpec.getField('mockName').toSymbolValue() ??
+
+        if (!type.hasExplicitTypeArguments) {
+          // We assume the type was given without explicit type arguments. In
+          // this case the type argument(s) on `type` have been instantiated to
+          // bounds. Switch to the declaration, which will be an uninstantiated
+          // type.
+          type = (type.element.declaration as ClassElement).thisType;
+        }
+        final mockName = mockSpec.getField('mockName')!.toSymbolValue() ??
             'Mock${type.element.name}';
         final returnNullOnMissingStub =
-            mockSpec.getField('returnNullOnMissingStub').toBoolValue();
+            mockSpec.getField('returnNullOnMissingStub')!.toBoolValue()!;
+        final fallbackGeneratorObjects =
+            mockSpec.getField('fallbackGenerators')!.toMapValue()!;
         mockTargets.add(_MockTarget(type, mockName,
-            returnNullOnMissingStub: returnNullOnMissingStub));
+            returnNullOnMissingStub: returnNullOnMissingStub,
+            fallbackGenerators:
+                _extractFallbackGenerators(fallbackGeneratorObjects)));
       }
     }
     return mockTargets;
+  }
+
+  static Map<String, ExecutableElement> _extractFallbackGenerators(
+      Map<DartObject?, DartObject?> objects) {
+    final fallbackGenerators = <String, ExecutableElement>{};
+    objects.forEach((methodName, generator) {
+      if (methodName == null) {
+        throw InvalidMockitoAnnotationException(
+            'Unexpected null key in fallbackGenerators: $objects');
+      }
+      if (generator == null) {
+        throw InvalidMockitoAnnotationException(
+            'Unexpected null value in fallbackGenerators for key '
+            '"$methodName"');
+      }
+      fallbackGenerators[methodName.toSymbolValue()!] =
+          generator.toFunctionValue()!;
+    });
+    return fallbackGenerators;
   }
 
   /// Map the values passed to the GenerateMocks annotation to the classes which
@@ -383,7 +467,7 @@ class _MockTargetGatherer {
         throw InvalidMockitoAnnotationException(
             'Mockito cannot mock an enum: ${elementToMock.displayName}');
       }
-      if (typeProvider.nonSubtypableClasses.contains(elementToMock)) {
+      if (typeProvider.isNonSubtypableClass(elementToMock)) {
         throw InvalidMockitoAnnotationException(
             'Mockito cannot mock a non-subtypable type: '
             '${elementToMock.displayName}. It is illegal to subtype this '
@@ -418,29 +502,30 @@ class _MockTargetGatherer {
   }
 
   void _checkClassesToMockAreValid() {
-    var classesInEntryLib =
+    final classesInEntryLib =
         _entryLib.topLevelElements.whereType<ClassElement>();
-    var classNamesToMock = <String, ClassElement>{};
-    var uniqueNameSuggestion =
+    final classNamesToMock = <String, _MockTarget>{};
+    final uniqueNameSuggestion =
         "use the 'customMocks' argument in @GenerateMocks to specify a unique "
         'name';
     for (final mockTarget in _mockTargets) {
-      var name = mockTarget.mockName;
+      final name = mockTarget.mockName;
       if (classNamesToMock.containsKey(name)) {
-        var firstSource = classNamesToMock[name].source.fullName;
-        var secondSource = mockTarget.classElement.source.fullName;
+        final firstClass = classNamesToMock[name]!.classElement;
+        final firstSource = firstClass.source.fullName;
+        final secondSource = mockTarget.classElement.source.fullName;
         throw InvalidMockitoAnnotationException(
             'Mockito cannot generate two mocks with the same name: $name (for '
-            '${classNamesToMock[name].name} declared in $firstSource, and for '
+            '${firstClass.name} declared in $firstSource, and for '
             '${mockTarget.classElement.name} declared in $secondSource); '
             '$uniqueNameSuggestion.');
       }
-      classNamesToMock[name] = mockTarget.classElement;
+      classNamesToMock[name] = mockTarget;
     }
 
-    classNamesToMock.forEach((name, element) {
-      var conflictingClass = classesInEntryLib.firstWhere((c) => c.name == name,
-          orElse: () => null);
+    classNamesToMock.forEach((name, mockTarget) {
+      var conflictingClass =
+          classesInEntryLib.firstWhereOrNull((c) => c.name == name);
       if (conflictingClass != null) {
         throw InvalidMockitoAnnotationException(
             'Mockito cannot generate a mock with a name which conflicts with '
@@ -448,11 +533,11 @@ class _MockTargetGatherer {
             '$uniqueNameSuggestion.');
       }
 
-      var preexistingMock = classesInEntryLib.firstWhere(
-          (c) =>
-              c.interfaces.map((type) => type.element).contains(element) &&
-              _isMockClass(c.supertype),
-          orElse: () => null);
+      var preexistingMock = classesInEntryLib.firstWhereOrNull((c) =>
+          c.interfaces
+              .map((type) => type.element)
+              .contains(mockTarget.classElement) &&
+          _isMockClass(c.supertype!));
       if (preexistingMock != null) {
         throw InvalidMockitoAnnotationException(
             'The GenerateMocks annotation contains a class which appears to '
@@ -460,7 +545,7 @@ class _MockTargetGatherer {
             '$uniqueNameSuggestion.');
       }
 
-      _checkMethodsToStubAreValid(element);
+      _checkMethodsToStubAreValid(mockTarget);
     });
   }
 
@@ -470,13 +555,17 @@ class _MockTargetGatherer {
   /// A method is not valid for stubbing if:
   /// - It has a private type anywhere in its signature; Mockito cannot override
   ///   such a method.
-  /// - It has a non-nullable type variable return type, for example `T m<T>()`.
-  ///   Mockito cannot generate dummy return values for unknown types.
-  void _checkMethodsToStubAreValid(ClassElement classElement) {
-    var className = classElement.name;
-    var unstubbableErrorMessages = classElement.methods
+  /// - It has a non-nullable type variable return type, for example `T m<T>()`,
+  ///   and no corresponding dummy generator. Mockito cannot generate its own
+  ///   dummy return values for unknown types.
+  void _checkMethodsToStubAreValid(_MockTarget mockTarget) {
+    final classElement = mockTarget.classElement;
+    final className = classElement.name;
+    final unstubbableErrorMessages = classElement.methods
         .where((m) => !m.isPrivate && !m.isStatic)
-        .expand((m) => _checkFunction(m.type, m))
+        .expand((m) => _checkFunction(m.type, m,
+            hasDummyGenerator:
+                mockTarget.fallbackGenerators.containsKey(m.name)))
         .toList();
 
     if (unstubbableErrorMessages.isNotEmpty) {
@@ -496,11 +585,15 @@ class _MockTargetGatherer {
   /// - bounds of type parameters
   /// - type arguments
   List<String> _checkFunction(
-      analyzer.FunctionType function, Element enclosingElement) {
-    var errorMessages = <String>[];
-    var returnType = function.returnType;
+    analyzer.FunctionType function,
+    Element enclosingElement, {
+    bool isParameter = false,
+    bool hasDummyGenerator = false,
+  }) {
+    final errorMessages = <String>[];
+    final returnType = function.returnType;
     if (returnType is analyzer.InterfaceType) {
-      if (returnType.element?.isPrivate ?? false) {
+      if (returnType.element.isPrivate) {
         errorMessages.add(
             '${enclosingElement.fullName} features a private return type, and '
             'cannot be stubbed.');
@@ -510,11 +603,13 @@ class _MockTargetGatherer {
     } else if (returnType is analyzer.FunctionType) {
       errorMessages.addAll(_checkFunction(returnType, enclosingElement));
     } else if (returnType is analyzer.TypeParameterType) {
-      if (function.returnType is analyzer.TypeParameterType &&
-          _entryLib.typeSystem.isPotentiallyNonNullable(function.returnType)) {
+      if (!isParameter &&
+          !hasDummyGenerator &&
+          _entryLib.typeSystem.isPotentiallyNonNullable(returnType)) {
         errorMessages
             .add('${enclosingElement.fullName} features a non-nullable unknown '
-                'return type, and cannot be stubbed.');
+                'return type, and cannot be stubbed without a dummy generator '
+                'specified on the MockSpec.');
       }
     }
 
@@ -522,7 +617,7 @@ class _MockTargetGatherer {
       var parameterType = parameter.type;
       if (parameterType is analyzer.InterfaceType) {
         var parameterTypeElement = parameterType.element;
-        if (parameterTypeElement?.isPrivate ?? false) {
+        if (parameterTypeElement.isPrivate) {
           // Technically, we can expand the type in the mock to something like
           // `Object?`. However, until there is a decent use case, we will not
           // generate such a mock.
@@ -533,7 +628,8 @@ class _MockTargetGatherer {
         errorMessages.addAll(
             _checkTypeArguments(parameterType.typeArguments, enclosingElement));
       } else if (parameterType is analyzer.FunctionType) {
-        errorMessages.addAll(_checkFunction(parameterType, enclosingElement));
+        errorMessages.addAll(
+            _checkFunction(parameterType, enclosingElement, isParameter: true));
       }
     }
 
@@ -558,7 +654,7 @@ class _MockTargetGatherer {
       var typeParameter = element.bound;
       if (typeParameter == null) continue;
       if (typeParameter is analyzer.InterfaceType) {
-        if (typeParameter.element?.isPrivate ?? false) {
+        if (typeParameter.element.isPrivate) {
           errorMessages.add(
               '${enclosingElement.fullName} features a private type parameter '
               'bound, and cannot be stubbed.');
@@ -578,7 +674,7 @@ class _MockTargetGatherer {
     var errorMessages = <String>[];
     for (var typeArgument in typeArguments) {
       if (typeArgument is analyzer.InterfaceType) {
-        if (typeArgument.element?.isPrivate ?? false) {
+        if (typeArgument.element.isPrivate) {
           errorMessages.add(
               '${enclosingElement.fullName} features a private type argument, '
               'and cannot be stubbed.');
@@ -625,48 +721,27 @@ class _MockLibraryInfo {
   /// Asset-resolving while building the mock library.
   final Map<Element, String> assetUris;
 
+  /// A mapping of any fallback generators specified for the classes-to-mock.
+  ///
+  /// Each value is another mapping from method names to the generator
+  /// function elements.
+  final Map<ClassElement, Map<String, ExecutableElement>> fallbackGenerators;
+
   /// Build mock classes for [mockTargets].
-  _MockLibraryInfo(Iterable<_MockTarget> mockTargets,
-      {this.assetUris, LibraryElement entryLib})
-      : sourceLibIsNonNullable = entryLib.isNonNullableByDefault,
+  _MockLibraryInfo(
+    Iterable<_MockTarget> mockTargets, {
+    required this.assetUris,
+    required LibraryElement entryLib,
+  })  : sourceLibIsNonNullable = entryLib.isNonNullableByDefault,
         typeProvider = entryLib.typeProvider,
-        typeSystem = entryLib.typeSystem {
+        typeSystem = entryLib.typeSystem,
+        fallbackGenerators = {
+          for (final mockTarget in mockTargets)
+            mockTarget.classElement: mockTarget.fallbackGenerators
+        } {
     for (final mockTarget in mockTargets) {
       mockClasses.add(_buildMockClass(mockTarget));
     }
-  }
-
-  bool _hasExplicitTypeArguments(analyzer.InterfaceType type) {
-    if (type.typeArguments == null) return false;
-
-    // If it appears that one type argument was given, then they all were. This
-    // returns the wrong result when the type arguments given are all `dynamic`,
-    // or are each equal to the bound of the corresponding type parameter. There
-    // may not be a way to get around this.
-    for (var i = 0; i < type.typeArguments.length; i++) {
-      var typeArgument = type.typeArguments[i];
-      // If [typeArgument] is a type parameter, this indicates that no type
-      // arguments were passed. This likely came from the 'classes' argument of
-      // GenerateMocks, and [type] is the declaration type (`Foo<T>` vs
-      // `Foo<dynamic>`).
-      if (typeArgument is analyzer.TypeParameterType) return false;
-
-      // If [type] was given to @GenerateMocks as a Type, and no explicit type
-      // argument is given, [typeArgument] is `dynamic` (_not_ the bound, as one
-      // might think). We determine that an explicit type argument was given if
-      // it is not `dynamic`.
-      if (typeArgument.isDynamic) continue;
-
-      // If, on the other hand, [type] was given to @GenerateMock as a type
-      // argument to `Of()`, and no type argument is given, [typeArgument] is
-      // the bound of the corresponding type paramter (dynamic or otherwise). We
-      // determine that an explicit type argument was given if [typeArgument] is
-      // not [bound].
-      var bound =
-          type.element.typeParameters[i].bound ?? typeProvider.dynamicType;
-      if (!typeArgument.isDynamic && typeArgument != bound) return true;
-    }
-    return false;
   }
 
   Class _buildMockClass(_MockTarget mockTarget) {
@@ -692,14 +767,16 @@ class _MockLibraryInfo {
       // parameter with same type variables, and a mirrored type argument for
       // the "implements" clause.
       var typeArguments = <Reference>[];
-      if (_hasExplicitTypeArguments(typeToMock)) {
+      if (typeToMock.hasExplicitTypeArguments) {
         // [typeToMock] is a reference to a type with type arguments (for
         // example: `Foo<int>`). Generate a non-generic mock class which
         // implements the mock target with said type arguments. For example:
         // `class MockFoo extends Mock implements Foo<int> {}`
         for (var typeArgument in typeToMock.typeArguments) {
           typeArguments.add(referImported(
-              typeArgument.element.name, _typeImport(typeArgument.element)));
+              typeArgument.getDisplayString(
+                  withNullability: sourceLibIsNonNullable),
+              _typeImport(typeArgument.element)));
         }
       } else if (classToMock.typeParameters != null) {
         // [typeToMock] is a simple reference to a generic type (for example:
@@ -748,6 +825,10 @@ class _MockLibraryInfo {
       if (overriddenFields.contains(accessor.name)) {
         continue;
       }
+      if (accessor.name == 'hashCode') {
+        // Never override this getter; user code cannot narrow the return type.
+        continue;
+      }
       overriddenFields.add(accessor.name);
       if (accessor.isGetter && _returnTypeIsNonNullable(accessor)) {
         yield Method((mBuilder) => _buildOverridingGetter(mBuilder, accessor));
@@ -759,6 +840,11 @@ class _MockLibraryInfo {
     if (type.mixins != null) {
       for (var mixin in type.mixins) {
         yield* fieldOverrides(mixin, overriddenFields);
+      }
+    }
+    if (type.interfaces != null) {
+      for (var interface in type.interfaces) {
+        yield* fieldOverrides(interface, overriddenFields);
       }
     }
     var superclass = type.superclass;
@@ -790,16 +876,25 @@ class _MockLibraryInfo {
       if (methodName == 'noSuchMethod') {
         continue;
       }
+      if (methodName == '==') {
+        // Never override this operator; user code cannot add parameters or
+        // narrow the return type.
+        continue;
+      }
       if (_returnTypeIsNonNullable(method) ||
           _hasNonNullableParameter(method) ||
           _needsOverrideForVoidStub(method)) {
-        yield Method((mBuilder) => _buildOverridingMethod(mBuilder, method,
-            className: type.getDisplayString(withNullability: true)));
+        yield Method((mBuilder) => _buildOverridingMethod(mBuilder, method));
       }
     }
     if (type.mixins != null) {
       for (var mixin in type.mixins) {
         yield* methodOverrides(mixin, overriddenMethods);
+      }
+    }
+    if (type.interfaces != null) {
+      for (var interface in type.interfaces) {
+        yield* methodOverrides(interface, overriddenMethods);
       }
     }
     var superclass = type.superclass;
@@ -841,8 +936,7 @@ class _MockLibraryInfo {
   ///
   /// This new method just calls `super.noSuchMethod`, optionally passing a
   /// return value for methods with a non-nullable return type.
-  void _buildOverridingMethod(MethodBuilder builder, MethodElement method,
-      {@required String className}) {
+  void _buildOverridingMethod(MethodBuilder builder, MethodElement method) {
     var name = method.displayName;
     if (method.isOperator) name = 'operator$name';
     builder
@@ -876,20 +970,33 @@ class _MockLibraryInfo {
       }
     }
 
+    if (name == 'toString') {
+      // We cannot call `super.noSuchMethod` here; we must use [Mock]'s
+      // implementation.
+      builder.body = refer('super').property('toString').call([]).code;
+      return;
+    }
+
     final invocation = refer('Invocation').property('method').call([
       refer('#${method.displayName}'),
       literalList(invocationPositionalArgs),
       if (invocationNamedArgs.isNotEmpty) literalMap(invocationNamedArgs),
     ]);
 
-    Expression returnValueForMissingStub;
+    Expression? returnValueForMissingStub;
     if (method.returnType.isVoid) {
       returnValueForMissingStub = refer('null');
     } else if (method.returnType.isFutureOfVoid) {
       returnValueForMissingStub = _futureReference().property('value').call([]);
     }
+    final class_ = method.enclosingElement;
+    final fallbackGenerator = fallbackGenerators.containsKey(class_)
+        ? fallbackGenerators[class_]![method.name]
+        : null;
     final namedArgs = {
-      if (_returnTypeIsNonNullable(method))
+      if (fallbackGenerator != null)
+        'returnValue': _fallbackGeneratorCode(method, fallbackGenerator)
+      else if (_returnTypeIsNonNullable(method))
         'returnValue': _dummyValue(method.returnType),
       if (returnValueForMissingStub != null)
         'returnValueForMissingStub': returnValueForMissingStub,
@@ -902,9 +1009,24 @@ class _MockLibraryInfo {
           superNoSuchMethod.asA(_typeReference(method.returnType));
     }
 
-    builder
-      ..lambda = true
-      ..body = superNoSuchMethod.code;
+    builder.body = superNoSuchMethod.code;
+  }
+
+  Expression _fallbackGeneratorCode(
+      MethodElement method, ExecutableElement function) {
+    final positionalArguments = <Expression>[];
+    final namedArguments = <String, Expression>{};
+    for (final parameter in method.parameters) {
+      if (parameter.isPositional) {
+        positionalArguments.add(refer(parameter.name));
+      } else if (parameter.isNamed) {
+        namedArguments[parameter.name] = refer(parameter.name);
+      }
+    }
+    final functionReference =
+        referImported(function.name, _typeImport(function));
+    return functionReference.call(positionalArguments, namedArguments,
+        [for (var t in method.typeParameters) refer(t.name)]);
   }
 
   Expression _dummyValue(analyzer.DartType type) {
@@ -917,39 +1039,40 @@ class _MockLibraryInfo {
       return literalNull;
     }
 
-    var interfaceType = type as analyzer.InterfaceType;
-    var typeArguments = interfaceType.typeArguments;
-    if (interfaceType.isDartCoreBool) {
+    var typeArguments = type.typeArguments;
+    if (type.isDartCoreBool) {
       return literalFalse;
-    } else if (interfaceType.isDartCoreDouble) {
+    } else if (type.isDartCoreDouble) {
       return literalNum(0.0);
-    } else if (interfaceType.isDartAsyncFuture ||
-        interfaceType.isDartAsyncFutureOr) {
-      var typeArgument = typeArguments.first;
+    } else if (type.isDartAsyncFuture || type.isDartAsyncFutureOr) {
+      final typeArgument = typeArguments.first;
+      final futureValueArguments =
+          typeSystem.isPotentiallyNonNullable(typeArgument)
+              ? [_dummyValue(typeArgument)]
+              : <Expression>[];
       return _futureReference(_typeReference(typeArgument))
           .property('value')
-          .call([_dummyValue(typeArgument)]);
-    } else if (interfaceType.isDartCoreInt) {
+          .call(futureValueArguments);
+    } else if (type.isDartCoreInt) {
       return literalNum(0);
-    } else if (interfaceType.isDartCoreIterable) {
+    } else if (type.isDartCoreIterable) {
       return literalList([]);
-    } else if (interfaceType.isDartCoreList) {
+    } else if (type.isDartCoreList) {
       assert(typeArguments.length == 1);
       var elementType = _typeReference(typeArguments[0]);
       return literalList([], elementType);
-    } else if (interfaceType.isDartCoreMap) {
+    } else if (type.isDartCoreMap) {
       assert(typeArguments.length == 2);
       var keyType = _typeReference(typeArguments[0]);
       var valueType = _typeReference(typeArguments[1]);
       return literalMap({}, keyType, valueType);
-    } else if (interfaceType.isDartCoreNum) {
+    } else if (type.isDartCoreNum) {
       return literalNum(0);
-    } else if (interfaceType.isDartCoreSet) {
+    } else if (type.isDartCoreSet) {
       assert(typeArguments.length == 1);
       var elementType = _typeReference(typeArguments[0]);
       return literalSet({}, elementType);
-    } else if (interfaceType.element?.declaration ==
-        typeProvider.streamElement) {
+    } else if (type.element.declaration == typeProvider.streamElement) {
       assert(typeArguments.length == 1);
       var elementType = _typeReference(typeArguments[0]);
       return TypeReference((b) {
@@ -957,18 +1080,26 @@ class _MockLibraryInfo {
           ..symbol = 'Stream'
           ..types.add(elementType);
       }).property('empty').call([]);
-    } else if (interfaceType.isDartCoreString) {
+    } else if (type.isDartCoreString) {
       return literalString('');
+    } else if (type.isDartTypedDataList) {
+      // These "List" types from dart:typed_data are "non-subtypeable", but they
+      // have predicatble constructors; each has an unnamed constructor which
+      // takes a single int argument.
+      return referImported(type.displayName, 'dart:typed_data')
+          .call([literalNum(0)]);
+      // TODO(srawlins): Do other types from typed_data have a "non-subtypeable"
+      // restriction as well?
     }
 
     // This class is unknown; we must likely generate a fake class, and return
     // an instance here.
-    return _dummyValueImplementing(type as analyzer.InterfaceType);
+    return _dummyValueImplementing(type);
   }
 
   /// Returns a reference to [Future], optionally with a type argument for the
   /// value of the Future.
-  TypeReference _futureReference([Reference valueType]) => TypeReference((b) {
+  TypeReference _futureReference([Reference? valueType]) => TypeReference((b) {
         b.symbol = 'Future';
         if (valueType != null) {
           b.types.add(valueType);
@@ -1005,11 +1136,7 @@ class _MockLibraryInfo {
   }
 
   Expression _dummyValueImplementing(analyzer.InterfaceType dartType) {
-    // For each type parameter on [dartType], the Mock class needs a type
-    // parameter with same type variables, and a mirrored type argument for the
-    // "implements" clause.
-    var typeParameters = <Reference>[];
-    var elementToFake = dartType.element;
+    final elementToFake = dartType.element;
     if (elementToFake.isEnum) {
       return _typeReference(dartType).property(
           elementToFake.fields.firstWhere((f) => f.isEnumConstant).name);
@@ -1017,35 +1144,53 @@ class _MockLibraryInfo {
       // There is a potential for these names to collide. If one mock class
       // requires a fake for a certain Foo, and another mock class requires a
       // fake for a different Foo, they will collide.
-      var fakeName = '_Fake${elementToFake.name}';
+      final fakeName = '_Fake${elementToFake.name}';
       // Only make one fake class for each class that needs to be faked.
       if (!fakedClassElements.contains(elementToFake)) {
-        fakeClasses.add(Class((cBuilder) {
-          cBuilder
-            ..name = fakeName
-            ..extend = referImported('Fake', 'package:mockito/mockito.dart');
-          if (elementToFake.typeParameters != null) {
-            for (var typeParameter in elementToFake.typeParameters) {
-              cBuilder.types.add(_typeParameterReference(typeParameter));
-              typeParameters.add(refer(typeParameter.name));
-            }
-          }
-          cBuilder.implements.add(TypeReference((b) {
-            b
-              ..symbol = elementToFake.name
-              ..url = _typeImport(elementToFake)
-              ..types.addAll(typeParameters);
-          }));
-        }));
-        fakedClassElements.add(elementToFake);
+        _addFakeClass(fakeName, elementToFake);
       }
-      var typeArguments = dartType.typeArguments;
+      final typeArguments = dartType.typeArguments;
       return TypeReference((b) {
         b
           ..symbol = fakeName
           ..types.addAll(typeArguments.map(_typeReference));
       }).newInstance([]);
     }
+  }
+
+  /// Adds a [Fake] implementation of [elementToFake], named [fakeName].
+  void _addFakeClass(String fakeName, ClassElement elementToFake) {
+    fakeClasses.add(Class((cBuilder) {
+      // For each type parameter on [elementToFake], the Fake class needs a type
+      // parameter with same type variables, and a mirrored type argument for
+      // the "implements" clause.
+      final typeParameters = <Reference>[];
+      cBuilder
+        ..name = fakeName
+        ..extend = referImported('Fake', 'package:mockito/mockito.dart');
+      if (elementToFake.typeParameters != null) {
+        for (var typeParameter in elementToFake.typeParameters) {
+          cBuilder.types.add(_typeParameterReference(typeParameter));
+          typeParameters.add(refer(typeParameter.name));
+        }
+      }
+      cBuilder.implements.add(TypeReference((b) {
+        b
+          ..symbol = elementToFake.name
+          ..url = _typeImport(elementToFake)
+          ..types.addAll(typeParameters);
+      }));
+
+      final toStringMethod = elementToFake.methods
+          .firstWhereOrNull((method) => method.name == 'toString');
+      if (toStringMethod != null) {
+        // If [elementToFake] includes an overriding `toString` implementation,
+        // we need to include an implementation which matches the signature.
+        cBuilder.methods.add(Method(
+            (mBuilder) => _buildOverridingMethod(mBuilder, toStringMethod)));
+      }
+    }));
+    fakedClassElements.add(elementToFake);
   }
 
   /// Returns a [Parameter] which matches [parameter].
@@ -1056,8 +1201,13 @@ class _MockLibraryInfo {
   /// If the type needs to be nullable, rather than matching the nullability of
   /// [parameter], use [forceNullable].
   Parameter _matchingParameter(ParameterElement parameter,
-      {String defaultName, bool forceNullable = false}) {
-    var name = parameter.name?.isEmpty ?? false ? defaultName : parameter.name;
+      {String? defaultName, bool forceNullable = false}) {
+    assert(
+        parameter.name.isNotEmpty || defaultName != null,
+        'parameter must have a non-empty name, or non-null defaultName must be '
+        'passed, but parameter name is "${parameter.name}" and defaultName is '
+        '$defaultName');
+    var name = parameter.name.isEmpty ? defaultName! : parameter.name;
     return Parameter((pBuilder) {
       pBuilder
         ..name = name
@@ -1066,10 +1216,10 @@ class _MockLibraryInfo {
       if (parameter.defaultValueCode != null) {
         try {
           pBuilder.defaultTo =
-              _expressionFromDartObject(parameter.computeConstantValue()).code;
+              _expressionFromDartObject(parameter.computeConstantValue()!).code;
         } on _ReviveException catch (e) {
-          final method = parameter.enclosingElement;
-          final clazz = method.enclosingElement;
+          final method = parameter.enclosingElement!;
+          final clazz = method.enclosingElement!;
           throw InvalidMockitoAnnotationException(
               'Mockito cannot generate a valid stub for method '
               "'${clazz.displayName}.${method.displayName}'; parameter "
@@ -1104,8 +1254,8 @@ class _MockLibraryInfo {
     } else if (constant.isMap) {
       return literalConstMap({
         for (var pair in constant.mapValue.entries)
-          _expressionFromDartObject(pair.key):
-              _expressionFromDartObject(pair.value)
+          _expressionFromDartObject(pair.key!):
+              _expressionFromDartObject(pair.value!)
       });
     } else if (constant.isSet) {
       return literalConstSet({
@@ -1115,7 +1265,7 @@ class _MockLibraryInfo {
     } else if (constant.isType) {
       // TODO(srawlins): It seems like this might be revivable, but Angular
       // does not revive Types; we should investigate this if users request it.
-      var type = object.toTypeValue();
+      var type = object.toTypeValue()!;
       var typeStr = type.getDisplayString(withNullability: false);
       throw _ReviveException('default value is a Type: $typeStr.');
     } else {
@@ -1123,7 +1273,7 @@ class _MockLibraryInfo {
       // object constructed with `const`. Revive it.
       var revivable = constant.revive();
       if (revivable.isPrivate) {
-        final privateReference = revivable.accessor?.isNotEmpty == true
+        final privateReference = revivable.accessor.isNotEmpty
             ? '${revivable.source}::${revivable.accessor}'
             : '${revivable.source}';
         throw _ReviveException(
@@ -1138,7 +1288,7 @@ class _MockLibraryInfo {
         // We can create this invocation by referring to a const field or
         // top-level variable.
         return referImported(
-            revivable.accessor, _typeImport(object.type.element));
+            revivable.accessor, _typeImport(object.type!.element));
       }
 
       final name = revivable.source.fragment;
@@ -1150,7 +1300,7 @@ class _MockLibraryInfo {
         for (var pair in revivable.namedArguments.entries)
           pair.key: _expressionFromDartObject(pair.value)
       };
-      final type = referImported(name, _typeImport(object.type.element));
+      final type = referImported(name, _typeImport(object.type!.element));
       if (revivable.accessor.isNotEmpty) {
         return type.constInstanceNamed(
           revivable.accessor,
@@ -1187,9 +1337,7 @@ class _MockLibraryInfo {
           superNoSuchMethod.asA(_typeReference(getter.returnType));
     }
 
-    builder
-      ..lambda = true
-      ..body = superNoSuchMethod.code;
+    builder.body = superNoSuchMethod.code;
   }
 
   /// Build a setter which overrides [setter], widening the single parameter
@@ -1203,15 +1351,12 @@ class _MockLibraryInfo {
       ..annotations.addAll([refer('override')])
       ..type = MethodType.setter;
 
-    Expression invocationPositionalArg;
     assert(setter.parameters.length == 1);
     final parameter = setter.parameters.single;
-    if (parameter.isRequiredPositional) {
-      builder.requiredParameters.add(Parameter((pBuilder) => pBuilder
-        ..name = parameter.displayName
-        ..type = _typeReference(parameter.type, forceNullable: true)));
-      invocationPositionalArg = refer(parameter.displayName);
-    }
+    builder.requiredParameters.add(Parameter((pBuilder) => pBuilder
+      ..name = parameter.displayName
+      ..type = _typeReference(parameter.type, forceNullable: true)));
+    final invocationPositionalArg = refer(parameter.displayName);
 
     final invocation = refer('Invocation').property('setter').call([
       refer('#${setter.displayName}'),
@@ -1230,7 +1375,7 @@ class _MockLibraryInfo {
     return TypeReference((b) {
       b.symbol = typeParameter.name;
       if (typeParameter.bound != null) {
-        b.bound = _typeReference(typeParameter.bound);
+        b.bound = _typeReference(typeParameter.bound!);
       }
     });
   }
@@ -1285,7 +1430,7 @@ class _MockLibraryInfo {
           ..symbol = element.name
           ..url = _typeImport(element)
           ..isNullable = forceNullable || typeSystem.isNullable(type);
-        for (var typeArgument in type.aliasArguments) {
+        for (var typeArgument in type.aliasArguments!) {
           b.types.add(_typeReference(typeArgument));
         }
       });
@@ -1306,7 +1451,7 @@ class _MockLibraryInfo {
   /// Returns the import URL for [element].
   ///
   /// For some types, like `dynamic` and type variables, this may return null.
-  String _typeImport(Element element) {
+  String? _typeImport(Element? element) {
     // For type variables, no import needed.
     if (element is TypeParameterElement) return null;
 
@@ -1316,14 +1461,14 @@ class _MockLibraryInfo {
     assert(assetUris.containsKey(element),
         'An element, "$element", is missing from the asset URI mapping');
 
-    return assetUris[element];
+    return assetUris[element]!;
   }
 
   /// Returns a [Reference] to [symbol] with [url].
   ///
   /// This function overrides [code_builder.refer] so as to ensure that [url] is
   /// given.
-  static Reference referImported(String symbol, String url) =>
+  static Reference referImported(String symbol, String? url) =>
       Reference(symbol, url);
 
   /// Returns a [Reference] to [symbol] with no URL.
@@ -1360,7 +1505,7 @@ extension on Element {
     if (this is ClassElement) {
       return "The class '$name'";
     } else if (this is MethodElement) {
-      var className = enclosingElement.name;
+      var className = enclosingElement!.name;
       return "The method '$className.$name'";
     } else {
       return 'unknown element';
@@ -1373,4 +1518,57 @@ extension on analyzer.DartType {
   bool get isFutureOfVoid =>
       isDartAsyncFuture &&
       (this as analyzer.InterfaceType).typeArguments.first.isVoid;
+
+  /// Returns whether this type is a "List" type from the dart:typed_data
+  /// library.
+  bool get isDartTypedDataList {
+    if (element!.library!.name != 'dart.typed_data') {
+      return false;
+    }
+    final name = element!.name;
+    return name == 'Float32List' ||
+        name == 'Float64List' ||
+        name == 'Int8List' ||
+        name == 'Int16List' ||
+        name == 'Int32List' ||
+        name == 'Int64List' ||
+        name == 'Uint8List' ||
+        name == 'Uint16List' ||
+        name == 'Uint32List' ||
+        name == 'Uint64List';
+  }
+}
+
+extension on analyzer.InterfaceType {
+  bool get hasExplicitTypeArguments {
+    if (typeArguments == null) return false;
+
+    // If it appears that one type argument was given, then they all were. This
+    // returns the wrong result when the type arguments given are all `dynamic`,
+    // or are each equal to the bound of the corresponding type parameter. There
+    // may not be a way to get around this.
+    for (var i = 0; i < typeArguments.length; i++) {
+      final typeArgument = typeArguments[i];
+      // If [typeArgument] is a type parameter, this indicates that no type
+      // arguments were passed. This likely came from the 'classes' argument of
+      // GenerateMocks, and [type] is the declaration type (`Foo<T>` vs
+      // `Foo<dynamic>`).
+      if (typeArgument is analyzer.TypeParameterType) return false;
+
+      // If [type] was given to @GenerateMocks as a Type, and no explicit type
+      // argument is given, [typeArgument] is `dynamic` (_not_ the bound, as one
+      // might think). We determine that an explicit type argument was given if
+      // it is not `dynamic`.
+      if (typeArgument.isDynamic) continue;
+
+      // If, on the other hand, [type] was given to @GenerateMock as a type
+      // argument to `MockSpec()`, and no type argument is given, [typeArgument]
+      // is the bound of the corresponding type paramter (`dynamic` or
+      // otherwise). We determine that an explicit type argument was given if
+      // [typeArgument] is not equal to [bound].
+      final bound = element.typeParameters[i].bound;
+      if (!typeArgument.isDynamic && typeArgument != bound) return true;
+    }
+    return false;
+  }
 }

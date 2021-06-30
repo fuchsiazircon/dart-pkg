@@ -1,3 +1,20 @@
+## 1.0.2
+
+* Fix `TypeChecker.fromRuntimeType` for types that come from non-package uris.
+
+## 1.0.1
+
+* Improve the error message for a missing part directive.
+* Upgrade to `package:analyzer` version `1.7.0`.
+
+## 1.0.0
+
+* Migrate to null safety.
+* Drop deprecated APIs:
+  - `ConstantReader.isAny`.
+  - `ConstantReader.anyValue`.
+  - `LibraryReader.classElements`.
+
 ## 0.9.10+4
 
 * Upgrade to `package:build` version `2.0.0`.

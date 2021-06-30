@@ -24,8 +24,10 @@ final classRefForString = classRefFor('dart:core', InstanceKind.kString);
 final classRefForUnknown = classRefFor('dart:core', 'Unknown');
 
 /// Returns a [ClassRef] for the provided library ID and class name.
-ClassRef classRefFor(String libraryId, String name) =>
-    ClassRef(id: 'classes|$libraryId|$name', name: name);
+ClassRef classRefFor(String libraryId, String name) => ClassRef(
+    id: 'classes|$libraryId|$name',
+    name: name,
+    library: LibraryRef(id: libraryId, name: libraryId, uri: libraryId));
 
 /// Keeps track of Dart classes available in the running application.
 class ClassHelper extends Domain {
@@ -91,12 +93,24 @@ class ClassHelper extends Domain {
           'name': clazz.name,
           'dartName': sdkUtils.typeName(clazz)
         };
-      // TODO(jakemac): static methods once ddc supports them
-      var methods = sdkUtils.getMethods(clazz);
-      var methodNames = methods ? Object.keys(methods) : [];
+
+      // TODO(grouma) - we display all inherited methods since we don't provide
+      // the superClass information. This is technically not correct.
+      var proto = clazz.prototype;
+      var methodNames = [];
+      for (; proto != null; proto = Object.getPrototypeOf(proto)) {
+        var methods = Object.getOwnPropertyNames(proto);
+        for (var i = 0; i < methods.length; i++) {
+          if (methodNames.indexOf(methods[i]) == -1
+              && methods[i] != 'constructor') {
+              methodNames.push(methods[i]);
+          }
+        }
+        if (proto.constructor.name == 'Object') break;
+      }
+
       descriptor['methods'] = {};
       for (var name of methodNames) {
-        var method = methods[name];
         descriptor['methods'][name] = {
           // TODO(jakemac): how can we get actual const info?
           "isConst": false,

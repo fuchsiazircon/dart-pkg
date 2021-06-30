@@ -2,7 +2,7 @@
 // All rights reserved. Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-part of built_collection.map;
+part of '../map.dart';
 
 typedef _MapFactory<K, V> = Map<K, V> Function();
 
@@ -16,23 +16,15 @@ typedef _MapFactory<K, V> = Map<K, V> Function();
 /// [Built Collection library documentation](#built_collection/built_collection)
 /// for the general properties of Built Collections.
 abstract class BuiltMap<K, V> {
-  final _MapFactory<K, V> _mapFactory;
+  final _MapFactory<K, V>? _mapFactory;
   final Map<K, V> _map;
 
   // Cached.
-  int _hashCode;
-  Iterable<K> _keys;
-  Iterable<V> _values;
+  int? _hashCode;
+  Iterable<K>? _keys;
+  Iterable<V>? _values;
 
   /// Instantiates with elements from a [Map] or [BuiltMap].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new BuiltMap({1: '1', 2: '2', 3: '3'})`.
-  ///
-  /// Right: `new BuiltMap<int, String>({1: '1', 2: '2', 3: '3'})`.
-  ///
-  /// Rejects nulls. Rejects keys and values of the wrong type.
   factory BuiltMap([map = const {}]) {
     if (map is _BuiltMap && map.hasExactKeyAndValueTypes(K, V)) {
       return map as BuiltMap<K, V>;
@@ -44,25 +36,15 @@ abstract class BuiltMap<K, V> {
   }
 
   /// Instantiates with elements from a [Map].
-  ///
-  /// Must be called with a generic type parameter.
-  ///
-  /// Wrong: `new BuiltMap.from({1: '1', 2: '2', 3: '3'})`.
-  ///
-  /// Right: `new BuiltMap<int, String>.from({1: '1', 2: '2', 3: '3'})`.
-  ///
-  /// Rejects nulls. Rejects keys and values of the wrong type.
   factory BuiltMap.from(Map map) {
     return _BuiltMap<K, V>.copyAndCheckTypes(map.keys, (k) => map[k]);
   }
 
   /// Instantiates with elements from a [Map<K, V>].
   ///
-  /// `K` and `V` are inferred from `map`, and must not be `dynamic`.
-  ///
-  /// Rejects nulls. Rejects keys and values of the wrong type.
+  /// `K` and `V` are inferred from `map`.
   factory BuiltMap.of(Map<K, V> map) {
-    return _BuiltMap<K, V>.copyAndCheckForNull(map.keys, (k) => map[k]);
+    return _BuiltMap<K, V>.copyAndCheckForNull(map.keys, (k) => map[k] as V);
   }
 
   /// Creates a [MapBuilder], applies updates to it, and builds.
@@ -72,7 +54,8 @@ abstract class BuiltMap<K, V> {
   /// Converts to a [MapBuilder] for modification.
   ///
   /// The `BuiltMap` remains immutable and can continue to be used.
-  MapBuilder<K, V> toBuilder() => MapBuilder<K, V>._fromBuiltMap(this);
+  MapBuilder<K, V> toBuilder() =>
+      MapBuilder<K, V>._fromBuiltMap(this as _BuiltMap<K, V>);
 
   /// Converts to a [MapBuilder], applies updates to it, and builds.
   BuiltMap<K, V> rebuild(Function(MapBuilder<K, V>) updates) =>
@@ -104,7 +87,7 @@ abstract class BuiltMap<K, V> {
         .map((key) => hash2(key.hashCode, _map[key].hashCode))
         .toList(growable: false)
           ..sort());
-    return _hashCode;
+    return _hashCode!;
   }
 
   /// Deep equality.
@@ -112,7 +95,7 @@ abstract class BuiltMap<K, V> {
   /// A `BuiltMap` is only equal to another `BuiltMap` with equal key/value
   /// pairs in any order.
   @override
-  bool operator ==(dynamic other) {
+  bool operator ==(Object other) {
     if (identical(other, this)) return true;
     if (other is! BuiltMap) return false;
     if (other.length != length) return false;
@@ -129,7 +112,7 @@ abstract class BuiltMap<K, V> {
   // Map.
 
   /// As [Map].
-  V operator [](Object key) => _map[key];
+  V? operator [](Object? key) => _map[key];
 
   /// As [Map.containsKey].
   bool containsKey(Object key) => _map.containsKey(key);
@@ -151,7 +134,7 @@ abstract class BuiltMap<K, V> {
   /// As [Map.keys], but result is stable; it always returns the same instance.
   Iterable<K> get keys {
     _keys ??= _map.keys;
-    return _keys;
+    return _keys!;
   }
 
   /// As [Map.length].
@@ -161,7 +144,7 @@ abstract class BuiltMap<K, V> {
   /// instance.
   Iterable<V> get values {
     _values ??= _map.values;
-    return _values;
+    return _values!;
   }
 
   /// As [Map.entries].
@@ -173,21 +156,12 @@ abstract class BuiltMap<K, V> {
 
   // Internal.
 
-  BuiltMap._(this._mapFactory, this._map) {
-    if (K == dynamic) {
-      throw UnsupportedError(
-          'explicit key type required, for example "new BuiltMap<int, int>"');
-    }
-    if (V == dynamic) {
-      throw UnsupportedError('explicit value type required,'
-          ' for example "new BuiltMap<int, int>"');
-    }
-  }
+  BuiltMap._(this._mapFactory, this._map);
 }
 
 /// Default implementation of the public [BuiltMap] interface.
 class _BuiltMap<K, V> extends BuiltMap<K, V> {
-  _BuiltMap.withSafeMap(_MapFactory<K, V> mapFactory, Map<K, V> map)
+  _BuiltMap.withSafeMap(_MapFactory<K, V>? mapFactory, Map<K, V> map)
       : super._(mapFactory, map);
 
   _BuiltMap.copyAndCheckTypes(Iterable keys, Function lookup)
@@ -208,12 +182,14 @@ class _BuiltMap<K, V> extends BuiltMap<K, V> {
 
   _BuiltMap.copyAndCheckForNull(Iterable<K> keys, V Function(K) lookup)
       : super._(null, <K, V>{}) {
+    var checkKeys = !isSoundMode && null is! K;
+    var checkValues = !isSoundMode && null is! V;
     for (var key in keys) {
-      if (identical(key, null)) {
+      if (checkKeys && identical(key, null)) {
         throw ArgumentError('map contained invalid key: null');
       }
       var value = lookup(key);
-      if (value == null) {
+      if (checkValues && value == null) {
         throw ArgumentError('map contained invalid value: null');
       }
       _map[key] = value;

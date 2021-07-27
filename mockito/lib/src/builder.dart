@@ -76,8 +76,12 @@ class MockBuilder implements Builder {
       // are necessary.
       b.body.add(
           Code('\n\n// ignore_for_file: avoid_redundant_argument_values\n'));
+      // We might generate a setter without a corresponding getter.
+      b.body.add(Code('// ignore_for_file: avoid_setters_without_getters\n'));
       // We don't properly prefix imported class names in doc comments.
       b.body.add(Code('// ignore_for_file: comment_references\n'));
+      // We might import a package's 'src' directory.
+      b.body.add(Code('// ignore_for_file: implementation_imports\n'));
       // `Mock.noSuchMethod` is `@visibleForTesting`, but the generated code is
       // not always in a test directory; the Mockito `example/iss` tests, for
       // example.
@@ -147,18 +151,18 @@ $rawOutput
 
     for (final element in elements) {
       final elementLibrary = element.library!;
-      if (elementLibrary.isInSdk) {
-        if (elementLibrary.name!.startsWith('dart._')) {
-          typeUris[element] = _findPublicExportOf(
-              Queue.of(librariesWithTypes), elementLibrary)!;
-        } else {
-          typeUris[element] = elementLibrary.source.uri.toString();
-        }
+      if (elementLibrary.isInSdk &&
+          // TODO(srawlins): Remove this when analyzer dep is >=2.0.0.
+          // ignore: unnecessary_non_null_assertion
+          !elementLibrary.name!.startsWith('dart._')) {
+        // For public SDK libraries, just use the source URI.
+        typeUris[element] = elementLibrary.source.uri.toString();
         continue;
       }
+      final exportingLibrary = _findExportOf(librariesWithTypes, element);
 
       try {
-        final typeAssetId = await resolver.assetIdForElement(elementLibrary);
+        final typeAssetId = await resolver.assetIdForElement(exportingLibrary);
 
         if (typeAssetId.path.startsWith('lib/')) {
           typeUris[element] = typeAssetId.uri.toString();
@@ -168,32 +172,35 @@ $rawOutput
         }
       } on UnresolvableAssetException {
         // Asset may be in a summary.
-        typeUris[element] = elementLibrary.source.uri.toString();
-        continue;
+        typeUris[element] = exportingLibrary.source.uri.toString();
       }
     }
 
     return typeUris;
   }
 
-  /// Returns the String import path of the correct public library which
-  /// exports [privateLibrary], selecting from the imports of [inputLibraries].
-  static String? _findPublicExportOf(
-      Queue<LibraryElement> inputLibraries, LibraryElement privateLibrary) {
+  /// Returns a library which exports [element], selecting from the imports of
+  /// [inputLibraries] (and all exported libraries).
+  ///
+  /// If [element] is not exported by any libraries in this set, then
+  /// [element]'s declaring library is returned.
+  static LibraryElement _findExportOf(
+      Iterable<LibraryElement> inputLibraries, Element element) {
+    final elementName = element.name;
+    if (elementName == null) {
+      return element.library!;
+    }
+
     final libraries = Queue.of([
       for (final library in inputLibraries) ...library.importedLibraries,
     ]);
 
-    while (libraries.isNotEmpty) {
-      final library = libraries.removeFirst();
-      if (library.exportedLibraries.contains(privateLibrary)) {
-        return library.source.uri.toString();
+    for (final library in libraries) {
+      if (library.exportNamespace.get(elementName) == element) {
+        return library;
       }
-      // A library may provide [privateLibrary] by exporting a library which
-      // provides it (directly or via further exporting).
-      libraries.addAll(library.exportedLibraries);
     }
-    return null;
+    return element.library!;
   }
 
   @override
@@ -250,6 +257,21 @@ class _TypeVisitor extends RecursiveElementVisitor<void> {
       type.typeArguments.forEach(_addType);
       if (!alreadyVisitedElement) {
         type.element.typeParameters.forEach(visitTypeParameterElement);
+
+        final toStringMethod =
+            type.element.lookUpMethod('toString', type.element.library);
+        if (toStringMethod != null && toStringMethod.parameters.isNotEmpty) {
+          // In a Fake class which implements a class which overrides `toString`
+          // with additional (optional) parameters, we must also override
+          // `toString` and reference the same types referenced in those
+          // parameters.
+          for (final parameter in toStringMethod.parameters) {
+            final parameterType = parameter.type;
+            if (parameterType is analyzer.InterfaceType) {
+              parameterType.element.accept(this);
+            }
+          }
+        }
       }
     } else if (type is analyzer.FunctionType) {
       _addType(type.returnType);
@@ -693,14 +715,6 @@ class _MockTargetGatherer {
 }
 
 class _MockLibraryInfo {
-  final bool sourceLibIsNonNullable;
-
-  /// The type provider which applies to the source library.
-  final TypeProvider typeProvider;
-
-  /// The type system which applies to the source library.
-  final TypeSystem typeSystem;
-
   /// Mock classes to be added to the generated library.
   final mockClasses = <Class>[];
 
@@ -721,30 +735,55 @@ class _MockLibraryInfo {
   /// Asset-resolving while building the mock library.
   final Map<Element, String> assetUris;
 
-  /// A mapping of any fallback generators specified for the classes-to-mock.
-  ///
-  /// Each value is another mapping from method names to the generator
-  /// function elements.
-  final Map<ClassElement, Map<String, ExecutableElement>> fallbackGenerators;
-
   /// Build mock classes for [mockTargets].
   _MockLibraryInfo(
     Iterable<_MockTarget> mockTargets, {
     required this.assetUris,
     required LibraryElement entryLib,
-  })  : sourceLibIsNonNullable = entryLib.isNonNullableByDefault,
-        typeProvider = entryLib.typeProvider,
-        typeSystem = entryLib.typeSystem,
-        fallbackGenerators = {
-          for (final mockTarget in mockTargets)
-            mockTarget.classElement: mockTarget.fallbackGenerators
-        } {
+  }) {
     for (final mockTarget in mockTargets) {
-      mockClasses.add(_buildMockClass(mockTarget));
+      final fallbackGenerators = mockTarget.fallbackGenerators;
+      mockClasses.add(_MockClassInfo(
+        mockTarget: mockTarget,
+        sourceLibIsNonNullable: entryLib.isNonNullableByDefault,
+        typeProvider: entryLib.typeProvider,
+        typeSystem: entryLib.typeSystem,
+        mockLibraryInfo: this,
+        fallbackGenerators: fallbackGenerators,
+      )._buildMockClass());
     }
   }
+}
 
-  Class _buildMockClass(_MockTarget mockTarget) {
+class _MockClassInfo {
+  final _MockTarget mockTarget;
+
+  final bool sourceLibIsNonNullable;
+
+  /// The type provider which applies to the source library.
+  final TypeProvider typeProvider;
+
+  /// The type system which applies to the source library.
+  final TypeSystem typeSystem;
+
+  final _MockLibraryInfo mockLibraryInfo;
+
+  /// A mapping of any fallback generators specified for the classes-to-mock.
+  ///
+  /// Each value is another mapping from method names to the generator
+  /// function elements.
+  final Map<String, ExecutableElement> fallbackGenerators;
+
+  _MockClassInfo({
+    required this.mockTarget,
+    required this.sourceLibIsNonNullable,
+    required this.typeProvider,
+    required this.typeSystem,
+    required this.mockLibraryInfo,
+    required this.fallbackGenerators,
+  });
+
+  Class _buildMockClass() {
     final typeToMock = mockTarget.classType;
     final classToMock = mockTarget.classElement;
     final classIsImmutable = classToMock.metadata.any((it) => it.isImmutable);
@@ -987,12 +1026,10 @@ class _MockLibraryInfo {
     if (method.returnType.isVoid) {
       returnValueForMissingStub = refer('null');
     } else if (method.returnType.isFutureOfVoid) {
-      returnValueForMissingStub = _futureReference().property('value').call([]);
+      returnValueForMissingStub =
+          _futureReference(refer('void')).property('value').call([]);
     }
-    final class_ = method.enclosingElement;
-    final fallbackGenerator = fallbackGenerators.containsKey(class_)
-        ? fallbackGenerators[class_]![method.name]
-        : null;
+    final fallbackGenerator = fallbackGenerators[method.name];
     final namedArgs = {
       if (fallbackGenerator != null)
         'returnValue': _fallbackGeneratorCode(method, fallbackGenerator)
@@ -1044,6 +1081,8 @@ class _MockLibraryInfo {
       return literalFalse;
     } else if (type.isDartCoreDouble) {
       return literalNum(0.0);
+    } else if (type.isDartCoreFunction) {
+      return refer('() {}');
     } else if (type.isDartAsyncFuture || type.isDartAsyncFutureOr) {
       final typeArgument = typeArguments.first;
       final futureValueArguments =
@@ -1055,26 +1094,24 @@ class _MockLibraryInfo {
           .call(futureValueArguments);
     } else if (type.isDartCoreInt) {
       return literalNum(0);
-    } else if (type.isDartCoreIterable) {
-      return literalList([]);
-    } else if (type.isDartCoreList) {
+    } else if (type.isDartCoreIterable || type.isDartCoreList) {
       assert(typeArguments.length == 1);
-      var elementType = _typeReference(typeArguments[0]);
+      final elementType = _typeReference(typeArguments[0]);
       return literalList([], elementType);
     } else if (type.isDartCoreMap) {
       assert(typeArguments.length == 2);
-      var keyType = _typeReference(typeArguments[0]);
-      var valueType = _typeReference(typeArguments[1]);
+      final keyType = _typeReference(typeArguments[0]);
+      final valueType = _typeReference(typeArguments[1]);
       return literalMap({}, keyType, valueType);
     } else if (type.isDartCoreNum) {
       return literalNum(0);
     } else if (type.isDartCoreSet) {
       assert(typeArguments.length == 1);
-      var elementType = _typeReference(typeArguments[0]);
+      final elementType = _typeReference(typeArguments[0]);
       return literalSet({}, elementType);
     } else if (type.element.declaration == typeProvider.streamElement) {
       assert(typeArguments.length == 1);
-      var elementType = _typeReference(typeArguments[0]);
+      final elementType = _typeReference(typeArguments[0]);
       return TypeReference((b) {
         b
           ..symbol = 'Stream'
@@ -1146,7 +1183,7 @@ class _MockLibraryInfo {
       // fake for a different Foo, they will collide.
       final fakeName = '_Fake${elementToFake.name}';
       // Only make one fake class for each class that needs to be faked.
-      if (!fakedClassElements.contains(elementToFake)) {
+      if (!mockLibraryInfo.fakedClassElements.contains(elementToFake)) {
         _addFakeClass(fakeName, elementToFake);
       }
       final typeArguments = dartType.typeArguments;
@@ -1160,7 +1197,7 @@ class _MockLibraryInfo {
 
   /// Adds a [Fake] implementation of [elementToFake], named [fakeName].
   void _addFakeClass(String fakeName, ClassElement elementToFake) {
-    fakeClasses.add(Class((cBuilder) {
+    mockLibraryInfo.fakeClasses.add(Class((cBuilder) {
       // For each type parameter on [elementToFake], the Fake class needs a type
       // parameter with same type variables, and a mirrored type argument for
       // the "implements" clause.
@@ -1181,16 +1218,16 @@ class _MockLibraryInfo {
           ..types.addAll(typeParameters);
       }));
 
-      final toStringMethod = elementToFake.methods
-          .firstWhereOrNull((method) => method.name == 'toString');
-      if (toStringMethod != null) {
+      final toStringMethod =
+          elementToFake.lookUpMethod('toString', elementToFake.library);
+      if (toStringMethod != null && toStringMethod.parameters.isNotEmpty) {
         // If [elementToFake] includes an overriding `toString` implementation,
         // we need to include an implementation which matches the signature.
         cBuilder.methods.add(Method(
             (mBuilder) => _buildOverridingMethod(mBuilder, toStringMethod)));
       }
     }));
-    fakedClassElements.add(elementToFake);
+    mockLibraryInfo.fakedClassElements.add(elementToFake);
   }
 
   /// Returns a [Parameter] which matches [parameter].
@@ -1458,10 +1495,11 @@ class _MockLibraryInfo {
     // For types like `dynamic`, return null; no import needed.
     if (element?.library == null) return null;
 
-    assert(assetUris.containsKey(element),
+    assert(mockLibraryInfo.assetUris.containsKey(element),
         'An element, "$element", is missing from the asset URI mapping');
 
-    return assetUris[element]!;
+    return mockLibraryInfo.assetUris[element] ??
+        (throw StateError('Asset URI is missing for $element'));
   }
 
   /// Returns a [Reference] to [symbol] with [url].

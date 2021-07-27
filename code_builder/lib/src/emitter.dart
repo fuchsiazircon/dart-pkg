@@ -14,6 +14,7 @@ import 'specs/extension.dart';
 import 'specs/field.dart';
 import 'specs/library.dart';
 import 'specs/method.dart';
+import 'specs/mixin.dart';
 import 'specs/reference.dart';
 import 'specs/type_function.dart';
 import 'specs/type_reference.dart';
@@ -151,6 +152,40 @@ class DartEmitter extends Object
   }
 
   @override
+  StringSink visitMixin(Mixin spec, [StringSink? output]) {
+    final out = output ??= StringBuffer();
+    spec.docs.forEach(out.writeln);
+    spec.annotations.forEach((a) => visitAnnotation(a, out));
+
+    out.write('mixin ${spec.name}');
+    visitTypeParameters(spec.types.map((r) => r.type), out);
+    if (spec.on != null) {
+      out.write(' on ');
+      spec.on!.type.accept(this, out);
+    }
+    if (spec.implements.isNotEmpty) {
+      out
+        ..write(' implements ')
+        ..writeAll(
+            spec.implements.map<StringSink>((m) => m.type.accept(this)), ',');
+    }
+    out.write('  {');
+    spec.fields.forEach((f) {
+      visitField(f, out);
+      out.writeln();
+    });
+    spec.methods.forEach((m) {
+      visitMethod(m, out);
+      if (_isLambdaMethod(m)) {
+        out.write(';');
+      }
+      out.writeln();
+    });
+    out.write('  }');
+    return out;
+  }
+
+  @override
   StringSink visitConstructor(Constructor spec, String clazz,
       [StringSink? output]) {
     output ??= StringBuffer();
@@ -167,7 +202,9 @@ class DartEmitter extends Object
     }
     output.write(clazz);
     if (spec.name != null) {
-      output..write('.')..write(spec.name);
+      output
+        ..write('.')
+        ..write(spec.name);
     }
     output.write('(');
     if (spec.requiredParameters.isNotEmpty) {
@@ -311,6 +348,9 @@ class DartEmitter extends Object
     if (spec.static) {
       output.write('static ');
     }
+    if (spec.late) {
+      output.write('late ');
+    }
     switch (spec.modifier) {
       case FieldModifier.var$:
         if (spec.type == null) {
@@ -351,6 +391,13 @@ class DartEmitter extends Object
       }
     }
 
+    if (spec.name != null) {
+      spec.annotations.forEach((a) => visitAnnotation(a, output));
+      output.write('library ${spec.name!};');
+    } else if (spec.annotations.isNotEmpty) {
+      throw StateError('a library name is required for annotations');
+    }
+
     final directives = <Directive>[...allocator.imports, ...spec.directives];
 
     if (orderDirectives) {
@@ -363,7 +410,9 @@ class DartEmitter extends Object
         // Note: dartfmt handles creating new lines between directives.
         // 2 lines are written here. The first one comes after the previous
         // directive `;`, the second is the empty line.
-        output..writeln()..writeln();
+        output
+          ..writeln()
+          ..writeln();
       }
       directive.accept(this, output);
       previous = directive;
@@ -406,7 +455,9 @@ class DartEmitter extends Object
       out.write('{');
       visitAll<String>(spec.namedParameters.keys, out, (name) {
         spec.namedParameters[name]!.accept(this, out);
-        out..write(' ')..write(name);
+        out
+          ..write(' ')
+          ..write(name);
       });
       out.write('}');
     }
@@ -433,7 +484,9 @@ class DartEmitter extends Object
       output.write(' ');
     }
     if (spec.type == MethodType.getter) {
-      output..write('get ')..write(spec.name);
+      output
+        ..write('get ')
+        ..write(spec.name);
     } else {
       if (spec.type == MethodType.setter) {
         output.write('set ');

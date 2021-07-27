@@ -1,3 +1,28 @@
+## 5.0.12
+
+* Use an empty list with a correct type argument for a fallback value for a
+  method which returns Iterable.
+  [#445](https://github.com/dart-lang/mockito/issues/445)
+* When selecting the library that should be imported in order to reference a
+  type, prefer a library which exports the library in which the type is
+  declared. This avoids some confusion with conditional exports.
+  [#443](https://github.com/dart-lang/mockito/issues/443)
+* Properly reference types in overridden `toString` implementations.
+  [#438](https://github.com/dart-lang/mockito/issues/438)
+* Override `toString` in a Fake implementation when the class-to-be-faked has
+  a superclass which overrides `toString` with additional parameters.
+  [#371](https://github.com/dart-lang/mockito/issues/371)
+* Support analyzer 2.0.0
+
+## 5.0.11
+
+* Allow two mocks of the same class (with different type arguments) to be
+  specified with different fallback generators.
+* Allow fallback generators on super types of a mocked class.
+* Avoid `inference_failure_on_instance_creation` errors in generated code.
+* Ignore `implementation_imports` lint in generated code.
+* Support methods with `Function` and `Future<Function>` return types.
+
 ## 5.0.10
 
 * Generate a proper mock class when the mocked class overrides `toString`,

@@ -277,11 +277,38 @@ abstract class Expression implements Spec {
         addSpace: false,
       );
 
+  /// Applies the null check operator on this expression, returning `this` `!`.
+  ///
+  /// Please note that this is only valid when emitting code with the null
+  /// safety syntax enabled.
+  Expression get nullChecked => BinaryExpression._(
+        this,
+        const LiteralExpression._('!'),
+        '',
+        addSpace: false,
+      );
+
   /// This expression preceded by `return`.
   Expression get returned => BinaryExpression._(
         const LiteralExpression._('return'),
         this,
         '',
+      );
+
+  /// This expression preceded by the spread operator `...`.
+  Expression get spread => BinaryExpression._(
+        const LiteralExpression._('...'),
+        this,
+        '',
+        addSpace: false,
+      );
+
+  /// This expression precenede by the null safe spread operator `?...`.
+  Expression get nullSafeSpread => BinaryExpression._(
+        const LiteralExpression._('...?'),
+        this,
+        '',
+        addSpace: false,
       );
 
   /// This expression preceded by `throw`.
@@ -391,7 +418,9 @@ abstract class ExpressionEmitter implements ExpressionVisitor<StringSink> {
         out, expression.type == InvokeExpressionType.constInstance, () {
       expression.target.accept(this, out);
       if (expression.name != null) {
-        out..write('.')..write(expression.name);
+        out
+          ..write('.')
+          ..write(expression.name);
       }
       if (expression.typeArguments.isNotEmpty) {
         out.write('<');
@@ -409,7 +438,9 @@ abstract class ExpressionEmitter implements ExpressionVisitor<StringSink> {
         out.write(', ');
       }
       visitAll<String>(expression.namedArguments.keys, out, (name) {
-        out..write(name)..write(': ');
+        out
+          ..write(name)
+          ..write(': ');
         expression.namedArguments[name]!.accept(this, out);
       });
       return out..write(')');

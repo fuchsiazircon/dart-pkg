@@ -189,7 +189,7 @@ class _Parser {
         .map<Pattern>(
             (value) => _wrapFormatException('name', () => RegExp(value)))
         .toList()
-          ..addAll(_options['plain-name'] as List<String>);
+      ..addAll(_options['plain-name'] as List<String>);
 
     var includeTagSet = Set.from(_options['tags'] as Iterable? ?? [])
       ..addAll(_options['tag'] as Iterable? ?? []);
@@ -223,12 +223,18 @@ class _Parser {
       }
     }
 
+    var reporter = _ifParsed('reporter') as String?;
+
     var testRandomizeOrderingSeed =
         _parseOption('test-randomize-ordering-seed', (value) {
       var seed = value == 'random'
           ? Random().nextInt(4294967295)
           : int.parse(value).toUnsigned(32);
-      print('Shuffling test order with --test-randomize-ordering-seed=$seed');
+
+      // TODO(#1547): Less hacky way of not breaking the json reporter
+      if (reporter != 'json') {
+        print('Shuffling test order with --test-randomize-ordering-seed=$seed');
+      }
 
       return seed;
     });
@@ -251,7 +257,7 @@ class _Parser {
         dart2jsPath: _ifParsed('dart2js-path'),
         dart2jsArgs: _ifParsed('dart2js-args'),
         precompiledPath: _ifParsed('precompiled'),
-        reporter: _ifParsed('reporter'),
+        reporter: reporter,
         fileReporters: _parseFileReporterOption(),
         coverage: _ifParsed('coverage'),
         pubServePort: _parseOption('pub-serve', int.parse),
@@ -268,7 +274,23 @@ class _Parser {
         excludeTags: excludeTags,
         noRetry: _ifParsed('no-retry'),
         useDataIsolateStrategy: _ifParsed('use-data-isolate-strategy'),
-        testRandomizeOrderingSeed: testRandomizeOrderingSeed);
+        testRandomizeOrderingSeed: testRandomizeOrderingSeed,
+        // Config that isn't supported on the command line
+        addTags: null,
+        allowTestRandomization: null,
+        customHtmlTemplatePath: null,
+        defineRuntimes: null,
+        filename: null,
+        foldTraceExcept: null,
+        foldTraceOnly: null,
+        onPlatform: null,
+        overrideRuntimes: null,
+        presets: null,
+        retry: null,
+        skip: null,
+        skipReason: null,
+        testOn: null,
+        tags: null);
   }
 
   /// Returns the parsed option for [name], or `null` if none was parsed.

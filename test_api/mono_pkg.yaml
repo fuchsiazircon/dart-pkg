@@ -5,13 +5,13 @@ dart:
 stages:
   - analyze_and_format:
     - group:
-      - dartfmt: sdk
-      - dartanalyzer: --fatal-infos --fatal-warnings .
+      - format
+      - analyze: --fatal-infos
       dart:
       - dev
   - unit_test:
     - group:
-      - command: pub run test --preset travis -x browser
+      - command: dart test --preset travis -x browser
         os:
         - linux
         - windows

@@ -1,3 +1,8 @@
+## 1.1.0
+
+* Correctly handle `HEAD` requests.
+* Support HTTP range requests.
+
 ## 1.0.0
 
 * Migrate to null safety.

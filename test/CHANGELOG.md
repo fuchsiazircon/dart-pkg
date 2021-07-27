@@ -1,3 +1,9 @@
+## 1.17.10
+
+* Report incomplete tests as errors in the JSON reporter when the run is
+  canceled early.
+* Update `analyzer` constraint to `>=1.0.0 <3.0.0`.
+
 ## 1.17.9
 
 * Fix a bug where a tag level configuration would cause test suites with that

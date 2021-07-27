@@ -11,10 +11,12 @@ import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/generated/source_io.dart';
 import 'package:analyzer/src/lint/pub.dart';
 import 'package:analyzer/src/source/package_map_resolver.dart';
+import 'package:analyzer/src/summary/api_signature.dart';
 import 'package:analyzer/src/summary/package_bundle_reader.dart';
 import 'package:analyzer/src/util/uri.dart';
 import 'package:analyzer/src/workspace/pub.dart';
 import 'package:analyzer/src/workspace/workspace.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 import 'package:yaml/yaml.dart';
 
@@ -146,6 +148,10 @@ class PackageBuildWorkspace extends Workspace implements PubWorkspace {
   /// The associated pubspec file.
   final File _pubspecFile;
 
+  /// The content of the `pubspec.yaml` file.
+  /// We read it once, so that all usages return consistent results.
+  final String? _pubspecContent;
+
   /// The map from a package name to the list of its `lib/` folders.
   @override
   final Map<String, List<Folder>> packageMap;
@@ -181,9 +187,15 @@ class PackageBuildWorkspace extends Workspace implements PubWorkspace {
     this.projectPackageName,
     this.generatedRootPath,
     this.generatedThisPath,
-    this._pubspecFile,
-  ) {
+    File pubspecFile,
+  )   : _pubspecFile = pubspecFile,
+        _pubspecContent = _fileContentOrNull(pubspecFile) {
     _theOnlyPackage = PackageBuildWorkspacePackage(root, this);
+  }
+
+  @override
+  bool get isConsistentWithFileSystem {
+    return _fileContentOrNull(_pubspecFile) == _pubspecContent;
   }
 
   @override
@@ -216,6 +228,12 @@ class PackageBuildWorkspace extends Workspace implements PubWorkspace {
     path.Context context = provider.pathContext;
     assert(context.isRelative(filePath), 'Not a relative path: $filePath');
     return context.join('lib', filePath);
+  }
+
+  @internal
+  @override
+  void contributeToResolutionSalt(ApiSignature buffer) {
+    buffer.addString(_pubspecContent ?? '');
   }
 
   @override
@@ -316,6 +334,13 @@ class PackageBuildWorkspace extends Workspace implements PubWorkspace {
       }
     }
   }
+
+  /// Return the content of the [file], `null` if cannot be read.
+  static String? _fileContentOrNull(File file) {
+    try {
+      return file.readAsStringSync();
+    } catch (_) {}
+  }
 }
 
 /// Information about a package defined in a PackageBuildWorkspace.
@@ -327,11 +352,9 @@ class PackageBuildWorkspacePackage extends WorkspacePackage
     implements PubWorkspacePackage {
   @override
   late final Pubspec? pubspec = () {
-    try {
-      final content = workspace._pubspecFile.readAsStringSync();
+    final content = workspace._pubspecContent;
+    if (content != null) {
       return Pubspec.parse(content);
-    } catch (_) {
-      // Pubspec will be null.
     }
   }();
 

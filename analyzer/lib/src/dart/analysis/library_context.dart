@@ -112,7 +112,7 @@ class LibraryContext {
       var unitsInformativeBytes = <Uri, Uint8List>{};
       for (var library in cycle.libraries) {
         for (var file in library.libraryFiles) {
-          unitsInformativeBytes[file.uri] = file.getAstBytes();
+          unitsInformativeBytes[file.uri] = file.getInformativeBytes();
         }
       }
 
@@ -145,11 +145,12 @@ class LibraryContext {
             partIndex++;
 
             inputUnits.add(
-              link2.LinkInputUnit.tmp1(
+              link2.LinkInputUnit(
                 // TODO(scheglov) bad, group part data
                 partDirectiveIndex: partIndex - 1,
                 partUriStr: partUriStr,
                 source: file.source,
+                sourceContent: file.content,
                 isSynthetic: isSynthetic,
                 unit: unit,
               ),
@@ -157,7 +158,7 @@ class LibraryContext {
           }
 
           inputLibraries.add(
-            link2.LinkInputLibrary.tmp1(
+            link2.LinkInputLibrary(
               source: librarySource,
               units: inputUnits,
             ),
@@ -187,15 +188,14 @@ class LibraryContext {
         // TODO(scheglov) Take / clear parsed units in files.
         bytesGet += resolutionBytes.length;
         librariesLoaded += cycle.libraries.length;
+        elementFactory.addBundle(
+          BundleReader(
+            elementFactory: elementFactory,
+            unitsInformativeBytes: unitsInformativeBytes,
+            resolutionBytes: resolutionBytes,
+          ),
+        );
       }
-
-      elementFactory.addBundle(
-        BundleReader(
-          elementFactory: elementFactory,
-          unitsInformativeBytes: unitsInformativeBytes,
-          resolutionBytes: resolutionBytes,
-        ),
-      );
     }
 
     logger.run('Prepare linked bundles', () {

@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -14,6 +13,7 @@ import 'package:analyzer/src/generated/utilities_dart.dart';
 import 'package:analyzer/src/summary2/library_builder.dart';
 import 'package:analyzer/src/summary2/link.dart';
 import 'package:analyzer/src/summary2/reference.dart';
+import 'package:analyzer/src/util/comment.dart';
 import 'package:collection/collection.dart';
 
 class ElementBuilder extends ThrowingAstVisitor<void> {
@@ -22,6 +22,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
 
   final _exports = <ExportElement>[];
   final _imports = <ImportElement>[];
+  var _isFirstLibraryDirective = true;
   var _hasCoreImport = false;
   var _hasExtUri = false;
   var _partDirectiveIndex = 0;
@@ -37,19 +38,14 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
         _unitElement = unitElement,
         _enclosingContext = _EnclosingContext(unitReference, unitElement);
 
-  bool get _isNonFunctionTypeAliasesEnabled {
-    return _libraryElement.featureSet.isEnabled(
-      Feature.nonfunction_type_aliases,
-    );
-  }
-
   LibraryElementImpl get _libraryElement => _libraryBuilder.element;
 
   Linker get _linker => _libraryBuilder.linker;
 
   void buildDeclarationElements(CompilationUnit unit) {
-    unit.declarations.accept(this);
+    _visitPropertyFirst<TopLevelVariableDeclaration>(unit.declarations);
     _unitElement.accessors = _enclosingContext.propertyAccessors;
+    _unitElement.classes = _enclosingContext.classes;
     _unitElement.enums = _enclosingContext.enums;
     _unitElement.extensions = _enclosingContext.extensions;
     _unitElement.functions = _enclosingContext.functions;
@@ -58,7 +54,6 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
         .whereType<TopLevelVariableElementImpl>()
         .toList();
     _unitElement.typeAliases = _enclosingContext.typeAliases;
-    _unitElement.types = _enclosingContext.classes;
   }
 
   /// Build exports and imports, metadata into [_libraryElement].
@@ -79,9 +74,18 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     _libraryElement.imports = _imports;
     _libraryElement.hasExtUri = _hasExtUri;
 
-    var firstDirective = unit.directives.firstOrNull;
-    if (firstDirective != null) {
-      _libraryElement.metadata = _buildAnnotations(firstDirective.metadata);
+    if (_isFirstLibraryDirective) {
+      _isFirstLibraryDirective = false;
+      var firstDirective = unit.directives.firstOrNull;
+      if (firstDirective != null) {
+        _libraryElement.documentationComment = getCommentNodeRawText(
+          firstDirective.documentationComment,
+        );
+        var firstDirectiveMetadata = firstDirective.element?.metadata;
+        if (firstDirectiveMetadata != null) {
+          _libraryElement.metadata = firstDirectiveMetadata;
+        }
+      }
     }
   }
 
@@ -94,6 +98,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     element.isAbstract = node.isAbstract;
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -126,6 +131,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     element.isMixinApplication = true;
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -151,17 +157,23 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
   void visitConstructorDeclaration(
     covariant ConstructorDeclarationImpl node,
   ) {
-    var nameNode = node.name;
-    var name = nameNode?.name ?? '';
-    var nameOffset = nameNode?.offset ?? -1;
+    var nameNode = node.name ?? node.returnType;
+    var name = node.name?.name ?? '';
+    var nameOffset = nameNode.offset;
 
     var element = ConstructorElementImpl(name, nameOffset);
-    element.constantInitializers = node.initializers;
     element.isConst = node.constKeyword != null;
     element.isExternal = node.externalKeyword != null;
     element.isFactory = node.factoryKeyword != null;
     element.metadata = _buildAnnotations(node.metadata);
+    element.nameEnd = nameNode.end;
+    element.periodOffset = node.period?.offset;
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
+
+    if (element.isConst || element.isFactory) {
+      element.constantInitializers = node.initializers;
+    }
 
     node.declaredElement = element;
     _linker.elementNodes[element] = node;
@@ -188,6 +200,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     var element = EnumElementImpl(name, nameOffset);
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -222,6 +235,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     var element = ExtensionElementImpl(name, nameOffset);
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     node.declaredElement = element;
     _linker.elementNodes[element] = node;
@@ -258,6 +272,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
   ) {
     var enclosingRef = _enclosingContext.reference;
 
+    var metadata = _buildAnnotations(node.metadata);
     for (var variable in node.fields.variables) {
       var nameNode = variable.name as SimpleIdentifierImpl;
       var name = nameNode.name;
@@ -279,7 +294,9 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
       element.isFinal = node.fields.isFinal;
       element.isLate = node.fields.isLate;
       element.isStatic = node.isStatic;
-      element.metadata = _buildAnnotations(node.metadata);
+      element.metadata = metadata;
+      _setCodeRange(element, variable);
+      _setDocumentation(element, node);
 
       if (node.fields.type == null) {
         element.hasImplicitType = true;
@@ -325,11 +342,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
       _linker.elementNodes[element] = node;
       _enclosingContext.addParameter(null, element);
     }
-
-    // TODO(scheglov) https://github.com/dart-lang/sdk/issues/46039
-    // element.hasImplicitType = node.type == null && node.parameters == null;
-    element.hasImplicitType = false;
-
+    element.hasImplicitType = node.type == null && node.parameters == null;
     element.isExplicitlyCovariant = node.covariantKeyword != null;
     element.isFinal = node.isFinal;
     element.metadata = _buildAnnotations(node.metadata);
@@ -401,6 +414,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     executableElement.isGenerator = body.isGenerator;
     executableElement.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(executableElement, node);
+    _setDocumentation(executableElement, node);
 
     nameNode.staticElement = executableElement;
     _linker.elementNodes[executableElement] = node;
@@ -427,11 +441,11 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     var nameNode = node.name;
     var name = nameNode.name;
 
-    // ignore: deprecated_member_use_from_same_package
-    var element = FunctionTypeAliasElementImpl(name, nameNode.offset);
+    var element = TypeAliasElementImpl(name, nameNode.offset);
     element.isFunctionTypeAliasBased = true;
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -530,17 +544,10 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     var nameNode = node.name;
     var name = nameNode.name;
 
-    TypeAliasElementImpl element;
-    var aliasedType = node.type;
-    if (aliasedType is GenericFunctionType ||
-        !_isNonFunctionTypeAliasesEnabled) {
-      // ignore: deprecated_member_use_from_same_package
-      element = FunctionTypeAliasElementImpl(name, nameNode.offset);
-    } else {
-      element = TypeAliasElementImpl(name, nameNode.offset);
-    }
+    var element = TypeAliasElementImpl(name, nameNode.offset);
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -602,7 +609,16 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
   }
 
   @override
-  void visitLibraryDirective(LibraryDirective node) {}
+  void visitLibraryDirective(covariant LibraryDirectiveImpl node) {
+    if (_isFirstLibraryDirective) {
+      _isFirstLibraryDirective = false;
+      node.element = _libraryElement;
+      _libraryElement.documentationComment = getCommentNodeRawText(
+        node.documentationComment,
+      );
+      _libraryElement.metadata = _buildAnnotations(node.metadata);
+    }
+  }
 
   @override
   void visitMethodDeclaration(covariant MethodDeclarationImpl node) {
@@ -654,6 +670,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     executableElement.isGenerator = node.body.isGenerator;
     executableElement.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(executableElement, node);
+    _setDocumentation(executableElement, node);
 
     nameNode.staticElement = executableElement;
     _linker.elementNodes[executableElement] = node;
@@ -676,6 +693,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     var element = MixinElementImpl(name, nameNode.offset);
     element.metadata = _buildAnnotations(node.metadata);
     _setCodeRange(element, node);
+    _setDocumentation(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -740,7 +758,6 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     }
 
     element.hasImplicitType = node.type == null;
-    element.isConst = node.isConst;
     element.isExplicitlyCovariant = node.covariantKeyword != null;
     element.isFinal = node.isFinal;
     element.metadata = _buildAnnotations(node.metadata);
@@ -759,6 +776,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
   ) {
     var enclosingRef = _enclosingContext.reference;
 
+    var metadata = _buildAnnotations(node.metadata);
     for (var variable in node.variables.variables) {
       var nameNode = variable.name as SimpleIdentifierImpl;
       var name = nameNode.name;
@@ -776,7 +794,9 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
       element.isExternal = node.externalKeyword != null;
       element.isFinal = node.variables.isFinal;
       element.isLate = node.variables.isLate;
-      element.metadata = _buildAnnotations(node.metadata);
+      element.metadata = metadata;
+      _setCodeRange(element, variable);
+      _setDocumentation(element, node);
 
       if (node.variables.type == null) {
         element.hasImplicitType = true;
@@ -824,6 +844,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
 
     var element = TypeParameterElementImpl(name, nameNode.offset);
     element.metadata = _buildAnnotations(node.metadata);
+    _setCodeRange(element, node);
 
     nameNode.staticElement = element;
     _linker.elementNodes[element] = node;
@@ -854,7 +875,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
     var holder = _EnclosingContext(element.reference!, element,
         hasConstConstructor: hasConstConstructor);
     _withEnclosing(holder, () {
-      members.accept(this);
+      _visitPropertyFirst<FieldDeclaration>(members);
     });
     return holder;
   }
@@ -922,7 +943,6 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
       if (property == null) {
         var variable = TopLevelVariableElementImpl(name, -1);
         variable.isSynthetic = true;
-        variable.isFinal = accessorElement.isGetter;
         _enclosingContext.addTopLevelVariable(name, variable);
         property = variable;
       }
@@ -933,7 +953,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
       if (property == null) {
         var field = FieldElementImpl(name, -1);
         field.isSynthetic = true;
-        field.isFinal = accessorElement.isGetter;
+        field.isStatic = accessorElement.isStatic;
         _enclosingContext.addField(name, field);
         property = field;
       }
@@ -993,6 +1013,25 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
         fields.isFinal && _enclosingContext.hasConstConstructor;
   }
 
+  void _visitPropertyFirst<T extends AstNode>(List<AstNode> nodes) {
+    // When loading from bytes, we read fields first.
+    // There is no particular reason for this - we just have to store
+    // either non-synthetic fields first, or non-synthetic property
+    // accessors first. And we arbitrary decided to store fields first.
+    for (var node in nodes) {
+      if (node is T) {
+        node.accept(this);
+      }
+    }
+
+    // ...then we load non-synthetic accessors.
+    for (var node in nodes) {
+      if (node is! T) {
+        node.accept(this);
+      }
+    }
+  }
+
   /// Make the given [context] be the current one while running [f].
   void _withEnclosing(_EnclosingContext context, void Function() f) {
     var previousContext = _enclosingContext;
@@ -1047,6 +1086,10 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
           var name = constant.name.name;
           var reference = containerRef.getChild(name);
           var field = ConstFieldElementImpl_EnumValue(element, name, i);
+          // TODO(scheglov) test it
+          field.nameOffset = constant.name.offset;
+          _setCodeRange(field, constant);
+          _setDocumentation(field, constant);
           field.reference = reference;
           field.metadata = _buildAnnotationsWithUnit(
             unitElement as CompilationUnitElementImpl,
@@ -1078,10 +1121,11 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
 
     var annotations = <ElementAnnotation>[];
     for (int i = 0; i < length; i++) {
-      var ast = nodeList[i];
-      annotations.add(ElementAnnotationImpl(unitElement)
-        ..annotationAst = ast
-        ..element = ast.element);
+      var ast = nodeList[i] as AnnotationImpl;
+      var element = ElementAnnotationImpl(unitElement);
+      element.annotationAst = ast;
+      ast.elementAnnotation = element;
+      annotations.add(element);
     }
     return annotations;
   }
@@ -1096,6 +1140,8 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
       }
       if (node is ShowCombinator) {
         return ShowElementCombinatorImpl()
+          ..offset = node.keyword.offset
+          ..end = node.end
           ..shownNames = node.shownNames.nameList;
       }
       throw UnimplementedError('${node.runtimeType}');
@@ -1103,7 +1149,26 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
   }
 
   static void _setCodeRange(ElementImpl element, AstNode node) {
+    var parent = node.parent;
+    if (node is FormalParameter && parent is DefaultFormalParameter) {
+      node = parent;
+    }
+
+    if (node is VariableDeclaration && parent is VariableDeclarationList) {
+      var fieldDeclaration = parent.parent;
+      if (fieldDeclaration != null && parent.variables.first == node) {
+        var offset = fieldDeclaration.offset;
+        element.setCodeRange(offset, node.end - offset);
+        return;
+      }
+    }
+
     element.setCodeRange(node.offset, node.length);
+  }
+
+  static void _setDocumentation(ElementImpl element, AnnotatedNode node) {
+    element.documentationComment =
+        getCommentNodeRawText(node.documentationComment);
   }
 }
 

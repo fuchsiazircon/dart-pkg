@@ -1,3 +1,23 @@
+## 11.2.0
+
+- Throw `SentinelException` instead of `RPCError` on vm service
+  API on unrecognized isolate.
+- Throw `RPCError` in `getStack` if the application is not paused.
+- Recognize `dart:ui` library when debugging flutter apps.
+- Fix hang on hot restart when the application has a breakpoint.
+- Fix out of memory issue during sending debug event notifications.
+
+## 11.1.2
+- Return empty library from `ChromeProxyService.getObject` for
+  libraries present in medatata but not loaded at runtime.
+- Log failures to load kernel during expression evaluation.
+- Show lowered final fields using their original dart names.
+- Limit simultaneous connections to asset server to prevent broken sockets.
+- Fix hangs in hot restart.
+- Initial support for passing scope to `ChromeProxyService.evaluate`.
+- Require `build_web_compilers` version `3.0.0` so current version
+  of dwds could be used with SDK stable `2.13.x` versions.
+
 ## 11.1.1
 
 - Update versions of `package:sse`, `package:vm_service`, `package:dds`.

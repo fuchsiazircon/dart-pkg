@@ -63,6 +63,8 @@ public class VmService extends VmServiceBase {
 
   public static final String LOGGING_STREAM_ID = "Logging";
 
+  public static final String PROFILER_STREAM_ID = "Profiler";
+
   public static final String SERVICE_STREAM_ID = "Service";
 
   public static final String STDERR_STREAM_ID = "Stderr";
@@ -81,7 +83,7 @@ public class VmService extends VmServiceBase {
   /**
    * The minor version number of the protocol supported by this client.
    */
-  public static final int versionMinor = 46;
+  public static final int versionMinor = 49;
 
   /**
    * The [addBreakpoint] RPC is used to add a breakpoint at a specific line of some script.
@@ -169,7 +171,7 @@ public class VmService extends VmServiceBase {
     final JsonObject params = new JsonObject();
     params.addProperty("isolateId", isolateId);
     params.addProperty("targetId", targetId);
-    params.addProperty("expression", expression);
+    params.addProperty("expression", removeNewLines(expression));
     request("evaluate", params, consumer);
   }
 
@@ -182,7 +184,7 @@ public class VmService extends VmServiceBase {
     final JsonObject params = new JsonObject();
     params.addProperty("isolateId", isolateId);
     params.addProperty("targetId", targetId);
-    params.addProperty("expression", expression);
+    params.addProperty("expression", removeNewLines(expression));
     if (scope != null) params.add("scope", convertMapToJsonObject(scope));
     if (disableBreakpoints != null) params.addProperty("disableBreakpoints", disableBreakpoints);
     request("evaluate", params, consumer);
@@ -197,7 +199,7 @@ public class VmService extends VmServiceBase {
     final JsonObject params = new JsonObject();
     params.addProperty("isolateId", isolateId);
     params.addProperty("frameIndex", frameIndex);
-    params.addProperty("expression", expression);
+    params.addProperty("expression", removeNewLines(expression));
     request("evaluateInFrame", params, consumer);
   }
 
@@ -212,7 +214,7 @@ public class VmService extends VmServiceBase {
     final JsonObject params = new JsonObject();
     params.addProperty("isolateId", isolateId);
     params.addProperty("frameIndex", frameIndex);
-    params.addProperty("expression", expression);
+    params.addProperty("expression", removeNewLines(expression));
     if (scope != null) params.add("scope", convertMapToJsonObject(scope));
     if (disableBreakpoints != null) params.addProperty("disableBreakpoints", disableBreakpoints);
     request("evaluateInFrame", params, consumer);

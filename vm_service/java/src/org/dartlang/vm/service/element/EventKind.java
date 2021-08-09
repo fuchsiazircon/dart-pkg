@@ -159,6 +159,11 @@ public enum EventKind {
   TimelineStreamSubscriptionsUpdate,
 
   /**
+   * Notification that the UserTag for an isolate has been changed.
+   */
+  UserTagChanged,
+
+  /**
    * Notification that a VM flag has been changed via the service protocol.
    */
   VMFlagUpdate,

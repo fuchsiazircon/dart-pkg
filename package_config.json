@@ -657,7 +657,7 @@
       "rootUri": "./webview_flutter/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.13",
       "name": "xml",
       "packageUri": "lib/",
       "rootUri": "./xml/"

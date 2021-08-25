@@ -1,3 +1,9 @@
+## 0.12.11
+
+* Change many argument types from `dynamic` to `Object?`.
+* Fix `stringContainsInOrder` to account for repetitions and empty strings.
+  * **Note**: This may break some existing tests, as the behavior does change.
+
 ## 0.12.10
 
 * Stable release for null safety.

@@ -1,3 +1,7 @@
+## 0.4.1
+
+* Use the latest `package:matcher`.
+
 ## 0.4.0
 
 * **BREAKING**: All parameters to the `SuiteConfiguration` and `Configuration`

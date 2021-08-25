@@ -12,14 +12,14 @@ abstract class FeatureMatcher<T> extends TypeMatcher<T> {
   const FeatureMatcher();
 
   @override
-  bool matches(item, Map matchState) =>
+  bool matches(dynamic item, Map matchState) =>
       super.matches(item, matchState) && typedMatches(item as T, matchState);
 
   bool typedMatches(T item, Map matchState);
 
   @override
-  Description describeMismatch(
-      item, Description mismatchDescription, Map matchState, bool verbose) {
+  Description describeMismatch(Object? item, Description mismatchDescription,
+      Map matchState, bool verbose) {
     if (item is T) {
       return describeTypedMismatch(
           item, mismatchDescription, matchState, verbose);

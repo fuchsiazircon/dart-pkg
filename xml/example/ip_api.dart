@@ -2,7 +2,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-// ignore: import_of_legacy_library_into_null_safe
 import 'package:args/args.dart' as args;
 import 'package:xml/xml.dart';
 import 'package:xml/xml_events.dart';
@@ -105,10 +104,8 @@ Future<void> lookupIp(args.ArgResults results, [String query = '']) async {
     // simpler.
     final input = await stream.join();
     final document = XmlDocument.parse(input);
-    for (final element in document.rootElement.children) {
-      if (element is XmlElement) {
-        stdout.writeln('${element.name}: ${element.innerText}');
-      }
+    for (final element in document.rootElement.childElements) {
+      stdout.writeln('${element.name}: ${element.innerText}');
     }
   }
 }

@@ -2,6 +2,14 @@
 stages:
   - analyzer_and_format:
     - group:
-      - dartfmt
-      - dartanalyzer: --fatal-infos --fatal-warnings .
-      dart: [2.12.0] 
+      - format
+      - analyze: --fatal-infos .
+      dart: dev
+  - unit_test:
+    - test:
+      dart:
+        - stable
+        - dev
+      os:
+        - windows
+        - linux

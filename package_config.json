@@ -141,7 +141,7 @@
       "rootUri": "./dart_style/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.13",
       "name": "dds",
       "packageUri": "lib/",
       "rootUri": "./dds/"

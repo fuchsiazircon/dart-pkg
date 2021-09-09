@@ -30,16 +30,16 @@ import 'package:pub_semver/pub_semver.dart';
 
 class BundleReader {
   final SummaryDataReader _reader;
-  final Map<Uri, Uint8List> _unitsInformativeBytes;
+  final Map<Uri, InformativeUnitData> _unitsInformativeData;
 
   final Map<String, LibraryReader> libraryMap = {};
 
   BundleReader({
     required LinkedElementFactory elementFactory,
     required Uint8List resolutionBytes,
-    Map<Uri, Uint8List> unitsInformativeBytes = const {},
+    Map<Uri, InformativeUnitData> unitsInformativeData = const {},
   })  : _reader = SummaryDataReader(resolutionBytes),
-        _unitsInformativeBytes = unitsInformativeBytes {
+        _unitsInformativeData = unitsInformativeData {
     _reader.offset = _reader.bytes.length - 4 * 4;
     var baseResolutionOffset = _reader.readUInt32();
     var librariesOffset = _reader.readUInt32();
@@ -69,7 +69,7 @@ class BundleReader {
       libraryMap[uriStr] = LibraryReader._(
         elementFactory: elementFactory,
         reader: _reader,
-        unitsInformativeBytes: _unitsInformativeBytes,
+        unitsInformativeData: _unitsInformativeData,
         baseResolutionOffset: baseResolutionOffset,
         referenceReader: referenceReader,
         reference: reference,
@@ -162,11 +162,8 @@ class ConstructorElementLinkedData
     );
     reader._addFormalParameters(element.parameters);
     _readFormalParameters(reader, element.parameters);
-    if (element.isConst || element.isFactory) {
-      element.redirectedConstructor =
-          reader.readElement() as ConstructorElement?;
-      element.constantInitializers = reader._readNodeList();
-    }
+    element.redirectedConstructor = reader.readElement() as ConstructorElement?;
+    element.constantInitializers = reader._readNodeList();
     applyConstantOffsets?.perform();
   }
 }
@@ -415,11 +412,12 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
 class LibraryReader {
   final LinkedElementFactory _elementFactory;
   final SummaryDataReader _reader;
-  final Map<Uri, Uint8List> _unitsInformativeBytes;
+  final Map<Uri, InformativeUnitData> _unitsInformativeData;
   final int _baseResolutionOffset;
   final _ReferenceReader _referenceReader;
   final Reference _reference;
   final int _offset;
+  final Map<int, MacroGenerationData> _macroDeclarations = {};
 
   final Uint32List _classMembersLengths;
   int _classMembersLengthsIndex = 0;
@@ -429,7 +427,7 @@ class LibraryReader {
   LibraryReader._({
     required LinkedElementFactory elementFactory,
     required SummaryDataReader reader,
-    required Map<Uri, Uint8List> unitsInformativeBytes,
+    required Map<Uri, InformativeUnitData> unitsInformativeData,
     required int baseResolutionOffset,
     required _ReferenceReader referenceReader,
     required Reference reference,
@@ -437,7 +435,7 @@ class LibraryReader {
     required Uint32List classMembersLengths,
   })  : _elementFactory = elementFactory,
         _reader = reader,
-        _unitsInformativeBytes = unitsInformativeBytes,
+        _unitsInformativeData = unitsInformativeData,
         _baseResolutionOffset = baseResolutionOffset,
         _referenceReader = referenceReader,
         _reference = reference,
@@ -493,10 +491,22 @@ class LibraryReader {
       offset: resolutionOffset,
     );
 
-    InformativeDataApplier(_elementFactory, _unitsInformativeBytes)
-        .applyTo(libraryElement);
+    _declareDartCoreDynamicNever();
+
+    InformativeDataApplier(_elementFactory).applyTo(
+      _unitsInformativeData,
+      libraryElement,
+    );
 
     return libraryElement;
+  }
+
+  /// These elements are implicitly declared in `dart:core`.
+  void _declareDartCoreDynamicNever() {
+    if (_reference.name == 'dart:core') {
+      _reference.getChild('dynamic').element = DynamicElementImpl.instance;
+      _reference.getChild('Never').element = NeverElementImpl.instance;
+    }
   }
 
   ClassElementImpl _readClassElement(
@@ -580,6 +590,7 @@ class LibraryReader {
       element.setLinkedData(reference, linkedData);
       ConstructorElementFlags.read(_reader, element);
       element.parameters = _readParameters(element, reference);
+      _readMacro(element, element);
       return element;
     });
   }
@@ -840,6 +851,21 @@ class LibraryReader {
     return LibraryLanguageVersion(package: package, override: override);
   }
 
+  void _readMacro(Element element, HasMacroGenerationData hasMacro) {
+    var id = _reader.readOptionalUInt30();
+    if (id != null) {
+      var data = _macroDeclarations[id]!;
+      hasMacro.macro = data;
+      InformativeDataApplier(
+        _elementFactory,
+        baseOffset: data.offset,
+      ).applyToDeclaration(
+        element,
+        data.informative,
+      );
+    }
+  }
+
   List<MethodElementImpl> _readMethods(
     CompilationUnitElementImpl unitElement,
     ElementImpl enclosingElement,
@@ -863,6 +889,7 @@ class LibraryReader {
       element.typeParameters = _readTypeParameters();
       element.parameters = _readParameters(element, reference);
       element.typeInferenceError = _readTopLevelInferenceError();
+      _readMacro(element, element);
       return element;
     });
   }
@@ -989,6 +1016,7 @@ class LibraryReader {
     element.setLinkedData(reference, linkedData);
 
     element.parameters = _readParameters(element, reference);
+    _readMacro(element, element);
     return element;
   }
 
@@ -1209,6 +1237,7 @@ class LibraryReader {
     unitElement.isSynthetic = _reader.readBool();
     unitElement.sourceContent = _reader.readOptionalStringUtf8();
 
+    _readUnitMacroGenerationDataList(unitElement);
     _readClasses(unitElement, unitReference);
     _readEnums(unitElement, unitReference);
     _readExtensions(unitElement, unitReference);
@@ -1224,6 +1253,28 @@ class LibraryReader {
     unitElement.accessors = accessors;
     unitElement.topLevelVariables = variables;
     return unitElement;
+  }
+
+  void _readUnitMacroGenerationDataList(
+    CompilationUnitElementImpl unitElement,
+  ) {
+    var length = _reader.readUInt30();
+    if (length == 0) {
+      return;
+    }
+
+    var dataList = List.generate(length, (index) {
+      return MacroGenerationData(
+        id: _reader.readUInt30(),
+        code: _reader.readStringUtf8(),
+        informative: _reader.readUint8List(),
+        classDeclarationIndex: _reader.readOptionalUInt30(),
+      );
+    });
+    unitElement.macroGenerationDataList = dataList;
+    for (var data in dataList) {
+      _macroDeclarations[data.id] = data;
+    }
   }
 
   static Variance? _decodeVariance(int index) {
@@ -1525,23 +1576,29 @@ class ResolutionReader {
           parameters: type.parameters,
           returnType: type.returnType,
           nullabilitySuffix: type.nullabilitySuffix,
-          aliasElement: aliasElement,
-          aliasArguments: aliasArguments,
+          alias: InstantiatedTypeAliasElementImpl(
+            element: aliasElement,
+            typeArguments: aliasArguments,
+          ),
         );
       } else if (type is InterfaceType) {
         return InterfaceTypeImpl(
           element: type.element,
           typeArguments: type.typeArguments,
           nullabilitySuffix: type.nullabilitySuffix,
-          aliasElement: aliasElement,
-          aliasArguments: aliasArguments,
+          alias: InstantiatedTypeAliasElementImpl(
+            element: aliasElement,
+            typeArguments: aliasArguments,
+          ),
         );
       } else if (type is TypeParameterType) {
         return TypeParameterTypeImpl(
           element: type.element,
           nullabilitySuffix: type.nullabilitySuffix,
-          aliasElement: aliasElement,
-          aliasArguments: aliasArguments,
+          alias: InstantiatedTypeAliasElementImpl(
+            element: aliasElement,
+            typeArguments: aliasArguments,
+          ),
         );
       } else if (type is VoidType) {
         // TODO(scheglov) add support for `void` aliasing

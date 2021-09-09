@@ -15,6 +15,6 @@ main() async {
 
   var session = collection.contextFor(analyzer).currentSession;
 
-  await session.getResolvedUnit2(
+  await session.getResolvedUnit(
       '/Users/scheglov/Applications/dart-sdk/lib/core/iterator.dart');
 }

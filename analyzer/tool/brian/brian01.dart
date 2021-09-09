@@ -108,7 +108,7 @@ class MigrationReadyLibraryFinder {
       if (file_paths.isDart(pathContext, filePath)) {
         totalFiles++;
         var uri = session.uriConverter.pathToUri(filePath)!;
-        var libraryResult = await session.getLibraryByUri2('$uri');
+        var libraryResult = await session.getLibraryByUri('$uri');
         if (libraryResult is LibraryElementResult) {
           var libraryNode = walker.getNode(libraryResult.element);
           if (!libraryNode.isEvaluated) {

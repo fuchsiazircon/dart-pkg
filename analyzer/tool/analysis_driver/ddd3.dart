@@ -20,7 +20,7 @@ main() async {
     var analyzedFiles = analysisContext.contextRoot.analyzedFiles();
     for (var path in analyzedFiles) {
       if (path.endsWith('.dart')) {
-        var parsedUnit = session.getParsedUnit2(path) as ParsedUnitResult;
+        var parsedUnit = session.getParsedUnit(path) as ParsedUnitResult;
         parsedUnit.unit.accept(A());
       }
     }

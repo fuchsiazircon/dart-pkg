@@ -164,10 +164,9 @@ class BundleWriter {
     _resolutionSink.localElements.declareAll(element.parameters);
     try {
       _writeList(element.parameters, _writeParameterElement);
-      if (element.isConst || element.isFactory) {
-        _resolutionSink.writeElement(element.redirectedConstructor);
-        _resolutionSink._writeNodeList(element.constantInitializers);
-      }
+      _writeMacro(element.macro);
+      _resolutionSink.writeElement(element.redirectedConstructor);
+      _resolutionSink._writeNodeList(element.constantInitializers);
     } finally {
       _resolutionSink.localElements.popScope();
     }
@@ -280,6 +279,10 @@ class BundleWriter {
     }
   }
 
+  void _writeMacro(MacroGenerationData? macro) {
+    _sink.writeOptionalUInt30(macro?.id);
+  }
+
   void _writeMethodElement(MethodElement element) {
     element as MethodElementImpl;
     _sink.writeUInt30(_resolutionSink.offset);
@@ -293,6 +296,8 @@ class BundleWriter {
       _sink._writeTopLevelInferenceError(element.typeInferenceError);
       _resolutionSink.writeType(element.returnType);
     });
+
+    _writeMacro(element.macro);
   }
 
   void _writeMixinElement(ClassElement element) {
@@ -367,7 +372,9 @@ class BundleWriter {
 
     _resolutionSink._writeAnnotationList(element.metadata);
     _resolutionSink.writeType(element.returnType);
+
     _writeList(element.parameters, _writeParameterElement);
+    _writeMacro(element.macro);
   }
 
   void _writeReferences(List<Reference> references) {
@@ -442,6 +449,7 @@ class BundleWriter {
     _sink.writeBool(unitElement.isSynthetic);
     _sink.writeOptionalStringUtf8(unitElement.sourceContent);
     _resolutionSink._writeAnnotationList(unitElement.metadata);
+    _writeUnitElementMacroGenerationDataList(unitElement);
     _writeList(unitElement.classes, _writeClassElement);
     _writeList(unitElement.enums, _writeEnumElement);
     _writeList(unitElement.extensions, _writeExtensionElement);
@@ -459,6 +467,18 @@ class BundleWriter {
       unitElement.accessors.where((e) => !e.isSynthetic).toList(),
       _writePropertyAccessorElement,
     );
+  }
+
+  void _writeUnitElementMacroGenerationDataList(
+    CompilationUnitElementImpl unitElement,
+  ) {
+    var dataList = unitElement.macroGenerationDataList ?? [];
+    _writeList<MacroGenerationData>(dataList, (data) {
+      _sink.writeUInt30(data.id);
+      _sink.writeStringUtf8(data.code);
+      _sink.writeUint8List(data.informative);
+      _sink.writeOptionalUInt30(data.classDeclarationIndex);
+    });
   }
 
   static TypeParameterVarianceTag _encodeVariance(
@@ -706,10 +726,10 @@ class ResolutionSink extends _SummaryDataWriter {
   }
 
   void _writeTypeAliasElementArguments(DartType type) {
-    var aliasElement = type.aliasElement;
-    _writeElement(aliasElement);
-    if (aliasElement != null) {
-      _writeTypeList(type.aliasArguments!);
+    var alias = type.alias;
+    _writeElement(alias?.element);
+    if (alias != null) {
+      _writeTypeList(alias.typeArguments);
     }
   }
 

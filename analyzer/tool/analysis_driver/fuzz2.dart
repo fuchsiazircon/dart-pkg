@@ -22,7 +22,7 @@ main(List<String> args) async {
     ),
   );
   var session = collection.contextFor(path).currentSession;
-  await session.getResolvedLibrary2(path);
+  await session.getResolvedLibrary(path);
 //  print(result.units[0].errors);
 //  print(input.length);
 }

@@ -1,3 +1,12 @@
+## 3.0.4
+
+- Fix Dart warnings from the previous release.
+
+## 3.0.3
+
+- Fix #320 - copyResize incorrectly applies linear and cubic.
+- Apply EXIF orientation when decoding JPEG images.
+
 ## 3.0.2
 
 - Dithering support for GIF encoder.

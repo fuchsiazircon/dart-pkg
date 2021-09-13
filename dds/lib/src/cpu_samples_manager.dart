@@ -46,7 +46,7 @@ class CpuSamplesManager {
 }
 
 class CpuSamplesRepository extends RingBuffer<CpuSample> {
-  // TODO: math to figure out proper buffer sizes.
+  // TODO(#46978): math to figure out proper buffer sizes.
   CpuSamplesRepository(
     this.tag, [
     int bufferSize = 1000000,

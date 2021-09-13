@@ -44,4 +44,3 @@ class LoggingRepository extends RingBuffer<Map<String, dynamic>> {
   final Set<DartDevelopmentServiceClient> _sentHistoricLogsClientSet = {};
   static const int _kMaxLogBufferSize = 100000;
 }
-

@@ -19,7 +19,7 @@ class RingBuffer<T> {
   }
 
   /// Inserts a new element into the [RingBuffer].
-  /// 
+  ///
   /// Returns the element evicted as a result of adding the new element if the
   /// buffer is as max capacity, null otherwise.
   T? add(T e) {
@@ -28,7 +28,7 @@ class RingBuffer<T> {
     }
     T? evicted;
     final index = _count % _bufferSize;
-    if (isTruncated) {
+    if (index < _count) {
       evicted = _buffer[index];
     }
     _buffer[index] = e;

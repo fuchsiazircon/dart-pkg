@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../image_exception.dart';
@@ -133,6 +134,19 @@ class InputBuffer {
     final bytes = s.toUint8List();
     final str = String.fromCharCodes(bytes);
     return str;
+  }
+
+  /// Read a null-terminated UTF-8 string.
+  String readStringUtf8() {
+    final codes = <int>[];
+    while (!isEOS) {
+      final c = readByte();
+      if (c == 0) {
+        return utf8.decode(codes);
+      }
+      codes.add(c);
+    }
+    throw ImageException('EOF reached without finding string terminator');
   }
 
   /// Read a 16-bit word from the stream.

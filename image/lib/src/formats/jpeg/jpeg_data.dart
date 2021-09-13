@@ -22,6 +22,7 @@ class JpegData {
   JpegAdobe? adobe;
   JpegFrame? frame;
   int? resetInterval;
+  String? comment;
   final exif = ExifData();
   final quantizationTables = List<Int16List?>.filled(Jpeg.NUM_QUANT_TBLS, null);
   final frames = <JpegFrame?>[];
@@ -460,8 +461,14 @@ class JpegData {
         adobe!.flags1 = (appData[9] << 8) | appData[10];
         adobe!.transformCode = appData[11];
       }
-    } else {
-      //print("!!!! UNHANDLED APP TAG 0x${marker.toRadixString(16)}");
+    } else if (marker == Jpeg.M_COM) {
+      // Comment
+      try {
+        comment = appData.readStringUtf8();
+      } catch (e, _) {
+        // readString without 0x00 terminator causes exception. Technically
+        // bad data, but no reason to abort the rest of the image decoding.
+      }
     }
   }
 

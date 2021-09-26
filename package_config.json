@@ -424,6 +424,12 @@
     },
     {
       "languageVersion": "2.12",
+      "name": "plugin_platform_interface",
+      "packageUri": "lib/",
+      "rootUri": "./plugin_platform_interface/"
+    },
+    {
+      "languageVersion": "2.12",
       "name": "pool",
       "packageUri": "lib/",
       "rootUri": "./pool/"
@@ -655,6 +661,24 @@
       "name": "webview_flutter",
       "packageUri": "lib/",
       "rootUri": "./webview_flutter/"
+    },
+    {
+      "languageVersion": "2.14",
+      "name": "webview_flutter_android",
+      "packageUri": "lib/",
+      "rootUri": "./webview_flutter_android/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "webview_flutter_platform_interface",
+      "packageUri": "lib/",
+      "rootUri": "./webview_flutter_platform_interface/"
+    },
+    {
+      "languageVersion": "2.14",
+      "name": "webview_flutter_wkwebview",
+      "packageUri": "lib/",
+      "rootUri": "./webview_flutter_wkwebview/"
     },
     {
       "languageVersion": "2.14",

@@ -16,6 +16,47 @@
       "message": "Just confirming, we don\u0027t have a one-version rule in Fuchsia where we only want to allow one copy of any particular package in the repo, similar to what\u0027s done internally?",
       "revId": "fee6c020f31ac001fc5cbfdbc797582c89341cd1",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0b090d4_eead3100",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 61109
+      },
+      "writtenOn": "2021-09-29T00:27:48Z",
+      "side": 1,
+      "message": "Marking unresolved.",
+      "parentUuid": "3cbc3152_8dc87c48",
+      "revId": "fee6c020f31ac001fc5cbfdbc797582c89341cd1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0058c927_bf000e23",
+        "filename": "webview_flutter2/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 61109
+      },
+      "writtenOn": "2021-09-29T00:27:48Z",
+      "side": 1,
+      "message": "To help explain this package to other developers who find it, could we add a note to the top of this README explaining that it exists to handle the soft transition to the next version of webview_flutter, with a link to an fxb/ bug?",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 21
+      },
+      "revId": "fee6c020f31ac001fc5cbfdbc797582c89341cd1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }

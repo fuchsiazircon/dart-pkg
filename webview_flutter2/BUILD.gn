@@ -2,8 +2,8 @@
 
 import("//build/dart/dart_library.gni")
 
-dart_library("webview_flutter2") {
-  package_name = "webview_flutter2"
+dart_library("webview_flutter") {
+  package_name = "webview_flutter"
 
   language_version = "2.14"
 

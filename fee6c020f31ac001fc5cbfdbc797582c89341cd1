@@ -54,6 +54,23 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7231bd1_876beccd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 61109
+      },
+      "writtenOn": "2021-09-29T00:33:19Z",
+      "side": 1,
+      "message": "Thanks for the fix!",
+      "revId": "fee6c020f31ac001fc5cbfdbc797582c89341cd1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0058c927_bf000e23",
@@ -67,6 +84,54 @@
       "writtenOn": "2021-09-29T00:27:48Z",
       "side": 1,
       "message": "To help explain this package to other developers who find it, could we add a note to the top of this README explaining that it exists to handle the soft transition to the next version of webview_flutter, with a link to an fxb/ bug?",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 21
+      },
+      "revId": "fee6c020f31ac001fc5cbfdbc797582c89341cd1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9729adc_e33c109f",
+        "filename": "webview_flutter2/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 61109
+      },
+      "writtenOn": "2021-09-29T00:33:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0058c927_bf000e23",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 21
+      },
+      "revId": "fee6c020f31ac001fc5cbfdbc797582c89341cd1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a69d35a3_0e4098c6",
+        "filename": "webview_flutter2/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 61109
+      },
+      "writtenOn": "2021-09-29T00:33:19Z",
+      "side": 1,
+      "message": "NVM didn\u0027t realize how short-lived this is going to be.",
+      "parentUuid": "0058c927_bf000e23",
       "range": {
         "startLine": 1,
         "startChar": 0,

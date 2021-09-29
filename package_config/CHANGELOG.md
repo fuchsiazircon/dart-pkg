@@ -1,13 +1,3 @@
-## 2.0.2
-
-- Update package description and README.
-- Change to package:lints for style checking.
-- Add an example.
-
-## 2.0.1
-
-- Use unique library names to correct docs issue.
-
 ## 2.0.0
 
 - Migrate to null safety.

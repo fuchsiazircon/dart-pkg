@@ -13,9 +13,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/src/dart/constant/has_type_parameter_reference.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/error/codes.dart';
-import 'package:analyzer/src/generated/constant.dart';
 import 'package:analyzer/src/generated/utilities_general.dart';
-import 'package:meta/meta.dart';
 
 /// The state of an object representing a boolean value.
 class BoolState extends InstanceState {
@@ -210,10 +208,6 @@ class DartObjectImpl implements DartObject {
   /// Return `true` if this object represents an instance of a user-defined
   /// class.
   bool get isUserDefinedObject => _state is GenericState;
-
-  @visibleForTesting
-  List<DartObjectImpl>? get typeArguments =>
-      (_state as FunctionState)._typeArguments;
 
   @override
   bool operator ==(Object object) {
@@ -923,20 +917,6 @@ class DartObjectImpl implements DartObject {
     return null;
   }
 
-  DartObjectImpl? typeInstantiate(
-    TypeSystemImpl typeSystem,
-    FunctionType type,
-    List<DartObjectImpl> typeArguments,
-  ) {
-    var functionState = _state as FunctionState;
-    var element = functionState._element;
-    return DartObjectImpl(
-      typeSystem,
-      type,
-      FunctionState(element, typeArguments: typeArguments),
-    );
-  }
-
   /// Throw an exception if the given [object]'s state does not represent a Type
   /// value.
   void _assertType(DartObjectImpl object) {
@@ -1252,12 +1232,9 @@ class FunctionState extends InstanceState {
   /// The element representing the function being modeled.
   final ExecutableElement? _element;
 
-  final List<DartObjectImpl>? _typeArguments;
-
   /// Initialize a newly created state to represent the function with the given
   /// [element].
-  FunctionState(this._element, {List<DartObjectImpl>? typeArguments})
-      : _typeArguments = typeArguments;
+  FunctionState(this._element);
 
   @override
   int get hashCode => _element == null ? 0 : _element.hashCode;
@@ -1266,28 +1243,8 @@ class FunctionState extends InstanceState {
   String get typeName => "Function";
 
   @override
-  bool operator ==(Object object) {
-    if (object is! FunctionState) {
-      return false;
-    }
-    if (_element != object._element) {
-      return false;
-    }
-    var typeArguments = _typeArguments;
-    var otherTypeArguments = object._typeArguments;
-    if (typeArguments == null || otherTypeArguments == null) {
-      return typeArguments == null && otherTypeArguments == null;
-    }
-    if (typeArguments.length != otherTypeArguments.length) {
-      return false;
-    }
-    for (var i = 0; i < typeArguments.length; i++) {
-      if (typeArguments[i] != otherTypeArguments[i]) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool operator ==(Object object) =>
+      object is FunctionState && (_element == object._element);
 
   @override
   StringState convertToString() {
@@ -1312,32 +1269,7 @@ class FunctionState extends InstanceState {
       if (rightElement == null) {
         return BoolState.UNKNOWN_VALUE;
       }
-
-      var element = _element;
-      var otherElement = rightOperand._element;
-      var elementsAreEqual = identical(element, otherElement) ||
-          (element != null &&
-              otherElement != null &&
-              otherElement.kind == element.kind &&
-              otherElement.location == element.location);
-      if (!elementsAreEqual) {
-        return BoolState.FALSE_STATE;
-      }
-      var typeArguments = _typeArguments;
-      var otherTypeArguments = rightOperand._typeArguments;
-      if (typeArguments == null || otherTypeArguments == null) {
-        return BoolState.from(
-            typeArguments == null && otherTypeArguments == null);
-      }
-      if (typeArguments.length != otherTypeArguments.length) {
-        return BoolState.FALSE_STATE;
-      }
-      for (var i = 0; i < typeArguments.length; i++) {
-        if (typeArguments[i] != otherTypeArguments[i]) {
-          return BoolState.FALSE_STATE;
-        }
-      }
-      return BoolState.TRUE_STATE;
+      return BoolState.from(_element == rightElement);
     }
     return BoolState.FALSE_STATE;
   }

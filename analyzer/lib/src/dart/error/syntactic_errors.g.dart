@@ -478,16 +478,17 @@ const ParserErrorCode _LIBRARY_DIRECTIVE_NOT_FIRST = ParserErrorCode(
         "Try moving the library directive before any other directives.");
 
 const ParserErrorCode _LITERAL_WITH_CLASS = ParserErrorCode(
-    'LITERAL_WITH_CLASS', r"A #string literal can't be prefixed by '#lexeme'.",
+    'LITERAL_WITH_CLASS',
+    r"The name of the class '#lexeme' can't be included in a #string literal.",
     correction: "Try removing '#lexeme'");
 
 const ParserErrorCode _LITERAL_WITH_CLASS_AND_NEW = ParserErrorCode(
     'LITERAL_WITH_CLASS_AND_NEW',
-    r"A #string literal can't be prefixed by 'new #lexeme'.",
+    r"Neither 'new' nor the name of the class '#lexeme' can be included in a #string literal.",
     correction: "Try removing 'new' and '#lexeme'");
 
 const ParserErrorCode _LITERAL_WITH_NEW = ParserErrorCode(
-    'LITERAL_WITH_NEW', r"A literal can't be prefixed by 'new'.",
+    'LITERAL_WITH_NEW', r"A literal can't use 'new'.",
     correction: "Try removing 'new'");
 
 const ParserErrorCode _MEMBER_WITH_CLASS_NAME = ParserErrorCode(

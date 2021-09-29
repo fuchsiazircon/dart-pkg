@@ -574,15 +574,13 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       {String scriptId,
       int tokenPos,
       int endTokenPos,
-      bool forceCompile,
-      bool reportLines}) async {
+      bool forceCompile}) async {
     await isInitialized;
     return _inspector?.getSourceReport(isolateId, reports,
         scriptId: scriptId,
         tokenPos: tokenPos,
         endTokenPos: endTokenPos,
-        forceCompile: forceCompile,
-        reportLines: reportLines);
+        forceCompile: forceCompile);
   }
 
   /// Returns the current stack.

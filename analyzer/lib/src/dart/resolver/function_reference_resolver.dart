@@ -387,8 +387,7 @@ class FunctionReferenceResolver {
         );
 
         if (methodElement == null) {
-          // The target is known, but the method is not; [UNDEFINED_GETTER] is
-          // reported elsewhere.
+          // TODO(srawlins): Can we get here?
           node.staticType = DynamicTypeImpl.instance;
           return;
         } else {
@@ -396,7 +395,7 @@ class FunctionReferenceResolver {
           return;
         }
       } else {
-        // The prefix is unknown; [UNDEFINED_IDENTIFIER] is reported elsewhere.
+        // TODO(srawlins): Can we get here?
         node.staticType = DynamicTypeImpl.instance;
         return;
       }
@@ -441,7 +440,7 @@ class FunctionReferenceResolver {
   void _resolveReceiverPrefix(
     FunctionReferenceImpl node,
     PrefixElement prefixElement,
-    PrefixedIdentifierImpl prefix,
+    PrefixedIdentifier prefix,
     Element element,
   ) {
     if (element is MultiplyDefinedElement) {
@@ -478,19 +477,10 @@ class FunctionReferenceResolver {
         name: element.name,
       );
       return;
-    } else if (element is ExtensionElement) {
-      prefix.identifier.staticElement = element;
-      prefix.identifier.staticType = DynamicTypeImpl.instance;
-      prefix.staticType = DynamicTypeImpl.instance;
-      _resolveDisallowedExpression(node, DynamicTypeImpl.instance);
-      return;
     }
 
-    assert(
-      false,
-      'Member of prefixed element, $prefixElement, is not a class, mixin, '
-      'type alias, or executable element: $element (${element.runtimeType})',
-    );
+    // TODO(srawlins): Report undefined prefixed identifier.
+
     node.staticType = DynamicTypeImpl.instance;
   }
 
@@ -564,13 +554,7 @@ class FunctionReferenceResolver {
       // `prefix.C<int>.name` is initially represented as a [PropertyAccess]
       // with a [FunctionReference] target.
       if (node.parent is PropertyAccess) {
-        if (element is TypeAliasElement &&
-            element.aliasedType is FunctionType) {
-          function.staticElement = element;
-          _resolveTypeAlias(node: node, element: element, typeAlias: function);
-        } else {
-          _resolveConstructorReference(node);
-        }
+        _resolveConstructorReference(node);
         return;
       } else if (element is ClassElement) {
         function.staticElement = element;
@@ -605,11 +589,6 @@ class FunctionReferenceResolver {
       function.staticElement = element;
       function.staticType = element.type;
       _resolve(node: node, rawType: element.type);
-      return;
-    } else if (element is ExtensionElement) {
-      function.staticElement = element;
-      function.staticType = DynamicTypeImpl.instance;
-      _resolveDisallowedExpression(node, DynamicTypeImpl.instance);
       return;
     } else {
       _resolveDisallowedExpression(node, DynamicTypeImpl.instance);
@@ -655,10 +634,6 @@ class FunctionReferenceResolver {
     required DartType instantiatedType,
     required Identifier name,
   }) {
-    // TODO(srawlins): set the static element of [typeName].
-    // This involves a fair amount of resolution, as [name] may be a prefixed
-    // identifier, etc. [TypeName]s should be resolved in [ResolutionVisitor],
-    // and this could be done for nodes like this via [AstRewriter].
     var typeName = astFactory.typeName(name, node.typeArguments);
     typeName.type = instantiatedType;
     typeName.name.staticType = instantiatedType;

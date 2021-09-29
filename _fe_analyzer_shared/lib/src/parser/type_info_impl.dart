@@ -99,16 +99,10 @@ class NoType implements TypeInfo {
   bool get couldBeExpression => false;
 
   @override
-  bool get hasTypeArguments => false;
-
-  @override
   bool get isNullable => false;
 
   @override
   bool get isFunctionType => false;
-
-  @override
-  bool get recovered => false;
 
   @override
   Token ensureTypeNotVoid(Token token, Parser parser) {
@@ -149,16 +143,10 @@ class PrefixedType implements TypeInfo {
   bool get couldBeExpression => true;
 
   @override
-  bool get hasTypeArguments => false;
-
-  @override
   bool get isNullable => false;
 
   @override
   bool get isFunctionType => false;
-
-  @override
-  bool get recovered => false;
 
   @override
   Token ensureTypeNotVoid(Token token, Parser parser) =>
@@ -213,9 +201,6 @@ class SimpleNullableTypeWith1Argument extends SimpleTypeWith1Argument {
   bool get isFunctionType => false;
 
   @override
-  bool get recovered => false;
-
-  @override
   Token parseTypeRest(Token start, Token token, Parser parser) {
     token = token.next!;
     assert(optional('?', token));
@@ -244,16 +229,10 @@ class SimpleTypeWith1Argument implements TypeInfo {
   bool get couldBeExpression => false;
 
   @override
-  bool get hasTypeArguments => true;
-
-  @override
   bool get isNullable => false;
 
   @override
   bool get isFunctionType => false;
-
-  @override
-  bool get recovered => false;
 
   @override
   Token ensureTypeNotVoid(Token token, Parser parser) =>
@@ -303,9 +282,6 @@ class SimpleNullableType extends SimpleType {
   bool get isFunctionType => false;
 
   @override
-  bool get recovered => false;
-
-  @override
   Token parseTypeRest(Token start, Parser parser) {
     Token token = start.next!;
     assert(optional('?', token));
@@ -330,16 +306,10 @@ class SimpleType implements TypeInfo {
   bool get couldBeExpression => true;
 
   @override
-  bool get hasTypeArguments => false;
-
-  @override
   bool get isNullable => false;
 
   @override
   bool get isFunctionType => false;
-
-  @override
-  bool get recovered => false;
 
   @override
   Token ensureTypeNotVoid(Token token, Parser parser) =>
@@ -384,16 +354,10 @@ class VoidType implements TypeInfo {
   bool get couldBeExpression => false;
 
   @override
-  bool get hasTypeArguments => false;
-
-  @override
   bool get isNullable => false;
 
   @override
   bool get isFunctionType => false;
-
-  @override
-  bool get recovered => false;
 
   @override
   Token ensureTypeNotVoid(Token token, Parser parser) {
@@ -507,38 +471,26 @@ class ComplexTypeInfo implements TypeInfo {
   /// whether it has a return type, otherwise this is `null`.
   bool? gftHasReturnType;
 
-  @override
-  bool recovered;
-
   ComplexTypeInfo(Token beforeStart, this.typeArguments)
-      : this.start = beforeStart.next!,
-        recovered = typeArguments.recovered {
+      : this.start = beforeStart.next! {
     // ignore: unnecessary_null_comparison
     assert(typeArguments != null);
   }
 
   ComplexTypeInfo._nonNullable(this.start, this.typeArguments, this.end,
-      this.typeVariableStarters, this.gftHasReturnType, this.recovered);
+      this.typeVariableStarters, this.gftHasReturnType);
 
   @override
   TypeInfo get asNonNullable {
     return beforeQuestionMark == null
         ? this
-        : new ComplexTypeInfo._nonNullable(
-            start,
-            typeArguments,
-            beforeQuestionMark,
-            typeVariableStarters,
-            gftHasReturnType,
-            recovered);
+        : new ComplexTypeInfo._nonNullable(start, typeArguments,
+            beforeQuestionMark, typeVariableStarters, gftHasReturnType);
   }
 
   @override
   bool get couldBeExpression =>
       typeArguments == noTypeParamOrArg && typeVariableStarters.isEmpty;
-
-  @override
-  bool get hasTypeArguments => typeArguments is! NoTypeParamOrArg;
 
   @override
   bool get isNullable => beforeQuestionMark != null;
@@ -719,7 +671,7 @@ class ComplexTypeInfo implements TypeInfo {
 
   /// Given a builtin, return the receiver so that parseType will report
   /// an error for the builtin used as a type.
-  ComplexTypeInfo computeBuiltinOrVarAsType(bool required) {
+  TypeInfo computeBuiltinOrVarAsType(bool required) {
     assert(start.type.isBuiltIn || optional('var', start));
 
     end = typeArguments.skip(start);
@@ -876,8 +828,11 @@ class SimpleTypeArgument1 extends TypeParamOrArgInfo {
     listener.beginTypeVariable(token);
     listener.handleTypeVariablesDefined(token, /* count = */ 1);
     listener.handleNoType(token);
-    listener.endTypeVariable(endGroup, /* index = */ 0,
-        /* extendsOrSuper = */ null, /* variance = */ null);
+    listener.endTypeVariable(
+        endGroup,
+        /* index = */ 0,
+        /* extendsOrSuper = */ null,
+        /* variance = */ null);
     listener.endTypeVariables(beginGroup, endGroup);
     return endGroup;
   }
@@ -993,7 +948,6 @@ class ComplexTypeParamOrArgInfo extends TypeParamOrArgInfo {
     while (true) {
       TypeInfo typeInfo =
           computeType(next, /* required = */ true, inDeclaration);
-      recovered = recovered | typeInfo.recovered;
       if (typeInfo == noType) {
         while (typeInfo == noType && optional('@', next.next!)) {
           next = skipMetadata(next);

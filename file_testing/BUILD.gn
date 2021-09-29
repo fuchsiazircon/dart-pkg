@@ -9,7 +9,9 @@ dart_library("file_testing") {
 
   disable_analysis = true
 
-  deps = [ "//third_party/dart-pkg/pub/test" ]
+  deps = [
+    "//third_party/dart-pkg/pub/test",
+  ]
 
   sources = [
     "file_testing.dart",

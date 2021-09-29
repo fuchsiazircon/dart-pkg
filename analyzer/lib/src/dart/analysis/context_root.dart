@@ -96,25 +96,13 @@ class ContextRootImpl implements ContextRoot {
     Folder folder,
     String includedPath,
   ) sync* {
-    List<Resource> children;
-    try {
-      children = folder.getChildren();
-    } on FileSystemException {
-      return;
-    }
-
-    for (Resource resource in children) {
+    for (Resource resource in folder.getChildren()) {
       String path = resource.path;
       if (!_isExcluded(path, includedPath)) {
         if (resource is File) {
           yield path;
         } else if (resource is Folder) {
-          String canonicalPath;
-          try {
-            canonicalPath = resource.resolveSymbolicLinksSync().path;
-          } on FileSystemException {
-            return;
-          }
+          var canonicalPath = resource.resolveSymbolicLinksSync().path;
           if (visited.add(canonicalPath)) {
             yield* _includedFilesInFolder(visited, resource, includedPath);
             visited.remove(canonicalPath);

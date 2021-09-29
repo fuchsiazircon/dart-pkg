@@ -36,11 +36,6 @@ abstract class TypeInfo {
   /// void Function foo(int x);
   bool get isFunctionType;
 
-  /// Returns true if the type has type arguments.
-  bool get hasTypeArguments;
-
-  bool get recovered => false;
-
   /// Call this function when the token after [token] must be a type (not void).
   /// This function will call the appropriate event methods on the [Parser]'s
   /// listener to handle the type, inserting a synthetic type reference if
@@ -152,7 +147,6 @@ TypeInfo computeType(final Token token, bool required,
     [bool inDeclaration = false, bool acceptKeywordForSimpleType = false]) {
   Token next = token.next!;
   if (!isValidTypeReference(next)) {
-    // As next is not a valid type reference, this is all recovery.
     if (next.type.isBuiltIn) {
       TypeParamOrArgInfo typeParamOrArg =
           computeTypeParamOrArg(next, inDeclaration);
@@ -160,8 +154,7 @@ TypeInfo computeType(final Token token, bool required,
         // Recovery: built-in `<` ... `>`
         if (required || looksLikeName(typeParamOrArg.skip(next).next!)) {
           return new ComplexTypeInfo(token, typeParamOrArg)
-              .computeBuiltinOrVarAsType(required)
-            ..recovered = true;
+              .computeBuiltinOrVarAsType(required);
         }
       } else if (required || isGeneralizedFunctionType(next.next!)) {
         String? value = next.stringValue;
@@ -171,25 +164,21 @@ TypeInfo computeType(final Token token, bool required,
             !identical('operator', value) &&
             !(identical('typedef', value) && next.next!.isIdentifier))) {
           return new ComplexTypeInfo(token, typeParamOrArg)
-              .computeBuiltinOrVarAsType(required)
-            ..recovered = true;
+              .computeBuiltinOrVarAsType(required);
         }
       }
     } else if (required) {
       // Recovery
       if (optional('.', next)) {
         // Looks like prefixed type missing the prefix
-        TypeInfo result = new ComplexTypeInfo(
+        return new ComplexTypeInfo(
                 token, computeTypeParamOrArg(next, inDeclaration))
             .computePrefixedType(required);
-        if (result is ComplexTypeInfo) result.recovered = true;
-        return result;
       } else if (optional('var', next) &&
           isOneOf(next.next!, const ['<', ',', '>'])) {
         return new ComplexTypeInfo(
                 token, computeTypeParamOrArg(next, inDeclaration))
-            .computeBuiltinOrVarAsType(required)
-          ..recovered = true;
+            .computeBuiltinOrVarAsType(required);
       }
     }
     return noType;

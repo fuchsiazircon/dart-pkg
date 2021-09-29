@@ -1025,9 +1025,7 @@ class ElementBuilder extends ThrowingAstVisitor<void> {
   bool _shouldBeConstField(FieldDeclaration node) {
     var fields = node.fields;
     return fields.isConst ||
-        !node.isStatic &&
-            fields.isFinal &&
-            _enclosingContext.hasConstConstructor;
+        fields.isFinal && _enclosingContext.hasConstConstructor;
   }
 
   void _visitPropertyFirst<T extends AstNode>(List<AstNode> nodes) {

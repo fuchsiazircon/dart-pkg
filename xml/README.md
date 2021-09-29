@@ -20,7 +20,7 @@ Tutorial
 
 ### Installation
 
-Follow the installation instructions on [dart packages](https://pub.dev/packages/xml/install).
+Follow the installation instructions on [dart packages](https://pub.dev/packages/xml#-installing-tab-).
 
 Import the library into your Dart code using:
 

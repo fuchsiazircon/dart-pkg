@@ -2,8 +2,7 @@ import '../../core/parser.dart';
 import 'parser.dart';
 import 'predicate.dart';
 
-/// Returns a parser that accepts any digit character. The accepted input is
-/// equivalent to the character-set `0-9`.
+/// Returns a parser that accepts any digit character.
 Parser<String> digit([String message = 'digit expected']) =>
     CharacterParser(const DigitCharPredicate(), message);
 

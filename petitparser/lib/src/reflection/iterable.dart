@@ -1,8 +1,6 @@
 import '../core/parser.dart';
 
-/// Returns a lazy iterable over all parsers reachable from [root] using
-/// a [depth-first traversal](https://en.wikipedia.org/wiki/Depth-first_search)
-/// over the connected parser graph.
+/// Returns a lazy iterable over all parsers reachable from a [root].
 ///
 /// For example, the following code prints the two parsers of the
 /// defined grammar:
@@ -34,14 +32,12 @@ class _ParserIterator extends Iterator<Parser> {
       : todo = [root],
         seen = {root};
 
-  @override
   bool moveNext() {
     if (todo.isEmpty) {
-      seen.clear();
       return false;
     }
     current = todo.removeLast();
-    for (final parser in current.children.reversed) {
+    for (final parser in current.children) {
       if (seen.add(parser)) {
         todo.add(parser);
       }

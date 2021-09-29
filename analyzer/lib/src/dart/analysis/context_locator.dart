@@ -334,12 +334,8 @@ class ContextLocatorImpl implements ContextLocator {
     }
 
     // Stop infinite recursion via links.
-    try {
-      var canonicalFolderPath = folder.resolveSymbolicLinksSync().path;
-      if (!visited.add(canonicalFolderPath)) {
-        return;
-      }
-    } on FileSystemException {
+    var canonicalFolderPath = folder.resolveSymbolicLinksSync().path;
+    if (!visited.add(canonicalFolderPath)) {
       return;
     }
 

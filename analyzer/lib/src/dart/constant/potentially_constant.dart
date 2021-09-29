@@ -351,8 +351,7 @@ class _ConstantTypeChecker {
       if (node is TypeName) {
         var element = node.name.staticElement;
         if (element is TypeParameterElement) {
-          var enclosing = element.enclosingElement;
-          return enclosing is ClassElement && !enclosing.isMixin;
+          return true;
         }
       }
     }

@@ -291,11 +291,6 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
   late final SimpleIdentifierResolver _simpleIdentifierResolver =
       SimpleIdentifierResolver(this, flowAnalysis);
 
-  late final PropertyElementResolver _propertyElementResolver =
-      PropertyElementResolver(this);
-
-  late final AnnotationResolver _annotationResolver = AnnotationResolver(this);
-
   /// Initialize a newly created visitor to resolve the nodes in an AST node.
   ///
   /// The [definingLibrary] is the element for the library containing the node
@@ -701,7 +696,8 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
       node.target?.accept(this);
       startNullAwareIndexExpression(node);
 
-      var result = _propertyElementResolver.resolveIndexExpression(
+      var resolver = PropertyElementResolver(this);
+      var result = resolver.resolveIndexExpression(
         node: node,
         hasRead: hasRead,
         hasWrite: true,
@@ -721,7 +717,8 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
     } else if (node is PrefixedIdentifier) {
       node.prefix.accept(this);
 
-      return _propertyElementResolver.resolvePrefixedIdentifier(
+      var resolver = PropertyElementResolver(this);
+      return resolver.resolvePrefixedIdentifier(
         node: node,
         hasRead: hasRead,
         hasWrite: true,
@@ -730,14 +727,16 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
       node.target?.accept(this);
       startNullAwarePropertyAccess(node);
 
-      return _propertyElementResolver.resolvePropertyAccess(
+      var resolver = PropertyElementResolver(this);
+      return resolver.resolvePropertyAccess(
         node: node,
         hasRead: hasRead,
         hasWrite: true,
       );
-    } else if (node is SimpleIdentifierImpl) {
-      var result = _propertyElementResolver.resolveSimpleIdentifier(
-        node: node,
+    } else if (node is SimpleIdentifier) {
+      var resolver = PropertyElementResolver(this);
+      var result = resolver.resolveSimpleIdentifier(
+        node: node as SimpleIdentifierImpl,
         hasRead: hasRead,
         hasWrite: true,
       );
@@ -893,7 +892,7 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
   @override
   void visitAnnotation(covariant AnnotationImpl node) {
     var whyNotPromotedList = <Map<DartType, NonPromotionReason> Function()>[];
-    _annotationResolver.resolve(node, whyNotPromotedList);
+    AnnotationResolver(this).resolve(node, whyNotPromotedList);
     var arguments = node.arguments;
     if (arguments != null) {
       checkForArgumentTypesNotAssignableInList(arguments, whyNotPromotedList);
@@ -1238,8 +1237,13 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
 
   @override
   void visitConstructorName(ConstructorName node) {
-    node.type.accept(this);
+    //
+    // We do not visit either the type name, because it won't be visited anyway,
+    // or the name, because it needs to be visited in the context of the
+    // constructor name.
+    //
     node.accept(elementResolver);
+    node.accept(typeAnalyzer);
   }
 
   @override
@@ -1424,17 +1428,15 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
       _enclosingFunction = outerFunction;
     }
 
-    if (!node.isSetter) {
-      // TODO(scheglov) encapsulate
-      var bodyContext = BodyInferenceContext.of(
-        node.functionExpression.body,
-      );
-      checkForBodyMayCompleteNormally(
-        returnType: bodyContext?.contextType,
-        body: node.functionExpression.body,
-        errorNode: node.name,
-      );
-    }
+    // TODO(scheglov) encapsulate
+    var bodyContext = BodyInferenceContext.of(
+      node.functionExpression.body,
+    );
+    checkForBodyMayCompleteNormally(
+      returnType: bodyContext?.contextType,
+      body: node.functionExpression.body,
+      errorNode: node.name,
+    );
     flowAnalysis.executableDeclaration_exit(
       node.functionExpression.body,
       isLocal,
@@ -1570,7 +1572,8 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
     node.target?.accept(this);
     startNullAwareIndexExpression(node);
 
-    var result = _propertyElementResolver.resolveIndexExpression(
+    var resolver = PropertyElementResolver(this);
+    var result = resolver.resolveIndexExpression(
       node: node,
       hasRead: true,
       hasWrite: false,
@@ -1652,15 +1655,13 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
       _thisType = null;
     }
 
-    if (!node.isSetter) {
-      // TODO(scheglov) encapsulate
-      var bodyContext = BodyInferenceContext.of(node.body);
-      checkForBodyMayCompleteNormally(
-        returnType: bodyContext?.contextType,
-        body: node.body,
-        errorNode: node.name,
-      );
-    }
+    // TODO(scheglov) encapsulate
+    var bodyContext = BodyInferenceContext.of(node.body);
+    checkForBodyMayCompleteNormally(
+      returnType: bodyContext?.contextType,
+      body: node.body,
+      errorNode: node.name,
+    );
     flowAnalysis.executableDeclaration_exit(node.body, false);
     flowAnalysis.topLevelDeclaration_exit();
     nullSafetyDeadCodeVerifier.flowEnd(node);
@@ -1773,7 +1774,8 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
     node.target?.accept(this);
     startNullAwarePropertyAccess(node);
 
-    var result = _propertyElementResolver.resolvePropertyAccess(
+    var resolver = PropertyElementResolver(this);
+    var result = resolver.resolvePropertyAccess(
       node: node,
       hasRead: true,
       hasWrite: false,
@@ -1999,13 +2001,7 @@ class ResolverVisitor extends ResolverBase with ErrorDetectionHelpers {
   }
 
   @override
-  void visitTypeName(TypeName node) {
-    // All TypeName(s) are already resolved, so we don't resolve it here.
-    // But there might be type arguments with Expression(s), such as default
-    // values for formal parameters of GenericFunctionType(s). These are
-    // invalid, but if they exist, they should be resolved.
-    node.typeArguments?.accept(this);
-  }
+  void visitTypeName(TypeName node) {}
 
   @override
   void visitVariableDeclaration(VariableDeclaration node) {

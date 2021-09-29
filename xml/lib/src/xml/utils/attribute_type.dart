@@ -1,5 +1,3 @@
-// ignore_for_file: constant_identifier_names
-
 /// Enum of the attribute quote types.
 enum XmlAttributeType {
   SINGLE_QUOTE,

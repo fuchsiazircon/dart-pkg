@@ -153,7 +153,7 @@
       "rootUri": "./devtools_shared/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.13",
       "name": "dwds",
       "packageUri": "lib/",
       "rootUri": "./dwds/"
@@ -417,7 +417,7 @@
       "rootUri": "./pedantic/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.13",
       "name": "petitparser",
       "packageUri": "lib/",
       "rootUri": "./petitparser/"
@@ -669,10 +669,22 @@
       "rootUri": "./webview_flutter/"
     },
     {
+      "languageVersion": "2.14",
+      "name": "webview_flutter_android",
+      "packageUri": "lib/",
+      "rootUri": "./webview_flutter_android/"
+    },
+    {
       "languageVersion": "2.12",
       "name": "webview_flutter_platform_interface",
       "packageUri": "lib/",
       "rootUri": "./webview_flutter_platform_interface/"
+    },
+    {
+      "languageVersion": "2.14",
+      "name": "webview_flutter_wkwebview",
+      "packageUri": "lib/",
+      "rootUri": "./webview_flutter_wkwebview/"
     },
     {
       "languageVersion": "2.13",

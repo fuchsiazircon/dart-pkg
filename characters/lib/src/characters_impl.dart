@@ -12,6 +12,9 @@ import "grapheme_clusters/breaks.dart";
 ///
 /// Backed by a single string.
 class StringCharacters extends Iterable<String> implements Characters {
+  // Try to avoid allocating more empty grapheme clusters.
+  static const StringCharacters _empty = StringCharacters("");
+
   @override
   final String string;
 
@@ -113,16 +116,15 @@ class StringCharacters extends Iterable<String> implements Characters {
   }
 
   @override
-  // ignore: avoid_renaming_method_parameters
-  bool contains(Object? singleCharacterString) {
-    if (singleCharacterString is! String) return false;
-    if (singleCharacterString.isEmpty) return false;
-    var next = Breaks(singleCharacterString, 0, singleCharacterString.length,
-            stateSoTNoBreak)
-        .nextBreak();
-    if (next != singleCharacterString.length) return false;
-    // [singleCharacterString] is single grapheme cluster.
-    return _indexOf(string, singleCharacterString, 0, string.length) >= 0;
+  bool contains(Object? other) {
+    if (other is String) {
+      if (other.isEmpty) return false;
+      var next = Breaks(other, 0, other.length, stateSoTNoBreak).nextBreak();
+      if (next != other.length) return false;
+      // [other] is single grapheme cluster.
+      return _indexOf(string, other, 0, string.length) >= 0;
+    }
+    return false;
   }
 
   @override
@@ -216,7 +218,7 @@ class StringCharacters extends Iterable<String> implements Characters {
 
   Characters _skip(int count) {
     var start = _skipIndices(count, 0, null);
-    if (start == string.length) return Characters.empty;
+    if (start == string.length) return _empty;
     return StringCharacters(string.substring(start));
   }
 
@@ -237,12 +239,12 @@ class StringCharacters extends Iterable<String> implements Characters {
     RangeError.checkNotNegative(start, "start");
     if (end == null) return _skip(start);
     if (end < start) throw RangeError.range(end, start, null, "end");
-    if (end == start) return Characters.empty;
+    if (end == start) return _empty;
     if (start == 0) return _take(end);
     if (string.isEmpty) return this;
     var breaks = Breaks(string, 0, string.length, stateSoTNoBreak);
     var startIndex = _skipIndices(start, 0, breaks);
-    if (startIndex == string.length) return Characters.empty;
+    if (startIndex == string.length) return _empty;
     var endIndex = _skipIndices(end - start, start, breaks);
     return StringCharacters(string.substring(startIndex, endIndex));
   }
@@ -273,13 +275,13 @@ class StringCharacters extends Iterable<String> implements Characters {
       while ((index = breaks.nextBreak()) >= 0) {
         if (!test(string.substring(startIndex, index))) {
           if (startIndex == 0) return this;
-          if (startIndex == stringLength) return Characters.empty;
+          if (startIndex == stringLength) return _empty;
           return StringCharacters(string.substring(startIndex));
         }
         startIndex = index;
       }
     }
-    return Characters.empty;
+    return _empty;
   }
 
   @override
@@ -290,7 +292,7 @@ class StringCharacters extends Iterable<String> implements Characters {
       var endIndex = 0;
       while ((index = breaks.nextBreak()) >= 0) {
         if (!test(string.substring(endIndex, index))) {
-          if (endIndex == 0) return Characters.empty;
+          if (endIndex == 0) return _empty;
           return StringCharacters(string.substring(0, endIndex));
         }
         endIndex = index;
@@ -302,8 +304,8 @@ class StringCharacters extends Iterable<String> implements Characters {
   @override
   Characters where(bool Function(String) test) {
     var string = super.where(test).join();
-    if (string.isEmpty) return Characters.empty;
-    return StringCharacters(string);
+    if (string.isEmpty) return _empty;
+    return StringCharacters(super.where(test).join());
   }
 
   @override
@@ -323,12 +325,12 @@ class StringCharacters extends Iterable<String> implements Characters {
           endIndex = index;
           count--;
         } else {
-          return Characters.empty;
+          return _empty;
         }
       }
       if (endIndex > 0) return StringCharacters(string.substring(0, endIndex));
     }
-    return Characters.empty;
+    return _empty;
   }
 
   @override
@@ -340,20 +342,18 @@ class StringCharacters extends Iterable<String> implements Characters {
       while ((index = breaks.nextBreak()) >= 0) {
         if (!test(string.substring(index, end))) {
           if (end == string.length) return this;
-          return end == 0
-              ? Characters.empty
-              : StringCharacters(string.substring(0, end));
+          return end == 0 ? _empty : StringCharacters(string.substring(0, end));
         }
         end = index;
       }
     }
-    return Characters.empty;
+    return _empty;
   }
 
   @override
   Characters takeLast(int count) {
     RangeError.checkNotNegative(count, "count");
-    if (count == 0) return Characters.empty;
+    if (count == 0) return _empty;
     if (string.isNotEmpty) {
       var breaks = BackBreaks(string, string.length, 0, stateEoTNoBreak);
       var startIndex = string.length;
@@ -381,7 +381,7 @@ class StringCharacters extends Iterable<String> implements Characters {
       var start = string.length;
       while ((index = breaks.nextBreak()) >= 0) {
         if (!test(string.substring(index, start))) {
-          if (start == string.length) return Characters.empty;
+          if (start == string.length) return _empty;
           return StringCharacters(string.substring(start));
         }
         start = index;
@@ -1022,15 +1022,11 @@ String _explodeReplace(String string, int start, int end,
   var index = 0;
   var replacement = outerReplacement;
   while ((index = breaks.nextBreak()) >= 0) {
-    buffer
-      ..write(replacement)
-      ..write(string.substring(start, index));
+    buffer..write(replacement)..write(string.substring(start, index));
     start = index;
     replacement = internalReplacement;
   }
-  buffer
-    ..write(outerReplacement)
-    ..write(string.substring(end));
+  buffer..write(outerReplacement)..write(string.substring(end));
   return buffer.toString();
 }
 

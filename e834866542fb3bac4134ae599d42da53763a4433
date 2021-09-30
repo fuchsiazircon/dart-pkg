@@ -16,6 +16,23 @@
       "message": "This is tested by http://tqr/421430",
       "revId": "e834866542fb3bac4134ae599d42da53763a4433",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "20aacce1_36609437",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 52399
+      },
+      "writtenOn": "2021-09-30T02:32:34Z",
+      "side": 1,
+      "message": "Submitting manually as I will roll this to GI manually which will run the same tests. Preliminarily passes in http://tqr/421430.",
+      "revId": "e834866542fb3bac4134ae599d42da53763a4433",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }

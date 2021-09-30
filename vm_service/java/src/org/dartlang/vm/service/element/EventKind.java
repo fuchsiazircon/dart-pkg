@@ -43,6 +43,11 @@ public enum EventKind {
   BreakpointUpdated,
 
   /**
+   * A block of recently collected CPU samples.
+   */
+  CpuSamples,
+
+  /**
    * Event from dart:developer.postEvent.
    */
   Extension,

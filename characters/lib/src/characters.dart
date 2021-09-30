@@ -20,9 +20,15 @@ import "characters_impl.dart";
 /// but which also provides ways to select other ranges of characters
 /// in different ways.
 abstract class Characters implements Iterable<String> {
+  /// An empty [Characters] containing no characters.
+  static const Characters empty = StringCharacters("");
+
   /// Creates a [Characters] allowing iteration of
   /// the characters of [string].
-  factory Characters(String string) = StringCharacters;
+  ///
+  /// Returns [empty] if [string] is empty.
+  factory Characters(String string) =>
+      string.isEmpty ? empty : StringCharacters(string);
 
   /// The string to iterate over.
   String get string;
@@ -48,15 +54,19 @@ abstract class Characters implements Iterable<String> {
   /// as well as controlling the iteration in more detail.
   CharacterRange get iteratorAtEnd;
 
-  /// Whether [other] is an element of this sequence of
-  /// others.
+  /// Whether [singleCharacterString] occurs in this
+  /// sequence of characters.
   ///
-  /// Returns false if [other] is not a string containing
-  /// a single character,
-  /// because then it is not a single element of this [Iterable]
-  /// of characters.
+  /// Returns true only if [singleCharacterString] is
+  /// a string containing a *single* character
+  /// and that character is one of the characters
+  /// in this character sequence, and false otherwise.
+  /// This behavior is inherited from `Iterable<String>`,
+  /// which is why it is not [Character] based.
+  /// Use [containsAll] for a method which acts like
+  /// [String.contains] for characters.
   @override
-  bool contains(Object? other);
+  bool contains(covariant String singleCharacterString);
 
   /// Whether this sequence of characters contains [other]
   /// as a subsequence.
@@ -162,7 +172,7 @@ abstract class Characters implements Iterable<String> {
   /// Eagerly selects a trailing sequence of characters.
   ///
   /// Checks each character, from first to last, against [test],
-  /// until one is found whwere [test] returns `false`.
+  /// until one is found where [test] returns `false`.
   /// The characters starting with the first one
   /// where [test] returns `false`, are included in the result.
   ///
@@ -174,7 +184,7 @@ abstract class Characters implements Iterable<String> {
   /// Eagerly selects a leading sequence of characters.
   ///
   /// Checks each character, from first to last, against [test],
-  /// until one is found whwere [test] returns `false`.
+  /// until one is found where [test] returns `false`.
   /// The characters up to, but not including, the first one
   /// where [test] returns `false` are included in the result.
   ///
@@ -186,7 +196,7 @@ abstract class Characters implements Iterable<String> {
   /// Eagerly selects a leading sequence of characters.
   ///
   /// Checks each character, from last to first, against [test],
-  /// until one is found whwere [test] returns `false`.
+  /// until one is found where [test] returns `false`.
   /// The characters up to and including the one with the latest index
   /// where [test] returns `false` are included in the result.
   ///
@@ -197,7 +207,7 @@ abstract class Characters implements Iterable<String> {
   /// Eagerly selects a trailing sequence of characters.
   ///
   /// Checks each character, from last to first, against [test],
-  /// until one is found whwere [test] returns `false`.
+  /// until one is found where [test] returns `false`.
   /// The characters after the one with the latest index where
   /// [test] returns `false` are included in the result.
   ///

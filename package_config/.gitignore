@@ -1,7 +1,0 @@
-.packages
-.pub
-.dart_tool/
-.vscode/
-packages
-pubspec.lock
-doc/api/

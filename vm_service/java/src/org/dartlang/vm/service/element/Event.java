@@ -91,6 +91,22 @@ public class Event extends Response {
   }
 
   /**
+   * A CPU profile containing recent samples.
+   *
+   * Can return <code>null</code>.
+   */
+  public CpuSamples getCpuSamples() {
+    JsonObject obj = (JsonObject) json.get("cpuSamples");
+    if (obj == null) return null;
+    final String type = json.get("type").getAsString();
+    if ("Instance".equals(type) || "@Instance".equals(type)) {
+      final String kind = json.get("kind").getAsString();
+      if ("Null".equals(kind)) return null;
+    }
+    return new CpuSamples(obj);
+  }
+
+  /**
    * The exception associated with this event, if this is a PauseException event.
    *
    * Can return <code>null</code>.

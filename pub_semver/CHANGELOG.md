@@ -1,3 +1,9 @@
+# 2.1.0
+- Added `Version.canonicalizedVersion` to help scrub leading zeros and highlight
+  that `Version.toString()` preserves leading zeros.
+- Annotated `Version` with `@sealed` to discourage users from implementing the
+  interface.
+
 # 2.0.0
 
 - Stable null safety release.

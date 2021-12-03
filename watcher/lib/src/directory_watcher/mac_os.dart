@@ -78,9 +78,7 @@ class _MacOSDirectoryWatcher
   /// events (see issue 14373).
   late Timer _bogusEventTimer;
 
-  _MacOSDirectoryWatcher(String path)
-      : path = path,
-        _files = PathSet(path) {
+  _MacOSDirectoryWatcher(this.path) : _files = PathSet(path) {
     _startWatch();
 
     // Before we're ready to emit events, wait for [_listDir] to complete and

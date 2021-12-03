@@ -2,7 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:pedantic/pedantic.dart';
+import 'dart:async';
+
 import 'package:stack_trace/stack_trace.dart';
 import 'package:stream_channel/stream_channel.dart';
 // ignore: deprecated_member_use
@@ -27,12 +28,10 @@ class RunnerTest extends Test {
   @override
   final Trace? trace;
 
-  /// The channel used to communicate with the test's [IframeListener].
+  /// The channel used to communicate with the test's `RemoteListener`.
   final MultiChannel _channel;
 
   RunnerTest(this.name, this.metadata, this.trace, this._channel);
-
-  RunnerTest._(this.name, this.metadata, this.trace, this._channel);
 
   @override
   LiveTest load(Suite suite, {Iterable<Group>? groups}) {
@@ -103,6 +102,6 @@ class RunnerTest extends Test {
   @override
   Test? forPlatform(SuitePlatform platform) {
     if (!metadata.testOn.evaluate(platform)) return null;
-    return RunnerTest._(name, metadata.forPlatform(platform), trace, _channel);
+    return RunnerTest(name, metadata.forPlatform(platform), trace, _channel);
   }
 }

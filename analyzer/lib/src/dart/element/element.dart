@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:collection';
-import 'dart:typed_data';
 
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/session.dart';
@@ -42,8 +41,6 @@ import 'package:analyzer/src/generated/sdk.dart' show DartSdk;
 import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/generated/utilities_collection.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
-import 'package:analyzer/src/generated/utilities_general.dart';
-import 'package:analyzer/src/macro/impl/error.dart' as macro;
 import 'package:analyzer/src/summary2/ast_binary_tokens.dart';
 import 'package:analyzer/src/summary2/bundle_reader.dart';
 import 'package:analyzer/src/summary2/reference.dart';
@@ -417,7 +414,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
 
 /// An [AbstractClassElementImpl] which is a class.
 class ClassElementImpl extends AbstractClassElementImpl
-    with TypeParameterizedElementMixin, HasMacroExecutionErrors {
+    with TypeParameterizedElementMixin {
   /// The superclass of the class, or `null` for [Object].
   InterfaceType? _supertype;
 
@@ -975,10 +972,6 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   @override
   late Source source;
 
-  /// The content of the [source] for which this element model was built.
-  /// Might be `null` if we don't have it (for example in google3 summaries).
-  String? sourceContent;
-
   @override
   LineInfo? lineInfo;
 
@@ -989,22 +982,6 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   /// computed.
   @override
   late Source librarySource;
-
-  /// If this unit has macro-generated elements, and is created in the
-  /// environment where the file content is available (e.g. interactive
-  /// analysis, and not batch analysis), then this is a combination of the
-  /// user-written code and macro-generated declarations.
-  ///
-  /// For elements created from the user-written code [Element.nameOffset]s
-  /// are offsets in the user-written code.
-  ///
-  /// For macro-generated elements [Element.nameOffset]s are offsets in the
-  /// combined file containing both user-written and generated code.
-  String? macroGeneratedContent;
-
-  /// If this unit has macro-generated elements, information about each one
-  /// is stored here, so that it can be combined to [macroGeneratedContent].
-  List<MacroGenerationData>? macroGenerationDataList;
 
   /// A list containing all of the top-level accessors (getters and setters)
   /// contained in this compilation unit.
@@ -1432,16 +1409,13 @@ class ConstLocalVariableElementImpl extends LocalVariableElementImpl
 /// A concrete implementation of a [ConstructorElement].
 class ConstructorElementImpl extends ExecutableElementImpl
     with ConstructorElementMixin
-    implements ConstructorElement, HasMacroGenerationData {
+    implements ConstructorElement {
   /// The constructor to which this constructor is redirecting.
   ConstructorElement? _redirectedConstructor;
 
   /// The initializers for this constructor (used for evaluating constant
   /// instance creation expressions).
   List<ConstructorInitializer> _constantInitializers = const [];
-
-  @override
-  MacroGenerationData? macro;
 
   @override
   int? periodOffset;
@@ -1477,12 +1451,13 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   String get displayName {
-    final linkedData = this.linkedData;
-    if (linkedData != null) {
-      return linkedData.reference.name;
+    var className = enclosingElement.name;
+    var name = this.name;
+    if (name.isNotEmpty) {
+      return '$className.$name';
+    } else {
+      return className;
     }
-
-    return super.displayName;
   }
 
   @override
@@ -2414,11 +2389,6 @@ abstract class ElementImpl implements Element {
   /// children of this element's parent.
   String get identifier => name!;
 
-  /// The informative data, or `null` if the element is synthetic, or if the
-  /// informative data is not available in this environment (e.g. semantics
-  /// only summaries in Bazel).
-  ElementInformativeDataSetImpl? get informative => null;
-
   bool get isNonFunctionTypeAliasesEnabled {
     return library!.featureSet.isEnabled(Feature.nonfunction_type_aliases);
   }
@@ -2635,51 +2605,6 @@ abstract class ElementImplWithFunctionType implements Element {
   FunctionType get typeInternal;
 }
 
-/// Informative data about an [ElementImpl].
-class ElementInformativeDataImpl {
-  /// The offset of the beginning of the element's code in the file.
-  final int codeOffset;
-
-  /// The length of the element's code in the file.
-  final int codeLength;
-
-  /// The documentation comment for this element.
-  final String? docComment;
-
-  /// The offset of the name of this element in the file that contains the
-  /// declaration of this element.
-  final int nameOffset;
-
-  ElementInformativeDataImpl({
-    required this.codeOffset,
-    required this.codeLength,
-    required this.docComment,
-    required this.nameOffset,
-  });
-}
-
-/// The set of informative data about an [ElementImpl].
-class ElementInformativeDataSetImpl {
-  /// Informative data in the user-written file.
-  ///
-  /// This property is `null` if the element was macro-generated.
-  final ElementInformativeDataImpl? written;
-
-  /// Informative data in the combined file, which is the user-written file
-  /// augmented with macro-generated declarations.
-  ///
-  /// This property cannot be `null`, because each element is either declared
-  /// by the user directly (so has [written] which is then transformed), or
-  /// is macro-generated, or is synthetic (so we don't have this object
-  /// at all).
-  final ElementInformativeDataImpl combined;
-
-  ElementInformativeDataSetImpl({
-    required this.written,
-    required this.combined,
-  });
-}
-
 /// A concrete implementation of an [ElementLocation].
 class ElementLocationImpl implements ElementLocation {
   /// The character used to separate components in the encoded form.
@@ -2735,14 +2660,7 @@ class ElementLocationImpl implements ElementLocation {
   }
 
   @override
-  int get hashCode {
-    int result = 0;
-    for (int i = 0; i < _components.length; i++) {
-      String component = _components[i];
-      result = JenkinsSmiHash.combine(result, component.hashCode);
-    }
-    return result;
-  }
+  int get hashCode => Object.hashAll(_components);
 
   @override
   bool operator ==(Object object) {
@@ -3326,7 +3244,6 @@ class ExtensionElementImpl extends _ExistingElementImpl
 
 /// A concrete implementation of a [FieldElement].
 class FieldElementImpl extends PropertyInducingElementImpl
-    with HasMacroExecutionErrors
     implements FieldElement {
   /// True if this field inherits from a covariant parameter. This happens
   /// when it overrides a field in a supertype that is covariant.
@@ -3582,19 +3499,6 @@ class GenericFunctionTypeElementImpl extends _ExistingElementImpl
   }
 }
 
-mixin HasMacroExecutionErrors {
-  /// The list of errors recorded during execution of macro builders
-  /// over this element.
-  List<macro.MacroExecutionError> macroExecutionErrors = [];
-}
-
-/// This interface is implemented by [Element]s that can be added by macros.
-abstract class HasMacroGenerationData {
-  /// If this element was added by a macro, the code of a declaration that
-  /// was produced by the macro.
-  MacroGenerationData? macro;
-}
-
 /// A concrete implementation of a [HideElementCombinator].
 class HideElementCombinatorImpl implements HideElementCombinator {
   @override
@@ -3734,6 +3638,12 @@ class LibraryElementImpl extends _ExistingElementImpl
 
   @override
   final AnalysisSession session;
+
+  /// If `true`, then this library is valid in the session.
+  ///
+  /// A library becomes invalid when one of its files, or one of its
+  /// dependencies, changes.
+  bool isValid = true;
 
   /// The language version for the library.
   LibraryLanguageVersion? _languageVersion;
@@ -3877,15 +3787,9 @@ class LibraryElementImpl extends _ExistingElementImpl
     return _exports;
   }
 
+  @Deprecated('Support for dart-ext is replaced with FFI')
   @override
-  bool get hasExtUri {
-    return hasModifier(Modifier.HAS_EXT_URI);
-  }
-
-  /// Set whether this library has an import of a "dart-ext" URI.
-  set hasExtUri(bool hasExtUri) {
-    setModifier(Modifier.HAS_EXT_URI, hasExtUri);
-  }
+  bool get hasExtUri => false;
 
   @Deprecated('Not useful for clients')
   @override
@@ -4273,56 +4177,8 @@ class LocalVariableElementImpl extends NonParameterVariableElementImpl
       visitor.visitLocalVariableElement(this);
 }
 
-/// Information about a macro-produced [Element].
-class MacroGenerationData {
-  /// The sequential id of this macro-produced element, for an element created
-  /// for a declaration that was macro-generated later this value is greater.
-  ///
-  /// This is different from [ElementImpl.id], which is also incrementing,
-  /// but shows the order in which elements were built from declarations,
-  /// not the order of declarations, and we process all field declarations
-  /// before method declarations.
-  final int id;
-
-  /// The code that was produced by the macro. It is used to compose full
-  /// code of a unit to display to the user, so that new declarations are
-  /// added to the end of the unit or existing classes.
-  ///
-  /// When a class is generated, its code might have some members, or might
-  /// be empty, and new elements might be macro-generated into it.
-  final String code;
-
-  /// Informative data derived from the [code], such as offsets.
-  final Uint8List informative;
-
-  /// If this element is macro-generated into a class declaration, this is
-  /// the index of this class declaration in the unit.
-  final int? classDeclarationIndex;
-
-  /// The offset in [CompilationUnitElementImpl.macroGeneratedContent],
-  /// where the [code] is located. This offset depends on the informative
-  /// data, as any other offset.
-  late int codeOffset;
-
-  /// Similar to [codeOffset], but the offset of the prefix before [code].
-  late int insertOffset;
-
-  /// The length of the string inserted at [insertOffset]. This string
-  /// consists of the [code] itself, with leading and trailing whitespaces
-  /// and newlines for better formatting.
-  late int insertLength;
-
-  MacroGenerationData({
-    required this.id,
-    required this.code,
-    required this.informative,
-    required this.classDeclarationIndex,
-  });
-}
-
 /// A concrete implementation of a [MethodElement].
-class MethodElementImpl extends ExecutableElementImpl
-    implements MethodElement, HasMacroGenerationData {
+class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
   /// Is `true` if this method is `operator==`, and there is no explicit
   /// type specified for its formal parameter, in this method or in any
   /// overridden methods other than the one declared in `Object`.
@@ -4331,9 +4187,6 @@ class MethodElementImpl extends ExecutableElementImpl
   /// The error reported during type inference for this variable, or `null` if
   /// this variable is not a subject of type inference, or there was no error.
   TopLevelInferenceError? typeInferenceError;
-
-  @override
-  MacroGenerationData? macro;
 
   /// Initialize a newly created method element to have the given [name] at the
   /// given [offset].
@@ -4496,47 +4349,42 @@ class Modifier implements Comparable<Modifier> {
   /// Indicates that the pseudo-modifier 'get' was applied to the element.
   static const Modifier GETTER = Modifier('GETTER', 11);
 
-  /// A flag used for libraries indicating that the defining compilation unit
-  /// contains at least one import directive whose URI uses the "dart-ext"
-  /// scheme.
-  static const Modifier HAS_EXT_URI = Modifier('HAS_EXT_URI', 12);
-
   /// A flag used for libraries indicating that the variable has an explicit
   /// initializer.
-  static const Modifier HAS_INITIALIZER = Modifier('HAS_INITIALIZER', 13);
+  static const Modifier HAS_INITIALIZER = Modifier('HAS_INITIALIZER', 12);
 
   /// A flag used for fields and top-level variables that have implicit type,
   /// and specify when the type has been inferred.
-  static const Modifier HAS_TYPE_INFERRED = Modifier('HAS_TYPE_INFERRED', 14);
+  static const Modifier HAS_TYPE_INFERRED = Modifier('HAS_TYPE_INFERRED', 13);
 
   /// A flag used for libraries indicating that the defining compilation unit
   /// has a `part of` directive, meaning that this unit should be a part,
   /// but is used as a library.
   static const Modifier HAS_PART_OF_DIRECTIVE =
-      Modifier('HAS_PART_OF_DIRECTIVE', 15);
+      Modifier('HAS_PART_OF_DIRECTIVE', 14);
 
   /// Indicates that the associated element did not have an explicit type
   /// associated with it. If the element is an [ExecutableElement], then the
   /// type being referred to is the return type.
-  static const Modifier IMPLICIT_TYPE = Modifier('IMPLICIT_TYPE', 16);
+  static const Modifier IMPLICIT_TYPE = Modifier('IMPLICIT_TYPE', 15);
 
   /// Indicates that modifier 'lazy' was applied to the element.
-  static const Modifier LATE = Modifier('LATE', 17);
+  static const Modifier LATE = Modifier('LATE', 16);
 
   /// Indicates that a class is a mixin application.
-  static const Modifier MIXIN_APPLICATION = Modifier('MIXIN_APPLICATION', 18);
+  static const Modifier MIXIN_APPLICATION = Modifier('MIXIN_APPLICATION', 17);
 
   /// Indicates that the pseudo-modifier 'set' was applied to the element.
-  static const Modifier SETTER = Modifier('SETTER', 19);
+  static const Modifier SETTER = Modifier('SETTER', 18);
 
   /// Indicates that the modifier 'static' was applied to the element.
-  static const Modifier STATIC = Modifier('STATIC', 20);
+  static const Modifier STATIC = Modifier('STATIC', 19);
 
   /// Indicates that the element does not appear in the source code but was
   /// implicitly created. For example, if a class does not define any
   /// constructors, an implicit zero-argument constructor will be created and it
   /// will be marked as being synthetic.
-  static const Modifier SYNTHETIC = Modifier('SYNTHETIC', 21);
+  static const Modifier SYNTHETIC = Modifier('SYNTHETIC', 20);
 
   static const List<Modifier> values = [
     ABSTRACT,
@@ -4551,7 +4399,6 @@ class Modifier implements Comparable<Modifier> {
     FINAL,
     GENERATOR,
     GETTER,
-    HAS_EXT_URI,
     HAS_INITIALIZER,
     HAS_PART_OF_DIRECTIVE,
     IMPLICIT_TYPE,
@@ -5136,13 +4983,10 @@ class PrefixElementImpl extends _ExistingElementImpl implements PrefixElement {
 
 /// A concrete implementation of a [PropertyAccessorElement].
 class PropertyAccessorElementImpl extends ExecutableElementImpl
-    implements PropertyAccessorElement, HasMacroGenerationData {
+    implements PropertyAccessorElement {
   /// The variable associated with this accessor.
   @override
   late PropertyInducingElement variable;
-
-  @override
-  MacroGenerationData? macro;
 
   /// Initialize a newly created property accessor element to have the given
   /// [name] and [offset].

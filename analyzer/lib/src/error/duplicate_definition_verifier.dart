@@ -14,7 +14,7 @@ class DuplicateDefinitionVerifier {
   static final Set<String> _enumInstanceMembers = {
     'hashCode',
     'index',
-    'noSuchMethod',
+    FunctionElement.NO_SUCH_METHOD_METHOD_NAME,
     'runtimeType',
     'toString',
   };
@@ -112,7 +112,7 @@ class DuplicateDefinitionVerifier {
               _errorReporter.reportErrorForNode(
                 CompileTimeErrorCode.EXTENSION_CONFLICTING_STATIC_AND_INSTANCE,
                 identifier,
-                [node.declaredElement!.name, name],
+                [name],
               );
             }
           }
@@ -126,7 +126,7 @@ class DuplicateDefinitionVerifier {
             _errorReporter.reportErrorForNode(
               CompileTimeErrorCode.EXTENSION_CONFLICTING_STATIC_AND_INSTANCE,
               identifier,
-              [node.declaredElement!.name, name],
+              [name],
             );
           }
         }

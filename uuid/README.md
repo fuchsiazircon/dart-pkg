@@ -13,7 +13,7 @@ Features:
 * Runs in web, server, and flutter
 * Cryptographically strong random number generation on all platforms
   * **Defaults to non-crypto generator, see UuidUtil for cryptoRNG**
-* [Documentation](https://daegalus.github.com/dart-uuid/index.html)
+* [Documentation](https://daegalus.github.io/dart-uuid/index.html)
 
 ## Getting Started
 
@@ -32,7 +32,7 @@ pub.dartlang.org: (you can use 'any' instead of a version if you just want the l
 
 ```yaml
 dependencies:
-  uuid: 3.0.4
+  uuid: 3.0.5
 ```
 
 ```dart

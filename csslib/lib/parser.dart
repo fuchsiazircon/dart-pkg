@@ -2257,11 +2257,11 @@ class _Parser {
         return _parseHex(' ${processTerm().text}', _makeSpan(start));
       case TokenKind.INTEGER:
         t = _next();
-        value = int.parse('${unary}${t.text}');
+        value = int.parse('$unary${t.text}');
         break;
       case TokenKind.DOUBLE:
         t = _next();
-        value = double.parse('${unary}${t.text}');
+        value = double.parse('$unary${t.text}');
         break;
       case TokenKind.SINGLE_QUOTE:
         value = processQuotedString(false);
@@ -2331,8 +2331,8 @@ class _Parser {
           if (isChecked) {
             var propName = nameValue.name;
             var errMsg = TokenKind.isPredefinedName(propName)
-                ? 'Improper use of property value ${propName}'
-                : 'Unknown property value ${propName}';
+                ? 'Improper use of property value $propName'
+                : 'Unknown property value $propName';
             _warning(errMsg, _makeSpan(start));
           }
           return LiteralTerm(nameValue, nameValue.name, _makeSpan(start));
@@ -2588,7 +2588,9 @@ class _Parser {
       var token = _peek();
       if (token == TokenKind.LPAREN) {
         left++;
-      } else if (token == TokenKind.RPAREN) left--;
+      } else if (token == TokenKind.RPAREN) {
+        left--;
+      }
 
       matchingParens = left == 0;
       if (!matchingParens) stringValue.write(_next().text);

@@ -174,6 +174,39 @@ String get usage => _parser.usage;
 /// Throws a [FormatException] if [args] are invalid.
 Configuration parse(List<String> args) => _Parser(args).parse();
 
+PathConfiguration _parsePathConfiguration(String option) {
+  var firstQuestion = option.indexOf('?');
+  if (firstQuestion == -1) {
+    return PathConfiguration(testPath: option);
+  } else if (option.substring(0, firstQuestion).contains('\\')) {
+    throw FormatException(
+        'When passing test path queries, you must pass the path in URI '
+        'format (use `/` for directory separators instead of `\\`).');
+  }
+
+  final uri = Uri.parse(option);
+
+  final names = uri.queryParametersAll['name'];
+  final fullName = uri.queryParameters['full-name'];
+  final line = uri.queryParameters['line'];
+  final col = uri.queryParameters['col'];
+
+  if (names != null && names.isNotEmpty && fullName != null) {
+    throw FormatException(
+      'Cannot specify both "name=<...>" and "full-name=<...>".',
+    );
+  }
+
+  return PathConfiguration(
+    testPath: uri.path,
+    testPatterns: fullName != null
+        ? [RegExp('^${RegExp.escape(fullName)}\$')]
+        : names?.map((name) => RegExp(name)).toList(),
+    line: line == null ? null : int.parse(line),
+    col: col == null ? null : int.parse(col),
+  );
+}
+
 /// A class for parsing an argument list.
 ///
 /// This is used to provide access to the arg results across helper methods.
@@ -183,30 +216,26 @@ class _Parser {
 
   _Parser(List<String> args) : _options = _parser.parse(args);
 
+  List<String> _readMulti(String name) => _options[name] as List<String>;
+
   /// Returns the parsed configuration.
   Configuration parse() {
-    var patterns = (_options['name'] as List<String>)
-        .map<Pattern>(
-            (value) => _wrapFormatException('name', () => RegExp(value)))
-        .toList()
-      ..addAll(_options['plain-name'] as List<String>);
+    var patterns = [
+      for (var value in _readMulti('name'))
+        _wrapFormatException(value, () => RegExp(value), optionName: 'name'),
+      ..._readMulti('plain-name'),
+    ];
 
-    var includeTagSet = Set.from(_options['tags'] as Iterable? ?? [])
-      ..addAll(_options['tag'] as Iterable? ?? []);
-
-    var includeTags = includeTagSet.fold(BooleanSelector.all,
-        (BooleanSelector selector, tag) {
-      var tagSelector = BooleanSelector.parse(tag as String);
-      return selector.intersection(tagSelector);
+    var includeTags = {..._readMulti('tags'), ..._readMulti('tag')}
+        .fold<BooleanSelector>(BooleanSelector.all, (selector, tag) {
+      return selector.intersection(BooleanSelector.parse(tag));
     });
 
-    var excludeTagSet = Set.from(_options['exclude-tags'] as Iterable? ?? [])
-      ..addAll(_options['exclude-tag'] as Iterable? ?? []);
-
-    var excludeTags = excludeTagSet.fold(BooleanSelector.none,
-        (BooleanSelector selector, tag) {
-      var tagSelector = BooleanSelector.parse(tag as String);
-      return selector.union(tagSelector);
+    var excludeTags = {
+      ..._readMulti('exclude-tags'),
+      ..._readMulti('exclude-tag')
+    }.fold<BooleanSelector>(BooleanSelector.none, (selector, tag) {
+      return selector.union(BooleanSelector.parse(tag));
     });
 
     var shardIndex = _parseOption('shard-index', int.parse);
@@ -244,6 +273,14 @@ class _Parser {
     var platform = _ifParsed<List<String>>('platform')
         ?.map((runtime) => RuntimeSelection(runtime))
         .toList();
+
+    final paths = _options.rest.isEmpty ? null : _options.rest;
+
+    final pathConfigurations = paths
+        ?.map((value) =>
+            _wrapFormatException(value, () => _parsePathConfiguration(value)))
+        .toList();
+
     return Configuration(
         help: _ifParsed('help'),
         version: _ifParsed('version'),
@@ -269,7 +306,7 @@ class _Parser {
         runtimes: platform,
         runSkipped: _ifParsed('run-skipped'),
         chosenPresets: _ifParsed('preset'),
-        paths: _options.rest.isEmpty ? null : _options.rest,
+        paths: pathConfigurations,
         includeTags: includeTags,
         excludeTags: excludeTags,
         noRetry: _ifParsed('no-retry'),
@@ -278,6 +315,7 @@ class _Parser {
         // Config that isn't supported on the command line
         addTags: null,
         allowTestRandomization: null,
+        allowDuplicateTestNames: null,
         customHtmlTemplatePath: null,
         defineRuntimes: null,
         filename: null,
@@ -309,7 +347,8 @@ class _Parser {
     var value = _options[name];
     if (value == null) return null;
 
-    return _wrapFormatException(name, () => parse(value as String));
+    return _wrapFormatException(value, () => parse(value as String),
+        optionName: name);
   }
 
   Map<String, String>? _parseFileReporterOption() =>
@@ -329,11 +368,13 @@ class _Parser {
 
   /// Runs [parse], and wraps any [FormatException] it throws with additional
   /// information.
-  T _wrapFormatException<T>(String name, T Function() parse) {
+  T _wrapFormatException<T>(Object? value, T Function() parse,
+      {String? optionName}) {
     try {
       return parse();
     } on FormatException catch (error) {
-      throw FormatException('Couldn\'t parse --$name "${_options[name]}": '
+      throw FormatException(
+          'Couldn\'t parse ${optionName == null ? '' : '--$optionName '}"$value": '
           '${error.message}');
     }
   }

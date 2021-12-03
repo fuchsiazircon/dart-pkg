@@ -1,5 +1,9 @@
 # Changelog
 
+# 8.1.3
+
+- Bump version of `analyzer`, fix deprecation warnings. 
+
 # 8.1.2
 
 - Bump version of `analyzer`.
@@ -92,6 +96,11 @@ Cleanup:
 - Make installed plugins public in `Serializers` as `serializerPlugins`.
 - `@memoized` fields can now memoize `null`; previously, nulls would not be
   cached, causing the computation to rerun.
+
+# 7.1.1
+
+- Support analyzer `^0.40.0`.
+- Workaround https://github.com/google/built_value.dart/issues/941.
 
 # 7.1.0
 
@@ -640,7 +649,7 @@ Fixes:
 
 ## 1.0.0
 
-- Version bump to 1.0.0. Three minor features are marked as experimental and 
+- Version bump to 1.0.0. Three minor features are marked as experimental and
   may change without a major version increase: BuiltValueToStringHelper,
   JsonObject and SerializerPlugin.
 - Made toString() output customizable.
@@ -655,7 +664,7 @@ Fixes:
 
 - Add serializer for "DateTime" fields.
 - Add JsonObject class and serializer.
-- Add convenience methods Seralizers.serializeWith and deserializeWith. 
+- Add convenience methods Seralizers.serializeWith and deserializeWith.
 - Add example for using StandardJsonPlugin.
 - Support serializing NaN, INF and -INF for double and num.
 

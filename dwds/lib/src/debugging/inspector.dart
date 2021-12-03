@@ -4,6 +4,7 @@
 
 // @dart = 2.9
 
+import 'package:async/async.dart';
 import 'package:logging/logging.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
@@ -29,9 +30,9 @@ import 'libraries.dart';
 /// Provides information about currently loaded scripts and objects and support
 /// for eval.
 class AppInspector extends Domain {
-  Future<List<ScriptRef>> _cachedScriptRefs;
+  final _scriptCacheMemoizer = AsyncMemoizer<List<ScriptRef>>();
 
-  Future<List<ScriptRef>> get scriptRefs => _cachedScriptRefs ??= _getScripts();
+  Future<List<ScriptRef>> get scriptRefs => _populateScriptCaches();
 
   final _logger = Logger('AppInspector');
 
@@ -43,6 +44,9 @@ class AppInspector extends Domain {
 
   /// Map of [ScriptRef] id to containing [LibraryRef] id.
   final _scriptIdToLibraryId = <String, String>{};
+
+  /// Map of [Library] id to included [ScriptRef]s.
+  final _libraryIdToScriptRefs = <String, List<ScriptRef>>{};
 
   final RemoteDebugger remoteDebugger;
   final Debugger debugger;
@@ -87,7 +91,7 @@ class AppInspector extends Domain {
     isolate.libraries.addAll(libraries);
     await DartUri.recordAbsoluteUris(libraries.map((lib) => lib.uri));
 
-    var scripts = await _getScripts();
+    var scripts = await scriptRefs;
     await DartUri.recordAbsoluteUris(scripts.map((script) => script.uri));
 
     isolate.extensionRPCs.addAll(await _getExtensionRpcs());
@@ -231,7 +235,7 @@ class AppInspector extends Domain {
       String isolateId, String targetId, String expression,
       {Map<String, String> scope}) async {
     scope ??= {};
-    var library = await _getLibrary(isolateId, targetId);
+    var library = await getLibrary(isolateId, targetId);
     if (library == null) {
       throw UnsupportedError(
           'Evaluate is only supported when `targetId` is a library.');
@@ -340,10 +344,6 @@ function($argsString) {
   }
 
   Future<Library> getLibrary(String isolateId, String objectId) async {
-    return await _getLibrary(isolateId, objectId);
-  }
-
-  Future<Library> _getLibrary(String isolateId, String objectId) async {
     if (isolateId != isolate.id) return null;
     var libraryRef = await libraryHelper.libraryRefFor(objectId);
     if (libraryRef == null) return null;
@@ -353,7 +353,7 @@ function($argsString) {
   Future<Obj> getObject(String isolateId, String objectId,
       {int offset, int count}) async {
     try {
-      var library = await _getLibrary(isolateId, objectId);
+      var library = await getLibrary(isolateId, objectId);
       if (library != null) {
         return library;
       }
@@ -409,11 +409,14 @@ function($argsString) {
 
   /// Returns the [ScriptRef] for the provided Dart server path [uri].
   Future<ScriptRef> scriptRefFor(String uri) async {
-    if (_serverPathToScriptRef.isEmpty) {
-      // TODO(grouma) - populate the server path cache a better way.
-      await getScripts(isolate.id);
-    }
+    await _populateScriptCaches();
     return _serverPathToScriptRef[uri];
+  }
+
+  /// Returns the [ScriptRef]s in the library with [libraryId].
+  Future<List<ScriptRef>> scriptRefsForLibrary(String libraryId) async {
+    await _populateScriptCaches();
+    return _libraryIdToScriptRefs[libraryId];
   }
 
   /// Return the VM SourceReport for the given parameters.
@@ -483,38 +486,42 @@ function($argsString) {
     return ScriptList(scripts: await scriptRefs);
   }
 
-  Future<List<ScriptRef>> _getScripts() async {
-    await _populateScriptCaches();
-    return _scriptRefsById.values.toList();
-  }
-
   /// Request and cache <ScriptRef>s for all the scripts in the application.
   ///
-  /// This populates [_scriptRefsById], [_scriptIdToLibraryId] and
-  /// [_serverPathToScriptRef]. It is a one-time operation, because if we do a
+  /// This populates [_scriptRefsById], [_scriptIdToLibraryId],
+  /// [_libraryIdToScriptRefs] and [_serverPathToScriptRef].
+  ///
+  /// It is a one-time operation, because if we do a
   /// reload the inspector will get re-created.
-  Future<void> _populateScriptCaches() async {
-    var libraryUris = [for (var library in isolate.libraries) library.uri];
-    var scripts = await globalLoadStrategy
-        .metadataProviderFor(appConnection.request.entrypointPath)
-        .scripts;
-    // For all the non-dart: libraries, find their parts and create scriptRefs
-    // for them.
-    var userLibraries = libraryUris.where((uri) => !uri.startsWith('dart:'));
-    for (var uri in userLibraries) {
-      var parts = scripts[uri];
-      var scriptRefs = [
-        ScriptRef(uri: uri, id: createId()),
-        for (var part in parts) ScriptRef(uri: part, id: createId())
-      ];
-      var libraryRef = await libraryHelper.libraryRefFor(uri);
-      for (var scriptRef in scriptRefs) {
-        _scriptRefsById[scriptRef.id] = scriptRef;
-        _scriptIdToLibraryId[scriptRef.id] = libraryRef.id;
-        _serverPathToScriptRef[DartUri(scriptRef.uri, _root).serverPath] =
-            scriptRef;
+  ///
+  /// Returns the list of scripts refs cached.
+  Future<List<ScriptRef>> _populateScriptCaches() async {
+    return _scriptCacheMemoizer.runOnce(() async {
+      var libraryUris = [for (var library in isolate.libraries) library.uri];
+      var scripts = await globalLoadStrategy
+          .metadataProviderFor(appConnection.request.entrypointPath)
+          .scripts;
+      // For all the non-dart: libraries, find their parts and create scriptRefs
+      // for them.
+      var userLibraries = libraryUris.where((uri) => !uri.startsWith('dart:'));
+      for (var uri in userLibraries) {
+        var parts = scripts[uri];
+        var scriptRefs = [
+          ScriptRef(uri: uri, id: createId()),
+          for (var part in parts) ScriptRef(uri: part, id: createId())
+        ];
+        var libraryRef = await libraryHelper.libraryRefFor(uri);
+        _libraryIdToScriptRefs.putIfAbsent(libraryRef.id, () => <ScriptRef>[]);
+        for (var scriptRef in scriptRefs) {
+          _scriptRefsById[scriptRef.id] = scriptRef;
+          _scriptIdToLibraryId[scriptRef.id] = libraryRef.id;
+          _serverPathToScriptRef[DartUri(scriptRef.uri, _root).serverPath] =
+              scriptRef;
+          _libraryIdToScriptRefs[libraryRef.id].add(scriptRef);
+        }
       }
-    }
+      return _scriptRefsById.values.toList();
+    });
   }
 
   /// Look up the script by id in an isolate.

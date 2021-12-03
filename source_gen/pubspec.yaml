@@ -1,5 +1,5 @@
 name: source_gen
-version: 1.1.1
+version: 1.2.0
 description: >-
   Source code generation builders and utilities for the Dart build system
 repository: https://github.com/dart-lang/source_gen
@@ -22,4 +22,5 @@ dev_dependencies:
   _test_annotations:
     path: ../_test_annotations
   build_test: ^2.0.0
+  term_glyph: ^1.2.0
   test: ^1.16.0

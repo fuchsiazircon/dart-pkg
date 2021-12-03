@@ -15,7 +15,7 @@ import 'package:collection/collection.dart';
 /// Note also that set operations that are usually expected to be `O(1)` or
 /// `O(log(n))`, such as [contains], may be `O(n)` for many underlying iterable
 /// types. As such, this should only be used for small iterables.
-class IterableSet<E> extends SetMixin<E> with UnmodifiableSetMixin<E> {
+class IterableSet<E> with SetMixin<E>, UnmodifiableSetMixin<E> {
   /// The base iterable that set operations forward to.
   final Iterable<E> _base;
 
@@ -32,9 +32,9 @@ class IterableSet<E> extends SetMixin<E> with UnmodifiableSetMixin<E> {
   bool contains(Object? element) => _base.contains(element);
 
   @override
-  E? lookup(Object? needle) {
+  E? lookup(Object? element) {
     for (var e in _base) {
-      if (e == needle) return e;
+      if (e == element) return e;
     }
   }
 

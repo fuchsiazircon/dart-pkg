@@ -383,6 +383,9 @@ class GeneralizingAstVisitor<R> implements AstVisitor<R> {
   R? visitImplementsClause(ImplementsClause node) => visitNode(node);
 
   @override
+  R? visitImplicitCallReference(ImplicitCallReference node) => visitNode(node);
+
+  @override
   R? visitImportDirective(ImportDirective node) =>
       visitNamespaceDirective(node);
 
@@ -448,6 +451,10 @@ class GeneralizingAstVisitor<R> implements AstVisitor<R> {
 
   @override
   R? visitNamedExpression(NamedExpression node) => visitExpression(node);
+
+  @override
+  // ignore: deprecated_member_use_from_same_package
+  R? visitNamedType(NamedType node) => visitTypeName(node as TypeName);
 
   R? visitNamespaceDirective(NamespaceDirective node) =>
       visitUriBasedDirective(node);
@@ -592,6 +599,7 @@ class GeneralizingAstVisitor<R> implements AstVisitor<R> {
   @override
   R? visitTypeLiteral(TypeLiteral node) => visitExpression(node);
 
+  @Deprecated('Override visitNamedType instead')
   @override
   R? visitTypeName(TypeName node) => visitNode(node);
 
@@ -1030,6 +1038,12 @@ class RecursiveAstVisitor<R> implements AstVisitor<R> {
   }
 
   @override
+  R? visitImplicitCallReference(ImplicitCallReference node) {
+    node.visitChildren(this);
+    return null;
+  }
+
+  @override
   R? visitImportDirective(ImportDirective node) {
     node.visitChildren(this);
     return null;
@@ -1129,6 +1143,12 @@ class RecursiveAstVisitor<R> implements AstVisitor<R> {
   R? visitNamedExpression(NamedExpression node) {
     node.visitChildren(this);
     return null;
+  }
+
+  @override
+  R? visitNamedType(NamedType node) {
+    // ignore: deprecated_member_use_from_same_package
+    return visitTypeName(node as TypeName);
   }
 
   @override
@@ -1348,6 +1368,7 @@ class RecursiveAstVisitor<R> implements AstVisitor<R> {
     return null;
   }
 
+  @Deprecated('Override visitNamedType instead')
   @override
   R? visitTypeName(TypeName node) {
     node.visitChildren(this);
@@ -1612,6 +1633,9 @@ class SimpleAstVisitor<R> implements AstVisitor<R> {
   R? visitImplementsClause(ImplementsClause node) => null;
 
   @override
+  R? visitImplicitCallReference(ImplicitCallReference node) => null;
+
+  @override
   R? visitImportDirective(ImportDirective node) => null;
 
   @override
@@ -1661,6 +1685,10 @@ class SimpleAstVisitor<R> implements AstVisitor<R> {
 
   @override
   R? visitNamedExpression(NamedExpression node) => null;
+
+  @override
+  // ignore: deprecated_member_use_from_same_package
+  R? visitNamedType(NamedType node) => visitTypeName(node as TypeName);
 
   @override
   R? visitNativeClause(NativeClause node) => null;
@@ -1772,6 +1800,7 @@ class SimpleAstVisitor<R> implements AstVisitor<R> {
   @override
   R? visitTypeLiteral(TypeLiteral node) => null;
 
+  @Deprecated('Override visitNamedType instead')
   @override
   R? visitTypeName(TypeName node) => null;
 
@@ -2015,6 +2044,9 @@ class ThrowingAstVisitor<R> implements AstVisitor<R> {
   R? visitImplementsClause(ImplementsClause node) => _throw(node);
 
   @override
+  R? visitImplicitCallReference(ImplicitCallReference node) => _throw(node);
+
+  @override
   R? visitImportDirective(ImportDirective node) => _throw(node);
 
   @override
@@ -2065,6 +2097,10 @@ class ThrowingAstVisitor<R> implements AstVisitor<R> {
 
   @override
   R? visitNamedExpression(NamedExpression node) => _throw(node);
+
+  @override
+  // ignore: deprecated_member_use_from_same_package
+  R? visitNamedType(NamedType node) => visitTypeName(node as TypeName);
 
   @override
   R? visitNativeClause(NativeClause node) => _throw(node);
@@ -2178,6 +2214,7 @@ class ThrowingAstVisitor<R> implements AstVisitor<R> {
   @override
   R? visitTypeLiteral(TypeLiteral node) => _throw(node);
 
+  @Deprecated('Override visitNamedType instead')
   @override
   R? visitTypeName(TypeName node) => _throw(node);
 
@@ -2747,6 +2784,14 @@ class TimedAstVisitor<T> implements AstVisitor<T> {
   }
 
   @override
+  T? visitImplicitCallReference(ImplicitCallReference node) {
+    stopwatch.start();
+    T? result = _baseVisitor.visitImplicitCallReference(node);
+    stopwatch.stop();
+    return result;
+  }
+
+  @override
   T? visitImportDirective(ImportDirective node) {
     stopwatch.start();
     T? result = _baseVisitor.visitImportDirective(node);
@@ -2878,6 +2923,14 @@ class TimedAstVisitor<T> implements AstVisitor<T> {
   T? visitNamedExpression(NamedExpression node) {
     stopwatch.start();
     T? result = _baseVisitor.visitNamedExpression(node);
+    stopwatch.stop();
+    return result;
+  }
+
+  @override
+  T? visitNamedType(NamedType node) {
+    stopwatch.start();
+    T? result = _baseVisitor.visitNamedType(node);
     stopwatch.stop();
     return result;
   }
@@ -3171,6 +3224,7 @@ class TimedAstVisitor<T> implements AstVisitor<T> {
     return result;
   }
 
+  @Deprecated('Override visitNamedType instead')
   @override
   T? visitTypeName(TypeName node) {
     stopwatch.start();
@@ -3467,6 +3521,9 @@ class UnifyingAstVisitor<R> implements AstVisitor<R> {
   R? visitImplementsClause(ImplementsClause node) => visitNode(node);
 
   @override
+  R? visitImplicitCallReference(ImplicitCallReference node) => visitNode(node);
+
+  @override
   R? visitImportDirective(ImportDirective node) => visitNode(node);
 
   @override
@@ -3518,6 +3575,10 @@ class UnifyingAstVisitor<R> implements AstVisitor<R> {
 
   @override
   R? visitNamedExpression(NamedExpression node) => visitNode(node);
+
+  @override
+  // ignore: deprecated_member_use_from_same_package
+  R? visitNamedType(NamedType node) => visitTypeName(node as TypeName);
 
   @override
   R? visitNativeClause(NativeClause node) => visitNode(node);
@@ -3637,6 +3698,7 @@ class UnifyingAstVisitor<R> implements AstVisitor<R> {
   @override
   R? visitTypeLiteral(TypeLiteral node) => visitNode(node);
 
+  @Deprecated('Override visitNamedType instead')
   @override
   R? visitTypeName(TypeName node) => visitNode(node);
 

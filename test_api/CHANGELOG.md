@@ -1,3 +1,27 @@
+## 0.4.8
+
+* `TestFailure` implements `Exception` for compatibility with
+  `only_throw_exceptions`.
+
+## 0.4.7
+
+* Remove logging about enabling the chain-stack-traces flag from the invoker.
+
+## 0.4.6
+
+* Give a better exception when using `markTestSkipped` outside of a test.
+* Format stack traces if a formatter is available when serializing tests
+  and groups from the remote listener.
+
+## 0.4.5
+
+* Add defaulting for older test backends that don't pass a configuration for
+  the `allow_duplicate_test_names` parameter to the remote listener.
+
+## 0.4.4
+
+* Allow disabling duplicate test or group names in the `Declarer`.
+
 ## 0.4.3
 
 * Use the latest `package:matcher`.

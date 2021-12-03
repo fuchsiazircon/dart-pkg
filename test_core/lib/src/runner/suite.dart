@@ -24,6 +24,7 @@ class SuiteConfiguration {
   /// Using this is slightly more efficient than manually constructing a new
   /// configuration with no arguments.
   static final empty = SuiteConfiguration._(
+      allowDuplicateTestNames: null,
       allowTestRandomization: null,
       jsTrace: null,
       runSkipped: null,
@@ -35,7 +36,16 @@ class SuiteConfiguration {
       excludeTags: null,
       tags: null,
       onPlatform: null,
-      metadata: null);
+      metadata: null,
+      line: null,
+      col: null);
+
+  /// Whether or not duplicate test (or group) names are allowed within the same
+  /// test suite.
+  //
+  // TODO: Change the default https://github.com/dart-lang/test/issues/1571
+  bool get allowDuplicateTestNames => _allowDuplicateTestNames ?? true;
+  final bool? _allowDuplicateTestNames;
 
   /// Whether test randomization should be allowed for this test.
   bool get allowTestRandomization => _allowTestRandomization ?? true;
@@ -114,34 +124,25 @@ class SuiteConfiguration {
   final Metadata _metadata;
 
   /// The set of tags that have been declared in any way in this configuration.
-  Set<String> get knownTags {
-    if (_knownTags != null) return _knownTags!;
-
-    var known = includeTags.variables.toSet()
-      ..addAll(excludeTags.variables)
-      ..addAll(_metadata.tags);
-
-    for (var selector in tags.keys) {
-      known.addAll(selector.variables);
-    }
-
-    for (var configuration in _children) {
-      known.addAll(configuration.knownTags);
-    }
-
-    return _knownTags = UnmodifiableSetView(known);
-  }
-
+  Set<String> get knownTags => _knownTags ??= UnmodifiableSetView({
+        ...includeTags.variables,
+        ...excludeTags.variables,
+        ..._metadata.tags,
+        for (var selector in tags.keys) ...selector.variables,
+        for (var configuration in tags.values) ...configuration.knownTags,
+        for (var configuration in onPlatform.values) ...configuration.knownTags,
+      });
   Set<String>? _knownTags;
 
-  /// All child configurations that may be selected under various circumstances.
-  Iterable<SuiteConfiguration> get _children sync* {
-    yield* tags.values;
-    yield* onPlatform.values;
-  }
+  /// Only run tests that originate from this line in a test file.
+  final int? line;
+
+  /// Only run tests that original from this column in a test file.
+  final int? col;
 
   factory SuiteConfiguration(
-      {required bool? allowTestRandomization,
+      {required bool? allowDuplicateTestNames,
+      required bool? allowTestRandomization,
       required bool? jsTrace,
       required bool? runSkipped,
       required Iterable<String>? dart2jsArgs,
@@ -152,6 +153,8 @@ class SuiteConfiguration {
       required BooleanSelector? excludeTags,
       required Map<BooleanSelector, SuiteConfiguration>? tags,
       required Map<PlatformSelector, SuiteConfiguration>? onPlatform,
+      required int? line,
+      required int? col,
 
       // Test-level configuration
       required Timeout? timeout,
@@ -163,6 +166,7 @@ class SuiteConfiguration {
       required PlatformSelector? testOn,
       required Iterable<String>? addTags}) {
     var config = SuiteConfiguration._(
+        allowDuplicateTestNames: allowDuplicateTestNames,
         allowTestRandomization: allowTestRandomization,
         jsTrace: jsTrace,
         runSkipped: runSkipped,
@@ -174,6 +178,8 @@ class SuiteConfiguration {
         excludeTags: excludeTags,
         tags: tags,
         onPlatform: onPlatform,
+        line: line,
+        col: col,
         metadata: Metadata(
             timeout: timeout,
             verboseTrace: verboseTrace,
@@ -191,7 +197,8 @@ class SuiteConfiguration {
   /// This should only be used in situations where you really only want to
   /// configure a specific restricted set of options.
   factory SuiteConfiguration._unsafe(
-          {bool? allowTestRandomization,
+          {bool? allowDuplicateTestNames,
+          bool? allowTestRandomization,
           bool? jsTrace,
           bool? runSkipped,
           Iterable<String>? dart2jsArgs,
@@ -202,6 +209,8 @@ class SuiteConfiguration {
           BooleanSelector? excludeTags,
           Map<BooleanSelector, SuiteConfiguration>? tags,
           Map<PlatformSelector, SuiteConfiguration>? onPlatform,
+          int? line,
+          int? col,
 
           // Test-level configuration
           Timeout? timeout,
@@ -213,6 +222,7 @@ class SuiteConfiguration {
           PlatformSelector? testOn,
           Iterable<String>? addTags}) =>
       SuiteConfiguration(
+          allowDuplicateTestNames: allowDuplicateTestNames,
           allowTestRandomization: allowTestRandomization,
           jsTrace: jsTrace,
           runSkipped: runSkipped,
@@ -224,6 +234,8 @@ class SuiteConfiguration {
           excludeTags: excludeTags,
           tags: tags,
           onPlatform: onPlatform,
+          line: line,
+          col: col,
           timeout: timeout,
           verboseTrace: verboseTrace,
           chainStackTraces: chainStackTraces,
@@ -250,7 +262,8 @@ class SuiteConfiguration {
   /// Unlike [new SuiteConfiguration], this assumes [tags] is already
   /// resolved.
   SuiteConfiguration._(
-      {required bool? allowTestRandomization,
+      {required bool? allowDuplicateTestNames,
+      required bool? allowTestRandomization,
       required bool? jsTrace,
       required bool? runSkipped,
       required Iterable<String>? dart2jsArgs,
@@ -261,8 +274,11 @@ class SuiteConfiguration {
       required BooleanSelector? excludeTags,
       required Map<BooleanSelector, SuiteConfiguration>? tags,
       required Map<PlatformSelector, SuiteConfiguration>? onPlatform,
-      required Metadata? metadata})
-      : _allowTestRandomization = allowTestRandomization,
+      required Metadata? metadata,
+      required this.line,
+      required this.col})
+      : _allowDuplicateTestNames = allowDuplicateTestNames,
+        _allowTestRandomization = allowTestRandomization,
         _jsTrace = jsTrace,
         _runSkipped = runSkipped,
         dart2jsArgs = _list(dart2jsArgs) ?? const [],
@@ -283,6 +299,7 @@ class SuiteConfiguration {
         onPlatform: metadata.onPlatform.map((key, child) =>
             MapEntry(key, SuiteConfiguration.fromMetadata(child))),
         metadata: metadata.change(forTag: {}, onPlatform: {}),
+        allowDuplicateTestNames: null,
         allowTestRandomization: null,
         jsTrace: null,
         runSkipped: null,
@@ -292,6 +309,8 @@ class SuiteConfiguration {
         runtimes: null,
         includeTags: null,
         excludeTags: null,
+        line: null,
+        col: null,
       );
 
   /// Returns an unmodifiable copy of [input].
@@ -320,6 +339,8 @@ class SuiteConfiguration {
     if (other == SuiteConfiguration.empty) return this;
 
     var config = SuiteConfiguration._(
+        allowDuplicateTestNames:
+            other._allowDuplicateTestNames ?? _allowDuplicateTestNames,
         allowTestRandomization:
             other._allowTestRandomization ?? _allowTestRandomization,
         jsTrace: other._jsTrace ?? _jsTrace,
@@ -332,6 +353,8 @@ class SuiteConfiguration {
         excludeTags: excludeTags.union(other.excludeTags),
         tags: _mergeConfigMaps(tags, other.tags),
         onPlatform: _mergeConfigMaps(onPlatform, other.onPlatform),
+        line: other.line ?? line,
+        col: other.col ?? col,
         metadata: metadata.merge(other.metadata));
     return config._resolveTags();
   }
@@ -341,7 +364,8 @@ class SuiteConfiguration {
   /// Note that unlike [merge], this has no merging behavior—the old value is
   /// always replaced by the new one.
   SuiteConfiguration change(
-      {bool? allowTestRandomization,
+      {bool? allowDuplicateTestNames,
+      bool? allowTestRandomization,
       bool? jsTrace,
       bool? runSkipped,
       Iterable<String>? dart2jsArgs,
@@ -352,6 +376,8 @@ class SuiteConfiguration {
       BooleanSelector? excludeTags,
       Map<BooleanSelector, SuiteConfiguration>? tags,
       Map<PlatformSelector, SuiteConfiguration>? onPlatform,
+      int? line,
+      int? col,
 
       // Test-level configuration
       Timeout? timeout,
@@ -363,6 +389,8 @@ class SuiteConfiguration {
       PlatformSelector? testOn,
       Iterable<String>? addTags}) {
     var config = SuiteConfiguration._(
+        allowDuplicateTestNames:
+            allowDuplicateTestNames ?? _allowDuplicateTestNames,
         allowTestRandomization:
             allowTestRandomization ?? _allowTestRandomization,
         jsTrace: jsTrace ?? _jsTrace,
@@ -375,6 +403,8 @@ class SuiteConfiguration {
         excludeTags: excludeTags ?? this.excludeTags,
         tags: tags ?? this.tags,
         onPlatform: onPlatform ?? this.onPlatform,
+        line: line ?? this.line,
+        col: col ?? this.col,
         metadata: _metadata.change(
             timeout: timeout,
             verboseTrace: verboseTrace,

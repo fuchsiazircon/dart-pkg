@@ -1,3 +1,16 @@
+## 1.2.0
+
+- Include the `LibraryElement` in `LibraryReader.allElements`,
+  `LibraryReader.annotatedWith`, and `LibraryReader.annotatedWithExact`. Run
+  `GeneratorForAnnotation` generators on library elements when the `library`
+  statement has the annotation.
+- Add support for `build_extensions` configuration to the `PartBuilder` and
+  `LibraryBuilder`. You must forward the `BuilderOptions` object to the super
+  constructor for this to work.
+- Fix a bug finding source locations for reporting unresolved annotations on
+  parameters.
+- Fix a bug checking for `part` statements on Windows.
+
 ## 1.1.1
 
 - Drop dependency on `package:pedantic`.

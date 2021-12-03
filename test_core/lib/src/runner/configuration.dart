@@ -30,6 +30,28 @@ import 'suite.dart';
 /// The key used to look up [Configuration.current] in a zone.
 final _currentKey = Object();
 
+/// Encapsulates a file/directory path and filter options specific to this path.
+class PathConfiguration {
+  const PathConfiguration({
+    required this.testPath,
+    this.testPatterns,
+    this.line,
+    this.col,
+  });
+
+  /// The explicit path to a test suite.
+  final String testPath;
+
+  /// Name filters specific to [testPath].
+  final List<Pattern>? testPatterns;
+
+  /// Only run tests that originate from this line in the test suite.
+  final int? line;
+
+  /// Only run tests that originate from this column in the test suite.
+  final int? col;
+}
+
 /// A class that encapsulates the command-line configuration of the test runner.
 class Configuration {
   /// An empty configuration with only default values.
@@ -129,8 +151,9 @@ class Configuration {
   final Set<String>? _foldTraceOnly;
 
   /// The paths from which to load tests.
-  List<String> get paths => _paths ?? ['test'];
-  final List<String>? _paths;
+  List<PathConfiguration> get paths =>
+      _paths ?? const [PathConfiguration(testPath: 'test')];
+  final List<PathConfiguration>? _paths;
 
   /// Whether the load paths were passed explicitly or the default was used.
   bool get explicitPaths => _paths != null;
@@ -251,7 +274,7 @@ class Configuration {
       required int? concurrency,
       required int? shardIndex,
       required int? totalShards,
-      required Iterable<String>? paths,
+      required Iterable<PathConfiguration>? paths,
       required Iterable<String>? foldTraceExcept,
       required Iterable<String>? foldTraceOnly,
       required Glob? filename,
@@ -264,6 +287,7 @@ class Configuration {
       required int? testRandomizeOrderingSeed,
 
       // Suite-level configuration
+      required bool? allowDuplicateTestNames,
       required bool? allowTestRandomization,
       required bool? jsTrace,
       required bool? runSkipped,
@@ -314,6 +338,7 @@ class Configuration {
         useDataIsolateStrategy: useDataIsolateStrategy,
         testRandomizeOrderingSeed: testRandomizeOrderingSeed,
         suiteDefaults: SuiteConfiguration(
+            allowDuplicateTestNames: allowDuplicateTestNames,
             allowTestRandomization: allowTestRandomization,
             jsTrace: jsTrace,
             runSkipped: runSkipped,
@@ -325,6 +350,8 @@ class Configuration {
             excludeTags: excludeTags,
             tags: tags,
             onPlatform: onPlatform,
+            line: null, // Only configurable from the command line
+            col: null, // Only configurable from the command line
 
             // Test-level configuration
             timeout: timeout,
@@ -358,7 +385,7 @@ class Configuration {
           int? concurrency,
           int? shardIndex,
           int? totalShards,
-          Iterable<String>? paths,
+          Iterable<PathConfiguration>? paths,
           Iterable<String>? foldTraceExcept,
           Iterable<String>? foldTraceOnly,
           Glob? filename,
@@ -368,6 +395,7 @@ class Configuration {
           Map<String, CustomRuntime>? defineRuntimes,
           bool? noRetry,
           bool? useDataIsolateStrategy,
+          bool? allowDuplicateTestNames,
 
           // Suite-level configuration
           bool? allowTestRandomization,
@@ -418,6 +446,7 @@ class Configuration {
           defineRuntimes: defineRuntimes,
           noRetry: noRetry,
           useDataIsolateStrategy: useDataIsolateStrategy,
+          allowDuplicateTestNames: allowDuplicateTestNames,
           allowTestRandomization: allowTestRandomization,
           jsTrace: jsTrace,
           runSkipped: runSkipped,
@@ -439,7 +468,11 @@ class Configuration {
           testOn: testOn,
           addTags: addTags);
 
-  /// Configuration limited to the globally configurable test config.
+  /// Suite level configuration allowed in the global test config file.
+  ///
+  /// This is per-user configuration and should be limited as such, it should
+  /// not contain options that would change the pass/fail result of any given
+  /// test, or change which tests would run.
   factory Configuration.globalTest({
     required bool? verboseTrace,
     required bool? jsTrace,
@@ -480,6 +513,7 @@ class Configuration {
         noRetry: null,
         useDataIsolateStrategy: null,
         testRandomizeOrderingSeed: null,
+        allowDuplicateTestNames: null,
         allowTestRandomization: null,
         runSkipped: null,
         dart2jsArgs: null,
@@ -497,15 +531,23 @@ class Configuration {
         addTags: null,
       );
 
-  /// Configuration limited to the locally configurable test config.
-  factory Configuration.localTest(
-          {required bool? skip,
-          required int? retry,
-          required String? skipReason,
-          required PlatformSelector? testOn,
-          required Iterable<String>? addTags,
-          required bool? allowTestRandomization}) =>
+  /// Suite level configuration that is not allowed in the global test
+  /// config file.
+  ///
+  /// This configuration may alter the pass/fail result of a test run, and thus
+  /// should only be configured per package and not at the global level (global
+  /// config is user specific).
+  factory Configuration.localTest({
+    required bool? skip,
+    required int? retry,
+    required String? skipReason,
+    required PlatformSelector? testOn,
+    required Iterable<String>? addTags,
+    required bool? allowDuplicateTestNames,
+    required bool? allowTestRandomization,
+  }) =>
       Configuration(
+        allowDuplicateTestNames: allowDuplicateTestNames,
         allowTestRandomization: allowTestRandomization,
         skip: skip,
         retry: retry,
@@ -553,7 +595,14 @@ class Configuration {
         chainStackTraces: null,
       );
 
-  /// Configuration options limited to the global runner config.
+  /// Runner configuration that is allowed in the global test config file.
+  ///
+  /// This is per-user configuration and should be limited as such, it should
+  /// not contain options that would change the pass/fail result of any given
+  /// test, or change which tests would run.
+  ///
+  /// Note that [customHtmlTemplatePath] violates this rule, and really should
+  /// not be configurable globally.
   factory Configuration.globalRunner(
           {required bool? pauseAfterLoad,
           required String? customHtmlTemplatePath,
@@ -593,6 +642,7 @@ class Configuration {
         noRetry: null,
         useDataIsolateStrategy: null,
         testRandomizeOrderingSeed: null,
+        allowDuplicateTestNames: null,
         allowTestRandomization: null,
         jsTrace: null,
         dart2jsArgs: null,
@@ -612,11 +662,15 @@ class Configuration {
         addTags: null,
       );
 
-  /// Configuration options limited to the local runner config.
+  /// Runner configuration that is not allowed in the global test config file.
+  ///
+  /// This configuration may alter the pass/fail result of a test run, and thus
+  /// should only be configured per package and not at the global level (global
+  /// config is user specific).
   factory Configuration.localRunner(
           {required int? pubServePort,
           required Iterable<Pattern>? patterns,
-          required Iterable<String>? paths,
+          required Iterable<PathConfiguration>? paths,
           required Glob? filename,
           required BooleanSelector? includeTags,
           required BooleanSelector? excludeTags,
@@ -651,6 +705,7 @@ class Configuration {
           noRetry: null,
           useDataIsolateStrategy: null,
           testRandomizeOrderingSeed: null,
+          allowDuplicateTestNames: null,
           allowTestRandomization: null,
           jsTrace: null,
           runSkipped: null,
@@ -690,7 +745,7 @@ class Configuration {
   /// Unlike [new Configuration], this assumes [presets] is already resolved.
   Configuration._(
       {required bool? help,
-      required String? customHtmlTemplatePath,
+      required this.customHtmlTemplatePath,
       required bool? version,
       required bool? pauseAfterLoad,
       required bool? debug,
@@ -704,7 +759,7 @@ class Configuration {
       required int? concurrency,
       required this.shardIndex,
       required this.totalShards,
-      required Iterable<String>? paths,
+      required Iterable<PathConfiguration>? paths,
       required Iterable<String>? foldTraceExcept,
       required Iterable<String>? foldTraceOnly,
       required Glob? filename,
@@ -717,7 +772,6 @@ class Configuration {
       required this.testRandomizeOrderingSeed,
       required SuiteConfiguration? suiteDefaults})
       : _help = help,
-        customHtmlTemplatePath = customHtmlTemplatePath,
         _version = version,
         _pauseAfterLoad = pauseAfterLoad,
         _debug = debug,
@@ -936,7 +990,7 @@ class Configuration {
       int? concurrency,
       int? shardIndex,
       int? totalShards,
-      Iterable<String>? paths,
+      Iterable<PathConfiguration>? paths,
       Iterable<String>? exceptPackages,
       Iterable<String>? onlyPackages,
       Glob? filename,
@@ -948,6 +1002,7 @@ class Configuration {
       bool? useDataIsolateStrategy,
 
       // Suite-level configuration
+      bool? allowDuplicateTestNames,
       bool? jsTrace,
       bool? runSkipped,
       Iterable<String>? dart2jsArgs,
@@ -999,6 +1054,7 @@ class Configuration {
         testRandomizeOrderingSeed:
             testRandomizeOrderingSeed ?? this.testRandomizeOrderingSeed,
         suiteDefaults: suiteDefaults.change(
+            allowDuplicateTestNames: allowDuplicateTestNames,
             jsTrace: jsTrace,
             runSkipped: runSkipped,
             dart2jsArgs: dart2jsArgs,

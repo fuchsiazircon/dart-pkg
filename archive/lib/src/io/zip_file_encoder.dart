@@ -1,9 +1,11 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as path;
-import 'input_file_stream.dart';
-import 'output_file_stream.dart';
+
 import '../archive_file.dart';
 import '../zip_encoder.dart';
+import 'input_file_stream.dart';
+import 'output_file_stream.dart';
 
 class ZipFileEncoder {
   late String zip_path;
@@ -13,27 +15,33 @@ class ZipFileEncoder {
   static const int STORE = 0;
   static const int GZIP = 1;
 
-  void zipDirectory(Directory dir, {String? filename, int? level}) {
+  void zipDirectory(Directory dir,
+      {String? filename,
+      int? level,
+      bool followLinks = true,
+      DateTime? modified}) {
     final dirPath = dir.path;
-    final zip_path = filename ?? '${dirPath}.zip';
+    final zip_path = filename ?? '$dirPath.zip';
     level ??= GZIP;
-    create(zip_path, level: level);
-    addDirectory(dir, includeDirName: false, level: level);
+    create(zip_path, level: level, modified: modified);
+    addDirectory(dir,
+        includeDirName: false, level: level, followLinks: followLinks);
     close();
   }
 
   void open(String zip_path) => create(zip_path);
 
-  void create(String zip_path, {int? level}) {
+  void create(String zip_path, {int? level, DateTime? modified}) {
     this.zip_path = zip_path;
 
     _output = OutputFileStream(zip_path);
     _encoder = ZipEncoder();
-    _encoder.startEncode(_output, level: level);
+    _encoder.startEncode(_output, level: level, modified: modified);
   }
 
-  void addDirectory(Directory dir, {bool includeDirName = true, int? level}) {
-    List files = dir.listSync(recursive: true);
+  void addDirectory(Directory dir,
+      {bool includeDirName = true, int? level, bool followLinks = true}) {
+    List files = dir.listSync(recursive: true, followLinks: followLinks);
     for (var file in files) {
       if (file is! File) {
         continue;
@@ -56,14 +64,14 @@ class ZipFileEncoder {
       archiveFile.compress = false;
     }
 
-    archiveFile.lastModTime = file.lastModifiedSync().millisecondsSinceEpoch;
+    archiveFile.lastModTime = file.lastModifiedSync().millisecondsSinceEpoch ~/ 1000;
     archiveFile.mode = file.statSync().mode;
 
     _encoder.addFile(archiveFile);
     file_stream.close();
   }
-  
-  void addArchiveFile(ArchiveFile file){
+
+  void addArchiveFile(ArchiveFile file) {
     _encoder.addFile(file);
   }
 

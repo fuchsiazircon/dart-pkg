@@ -1,6 +1,6 @@
 name: dwds
 # Every time this changes you need to run `pub run build_runner build`.
-version: 11.3.0
+version: 11.4.0
 homepage: https://github.com/dart-lang/webdev/tree/master/dwds
 description: >-
   A service that proxies between the Chrome debug protocol and the Dart VM
@@ -30,6 +30,7 @@ dependencies:
   shelf_static: ^1.0.0
   shelf_web_socket: ^1.0.0
   source_maps: ^0.10.0
+  stack_trace: ^1.10.0
   sse: ^4.1.0
   # We pin the version because we implement the interface.
   vm_service: 7.3.0

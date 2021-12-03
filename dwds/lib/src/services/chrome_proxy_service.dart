@@ -120,13 +120,14 @@ class ChromeProxyService implements VmServiceInterface {
   }
 
   static Future<ChromeProxyService> create(
-      RemoteDebugger remoteDebugger,
-      String tabUrl,
-      AssetReader assetReader,
-      LoadStrategy loadStrategy,
-      AppConnection appConnection,
-      ExecutionContext executionContext,
-      ExpressionCompiler expressionCompiler) async {
+    RemoteDebugger remoteDebugger,
+    String tabUrl,
+    AssetReader assetReader,
+    LoadStrategy loadStrategy,
+    AppConnection appConnection,
+    ExecutionContext executionContext,
+    ExpressionCompiler expressionCompiler,
+  ) async {
     final vm = VM(
       name: 'ChromeDebugProxy',
       operatingSystem: Platform.operatingSystem,
@@ -183,14 +184,12 @@ class ChromeProxyService implements VmServiceInterface {
           moduleFormat: moduleFormat, soundNullSafety: soundNullSafety);
       var dependencies =
           await globalLoadStrategy.moduleInfoForEntrypoint(entrypoint);
-      var stopwatch = Stopwatch()..start();
-      await _compiler.updateDependencies(dependencies);
-      // Expression evaluation is ready after dependencies are updated.
-      if (!_compilerCompleter.isCompleted) _compilerCompleter.complete();
-      emitEvent(DwdsEvent('COMPILER_UPDATE_DEPENDENCIES', {
-        'entrypoint': entrypoint,
-        'elapsedMilliseconds': stopwatch.elapsedMilliseconds,
-      }));
+      await captureElapsedTime(() async {
+        var result = await _compiler.updateDependencies(dependencies);
+        // Expression evaluation is ready after dependencies are updated.
+        if (!_compilerCompleter.isCompleted) _compilerCompleter.complete();
+        return result;
+      }, (result) => DwdsEvent.compilerUpdateDependencies(entrypoint));
     }
   }
 
@@ -423,40 +422,23 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     bool disableBreakpoints,
   }) async {
     // TODO(798) - respect disableBreakpoints.
-    var stopwatch = Stopwatch()..start();
-    dynamic error;
-
-    try {
+    return captureElapsedTime(() async {
       await isInitialized;
       if (_expressionEvaluator != null) {
         await isCompilerInitialized;
         _validateIsolateId(isolateId);
 
         var library = await _inspector?.getLibrary(isolateId, targetId);
-        var result = await _getEvaluationResult(
+        return await _getEvaluationResult(
             () => _expressionEvaluator.evaluateExpression(
                 isolateId, library.uri, expression, scope),
             expression);
-        if (result is ErrorRef) {
-          error = result;
-        }
-        return result;
       }
       // fall back to javascript evaluation
       var remote = await _inspector?.evaluate(isolateId, targetId, expression,
           scope: scope);
-      return _inspector?.instanceHelper?.instanceRefFor(remote);
-    } catch (e) {
-      error = e;
-      rethrow;
-    } finally {
-      emitEvent(DwdsEvent('EVALUATE', {
-        'expression': expression,
-        'success': error == null,
-        'exception': error,
-        'elapsedMilliseconds': stopwatch.elapsedMilliseconds,
-      }));
-    }
+      return await _inspector?.instanceHelper?.instanceRefFor(remote);
+    }, (result) => DwdsEvent.evaluate(expression, result));
   }
 
   @override
@@ -465,10 +447,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       {Map<String, String> scope, bool disableBreakpoints}) async {
     // TODO(798) - respect disableBreakpoints.
 
-    var stopwatch = Stopwatch()..start();
-    dynamic error;
-
-    try {
+    return captureElapsedTime(() async {
       await isInitialized;
       if (_expressionEvaluator != null) {
         await isCompilerInitialized;
@@ -484,29 +463,14 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
                   'for this configuration.');
         }
 
-        var result = await _getEvaluationResult(
+        return await _getEvaluationResult(
             () => _expressionEvaluator.evaluateExpressionInFrame(
                 isolateId, frameIndex, expression, scope),
             expression);
-
-        if (result is ErrorRef) {
-          error = result;
-        }
-        return result;
       }
       throw RPCError('evaluateInFrame', RPCError.kInvalidRequest,
           'Expression evaluation is not supported for this configuration.');
-    } catch (e) {
-      error = e;
-      rethrow;
-    } finally {
-      emitEvent(DwdsEvent('EVALUATE_IN_FRAME', {
-        'expression': expression,
-        'success': error == null,
-        'exception': error,
-        'elapsedMilliseconds': stopwatch.elapsedMilliseconds,
-      }));
-    }
+    }, (result) => DwdsEvent.evaluateInFrame(expression, result));
   }
 
   @override
@@ -545,8 +509,10 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<Isolate> getIsolate(String isolateId) async {
-    await isInitialized;
-    return _getIsolate(isolateId);
+    return captureElapsedTime(() async {
+      await isInitialized;
+      return _getIsolate(isolateId);
+    }, (result) => DwdsEvent.getIsolate());
   }
 
   @override
@@ -565,8 +531,10 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<ScriptList> getScripts(String isolateId) async {
-    await isInitialized;
-    return _inspector?.getScripts(isolateId);
+    return await captureElapsedTime(() async {
+      await isInitialized;
+      return _inspector?.getScripts(isolateId);
+    }, (result) => DwdsEvent.getScripts());
   }
 
   @override
@@ -576,13 +544,15 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       int endTokenPos,
       bool forceCompile,
       bool reportLines}) async {
-    await isInitialized;
-    return _inspector?.getSourceReport(isolateId, reports,
-        scriptId: scriptId,
-        tokenPos: tokenPos,
-        endTokenPos: endTokenPos,
-        forceCompile: forceCompile,
-        reportLines: reportLines);
+    return await captureElapsedTime(() async {
+      await isInitialized;
+      return await _inspector?.getSourceReport(isolateId, reports,
+          scriptId: scriptId,
+          tokenPos: tokenPos,
+          endTokenPos: endTokenPos,
+          forceCompile: forceCompile,
+          reportLines: reportLines);
+    }, (result) => DwdsEvent.getSourceReport());
   }
 
   /// Returns the current stack.
@@ -598,8 +568,10 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<VM> getVM() async {
-    await isInitialized;
-    return _vm;
+    return captureElapsedTime(() async {
+      await isInitialized;
+      return _vm;
+    }, (result) => DwdsEvent.getVM());
   }
 
   @override
@@ -713,15 +685,11 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       {String step, int frameIndex}) async {
     if (_inspector == null) throw StateError('No running isolate.');
     if (_inspector.appConnection.isStarted) {
-      var stopwatch = Stopwatch()..start();
-      await isInitialized;
-      var result = await (await _debugger)
-          .resume(isolateId, step: step, frameIndex: frameIndex);
-      emitEvent(DwdsEvent('RESUME', {
-        'step': step,
-        'elapsedMilliseconds': stopwatch.elapsedMilliseconds,
-      }));
-      return result;
+      return captureElapsedTime(() async {
+        await isInitialized;
+        return await (await _debugger)
+            .resume(isolateId, step: step, frameIndex: frameIndex);
+      }, (result) => DwdsEvent.resume(step));
     } else {
       _inspector.appConnection.runMain();
       return Success();

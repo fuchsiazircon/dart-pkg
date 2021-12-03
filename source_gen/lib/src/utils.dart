@@ -51,7 +51,7 @@ String nameOfPartial(LibraryElement element, AssetId source, AssetId output) {
 
   assert(source.package == output.package);
   final relativeSourceUri =
-      p.url.relative(source.path, from: p.dirname(output.path));
+      p.url.relative(source.path, from: p.url.dirname(output.path));
   return '\'$relativeSourceUri\'';
 }
 
@@ -71,8 +71,8 @@ String suggestLibraryName(AssetId source) {
 /// Returns what 'part "..."' URL is needed to import [output] from [input].
 ///
 /// For example, will return `test_lib.g.dart` for `test_lib.dart`.
-String computePartUrl(AssetId input, AssetId output) =>
-    p.joinAll(p.split(p.relative(output.path, from: input.path)).skip(1));
+String computePartUrl(AssetId input, AssetId output) => p.url.joinAll(
+    p.url.split(p.url.relative(output.path, from: input.path)).skip(1));
 
 /// Returns a URL representing [element].
 String urlOfElement(Element element) => element.kind == ElementKind.DYNAMIC
@@ -106,7 +106,7 @@ Uri normalizeDartUrl(Uri url) => url.pathSegments.isNotEmpty
     : url;
 
 Uri fileToAssetUrl(Uri url) {
-  if (!p.isWithin(p.current, url.path)) return url;
+  if (!p.isWithin(p.url.current, url.path)) return url;
   return Uri(
       scheme: 'asset', path: p.join(rootPackageName, p.relative(url.path)));
 }
@@ -158,3 +158,44 @@ final String rootPackageName = () {
   }
   return name;
 }();
+
+/// Returns a valid buildExtensions map created from [optionsMap] or
+/// returns [defaultExtensions] if no 'build_extensions' key exists.
+///
+/// Modifies [optionsMap] by removing the `build_extensions` key from it, if
+/// present.
+Map<String, List<String>> validatedBuildExtensionsFrom(
+    Map<String, dynamic>? optionsMap,
+    Map<String, List<String>> defaultExtensions) {
+  final extensionsOption = optionsMap?.remove('build_extensions');
+  if (extensionsOption == null) return defaultExtensions;
+
+  if (extensionsOption is! Map) {
+    throw ArgumentError(
+        'Configured build_extensions should be a map from inputs to outputs.');
+  }
+
+  final result = <String, List<String>>{};
+
+  for (final entry in extensionsOption.entries) {
+    final input = entry.key;
+    if (input is! String || !input.endsWith('.dart')) {
+      throw ArgumentError('Invalid key in build_extensions option: `$input` '
+          'should be a string ending with `.dart`');
+    }
+
+    final output = entry.value;
+    if (output is! String || !output.endsWith('.dart')) {
+      throw ArgumentError('Invalid output extension `$output`. It should be a '
+          'string ending with `.dart`');
+    }
+
+    result[input] = [output];
+  }
+
+  if (result.isEmpty) {
+    throw ArgumentError('Configured build_extensions must not be empty.');
+  }
+
+  return result;
+}

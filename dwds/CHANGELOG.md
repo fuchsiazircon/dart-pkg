@@ -1,3 +1,40 @@
+## 11.4.0
+
+- Fix duplicated scripts returned by `VmService.getScripts` API.
+- Handle and log http request serving errors.
+- Encode extension url asynchronously.
+- Use default constant port for debug service.
+  - If we fail binding to the port, fall back to previous strategy
+    of finding unbound ports.
+- Add metrics measuring
+  - DevTools Initial Page Load time
+  - Various VM API
+  - Hot restart
+  - Http request handling exceptions
+- Only return scripts included in the library with Library object.
+- Add `ext.dwds.sendEvent` service extension to dwds so other tools
+  can send events to the debugger.
+  Event format:
+  ```
+  {
+    'type': '<event type>',
+    'payload': {
+      'screen: '<screen name>',
+      'action: '<action name>'
+    }
+  }
+  ```
+  Currently supported event values:
+  ```
+  {
+    'type: 'DevtoolsEvent',
+    'payload': {
+      'screen': 'debugger',
+      'action': 'pageReady'
+    }
+  }
+  ```
+
 ## 11.3.0
 
 - Update SDK constraint to `>=2.14.0 <3.0.0`

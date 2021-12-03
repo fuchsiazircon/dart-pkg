@@ -1,3 +1,44 @@
+## 0.4.9
+
+* Wait for paused VM platform isolates before shutdown.
+
+## 0.4.8
+
+* Add logging about enabling stack trace chaining to the compact and expanded
+  reporters (moved from the invoker). This will now only be logged once after
+  all tests have ran.
+
+## 0.4.7
+
+* Fix parsing of file paths into a URI on windows.
+
+## 0.4.6
+
+* Support query parameters `name`, `full-name`, `line`, and `col` on test paths,
+  which will apply the filters to only those test suites.
+  * All specified filters must match for a test to run.
+  * Global filters (ie: `--name`) are also still respected and must match.
+  * The `line` and `col` will match if any frame from the test trace matches
+    (the test trace is the current stack trace where `test` is invoked).
+* Support the latest `test_api`.
+
+## 0.4.5
+
+* Use newer analyzer APIs.
+
+## 0.4.4
+
+* Support the latest `test_api`.
+
+## 0.4.3
+
+* Add an option to disallow duplicate test or group names in `directRunTests`.
+* Add configuration to disallow duplicate test and group names by default. See
+  the [docs][allow_duplicate_test_names] for more information.
+* Remove dependency on pedantic.
+
+[allow_duplicate_test_names]: https://github.com/dart-lang/test/blob/master/pkgs/test/doc/configuration.md#allow_duplicate_test_names
+
 ## 0.4.2
 
 * Re-use the cached dill file from previous runs on subsequent runs.

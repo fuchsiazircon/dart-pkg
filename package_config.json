@@ -9,7 +9,7 @@
       "rootUri": "./_fe_analyzer_shared/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "analyzer",
       "packageUri": "lib/",
       "rootUri": "./analyzer/"
@@ -45,7 +45,7 @@
       "rootUri": "./browser_launcher/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "build",
       "packageUri": "lib/",
       "rootUri": "./build/"
@@ -231,7 +231,7 @@
       "rootUri": "./frontend_server_client/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "glob",
       "packageUri": "lib/",
       "rootUri": "./glob/"
@@ -249,7 +249,7 @@
       "rootUri": "./html_unescape/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "http",
       "packageUri": "lib/",
       "rootUri": "./http/"
@@ -435,7 +435,7 @@
       "rootUri": "./pool/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "process",
       "packageUri": "lib/",
       "rootUri": "./process/"
@@ -483,7 +483,7 @@
       "rootUri": "./shelf_packages_handler/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "shelf_proxy",
       "packageUri": "lib/",
       "rootUri": "./shelf_proxy/"
@@ -567,7 +567,7 @@
       "rootUri": "./term_glyph/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "test",
       "packageUri": "lib/",
       "rootUri": "./test/"
@@ -579,7 +579,7 @@
       "rootUri": "./test_api/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "test_core",
       "packageUri": "lib/",
       "rootUri": "./test_core/"
@@ -615,7 +615,7 @@
       "rootUri": "./uuid/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "vector_math",
       "packageUri": "lib/",
       "rootUri": "./vector_math/"
@@ -633,7 +633,7 @@
       "rootUri": "./vm_snapshot_analysis/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "watcher",
       "packageUri": "lib/",
       "rootUri": "./watcher/"

@@ -40,6 +40,7 @@ class OverlayResourceProvider implements ResourceProvider {
   Folder getFolder(String path) =>
       _OverlayFolder(this, baseProvider.getFolder(path));
 
+  @Deprecated('Not used by clients')
   @override
   Future<List<int>> getModificationTimes(List<Source> sources) async {
     return sources.map((source) {
@@ -188,7 +189,7 @@ class _OverlayFile extends _OverlayResource implements File {
   }
 
   @override
-  List<int> readAsBytesSync() {
+  Uint8List readAsBytesSync() {
     String? content = provider._getOverlayContent(path);
     if (content != null) {
       return utf8.encode(content) as Uint8List;

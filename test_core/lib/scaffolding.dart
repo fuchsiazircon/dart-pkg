@@ -38,8 +38,8 @@ Declarer? _globalDeclarer;
 /// Gets the declarer for the current scope.
 ///
 /// When using the runner, this returns the [Zone]-scoped declarer that's set by
-/// [IsolateListener] or [IframeListener]. If the test file is run directly,
-/// this returns [_globalDeclarer] (and sets it up on the first call).
+/// [RemoteListener]. If the test file is run directly, this returns
+/// [_globalDeclarer] (and sets it up on the first call).
 Declarer get _declarer {
   var declarer = Declarer.current;
   if (declarer != null) return declarer;
@@ -137,7 +137,7 @@ void test(description, dynamic Function() body,
     tags,
     Map<String, dynamic>? onPlatform,
     int? retry,
-    @deprecated bool solo = false}) {
+    @Deprecated('Debug only') bool solo = false}) {
   _declarer.test(description.toString(), body,
       testOn: testOn,
       timeout: timeout,
@@ -215,7 +215,7 @@ void group(description, dynamic Function() body,
     tags,
     Map<String, dynamic>? onPlatform,
     int? retry,
-    @deprecated bool solo = false}) {
+    @Deprecated('Debug only') bool solo = false}) {
   _declarer.group(description.toString(), body,
       testOn: testOn,
       timeout: timeout,

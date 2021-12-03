@@ -4,11 +4,16 @@
 
 // @dart = 2.9
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:http_multi_server/http_multi_server.dart';
+import 'package:shelf/shelf.dart';
+import 'package:shelf/shelf_io.dart';
+import 'package:stack_trace/stack_trace.dart';
 import 'package:vm_service/vm_service.dart';
-import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
+import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart'
+    as wip;
 
 import '../../dwds.dart' show ChromeDebugException;
 
@@ -52,27 +57,40 @@ Future<int> findUnusedPort() async {
 ///
 /// Retries a few times to recover from errors due to
 /// another thread or process opening the same port.
+/// Starts by trying to bind to [port] if specified.
 Future<HttpServer> startHttpServer(String hostname, {int port}) async {
   HttpServer httpServer;
   var retries = 5;
   var i = 0;
+  port = port ?? await findUnusedPort();
   while (i < retries) {
     i++;
     try {
-      httpServer =
-          await HttpMultiServer.bind(hostname, port ?? await findUnusedPort());
+      httpServer = await HttpMultiServer.bind(hostname, port);
     } on SocketException {
       if (i == retries) rethrow;
     }
     if (httpServer != null || i == retries) return httpServer;
+    port = await findUnusedPort();
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
   return httpServer;
 }
 
-/// Throws an [ExceptionDetails] object if `exceptionDetails` is present on the
+/// Handles [requests] using [handler].
+///
+/// Captures all sync and async stack error traces and passes
+/// them to the [onError] handler.
+void serveHttpRequests(Stream<HttpRequest> requests, Handler handler,
+    void Function(Object, StackTrace) onError) {
+  return Chain.capture(() {
+    serveRequests(requests, handler);
+  }, onError: onError);
+}
+
+/// Throws an [wip.ExceptionDetails] object if `exceptionDetails` is present on the
 /// result.
-void handleErrorIfPresent(WipResponse response,
+void handleErrorIfPresent(wip.WipResponse response,
     {String evalContents, Object additionalDetails}) {
   if (response == null) return;
   if (response.result.containsKey('exceptionDetails')) {

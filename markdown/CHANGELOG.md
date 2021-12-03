@@ -1,3 +1,10 @@
+## 4.0.1
+
+* Export `src/emojis.dart` in public API.
+* Update version of example page.
+* Internal: enforce lint rules found in the lints package.
+* Bump io dependency to `^1.0.0`.
+
 ## 4.0.0
 
 * Stable null safety release.

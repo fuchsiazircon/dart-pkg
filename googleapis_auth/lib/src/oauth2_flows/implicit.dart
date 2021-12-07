@@ -2,21 +2,21 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library googleapis_auth.implicit_gapi_flow;
-
-import "dart:async";
+import 'dart:async';
 import 'dart:html' as html;
-import "dart:js" as js;
+import 'dart:js' as js;
 
-import '../../auth.dart';
-import '../utils.dart';
+import '../access_credentials.dart';
+import '../access_token.dart';
+import '../exceptions.dart';
+import '../response_type.dart';
 
 // This will be overridden by tests.
 String gapiUrl = 'https://apis.google.com/js/client.js';
 
 // According to the CSP3 spec a nonce must be a valid base64 string.
 // https://w3c.github.io/webappsec-csp/#grammardef-base64-value
-final _noncePattern = new RegExp('^[\\w+\/_-]+[=]{0,2}\$');
+final _noncePattern = RegExp('^[\\w+\/_-]+[=]{0,2}\$');
 
 /// This class performs the implicit browser-based oauth2 flow.
 ///
@@ -38,10 +38,11 @@ final _noncePattern = new RegExp('^[\\w+\/_-]+[=]{0,2}\$');
 ///      => Completes with a tuple [AccessCredentials cred, String authCode]
 ///         or an Exception.
 class ImplicitFlow {
-  static const CallbackTimeout = const Duration(seconds: 20);
+  static const callbackTimeout = Duration(seconds: 20);
 
   final String _clientId;
   final List<String> _scopes;
+  final bool _enableDebugLogs;
 
   /// The pending result of an earlier call to [initialize], if any.
   ///
@@ -49,75 +50,76 @@ class ImplicitFlow {
   /// but the gapi JS library should only ever be loaded once. If
   /// it's called again while a previous initialization is still pending,
   /// this will be returned.
-  static Future<void> _pendingInitialization;
+  static Future<void>? _pendingInitialization;
 
-  ImplicitFlow(this._clientId, this._scopes);
+  ImplicitFlow(this._clientId, this._scopes, this._enableDebugLogs);
 
   /// Readies the flow for calls to [login] by loading the 'gapi'
   /// JavaScript library, or returning the [Future] of a pending
   /// initialization if any object has called this method already.
   Future<void> initialize() {
     if (_pendingInitialization != null) {
-      return _pendingInitialization;
+      return _pendingInitialization!;
     }
 
-    var completer = new Completer();
+    final completer = Completer();
 
-    var timeout = new Timer(CallbackTimeout, () {
+    final timeout = Timer(callbackTimeout, () {
       _pendingInitialization = null;
-      completer.completeError(new Exception(
-          'Timed out while waiting for the gapi.auth library to load.'));
+      completer.completeError(
+        Exception(
+          'Timed out while waiting for the gapi.auth library to load.',
+        ),
+      );
     });
 
     js.context['dartGapiLoaded'] = () {
+      if (_enableDebugLogs) _gapiAuth2.callMethod('enableDebugLogs', [true]);
       timeout.cancel();
-      try {
-        var gapi = js.context['gapi']['auth'];
-        try {
-          gapi.callMethod('init', [
-            () {
-              completer.complete();
-            }
-          ]);
-        } on NoSuchMethodError {
-          throw new StateError('gapi.auth not loaded.');
-        }
-      } catch (error, stack) {
-        _pendingInitialization = null;
-        if (!completer.isCompleted) {
-          completer.completeError(error, stack);
-        }
-      }
+      completer.complete();
     };
 
-    var script = _createScript();
-    script.src = '${gapiUrl}?onload=dartGapiLoaded';
+    final script = _createScript();
+    script.src = '$gapiUrl?onload=dartGapiLoaded';
     script.onError.first.then((errorEvent) {
       timeout.cancel();
       _pendingInitialization = null;
       if (!completer.isCompleted) {
         // script loading errors can still happen after timeouts
-        completer.completeError(new Exception('Failed to load gapi library.'));
+        completer.completeError(StateError('Failed to load gapi library.'));
       }
     });
-    html.document.body.append(script);
+    html.document.body!.append(script);
 
     _pendingInitialization = completer.future;
     return completer.future;
   }
 
-  Future<LoginResult> loginHybrid(
-          {bool force: false, bool immediate: false, String loginHint}) =>
-      _login(force, immediate, true, loginHint, null);
+  Future<LoginResult> loginHybrid({
+    String? prompt,
+    String? loginHint,
+    String? hostedDomain,
+  }) =>
+      _login(
+        prompt: prompt,
+        responseTypes: [ResponseType.code, ResponseType.token],
+        loginHint: loginHint,
+        hostedDomain: hostedDomain,
+      );
 
-  Future<AccessCredentials> login(
-      {bool force: false,
-      bool immediate: false,
-      String loginHint,
-      List<ResponseType> responseTypes}) async {
-    return (await _login(force, immediate, false, loginHint, responseTypes))
-        .credential;
-  }
+  Future<AccessCredentials> login({
+    String? prompt,
+    String? loginHint,
+    List<ResponseType>? responseTypes,
+    String? hostedDomain,
+  }) async =>
+      (await _login(
+        prompt: prompt,
+        loginHint: loginHint,
+        responseTypes: responseTypes,
+        hostedDomain: hostedDomain,
+      ))
+          .credential;
 
   // Completes with either credentials or a tuple of credentials and authCode.
   //  hybrid  =>  [AccessCredentials credentials, String authCode]
@@ -125,132 +127,139 @@ class ImplicitFlow {
   //
   // Alternatively, the response types can be set directly if `hybrid` is not
   // set to `true`.
-  Future<LoginResult> _login(bool force, bool immediate, bool hybrid,
-      String loginHint, List<ResponseType> responseTypes) {
-    assert(hybrid != true || responseTypes?.isNotEmpty != true);
+  Future<LoginResult> _login({
+    required String? prompt,
+    required String? hostedDomain,
+    required String? loginHint,
+    required List<ResponseType>? responseTypes,
+  }) {
+    final completer = Completer<LoginResult>();
 
-    var completer = new Completer<LoginResult>();
-
-    var gapi = js.context['gapi']['auth'];
-
-    var json = {
+    // https://developers.google.com/identity/sign-in/web/reference#gapiauth2authorizeconfig
+    final json = {
       'client_id': _clientId,
-      'immediate': immediate,
-      'approval_prompt': force ? 'force' : 'auto',
-      'response_type': responseTypes?.isNotEmpty == true
-          ? responseTypes
-              .map((responseType) => _responseTypeToString(responseType))
-              .join(' ')
-          : hybrid
-              ? 'code token'
-              : 'token',
       'scope': _scopes.join(' '),
-      'access_type': hybrid ? 'offline' : 'online',
+      'response_type': responseTypes == null || responseTypes.isEmpty
+          ? 'token'
+          : responseTypes.map(_responseTypeToString).join(' '),
+      if (prompt != null) 'prompt': prompt,
+      // cookie_policy – missing
+      if (hostedDomain != null) 'hosted_domain': hostedDomain,
+      if (loginHint != null) 'login_hint': loginHint,
+      // include_granted_scopes - missing
     };
 
-    if (loginHint != null) {
-      json['login_hint'] = loginHint;
-    }
-
-    gapi.callMethod('authorize', [
-      new js.JsObject.jsify(json),
-      (jsTokenObject) {
-        var tokenType = jsTokenObject['token_type'];
-        var token = jsTokenObject['access_token'];
-        var expiresInRaw = jsTokenObject['expires_in'];
-        var code = jsTokenObject['code'];
-        var error = jsTokenObject['error'];
-        var idToken = jsTokenObject['id_token'];
-
-        var expiresIn;
-        if (expiresInRaw is String) {
-          expiresIn = int.parse(expiresInRaw);
-        }
-        if (error != null) {
-          completer.completeError(
-              new UserConsentException('Failed to get user consent: $error.'));
-        } else if (token == null ||
-            expiresIn is! int ||
-            tokenType != 'Bearer') {
-          completer.completeError(new Exception(
-              'Failed to obtain user consent. Invalid server response.'));
-        } else if (responseTypes?.contains(ResponseType.idToken) == true &&
-            idToken?.isNotEmpty != true) {
-          completer.completeError(
-              new Exception('Expected to get id_token, but did not.'));
-        } else {
-          var accessToken =
-              new AccessToken('Bearer', token, expiryDate(expiresIn));
-          var credentials = new AccessCredentials(accessToken, null, _scopes,
-              idToken: idToken);
-
-          if (hybrid) {
-            if (code == null) {
-              completer.completeError(new Exception('Expected to get auth code '
-                  'from server in hybrid flow, but did not.'));
-              return;
-            }
-            completer.complete(new LoginResult(credentials, code: code));
-          } else {
-            completer.complete(new LoginResult(credentials));
-          }
+    _gapiAuth2.callMethod('authorize', [
+      js.JsObject.jsify(json),
+      (js.JsObject jsTokenObject) {
+        try {
+          final result = _processToken(jsTokenObject, responseTypes);
+          completer.complete(result);
+        } catch (e, stack) {
+          html.window.console.error(jsTokenObject);
+          completer.completeError(e, stack);
         }
       }
     ]);
 
     return completer.future;
   }
+
+  LoginResult _processToken(
+    js.JsObject jsTokenObject,
+    List<ResponseType>? responseTypes,
+  ) {
+    final error = jsTokenObject['error'];
+
+    if (error != null) {
+      final details = jsTokenObject['details'] as String?;
+      throw UserConsentException(
+        'Failed to get user consent: $error.',
+        details: details,
+      );
+    }
+
+    final tokenType = jsTokenObject['token_type'];
+    final token = jsTokenObject['access_token'] as String?;
+
+    if (token == null || tokenType != 'Bearer') {
+      throw Exception(
+        'Failed to obtain user consent. Invalid server response.',
+      );
+    }
+
+    final idToken = jsTokenObject['id_token'] as String?;
+
+    if (responseTypes?.contains(ResponseType.idToken) == true &&
+        idToken?.isNotEmpty != true) {
+      throw Exception('Expected to get id_token, but did not.');
+    }
+
+    List<String>? scopes;
+    final scopeString = jsTokenObject['scope'];
+    if (scopeString is String) {
+      scopes = scopeString.split(' ');
+    }
+
+    final expiresAt = jsTokenObject['expires_at'] as int;
+    final expiresAtDate =
+        DateTime.fromMillisecondsSinceEpoch(expiresAt).toUtc();
+
+    final accessToken = AccessToken('Bearer', token, expiresAtDate);
+    final credentials = AccessCredentials(
+      accessToken,
+      null,
+      scopes ?? _scopes,
+      idToken: idToken,
+    );
+
+    String? code;
+    if (responseTypes?.contains(ResponseType.code) == true) {
+      code = jsTokenObject['code'] as String?;
+
+      if (code == null) {
+        throw Exception(
+          'Expected to get auth code from server in hybrid flow, but did not.',
+        );
+      }
+    }
+    return LoginResult(credentials, code: code);
+  }
 }
 
 class LoginResult {
   final AccessCredentials credential;
-  final String code;
+  final String? code;
 
   LoginResult(this.credential, {this.code});
 }
 
 /// Convert [responseType] to string value expected by `gapi.auth.authorize`.
 String _responseTypeToString(ResponseType responseType) {
-  String result;
-
   switch (responseType) {
     case ResponseType.code:
-      result = 'code';
-      break;
-
+      return 'code';
     case ResponseType.idToken:
-      result = 'id_token';
-      break;
-
+      return 'id_token';
     case ResponseType.permission:
-      result = 'permission';
-      break;
-
+      return 'permission';
     case ResponseType.token:
-      result = 'token';
-      break;
-
-    default:
-      throw ArgumentError('Unknown response type: $responseType');
+      return 'token';
   }
-
-  return result;
 }
 
 /// Creates a script that will run properly when strict CSP is enforced.
 ///
 /// More specifically, the script has the correct `nonce` value set.
-final _ScriptFactory _createScript = (() {
+final html.ScriptElement Function() _createScript = (() {
   final nonce = _getNonce();
-  if (nonce == null) return () => new html.ScriptElement();
+  if (nonce == null) return () => html.ScriptElement();
 
-  return () => new html.ScriptElement()..nonce = nonce;
+  return () => html.ScriptElement()..nonce = nonce;
 })();
 
-typedef html.ScriptElement _ScriptFactory();
-
 /// Returns CSP nonce, if set for any script tag.
-String _getNonce({html.Window window}) {
+String? _getNonce({html.Window? window}) {
   final currentWindow = window ?? html.window;
   final elements = currentWindow.document.querySelectorAll('script');
   for (final element in elements) {
@@ -262,3 +271,6 @@ String _getNonce({html.Window window}) {
   }
   return null;
 }
+
+js.JsObject get _gapiAuth2 =>
+    (js.context['gapi'] as js.JsObject)['auth2'] as js.JsObject;

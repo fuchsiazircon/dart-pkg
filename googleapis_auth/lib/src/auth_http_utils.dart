@@ -2,39 +2,45 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library googleapis_auth;
-
 import 'dart:async';
 
 import 'package:http/http.dart';
 
-import '../auth.dart';
+import 'access_credentials.dart';
+import 'auth_client.dart';
+import 'auth_functions.dart';
+import 'client_id.dart';
+import 'exceptions.dart';
 import 'http_client_base.dart';
 
 /// Will close the underlying `http.Client` depending on a constructor argument.
 class AuthenticatedClient extends DelegatingClient implements AuthClient {
+  @override
   final AccessCredentials credentials;
-  final String quotaProject;
+  final String? quotaProject;
 
   AuthenticatedClient(Client client, this.credentials, {this.quotaProject})
       : super(client, closeUnderlyingClient: false);
 
+  @override
   Future<StreamedResponse> send(BaseRequest request) async {
     // Make new request object and perform the authenticated request.
-    var modifiedRequest =
-        new RequestImpl(request.method, request.url, request.finalize());
+    final modifiedRequest =
+        RequestImpl(request.method, request.url, request.finalize());
     modifiedRequest.headers.addAll(request.headers);
     modifiedRequest.headers['Authorization'] =
         'Bearer ${credentials.accessToken.data}';
     if (quotaProject != null) {
-      modifiedRequest.headers['X-Goog-User-Project'] = quotaProject;
+      modifiedRequest.headers['X-Goog-User-Project'] = quotaProject!;
     }
-    var response = await baseClient.send(modifiedRequest);
-    var wwwAuthenticate = response.headers['www-authenticate'];
+    final response = await baseClient.send(modifiedRequest);
+    final wwwAuthenticate = response.headers['www-authenticate'];
     if (wwwAuthenticate != null) {
       await response.stream.drain();
-      throw new AccessDeniedException('Access was denied '
-          '(www-authenticate header was: $wwwAuthenticate).');
+      throw AccessDeniedException(
+        'Access was denied '
+        '(www-authenticate header was: $wwwAuthenticate).',
+      );
     }
     return response;
   }
@@ -52,12 +58,14 @@ class ApiKeyClient extends DelegatingClient {
       : _encodedApiKey = Uri.encodeQueryComponent(apiKey),
         super(client, closeUnderlyingClient: true);
 
-  Future<StreamedResponse> send(BaseRequest request) {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) async {
     var url = request.url;
     if (url.queryParameters.containsKey('key')) {
-      return new Future.error(new Exception(
-          'Tried to make a HTTP request which has already a "key" query '
-          'parameter. Adding the API key would override that existing value.'));
+      throw ArgumentError(
+        'Tried to make a HTTP request which has already a "key" query '
+        'parameter. Adding the API key would override that existing value.',
+      );
     }
 
     if (url.query == '') {
@@ -66,9 +74,8 @@ class ApiKeyClient extends DelegatingClient {
       url = url.replace(query: '${url.query}&key=$_encodedApiKey');
     }
 
-    var modifiedRequest =
-        new RequestImpl(request.method, url, request.finalize());
-    modifiedRequest.headers.addAll(request.headers);
+    final modifiedRequest = RequestImpl(request.method, url, request.finalize())
+      ..headers.addAll(request.headers);
     return baseClient.send(modifiedRequest);
   }
 }
@@ -76,15 +83,20 @@ class ApiKeyClient extends DelegatingClient {
 /// Will close the underlying `http.Client` depending on a constructor argument.
 class AutoRefreshingClient extends AutoRefreshDelegatingClient {
   final ClientId clientId;
-  final String quotaProject;
+  final String? quotaProject;
+  @override
   AccessCredentials credentials;
-  Client authClient;
+  late Client authClient;
 
-  AutoRefreshingClient(Client client, this.clientId, this.credentials,
-      {bool closeUnderlyingClient: false, this.quotaProject})
-      : super(client, closeUnderlyingClient: closeUnderlyingClient) {
-    assert(credentials.accessToken.type == 'Bearer');
-    assert(credentials.refreshToken != null);
+  AutoRefreshingClient(
+    Client client,
+    this.clientId,
+    this.credentials, {
+    bool closeUnderlyingClient = true,
+    this.quotaProject,
+  })  : assert(credentials.accessToken.type == 'Bearer'),
+        assert(credentials.refreshToken != null),
+        super(client, closeUnderlyingClient: closeUnderlyingClient) {
     authClient = AuthenticatedClient(
       baseClient,
       credentials,
@@ -92,13 +104,14 @@ class AutoRefreshingClient extends AutoRefreshDelegatingClient {
     );
   }
 
+  @override
   Future<StreamedResponse> send(BaseRequest request) async {
     if (!credentials.accessToken.hasExpired) {
       // TODO: Can this return a "access token expired" message?
       // If so, we should handle it.
       return authClient.send(request);
     } else {
-      var cred = await refreshCredentials(clientId, credentials, baseClient);
+      final cred = await refreshCredentials(clientId, credentials, baseClient);
       notifyAboutNewCredentials(cred);
       credentials = cred;
       authClient = AuthenticatedClient(
@@ -114,11 +127,14 @@ class AutoRefreshingClient extends AutoRefreshDelegatingClient {
 abstract class AutoRefreshDelegatingClient extends DelegatingClient
     implements AutoRefreshingAuthClient {
   final StreamController<AccessCredentials> _credentialStreamController =
-      new StreamController.broadcast(sync: true);
+      StreamController.broadcast(sync: true);
 
-  AutoRefreshDelegatingClient(Client client, {bool closeUnderlyingClient: true})
-      : super(client, closeUnderlyingClient: closeUnderlyingClient);
+  AutoRefreshDelegatingClient(
+    Client client, {
+    bool closeUnderlyingClient = true,
+  }) : super(client, closeUnderlyingClient: closeUnderlyingClient);
 
+  @override
   Stream<AccessCredentials> get credentialUpdates =>
       _credentialStreamController.stream;
 
@@ -126,6 +142,7 @@ abstract class AutoRefreshDelegatingClient extends DelegatingClient
     _credentialStreamController.add(credentials);
   }
 
+  @override
   void close() {
     _credentialStreamController.close();
     super.close();

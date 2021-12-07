@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library googleapis_auth.rsa_sign;
-
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -19,7 +17,7 @@ class RS256Signer {
   // NIST sha-256 OID (2 16 840 1 101 3 4 2 1)
   // See a reference for the encoding here:
   // http://msdn.microsoft.com/en-us/library/bb540809%28v=vs.85%29.aspx
-  static const _RSA_SHA256_ALGORITHM_IDENTIFIER = const [
+  static const _rsaSha256AlgorithmIdentifier = [
     0x06,
     0x09,
     0x60,
@@ -38,11 +36,11 @@ class RS256Signer {
   RS256Signer(this._rsaKey);
 
   List<int> sign(List<int> bytes) {
-    var digest = _digestInfo(sha256.convert(bytes).bytes);
-    var modulusLen = (_rsaKey.bitLength + 7) ~/ 8;
+    final digest = _digestInfo(sha256.convert(bytes).bytes);
+    final modulusLen = (_rsaKey.bitLength + 7) ~/ 8;
 
-    var block = new Uint8List(modulusLen);
-    var padLength = block.length - digest.length - 3;
+    final block = Uint8List(modulusLen);
+    final padLength = block.length - digest.length - 3;
     block[0] = 0x00;
     block[1] = 0x01;
     block.fillRange(2, 2 + padLength, 0xFF);
@@ -57,22 +55,23 @@ class RS256Signer {
     //     digest OCTET STRING
     // }
     var offset = 0;
-    var digestInfo = new Uint8List(
-        2 + 2 + _RSA_SHA256_ALGORITHM_IDENTIFIER.length + 2 + 2 + hash.length);
+    final digestInfo = Uint8List(
+      2 + 2 + _rsaSha256AlgorithmIdentifier.length + 2 + 2 + hash.length,
+    );
     {
       // DigestInfo
-      digestInfo[offset++] = ASN1Parser.SEQUENCE_TAG;
+      digestInfo[offset++] = ASN1Parser.sequenceTag;
       digestInfo[offset++] = digestInfo.length - 2;
       {
         // AlgorithmIdentifier.
-        digestInfo[offset++] = ASN1Parser.SEQUENCE_TAG;
-        digestInfo[offset++] = _RSA_SHA256_ALGORITHM_IDENTIFIER.length + 2;
-        digestInfo.setAll(offset, _RSA_SHA256_ALGORITHM_IDENTIFIER);
-        offset += _RSA_SHA256_ALGORITHM_IDENTIFIER.length;
-        digestInfo[offset++] = ASN1Parser.NULL_TAG;
+        digestInfo[offset++] = ASN1Parser.sequenceTag;
+        digestInfo[offset++] = _rsaSha256AlgorithmIdentifier.length + 2;
+        digestInfo.setAll(offset, _rsaSha256AlgorithmIdentifier);
+        offset += _rsaSha256AlgorithmIdentifier.length;
+        digestInfo[offset++] = ASN1Parser.nullTag;
         digestInfo[offset++] = 0;
       }
-      digestInfo[offset++] = ASN1Parser.OCTET_STRING_TAG;
+      digestInfo[offset++] = ASN1Parser.octetStringTag;
       digestInfo[offset++] = hash.length;
       digestInfo.setAll(offset, hash);
     }

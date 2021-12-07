@@ -2,97 +2,72 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library jwt_token_generator;
-
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../auth.dart';
+import '../access_credentials.dart';
 import '../crypto/rsa.dart';
 import '../crypto/rsa_sign.dart';
-import '../http_client_base.dart';
+import '../known_uris.dart';
 import '../utils.dart';
+import 'base_flow.dart';
 
-class JwtFlow {
+class JwtFlow extends BaseFlow {
   // All details are described at:
   // https://developers.google.com/accounts/docs/OAuth2ServiceAccount
   // JSON Web Signature (JWS) requires signing a string with a private key.
 
-  static const GOOGLE_OAUTH2_TOKEN_URL =
-      'https://accounts.google.com/o/oauth2/token';
-
   final String _clientEmail;
   final RS256Signer _signer;
   final List<String> _scopes;
-  final String _user;
+  final String? _user;
   final http.Client _client;
 
-  JwtFlow(this._clientEmail, RSAPrivateKey key, this._user, this._scopes,
-      this._client)
-      : _signer = new RS256Signer(key);
+  JwtFlow(
+    this._clientEmail,
+    RSAPrivateKey key,
+    this._user,
+    this._scopes,
+    this._client,
+  ) : _signer = RS256Signer(key);
 
+  @override
   Future<AccessCredentials> run() async {
-    int timestamp = new DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000 -
-        MAX_EXPECTED_TIMEDIFF_IN_SECONDS;
+    final timestamp = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000 -
+        maxExpectedTimeDiffInSeconds;
 
-    jwtHeader() => {"alg": "RS256", "typ": "JWT"};
+    final jwtHeader = {'alg': 'RS256', 'typ': 'JWT'};
+    final jwtHeaderBase64 = _base64url(ascii.encode(jsonEncode(jwtHeader)));
 
-    jwtClaimSet() {
-      var claimSet = {
-        'iss': _clientEmail,
-        'scope': _scopes.join(' '),
-        'aud': GOOGLE_OAUTH2_TOKEN_URL,
-        'exp': timestamp + 3600,
-        'iat': timestamp,
-      };
-      if (_user != null) claimSet['sub'] = _user;
-      return claimSet;
-    }
+    final jwtClaimSet = {
+      'iss': _clientEmail,
+      'scope': _scopes.join(' '),
+      'aud': googleOauth2TokenEndpoint.toString(),
+      'exp': timestamp + 3600,
+      'iat': timestamp,
+      if (_user != null) 'sub': _user!,
+    };
+    final jwtClaimSetBase64 = _base64url(utf8.encode(jsonEncode(jwtClaimSet)));
 
-    var jwtHeaderBase64 = _base64url(ascii.encode(jsonEncode(jwtHeader())));
-    var jwtClaimSetBase64 = _base64url(utf8.encode(jsonEncode(jwtClaimSet())));
-    var jwtSignatureInput = '$jwtHeaderBase64.$jwtClaimSetBase64';
-    var jwtSignatureInputInBytes = ascii.encode(jwtSignatureInput);
+    final jwtSignatureInput = '$jwtHeaderBase64.$jwtClaimSetBase64';
+    final jwtSignatureInputInBytes = ascii.encode(jwtSignatureInput);
 
-    var signature = _signer.sign(jwtSignatureInputInBytes);
-    var jwt = "$jwtSignatureInput.${_base64url(signature)}";
+    final signature = _signer.sign(jwtSignatureInputInBytes);
+    final jwt = '$jwtSignatureInput.${_base64url(signature)}';
 
-    var uri = 'urn:ietf:params:oauth:grant-type:jwt-bearer';
-    var requestParameters = 'grant_type=${Uri.encodeComponent(uri)}&'
-        'assertion=${Uri.encodeComponent(jwt)}';
-
-    var body = new Stream<List<int>>.fromIterable(
-        <List<int>>[utf8.encode(requestParameters)]);
-    var request =
-        new RequestImpl('POST', Uri.parse(GOOGLE_OAUTH2_TOKEN_URL), body);
-    request.headers['content-type'] = CONTENT_TYPE_URLENCODED;
-
-    var httpResponse = await _client.send(request);
-    var object = await httpResponse.stream
-        .transform(utf8.decoder)
-        .transform(json.decoder)
-        .first;
-    Map response = object as Map;
-    var tokenType = response['token_type'];
-    var token = response['access_token'];
-    var expiresIn = response['expires_in'];
-    var error = response['error'];
-
-    if (httpResponse.statusCode != 200 && error != null) {
-      throw new Exception('Unable to obtain credentials. Error: $error.');
-    }
-
-    if (tokenType != 'Bearer' || token == null || expiresIn is! int) {
-      throw new Exception(
-          'Unable to obtain credentials. Invalid response from server.');
-    }
-    var accessToken = new AccessToken(tokenType, token, expiryDate(expiresIn));
-    return new AccessCredentials(accessToken, null, _scopes);
-  }
-
-  String _base64url(List<int> bytes) {
-    return base64Url.encode(bytes).replaceAll('=', '');
+    // https://developers.google.com/identity/protocols/oauth2/service-account#authorizingrequests
+    final response = await _client.oauthTokenRequest({
+      'grant_type': _uri,
+      'assertion': jwt,
+    });
+    final accessToken = parseAccessToken(response);
+    return AccessCredentials(accessToken, null, _scopes);
   }
 }
+
+const _uri = 'urn:ietf:params:oauth:grant-type:jwt-bearer';
+
+String _base64url(List<int> bytes) =>
+    base64Url.encode(bytes).replaceAll('=', '');

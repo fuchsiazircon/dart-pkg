@@ -237,6 +237,18 @@
       "rootUri": "./glob/"
     },
     {
+      "languageVersion": "2.13",
+      "name": "googleapis_auth",
+      "packageUri": "lib/",
+      "rootUri": "./googleapis_auth/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "grpc",
+      "packageUri": "lib/",
+      "rootUri": "./grpc/"
+    },
+    {
       "languageVersion": "2.12",
       "name": "html",
       "packageUri": "lib/",
@@ -253,6 +265,12 @@
       "name": "http",
       "packageUri": "lib/",
       "rootUri": "./http/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "http2",
+      "packageUri": "lib/",
+      "rootUri": "./http2/"
     },
     {
       "languageVersion": "2.12",
@@ -439,6 +457,12 @@
       "name": "process",
       "packageUri": "lib/",
       "rootUri": "./process/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "protobuf",
+      "packageUri": "lib/",
+      "rootUri": "./protobuf/"
     },
     {
       "languageVersion": "2.7",

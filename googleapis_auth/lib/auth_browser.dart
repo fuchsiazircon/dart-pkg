@@ -2,36 +2,18 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library googleapis_auth.auth_browser;
-
 import 'dart:async';
 
 import 'package:http/browser_client.dart';
 import 'package:http/http.dart';
 
-import 'auth.dart';
+import 'src/auth_functions.dart';
 import 'src/auth_http_utils.dart';
 import 'src/http_client_base.dart';
 import 'src/oauth2_flows/implicit.dart';
+import 'src/service_account_credentials.dart';
 
-export 'auth.dart';
-
-/// Obtains a HTTP client which uses the given [apiKey] for making HTTP
-/// requests.
-///
-/// Note that the returned client should *only* be used for making HTTP requests
-/// to Google Services. The [apiKey] should not be disclosed to third parties.
-///
-/// The user is responsible for closing the returned HTTP [Client].
-/// Closing the returned [Client] will not close [baseClient].
-Client clientViaApiKey(String apiKey, {Client baseClient}) {
-  if (baseClient == null) {
-    baseClient = new BrowserClient();
-  } else {
-    baseClient = nonClosingClient(baseClient);
-  }
-  return new ApiKeyClient(baseClient, apiKey);
-}
+export 'googleapis_auth.dart';
 
 /// Will create and complete with a [BrowserOAuth2Flow] object.
 ///
@@ -44,36 +26,46 @@ Client clientViaApiKey(String apiKey, {Client baseClient}) {
 /// If loading or initializing the `gapi` library results in an error, this
 /// future will complete with an error.
 ///
-/// If [baseClient] is not given, one will be automatically created. It will be
-/// used for making authenticated HTTP requests. See [BrowserOAuth2Flow].
+/// {@macro googleapis_auth_clientId_param}
 ///
-/// The [ClientId] can be obtained in the Google Cloud Console.
+/// {@template googleapis_auth_baseClient_param}
+/// If [baseClient] is provided, all HTTP requests will be made with it.
+/// Otherwise, a new [Client] instance will be created.
+/// {@endtemplate}
 ///
-/// The user is responsible for closing the returned [BrowserOAuth2Flow] object.
-/// Closing the returned [BrowserOAuth2Flow] will not close [baseClient]
-/// if one was given.
+/// {@macro googleapis_auth_close_the_client}
+/// {@macro googleapis_auth_not_close_the_baseClient}
 Future<BrowserOAuth2Flow> createImplicitBrowserFlow(
-    ClientId clientId, List<String> scopes,
-    {Client baseClient}) {
-  if (baseClient == null) {
-    baseClient = new RefCountedClient(new BrowserClient(), initialRefCount: 1);
-  } else {
-    baseClient = new RefCountedClient(baseClient, initialRefCount: 2);
-  }
+  ClientId clientId,
+  List<String> scopes, {
+  Client? baseClient,
+  @Deprecated(
+    'Undocumented feature. May help debugging. '
+    'Do not include in production code.',
+  )
+      bool enableDebugLogs = false,
+}) async {
+  final refCountedClient = baseClient == null
+      ? RefCountedClient(BrowserClient())
+      : RefCountedClient(baseClient, initialRefCount: 2);
 
-  var flow = new ImplicitFlow(clientId.identifier, scopes);
-  return flow.initialize().catchError((error, stack) {
-    baseClient.close();
-    return new Future.error(error, stack);
-  }).then((_) => new BrowserOAuth2Flow._(flow, baseClient));
+  final flow = ImplicitFlow(clientId.identifier, scopes, enableDebugLogs);
+
+  try {
+    await flow.initialize();
+  } catch (_) {
+    refCountedClient.close();
+    rethrow;
+  }
+  return BrowserOAuth2Flow._(flow, refCountedClient);
 }
 
 /// Used for obtaining oauth2 access credentials.
 ///
 /// Warning:
 ///
-/// The methods `obtainAccessCredentialsViaUserConsent` and
-/// `clientViaUserConsent` try to open a popup window for the user authorization
+/// The methods [obtainAccessCredentialsViaUserConsent] and
+/// [clientViaUserConsent] try to open a popup window for the user authorization
 /// dialog.
 ///
 /// In order to prevent browsers from blocking the popup window, these
@@ -92,55 +84,68 @@ class BrowserOAuth2Flow {
 
   /// Obtain oauth2 [AccessCredentials].
   ///
+  /// {@template googleapis_auth_force}
+  /// If [force] is `true` this will create a popup window and ask the user to
+  /// grant the application offline access. In case the user is not already
+  /// logged in, they will be presented with an login dialog first.
+  ///
+  /// If [force] is `false` this will only create a popup window if the user
+  /// has not already granted the application access.
+  /// {@endtemplate}
+  ///
+  /// {@template googleapis_auth_immediate}
   /// If [immediate] is `true` there will be no user involvement. If the user
   /// is either not logged in or has not already granted the application access,
   /// a `UserConsentException` will be thrown.
   ///
-  /// If [immediate] is `false` the user might be asked to login (if he is not
+  /// If [immediate] is `false` the user might be asked to login (if not
   /// already logged in) and might get asked to grant the application access
   /// (if the application hasn't been granted access before).
+  /// {@endtemplate}
   ///
-  /// If [force] is `true` this will create a popup window and ask the user to
-  /// grant the application offline access. In case the user is not already
-  /// logged in, he will be presented with an login dialog first.
-  ///
-  /// If [force] is `false` this will only create a popup window if the user
-  /// has not already granted the application access.
-  ///
+  /// {@template googleapis_auth_loginHint}
   /// If [loginHint] is not `null`, it will be passed to the server as a hint
   /// to which user is being signed-in.  This can e.g. be an email or a User ID
   /// which might be used as pre-selection in the sign-in flow.
+  /// {@endtemplate}
+  ///
+  /// {@macro googleapis_auth_hostedDomain_param}
   ///
   /// If [responseTypes] is not `null` or empty, it will be sent to the server
   /// to inform the server of the type of responses to reply with.
   ///
-  /// The returned future will complete with `AccessCredentials` if the user
-  /// has given the application access to it's data. Otherwise the future will
-  /// complete with a `UserConsentException`.
+  /// {@template googleapis_auth_user_consent_return}
+  /// The returned [Future] will complete with [AccessCredentials] if the user
+  /// has given the application access to their data.
+  /// Otherwise, a [UserConsentException] will be thrown.
+  /// {@endtemplate}
   ///
-  /// In case another error occurs the returned future will complete with an
-  /// `Exception`.
-  Future<AccessCredentials> obtainAccessCredentialsViaUserConsent(
-      {bool immediate: false,
-      bool force: false,
-      String loginHint,
-      List<ResponseType> responseTypes}) {
+  /// {@macro googleapis_auth_hostedDomain_param}
+  Future<AccessCredentials> obtainAccessCredentialsViaUserConsent({
+    bool force = false,
+    bool immediate = false,
+    String? loginHint,
+    List<ResponseType>? responseTypes,
+    String? hostedDomain,
+  }) {
     _ensureOpen();
     return _flow.login(
-        force: force,
-        immediate: immediate,
-        loginHint: loginHint,
-        responseTypes: responseTypes);
+      prompt: _promptFromBooleans(force, immediate),
+      loginHint: loginHint,
+      responseTypes: responseTypes,
+      hostedDomain: hostedDomain,
+    );
   }
 
   /// Obtains [AccessCredentials] and returns an authenticated HTTP client.
   ///
-  /// After obtaining access credentials, this function will return an HTTP
-  /// [Client]. HTTP requests made on the returned client will get an
-  /// additional `Authorization` header with the `AccessCredentials` obtained.
-  ///
-  /// In case the `AccessCredentials` expire, it will try to obtain new ones
-  /// without user consent.
+  /// {@template googleapis_auth_returned_auto_refresh_client}
+  /// HTTP requests made on the returned client will get an additional
+  /// `Authorization` header with the [AccessCredentials] obtained.
+  /// Once the [AccessCredentials] expire, it will use it's refresh token
+  /// (if available) to obtain new credentials.
+  /// See [autoRefreshingClient] for more information.
+  /// {@endtemplate}
   ///
   /// See [obtainAccessCredentialsViaUserConsent] for how credentials will be
   /// obtained. Errors from [obtainAccessCredentialsViaUserConsent] will be let
@@ -150,12 +155,24 @@ class BrowserOAuth2Flow {
   /// The returned HTTP client will forward errors from lower levels via it's
   /// `Future<Response>` or it's `Response.read()` stream.
   ///
-  /// The user is responsible for closing the returned HTTP client.
-  Future<AutoRefreshingAuthClient> clientViaUserConsent(
-      {bool immediate: false, String loginHint}) {
-    return obtainAccessCredentialsViaUserConsent(
-            immediate: immediate, loginHint: loginHint)
-        .then(_clientFromCredentials);
+  /// {@macro googleapis_auth_immediate}
+  ///
+  /// {@macro googleapis_auth_close_the_client}
+  ///
+  /// {@macro googleapis_auth_loginHint}
+  ///
+  /// {@macro googleapis_auth_hostedDomain_param}
+  Future<AutoRefreshingAuthClient> clientViaUserConsent({
+    bool immediate = false,
+    String? loginHint,
+    String? hostedDomain,
+  }) async {
+    final credentials = await obtainAccessCredentialsViaUserConsent(
+      immediate: immediate,
+      loginHint: loginHint,
+      hostedDomain: hostedDomain,
+    );
+    return _clientFromCredentials(credentials);
   }
 
   /// Obtains [AccessCredentials] and an authorization code which can be
@@ -168,29 +185,26 @@ class BrowserOAuth2Flow {
   /// credentials to make API calls, but the server may want to have offline
   /// access to user data as well.
   ///
-  /// If [force] is `true` this will create a popup window and ask the user to
-  /// grant the application offline access. In case the user is not already
-  /// logged in, he will be presented with an login dialog first.
+  /// {@macro googleapis_auth_force}
   ///
-  /// If [force] is `false` this will only create a popup window if the user
-  /// has not already granted the application access. Please note that the
-  /// authorization code can only be exchanged for a refresh token if the user
-  /// had to grant access via the popup window. Otherwise the code exchange
-  /// will only give an access token.
+  /// {@macro googleapis_auth_immediate}
   ///
-  /// If [loginHint] is not `null`, it will be passed to the server as a hint
-  /// to which user is being signed-in.  This can e.g. be an email or a User ID
-  /// which might be used as pre-selection in the sign-in flow.
+  /// {@macro googleapis_auth_loginHint}
   ///
-  /// If [immediate] is `true` there will be no user involvement. If the user
-  /// is either not logged in or has not already granted the application access,
-  /// a `UserConsentException` will be thrown.
-  Future<HybridFlowResult> runHybridFlow(
-      {bool force: true, bool immediate: false, String loginHint}) async {
+  /// {@macro googleapis_auth_hostedDomain_param}
+  Future<HybridFlowResult> runHybridFlow({
+    bool force = true,
+    bool immediate = false,
+    String? loginHint,
+    String? hostedDomain,
+  }) async {
     _ensureOpen();
-    var result = await _flow.loginHybrid(
-        force: force, immediate: immediate, loginHint: loginHint);
-    return new HybridFlowResult(this, result.credential, result.code);
+    final result = await _flow.loginHybrid(
+      prompt: _promptFromBooleans(force, immediate),
+      hostedDomain: hostedDomain,
+      loginHint: loginHint,
+    );
+    return HybridFlowResult(this, result.credential, result.code);
   }
 
   /// Will close this [BrowserOAuth2Flow] object and the HTTP [Client] it is
@@ -214,14 +228,14 @@ class BrowserOAuth2Flow {
 
   void _ensureOpen() {
     if (_wasClosed) {
-      throw new StateError('BrowserOAuth2Flow has already been closed.');
+      throw StateError('BrowserOAuth2Flow has already been closed.');
     }
   }
 
   AutoRefreshingAuthClient _clientFromCredentials(AccessCredentials cred) {
     _ensureOpen();
     _client.acquire();
-    return new _AutoRefreshingBrowserClient(_client, cred, _flow);
+    return _AutoRefreshingBrowserClient(_client, cred, _flow);
   }
 }
 
@@ -247,7 +261,7 @@ class HybridFlowResult {
   ///
   /// The auth code can be used to receive permanent access credentials.
   /// This requires a confidential client which can keep a secret.
-  final String authorizationCode;
+  final String? authorizationCode;
 
   HybridFlowResult(this._flow, this.credentials, this.authorizationCode);
 
@@ -258,25 +272,40 @@ class HybridFlowResult {
 }
 
 class _AutoRefreshingBrowserClient extends AutoRefreshDelegatingClient {
+  @override
   AccessCredentials credentials;
-  ImplicitFlow _flow;
+  final ImplicitFlow _flow;
   Client _authClient;
 
   _AutoRefreshingBrowserClient(Client client, this.credentials, this._flow)
-      : super(client) {
-    _authClient = authenticatedClient(baseClient, credentials);
-  }
+      : _authClient = authenticatedClient(client, credentials),
+        super(client);
 
-  Future<StreamedResponse> send(BaseRequest request) {
+  @override
+  Future<StreamedResponse> send(BaseRequest request) async {
     if (!credentials.accessToken.hasExpired) {
       return _authClient.send(request);
-    } else {
-      return _flow.login(immediate: true).then((newCredentials) {
-        credentials = newCredentials;
-        notifyAboutNewCredentials(credentials);
-        _authClient = authenticatedClient(baseClient, credentials);
-        return _authClient.send(request);
-      });
     }
+    credentials = await _flow.login(prompt: 'none');
+    notifyAboutNewCredentials(credentials);
+    _authClient = authenticatedClient(baseClient, credentials);
+    return _authClient.send(request);
   }
+}
+
+String? _promptFromBooleans(bool force, bool immediate) {
+  if (force) {
+    if (immediate) {
+      throw ArgumentError.value(
+        immediate,
+        'immediate',
+        'Cannot be true if `force` is also true.',
+      );
+    }
+    return 'consent';
+  }
+  if (immediate) {
+    return 'none';
+  }
+  return null;
 }

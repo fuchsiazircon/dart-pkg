@@ -5,8 +5,6 @@
 // A small part is based on a JavaScript implementation of RSA by Tom Wu
 // but re-written in dart.
 
-library googleapis_auth.rsa;
-
 import 'dart:typed_data';
 
 /// Represents integers obtained while creating a Public/Private key pair.
@@ -39,9 +37,18 @@ class RSAPrivateKey {
   int get bitLength => n.bitLength;
 
   RSAPrivateKey(
-      this.n, this.e, this.d, this.p, this.q, this.dmp1, this.dmq1, this.coeff);
+    this.n,
+    this.e,
+    this.d,
+    this.p,
+    this.q,
+    this.dmp1,
+    this.dmq1,
+    this.coeff,
+  );
 }
 
+// ignore: avoid_classes_with_only_static_members
 /// Provides a [encrypt] method for encrypting messages with a [RSAPrivateKey].
 abstract class RSAAlgorithm {
   /// Performs the encryption of [bytes] with the private [key].
@@ -51,9 +58,12 @@ abstract class RSAAlgorithm {
   /// The [intendedLength] argument specifies the number of bytes in which the
   /// result should be encoded. Zero bytes will be used for padding.
   static List<int> encrypt(
-      RSAPrivateKey key, List<int> bytes, int intendedLength) {
-    var message = bytes2BigInt(bytes);
-    var encryptedMessage = _encryptInteger(key, message);
+    RSAPrivateKey key,
+    List<int> bytes,
+    int intendedLength,
+  ) {
+    final message = bytes2BigInt(bytes);
+    final encryptedMessage = _encryptInteger(key, message);
     return integer2Bytes(encryptedMessage, intendedLength);
   }
 
@@ -61,14 +71,13 @@ abstract class RSAAlgorithm {
     // The following is equivalent to `_modPow(x, key.d, key.n) but is much
     // more efficient. It exploits the fact that we have dmp1/dmq1.
     var xp = _modPow(x % key.p, key.dmp1, key.p);
-    var xq = _modPow(x % key.q, key.dmq1, key.q);
+    final xq = _modPow(x % key.q, key.dmq1, key.q);
     while (xp < xq) {
       xp += key.p;
     }
     return ((((xp - xq) * key.coeff) % key.p) * key.q) + xq;
   }
 
-  // TODO(kevmoo): see if this can be done more efficiently with BigInt
   static BigInt _modPow(BigInt b, BigInt e, BigInt m) {
     if (e < BigInt.one) {
       return BigInt.one;
@@ -90,17 +99,17 @@ abstract class RSAAlgorithm {
   static BigInt bytes2BigInt(List<int> bytes) {
     var number = BigInt.zero;
     for (var i = 0; i < bytes.length; i++) {
-      number = (number << 8) | new BigInt.from(bytes[i]);
+      number = (number << 8) | BigInt.from(bytes[i]);
     }
     return number;
   }
 
   static List<int> integer2Bytes(BigInt integer, int intendedLength) {
     if (integer < BigInt.one) {
-      throw new ArgumentError('Only positive integers are supported.');
+      throw ArgumentError('Only positive integers are supported.');
     }
-    var bytes = new Uint8List(intendedLength);
-    for (int i = bytes.length - 1; i >= 0; i--) {
+    final bytes = Uint8List(intendedLength);
+    for (var i = bytes.length - 1; i >= 0; i--) {
       bytes[i] = (integer & _bigIntFF).toInt();
       integer >>= 8;
     }
@@ -108,4 +117,4 @@ abstract class RSAAlgorithm {
   }
 }
 
-final _bigIntFF = new BigInt.from(0xff);
+final _bigIntFF = BigInt.from(0xff);

@@ -1,11 +1,17 @@
-import 'dart:io';
-import 'dart:convert';
+// Copyright (c) 2021, the Dart project authors.  Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart';
 
+import 'auth_functions.dart';
 import 'auth_http_utils.dart';
-import '../auth_io.dart';
+import 'service_account_client.dart';
+import 'service_account_credentials.dart';
 
 Future<AutoRefreshingAuthClient> fromApplicationsCredentialsFile(
   File file,
@@ -13,7 +19,7 @@ Future<AutoRefreshingAuthClient> fromApplicationsCredentialsFile(
   List<String> scopes,
   Client baseClient,
 ) async {
-  var credentials;
+  Object? credentials;
   try {
     credentials = json.decode(await file.readAsString());
   } on IOException {
@@ -28,8 +34,8 @@ Future<AutoRefreshingAuthClient> fromApplicationsCredentialsFile(
 
   if (credentials is Map && credentials['type'] == 'authorized_user') {
     final clientId = ClientId(
-      credentials['client_id'],
-      credentials['client_secret'],
+      credentials['client_id'] as String,
+      credentials['client_secret'] as String?,
     );
     return AutoRefreshingClient(
       baseClient,
@@ -39,12 +45,12 @@ Future<AutoRefreshingAuthClient> fromApplicationsCredentialsFile(
         AccessCredentials(
           // Hack: Create empty credentials that have expired.
           AccessToken('Bearer', '', DateTime(0).toUtc()),
-          credentials['refresh_token'],
+          credentials['refresh_token'] as String?,
           scopes,
         ),
         baseClient,
       ),
-      quotaProject: credentials["quota_project_id"],
+      quotaProject: credentials['quota_project_id'] as String?,
     );
   }
   return await clientViaServiceAccount(

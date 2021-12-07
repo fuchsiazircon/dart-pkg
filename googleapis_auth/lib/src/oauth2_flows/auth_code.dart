@@ -2,268 +2,155 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library googleapis_auth.auth_code_flow;
-
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
-import '../../auth.dart';
-import '../http_client_base.dart';
-import '../typedefs.dart';
+import '../access_credentials.dart';
+import '../client_id.dart';
+import '../exceptions.dart';
+import '../known_uris.dart';
 import '../utils.dart';
 
-// The OAuth2 Token endpoint can be used to make requests as
-//    https://www.googleapis.com/oauth2/v2/tokeninfo?access_token=<token>
-//
-// A successfull response from the server will give an HTTP response status
-// 200 and a body of the following type:
-// {
-//   "issued_to": "XYZ.apps.googleusercontent.com",
-//   "audience": "XYZ.apps.googleusercontent.com",
-//   "scope": "https://www.googleapis.com/auth/bigquery",
-//   "expires_in": 3547,
-//   "access_type": "offline"
-// }
-//
-// Scopes are separated by spaces.
-Future<List<String>> obtainScopesFromAccessToken(
-    String accessToken, http.Client client) async {
-  var url = Uri.parse('https://www.googleapis.com/oauth2/v2/tokeninfo'
-      '?access_token=${Uri.encodeQueryComponent(accessToken)}');
-
-  var response = await client.post(url);
-  if (response.statusCode == 200) {
-    Map json = jsonDecode(response.body);
-    var scope = json['scope'];
-    if (scope is! String) {
-      throw new Exception(
-          'The response did not include a `scope` value of type `String`.');
-    }
-    return scope.split(' ').toList();
-  } else {
-    throw new Exception('Unable to obtain list of scopes an access token '
-        'is valid for. Server responded with ${response.statusCode}.');
-  }
+Uri createAuthenticationUri({
+  required String redirectUri,
+  required String clientId,
+  required Iterable<String> scopes,
+  required String codeVerifier,
+  String? hostedDomain,
+  String? state,
+  bool offline = false,
+}) {
+  final queryValues = {
+    'client_id': clientId,
+    'response_type': 'code',
+    'redirect_uri': redirectUri,
+    'scope': scopes.join(' '),
+    'code_challenge': _codeVerifierShaEncode(codeVerifier),
+    'code_challenge_method': 'S256',
+    if (offline) 'access_type': 'offline',
+    if (hostedDomain != null) 'hd': hostedDomain,
+    if (state != null) 'state': state,
+  };
+  return googleOauth2AuthorizationEndpoint.replace(
+    queryParameters: queryValues,
+  );
 }
 
-Future<AccessCredentials> obtainAccessCredentialsUsingCode(
-    ClientId clientId, String code, String redirectUrl, http.Client client,
-    [List<String> scopes]) async {
-  var uri = Uri.parse('https://accounts.google.com/o/oauth2/token');
-  var formValues = [
-    'grant_type=authorization_code',
-    'code=${Uri.encodeQueryComponent(code)}',
-    'redirect_uri=${Uri.encodeQueryComponent(redirectUrl)}',
-    'client_id=${Uri.encodeQueryComponent(clientId.identifier)}',
-    'client_secret=${Uri.encodeQueryComponent(clientId.secret)}',
-  ];
+/// https://developers.google.com/identity/protocols/oauth2/native-app#create-code-challenge
+/// https://datatracker.ietf.org/doc/html/rfc7636#section-4.1
+String createCodeVerifier() {
+  final rnd = Random.secure();
 
-  var body = new Stream<List<int>>.fromIterable(
-      <List<int>>[ascii.encode(formValues.join('&'))]);
-  var request = new RequestImpl('POST', uri, body);
-  request.headers['content-type'] = CONTENT_TYPE_URLENCODED;
-
-  var response = await client.send(request);
-  Map jsonMap =
-      await utf8.decoder.bind(response.stream).transform(json.decoder).first;
-
-  var idToken = jsonMap['id_token'];
-  var tokenType = jsonMap['token_type'];
-  var accessToken = jsonMap['access_token'];
-  var seconds = jsonMap['expires_in'];
-  var refreshToken = jsonMap['refresh_token'];
-  var error = jsonMap['error'];
-
-  if (response.statusCode != 200 && error != null) {
-    throw new Exception('Failed to exchange authorization code. '
-        'Response was ${response.statusCode}. Error message was $error.');
-  }
-
-  if (response.statusCode != 200 ||
-      accessToken == null ||
-      seconds is! int ||
-      tokenType != 'Bearer') {
-    throw new Exception('Failed to exchange authorization code. '
-        'Invalid server response. '
-        'Http status code was: ${response.statusCode}.');
-  }
-
-  if (scopes != null) {
-    return new AccessCredentials(
-        new AccessToken('Bearer', accessToken, expiryDate(seconds)),
-        refreshToken,
-        scopes,
-        idToken: idToken);
-  }
-
-  scopes = await obtainScopesFromAccessToken(accessToken, client);
-  return new AccessCredentials(
-      new AccessToken('Bearer', accessToken, expiryDate(seconds)),
-      refreshToken,
-      scopes,
-      idToken: idToken);
+  return List.generate(128, (index) => _safe[rnd.nextInt(_safe.length)]).join();
 }
 
-/// Abstract class for obtaining access credentials via the authorization code
-/// grant flow
-///
-/// See
-///   * [AuthorizationCodeGrantServerFlow]
-///   * [AuthorizationCodeGrantManualFlow]
-/// for further details.
-abstract class AuthorizationCodeGrantAbstractFlow {
-  final ClientId clientId;
-  final List<String> scopes;
-  final http.Client _client;
+/// See https://developers.google.com/identity/protocols/oauth2/openid-connect#createxsrftoken
+String randomState() {
+  final rnd = Random.secure();
 
-  AuthorizationCodeGrantAbstractFlow(this.clientId, this.scopes, this._client);
-
-  Future<AccessCredentials> run();
-
-  Future<AccessCredentials> _obtainAccessCredentialsUsingCode(
-      String code, String redirectUri) {
-    return obtainAccessCredentialsUsingCode(
-        clientId, code, redirectUri, _client, scopes);
+  final list = Uint32List(6);
+  for (var i = 0; i < list.length; i++) {
+    list[i] = rnd.nextInt(1 << 32);
   }
 
-  String _authenticationUri(String redirectUri, {String state}) {
-    // TODO: Increase scopes with [include_granted_scopes].
-    var queryValues = [
-      'response_type=code',
-      'client_id=${Uri.encodeQueryComponent(clientId.identifier)}',
-      'redirect_uri=${Uri.encodeQueryComponent(redirectUri)}',
-      'scope=${Uri.encodeQueryComponent(scopes.join(' '))}',
-    ];
-    if (state != null) {
-      queryValues.add('state=${Uri.encodeQueryComponent(state)}');
-    }
-    return Uri.parse('https://accounts.google.com/o/oauth2/auth'
-            '?${queryValues.join('&')}')
-        .toString();
-  }
+  final value = base64UrlEncode(Uint8List.view(list.buffer));
+  return _stripBase64Equals(value);
 }
 
-/// Runs an oauth2 authorization code grant flow using an HTTP server.
-///
-/// This class is able to run an oauth2 authorization flow. It takes a user
-/// supplied function which will be called with an URI. The user is expected
-/// to navigate to that URI and to grant access to the client.
-///
-/// Once the user has granted access to the client, Google will redirect the
-/// user agent to a URL pointing to a locally running HTTP server. Which in turn
-/// will be able to extract the authorization code from the URL and use it to
-/// obtain access credentials.
-class AuthorizationCodeGrantServerFlow
-    extends AuthorizationCodeGrantAbstractFlow {
-  final PromptUserForConsent userPrompt;
+// https://datatracker.ietf.org/doc/html/rfc3986#section-2.3
+const _safe = '0123456789-._~'
+    'abcdefghijklmnopqrstuvwxyz'
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-  AuthorizationCodeGrantServerFlow(ClientId clientId, List<String> scopes,
-      http.Client client, this.userPrompt)
-      : super(clientId, scopes, client);
-
-  Future<AccessCredentials> run() async {
-    HttpServer server = await HttpServer.bind('localhost', 0);
-
-    try {
-      var port = server.port;
-      var redirectionUri = 'http://localhost:$port';
-      var state = 'authcodestate${new DateTime.now().millisecondsSinceEpoch}';
-
-      // Prompt user and wait until he goes to URL and the google authorization
-      // server calls back to our locally running HTTP server.
-      userPrompt(_authenticationUri(redirectionUri, state: state));
-
-      var request = await server.first;
-      var uri = request.uri;
-
-      try {
-        var returnedState = uri.queryParameters['state'];
-        var code = uri.queryParameters['code'];
-        var error = uri.queryParameters['error'];
-
-        if (request.method != 'GET') {
-          throw new Exception('Invalid response from server '
-              '(expected GET request callback, got: ${request.method}).');
-        }
-
-        if (state != returnedState) {
-          throw new Exception(
-              'Invalid response from server (state did not match).');
-        }
-
-        if (error != null) {
-          throw new UserConsentException(
-              'Error occured while obtaining access credentials: $error');
-        }
-
-        if (code == null || code == '') {
-          throw new Exception(
-              'Invalid response from server (no auth code transmitted).');
-        }
-        var credentials =
-            await _obtainAccessCredentialsUsingCode(code, redirectionUri);
-
-        // TODO: We could introduce a user-defined redirect page.
-        request.response
-          ..statusCode = 200
-          ..headers.set('content-type', 'text/html; charset=UTF-8')
-          ..write('''
-<!DOCTYPE html>
-
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Authorization successful.</title>
-  </head>
-
-  <body>
-    <h2 style="text-align: center">Application has successfully obtained access credentials</h2>
-    <p style="text-align: center">This window can be closed now.</p>
-  </body>
-</html>''');
-        await request.response.close();
-        return credentials;
-      } catch (e) {
-        request.response.statusCode = 500;
-        await request.response.close().catchError((_) {});
-        rethrow;
-      }
-    } finally {
-      await server.close();
-    }
-  }
+String _codeVerifierShaEncode(String codeVerifier) {
+  final asciiBytes = ascii.encode(codeVerifier);
+  final sha26Bytes = sha256.convert(asciiBytes).bytes;
+  final output = base64UrlEncode(sha26Bytes);
+  return _stripBase64Equals(output);
 }
 
-/// Runs an oauth2 authorization code grant flow using manual Copy&Paste.
-///
-/// This class is able to run an oauth2 authorization flow. It takes a user
-/// supplied function which will be called with an URI. The user is expected
-/// to navigate to that URI and to grant access to the client.
-///
-/// Google will give the resource owner a code. The user supplied function needs
-/// to complete with that code.
-///
-/// The authorization code will then be used to obtain access credentials.
-class AuthorizationCodeGrantManualFlow
-    extends AuthorizationCodeGrantAbstractFlow {
-  final PromptUserForConsentManual userPrompt;
-
-  AuthorizationCodeGrantManualFlow(ClientId clientId, List<String> scopes,
-      http.Client client, this.userPrompt)
-      : super(clientId, scopes, client);
-
-  Future<AccessCredentials> run() async {
-    var redirectionUri = 'urn:ietf:wg:oauth:2.0:oob';
-
-    // Prompt user and wait until he goes to URL and copy&pastes the auth code
-    // in.
-    var code = await userPrompt(_authenticationUri(redirectionUri));
-    // Use code to obtain credentials
-    return _obtainAccessCredentialsUsingCode(code, redirectionUri);
+String _stripBase64Equals(String value) {
+  while (value.endsWith('=')) {
+    value = value.substring(0, value.length - 1);
   }
+  return value;
 }
 
-// TODO: Server app flow is missing here.
+/// Obtain oauth2 [AccessCredentials] by exchanging an authorization code.
+///
+/// Running a hybrid oauth2 flow as described in the
+/// `googleapis_auth.auth_browser` library results in a `HybridFlowResult` which
+/// contains short-lived [AccessCredentials] for the client and an authorization
+/// code. This authorization code needs to be transferred to the server, which
+/// can exchange it against long-lived [AccessCredentials].
+///
+/// {@macro googleapis_auth_client_for_creds}
+///
+/// {@macro googleapis_auth_clientId_param}
+///
+/// If the authorization code was obtained using the mentioned hybrid flow, the
+/// [redirectUrl] must be `"postmessage"` (default).
+///
+/// If you obtained the authorization code using a different mechanism, the
+/// [redirectUrl] must be the same that was used to obtain the code.
+///
+/// NOTE: Only the server application will know the `client secret` - which is
+/// necessary to exchange an authorization code against access tokens.
+///
+/// NOTE: It is important to transmit the authorization code in a secure manner
+/// to the server. You should use "anti-request forgery state tokens" to guard
+/// against "cross site request forgery" attacks.
+Future<AccessCredentials> obtainAccessCredentialsViaCodeExchange(
+  http.Client client,
+  ClientId clientId,
+  String code, {
+  String redirectUrl = 'postmessage',
+  String? codeVerifier,
+}) async {
+  final jsonMap = await client.oauthTokenRequest(
+    {
+      'client_id': clientId.identifier,
+      'client_secret': clientId.secret ?? '',
+      'code': code,
+      if (codeVerifier != null) 'code_verifier': codeVerifier,
+      'grant_type': 'authorization_code',
+      'redirect_uri': redirectUrl,
+    },
+  );
+  final accessToken = parseAccessToken(jsonMap);
+
+  final idToken = jsonMap['id_token'] as String?;
+  final refreshToken = jsonMap['refresh_token'] as String?;
+
+  final scope = jsonMap['scope'];
+  if (scope is! String) {
+    throw ServerRequestFailedException(
+      'The response did not include a `scope` value of type `String`.',
+      responseContent: json,
+    );
+  }
+  final scopes = scope.split(' ').toList();
+
+  return AccessCredentials(
+    accessToken,
+    refreshToken,
+    scopes,
+    idToken: idToken,
+  );
+}
+
+List<String> parseScopes(Map<String, dynamic> json) {
+  final scope = json['scope'];
+  if (scope is! String) {
+    throw ServerRequestFailedException(
+      'The response did not include a `scope` value of type `String`.',
+      responseContent: json,
+    );
+  }
+  return scope.split(' ').toList();
+}

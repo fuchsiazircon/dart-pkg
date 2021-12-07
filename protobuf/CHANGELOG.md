@@ -1,3 +1,12 @@
+## 2.0.1
+
+* Fix bug of parsing map-values with default values.
+* Merge fixes from version `1.1.2` - `1.1.4` into v2.
+
+## 2.0.0
+
+* Stable null safety release.
+
 ## 1.1.4
 
 *   Fix comparison of empty lists from frozen messages.
@@ -116,7 +125,7 @@
 ## 0.13.16+1
 
 *   Reverts `0.13.16` which accidentally introduced a breaking change,
-    [#284](https://github.com/dart-lang/protobuf/issues/284). This release is
+    [#284](https://github.com/google/protobuf.dart/issues/284). This release is
     identical to `0.13.15`.
 
 ## 0.13.16

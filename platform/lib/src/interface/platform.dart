@@ -159,14 +159,6 @@ abstract class Platform {
   /// list containing the flags passed to the executable.
   List<String> get executableArguments;
 
-  /// The value of the `--package-root` flag passed to the executable
-  /// used to run the script in this isolate.  This is the directory in which
-  /// Dart packages are looked up.
-  ///
-  /// If there is no `--package-root` flag, `null` is returned.
-  @deprecated
-  String? get packageRoot;
-
   /// The value of the `--packages` flag passed to the executable
   /// used to run the script in this isolate. This is the configuration which
   /// specifies how Dart packages are looked up.
@@ -203,8 +195,6 @@ abstract class Platform {
       'resolvedExecutable': resolvedExecutable,
       'script': script.toString(),
       'executableArguments': executableArguments,
-      'packageRoot':
-          packageRoot, // ignore: deprecated_member_use_from_same_package
       'packageConfig': packageConfig,
       'version': version,
       'stdinSupportsAnsi': stdinSupportsAnsi,

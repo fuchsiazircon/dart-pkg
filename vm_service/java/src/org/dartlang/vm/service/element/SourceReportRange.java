@@ -79,8 +79,8 @@ public class SourceReportRange extends Element {
 
   /**
    * Possible breakpoint information for this range, represented as a sorted list of token
-   * positions.  Provided only when the when the PossibleBreakpoint report has been requested and
-   * the range has been compiled.
+   * positions (or line numbers if reportLines was enabled).  Provided only when the when the
+   * PossibleBreakpoint report has been requested and the range has been compiled.
    *
    * Can return <code>null</code>.
    */

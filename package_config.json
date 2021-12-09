@@ -345,6 +345,12 @@
       "rootUri": "./matcher/"
     },
     {
+      "languageVersion": "2.13",
+      "name": "material_color_utilities",
+      "packageUri": "lib/",
+      "rootUri": "./material_color_utilities/"
+    },
+    {
       "languageVersion": "2.12",
       "name": "meta",
       "packageUri": "lib/",

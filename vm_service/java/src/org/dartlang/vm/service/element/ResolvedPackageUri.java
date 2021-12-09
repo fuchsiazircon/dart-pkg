@@ -19,15 +19,14 @@ import com.google.gson.JsonObject;
 
 @SuppressWarnings({"WeakerAccess", "unused"})
 public class ResolvedPackageUri extends Response {
+    public ResolvedPackageUri(JsonObject json) {
+        super(json);
+    }
 
-  public ResolvedPackageUri(JsonObject json) {
-    super(json);
-  }
-
-  /**
+    /**
    * The file URI for a given package.
    */
-  public String getResolvedUri() {
-    return getAsString("resolvedUri");
-  }
+    public String getResolvedUri() {
+        return getAsString("resolvedUri");
+    }
 }

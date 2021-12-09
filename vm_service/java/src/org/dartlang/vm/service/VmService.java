@@ -83,7 +83,7 @@ public class VmService extends VmServiceBase {
   /**
    * The minor version number of the protocol supported by this client.
    */
-  public static final int versionMinor = 50;
+  public static final int versionMinor = 53;
 
   /**
    * The [addBreakpoint] RPC is used to add a breakpoint at a specific line of some script.
@@ -448,8 +448,9 @@ public class VmService extends VmServiceBase {
    * @param tokenPos This parameter is optional and may be null.
    * @param endTokenPos This parameter is optional and may be null.
    * @param forceCompile This parameter is optional and may be null.
+   * @param reportLines This parameter is optional and may be null.
    */
-  public void getSourceReport(String isolateId, List<SourceReportKind> reports, String scriptId, Integer tokenPos, Integer endTokenPos, Boolean forceCompile, GetSourceReportConsumer consumer) {
+  public void getSourceReport(String isolateId, List<SourceReportKind> reports, String scriptId, Integer tokenPos, Integer endTokenPos, Boolean forceCompile, Boolean reportLines, GetSourceReportConsumer consumer) {
     final JsonObject params = new JsonObject();
     params.addProperty("isolateId", isolateId);
     params.add("reports", convertIterableToJsonArray(reports));
@@ -457,6 +458,7 @@ public class VmService extends VmServiceBase {
     if (tokenPos != null) params.addProperty("tokenPos", tokenPos);
     if (endTokenPos != null) params.addProperty("endTokenPos", endTokenPos);
     if (forceCompile != null) params.addProperty("forceCompile", forceCompile);
+    if (reportLines != null) params.addProperty("reportLines", reportLines);
     request("getSourceReport", params, consumer);
   }
 
@@ -588,6 +590,28 @@ public class VmService extends VmServiceBase {
   }
 
   /**
+   * The [lookupPackageUris] RPC is used to convert a list of URIs to their unresolved paths. For
+   * example, URIs passed to this RPC are mapped in the following ways:
+   */
+  public void lookupPackageUris(String isolateId, List<String> uris, UriListConsumer consumer) {
+    final JsonObject params = new JsonObject();
+    params.addProperty("isolateId", isolateId);
+    params.add("uris", convertIterableToJsonArray(uris));
+    request("lookupPackageUris", params, consumer);
+  }
+
+  /**
+   * The [lookupResolvedPackageUris] RPC is used to convert a list of URIs to their resolved (or
+   * absolute) paths. For example, URIs passed to this RPC are mapped in the following ways:
+   */
+  public void lookupResolvedPackageUris(String isolateId, List<String> uris, UriListConsumer consumer) {
+    final JsonObject params = new JsonObject();
+    params.addProperty("isolateId", isolateId);
+    params.add("uris", convertIterableToJsonArray(uris));
+    request("lookupResolvedPackageUris", params, consumer);
+  }
+
+  /**
    * The [pause] RPC is used to interrupt a running isolate. The RPC enqueues the interrupt request
    * and potentially returns before the isolate is paused.
    */
@@ -695,6 +719,7 @@ public class VmService extends VmServiceBase {
    * @param mode An [ExceptionPauseMode] indicates how the isolate pauses when an exception is
    * thrown.
    */
+  @Deprecated
   public void setExceptionPauseMode(String isolateId, ExceptionPauseMode mode, SetExceptionPauseModeConsumer consumer) {
     final JsonObject params = new JsonObject();
     params.addProperty("isolateId", isolateId);
@@ -711,6 +736,31 @@ public class VmService extends VmServiceBase {
     params.addProperty("name", name);
     params.addProperty("value", value);
     request("setFlag", params, consumer);
+  }
+
+  /**
+   * The [setIsolatePauseMode] RPC is used to control if or when an isolate will pause due to a
+   * change in execution state.
+   * @param exceptionPauseMode An [ExceptionPauseMode] indicates how the isolate pauses when an
+   * exception is thrown. This parameter is optional and may be null.
+   * @param shouldPauseOnExit This parameter is optional and may be null.
+   */
+  public void setIsolatePauseMode(String isolateId, ExceptionPauseMode exceptionPauseMode, Boolean shouldPauseOnExit, SetIsolatePauseModeConsumer consumer) {
+    final JsonObject params = new JsonObject();
+    params.addProperty("isolateId", isolateId);
+    if (exceptionPauseMode != null) params.addProperty("exceptionPauseMode", exceptionPauseMode);
+    if (shouldPauseOnExit != null) params.addProperty("shouldPauseOnExit", shouldPauseOnExit);
+    request("setIsolatePauseMode", params, consumer);
+  }
+
+  /**
+   * The [setIsolatePauseMode] RPC is used to control if or when an isolate will pause due to a
+   * change in execution state.
+   */
+  public void setIsolatePauseMode(String isolateId, SetIsolatePauseModeConsumer consumer) {
+    final JsonObject params = new JsonObject();
+    params.addProperty("isolateId", isolateId);
+    request("setIsolatePauseMode", params, consumer);
   }
 
   /**
@@ -1197,6 +1247,16 @@ public class VmService extends VmServiceBase {
         return;
       }
     }
+    if (consumer instanceof SetIsolatePauseModeConsumer) {
+      if (responseType.equals("Sentinel")) {
+        ((SetIsolatePauseModeConsumer) consumer).received(new Sentinel(json));
+        return;
+      }
+      if (responseType.equals("Success")) {
+        ((SetIsolatePauseModeConsumer) consumer).received(new Success(json));
+        return;
+      }
+    }
     if (consumer instanceof SetLibraryDebuggableConsumer) {
       if (responseType.equals("Sentinel")) {
         ((SetLibraryDebuggableConsumer) consumer).received(new Sentinel(json));
@@ -1248,6 +1308,12 @@ public class VmService extends VmServiceBase {
     if (consumer instanceof TimestampConsumer) {
       if (responseType.equals("Timestamp")) {
         ((TimestampConsumer) consumer).received(new Timestamp(json));
+        return;
+      }
+    }
+    if (consumer instanceof UriListConsumer) {
+      if (responseType.equals("UriList")) {
+        ((UriListConsumer) consumer).received(new UriList(json));
         return;
       }
     }

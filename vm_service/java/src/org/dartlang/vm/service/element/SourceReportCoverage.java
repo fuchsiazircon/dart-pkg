@@ -30,16 +30,16 @@ public class SourceReportCoverage extends Element {
   }
 
   /**
-   * A list of token positions in a SourceReportRange which have been executed.  The list is
-   * sorted.
+   * A list of token positions (or line numbers if reportLines was enabled) in a SourceReportRange
+   * which have been executed.  The list is sorted.
    */
   public List<Integer> getHits() {
     return getListInt("hits");
   }
 
   /**
-   * A list of token positions in a SourceReportRange which have not been executed.  The list is
-   * sorted.
+   * A list of token positions (or line numbers if reportLines was enabled) in a SourceReportRange
+   * which have not been executed.  The list is sorted.
    */
   public List<Integer> getMisses() {
     return getListInt("misses");

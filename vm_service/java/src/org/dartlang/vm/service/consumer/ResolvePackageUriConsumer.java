@@ -20,8 +20,7 @@ import org.dartlang.vm.service.element.Sentinel;
 
 @SuppressWarnings({"WeakerAccess", "unused"})
 public interface ResolvePackageUriConsumer extends Consumer {
+    void received(ResolvedPackageUri response);
 
-  void received(ResolvedPackageUri response);
-
-  void received(Sentinel response);
+    void received(Sentinel response);
 }

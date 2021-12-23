@@ -73,6 +73,8 @@ class ObservableMap<K, V>
     _context.enforceReadPolicy(_atom);
 
     _atom.reportObserved();
+
+    // Wrap in parentheses to avoid parsing conflicts when casting the key
     return _map[(key as K?)];
   }
 

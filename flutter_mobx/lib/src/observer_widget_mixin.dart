@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mobx/mobx.dart';
 // ignore: implementation_imports
@@ -71,7 +70,7 @@ mixin ObserverElementMixin on ComponentElement {
 
   @override
   Widget build() {
-    late Widget built;
+    late final Widget built;
 
     reaction.track(() {
       built = super.build();

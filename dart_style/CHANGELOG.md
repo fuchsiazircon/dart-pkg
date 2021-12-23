@@ -1,3 +1,8 @@
+# 2.2.1
+
+* Require `package:analyzer` version `2.6.0`.
+* Use `NamedType` instead of `TypeName`.
+
 # 2.2.0
 
 * Fix analyzer dependency constraint (#1051).
@@ -78,7 +83,7 @@
 
 * Change the path used in error messages when reading from stdin from "<stdin>"
   to "stdin". The former crashes on Windows since it is not a valid Windows
-  pathname. To get the old behavior, pass `--stdin-name=<stdin>`.  
+  pathname. To get the old behavior, pass `--stdin-name=<stdin>`.
 
 # 1.3.5
 

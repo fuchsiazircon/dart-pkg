@@ -1,11 +1,13 @@
 // Copyright (c) 2014, the Dart project authors.  Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
+// ignore_for_file: avoid_dynamic_calls
+
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/standard_ast_factory.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/src/generated/source.dart';
+import 'package:analyzer/source/line_info.dart';
 
 import 'argument_list_visitor.dart';
 import 'call_chain_visitor.dart';
@@ -799,7 +801,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       token(node.equals);
       space();
 
-      visit(node.superclass);
+      visit(node.superclass2);
 
       builder.startRule(CombinatorRule());
       visit(node.withClause);
@@ -809,10 +811,10 @@ class SourceVisitor extends ThrowingAstVisitor {
   }
 
   @override
-  void visitComment(Comment node) => null;
+  void visitComment(Comment node) {}
 
   @override
-  void visitCommentReference(CommentReference node) => null;
+  void visitCommentReference(CommentReference node) {}
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
@@ -1065,7 +1067,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   @override
   void visitConstructorName(ConstructorName node) {
-    visit(node.type);
+    visit(node.type2);
     token(node.period);
     visit(node.name);
   }
@@ -1447,7 +1449,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     soloSplit();
     token(node.extendsKeyword);
     space();
-    visit(node.superclass);
+    visit(node.superclass2);
   }
 
   @override
@@ -1538,7 +1540,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     _metadataRules.add(MetadataRule());
 
-    var rule;
+    PositionalRule? rule;
     if (requiredParams.isNotEmpty) {
       rule = PositionalRule(null, 0, 0);
       _metadataRules.last.bindPositionalRule(rule);
@@ -2073,7 +2075,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   @override
   void visitImplementsClause(ImplementsClause node) {
-    _visitCombinator(node.implementsKeyword, node.interfaces);
+    _visitCombinator(node.implementsKeyword, node.interfaces2);
   }
 
   @override
@@ -2282,8 +2284,8 @@ class SourceVisitor extends ThrowingAstVisitor {
     //
     // That ensures that the way some code is formatted is not affected by the
     // presence or absence of `new`/`const`. In particular, it means that if
-    // they run `dartfmt --fix`, and then run `dartfmt` *again*, the second run
-    // will not produce any additional changes.
+    // they run `dart format --fix`, and then run `dart format` *again*, the
+    // second run will not produce any additional changes.
     if (node.target == null || looksLikeStaticCall(node)) {
       // Try to keep the entire method invocation one line.
       builder.nestExpression();
@@ -2338,18 +2340,18 @@ class SourceVisitor extends ThrowingAstVisitor {
     // If there is only a single superclass constraint, format it like an
     // "extends" in a class.
     var onClause = node.onClause;
-    if (onClause != null && onClause.superclassConstraints.length == 1) {
+    if (onClause != null && onClause.superclassConstraints2.length == 1) {
       soloSplit();
       token(onClause.onKeyword);
       space();
-      visit(onClause.superclassConstraints.single);
+      visit(onClause.superclassConstraints2.single);
     }
 
     builder.startRule(CombinatorRule());
 
     // If there are multiple superclass constraints, format them like the
     // "implements" clause.
-    if (onClause != null && onClause.superclassConstraints.length > 1) {
+    if (onClause != null && onClause.superclassConstraints2.length > 1) {
       visit(onClause);
     }
 
@@ -2367,6 +2369,13 @@ class SourceVisitor extends ThrowingAstVisitor {
   @override
   void visitNamedExpression(NamedExpression node) {
     visitNamedArgument(node);
+  }
+
+  @override
+  void visitNamedType(NamedType node) {
+    visit(node.name);
+    visit(node.typeArguments);
+    token(node.question);
   }
 
   @override
@@ -2393,7 +2402,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   @override
   void visitOnClause(OnClause node) {
-    _visitCombinator(node.onKeyword, node.superclassConstraints);
+    _visitCombinator(node.onKeyword, node.superclassConstraints2);
   }
 
   @override
@@ -2698,13 +2707,6 @@ class SourceVisitor extends ThrowingAstVisitor {
   }
 
   @override
-  void visitTypeName(TypeName node) {
-    visit(node.name);
-    visit(node.typeArguments);
-    token(node.question);
-  }
-
-  @override
   void visitTypeParameter(TypeParameter node) {
     visitParameterMetadata(node.metadata, () {
       visit(node.name);
@@ -2804,7 +2806,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   @override
   void visitWithClause(WithClause node) {
-    _visitCombinator(node.withKeyword, node.mixinTypes);
+    _visitCombinator(node.withKeyword, node.mixinTypes2);
   }
 
   @override
@@ -3198,8 +3200,8 @@ class SourceVisitor extends ThrowingAstVisitor {
     // probably broke the elements into lines deliberately, so preserve those.
     var preserveNewlines = _containsLineComments(elements, rightBracket);
 
-    var rule;
-    var lineRule;
+    Rule? rule;
+    late TypeArgumentRule lineRule;
     if (preserveNewlines) {
       // Newlines are significant, so we'll explicitly write those. Elements
       // on the same line all share an argument-list-like rule that allows
@@ -3499,8 +3501,8 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// This only looks for comments at the element boundary. Comments within an
   /// element are ignored.
   bool _containsLineComments(Iterable<AstNode> elements, Token rightBracket) {
-    bool hasLineCommentBefore(token) {
-      var comment = token.precedingComments;
+    bool hasLineCommentBefore(Token token) {
+      Token? comment = token.precedingComments;
       for (; comment != null; comment = comment.next) {
         if (comment.type == TokenType.SINGLE_LINE_COMMENT) return true;
       }

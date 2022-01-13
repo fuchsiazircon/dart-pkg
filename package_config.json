@@ -303,7 +303,7 @@
       "rootUri": "./io/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.16",
       "name": "js",
       "packageUri": "lib/",
       "rootUri": "./js/"

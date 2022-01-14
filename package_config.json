@@ -387,7 +387,7 @@
       "rootUri": "./mustache_template/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "native_stack_traces",
       "packageUri": "lib/",
       "rootUri": "./native_stack_traces/"

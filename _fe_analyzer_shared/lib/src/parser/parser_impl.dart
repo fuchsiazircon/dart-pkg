@@ -494,8 +494,7 @@ class Parser {
     token = parseMetadataStar(token);
     Token next = token.next!;
     if (next.isTopLevelKeyword) {
-      return parseTopLevelKeywordDeclaration(/* start = */ token,
-          /* keyword = */ next, /* macroToken = */ null, directiveState);
+      return parseTopLevelKeywordDeclaration(token, next, directiveState);
     }
     Token start = token;
     // Skip modifiers to find a top level keyword or identifier
@@ -514,16 +513,8 @@ class Parser {
       }
     }
     next = token.next!;
-    Token? macroToken;
-    if (next.isIdentifier &&
-        next.lexeme == 'macro' &&
-        optional('class', next.next!)) {
-      macroToken = next;
-      next = next.next!;
-    }
     if (next.isTopLevelKeyword) {
-      return parseTopLevelKeywordDeclaration(/* start = */ start,
-          /* keyword = */ next, /* macroToken = */ macroToken, directiveState);
+      return parseTopLevelKeywordDeclaration(start, next, directiveState);
     } else if (next.isKeywordOrIdentifier) {
       // TODO(danrubel): improve parseTopLevelMember
       // so that we don't parse modifiers twice.
@@ -600,16 +591,14 @@ class Parser {
 
   /// Parse any top-level declaration that begins with a keyword.
   /// [start] is the token before any modifiers preceding [keyword].
-  Token parseTopLevelKeywordDeclaration(Token start, Token keyword,
-      Token? macroToken, DirectiveContext? directiveState) {
+  Token parseTopLevelKeywordDeclaration(
+      Token start, Token keyword, DirectiveContext? directiveState) {
     assert(keyword.isTopLevelKeyword);
     final String? value = keyword.stringValue;
     if (identical(value, 'class')) {
       directiveState?.checkDeclaration();
-      Token? abstractToken =
-          parseClassDeclarationModifiers(start, macroToken ?? keyword);
-      return parseClassOrNamedMixinApplication(
-          abstractToken, macroToken, keyword);
+      Token? abstractToken = parseClassDeclarationModifiers(start, keyword);
+      return parseClassOrNamedMixinApplication(abstractToken, keyword);
     } else if (identical(value, 'enum')) {
       directiveState?.checkDeclaration();
       parseTopLevelKeywordModifiers(start, keyword);
@@ -1297,7 +1286,7 @@ class Parser {
     return token;
   }
 
-  Token parseClassWithClauseOpt(Token token) {
+  Token parseWithClauseOpt(Token token) {
     // <mixins> ::= with <typeNotVoidList>
     Token withKeyword = token.next!;
     if (optional('with', withKeyword)) {
@@ -1305,18 +1294,6 @@ class Parser {
       listener.handleClassWithClause(withKeyword);
     } else {
       listener.handleClassNoWithClause();
-    }
-    return token;
-  }
-
-  Token parseEnumWithClauseOpt(Token token) {
-    // <mixins> ::= with <typeNotVoidList>
-    Token withKeyword = token.next!;
-    if (optional('with', withKeyword)) {
-      token = parseTypeList(withKeyword);
-      listener.handleEnumWithClause(withKeyword);
-    } else {
-      listener.handleEnumNoWithClause();
     }
     return token;
   }
@@ -1953,45 +1930,35 @@ class Parser {
 
   /// ```
   /// enumType:
-  ///   metadata 'enum' id typeParameters? mixins? interfaces? '{'
-  ///      enumEntry (',' enumEntry)* (',')? (';'
-  ///      (metadata classMemberDefinition)*
-  ///      )?
-  ///   '}'
-  ///
-  /// enumEntry:
-  ///     metadata id argumentPart?
-  ///   | metadata id typeArguments? '.' id arguments
+  ///   metadata 'enum' id '{' metadata id [',' metadata id]* [','] '}'
+  /// ;
   /// ```
   Token parseEnum(Token enumKeyword) {
     assert(optional('enum', enumKeyword));
     listener.beginUncategorizedTopLevelDeclaration(enumKeyword);
+    listener.beginEnum(enumKeyword);
     Token token =
         ensureIdentifier(enumKeyword, IdentifierContext.enumDeclaration);
-    String name = token.lexeme;
-    listener.beginEnum(enumKeyword);
-    token = parseEnumHeaderOpt(token, enumKeyword);
     Token leftBrace = token.next!;
-    int elementCount = 0;
-    int memberCount = 0;
+    int count = 0;
     if (optional('{', leftBrace)) {
-      listener.handleEnumHeader(enumKeyword, leftBrace);
       token = leftBrace;
       while (true) {
         Token next = token.next!;
-        if (optional('}', next) || optional(';', next)) {
+        if (optional('}', next)) {
           token = next;
-          if (elementCount == 0) {
+          if (count == 0) {
             reportRecoverableError(token, codes.messageEnumDeclarationEmpty);
           }
           break;
         }
-        token = parseEnumElement(token);
+        token = parseMetadataStar(token);
+        token = ensureIdentifier(token, IdentifierContext.enumValueDeclaration);
         next = token.next!;
-        elementCount++;
+        count++;
         if (optional(',', next)) {
           token = next;
-        } else if (optional('}', next) || optional(';', next)) {
+        } else if (optional('}', next)) {
           token = next;
           break;
         } else {
@@ -2017,56 +1984,19 @@ class Parser {
           }
         }
       }
-      listener.handleEnumElements(token, elementCount);
-      if (optional(';', token)) {
-        while (notEofOrValue('}', token.next!)) {
-          token = parseClassOrMixinOrExtensionOrEnumMemberImpl(
-              token, DeclarationKind.Enum, name);
-          ++memberCount;
-        }
-        token = token.next!;
-        assert(token.isEof || optional('}', token));
-      }
     } else {
       // TODO(danrubel): merge this error message with missing class/mixin body
       leftBrace = ensureBlock(
           token, codes.templateExpectedEnumBody, /* missingBlockName = */ null);
-      listener.handleEnumHeader(enumKeyword, leftBrace);
-      listener.handleEnumElements(token, elementCount);
       token = leftBrace.endGroup!;
     }
     assert(optional('}', token));
-    listener.endEnum(enumKeyword, leftBrace, memberCount);
-    return token;
-  }
-
-  Token parseEnumHeaderOpt(Token token, Token enumKeyword) {
-    token = computeTypeParamOrArg(
-            token, /* inDeclaration = */ true, /* allowsVariance = */ true)
-        .parseVariables(token, this);
-    token = parseEnumWithClauseOpt(token);
-    token = parseClassOrMixinOrEnumImplementsOpt(token);
-    return token;
-  }
-
-  Token parseEnumElement(Token token) {
-    Token beginToken = token;
-    token = parseMetadataStar(token);
-    token = ensureIdentifier(token, IdentifierContext.enumValueDeclaration);
-    token = parseConstructorReference(token, ConstructorReferenceContext.Const,
-        /* typeArg = */ null, /* isImplicitTypeName = */ true);
-    Token next = token.next!;
-    if (optional('(', next) || optional('<', next)) {
-      token = parseConstructorInvocationArguments(token);
-    } else {
-      listener.handleNoArguments(token);
-    }
-    listener.handleEnumElement(beginToken);
+    listener.endEnum(enumKeyword, leftBrace, count);
     return token;
   }
 
   Token parseClassOrNamedMixinApplication(
-      Token? abstractToken, Token? macroToken, Token classKeyword) {
+      Token? abstractToken, Token classKeyword) {
     assert(optional('class', classKeyword));
     Token begin = abstractToken ?? classKeyword;
     listener.beginClassOrMixinOrNamedMixinApplicationPrelude(begin);
@@ -2076,11 +2006,10 @@ class Parser {
             name, /* inDeclaration = */ true, /* allowsVariance = */ true)
         .parseVariables(name, this);
     if (optional('=', token.next!)) {
-      listener.beginNamedMixinApplication(
-          begin, abstractToken, macroToken, name);
+      listener.beginNamedMixinApplication(begin, abstractToken, name);
       return parseNamedMixinApplication(token, begin, classKeyword);
     } else {
-      listener.beginClassDeclaration(begin, abstractToken, macroToken, name);
+      listener.beginClassDeclaration(begin, abstractToken, name);
       return parseClass(token, begin, classKeyword, name.lexeme);
     }
   }
@@ -2131,8 +2060,8 @@ class Parser {
 
   Token parseClassHeaderOpt(Token token, Token begin, Token classKeyword) {
     token = parseClassExtendsOpt(token);
-    token = parseClassWithClauseOpt(token);
-    token = parseClassOrMixinOrEnumImplementsOpt(token);
+    token = parseWithClauseOpt(token);
+    token = parseClassOrMixinImplementsOpt(token);
     Token? nativeToken;
     if (optional('native', token.next!)) {
       nativeToken = token.next!;
@@ -2198,7 +2127,7 @@ class Parser {
         }
       }
 
-      token = parseClassWithClauseOpt(token);
+      token = parseWithClauseOpt(token);
 
       if (recoveryListener.withKeyword != null) {
         if (hasWith) {
@@ -2213,7 +2142,7 @@ class Parser {
         }
       }
 
-      token = parseClassOrMixinOrEnumImplementsOpt(token);
+      token = parseClassOrMixinImplementsOpt(token);
 
       if (recoveryListener.implementsKeyword != null) {
         if (hasImplements) {
@@ -2275,7 +2204,7 @@ class Parser {
   ///   'implements' typeName (',' typeName)*
   /// ;
   /// ```
-  Token parseClassOrMixinOrEnumImplementsOpt(Token token) {
+  Token parseClassOrMixinImplementsOpt(Token token) {
     Token? implementsKeyword;
     int interfacesCount = 0;
     if (optional('implements', token.next!)) {
@@ -2286,7 +2215,7 @@ class Parser {
         ++interfacesCount;
       } while (optional(',', token.next!));
     }
-    listener.handleImplements(implementsKeyword, interfacesCount);
+    listener.handleClassOrMixinImplements(implementsKeyword, interfacesCount);
     return token;
   }
 
@@ -2321,7 +2250,7 @@ class Parser {
 
   Token parseMixinHeaderOpt(Token token, Token mixinKeyword) {
     token = parseMixinOnOpt(token);
-    token = parseClassOrMixinOrEnumImplementsOpt(token);
+    token = parseClassOrMixinImplementsOpt(token);
     listener.handleMixinHeader(mixinKeyword);
     return token;
   }
@@ -2378,7 +2307,7 @@ class Parser {
         }
       }
 
-      token = parseClassOrMixinOrEnumImplementsOpt(token);
+      token = parseClassOrMixinImplementsOpt(token);
 
       if (recoveryListener.implementsKeyword != null) {
         if (hasImplements) {
@@ -3077,18 +3006,6 @@ class Parser {
             beforeStart.next!,
             token);
         break;
-      case DeclarationKind.Enum:
-        listener.endEnumFields(
-            abstractToken,
-            externalToken,
-            staticToken,
-            covariantToken,
-            lateToken,
-            varFinalOrConst,
-            fieldCount,
-            beforeStart.next!,
-            token);
-        break;
     }
     return token;
   }
@@ -3633,7 +3550,7 @@ class Parser {
     listener.beginClassOrMixinOrExtensionBody(kind, token);
     int count = 0;
     while (notEofOrValue('}', token.next!)) {
-      token = parseClassOrMixinOrExtensionOrEnumMemberImpl(
+      token = parseClassOrMixinOrExtensionMemberImpl(
           token, kind, enclosingDeclarationName);
       ++count;
     }
@@ -3655,7 +3572,7 @@ class Parser {
   /// token and returns the token after the last consumed token rather than the
   /// last consumed token.
   Token parseClassMember(Token token, String? className) {
-    return parseClassOrMixinOrExtensionOrEnumMemberImpl(
+    return parseClassOrMixinOrExtensionMemberImpl(
             syntheticPreviousToken(token), DeclarationKind.Class, className)
         .next!;
   }
@@ -3667,7 +3584,7 @@ class Parser {
   /// token and returns the token after the last consumed token rather than the
   /// last consumed token.
   Token parseMixinMember(Token token, String mixinName) {
-    return parseClassOrMixinOrExtensionOrEnumMemberImpl(
+    return parseClassOrMixinOrExtensionMemberImpl(
             syntheticPreviousToken(token), DeclarationKind.Mixin, mixinName)
         .next!;
   }
@@ -3679,10 +3596,8 @@ class Parser {
   /// token and returns the token after the last consumed token rather than the
   /// last consumed token.
   Token parseExtensionMember(Token token, String extensionName) {
-    return parseClassOrMixinOrExtensionOrEnumMemberImpl(
-            syntheticPreviousToken(token),
-            DeclarationKind.Extension,
-            extensionName)
+    return parseClassOrMixinOrExtensionMemberImpl(syntheticPreviousToken(token),
+            DeclarationKind.Extension, extensionName)
         .next!;
   }
 
@@ -3721,7 +3636,7 @@ class Parser {
   ///   methodDeclaration
   /// ;
   /// ```
-  Token parseClassOrMixinOrExtensionOrEnumMemberImpl(
+  Token parseClassOrMixinOrExtensionMemberImpl(
       Token token, DeclarationKind kind, String? enclosingDeclarationName) {
     Token beforeStart = token = parseMetadataStar(token);
 
@@ -4245,10 +4160,6 @@ class Parser {
           break;
         case DeclarationKind.TopLevel:
           throw "Internal error: TopLevel constructor.";
-        case DeclarationKind.Enum:
-          listener.endEnumConstructor(getOrSet, beforeStart.next!,
-              beforeParam.next!, beforeInitializers?.next, token);
-          break;
       }
     } else {
       //
@@ -4278,10 +4189,6 @@ class Parser {
           break;
         case DeclarationKind.TopLevel:
           throw "Internal error: TopLevel method.";
-        case DeclarationKind.Enum:
-          listener.endEnumMethod(getOrSet, beforeStart.next!, beforeParam.next!,
-              beforeInitializers?.next, token);
-          break;
       }
     }
     return token;
@@ -4374,9 +4281,6 @@ class Parser {
         break;
       case DeclarationKind.TopLevel:
         throw "Internal error: TopLevel factory.";
-      case DeclarationKind.Enum:
-        listener.endEnumFactoryMethod(beforeStart.next!, factoryKeyword, token);
-        break;
     }
     return token;
   }
@@ -4500,19 +4404,12 @@ class Parser {
 
   Token parseConstructorReference(
       Token token, ConstructorReferenceContext constructorReferenceContext,
-      [TypeParamOrArgInfo? typeArg, bool isImplicitTypeName = false]) {
-    Token start;
-    if (isImplicitTypeName) {
-      listener.handleNoTypeNameInConstructorReference(token.next!);
-      start = token;
-    } else {
-      start = ensureIdentifier(token, IdentifierContext.constructorReference);
-    }
+      [TypeParamOrArgInfo? typeArg]) {
+    Token start =
+        ensureIdentifier(token, IdentifierContext.constructorReference);
     listener.beginConstructorReference(start);
-    if (!isImplicitTypeName) {
-      token = parseQualifiedRestOpt(
-          start, IdentifierContext.constructorReferenceContinuation);
-    }
+    token = parseQualifiedRestOpt(
+        start, IdentifierContext.constructorReferenceContinuation);
     typeArg ??= computeTypeParamOrArg(token);
     token = typeArg.parseArguments(token, this);
     Token? period = null;
@@ -6166,8 +6063,8 @@ class Parser {
     }
 
     listener.beginNewExpression(newKeyword);
-    token = parseConstructorReference(newKeyword,
-        ConstructorReferenceContext.New, /* typeArg = */ potentialTypeArg);
+    token = parseConstructorReference(
+        newKeyword, ConstructorReferenceContext.New, potentialTypeArg);
     token = parseConstructorInvocationArguments(token);
     listener.endNewExpression(newKeyword);
     return token;
@@ -6178,7 +6075,7 @@ class Parser {
     Token begin = token.next!; // This is the class name.
     listener.beginImplicitCreationExpression(begin);
     token = parseConstructorReference(
-        token, ConstructorReferenceContext.Implicit, /* typeArg = */ typeArg);
+        token, ConstructorReferenceContext.Implicit, typeArg);
     token = parseConstructorInvocationArguments(token);
     listener.endImplicitCreationExpression(begin, openAngleBracket);
     return token;
@@ -6294,8 +6191,8 @@ class Parser {
       }
     }
     listener.beginConstExpression(constKeyword);
-    token = parseConstructorReference(token, ConstructorReferenceContext.Const,
-        /* typeArg = */ potentialTypeArg);
+    token = parseConstructorReference(
+        token, ConstructorReferenceContext.Const, potentialTypeArg);
     token = parseConstructorInvocationArguments(token);
     listener.endConstExpression(constKeyword);
     return token;
@@ -8365,33 +8262,26 @@ class Parser {
       newKeyword = token;
       token = token.next!;
     }
-    Token? firstToken, firstPeriod, secondToken, secondPeriod;
+    Token? prefix, period;
     if (token.isIdentifier && optional('.', token.next!)) {
-      secondToken = token;
-      secondPeriod = token.next!;
-      if (secondPeriod.next!.isIdentifier &&
-          optional('.', secondPeriod.next!.next!)) {
-        firstToken = secondToken;
-        firstPeriod = secondPeriod;
-        secondToken = secondPeriod.next!;
-        secondPeriod = secondToken.next!;
-      }
-      Token identifier = secondPeriod.next!;
+      prefix = token;
+      period = token.next!;
+      Token identifier = period.next!;
       if (identifier.kind == KEYWORD_TOKEN && optional('new', identifier)) {
         // Treat `new` after `.` is as an identifier so that it can represent an
         // unnamed constructor. This support is separate from the
         // constructor-tearoffs feature.
         rewriter.replaceTokenFollowing(
-            secondPeriod,
+            period,
             new StringToken(TokenType.IDENTIFIER, identifier.lexeme,
                 identifier.charOffset));
       }
-      token = secondPeriod.next!;
+      token = period.next!;
     }
     if (token.isEof) {
       // Recovery: Insert a synthetic identifier for code completion
       token = rewriter.insertSyntheticIdentifier(
-          secondPeriod ?? newKeyword ?? syntheticPreviousToken(token));
+          period ?? newKeyword ?? syntheticPreviousToken(token));
       if (begin == token.next!) {
         begin = token;
       }
@@ -8403,21 +8293,21 @@ class Parser {
     }
     if (token.isUserDefinableOperator) {
       if (token.next!.isEof) {
-        parseOneCommentReferenceRest(begin, referenceOffset, newKeyword,
-            firstToken, firstPeriod, secondToken, secondPeriod, token);
+        parseOneCommentReferenceRest(
+            begin, referenceOffset, newKeyword, prefix, period, token);
         return true;
       }
     } else {
       token = operatorKeyword ?? token;
       if (token.next!.isEof) {
         if (token.isIdentifier) {
-          parseOneCommentReferenceRest(begin, referenceOffset, newKeyword,
-              firstToken, firstPeriod, secondToken, secondPeriod, token);
+          parseOneCommentReferenceRest(
+              begin, referenceOffset, newKeyword, prefix, period, token);
           return true;
         }
         Keyword? keyword = token.keyword;
         if (newKeyword == null &&
-            secondToken == null &&
+            prefix == null &&
             (keyword == Keyword.THIS ||
                 keyword == Keyword.NULL ||
                 keyword == Keyword.TRUE ||
@@ -8438,10 +8328,8 @@ class Parser {
       Token begin,
       int referenceOffset,
       Token? newKeyword,
-      Token? firstToken,
-      Token? firstPeriod,
-      Token? secondToken,
-      Token? secondPeriod,
+      Token? prefix,
+      Token? period,
       Token identifierOrOperator) {
     // Adjust the token offsets to match the enclosing comment token.
     Token token = begin;
@@ -8450,8 +8338,8 @@ class Parser {
       token = token.next!;
     } while (!token.isEof);
 
-    listener.handleCommentReference(newKeyword, firstToken, firstPeriod,
-        secondToken, secondPeriod, identifierOrOperator);
+    listener.handleCommentReference(
+        newKeyword, prefix, period, identifierOrOperator);
   }
 
   /// Given that we have just found bracketed text within the given [comment],

@@ -16,6 +16,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/to_source_visitor.dart';
 import 'package:analyzer/src/dart/ast/token.dart';
 import 'package:analyzer/src/fasta/token_utils.dart' as util show findPrevious;
+import 'package:analyzer/src/generated/java_engine.dart';
 import 'package:analyzer/src/generated/source.dart' show LineInfo, Source;
 import 'package:analyzer/src/generated/utilities_dart.dart';
 
@@ -783,9 +784,7 @@ abstract class AstNodeImpl implements AstNode {
   }
 
   @override
-  E? thisOrAncestorMatching<E extends AstNode>(
-    bool Function(AstNode) predicate,
-  ) {
+  E? thisOrAncestorMatching<E extends AstNode>(Predicate<AstNode> predicate) {
     AstNode? node = this;
     while (node != null && !predicate(node)) {
       node = node.parent;
@@ -1395,10 +1394,6 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
   @override
   Token? abstractKeyword;
 
-  /// The 'macro' keyword, or `null` if the keyword was absent.
-  @override
-  Token? macroKeyword;
-
   /// The token representing the 'class' keyword.
   @override
   Token classKeyword;
@@ -1427,7 +1422,6 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
       CommentImpl? comment,
       List<Annotation>? metadata,
       this.abstractKeyword,
-      this.macroKeyword,
       this.classKeyword,
       SimpleIdentifierImpl name,
       TypeParameterListImpl? typeParameters,
@@ -1446,7 +1440,6 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
   @override
   Iterable<SyntacticEntity> get childEntities => super._childEntities
     ..add(abstractKeyword)
-    ..add(macroKeyword)
     ..add(classKeyword)
     ..add(_name)
     ..add(_typeParameters)
@@ -1470,7 +1463,7 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
 
   @override
   Token get firstTokenAfterCommentAndMetadata {
-    return abstractKeyword ?? macroKeyword ?? classKeyword;
+    return abstractKeyword ?? classKeyword;
   }
 
   @override
@@ -1650,11 +1643,6 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
   @override
   Token? abstractKeyword;
 
-  /// The token for the 'macro' keyword, or `null` if this is not defining a
-  /// macro class.
-  @override
-  Token? macroKeyword;
-
   /// The name of the superclass of the class being declared.
   NamedTypeImpl _superclass;
 
@@ -1679,7 +1667,6 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
       this._typeParameters,
       this.equals,
       this.abstractKeyword,
-      this.macroKeyword,
       this._superclass,
       this._withClause,
       this._implementsClause,
@@ -1698,7 +1685,6 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
     ..add(_typeParameters)
     ..add(equals)
     ..add(abstractKeyword)
-    ..add(macroKeyword)
     ..add(_superclass)
     ..add(_withClause)
     ..add(_implementsClause)
@@ -1709,7 +1695,7 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
 
   @override
   Token get firstTokenAfterCommentAndMetadata {
-    return abstractKeyword ?? macroKeyword ?? typedefKeyword;
+    return abstractKeyword ?? typedefKeyword;
   }
 
   @override
@@ -1722,6 +1708,10 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
 
   @override
   bool get isAbstract => abstractKeyword != null;
+
+  @Deprecated('Use superclass2 instead')
+  @override
+  NamedTypeImpl get superclass => _superclass;
 
   set superclass(NamedType superclass) {
     _superclass = _becomeParentOf(superclass as NamedTypeImpl);
@@ -2664,6 +2654,10 @@ class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
     _name = _becomeParentOf(name as SimpleIdentifierImpl?);
   }
 
+  @Deprecated('Use type2 instead')
+  @override
+  NamedTypeImpl get type => _type;
+
   set type(NamedType type) {
     _type = _becomeParentOf(type as NamedTypeImpl);
   }
@@ -3292,26 +3286,13 @@ class EnumConstantDeclarationImpl extends DeclarationImpl
 /// The declaration of an enumeration.
 ///
 ///    enumType ::=
-///        metadata 'enum' [SimpleIdentifier] [TypeParameterList]?
-///        [WithClause]? [ImplementsClause]? '{' [SimpleIdentifier]
-///        (',' [SimpleIdentifier])* (';' [ClassMember]+)? '}'
+///        metadata 'enum' [SimpleIdentifier] '{' [SimpleIdentifier]
+///        (',' [SimpleIdentifier])* (',')? '}'
 class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
     implements EnumDeclaration {
   /// The 'enum' keyword.
   @override
   Token enumKeyword;
-
-  /// The type parameters, or `null` if the enumeration does not have any
-  /// type parameters.
-  TypeParameterListImpl? _typeParameters;
-
-  /// The `with` clause for the enumeration, or `null` if the class does not
-  /// have a `with` clause.
-  WithClauseImpl? _withClause;
-
-  /// The `implements` clause for the enumeration, or `null` if the enumeration
-  /// does not implement any interfaces.
-  ImplementsClauseImpl? _implementsClause;
 
   /// The left curly bracket.
   @override
@@ -3319,9 +3300,6 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
 
   /// The enumeration constants being declared.
   final NodeListImpl<EnumConstantDeclaration> _constants = NodeListImpl._();
-
-  /// The members defined by the enum.
-  final NodeListImpl<ClassMember> _members = NodeListImpl._();
 
   /// The right curly bracket.
   @override
@@ -3336,19 +3314,11 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
       List<Annotation>? metadata,
       this.enumKeyword,
       SimpleIdentifierImpl name,
-      this._typeParameters,
-      this._withClause,
-      this._implementsClause,
       this.leftBracket,
       List<EnumConstantDeclaration> constants,
-      List<ClassMember> members,
       this.rightBracket)
       : super(comment, metadata, name) {
-    _becomeParentOf(_typeParameters);
-    _becomeParentOf(_withClause);
-    _becomeParentOf(_implementsClause);
     _constants._initialize(this, constants);
-    _members._initialize(this, members);
   }
 
   @override
@@ -3356,12 +3326,8 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
   Iterable<SyntacticEntity> get childEntities => super._childEntities
     ..add(enumKeyword)
     ..add(_name)
-    ..add(_typeParameters)
-    ..add(_withClause)
-    ..add(_implementsClause)
     ..add(leftBracket)
     ..addAll(_constants)
-    ..addAll(_members)
     ..add(rightBracket);
 
   @override
@@ -3377,42 +3343,13 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
   Token get firstTokenAfterCommentAndMetadata => enumKeyword;
 
   @override
-  ImplementsClauseImpl? get implementsClause => _implementsClause;
-
-  set implementsClause(ImplementsClause? implementsClause) {
-    _implementsClause =
-        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
-  }
-
-  @override
-  NodeListImpl<ClassMember> get members => _members;
-
-  @override
-  TypeParameterListImpl? get typeParameters => _typeParameters;
-
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
-  }
-
-  @override
-  WithClauseImpl? get withClause => _withClause;
-
-  set withClause(WithClause? withClause) {
-    _withClause = _becomeParentOf(withClause as WithClauseImpl?);
-  }
-
-  @override
   E? accept<E>(AstVisitor<E> visitor) => visitor.visitEnumDeclaration(this);
 
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _name.accept(visitor);
-    _typeParameters?.accept(visitor);
-    _withClause?.accept(visitor);
-    _implementsClause?.accept(visitor);
     _constants.accept(visitor);
-    _members.accept(visitor);
   }
 }
 
@@ -3730,6 +3667,10 @@ class ExtendsClauseImpl extends AstNodeImpl implements ExtendsClause {
 
   @override
   Token get endToken => _superclass.endToken;
+
+  @Deprecated('Use superclass2 instead')
+  @override
+  NamedTypeImpl get superclass => _superclass;
 
   set superclass(NamedType name) {
     _superclass = _becomeParentOf(name as NamedTypeImpl);
@@ -5859,6 +5800,10 @@ class ImplementsClauseImpl extends AstNodeImpl implements ImplementsClause {
   @override
   Token get endToken => _interfaces.endToken!;
 
+  @Deprecated('Use interfaces2 instead')
+  @override
+  NodeList<TypeName> get interfaces => _DelegatingTypeNameList(_interfaces);
+
   @override
   NodeListImpl<NamedType> get interfaces2 => _interfaces;
 
@@ -7514,7 +7459,7 @@ class NamedExpressionImpl extends ExpressionImpl implements NamedExpression {
 ///    typeName ::=
 ///        [Identifier] typeArguments? '?'?
 /// ignore: deprecated_member_use_from_same_package
-class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
+class NamedTypeImpl extends TypeAnnotationImpl implements TypeName {
   /// The name of the type.
   IdentifierImpl _name;
 
@@ -8063,6 +8008,11 @@ class OnClauseImpl extends AstNodeImpl implements OnClause {
 
   @override
   Token get endToken => _superclassConstraints.endToken!;
+
+  @Deprecated('Use superclassConstraints2 instead')
+  @override
+  NodeList<TypeName> get superclassConstraints =>
+      _DelegatingTypeNameList(_superclassConstraints);
 
   @override
   NodeListImpl<NamedType> get superclassConstraints2 => _superclassConstraints;
@@ -9350,11 +9300,12 @@ class SimpleStringLiteralImpl extends SingleStringLiteralImpl
   Token literal;
 
   /// The value of the literal.
-  @override
-  String value;
+  String _value;
 
   /// Initialize a newly created simple string literal.
-  SimpleStringLiteralImpl(this.literal, this.value);
+  SimpleStringLiteralImpl(this.literal, this._value) {
+    _value = StringUtilities.intern(value);
+  }
 
   @override
   Token get beginToken => literal;
@@ -9382,6 +9333,13 @@ class SimpleStringLiteralImpl extends SingleStringLiteralImpl
 
   @override
   bool get isSynthetic => literal.isSynthetic;
+
+  @override
+  String get value => _value;
+
+  set value(String string) {
+    _value = StringUtilities.intern(_value);
+  }
 
   StringLexemeHelper get _helper {
     return StringLexemeHelper(literal.lexeme, true, true);
@@ -9585,12 +9543,12 @@ class StringLexemeHelper {
       if (isRaw) {
         start++;
       }
-      if (lexeme.startsWith("'''", start)) {
+      if (StringUtilities.startsWith3(lexeme, start, 0x27, 0x27, 0x27)) {
         isSingleQuoted = true;
         isMultiline = true;
         start += 3;
         start = _trimInitialWhitespace(start);
-      } else if (lexeme.startsWith('"""', start)) {
+      } else if (StringUtilities.startsWith3(lexeme, start, 0x22, 0x22, 0x22)) {
         isSingleQuoted = false;
         isMultiline = true;
         start += 3;
@@ -9608,10 +9566,12 @@ class StringLexemeHelper {
     end = lexeme.length;
     if (isLast) {
       if (start + 3 <= end &&
-          (lexeme.endsWith("'''") || lexeme.endsWith('"""'))) {
+          (StringUtilities.endsWith3(lexeme, 0x22, 0x22, 0x22) ||
+              StringUtilities.endsWith3(lexeme, 0x27, 0x27, 0x27))) {
         end -= 3;
       } else if (start + 1 <= end &&
-          (lexeme.endsWith("'") || lexeme.endsWith('"'))) {
+          (StringUtilities.endsWithChar(lexeme, 0x22) ||
+              StringUtilities.endsWithChar(lexeme, 0x27))) {
         end -= 1;
       }
     }
@@ -10570,6 +10530,10 @@ class TypeLiteralImpl extends CommentReferableExpressionImpl
   @override
   NamedTypeImpl get type => _typeName;
 
+  @Deprecated('Use namedType instead')
+  @override
+  NamedTypeImpl get typeName => _typeName;
+
   set typeName(NamedTypeImpl value) {
     _typeName = _becomeParentOf(value);
   }
@@ -11150,6 +11114,10 @@ class WithClauseImpl extends AstNodeImpl implements WithClause {
   @override
   Token get endToken => _mixinTypes.endToken!;
 
+  @Deprecated('Use mixinTypes2 instead')
+  @override
+  NodeList<TypeName> get mixinTypes => _DelegatingTypeNameList(_mixinTypes);
+
   @override
   NodeListImpl<NamedType> get mixinTypes2 => _mixinTypes;
 
@@ -11219,6 +11187,77 @@ class YieldStatementImpl extends StatementImpl implements YieldStatement {
   @override
   void visitChildren(AstVisitor visitor) {
     _expression.accept(visitor);
+  }
+}
+
+/// Implementation of `NodeList<TypeName>` that delegates.
+@Deprecated('Use NamedType instead')
+class _DelegatingTypeNameList
+    with ListMixin<TypeName>
+    implements NodeList<TypeName> {
+  final NodeListImpl<NamedType> _delegate;
+
+  _DelegatingTypeNameList(this._delegate);
+
+  @override
+  Token? get beginToken {
+    return _delegate.beginToken;
+  }
+
+  @override
+  Token? get endToken {
+    return _delegate.endToken;
+  }
+
+  @override
+  int get length => _delegate.length;
+
+  @override
+  set length(int newLength) {
+    _delegate.length = newLength;
+  }
+
+  @override
+  AstNodeImpl get owner => _delegate.owner;
+
+  @override
+  TypeName operator [](int index) {
+    return _delegate[index] as TypeName;
+  }
+
+  @override
+  void operator []=(int index, TypeName node) {
+    _delegate[index] = node;
+  }
+
+  @override
+  void accept(AstVisitor visitor) {
+    _delegate.accept(visitor);
+  }
+
+  @override
+  void add(NamedType node) {
+    _delegate.add(node);
+  }
+
+  @override
+  void addAll(Iterable<TypeName> nodes) {
+    _delegate.addAll(nodes);
+  }
+
+  @override
+  void clear() {
+    _delegate.clear();
+  }
+
+  @override
+  void insert(int index, TypeName node) {
+    _delegate.insert(index, node);
+  }
+
+  @override
+  TypeName removeAt(int index) {
+    return _delegate.removeAt(index) as TypeName;
   }
 }
 

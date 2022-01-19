@@ -140,7 +140,7 @@ class BazelPackageUriResolver extends UriResolver {
         String pathInLib = components.skip(4).join('/');
         return [packageName, pathInLib];
       } else {
-        for (int i = components.length - 2; i >= 2; i--) {
+        for (int i = 2; i < components.length - 1; i++) {
           String component = components[i];
           if (component == 'lib') {
             String packageName = components.getRange(0, i).join('.');
@@ -242,7 +242,7 @@ class BazelWorkspace extends Workspace
     resolvers.add(packageUriResolver);
     resolvers.add(BazelFileUriResolver(this));
     if (summaryData != null) {
-      resolvers.add(InSummaryUriResolver(summaryData));
+      resolvers.add(InSummaryUriResolver(provider, summaryData));
     }
     return SourceFactory(resolvers);
   }
@@ -358,8 +358,6 @@ class BazelWorkspace extends Workspace
         return packageRootedAt(folder);
       }
     }
-
-    return null;
   }
 
   /// In some distributed build environments, BUILD files are not preserved.
@@ -499,9 +497,10 @@ class BazelWorkspace extends Workspace
             context.join(root, '$symlinkPrefix-genfiles'),
             lookForBuildFileSubstitutes: lookForBuildFileSubstitutes);
       }
-    }
 
-    return null;
+      // // Go up the folder.
+      // folder = parent;
+    }
   }
 
   /// Find the "bin" folder path, by searching for it.
@@ -588,8 +587,6 @@ class BazelWorkspace extends Workspace
     for (var match in pattern.allMatches(content)) {
       return Version.parse('${match.group(1)}.0');
     }
-
-    return null;
   }
 }
 

@@ -155,7 +155,6 @@ class AstFactoryImpl extends AstFactory {
           Comment? comment,
           List<Annotation>? metadata,
           Token? abstractKeyword,
-          Token? macroKeyword,
           Token classKeyword,
           SimpleIdentifier name,
           TypeParameterList? typeParameters,
@@ -169,7 +168,6 @@ class AstFactoryImpl extends AstFactory {
           comment as CommentImpl?,
           metadata,
           abstractKeyword,
-          macroKeyword,
           classKeyword,
           name as SimpleIdentifierImpl,
           typeParameters as TypeParameterListImpl?,
@@ -189,7 +187,6 @@ class AstFactoryImpl extends AstFactory {
           TypeParameterList? typeParameters,
           Token equals,
           Token? abstractKeyword,
-          Token? macroKeyword,
           NamedType superclass,
           WithClause withClause,
           ImplementsClause? implementsClause,
@@ -202,7 +199,6 @@ class AstFactoryImpl extends AstFactory {
           typeParameters as TypeParameterListImpl?,
           equals,
           abstractKeyword,
-          macroKeyword,
           superclass as NamedTypeImpl,
           withClause as WithClauseImpl,
           implementsClause as ImplementsClauseImpl?,
@@ -387,7 +383,6 @@ class AstFactoryImpl extends AstFactory {
       EnumConstantDeclarationImpl(
           comment as CommentImpl?, metadata, name as SimpleIdentifierImpl);
 
-  @Deprecated('Use enumDeclaration2() instead')
   @override
   EnumDeclarationImpl enumDeclaration(
           Comment? comment,
@@ -397,47 +392,8 @@ class AstFactoryImpl extends AstFactory {
           Token leftBracket,
           List<EnumConstantDeclaration> constants,
           Token rightBracket) =>
-      enumDeclaration2(
-          comment: comment,
-          metadata: metadata,
-          enumKeyword: enumKeyword,
-          name: name,
-          typeParameters: null,
-          withClause: null,
-          implementsClause: null,
-          leftBracket: leftBracket,
-          constants: constants,
-          members: [],
-          rightBracket: rightBracket);
-
-  @override
-  EnumDeclarationImpl enumDeclaration2({
-    required Comment? comment,
-    required List<Annotation>? metadata,
-    required Token enumKeyword,
-    required SimpleIdentifier name,
-    required TypeParameterList? typeParameters,
-    required WithClause? withClause,
-    required ImplementsClause? implementsClause,
-    required Token leftBracket,
-    required List<EnumConstantDeclaration> constants,
-    required List<ClassMember> members,
-    required Token rightBracket,
-  }) {
-    return EnumDeclarationImpl(
-      comment as CommentImpl?,
-      metadata,
-      enumKeyword,
-      name as SimpleIdentifierImpl,
-      typeParameters as TypeParameterListImpl?,
-      withClause as WithClauseImpl?,
-      implementsClause as ImplementsClauseImpl?,
-      leftBracket,
-      constants,
-      members,
-      rightBracket,
-    );
-  }
+      EnumDeclarationImpl(comment as CommentImpl?, metadata, enumKeyword,
+          name as SimpleIdentifierImpl, leftBracket, constants, rightBracket);
 
   @override
   ExportDirectiveImpl exportDirective(
@@ -1330,6 +1286,14 @@ class AstFactoryImpl extends AstFactory {
   @override
   TypeLiteralImpl typeLiteral({required NamedType typeName}) =>
       TypeLiteralImpl(typeName as NamedTypeImpl);
+
+  @Deprecated('Use namedType() instead')
+  @override
+  NamedTypeImpl typeName(Identifier name, TypeArgumentList? typeArguments,
+          {Token? question}) =>
+      NamedTypeImpl(
+          name as IdentifierImpl, typeArguments as TypeArgumentListImpl?,
+          question: question);
 
   @override
   TypeParameterImpl typeParameter(

@@ -84,14 +84,9 @@ class ZipFile {
   List<int> get content {
     if (_content == null) {
       if (_isEncrypted) {
-        if (_rawContent.length <= 0) {
-          _content = _rawContent.toUint8List();
-          _isEncrypted = false;
-        } else {
-          _rawContent = _decodeRawContent(_rawContent);
-          _isEncrypted = false;
-        }
-     }
+        _rawContent = _decodeRawContent(_rawContent);
+        _isEncrypted = false;
+      }
 
       if (compressionMethod == DEFLATE) {
         _content = Inflate.buffer(_rawContent, uncompressedSize).getBytes();

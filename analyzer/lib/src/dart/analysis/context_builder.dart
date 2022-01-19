@@ -95,7 +95,7 @@ class ContextBuilderImpl implements ContextBuilder {
       updateAnalysisOptions(options);
     }
 
-    var driver = AnalysisDriver(
+    var driver = AnalysisDriver.tmp1(
       scheduler: scheduler,
       logger: performanceLog,
       resourceProvider: resourceProvider,
@@ -198,7 +198,6 @@ class ContextBuilderImpl implements ContextBuilder {
         return file;
       }
     }
-    return null;
   }
 
   /// Return the analysis options that should be used to analyze code in the

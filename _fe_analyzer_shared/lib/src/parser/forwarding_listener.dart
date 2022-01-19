@@ -61,9 +61,8 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void beginClassDeclaration(
-      Token begin, Token? abstractToken, Token? macroToken, Token name) {
-    listener?.beginClassDeclaration(begin, abstractToken, macroToken, name);
+  void beginClassDeclaration(Token begin, Token? abstractToken, Token name) {
+    listener?.beginClassDeclaration(begin, abstractToken, name);
   }
 
   @override
@@ -340,9 +339,8 @@ class ForwardingListener implements Listener {
 
   @override
   void beginNamedMixinApplication(
-      Token begin, Token? abstractToken, Token? macroToken, Token name) {
-    listener?.beginNamedMixinApplication(
-        begin, abstractToken, macroToken, name);
+      Token begin, Token? abstractToken, Token name) {
+    listener?.beginNamedMixinApplication(begin, abstractToken, name);
   }
 
   @override
@@ -638,66 +636,8 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void endEnum(Token enumKeyword, Token leftBrace, int memberCount) {
-    listener?.endEnum(enumKeyword, leftBrace, memberCount);
-  }
-
-  @override
-  void endEnumConstructor(Token? getOrSet, Token beginToken, Token beginParam,
-      Token? beginInitializers, Token endToken) {
-    listener?.endEnumConstructor(
-        getOrSet, beginToken, beginParam, beginInitializers, endToken);
-  }
-
-  @override
-  void handleEnumElement(Token beginToken) {
-    listener?.handleEnumElement(beginToken);
-  }
-
-  @override
-  void handleEnumElements(Token elementsEndToken, int elementsCount) {
-    listener?.handleEnumElements(elementsEndToken, elementsCount);
-  }
-
-  @override
-  void handleEnumHeader(Token enumKeyword, Token leftBrace) {
-    listener?.handleEnumHeader(enumKeyword, leftBrace);
-  }
-
-  @override
-  void endEnumFactoryMethod(
-      Token beginToken, Token factoryKeyword, Token endToken) {
-    listener?.endEnumFactoryMethod(beginToken, factoryKeyword, endToken);
-  }
-
-  @override
-  void endEnumFields(
-      Token? abstractToken,
-      Token? externalToken,
-      Token? staticToken,
-      Token? covariantToken,
-      Token? lateToken,
-      Token? varFinalOrConst,
-      int count,
-      Token beginToken,
-      Token endToken) {
-    listener?.endClassFields(
-        abstractToken,
-        externalToken,
-        staticToken,
-        covariantToken,
-        lateToken,
-        varFinalOrConst,
-        count,
-        beginToken,
-        endToken);
-  }
-
-  @override
-  void endEnumMethod(Token? getOrSet, Token beginToken, Token beginParam,
-      Token? beginInitializers, Token endToken) {
-    listener?.endEnumMethod(
-        getOrSet, beginToken, beginParam, beginInitializers, endToken);
+  void endEnum(Token enumKeyword, Token leftBrace, int count) {
+    listener?.endEnum(enumKeyword, leftBrace, count);
   }
 
   @override
@@ -1233,13 +1173,9 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void handleEnumNoWithClause() {
-    listener?.handleEnumNoWithClause();
-  }
-
-  @override
-  void handleImplements(Token? implementsKeyword, int interfacesCount) {
-    listener?.handleImplements(implementsKeyword, interfacesCount);
+  void handleClassOrMixinImplements(
+      Token? implementsKeyword, int interfacesCount) {
+    listener?.handleClassOrMixinImplements(implementsKeyword, interfacesCount);
   }
 
   @override
@@ -1255,20 +1191,9 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void handleEnumWithClause(Token withKeyword) {
-    listener?.handleEnumWithClause(withKeyword);
-  }
-
-  @override
   void handleCommentReference(
-      Token? newKeyword,
-      Token? firstToken,
-      Token? firstPeriod,
-      Token? secondToken,
-      Token? secondPeriod,
-      Token thirdToken) {
-    listener?.handleCommentReference(newKeyword, firstToken, firstPeriod,
-        secondToken, secondPeriod, thirdToken);
+      Token? newKeyword, Token? prefix, Token? period, Token token) {
+    listener?.handleCommentReference(newKeyword, prefix, period, token);
   }
 
   @override
@@ -1620,11 +1545,6 @@ class ForwardingListener implements Listener {
   @override
   void handleNoTypeArguments(Token token) {
     listener?.handleNoTypeArguments(token);
-  }
-
-  @override
-  void handleNoTypeNameInConstructorReference(Token token) {
-    listener?.handleNoTypeNameInConstructorReference(token);
   }
 
   @override

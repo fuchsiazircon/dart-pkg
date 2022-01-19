@@ -401,9 +401,7 @@ class InheritanceManager3 {
       }
     }
 
-    if (getter == null || method == null) {
-      return null;
-    } else {
+    if (getter != null && method != null) {
       return GetterMethodConflict(name: name, getter: getter, method: method);
     }
   }

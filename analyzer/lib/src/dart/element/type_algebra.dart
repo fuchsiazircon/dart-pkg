@@ -567,13 +567,12 @@ abstract class _TypeSubstitutor
   InstantiatedTypeAliasElementImpl? _mapAlias(
     InstantiatedTypeAliasElement? alias,
   ) {
-    if (alias == null) {
-      return null;
+    if (alias != null) {
+      return InstantiatedTypeAliasElementImpl(
+        element: alias.element,
+        typeArguments: _mapList(alias.typeArguments),
+      );
     }
-    return InstantiatedTypeAliasElementImpl(
-      element: alias.element,
-      typeArguments: _mapList(alias.typeArguments),
-    );
   }
 
   List<DartType> _mapList(List<DartType> types) {

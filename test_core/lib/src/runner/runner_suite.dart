@@ -58,8 +58,7 @@ class RunnerSuite extends Suite {
 
   RunnerSuite._(this._controller, Group group, SuitePlatform platform,
       {String? path})
-      : super(group, platform,
-            path: path, ignoreTimeouts: _controller._config.ignoreTimeouts);
+      : super(group, platform, path: path);
 
   @override
   RunnerSuite filter(bool Function(Test) callback) {

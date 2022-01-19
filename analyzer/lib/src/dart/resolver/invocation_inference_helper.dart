@@ -129,11 +129,10 @@ class InvocationInferenceHelper {
       }
     }
 
-    if (typeParameters == null || rawElement == null) {
-      return null;
+    if (typeParameters != null && rawElement != null) {
+      rawElement = _resolver.toLegacyElement(rawElement);
+      return ConstructorElementToInfer(typeParameters, rawElement);
     }
-    rawElement = _resolver.toLegacyElement(rawElement);
-    return ConstructorElementToInfer(typeParameters, rawElement);
   }
 
   FunctionType? inferArgumentTypesForGeneric(AstNode inferenceNode,
@@ -190,9 +189,7 @@ class InvocationInferenceHelper {
       // Fix up the parameter elements based on inferred method.
       arguments.correspondingStaticParameters =
           ResolverVisitor.resolveArgumentsToParameters(
-        argumentList: arguments,
-        parameters: inferred.parameters,
-      );
+              arguments, inferred.parameters, null);
       node.staticInvokeType = inferred;
     }
   }
@@ -383,9 +380,7 @@ class InvocationInferenceHelper {
     // Get the parameters that correspond to the uninstantiated generic.
     List<ParameterElement?> rawParameters =
         ResolverVisitor.resolveArgumentsToParameters(
-      argumentList: argumentList,
-      parameters: rawType.parameters,
-    );
+            argumentList, rawType.parameters, null);
 
     List<ParameterElement> params = <ParameterElement>[];
     List<DartType> argTypes = <DartType>[];
@@ -541,9 +536,9 @@ class InvocationInferenceHelper {
     FunctionType invokeType,
   ) {
     var parameters = ResolverVisitor.resolveArgumentsToParameters(
-      argumentList: argumentList,
-      parameters: invokeType.parameters,
-      errorReporter: _errorReporter,
+      argumentList,
+      invokeType.parameters,
+      _errorReporter.reportErrorForNode,
     );
     argumentList.correspondingStaticParameters = parameters;
   }

@@ -14,6 +14,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/error/codes.dart' show CompileTimeErrorCode;
@@ -36,13 +37,18 @@ Element? _getKnownElement(Expression expression) {
 
 /// Checks the body of functions and properties.
 class CodeChecker extends RecursiveAstVisitor {
-  final TypeSystemImpl _typeSystem;
-  final TypeProvider _typeProvider;
-  final ErrorReporter _errorReporter;
+  final TypeSystemImpl rules;
+  final TypeProvider typeProvider;
+  final InheritanceManager3 inheritance;
+  final AnalysisErrorListener reporter;
 
   late final FeatureSet _featureSet;
 
-  CodeChecker(this._typeProvider, this._typeSystem, this._errorReporter);
+  CodeChecker(TypeProvider typeProvider, TypeSystemImpl rules, this.inheritance,
+      AnalysisErrorListener reporter)
+      : typeProvider = typeProvider,
+        rules = rules,
+        reporter = reporter;
 
   bool get _isNonNullableByDefault =>
       _featureSet.isEnabled(Feature.non_nullable);
@@ -91,11 +97,11 @@ class CodeChecker extends RecursiveAstVisitor {
     } else if (element is SpreadElement) {
       // Spread expression may be dynamic in which case it's implicitly downcast
       // to Iterable<dynamic>
-      DartType expressionCastType = _typeProvider.iterableDynamicType;
+      DartType expressionCastType = typeProvider.iterableDynamicType;
       checkAssignment(element.expression, expressionCastType);
 
       var exprType = element.expression.typeOrThrow;
-      var asIterableType = exprType.asInstanceOf(_typeProvider.iterableElement);
+      var asIterableType = exprType.asInstanceOf(typeProvider.iterableElement);
 
       if (asIterableType != null) {
         var elementType = asIterableType.typeArguments[0];
@@ -120,12 +126,12 @@ class CodeChecker extends RecursiveAstVisitor {
     } else if (element is SpreadElement) {
       // Spread expression may be dynamic in which case it's implicitly downcast
       // to Map<dynamic, dynamic>
-      DartType expressionCastType = _typeProvider.mapType(
+      DartType expressionCastType = typeProvider.mapType(
           DynamicTypeImpl.instance, DynamicTypeImpl.instance);
       checkAssignment(element.expression, expressionCastType);
 
       var exprType = element.expression.typeOrThrow;
-      var asMapType = exprType.asInstanceOf(_typeProvider.mapElement);
+      var asMapType = exprType.asInstanceOf(typeProvider.mapElement);
 
       if (asMapType != null) {
         var elementKeyType = asMapType.typeArguments[0];
@@ -444,7 +450,7 @@ class CodeChecker extends RecursiveAstVisitor {
 
       // Refine the return type.
       var rhsType = expr.rightHandSide.typeOrThrow;
-      var returnType = _typeSystem.refineBinaryExpressionType(
+      var returnType = rules.refineBinaryExpressionType(
         expr.readType!,
         op,
         rhsType,
@@ -485,20 +491,20 @@ class CodeChecker extends RecursiveAstVisitor {
     if (fromType is FunctionType) {
       from = fromType;
     } else if (fromType is InterfaceType) {
-      from = _typeSystem.getCallMethodType(fromType);
+      from = rules.getCallMethodType(fromType);
       callTearoff = true;
     }
     if (from == null) {
       return null; // unrelated
     }
 
-    if (_typeSystem.isSubtypeOf(from, to)) {
+    if (rules.isSubtypeOf(from, to)) {
       // Sound subtype.
       // However we may still need cast if we have a call tearoff.
       return callTearoff;
     }
 
-    if (_typeSystem.isSubtypeOf(to, from)) {
+    if (rules.isSubtypeOf(to, from)) {
       // Assignable, but needs cast.
       return true;
     }
@@ -562,8 +568,8 @@ class CodeChecker extends RecursiveAstVisitor {
 
       // Refine the return type.
       var functionType = element.type;
-      var rhsType = _typeProvider.intType;
-      var returnType = _typeSystem.refineBinaryExpressionType(
+      var rhsType = typeProvider.intType;
+      var returnType = rules.refineBinaryExpressionType(
         node.readType!,
         TokenType.PLUS,
         rhsType,
@@ -605,18 +611,18 @@ class CodeChecker extends RecursiveAstVisitor {
     if (body.isAsynchronous) {
       if (body.isGenerator) {
         // Stream<T> -> T
-        expectedElement = _typeProvider.streamElement;
+        expectedElement = typeProvider.streamElement;
       } else {
         // Future<T> -> FutureOr<T>
-        var typeArg = (type.element == _typeProvider.futureElement)
+        var typeArg = (type.element == typeProvider.futureElement)
             ? (type as InterfaceType).typeArguments[0]
-            : _typeProvider.dynamicType;
-        return _typeProvider.futureOrType(typeArg);
+            : typeProvider.dynamicType;
+        return typeProvider.futureOrType(typeArg);
       }
     } else {
       if (body.isGenerator) {
         // Iterable<T> -> T
-        expectedElement = _typeProvider.iterableElement;
+        expectedElement = typeProvider.iterableElement;
       } else {
         // T -> T
         return type;
@@ -626,7 +632,7 @@ class CodeChecker extends RecursiveAstVisitor {
       if (type.isDynamic) {
         // Ensure it's at least a Stream / Iterable.
         return expectedElement.instantiate(
-          typeArguments: [_typeProvider.dynamicType],
+          typeArguments: [typeProvider.dynamicType],
           nullabilitySuffix: _noneOrStarSuffix,
         );
       } else {
@@ -663,7 +669,7 @@ class CodeChecker extends RecursiveAstVisitor {
     if (type is FunctionType) {
       return type;
     } else if (type is InterfaceType) {
-      return _typeSystem.getCallMethodType(type);
+      return rules.getCallMethodType(type);
     }
     return null;
   }
@@ -686,12 +692,12 @@ class CodeChecker extends RecursiveAstVisitor {
     }
 
     // fromT <: toT, no coercion needed.
-    if (_typeSystem.isSubtypeOf(from, to)) {
+    if (rules.isSubtypeOf(from, to)) {
       return false;
     }
 
     // Down cast or legal sideways cast, coercion needed.
-    if (_typeSystem.isAssignableTo(from, to)) {
+    if (rules.isAssignableTo(from, to)) {
       return true;
     }
 
@@ -699,7 +705,7 @@ class CodeChecker extends RecursiveAstVisitor {
     // In this case, we're more permissive than assignability.
     if (to.isDartAsyncFutureOr) {
       var to1 = (to as InterfaceType).typeArguments[0];
-      var to2 = _typeProvider.futureType(to1);
+      var to2 = typeProvider.futureType(to1);
       return _needsImplicitCast(expr, to: to1, from: from) == true ||
           _needsImplicitCast(expr, to: to2, from: from) == true;
     }
@@ -722,9 +728,9 @@ class CodeChecker extends RecursiveAstVisitor {
       bool forSpreadValue = false}) {
     // If this is an implicit tearoff, we need to mark the cast, but we don't
     // want to warn if it's a legal subtype.
-    if (from is InterfaceType && _typeSystem.acceptsFunctionType(to)) {
-      var type = _typeSystem.getCallMethodType(from);
-      if (type != null && _typeSystem.isSubtypeOf(type, to)) {
+    if (from is InterfaceType && rules.acceptsFunctionType(to)) {
+      var type = rules.getCallMethodType(from);
+      if (type != null && rules.isSubtypeOf(type, to)) {
         return;
       }
     }
@@ -787,23 +793,24 @@ class CodeChecker extends RecursiveAstVisitor {
     }
   }
 
-  void _recordMessage(
-      AstNode node, ErrorCode errorCode, List<Object> arguments) {
-    var argumentStrings = [
-      for (var argument in arguments)
-        if (argument is DartType)
-          argument.getDisplayString(withNullability: false)
-        else
-          argument.toString(),
-    ];
+  void _recordMessage(AstNode node, ErrorCode errorCode, List arguments) {
+    // TODO(brianwilkerson) Convert this class to use an ErrorReporter so that
+    //  the logic for converting types is in one place.
+    arguments = arguments.map((argument) {
+      if (argument is DartType) {
+        return argument.getDisplayString(withNullability: false);
+      } else {
+        return argument;
+      }
+    }).toList();
 
     int begin = node is AnnotatedNode
         ? node.firstTokenAfterCommentAndMetadata.offset
         : node.offset;
     int length = node.end - begin;
     var source = (node.root as CompilationUnit).declaredElement!.source;
-    _errorReporter.reportError(
-        AnalysisError(source, begin, length, errorCode, argumentStrings));
+    var error = AnalysisError(source, begin, length, errorCode, arguments);
+    reporter.onError(error);
   }
 
   void _visitForEachParts(ForEachParts node, SimpleIdentifier loopVariable) {
@@ -825,8 +832,8 @@ class CodeChecker extends RecursiveAstVisitor {
     }
     // Find the element type of the sequence.
     var sequenceElement = awaitKeyword != null
-        ? _typeProvider.streamElement
-        : _typeProvider.iterableElement;
+        ? typeProvider.streamElement
+        : typeProvider.iterableElement;
     var iterableType = node.iterable.typeOrThrow;
     var elementType = _getInstanceTypeArgument(iterableType, sequenceElement);
 
@@ -835,11 +842,11 @@ class CodeChecker extends RecursiveAstVisitor {
     // we'll do a separate cast of the dynamic element to the variable's type.
     if (elementType == null) {
       var sequenceType = sequenceElement.instantiate(
-        typeArguments: [_typeProvider.dynamicType],
+        typeArguments: [typeProvider.dynamicType],
         nullabilitySuffix: _noneOrStarSuffix,
       );
 
-      if (_typeSystem.isSubtypeOf(sequenceType, iterableType)) {
+      if (rules.isSubtypeOf(sequenceType, iterableType)) {
         _recordImplicitCast(node.iterable, sequenceType, from: iterableType);
         elementType = DynamicTypeImpl.instance;
       }

@@ -203,15 +203,9 @@ class InputStream extends InputStreamBase {
 
     final s = readBytes(size);
     final bytes = s.toUint8List();
-    try {
-      final str =
+    final str =
         utf8 ? Utf8Decoder().convert(bytes) : String.fromCharCodes(bytes);
-      return str;
-    } catch (err) {
-      // If the string is not a valid UTF8 string, decode it as character codes.
-      return String.fromCharCodes(bytes);
-    }
-
+    return str;
   }
 
   /// Read a 16-bit word from the stream.

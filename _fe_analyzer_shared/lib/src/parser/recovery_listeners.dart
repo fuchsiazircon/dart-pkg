@@ -24,9 +24,10 @@ class ClassHeaderRecoveryListener extends ForwardingListener {
   }
 
   @override
-  void handleImplements(Token? implementsKeyword, int interfacesCount) {
+  void handleClassOrMixinImplements(
+      Token? implementsKeyword, int interfacesCount) {
     this.implementsKeyword = implementsKeyword;
-    super.handleImplements(implementsKeyword, interfacesCount);
+    super.handleClassOrMixinImplements(implementsKeyword, interfacesCount);
   }
 
   @override
@@ -81,9 +82,10 @@ class MixinHeaderRecoveryListener extends ForwardingListener {
   }
 
   @override
-  void handleImplements(Token? implementsKeyword, int interfacesCount) {
+  void handleClassOrMixinImplements(
+      Token? implementsKeyword, int interfacesCount) {
     this.implementsKeyword = implementsKeyword;
-    super.handleImplements(implementsKeyword, interfacesCount);
+    super.handleClassOrMixinImplements(implementsKeyword, interfacesCount);
   }
 
   @override

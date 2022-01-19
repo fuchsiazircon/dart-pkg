@@ -43,9 +43,39 @@ void computeLibraryCycle(Uint32List linkedSalt, FileState file) {
   libraryWalker.walk(libraryWalker.getNode(file));
 }
 
+class CiderUnitTopLevelDeclarations {
+  final List<String> extensionNames;
+  final List<String> functionNames;
+  final List<String> typeNames;
+  final List<String> variableNames;
+
+  CiderUnitTopLevelDeclarations({
+    required this.extensionNames,
+    required this.functionNames,
+    required this.typeNames,
+    required this.variableNames,
+  });
+
+  factory CiderUnitTopLevelDeclarations.read(SummaryDataReader reader) {
+    return CiderUnitTopLevelDeclarations(
+      extensionNames: reader.readStringUtf8List(),
+      functionNames: reader.readStringUtf8List(),
+      typeNames: reader.readStringUtf8List(),
+      variableNames: reader.readStringUtf8List(),
+    );
+  }
+
+  void write(BufferedSink sink) {
+    sink.writeStringUtf8Iterable(extensionNames);
+    sink.writeStringUtf8Iterable(functionNames);
+    sink.writeStringUtf8Iterable(typeNames);
+    sink.writeStringUtf8Iterable(variableNames);
+  }
+}
+
 class CiderUnlinkedUnit {
   /// Top-level declarations of the unit.
-  final Set<String> topLevelDeclarations;
+  final CiderUnitTopLevelDeclarations topLevelDeclarations;
 
   /// Unlinked summary of the compilation unit.
   final UnlinkedUnit unit;
@@ -63,7 +93,7 @@ class CiderUnlinkedUnit {
 
   factory CiderUnlinkedUnit.read(SummaryDataReader reader) {
     return CiderUnlinkedUnit(
-      topLevelDeclarations: reader.readStringUtf8Set(),
+      topLevelDeclarations: CiderUnitTopLevelDeclarations.read(reader),
       unit: UnlinkedUnit.read(reader),
     );
   }
@@ -76,7 +106,7 @@ class CiderUnlinkedUnit {
   }
 
   void write(BufferedSink sink) {
-    sink.writeStringUtf8Iterable(topLevelDeclarations);
+    topLevelDeclarations.write(sink);
     unit.write(sink);
   }
 }
@@ -356,12 +386,40 @@ class FileSystemState {
   }
 
   /// Return files that have a top-level declaration with the [name].
-  List<FileState> getFilesWithTopLevelDeclarations(String name) {
-    var result = <FileState>[];
+  List<FileWithTopLevelDeclaration> getFilesWithTopLevelDeclarations(
+    String name,
+  ) {
+    var result = <FileWithTopLevelDeclaration>[];
+
     for (var file in _pathToFile.values) {
-      if (file._unlinked.unlinked.topLevelDeclarations.contains(name)) {
-        result.add(file);
+      void addDeclaration(
+        List<String> names,
+        FileTopLevelDeclarationKind kind,
+      ) {
+        if (names.contains(name)) {
+          result.add(
+            FileWithTopLevelDeclaration(file: file, kind: kind),
+          );
+        }
       }
+
+      var topLevelDeclarations = file._unlinked.unlinked.topLevelDeclarations;
+      addDeclaration(
+        topLevelDeclarations.extensionNames,
+        FileTopLevelDeclarationKind.extension,
+      );
+      addDeclaration(
+        topLevelDeclarations.functionNames,
+        FileTopLevelDeclarationKind.function,
+      );
+      addDeclaration(
+        topLevelDeclarations.typeNames,
+        FileTopLevelDeclarationKind.type,
+      );
+      addDeclaration(
+        topLevelDeclarations.variableNames,
+        FileTopLevelDeclarationKind.variable,
+      );
     }
     return result;
   }
@@ -467,6 +525,20 @@ class FileSystemStateTimers {
     unlinked.timer.reset();
     prefetch.timer.reset();
   }
+}
+
+/// The kind in [FileWithTopLevelDeclaration].
+enum FileTopLevelDeclarationKind { extension, function, type, variable }
+
+/// The data structure for top-level declarations response.
+class FileWithTopLevelDeclaration {
+  final FileState file;
+  final FileTopLevelDeclarationKind kind;
+
+  FileWithTopLevelDeclaration({
+    required this.file,
+    required this.kind,
+  });
 }
 
 /// Information about libraries that reference each other, so form a cycle.
@@ -677,7 +749,6 @@ class _FileStateLocation {
         }
       }
     }
-    return null;
   }
 
   _ContentWithDigest _getContent() {
@@ -808,14 +879,13 @@ class _FileStateUnlinked {
     }
 
     var libraryUri = unlinked.unit.partOfUri;
-    if (libraryUri == null) {
-      return null;
+    if (libraryUri != null) {
+      location._fsState.testView.partsDiscoveredLibraries.add(location.path);
+      return _partOfLibrary = location._fileForRelativeUri(
+        relativeUri: libraryUri,
+        performance: performance,
+      );
     }
-    location._fsState.testView.partsDiscoveredLibraries.add(location.path);
-    return _partOfLibrary = location._fileForRelativeUri(
-      relativeUri: libraryUri,
-      performance: performance,
-    );
   }
 
   void _prefetchDirectReferences() {
@@ -932,24 +1002,27 @@ class _FileStateUnlinked {
       );
     }
 
-    var topLevelDeclarations = <String>{};
+    var declaredExtensions = <String>[];
+    var declaredFunctions = <String>[];
+    var declaredTypes = <String>[];
+    var declaredVariables = <String>[];
     for (var declaration in unit.declarations) {
       if (declaration is ClassDeclaration) {
-        topLevelDeclarations.add(declaration.name.name);
+        declaredTypes.add(declaration.name.name);
       } else if (declaration is EnumDeclaration) {
-        topLevelDeclarations.add(declaration.name.name);
+        declaredTypes.add(declaration.name.name);
       } else if (declaration is ExtensionDeclaration) {
         var name = declaration.name;
         if (name != null) {
-          topLevelDeclarations.add(name.name);
+          declaredExtensions.add(name.name);
         }
       } else if (declaration is FunctionDeclaration) {
-        topLevelDeclarations.add(declaration.name.name);
+        declaredFunctions.add(declaration.name.name);
       } else if (declaration is MixinDeclaration) {
-        topLevelDeclarations.add(declaration.name.name);
+        declaredTypes.add(declaration.name.name);
       } else if (declaration is TopLevelVariableDeclaration) {
         for (var variable in declaration.variables.variables) {
-          topLevelDeclarations.add(variable.name.name);
+          declaredVariables.add(variable.name.name);
         }
       }
     }
@@ -969,7 +1042,12 @@ class _FileStateUnlinked {
 
     return CiderUnlinkedUnit(
       unit: unlinkedUnit,
-      topLevelDeclarations: topLevelDeclarations,
+      topLevelDeclarations: CiderUnitTopLevelDeclarations(
+        extensionNames: declaredExtensions,
+        functionNames: declaredFunctions,
+        typeNames: declaredTypes,
+        variableNames: declaredVariables,
+      ),
     );
   }
 

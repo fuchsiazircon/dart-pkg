@@ -1,3 +1,15 @@
+## 3.1.11 - January 29, 2022
+
+* Fix indexing bug in Archive.addFile. 
+
+## 3.1.10 - January 29, 2022
+
+* Fix performance regression with Archive.
+
+## 3.1.9 - January 19, 2022
+
+* Fix FileInputStream to work with ZipDecoder.
+
 ## 3.1.8 - January 01, 2022
 
 * Catch invalid UTF8 string decoding.

@@ -1,172 +1,191 @@
 import 'package:_fe_analyzer_shared/src/macros/executor_shared/introspection_impls.dart';
 
+import 'remote_instance.dart';
 import 'serialization.dart';
 import '../api.dart';
 
 extension DeserializerExtensions on Deserializer {
-  TypeAnnotation expectTypeAnnotation() {
+  T expectRemoteInstance<T>() {
     int id = expectNum();
     switch (serializationMode) {
-      case SerializationMode.server:
-        return _typeAnnotationsById[id]!;
       case SerializationMode.client:
-        TypeAnnotation typeAnnotation;
         moveNext();
-        TypeAnnotationKind type = TypeAnnotationKind.values[expectNum()];
-        moveNext();
-        switch (type) {
-          case TypeAnnotationKind.namedType:
-            typeAnnotation = _expectNamedTypeAnnotation();
-            break;
-          case TypeAnnotationKind.functionType:
-            typeAnnotation = _expectFunctionTypeAnnotation();
-            break;
+        RemoteInstanceKind kind = RemoteInstanceKind.values[expectNum()];
+        switch (kind) {
+          case RemoteInstanceKind.classIntrospector:
+          case RemoteInstanceKind.namedStaticType:
+          case RemoteInstanceKind.staticType:
+          case RemoteInstanceKind.typeDeclarationResolver:
+          case RemoteInstanceKind.typeResolver:
+            // These are simple wrappers, just pass in the kind
+            return new RemoteInstanceImpl(id: id, kind: kind) as T;
+          case RemoteInstanceKind.classDeclaration:
+            moveNext();
+            return _expectClassDeclaration(id) as T;
+          case RemoteInstanceKind.constructorDeclaration:
+            moveNext();
+            return _expectConstructorDeclaration(id) as T;
+          case RemoteInstanceKind.fieldDeclaration:
+            moveNext();
+            return _expectFieldDeclaration(id) as T;
+          case RemoteInstanceKind.functionDeclaration:
+            moveNext();
+            return _expectFunctionDeclaration(id) as T;
+          case RemoteInstanceKind.functionTypeAnnotation:
+            moveNext();
+            return _expectFunctionTypeAnnotation(id) as T;
+          case RemoteInstanceKind.methodDeclaration:
+            moveNext();
+            return _expectMethodDeclaration(id) as T;
+          case RemoteInstanceKind.namedTypeAnnotation:
+            moveNext();
+            return _expectNamedTypeAnnotation(id) as T;
+          case RemoteInstanceKind.parameterDeclaration:
+            moveNext();
+            return _expectParameterDeclaration(id) as T;
+          case RemoteInstanceKind.typeAliasDeclaration:
+            moveNext();
+            return _expectTypeAliasDeclaration(id) as T;
+          case RemoteInstanceKind.typeParameterDeclaration:
+            moveNext();
+            return _expectTypeParameterDeclaration(id) as T;
+          case RemoteInstanceKind.variableDeclaration:
+            moveNext();
+            return _expectVariableDeclaration(id) as T;
         }
-        _typeAnnotationIds[typeAnnotation] = id;
-        return typeAnnotation;
+      case SerializationMode.server:
+        return RemoteInstance.cached(id) as T;
     }
   }
 
-  NamedTypeAnnotation _expectNamedTypeAnnotation() {
-    bool isNullable = expectBool();
-    moveNext();
-    String name = expectString();
-    moveNext();
+  /// Helper method to read a list of [RemoteInstance]s.
+  List<T> _expectRemoteInstanceList<T extends RemoteInstance>() {
     expectList();
-    List<TypeAnnotation> typeArguments = [
+    return [
       for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectTypeAnnotation(),
+        expectRemoteInstance(),
     ];
-    return new NamedTypeAnnotationImpl(
-        isNullable: isNullable, name: name, typeArguments: typeArguments);
   }
 
-  FunctionTypeAnnotation _expectFunctionTypeAnnotation() {
-    bool isNullable = expectBool();
+  NamedTypeAnnotation _expectNamedTypeAnnotation(int id) =>
+      new NamedTypeAnnotationImpl(
+        id: id,
+        isNullable: expectBool(),
+        name: (this..moveNext()).expectString(),
+        typeArguments: (this..moveNext())._expectRemoteInstanceList(),
+      );
 
-    moveNext();
-    TypeAnnotation returnType = expectTypeAnnotation();
+  FunctionTypeAnnotation _expectFunctionTypeAnnotation(int id) =>
+      new FunctionTypeAnnotationImpl(
+        id: id,
+        isNullable: expectBool(),
+        returnType: RemoteInstance.deserialize(this),
+        positionalParameters: (this..moveNext())._expectRemoteInstanceList(),
+        namedParameters: (this..moveNext())._expectRemoteInstanceList(),
+        typeParameters: (this..moveNext())._expectRemoteInstanceList(),
+      );
 
-    moveNext();
-    expectList();
-    List<ParameterDeclaration> positionalParameters = [
-      for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectDeclaration(),
-    ];
+  ParameterDeclaration _expectParameterDeclaration(int id) =>
+      new ParameterDeclarationImpl(
+        id: id,
+        name: expectString(),
+        defaultValue: (this..moveNext()).checkNull() ? null : expectCode(),
+        isNamed: (this..moveNext()).expectBool(),
+        isRequired: (this..moveNext()).expectBool(),
+        type: RemoteInstance.deserialize(this),
+      );
 
-    moveNext();
-    expectList();
-    List<ParameterDeclaration> namedParameters = [
-      for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectDeclaration(),
-    ];
+  TypeParameterDeclaration _expectTypeParameterDeclaration(int id) =>
+      new TypeParameterDeclarationImpl(
+        id: id,
+        name: expectString(),
+        bounds: (this..moveNext()).checkNull() ? null : expectRemoteInstance(),
+      );
 
-    moveNext();
-    expectList();
-    List<TypeParameterDeclaration> typeParameters = [
-      for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectDeclaration(),
-    ];
+  FunctionDeclaration _expectFunctionDeclaration(int id) =>
+      new FunctionDeclarationImpl(
+        id: id,
+        name: expectString(),
+        isAbstract: (this..moveNext()).expectBool(),
+        isExternal: (this..moveNext()).expectBool(),
+        isGetter: (this..moveNext()).expectBool(),
+        isSetter: (this..moveNext()).expectBool(),
+        namedParameters: (this..moveNext())._expectRemoteInstanceList(),
+        positionalParameters: (this..moveNext())._expectRemoteInstanceList(),
+        returnType: RemoteInstance.deserialize(this),
+        typeParameters: (this..moveNext())._expectRemoteInstanceList(),
+      );
 
-    return new FunctionTypeAnnotationImpl(
-        isNullable: isNullable,
-        returnType: returnType,
-        positionalParameters: positionalParameters,
-        namedParameters: namedParameters,
-        typeParameters: typeParameters);
-  }
+  MethodDeclaration _expectMethodDeclaration(int id) =>
+      new MethodDeclarationImpl(
+        id: id,
+        name: expectString(),
+        isAbstract: (this..moveNext()).expectBool(),
+        isExternal: (this..moveNext()).expectBool(),
+        isGetter: (this..moveNext()).expectBool(),
+        isSetter: (this..moveNext()).expectBool(),
+        namedParameters: (this..moveNext())._expectRemoteInstanceList(),
+        positionalParameters: (this..moveNext())._expectRemoteInstanceList(),
+        returnType: RemoteInstance.deserialize(this),
+        typeParameters: (this..moveNext())._expectRemoteInstanceList(),
+        definingClass: RemoteInstance.deserialize(this),
+      );
 
-  T expectDeclaration<T extends Declaration>() {
-    DeclarationKind kind = DeclarationKind.values[expectNum()];
-    moveNext();
-    switch (kind) {
-      case DeclarationKind.parameter:
-        return _expectParameterDeclaration() as T;
-      case DeclarationKind.typeParameter:
-        return _expectTypeParameterDeclaration() as T;
-      case DeclarationKind.function:
-        return _expectFunctionDeclaration() as T;
-      default:
-        throw new UnimplementedError('Cant deserialize $kind yet');
-    }
-  }
+  ConstructorDeclaration _expectConstructorDeclaration(int id) =>
+      new ConstructorDeclarationImpl(
+        id: id,
+        name: expectString(),
+        isAbstract: (this..moveNext()).expectBool(),
+        isExternal: (this..moveNext()).expectBool(),
+        isGetter: (this..moveNext()).expectBool(),
+        isSetter: (this..moveNext()).expectBool(),
+        namedParameters: (this..moveNext())._expectRemoteInstanceList(),
+        positionalParameters: (this..moveNext())._expectRemoteInstanceList(),
+        returnType: RemoteInstance.deserialize(this),
+        typeParameters: (this..moveNext())._expectRemoteInstanceList(),
+        definingClass: RemoteInstance.deserialize(this),
+        isFactory: (this..moveNext()).expectBool(),
+      );
 
-  ParameterDeclaration _expectParameterDeclaration() {
-    String name = expectString();
-    moveNext();
-    Code? defaultValue;
-    if (!checkNull()) {
-      defaultValue = expectCode();
-    }
-    bool isNamed = expectBool();
-    moveNext();
-    bool isRequired = expectBool();
-    moveNext();
-    TypeAnnotation type = expectTypeAnnotation();
+  VariableDeclaration _expectVariableDeclaration(int id) =>
+      new VariableDeclarationImpl(
+        id: id,
+        name: expectString(),
+        initializer: (this..moveNext()).expectNullableCode(),
+        isAbstract: (this..moveNext()).expectBool(),
+        isExternal: (this..moveNext()).expectBool(),
+        type: RemoteInstance.deserialize(this),
+      );
 
-    return new ParameterDeclarationImpl(
-        defaultValue: defaultValue,
-        isNamed: isNamed,
-        isRequired: isRequired,
-        name: name,
-        type: type);
-  }
+  FieldDeclaration _expectFieldDeclaration(int id) => new FieldDeclarationImpl(
+        id: id,
+        name: expectString(),
+        initializer: (this..moveNext()).expectNullableCode(),
+        isAbstract: (this..moveNext()).expectBool(),
+        isExternal: (this..moveNext()).expectBool(),
+        type: RemoteInstance.deserialize(this),
+        definingClass: RemoteInstance.deserialize(this),
+      );
 
-  TypeParameterDeclaration _expectTypeParameterDeclaration() {
-    String name = expectString();
-    moveNext();
-    TypeAnnotation? bounds;
-    if (!checkNull()) {
-      bounds = expectTypeAnnotation();
-    }
-    return new TypeParameterDeclarationImpl(name: name, bounds: bounds);
-  }
+  ClassDeclaration _expectClassDeclaration(int id) => new ClassDeclarationImpl(
+        id: id,
+        name: expectString(),
+        typeParameters: (this..moveNext())._expectRemoteInstanceList(),
+        interfaces: (this..moveNext())._expectRemoteInstanceList(),
+        isAbstract: (this..moveNext()).expectBool(),
+        isExternal: (this..moveNext()).expectBool(),
+        mixins: (this..moveNext())._expectRemoteInstanceList(),
+        superclass:
+            (this..moveNext()).checkNull() ? null : expectRemoteInstance(),
+      );
 
-  FunctionDeclaration _expectFunctionDeclaration() {
-    String name = expectString();
-    moveNext();
-    bool isAbstract = expectBool();
-    moveNext();
-    bool isExternal = expectBool();
-    moveNext();
-    bool isGetter = expectBool();
-    moveNext();
-    bool isSetter = expectBool();
-
-    moveNext();
-    expectList();
-    List<ParameterDeclaration> namedParameters = [
-      for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectDeclaration()
-    ];
-
-    moveNext();
-    expectList();
-    List<ParameterDeclaration> positionalParameters = [
-      for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectDeclaration()
-    ];
-
-    moveNext();
-    TypeAnnotation returnType = expectTypeAnnotation();
-
-    moveNext();
-    expectList();
-    List<TypeParameterDeclaration> typeParameters = [
-      for (bool hasNext = moveNext(); hasNext; hasNext = moveNext())
-        expectDeclaration()
-    ];
-    return new FunctionDeclarationImpl(
-        name: name,
-        isAbstract: isAbstract,
-        isExternal: isExternal,
-        isGetter: isGetter,
-        isSetter: isSetter,
-        namedParameters: namedParameters,
-        positionalParameters: positionalParameters,
-        returnType: returnType,
-        typeParameters: typeParameters);
-  }
+  TypeAliasDeclaration _expectTypeAliasDeclaration(int id) =>
+      new TypeAliasDeclarationImpl(
+        id: id,
+        name: expectString(),
+        typeParameters: (this..moveNext())._expectRemoteInstanceList(),
+        type: RemoteInstance.deserialize(this),
+      );
 
   T expectCode<T extends Code>() {
     CodeKind kind = CodeKind.values[expectNum()];
@@ -184,7 +203,7 @@ extension DeserializerExtensions on Deserializer {
           parts.add(expectString());
           break;
         case CodePartKind.typeAnnotation:
-          parts.add(expectTypeAnnotation());
+          parts.add(expectRemoteInstance());
           break;
       }
     }
@@ -210,178 +229,34 @@ extension DeserializerExtensions on Deserializer {
         return new StatementCode.fromParts(parts) as T;
     }
   }
-}
 
-/// On the server side we keep track of type annotations by their ID.
-final _typeAnnotationsById = <int, TypeAnnotation>{};
-
-/// On the client side we keep an expando of ids on [TypeAnnotation]s.
-final _typeAnnotationIds = new Expando<int>();
-
-/// Incrementing ids for [TypeAnnotationImpl]s
-int _nextTypeAnnotationId = 0;
-
-extension SerializeTypeAnnotation on TypeAnnotation {
-  void serialize(Serializer serializer) {
-    TypeAnnotation self = this;
-    if (self is NamedTypeAnnotationImpl) {
-      self.serialize(serializer);
-    } else if (self is FunctionTypeAnnotationImpl) {
-      self.serialize(serializer);
-    } else {
-      throw new UnsupportedError(
-          'Type ${this.runtimeType} is not supported for serialization.');
-    }
+  T? expectNullableCode<T extends Code>() {
+    if (checkNull()) return null;
+    return expectCode();
   }
 }
 
-/// Does the parts of serialization for type annotations that is shared between
-/// implementations.
-///
-/// Returns `false` if we should continue serializing the rest of the object, or
-/// `true` if the object is fully serialized (just an ID).
-bool _doSharedTypeAnnotationSerialization(Serializer serializer,
-    TypeAnnotation typeAnnotation, TypeAnnotationKind kind) {
-  switch (serializationMode) {
-    case SerializationMode.client:
-      // Only send the ID from the client side, and assume we have one.
-      int id = _typeAnnotationIds[typeAnnotation]!;
-      serializer.addNum(id);
-      return true;
-    case SerializationMode.server:
-      // Server side we may create new ids for unseen annotations,
-      // and continue to serialize the rest of the annotation.
-      int id = _typeAnnotationIds[typeAnnotation] ?? _nextTypeAnnotationId++;
-      // TODO: We should clean these up at some point.
-      _typeAnnotationsById[id] = typeAnnotation;
-      serializer.addNum(id);
-      break;
-  }
-  serializer.addNum(kind.index);
-  serializer.addBool(typeAnnotation.isNullable);
-  return false;
-}
-
-extension SerializeNamedTypeAnnotation on NamedTypeAnnotation {
-  void serialize(Serializer serializer) {
-    if (_doSharedTypeAnnotationSerialization(
-        serializer, this, TypeAnnotationKind.namedType)) {
-      return;
-    }
-    serializer.addString(name);
-    serializer.startList();
-    for (TypeAnnotation typeArg in typeArguments) {
-      typeArg.serialize(serializer);
-    }
-    serializer.endList();
-  }
-}
-
-extension SerializeFunctionTypeAnnotation on FunctionTypeAnnotation {
-  void serialize(Serializer serializer) {
-    if (_doSharedTypeAnnotationSerialization(
-        serializer, this, TypeAnnotationKind.functionType)) {
-      return;
-    }
-
-    returnType.serialize(serializer);
-
-    serializer.startList();
-    for (ParameterDeclaration param in positionalParameters) {
-      param.serialize(serializer);
-    }
-    serializer.endList();
-
-    serializer.startList();
-    for (ParameterDeclaration param in namedParameters) {
-      param.serialize(serializer);
-    }
-    serializer.endList();
-
-    serializer.startList();
-    for (TypeParameterDeclaration typeParam in typeParameters) {
-      typeParam.serialize(serializer);
-    }
-    serializer.endList();
-  }
-}
-
-/// Does the shared parts of [Declaration] serialization.
-void _serializeDeclaration(Serializer serializer, Declaration declaration) {
-  serializer.addNum(declaration.kind.index);
-  serializer.addString(declaration.name);
-}
-
-/// Checks the type and deserializes it appropriately.
-extension SerializeDeclaration on Declaration {
-  void serialize(Serializer serializer) {
-    switch (kind) {
-      case DeclarationKind.parameter:
-        (this as ParameterDeclaration).serialize(serializer);
-        break;
-      case DeclarationKind.typeParameter:
-        (this as TypeParameterDeclaration).serialize(serializer);
-        break;
-      case DeclarationKind.function:
-        (this as FunctionDeclaration).serialize(serializer);
-        break;
-      default:
-        throw new UnimplementedError('Cant serialize $kind yet');
-    }
-  }
-}
-
-extension SerializeParameterDeclaration on ParameterDeclaration {
-  void serialize(Serializer serializer) {
-    _serializeDeclaration(serializer, this);
-    if (defaultValue == null) {
+extension SerializeNullable on Serializable? {
+  /// Either serializes a `null` literal or the object.
+  void serializeNullable(Serializer serializer) {
+    Serializable? self = this;
+    if (self == null) {
       serializer.addNull();
     } else {
-      defaultValue!.serialize(serializer);
+      self.serialize(serializer);
     }
-    serializer.addBool(isNamed);
-    serializer.addBool(isRequired);
-    type.serialize(serializer);
   }
 }
 
-extension SerializeTypeParameterDeclaration on TypeParameterDeclaration {
-  void serialize(Serializer serializer) {
-    _serializeDeclaration(serializer, this);
-    TypeAnnotation? bounds = this.bounds;
-    if (bounds == null) {
+extension SerializeNullableCode on Code? {
+  /// Either serializes a `null` literal or the code object.
+  void serializeNullable(Serializer serializer) {
+    Code? self = this;
+    if (self == null) {
       serializer.addNull();
     } else {
-      bounds.serialize(serializer);
+      self.serialize(serializer);
     }
-  }
-}
-
-extension SerializeFunctionDeclaration on FunctionDeclaration {
-  void serialize(Serializer serializer) {
-    _serializeDeclaration(serializer, this);
-    serializer
-      ..addBool(isAbstract)
-      ..addBool(isExternal)
-      ..addBool(isGetter)
-      ..addBool(isSetter)
-      ..startList();
-    for (ParameterDeclaration named in namedParameters) {
-      named.serialize(serializer);
-    }
-    serializer
-      ..endList()
-      ..startList();
-    for (ParameterDeclaration positional in positionalParameters) {
-      positional.serialize(serializer);
-    }
-    serializer.endList();
-    returnType.serialize(serializer);
-    serializer.startList();
-    for (TypeParameterDeclaration param in typeParameters) {
-      param.serialize(serializer);
-    }
-    serializer.endList();
   }
 }
 
@@ -398,7 +273,7 @@ extension SerializeCode on Code {
       } else if (part is Code) {
         serializer.addNum(CodePartKind.code.index);
         part.serialize(serializer);
-      } else if (part is TypeAnnotation) {
+      } else if (part is TypeAnnotationImpl) {
         serializer.addNum(CodePartKind.typeAnnotation.index);
         part.serialize(serializer);
       } else {

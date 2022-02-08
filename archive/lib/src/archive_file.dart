@@ -69,6 +69,11 @@ class ArchiveFile {
     return _content;
   }
 
+  void clear() {
+    _content = null;
+    _rawContent = null;
+  }
+
   /// If the file data is compressed, decompress it.
   void decompress() {
     if (_content == null && _rawContent != null) {

@@ -549,7 +549,7 @@
       "rootUri": "./source_maps/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "source_span",
       "packageUri": "lib/",
       "rootUri": "./source_span/"

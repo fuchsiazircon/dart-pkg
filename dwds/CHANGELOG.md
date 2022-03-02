@@ -1,3 +1,33 @@
+## 12.1.0
+- Update _fe_analyzer_shared to version ^34.0.0.
+
+## 12.0.0
+
+- Implement `lookupResolvedPackageUris` and `lookupPackageUris` vm service API.
+- Update `vm_service` version to `^8.1.0`.
+- Make `ExpressionCompilerService` infer location of `libraries.json` from
+  `sdkDir` parameter.
+- Show an alert in the Dart Debug Extension for a multi-app scenario.
+- Fix a bug where `dartEmitDebugEvents` was set as a `String` instead of `bool`
+  in the injected client.
+- Emit a warning instead of crashing on missing `libraries.json`.
+- Remove dead code for reading `'dart.developer.registerExtension'` and
+  `'dart.developer.postEvent'` events from the chrome console. These messages
+  haven't been written to the console since dwds v11.1.0 and Dart SDK v2.14.0.
+- Batch debug events sent from injected client to dwds to relieve network load. 
+- Update `_fe_analyzer_shared` version to `33.0.0`
+- Update the Dart minimum SDK to `>=2.16.0`.
+
+**Breaking changes:**
+
+- Add `sdkDir` and `librariesPath` arguments to `Dwds.start` to help file
+  resolution for sdk uris.
+- Add `emitDebugEvents` argument to `Dwds.start` to suppress emitting debug
+  events from the injected client.
+- Replace `sdkRoot` parameter by `sdkDir` in `ExpressionCompilerService`.
+- Adds an additional parameter to launch Dart DevTools in the same window as
+  the connected Dart app.
+
 ## 11.5.1
 
 - Update SDK contraint to `>=2.15.0 <3.0.0`.
@@ -18,7 +48,7 @@
 - Fix chrome detection in iPhone emulation mode in chrome or edge browsers.
 - Reliably find unused port for extension backend http service.
 - Ignore offset / count parameters in getObject if the object has no length.
-- Include static member information for classes
+- Include static member information for classes.
 
 ## 11.4.0
 

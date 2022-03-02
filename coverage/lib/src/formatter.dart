@@ -5,7 +5,9 @@
 import 'package:path/path.dart' as p;
 
 import 'resolver.dart';
+import 'hitmap.dart';
 
+@Deprecated('Migrate to FileHitMapsFormatter')
 abstract class Formatter {
   /// Returns the formatted coverage data.
   Future<String> format(Map<String, Map<int, int>> hitmap);
@@ -16,6 +18,7 @@ abstract class Formatter {
 ///
 /// Returns a [Future] that completes as soon as all map entries have been
 /// emitted.
+@Deprecated('Migrate to FileHitMapsFormatter.formatLcov')
 class LcovFormatter implements Formatter {
   /// Creates a LCOV formatter.
   ///
@@ -29,12 +32,59 @@ class LcovFormatter implements Formatter {
   final List<String>? reportOn;
 
   @override
-  Future<String> format(Map<String, Map<int, int>> hitmap) async {
+  Future<String> format(Map<String, Map<int, int>> hitmap) {
+    return Future.value(hitmap
+        .map((key, value) => MapEntry(key, HitMap(value)))
+        .formatLcov(resolver, basePath: basePath, reportOn: reportOn));
+  }
+}
+
+/// Converts the given hitmap to a pretty-print format and appends the result
+/// to env.output.
+///
+/// Returns a [Future] that completes as soon as all map entries have been
+/// emitted.
+@Deprecated('Migrate to FileHitMapsFormatter.prettyPrint')
+class PrettyPrintFormatter implements Formatter {
+  /// Creates a pretty-print formatter.
+  ///
+  /// If [reportOn] is provided, coverage report output is limited to files
+  /// prefixed with one of the paths included.
+  PrettyPrintFormatter(this.resolver, this.loader,
+      {this.reportOn, this.reportFuncs = false});
+
+  final Resolver resolver;
+  final Loader loader;
+  final List<String>? reportOn;
+  final bool reportFuncs;
+
+  @override
+  Future<String> format(Map<String, Map<int, int>> hitmap) {
+    return hitmap.map((key, value) => MapEntry(key, HitMap(value))).prettyPrint(
+        resolver, loader,
+        reportOn: reportOn, reportFuncs: reportFuncs);
+  }
+}
+
+extension FileHitMapsFormatter on Map<String, HitMap> {
+  /// Converts the given hitmap to lcov format.
+  ///
+  /// If [reportOn] is provided, coverage report output is limited to files
+  /// prefixed with one of the paths included. If [basePath] is provided, paths
+  /// are reported relative to that path.
+  String formatLcov(
+    Resolver resolver, {
+    String? basePath,
+    List<String>? reportOn,
+  }) {
     final pathFilter = _getPathFilter(reportOn);
     final buf = StringBuffer();
-    for (var key in hitmap.keys) {
-      final v = hitmap[key]!;
-      var source = resolver.resolve(key);
+    for (final entry in entries) {
+      final v = entry.value;
+      final lineHits = v.lineHits;
+      final funcHits = v.funcHits;
+      final funcNames = v.funcNames;
+      var source = resolver.resolve(entry.key);
       if (source == null) {
         continue;
       }
@@ -48,42 +98,51 @@ class LcovFormatter implements Formatter {
       }
 
       buf.write('SF:$source\n');
-      final lines = v.keys.toList()..sort();
-      for (var k in lines) {
-        buf.write('DA:$k,${v[k]}\n');
+      if (funcHits != null && funcNames != null) {
+        for (final k in funcNames.keys.toList()..sort()) {
+          buf.write('FN:$k,${funcNames[k]}\n');
+        }
+        for (final k in funcHits.keys.toList()..sort()) {
+          if (funcHits[k]! != 0) {
+            buf.write('FNDA:${funcHits[k]},${funcNames[k]}\n');
+          }
+        }
+        buf.write('FNF:${funcNames.length}\n');
+        buf.write('FNH:${funcHits.values.where((v) => v > 0).length}\n');
       }
-      buf.write('LF:${lines.length}\n');
-      buf.write('LH:${lines.where((k) => v[k]! > 0).length}\n');
+      for (final k in lineHits.keys.toList()..sort()) {
+        buf.write('DA:$k,${lineHits[k]}\n');
+      }
+      buf.write('LF:${lineHits.length}\n');
+      buf.write('LH:${lineHits.values.where((v) => v > 0).length}\n');
       buf.write('end_of_record\n');
     }
 
     return buf.toString();
   }
-}
 
-/// Converts the given hitmap to a pretty-print format and appends the result
-/// to env.output.
-///
-/// Returns a [Future] that completes as soon as all map entries have been
-/// emitted.
-class PrettyPrintFormatter implements Formatter {
-  /// Creates a pretty-print formatter.
+  /// Converts the given hitmap to a pretty-print format.
   ///
   /// If [reportOn] is provided, coverage report output is limited to files
-  /// prefixed with one of the paths included.
-  PrettyPrintFormatter(this.resolver, this.loader, {this.reportOn});
-
-  final Resolver resolver;
-  final Loader loader;
-  final List<String>? reportOn;
-
-  @override
-  Future<String> format(Map<String, dynamic> hitmap) async {
+  /// prefixed with one of the paths included. If [reportFuncs] is provided,
+  /// only function coverage information will be shown.
+  Future<String> prettyPrint(
+    Resolver resolver,
+    Loader loader, {
+    List<String>? reportOn,
+    bool reportFuncs = false,
+  }) async {
     final pathFilter = _getPathFilter(reportOn);
     final buf = StringBuffer();
-    for (var key in hitmap.keys) {
-      final v = hitmap[key] as Map<int, int>;
-      final source = resolver.resolve(key);
+    for (final entry in entries) {
+      final v = entry.value;
+      if (reportFuncs && v.funcHits == null) {
+        throw 'Function coverage formatting was requested, but the hit map is '
+            'missing function coverage information. Did you run '
+            'collect_coverage with the --function-coverage flag?';
+      }
+      final hits = reportFuncs ? v.funcHits! : v.lineHits;
+      final source = resolver.resolve(entry.key);
       if (source == null) {
         continue;
       }
@@ -99,8 +158,8 @@ class PrettyPrintFormatter implements Formatter {
       buf.writeln(source);
       for (var line = 1; line <= lines.length; line++) {
         var prefix = _prefix;
-        if (v.containsKey(line)) {
-          prefix = v[line].toString().padLeft(_prefix.length);
+        if (hits.containsKey(line)) {
+          prefix = hits[line].toString().padLeft(_prefix.length);
         }
         buf.writeln('$prefix|${lines[line - 1]}');
       }

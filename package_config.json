@@ -117,7 +117,7 @@
       "rootUri": "./convert/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "coverage",
       "packageUri": "lib/",
       "rootUri": "./coverage/"
@@ -147,13 +147,19 @@
       "rootUri": "./dds/"
     },
     {
+      "languageVersion": "2.13",
+      "name": "dds_service_extensions",
+      "packageUri": "lib/",
+      "rootUri": "./dds_service_extensions/"
+    },
+    {
       "languageVersion": "2.12",
       "name": "devtools_shared",
       "packageUri": "lib/",
       "rootUri": "./devtools_shared/"
     },
     {
-      "languageVersion": "2.15",
+      "languageVersion": "2.16",
       "name": "dwds",
       "packageUri": "lib/",
       "rootUri": "./dwds/"

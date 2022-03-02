@@ -1,5 +1,21 @@
 # Changelog
 
+## 8.2.0
+- Update to version `3.56` of the spec.
+- Added optional `line` and `column` properties to `SourceLocation`.
+- Added a new `SourceReportKind`, `BranchCoverage`, which reports branch level
+  coverage information.
+
+## 8.1.0
+- Update to version `3.55` of the spec.
+- Added `streamCpuSamplesWithUserTag` RPC.
+
+## 8.0.0
+- Update to version `3.54` of the spec.
+- *breaking* Updated type of `Event.cpuSamples` from `CpuSamples` to
+  `CpuSamplesEvent`, which is less expensive to generate and serialize.
+- Added `CpuSamplesEvent` object.
+
 ## 7.5.0
 - Update to version `3.53` of the spec.
 - Added `setIsolatePauseMode` RPC.

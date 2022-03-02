@@ -656,6 +656,19 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
+  Future<UriList> lookupResolvedPackageUris(
+      String isolateId, List<String> uris) async {
+    await isInitialized;
+    return UriList(uris: uris.map(DartUri.toResolvedUri).toList());
+  }
+
+  @override
+  Future<UriList> lookupPackageUris(String isolateId, List<String> uris) async {
+    await isInitialized;
+    return UriList(uris: uris.map(DartUri.toPackageUri).toList());
+  }
+
+  @override
   Future<Success> registerService(String service, String alias) async {
     return _rpcNotSupportedFuture('registerService');
   }
@@ -811,6 +824,14 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     return controller;
   }
 
+  /// Parses the [BatchedDebugEvents] and emits corresponding Dart VM Service
+  /// protocol [Event]s.
+  Future<void> parseBatchedDebugEvents(BatchedDebugEvents debugEvents) async {
+    for (var debugEvent in debugEvents.events) {
+      await parseDebugEvent(debugEvent);
+    }
+  }
+
   /// Parses the [DebugEvent] and emits a corresponding Dart VM Service
   /// protocol [Event].
   Future<void> parseDebugEvent(DebugEvent debugEvent) async {
@@ -863,32 +884,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       if (isolateRef.id != isolate.id) return;
 
       var firstArgValue = event.args[0].value as String;
-      // TODO(grouma) - Remove when the min SDK has updated to migrate users
-      // over to the injected client communication approach.
+      // TODO(nshahan) - Migrate 'inspect' and 'log' events to the injected
+      // client communication approach as well?
       switch (firstArgValue) {
-        case 'dart.developer.registerExtension':
-          var service = event.args[1].value as String;
-          isolate.extensionRPCs.add(service);
-          _streamNotify(
-              EventStreams.kIsolate,
-              Event(
-                  kind: EventKind.kServiceExtensionAdded,
-                  timestamp: DateTime.now().millisecondsSinceEpoch,
-                  isolate: isolateRef)
-                ..extensionRPC = service);
-          break;
-        case 'dart.developer.postEvent':
-          _streamNotify(
-              EventStreams.kExtension,
-              Event(
-                  kind: EventKind.kExtension,
-                  timestamp: DateTime.now().millisecondsSinceEpoch,
-                  isolate: isolateRef)
-                ..extensionKind = event.args[1].value as String
-                ..extensionData = ExtensionData.parse(
-                    jsonDecode(event.args[2].value as String)
-                        as Map<String, dynamic>));
-          break;
         case 'dart.developer.inspect':
           // All inspected objects should be real objects.
           if (event.args[1].type != 'object') break;
@@ -1036,19 +1034,6 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   Future<Breakpoint> setBreakpointState(
           String isolateId, String breakpointId, bool enable) =>
       throw UnimplementedError();
-
-  @override
-  Future<UriList> lookupPackageUris(String isolateId, List<String> uris) {
-    // TODO(https://github.com/dart-lang/webdev/issues/1446): implement.
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<UriList> lookupResolvedPackageUris(
-      String isolateId, List<String> uris) {
-    // TODO(https://github.com/dart-lang/webdev/issues/1446): implement.
-    throw UnimplementedError();
-  }
 
   /// Prevent DWDS from blocking Dart SDK rolls if changes in package:vm_service
   /// are unimplemented in DWDS.

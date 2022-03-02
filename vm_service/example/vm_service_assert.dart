@@ -230,6 +230,7 @@ String assertFrameKind(String obj) {
 }
 
 String assertSourceReportKind(String obj) {
+  if (obj == "BranchCoverage") return obj;
   if (obj == "Coverage") return obj;
   if (obj == "PossibleBreakpoints") return obj;
   throw "invalid SourceReportKind: $obj";
@@ -449,6 +450,20 @@ vms.CpuSamples assertCpuSamples(vms.CpuSamples obj) {
   assertInt(obj.timeExtentMicros!);
   assertInt(obj.pid!);
   assertListOfProfileFunction(obj.functions!);
+  assertListOfCpuSample(obj.samples!);
+  return obj;
+}
+
+vms.CpuSamplesEvent assertCpuSamplesEvent(vms.CpuSamplesEvent obj) {
+  assertNotNull(obj);
+  assertInt(obj.samplePeriod!);
+  assertInt(obj.maxStackDepth!);
+  assertInt(obj.sampleCount!);
+  assertInt(obj.timeSpan!);
+  assertInt(obj.timeOriginMicros!);
+  assertInt(obj.timeExtentMicros!);
+  assertInt(obj.pid!);
+  assertListOfDynamic(obj.functions!);
   assertListOfCpuSample(obj.samples!);
   return obj;
 }

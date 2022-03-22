@@ -1,3 +1,18 @@
+## 1.16.0
+
+* Add an `Iterable.slices` extension method.
+* Add `BoolList` class for space-efficient lists of boolean values.
+* Use a stable sort algorithm in the `IterableExtension.sortedBy` method.
+* Add `min`, `max`, `minOrNull` and `maxOrNull` getters to
+  `IterableDoubleExtension`, `IterableNumberExtension` and
+  `IterableIntegerExtension`
+* Change `UnorderedIterableEquality` and `SetEquality` to implement `Equality`
+  with a non-nullable generic to allows assignment to variables with that type.
+  Assignment to `Equality` with a nullable type is still allowed because of
+  covariance. The `equals` and `hash` methods continue to accept nullable
+  arguments.
+* Enable the `avoid_dynamic_calls` lint.
+
 ## 1.15.0
 
 * Stable release for null safety.

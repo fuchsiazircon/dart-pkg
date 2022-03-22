@@ -1,3 +1,9 @@
+## 1.20.2
+
+* Drop `dart2js-path` command line argument.
+* Allow loading tests under a path with the directory named `packages`.
+* Add retry for launching browsers. Reduce timeout back to 30 seconds.
+
 ## 1.20.1
 
 * Allow the latest `vm_service` package.
@@ -464,7 +470,7 @@
 
 ## 1.6.3
 
-* Depend on latests `package:test_core`.
+* Depend on latest `package:test_core`.
   * This fixes an issue where non-completed tests were considered passing.
 
 ## 1.6.2
@@ -553,7 +559,7 @@
 ## 1.0.0
 
 * No change from `0.12.42`. We are simply signalling to users that this is a
-  well supported package and is the prefered way to write Dart tests.
+  well supported package and is the preferred way to write Dart tests.
 
 ## 0.12.42
 

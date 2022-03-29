@@ -1,4 +1,5 @@
 /// This package contains the standard parser implementations.
+export 'src/core/parser.dart';
 export 'src/parser/action/cast.dart';
 export 'src/parser/action/cast_list.dart';
 export 'src/parser/action/continuation.dart';
@@ -30,6 +31,7 @@ export 'src/parser/combinator/not.dart';
 export 'src/parser/combinator/optional.dart';
 export 'src/parser/combinator/sequence.dart';
 export 'src/parser/combinator/settable.dart';
+export 'src/parser/combinator/skip.dart';
 export 'src/parser/misc/eof.dart';
 export 'src/parser/misc/epsilon.dart';
 export 'src/parser/misc/failure.dart';

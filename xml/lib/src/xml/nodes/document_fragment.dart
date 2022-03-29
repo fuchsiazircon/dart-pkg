@@ -11,7 +11,7 @@ import '../visitors/visitor.dart';
 import 'node.dart';
 
 /// XML document fragment node.
-class XmlDocumentFragment extends XmlNode with XmlHasChildren {
+class XmlDocumentFragment extends XmlNode with XmlHasChildren<XmlNode> {
   /// Return an [XmlDocumentFragment] for the given [input] string, or throws an
   /// [XmlParserException] if the input is invalid.
   ///
@@ -65,6 +65,7 @@ const Set<XmlNodeType> childrenNodeTypes = {
 /// Internal cache of parsers for a specific entity mapping.
 final XmlCache<XmlEntityMapping, Parser> documentFragmentParserCache =
     XmlCache((entityMapping) {
+  // ignore: deprecated_member_use_from_same_package
   final definition = XmlParserDefinition(entityMapping);
   return definition.build(start: definition.documentFragment).end();
 }, 5);

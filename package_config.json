@@ -441,7 +441,7 @@
       "rootUri": "./pedantic/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.16",
       "name": "petitparser",
       "packageUri": "lib/",
       "rootUri": "./petitparser/"
@@ -717,7 +717,7 @@
       "rootUri": "./webview_flutter_wkwebview/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.16",
       "name": "xml",
       "packageUri": "lib/",
       "rootUri": "./xml/"

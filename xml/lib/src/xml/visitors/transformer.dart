@@ -15,8 +15,10 @@ import 'visitor.dart';
 ///
 /// Subclass can override one or more of the methods to modify the generated
 /// copy.
+@Deprecated('Use `XmlNode.copy()` and mutate the DOM in-place, or create a '
+    'strongly-typed `XmlVisitor` over your DOM')
 class XmlTransformer with XmlVisitor {
-  static final XmlTransformer defaultInstance = XmlTransformer();
+  const XmlTransformer();
 
   @override
   XmlAttribute visitAttribute(XmlAttribute node) =>

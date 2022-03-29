@@ -19,7 +19,7 @@ The package is hosted on [dart packages](https://pub.dev/packages/petitparser). 
 Tutorial
 --------
 
-Below are step-by-step instructions of how to write your first parser. More elaborate examples (JSON parser, LISP parser and evaluator, Prolog parser and evaluator, etc.) are included in the [example repository](https://github.com/petitparser/dart-petitparser/tree/main/petitparser_examples).
+Below are step-by-step instructions of how to write your first parser. More elaborate examples (JSON parser, LISP parser and evaluator, Prolog parser and evaluator, etc.) are included in the [example repository](https://github.com/petitparser/dart-petitparser-examples). Try out the running demos at [petitparser.github.io](https://petitparser.github.io/).
 
 
 ### Installation
@@ -139,6 +139,9 @@ The last type of parsers are actions or transformations we can use as follows:
 - `p.flatten()` creates a string from the consumed input of *p*.
 - `p.token()` creates a token from the result of *p*.
 - `p.trim()` trims whitespaces before and after *p*.
+- `p.skip(before: p1, after: p2)` consumes *p1*, *p*, and *p2* in sequence, but only returns the result of *p*.
+
+Various other parsers for more specific use-cases are available, to discover browse the subclasses of the `Parser` class.
 
 To return a string of the parsed identifier, we can modify our parser like this:
 
@@ -251,6 +254,8 @@ final parser = definition.build();
 parser.parse('1 + 2 * 3');              // 7
 ```
 
+:warning: Subclassing of definitions only works well, if you keep your parsers dynamic like in the example above (`Parser` or `Parser<dynamic>`). While this might increase reusability of your parser definitions, it might also increase your code size and come with extra run-time cost. To avoid, specify the desired static types or [let Dart infer them](https://dart.dev/guides/language/type-system#type-inference). 
+
 To use just a part of the parser you can specify the start production when building. For example, to reuse the number parser one would write:
 
 ```dart
@@ -264,12 +269,12 @@ This is just the surface of what `GrammarDefinition` can do, check out [the docu
 
 ### Using the Expression Builder
 
-Writing such expression parsers is pretty common and can be quite tricky to get right. To simplify things, PetitParser comes with a builder that can help you to define such grammars easily. It supports the definition of operator precedence; and prefix, postfix, left- and right-associative operators.
+Writing such expression parsers is pretty common and can be tricky to get right. To simplify things, PetitParser comes with a builder that can help you to define such grammars easily. It supports the definition of operator precedence; and prefix, postfix, left- and right-associative operators.
 
-The following code creates the empty expression builder:
+The following code creates the empty expression builder producing values of type `num`:
 
 ```dart
-final builder = ExpressionBuilder();
+final builder = ExpressionBuilder<num>();
 ```
 
 Then we define the operator-groups in descending precedence. The highest precedence are the literal numbers themselves. This time we accept floating-point numbers, not just integers. In the same group we add support for the parenthesis:
@@ -281,28 +286,28 @@ builder.group()
       .seq(char('.').seq(digit().plus()).optional())
       .flatten()
       .trim()
-      .map((a) => num.tryParse(a)))
-  ..wrapper(char('(').trim(), char(')').trim(), (String l, num a, String r) => a);
+      .map(num.parse))
+  ..wrapper(char('(').trim(), char(')').trim(), (l, a, r) => a);
 ```
 
 Then come the normal arithmetic operators. Note, that the action blocks receive both, the terms and the parsed operator in the order they appear in the parsed input:
 
 ```dart
-// negation is a prefix operator
+// Negation is a prefix operator
 builder.group()
-  ..prefix(char('-').trim(), (String op, num a) => -a);
+  ..prefix(char('-').trim(), (op, a) => -a);
 
-// power is right-associative
+// Power is right-associative
 builder.group()
-  ..right(char('^').trim(), (num a, String op, num b) => math.pow(a, b));
+  ..right(char('^').trim(), (a, op, b) => math.pow(a, b));
 
-// multiplication and addition are left-associative
+// Multiplication and addition are left-associative
 builder.group()
-  ..left(char('*').trim(), (num a, String op, num b) => a * b)
-  ..left(char('/').trim(), (num a, String op, num b) => a / b);
+  ..left(char('*').trim(), (a, op, b) => a * b)
+  ..left(char('/').trim(), (a, op, b) => a / b);
 builder.group()
-  ..left(char('+').trim(), (num a, String op, num b) => a + b)
-  ..left(char('-').trim(), (num a, String op, num b) => a - b);
+  ..left(char('+').trim(), (a, op, b) => a + b)
+  ..left(char('-').trim(), (a, op, b) => a - b);
 ```
 
 Finally, we can build the parser:
@@ -340,7 +345,7 @@ test('number parsing', () {
 });
 ```
 
-Additionally, PetitParser provides a Linter that comes with a collection of predefined rules that can help you find common bugs or inefficient constructs in your code. Among other things, the analyzer detects infinite loops, unreachable parsers, repeated parsers, and unresolved parsers. For an up-to-date list of all available rules check the implementation at [linter_rules.dart](https://github.com/petitparser/dart-petitparser/blob/main/petitparser/lib/src/reflection/internal/linter_rules.dart).
+Additionally, PetitParser provides a Linter that comes with a collection of predefined rules that can help you find common bugs or inefficient constructs in your code. Among other things, the analyzer detects infinite loops, unreachable parsers, repeated parsers, and unresolved parsers. For an up-to-date list of all available rules check the implementation at [linter_rules.dart](https://github.com/petitparser/dart-petitparser/blob/main/lib/src/reflection/internal/linter_rules.dart).
 
 To run the linter as part of your tests include the package `petitparser/reflection.dart`, call the `linter` function with the starting parser of your grammar, and assert that there are no findings. With the `EvaluatorDefinition` from above one would write:
 
@@ -354,25 +359,25 @@ test('detect common problems', () {
 
 To exclude certain rules from being reported you can exclude certain rules, i.e. `linter(parser, excludedRules: {'Nested choice'})`.
 
-Check out the extensive test suites of [PetitParser](https://github.com/petitparser/dart-petitparser/blob/main/petitparser/test) and [PetitParser Examples](https://github.com/petitparser/dart-petitparser/blob/main/petitparser_examples/test) for examples on testing.
+Check out the extensive test suites of [PetitParser](https://github.com/petitparser/dart-petitparser/blob/main/test) and [PetitParser Examples](https://github.com/petitparser/dart-petitparser-examples/blob/main/test) for examples on testing.
 
 
 Misc
 ----
 
-[petitparser.github.io](https://petitparser.github.io/) contains up-to-date information about PetitParser.
+[petitparser.github.io](https://petitparser.github.io/) contains up-to-date information about PetitParser and ports to other languages.
 
 
 ### Examples
 
 The package comes with a large collection of example grammars and language experiments ready to explore:
 
-- [Dart](https://github.com/petitparser/dart-petitparser/tree/main/petitparser_examples/lib/src/dart) contains an experimental Dart grammar.
-- [JSON](https://github.com/petitparser/dart-petitparser/tree/main/petitparser_examples/lib/src/json) contains a complete JSON grammar and parser.
-- [Lisp](https://github.com/petitparser/dart-petitparser/tree/main/petitparser_examples/lib/src/lisp) contains a complete LISP grammar, parser and evaluator.
-- [Prolog](https://github.com/petitparser/dart-petitparser/tree/main/petitparser_examples/lib/src/prolog) contains a basic Prolog grammar, parser and evaluator.
-- [Smalltalk](https://github.com/petitparser/dart-petitparser/tree/main/petitparser_examples/lib/src/smalltalk) contains a complete Smalltalk grammar.
-- [Uri](https://github.com/petitparser/dart-petitparser/blob/main/petitparser_examples/lib/uri.dart) contains a simple URI parser.
+- [Dart](https://github.com/petitparser/dart-petitparser-examples/tree/main/lib/src/dart) contains an experimental Dart grammar.
+- [JSON](https://github.com/petitparser/dart-petitparser-examples/tree/main/lib/src/json) contains a complete JSON grammar and parser.
+- [Lisp](https://github.com/petitparser/dart-petitparser-examples/tree/main/lib/src/lisp) contains a complete LISP grammar, parser and evaluator.
+- [Prolog](https://github.com/petitparser/dart-petitparser-examples/tree/main/lib/src/prolog) contains a basic Prolog grammar, parser and evaluator.
+- [Smalltalk](https://github.com/petitparser/dart-petitparser-examples/tree/main/lib/src/smalltalk) contains a complete Smalltalk grammar.
+- [Uri](https://github.com/petitparser/dart-petitparser-examples/blob/main/lib/uri.dart) contains a simple URI parser.
 
 Furthermore, there are [numerous open source projects](https://pub.dev/packages?q=dependency:petitparser) using PetitParser:
 
@@ -391,16 +396,6 @@ Furthermore, there are [numerous open source projects](https://pub.dev/packages?
 ### History
 
 PetitParser was originally implemented in [Smalltalk](https://www.lukas-renggli.ch/smalltalk/helvetia/petitparser). Later on, as a mean to learn these languages, I reimplemented PetitParser in [Java](https://github.com/petitparser/java-petitparser) and [Dart](https://github.com/petitparser/dart-petitparser). The implementations are very similar in their API and the supported features. If possible, the implementations adopt best practises of the target language.
-
-
-### Implementations
-
-- [Dart](https://github.com/petitparser/dart-petitparser)
-- [Java](https://github.com/petitparser/java-petitparser)
-- [PHP](https://github.com/mindplay-dk/petitparserphp)
-- [Smalltalk](https://www.lukas-renggli.ch/smalltalk/helvetia/petitparser)
-- [Swift](https://github.com/philipparndt/swift-petitparser)
-- [TypeScript](https://github.com/mindplay-dk/petitparser-ts)
 
 
 ### License

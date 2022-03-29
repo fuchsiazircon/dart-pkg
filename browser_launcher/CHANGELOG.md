@@ -1,14 +1,21 @@
+## 1.1.0
+
+- Add optional `signIn` argument to `startWithDebugPort`.
+  To be used together with `user-data-dir` to start a chrome
+  window signed into the default profile with extensions enabled.
+- Enable the `avoid_dynamic_calls` lint.
+
 ## 1.0.0
 
- - Migrate to null-safety.
+- Migrate to null-safety.
 
 ## 0.1.10
 
- - Support `webkit_inspection_protocol` version `^1.0.0`.
+- Support `webkit_inspection_protocol` version `^1.0.0`.
 
 ## 0.1.9
 
- - Add support for Chrome executables in `CHROME_PATH`.
+- Add support for Chrome executables in `CHROME_PATH`.
 
 ## 0.1.8
 

@@ -6,6 +6,7 @@ import 'nodes/cdata.dart';
 import 'nodes/comment.dart';
 import 'nodes/data.dart';
 import 'nodes/declaration.dart';
+import 'nodes/doctype.dart';
 import 'nodes/document.dart';
 import 'nodes/document_fragment.dart';
 import 'nodes/element.dart';
@@ -19,6 +20,14 @@ import 'utils/namespace.dart' as ns;
 
 /// A builder to create XML trees with code.
 class XmlBuilder {
+  /// Construct a new [XmlBuilder].
+  ///
+  /// For the meaning of the [optimizeNamespaces] parameter, read the
+  /// documentation of the [optimizeNamespaces] property.
+  XmlBuilder({this.optimizeNamespaces = false}) {
+    _reset();
+  }
+
   /// If [optimizeNamespaces] is true, the builder will perform some
   /// namespace optimization.
   ///
@@ -32,34 +41,28 @@ class XmlBuilder {
   /// The current node stack of this builder.
   final Queue<NodeBuilder> _stack = ListQueue();
 
-  /// Construct a new [XmlBuilder].
-  ///
-  /// For the meaning of the [optimizeNamespaces] parameter, read the
-  /// documentation of the [optimizeNamespaces] property.
-  XmlBuilder({this.optimizeNamespaces = false}) {
-    _reset();
-  }
-
   /// Adds a [XmlText] node with the provided [text].
   ///
-  /// For example, to generate the text _Hello World_ one would write:
+  /// For example, to generate the text `Hello World` one would write:
   ///
   ///     builder.text('Hello World');
   ///
   void text(Object text) {
     final children = _stack.last.children;
-    if (children.isNotEmpty && children.last is XmlText) {
-      // Merge consecutive text nodes into one
-      final previous = children.removeLast();
-      children.add(XmlText('${previous.text}${text.toString()}'));
-    } else {
-      children.add(XmlText(text.toString()));
+    if (children.isNotEmpty) {
+      final lastChild = children.last;
+      if (lastChild is XmlText) {
+        // Merge consecutive text nodes into one
+        lastChild.text += text.toString();
+        return;
+      }
     }
+    children.add(XmlText(text.toString()));
   }
 
   /// Adds a [XmlCDATA] node with the provided [text].
   ///
-  /// For example, to generate a CDATA element with the text _Hello World_
+  /// For example, to generate an XML CDATA element `<![CDATA[Hello World]]>`
   /// one would write:
   ///
   ///     builder.cdata('Hello World');
@@ -70,8 +73,8 @@ class XmlBuilder {
 
   /// Adds a [XmlDeclaration] node.
   ///
-  /// For example, to generate a XML declaration with the default version _1.0_
-  /// and _UTF-8_ encoding one would write:
+  /// For example, to generate an XML declaration `<?xml version="1.0"
+  /// encoding="utf-8"?>` one would write:
   ///
   ///      builder.declaration(encoding: 'UTF-8');
   ///
@@ -86,15 +89,23 @@ class XmlBuilder {
     _stack.last.children.add(declaration);
   }
 
+  /// Adds a [XmlDoctype] node.
+  ///
+  /// For example, to generate an XML doctype element `<!DOCTYPE note SYSTEM
+  /// "Note.dtd">` one would write:
+  ///
+  ///     builder.doctype('note SYSTEM "Note.dtd"');
+  ///
+  void doctype(Object text) {
+    _stack.last.children.add(XmlDoctype(text.toString()));
+  }
+
   /// Adds a [XmlProcessing] node with the provided [target] and [text].
   ///
-  /// For example, to generate a processing element with the _xml-stylesheet_
-  /// and the attributes _href="/style.css" type="text/css" title="default
-  /// stylesheet"_ one would write:
+  /// For example, to generate an XML processing element `<?xml-stylesheet
+  /// href="/style.css"?>` one would write:
   ///
-  ///     builder.processing(
-  ///         'xml-stylesheet',
-  ///         'href="/style.css" type="text/css" title="default stylesheet"');
+  ///     builder.processing('xml-stylesheet', 'href="/style.css"');
   ///
   void processing(String target, Object text) {
     _stack.last.children.add(XmlProcessing(target, text.toString()));
@@ -102,8 +113,8 @@ class XmlBuilder {
 
   /// Adds a [XmlComment] node with the provided [text].
   ///
-  /// For example, to generate a comment with the text _Hello World_ one
-  /// would write:
+  /// For example, to generate an XML comment `<!--Hello World-->` one would
+  /// write:
   ///
   ///     builder.comment('Hello World');
   ///
@@ -128,7 +139,7 @@ class XmlBuilder {
   /// a string or another common object that will be converted to a string and
   /// added as a text node.
   ///
-  /// For example, to generate an element with the tag _message_ and the
+  /// For example, to generate an XML element with the tag _message_ and the
   /// contained text _Hello World_ one would write:
   ///
   ///     builder.element('message', nest: 'Hello World');
@@ -142,7 +153,7 @@ class XmlBuilder {
   ///
   void element(String name,
       {String? namespace,
-      Map<String, String> namespaces = const {},
+      Map<String, String?> namespaces = const {},
       Map<String, String> attributes = const {},
       bool isSelfClosing = true,
       Object? nest}) {
@@ -231,18 +242,21 @@ class XmlBuilder {
     _stack.last.namespaces[uri] = meta;
   }
 
-  /// Return the resulting [XmlNode].
+  /// Builds and returns the resulting [XmlNode]; resets the builder to its
+  /// initial empty state.
   @Deprecated('Use buildDocument() or buildFragment() instead')
   XmlNode build() => buildDocument();
 
-  /// Builds the resulting [XmlDocument].
+  /// Builds and returns the resulting [XmlDocument]; resets the builder to its
+  /// initial empty state.
   XmlDocument buildDocument() => _build((builder) => builder.buildDocument());
 
-  /// Builds the resulting [XmlDocumentFragment].
+  /// Builds and returns the resulting [XmlDocumentFragment]; resets the builder
+  /// to its initial empty state.
   XmlDocumentFragment buildFragment() =>
       _build((builder) => builder.buildFragment());
 
-  // Internal method to finalize the result and reset the builder.
+  // Internal method to build the final result and reset the builder.
   T _build<T extends XmlNode>(T Function(NodeBuilder builder) builder) {
     if (_stack.length != 1) {
       throw StateError('Unable to build an incomplete DOM element.');
@@ -283,7 +297,7 @@ class XmlBuilder {
 
   // Internal method to add children to the current element.
   void _insert(Object? value) {
-    if (value is Function) {
+    if (value is void Function()) {
       value();
     } else if (value is Iterable) {
       value.forEach(_insert);
@@ -310,16 +324,16 @@ class XmlBuilder {
 }
 
 class NamespaceData {
+  NamespaceData(this.prefix, [this.used = false]);
+
   final String? prefix;
   bool used;
-
-  static final NamespaceData xmlData = NamespaceData(ns.xml, true);
-
-  NamespaceData(this.prefix, [this.used = false]);
 
   XmlName get name => prefix == null || prefix!.isEmpty
       ? XmlName(ns.xmlns)
       : XmlName(prefix!, ns.xmlns);
+
+  static final NamespaceData xmlData = NamespaceData(ns.xml, true);
 }
 
 class NodeBuilder {

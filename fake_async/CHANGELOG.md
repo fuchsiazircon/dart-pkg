@@ -1,3 +1,9 @@
+## 1.3.0
+
+* `FakeTimer.tick` will return a value instead of throwing.
+* `FakeAsync.includeTimerStackTrace` allows controlling whether timers created
+   with a FakeAsync will include a creation Stack Trace.
+
 ## 1.2.0
 
 * Stable release for null safety.

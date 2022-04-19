@@ -7,6 +7,24 @@ import 'serialization.dart';
 import 'serialization_extensions.dart';
 import '../api.dart';
 
+class IdentifierImpl extends RemoteInstance implements Identifier {
+  final String name;
+
+  @override
+  RemoteInstanceKind get kind => RemoteInstanceKind.identifier;
+
+  IdentifierImpl({required int id, required this.name}) : super(id);
+
+  @override
+  void serialize(Serializer serializer) {
+    super.serialize(serializer);
+    // Client side we don't encode anything but the ID.
+    if (serializationMode.isClient) return;
+
+    serializer.addString(name);
+  }
+}
+
 abstract class TypeAnnotationImpl extends RemoteInstance
     implements TypeAnnotation {
   final bool isNullable;
@@ -17,9 +35,7 @@ abstract class TypeAnnotationImpl extends RemoteInstance
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     serializer.addBool(isNullable);
   }
@@ -28,19 +44,16 @@ abstract class TypeAnnotationImpl extends RemoteInstance
 class NamedTypeAnnotationImpl extends TypeAnnotationImpl
     implements NamedTypeAnnotation {
   @override
-  Code get code => new Code.fromParts([
-        name,
-        if (typeArguments.isNotEmpty) ...[
-          '<',
-          typeArguments.first,
-          for (TypeAnnotation arg in typeArguments.skip(1)) ...[', ', arg],
-          '>',
-        ],
-        if (isNullable) '?',
-      ]);
+  TypeAnnotationCode get code {
+    NamedTypeAnnotationCode underlyingType =
+        new NamedTypeAnnotationCode(name: identifier, typeArguments: [
+      for (TypeAnnotation typeArg in typeArguments) typeArg.code,
+    ]);
+    return isNullable ? underlyingType.asNullable : underlyingType;
+  }
 
   @override
-  final String name;
+  final IdentifierImpl identifier;
 
   @override
   final List<TypeAnnotationImpl> typeArguments;
@@ -51,7 +64,7 @@ class NamedTypeAnnotationImpl extends TypeAnnotationImpl
   NamedTypeAnnotationImpl({
     required int id,
     required bool isNullable,
-    required this.name,
+    required this.identifier,
     required this.typeArguments,
   }) : super(id: id, isNullable: isNullable);
 
@@ -59,11 +72,9 @@ class NamedTypeAnnotationImpl extends TypeAnnotationImpl
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
-    serializer.addString(name);
+    identifier.serialize(serializer);
     serializer.startList();
     for (TypeAnnotationImpl typeArg in typeArguments) {
       typeArg.serialize(serializer);
@@ -75,39 +86,23 @@ class NamedTypeAnnotationImpl extends TypeAnnotationImpl
 class FunctionTypeAnnotationImpl extends TypeAnnotationImpl
     implements FunctionTypeAnnotation {
   @override
-  Code get code => new Code.fromParts([
-        returnType,
-        'Function',
-        if (typeParameters.isNotEmpty) ...[
-          '<',
-          typeParameters.first.name,
-          if (typeParameters.first.bounds != null) ...[
-            ' extends ',
-            typeParameters.first.bounds!
-          ],
-          for (TypeParameterDeclaration arg in typeParameters.skip(1)) ...[
-            ', ',
-            arg.name,
-            if (arg.bounds != null) ...[' extends ', arg.bounds!],
-          ],
-          '>',
-        ],
-        '(',
-        for (ParameterDeclaration positional in positionalParameters) ...[
-          positional.type,
-          ' ${positional.name}',
-        ],
-        if (namedParameters.isNotEmpty) ...[
-          '{',
-          for (ParameterDeclaration named in namedParameters) ...[
-            named.type,
-            ' ${named.name}',
-          ],
-          '}',
-        ],
-        ')',
-        if (isNullable) '?',
-      ]);
+  TypeAnnotationCode get code {
+    FunctionTypeAnnotationCode underlyingType = new FunctionTypeAnnotationCode(
+      returnType: returnType.code,
+      typeParameters: [
+        for (TypeParameterDeclaration typeParam in typeParameters)
+          typeParam.code,
+      ],
+      positionalParameters: [
+        for (ParameterDeclaration positional in positionalParameters)
+          positional.code,
+      ],
+      namedParameters: [
+        for (ParameterDeclaration named in namedParameters) named.code,
+      ],
+    );
+    return isNullable ? underlyingType.asNullable : underlyingType;
+  }
 
   @override
   final List<ParameterDeclarationImpl> namedParameters;
@@ -137,9 +132,7 @@ class FunctionTypeAnnotationImpl extends TypeAnnotationImpl
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     returnType.serialize(serializer);
 
@@ -163,28 +156,35 @@ class FunctionTypeAnnotationImpl extends TypeAnnotationImpl
   }
 }
 
-abstract class DeclarationImpl extends RemoteInstance implements Declaration {
-  final String name;
+class OmittedTypeAnnotationImpl extends TypeAnnotationImpl
+    implements OmittedTypeAnnotation {
+  OmittedTypeAnnotationImpl({required int id})
+      : super(id: id, isNullable: false);
 
-  DeclarationImpl({required int id, required this.name}) : super(id);
+  @override
+  TypeAnnotationCode get code => new OmittedTypeAnnotationCode(this);
+
+  @override
+  RemoteInstanceKind get kind => RemoteInstanceKind.omittedTypeAnnotation;
+}
+
+abstract class DeclarationImpl extends RemoteInstance implements Declaration {
+  final IdentifierImpl identifier;
+
+  DeclarationImpl({required int id, required this.identifier}) : super(id);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
-    serializer.addString(name);
+    identifier.serialize(serializer);
   }
 }
 
 class ParameterDeclarationImpl extends DeclarationImpl
     implements ParameterDeclaration {
-  @override
-  final Code? defaultValue;
-
   @override
   final bool isNamed;
 
@@ -199,61 +199,61 @@ class ParameterDeclarationImpl extends DeclarationImpl
 
   ParameterDeclarationImpl({
     required int id,
-    required String name,
-    required this.defaultValue,
+    required IdentifierImpl identifier,
     required this.isNamed,
     required this.isRequired,
     required this.type,
-  }) : super(id: id, name: name);
+  }) : super(id: id, identifier: identifier);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
-    if (defaultValue == null) {
-      serializer.addNull();
-    } else {
-      defaultValue!.serialize(serializer);
-    }
     serializer.addBool(isNamed);
     serializer.addBool(isRequired);
     type.serialize(serializer);
   }
+
+  @override
+  ParameterCode get code =>
+      new ParameterCode(name: identifier.name, type: type.code, keywords: [
+        if (isNamed && isRequired) 'required',
+      ]);
 }
 
 class TypeParameterDeclarationImpl extends DeclarationImpl
     implements TypeParameterDeclaration {
   @override
-  final TypeAnnotationImpl? bounds;
+  final TypeAnnotationImpl? bound;
 
   @override
   RemoteInstanceKind get kind => RemoteInstanceKind.typeParameterDeclaration;
 
   TypeParameterDeclarationImpl({
     required int id,
-    required String name,
-    required this.bounds,
-  }) : super(id: id, name: name);
+    required IdentifierImpl identifier,
+    required this.bound,
+  }) : super(id: id, identifier: identifier);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
-    TypeAnnotationImpl? bounds = this.bounds;
-    if (bounds == null) {
+    TypeAnnotationImpl? bound = this.bound;
+    if (bound == null) {
       serializer.addNull();
     } else {
-      bounds.serialize(serializer);
+      bound.serialize(serializer);
     }
   }
+
+  @override
+  TypeParameterCode get code =>
+      new TypeParameterCode(name: identifier.name, bound: bound?.code);
 }
 
 class FunctionDeclarationImpl extends DeclarationImpl
@@ -266,6 +266,9 @@ class FunctionDeclarationImpl extends DeclarationImpl
 
   @override
   final bool isGetter;
+
+  @override
+  final bool isOperator;
 
   @override
   final bool isSetter;
@@ -287,29 +290,29 @@ class FunctionDeclarationImpl extends DeclarationImpl
 
   FunctionDeclarationImpl({
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     required this.isAbstract,
     required this.isExternal,
     required this.isGetter,
+    required this.isOperator,
     required this.isSetter,
     required this.namedParameters,
     required this.positionalParameters,
     required this.returnType,
     required this.typeParameters,
-  }) : super(id: id, name: name);
+  }) : super(id: id, identifier: identifier);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     serializer
       ..addBool(isAbstract)
       ..addBool(isExternal)
       ..addBool(isGetter)
+      ..addBool(isOperator)
       ..addBool(isSetter)
       ..startList();
     for (ParameterDeclarationImpl named in namedParameters) {
@@ -334,19 +337,23 @@ class FunctionDeclarationImpl extends DeclarationImpl
 class MethodDeclarationImpl extends FunctionDeclarationImpl
     implements MethodDeclaration {
   @override
-  final TypeAnnotationImpl definingClass;
+  final IdentifierImpl definingClass;
 
   @override
   RemoteInstanceKind get kind => RemoteInstanceKind.methodDeclaration;
 
+  @override
+  final bool isStatic;
+
   MethodDeclarationImpl({
     // Declaration fields
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     // Function fields
     required bool isAbstract,
     required bool isExternal,
     required bool isGetter,
+    required bool isOperator,
     required bool isSetter,
     required List<ParameterDeclarationImpl> namedParameters,
     required List<ParameterDeclarationImpl> positionalParameters,
@@ -354,12 +361,14 @@ class MethodDeclarationImpl extends FunctionDeclarationImpl
     required List<TypeParameterDeclarationImpl> typeParameters,
     // Method fields
     required this.definingClass,
+    required this.isStatic,
   }) : super(
           id: id,
-          name: name,
+          identifier: identifier,
           isAbstract: isAbstract,
           isExternal: isExternal,
           isGetter: isGetter,
+          isOperator: isOperator,
           isSetter: isSetter,
           namedParameters: namedParameters,
           positionalParameters: positionalParameters,
@@ -371,11 +380,10 @@ class MethodDeclarationImpl extends FunctionDeclarationImpl
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     definingClass.serialize(serializer);
+    serializer.addBool(isStatic);
   }
 }
 
@@ -390,41 +398,42 @@ class ConstructorDeclarationImpl extends MethodDeclarationImpl
   ConstructorDeclarationImpl({
     // Declaration fields
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     // Function fields
     required bool isAbstract,
     required bool isExternal,
     required bool isGetter,
+    required bool isOperator,
     required bool isSetter,
     required List<ParameterDeclarationImpl> namedParameters,
     required List<ParameterDeclarationImpl> positionalParameters,
     required TypeAnnotationImpl returnType,
     required List<TypeParameterDeclarationImpl> typeParameters,
     // Method fields
-    required TypeAnnotationImpl definingClass,
+    required IdentifierImpl definingClass,
     // Constructor fields
     required this.isFactory,
   }) : super(
           id: id,
-          name: name,
+          identifier: identifier,
           isAbstract: isAbstract,
           isExternal: isExternal,
           isGetter: isGetter,
+          isOperator: isOperator,
           isSetter: isSetter,
           namedParameters: namedParameters,
           positionalParameters: positionalParameters,
           returnType: returnType,
           typeParameters: typeParameters,
           definingClass: definingClass,
+          isStatic: true,
         );
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     serializer.addBool(isFactory);
   }
@@ -433,13 +442,13 @@ class ConstructorDeclarationImpl extends MethodDeclarationImpl
 class VariableDeclarationImpl extends DeclarationImpl
     implements VariableDeclaration {
   @override
-  final Code? initializer;
-
-  @override
-  final bool isAbstract;
-
-  @override
   final bool isExternal;
+
+  @override
+  final bool isFinal;
+
+  @override
+  final bool isLate;
 
   @override
   final TypeAnnotationImpl type;
@@ -449,25 +458,23 @@ class VariableDeclarationImpl extends DeclarationImpl
 
   VariableDeclarationImpl({
     required int id,
-    required String name,
-    required this.initializer,
-    required this.isAbstract,
+    required IdentifierImpl identifier,
     required this.isExternal,
+    required this.isFinal,
+    required this.isLate,
     required this.type,
-  }) : super(id: id, name: name);
+  }) : super(id: id, identifier: identifier);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
-    initializer.serializeNullable(serializer);
     serializer
-      ..addBool(isAbstract)
-      ..addBool(isExternal);
+      ..addBool(isExternal)
+      ..addBool(isFinal)
+      ..addBool(isLate);
     type.serialize(serializer);
   }
 }
@@ -475,25 +482,29 @@ class VariableDeclarationImpl extends DeclarationImpl
 class FieldDeclarationImpl extends VariableDeclarationImpl
     implements FieldDeclaration {
   @override
-  final TypeAnnotationImpl definingClass;
+  final IdentifierImpl definingClass;
+
+  @override
+  final bool isStatic;
 
   FieldDeclarationImpl({
     // Declaration fields
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     // Variable fields
-    required Code? initializer,
-    required bool isAbstract,
     required bool isExternal,
+    required bool isFinal,
+    required bool isLate,
     required TypeAnnotationImpl type,
     // Field fields
     required this.definingClass,
+    required this.isStatic,
   }) : super(
             id: id,
-            name: name,
-            initializer: initializer,
-            isAbstract: isAbstract,
+            identifier: identifier,
             isExternal: isExternal,
+            isFinal: isFinal,
+            isLate: isLate,
             type: type);
 
   @override
@@ -502,11 +513,10 @@ class FieldDeclarationImpl extends VariableDeclarationImpl
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     definingClass.serialize(serializer);
+    serializer.addBool(isStatic);
   }
 }
 
@@ -517,23 +527,14 @@ abstract class TypeDeclarationImpl extends DeclarationImpl
 
   TypeDeclarationImpl({
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     required this.typeParameters,
-  }) : super(id: id, name: name);
-
-  @override
-  Future<StaticType> instantiate(
-      {required List<StaticType> typeArguments, required bool isNullable}) {
-    // TODO: implement instantiate
-    throw new UnimplementedError('instantiate');
-  }
+  }) : super(id: id, identifier: identifier);
 
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     serializer..startList();
     for (TypeParameterDeclarationImpl param in typeParameters) {
@@ -566,7 +567,7 @@ class ClassDeclarationImpl extends TypeDeclarationImpl
   ClassDeclarationImpl({
     // Declaration fields
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     // TypeDeclaration fields
     required List<TypeParameterDeclarationImpl> typeParameters,
     // ClassDeclaration fields
@@ -575,15 +576,13 @@ class ClassDeclarationImpl extends TypeDeclarationImpl
     required this.isExternal,
     required this.mixins,
     required this.superclass,
-  }) : super(id: id, name: name, typeParameters: typeParameters);
+  }) : super(id: id, identifier: identifier, typeParameters: typeParameters);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
     serializer.startList();
     for (TypeAnnotationImpl interface in interfaces) {
@@ -604,30 +603,28 @@ class ClassDeclarationImpl extends TypeDeclarationImpl
 
 class TypeAliasDeclarationImpl extends TypeDeclarationImpl
     implements TypeAliasDeclaration {
-  @override
-  RemoteInstanceKind get kind => RemoteInstanceKind.typeAliasDeclaration;
+  /// The type being aliased.
+  final TypeAnnotationImpl aliasedType;
 
   @override
-  final TypeAnnotationImpl type;
+  RemoteInstanceKind get kind => RemoteInstanceKind.typeAliasDeclaration;
 
   TypeAliasDeclarationImpl({
     // Declaration fields
     required int id,
-    required String name,
+    required IdentifierImpl identifier,
     // TypeDeclaration fields
     required List<TypeParameterDeclarationImpl> typeParameters,
     // TypeAlias fields
-    required this.type,
-  }) : super(id: id, name: name, typeParameters: typeParameters);
+    required this.aliasedType,
+  }) : super(id: id, identifier: identifier, typeParameters: typeParameters);
 
   @override
   void serialize(Serializer serializer) {
     super.serialize(serializer);
     // Client side we don't encode anything but the ID.
-    if (serializationMode == SerializationMode.client) {
-      return;
-    }
+    if (serializationMode.isClient) return;
 
-    type.serialize(serializer);
+    aliasedType.serialize(serializer);
   }
 }

@@ -1,3 +1,19 @@
+## 1.28
+
+- Support Chrome 100 updates to the remote debugging protocol.
+
+## 1.27
+
+- Support embedded debugger and inspector in Chrome DevTools for Flutter Web apps. 
+
+## 1.26
+
+- Support embedded debugging experience in environments with no Dart app ID. 
+
+## 1.25
+
+- Embed Dart DevTools in Chrome DevTools.
+
 ## 1.24
 
 - Detect Dart applications in multi-app environments and show an alert.

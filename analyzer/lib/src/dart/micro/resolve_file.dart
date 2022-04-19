@@ -51,11 +51,11 @@ class CiderSearchMatch {
   CiderSearchMatch(this.path, this.startPositions);
 
   @override
-  bool operator ==(Object object) =>
-      object is CiderSearchMatch &&
-      path == object.path &&
+  bool operator ==(Object other) =>
+      other is CiderSearchMatch &&
+      path == other.path &&
       const ListEquality<CharacterLocation?>()
-          .equals(startPositions, object.startPositions);
+          .equals(startPositions, other.startPositions);
 
   @override
   String toString() {
@@ -132,22 +132,15 @@ class FileResolver {
         );
 
   FileResolver.from({
-    required PerformanceLog logger,
-    required ResourceProvider resourceProvider,
-    required SourceFactory sourceFactory,
-    required String Function(String path) getFileDigest,
-    required void Function(List<String> paths)? prefetchFiles,
-    required Workspace workspace,
-    bool Function(String path)? isGenerated,
+    required this.logger,
+    required this.resourceProvider,
+    required this.sourceFactory,
+    required this.getFileDigest,
+    required this.prefetchFiles,
+    required this.workspace,
+    this.isGenerated,
     CiderByteStore? byteStore,
-  })  : logger = logger,
-        sourceFactory = sourceFactory,
-        resourceProvider = resourceProvider,
-        getFileDigest = getFileDigest,
-        prefetchFiles = prefetchFiles,
-        workspace = workspace,
-        isGenerated = isGenerated,
-        byteStore = byteStore ?? CiderCachedByteStore(memoryCacheSize);
+  }) : byteStore = byteStore ?? CiderCachedByteStore(memoryCacheSize);
 
   /// Update the resolver to reflect the fact that the file with the given
   /// [path] was changed. We need to make sure that when this file, of any file
@@ -187,6 +180,7 @@ class FileResolver {
 
   /// Looks for references to the given Element. All the files currently
   ///  cached by the resolver are searched, generated files are ignored.
+  @Deprecated('Use findReferences2() instead')
   List<CiderSearchMatch> findReferences(Element element,
       {OperationPerformanceImpl? performance}) {
     return logger.run('findReferences for ${element.name}', () {
@@ -204,7 +198,7 @@ class FileResolver {
             references.add(CiderSearchMatch(
                 path,
                 offsets
-                    .map((offset) => lineInfo?.getLocation(offset))
+                    .map((offset) => lineInfo.getLocation(offset))
                     .toList()));
           }
         });
@@ -219,14 +213,26 @@ class FileResolver {
         var result = performance!.run('getFilesContaining', (performance) {
           return fsState!.getFilesContaining(element.displayName);
         });
-        result.forEach((filePath) {
+        for (var filePath in result) {
           collectReferences(filePath, performance!);
-        });
+        }
       }
       return references;
     });
   }
 
+  /// Looks for references to the given Element. All the files currently
+  ///  cached by the resolver are searched, generated files are ignored.
+  Future<List<CiderSearchMatch>> findReferences2(Element element,
+      {OperationPerformanceImpl? performance}) async {
+    // ignore: deprecated_member_use_from_same_package
+    return findReferences(
+      element,
+      performance: performance,
+    );
+  }
+
+  @Deprecated('Use getErrors2() instead')
   ErrorsResult getErrors({
     required String path,
     OperationPerformanceImpl? performance,
@@ -247,7 +253,7 @@ class FileResolver {
       errorsSignatureBuilder.addBytes(file.digest);
       var errorsSignature = errorsSignatureBuilder.toByteList();
 
-      var errorsKey = file.path + '.errors';
+      var errorsKey = '${file.path}.errors';
       var bytes = byteStore.get(errorsKey, errorsSignature)?.bytes;
       List<AnalysisError>? errors;
       if (bytes != null) {
@@ -280,6 +286,17 @@ class FileResolver {
         errors,
       );
     });
+  }
+
+  Future<ErrorsResult> getErrors2({
+    required String path,
+    OperationPerformanceImpl? performance,
+  }) async {
+    // ignore: deprecated_member_use_from_same_package
+    return getErrors(
+      path: path,
+      performance: performance,
+    );
   }
 
   FileContext getFileContext({
@@ -318,6 +335,7 @@ class FileResolver {
     return fsState.getFilesWithTopLevelDeclarations(name);
   }
 
+  @Deprecated('Use getLibraryByUri2() instead')
   LibraryElement getLibraryByUri({
     required String uriStr,
     OperationPerformanceImpl? performance,
@@ -349,6 +367,17 @@ class FileResolver {
     });
 
     return libraryContext!.elementFactory.libraryOfUri2(uriStr);
+  }
+
+  Future<LibraryElement> getLibraryByUri2({
+    required String uriStr,
+    OperationPerformanceImpl? performance,
+  }) async {
+    // ignore: deprecated_member_use_from_same_package
+    return getLibraryByUri(
+      uriStr: uriStr,
+      performance: performance,
+    );
   }
 
   String getLibraryLinkedSignature({
@@ -384,6 +413,7 @@ class FileResolver {
   /// partially resynthesized data, and so prepare for loading linked summaries
   /// from bytes, which will be done by [getErrors]. It is OK for it to
   /// spend some more time on this.
+  @Deprecated('Use linkLibraries2() instead')
   void linkLibraries({
     required String path,
   }) {
@@ -406,6 +436,32 @@ class FileResolver {
     _resetContextObjects();
   }
 
+  /// Ensure that libraries necessary for resolving [path] are linked.
+  ///
+  /// Libraries are linked in library cycles, from the bottom to top, so that
+  /// when we link a cycle, everything it transitively depends is ready. We
+  /// load newly linked libraries from bytes, and when we link a new library
+  /// cycle we partially resynthesize AST and elements from previously
+  /// loaded libraries.
+  ///
+  /// But when we are done linking libraries, and want to resolve just the
+  /// very top library that transitively depends on the whole dependency
+  /// tree, this library will not reference as many elements in the
+  /// dependencies as we needed for linking. Most probably it references
+  /// elements from directly imported libraries, and a couple of layers below.
+  /// So, keeping all previously resynthesized data is usually a waste.
+  ///
+  /// This method ensures that we discard the libraries context, with all its
+  /// partially resynthesized data, and so prepare for loading linked summaries
+  /// from bytes, which will be done by [getErrors2]. It is OK for it to
+  /// spend some more time on this.
+  Future<void> linkLibraries2({
+    required String path,
+  }) async {
+    // ignore: deprecated_member_use_from_same_package
+    linkLibraries(path: path);
+  }
+
   /// Update the cache with list of invalidated ids and clears [removedCacheIds].
   void releaseAndClearRemovedIds() {
     byteStore.release(removedCacheIds);
@@ -424,6 +480,7 @@ class FileResolver {
   }
 
   /// The [completionLine] and [completionColumn] are zero based.
+  @Deprecated('Use resolve2() instead')
   ResolvedUnitResult resolve({
     int? completionLine,
     int? completionColumn,
@@ -465,6 +522,23 @@ class FileResolver {
   }
 
   /// The [completionLine] and [completionColumn] are zero based.
+  Future<ResolvedUnitResult> resolve2({
+    int? completionLine,
+    int? completionColumn,
+    required String path,
+    OperationPerformanceImpl? performance,
+  }) async {
+    // ignore: deprecated_member_use_from_same_package
+    return resolve(
+      completionLine: completionLine,
+      completionColumn: completionColumn,
+      path: path,
+      performance: performance,
+    );
+  }
+
+  /// The [completionLine] and [completionColumn] are zero based.
+  @Deprecated('Use resolveLibrary2() instead')
   ResolvedLibraryResult resolveLibrary({
     int? completionLine,
     int? completionColumn,
@@ -577,6 +651,24 @@ class FileResolver {
     });
   }
 
+  /// The [completionLine] and [completionColumn] are zero based.
+  Future<ResolvedLibraryResult> resolveLibrary2({
+    int? completionLine,
+    int? completionColumn,
+    String? completionPath,
+    required String path,
+    OperationPerformanceImpl? performance,
+  }) async {
+    // ignore: deprecated_member_use_from_same_package
+    return resolveLibrary(
+      completionLine: completionLine,
+      completionColumn: completionColumn,
+      completionPath: completionPath,
+      path: path,
+      performance: performance,
+    );
+  }
+
   /// Make sure that [fsState], [contextObjects], and [libraryContext] are
   /// created and configured with the given [fileAnalysisOptions].
   ///
@@ -676,7 +768,7 @@ class FileResolver {
     File? optionsFile;
     if (!isThirdParty) {
       optionsFile = performance.run('findOptionsFile', (_) {
-        var folder = resourceProvider.getFile(path).parent2;
+        var folder = resourceProvider.getFile(path).parent;
         return _findOptionsFile(folder);
       });
     }
@@ -894,6 +986,8 @@ class _LibraryContext {
         }
         inputsTimer.stop();
 
+        // TODO(scheglov) Migrate when we are ready to switch to async.
+        // ignore: deprecated_member_use_from_same_package
         var linkResult = link2.link(elementFactory, inputLibraries);
         librariesLinked += cycle.libraries.length;
 

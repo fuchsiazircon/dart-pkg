@@ -10,7 +10,7 @@ import 'package:meta/meta.dart';
 
 import '../executor.dart';
 import '../api.dart';
-import '../executor_shared/response_impls.dart';
+import '../executor/response_impls.dart';
 import 'introspection_impls.dart';
 import 'remote_instance.dart';
 import 'serialization.dart';
@@ -28,13 +28,13 @@ abstract class Request implements Serializable {
   /// The [serializationZoneId] is a part of the header and needs to be parsed
   /// before deserializing objects, and then passed in here.
   Request.deserialize(Deserializer deserializer, this.serializationZoneId)
-      : id = (deserializer..moveNext()).expectNum();
+      : id = (deserializer..moveNext()).expectInt();
 
   /// The [serializationZoneId] needs to be separately serialized before the
   /// rest of the object. This is not done by the instances themselves but by
   /// the macro implementations.
   @mustCallSuper
-  void serialize(Serializer serializer) => serializer.addNum(id);
+  void serialize(Serializer serializer) => serializer.addInt(id);
 
   static int _next = 0;
 }
@@ -81,7 +81,7 @@ class SerializableResponse implements Response, Serializable {
   factory SerializableResponse.deserialize(
       Deserializer deserializer, int serializationZoneId) {
     deserializer.moveNext();
-    MessageType responseType = MessageType.values[deserializer.expectNum()];
+    MessageType responseType = MessageType.values[deserializer.expectInt()];
     Serializable? response;
     String? error;
     String? stackTrace;
@@ -91,6 +91,10 @@ class SerializableResponse implements Response, Serializable {
         error = deserializer.expectString();
         deserializer.moveNext();
         stackTrace = deserializer.expectNullableString();
+        break;
+      case MessageType.argumentError:
+        deserializer.moveNext();
+        error = deserializer.expectString();
         break;
       case MessageType.macroClassIdentifier:
         response = new MacroClassIdentifierImpl.deserialize(deserializer);
@@ -126,24 +130,27 @@ class SerializableResponse implements Response, Serializable {
         response: response,
         error: error,
         stackTrace: stackTrace,
-        requestId: (deserializer..moveNext()).expectNum(),
+        requestId: (deserializer..moveNext()).expectInt(),
         serializationZoneId: serializationZoneId);
   }
 
   void serialize(Serializer serializer) {
     serializer
-      ..addNum(serializationZoneId)
-      ..addNum(MessageType.response.index)
-      ..addNum(responseType.index);
+      ..addInt(serializationZoneId)
+      ..addInt(MessageType.response.index)
+      ..addInt(responseType.index);
     switch (responseType) {
       case MessageType.error:
         serializer.addString(error!.toString());
         serializer.addNullableString(stackTrace);
         break;
+      case MessageType.argumentError:
+        serializer.addString(error!.toString());
+        break;
       default:
         response.serializeNullable(serializer);
     }
-    serializer.addNum(requestId);
+    serializer.addInt(requestId);
   }
 }
 
@@ -203,7 +210,7 @@ class LoadMacroRequest extends Request {
   @override
   void serialize(Serializer serializer) {
     serializer
-      ..addNum(MessageType.loadMacroRequest.index)
+      ..addInt(MessageType.loadMacroRequest.index)
       ..addString(library.toString())
       ..addString(name);
     super.serialize(serializer);
@@ -216,7 +223,12 @@ class InstantiateMacroRequest extends Request {
   final String constructorName;
   final Arguments arguments;
 
-  InstantiateMacroRequest(this.macroClass, this.constructorName, this.arguments,
+  /// The ID to assign to the identifier, this needs to come from the requesting
+  /// side so that it is unique.
+  final int instanceId;
+
+  InstantiateMacroRequest(
+      this.macroClass, this.constructorName, this.arguments, this.instanceId,
       {required int serializationZoneId})
       : super(serializationZoneId: serializationZoneId);
 
@@ -225,14 +237,84 @@ class InstantiateMacroRequest extends Request {
       : macroClass = new MacroClassIdentifierImpl.deserialize(deserializer),
         constructorName = (deserializer..moveNext()).expectString(),
         arguments = new Arguments.deserialize(deserializer),
+        instanceId = (deserializer..moveNext()).expectInt(),
         super.deserialize(deserializer, serializationZoneId);
 
   @override
   void serialize(Serializer serializer) {
-    serializer.addNum(MessageType.instantiateMacroRequest.index);
+    serializer.addInt(MessageType.instantiateMacroRequest.index);
     macroClass.serialize(serializer);
     serializer.addString(constructorName);
     arguments.serialize(serializer);
+    serializer.addInt(instanceId);
+    super.serialize(serializer);
+  }
+}
+
+/// A request to execute a macro on a particular declaration in the types phase.
+class ExecuteTypesPhaseRequest extends Request {
+  final MacroInstanceIdentifier macro;
+  final DeclarationImpl declaration;
+  final RemoteInstanceImpl identifierResolver;
+
+  ExecuteTypesPhaseRequest(
+      this.macro, this.declaration, this.identifierResolver,
+      {required int serializationZoneId})
+      : super(serializationZoneId: serializationZoneId);
+
+  /// When deserializing we have already consumed the message type, so we don't
+  /// consume it again.
+  ExecuteTypesPhaseRequest.deserialize(
+      Deserializer deserializer, int serializationZoneId)
+      : macro = new MacroInstanceIdentifierImpl.deserialize(deserializer),
+        declaration = RemoteInstance.deserialize(deserializer),
+        identifierResolver = RemoteInstance.deserialize(deserializer),
+        super.deserialize(deserializer, serializationZoneId);
+
+  void serialize(Serializer serializer) {
+    serializer.addInt(MessageType.executeTypesPhaseRequest.index);
+    macro.serialize(serializer);
+    declaration.serialize(serializer);
+    identifierResolver.serialize(serializer);
+
+    super.serialize(serializer);
+  }
+}
+
+/// A request to execute a macro on a particular declaration in the definition
+/// phase.
+class ExecuteDeclarationsPhaseRequest extends Request {
+  final MacroInstanceIdentifier macro;
+  final DeclarationImpl declaration;
+
+  final RemoteInstanceImpl identifierResolver;
+  final RemoteInstanceImpl typeResolver;
+  final RemoteInstanceImpl classIntrospector;
+
+  ExecuteDeclarationsPhaseRequest(this.macro, this.declaration,
+      this.identifierResolver, this.typeResolver, this.classIntrospector,
+      {required int serializationZoneId})
+      : super(serializationZoneId: serializationZoneId);
+
+  /// When deserializing we have already consumed the message type, so we don't
+  /// consume it again.
+  ExecuteDeclarationsPhaseRequest.deserialize(
+      Deserializer deserializer, int serializationZoneId)
+      : macro = new MacroInstanceIdentifierImpl.deserialize(deserializer),
+        declaration = RemoteInstance.deserialize(deserializer),
+        identifierResolver = RemoteInstance.deserialize(deserializer),
+        typeResolver = RemoteInstance.deserialize(deserializer),
+        classIntrospector = RemoteInstance.deserialize(deserializer),
+        super.deserialize(deserializer, serializationZoneId);
+
+  void serialize(Serializer serializer) {
+    serializer.addInt(MessageType.executeDeclarationsPhaseRequest.index);
+    macro.serialize(serializer);
+    declaration.serialize(serializer);
+    identifierResolver.serialize(serializer);
+    typeResolver.serialize(serializer);
+    classIntrospector.serialize(serializer);
+
     super.serialize(serializer);
   }
 }
@@ -243,12 +325,20 @@ class ExecuteDefinitionsPhaseRequest extends Request {
   final MacroInstanceIdentifier macro;
   final DeclarationImpl declaration;
 
+  final RemoteInstanceImpl identifierResolver;
   final RemoteInstanceImpl typeResolver;
   final RemoteInstanceImpl classIntrospector;
   final RemoteInstanceImpl typeDeclarationResolver;
+  final RemoteInstanceImpl typeInferrer;
 
-  ExecuteDefinitionsPhaseRequest(this.macro, this.declaration,
-      this.typeResolver, this.classIntrospector, this.typeDeclarationResolver,
+  ExecuteDefinitionsPhaseRequest(
+      this.macro,
+      this.declaration,
+      this.identifierResolver,
+      this.typeResolver,
+      this.classIntrospector,
+      this.typeDeclarationResolver,
+      this.typeInferrer,
       {required int serializationZoneId})
       : super(serializationZoneId: serializationZoneId);
 
@@ -258,29 +348,64 @@ class ExecuteDefinitionsPhaseRequest extends Request {
       Deserializer deserializer, int serializationZoneId)
       : macro = new MacroInstanceIdentifierImpl.deserialize(deserializer),
         declaration = RemoteInstance.deserialize(deserializer),
+        identifierResolver = RemoteInstance.deserialize(deserializer),
         typeResolver = RemoteInstance.deserialize(deserializer),
         classIntrospector = RemoteInstance.deserialize(deserializer),
         typeDeclarationResolver = RemoteInstance.deserialize(deserializer),
+        typeInferrer = RemoteInstance.deserialize(deserializer),
         super.deserialize(deserializer, serializationZoneId);
 
   void serialize(Serializer serializer) {
-    serializer.addNum(MessageType.executeDefinitionsPhaseRequest.index);
+    serializer.addInt(MessageType.executeDefinitionsPhaseRequest.index);
     macro.serialize(serializer);
     declaration.serialize(serializer);
+    identifierResolver.serialize(serializer);
     typeResolver.serialize(serializer);
     classIntrospector.serialize(serializer);
     typeDeclarationResolver.serialize(serializer);
+    typeInferrer.serialize(serializer);
 
     super.serialize(serializer);
   }
 }
 
-/// A request to reflect on a type annotation
+/// A request to create a resolved identifier.
+class ResolveIdentifierRequest extends Request {
+  final Uri library;
+  final String name;
+
+  final RemoteInstanceImpl identifierResolver;
+
+  /// When deserializing we have already consumed the message type, so we don't
+  /// consume it again.
+  ResolveIdentifierRequest(this.library, this.name, this.identifierResolver,
+      {required int serializationZoneId})
+      : super(serializationZoneId: serializationZoneId);
+
+  ResolveIdentifierRequest.deserialize(
+      Deserializer deserializer, int serializationZoneId)
+      : library = Uri.parse((deserializer..moveNext()).expectString()),
+        name = (deserializer..moveNext()).expectString(),
+        identifierResolver = RemoteInstance.deserialize(deserializer),
+        super.deserialize(deserializer, serializationZoneId);
+
+  void serialize(Serializer serializer) {
+    serializer
+      ..addInt(MessageType.resolveIdentifierRequest.index)
+      ..addString(library.toString())
+      ..addString(name);
+    identifierResolver.serialize(serializer);
+
+    super.serialize(serializer);
+  }
+}
+
+/// A request to resolve on a type annotation code object
 class ResolveTypeRequest extends Request {
-  final TypeAnnotationImpl typeAnnotation;
+  final TypeAnnotationCode typeAnnotationCode;
   final RemoteInstanceImpl typeResolver;
 
-  ResolveTypeRequest(this.typeAnnotation, this.typeResolver,
+  ResolveTypeRequest(this.typeAnnotationCode, this.typeResolver,
       {required int serializationZoneId})
       : super(serializationZoneId: serializationZoneId);
 
@@ -288,13 +413,13 @@ class ResolveTypeRequest extends Request {
   /// consume it again.
   ResolveTypeRequest.deserialize(
       Deserializer deserializer, int serializationZoneId)
-      : typeAnnotation = RemoteInstance.deserialize(deserializer),
+      : typeAnnotationCode = (deserializer..moveNext()).expectCode(),
         typeResolver = RemoteInstance.deserialize(deserializer),
         super.deserialize(deserializer, serializationZoneId);
 
   void serialize(Serializer serializer) {
-    serializer.addNum(MessageType.resolveTypeRequest.index);
-    typeAnnotation.serialize(serializer);
+    serializer.addInt(MessageType.resolveTypeRequest.index);
+    typeAnnotationCode.serialize(serializer);
     typeResolver.serialize(serializer);
     super.serialize(serializer);
   }
@@ -318,7 +443,7 @@ class IsExactlyTypeRequest extends Request {
         super.deserialize(deserializer, serializationZoneId);
 
   void serialize(Serializer serializer) {
-    serializer.addNum(MessageType.isExactlyTypeRequest.index);
+    serializer.addInt(MessageType.isExactlyTypeRequest.index);
     leftType.serialize(serializer);
     rightType.serialize(serializer);
     super.serialize(serializer);
@@ -343,7 +468,7 @@ class IsSubtypeOfRequest extends Request {
         super.deserialize(deserializer, serializationZoneId);
 
   void serialize(Serializer serializer) {
-    serializer.addNum(MessageType.isSubtypeOfRequest.index);
+    serializer.addInt(MessageType.isSubtypeOfRequest.index);
     leftType.serialize(serializer);
     rightType.serialize(serializer);
     super.serialize(serializer);
@@ -372,7 +497,7 @@ class ClassIntrospectionRequest extends Request {
 
   @override
   void serialize(Serializer serializer) {
-    serializer.addNum(requestKind.index);
+    serializer.addInt(requestKind.index);
     classDeclaration.serialize(serializer);
     classIntrospector.serialize(serializer);
     super.serialize(serializer);
@@ -381,10 +506,10 @@ class ClassIntrospectionRequest extends Request {
 
 /// A request to get a [TypeDeclaration] for a [StaticType].
 class DeclarationOfRequest extends Request {
-  final RemoteInstanceImpl type;
+  final IdentifierImpl identifier;
   final RemoteInstanceImpl typeDeclarationResolver;
 
-  DeclarationOfRequest(this.type, this.typeDeclarationResolver,
+  DeclarationOfRequest(this.identifier, this.typeDeclarationResolver,
       {required int serializationZoneId})
       : super(serializationZoneId: serializationZoneId);
 
@@ -392,16 +517,69 @@ class DeclarationOfRequest extends Request {
   /// consume it again.
   DeclarationOfRequest.deserialize(
       Deserializer deserializer, int serializationZoneId)
-      : type = RemoteInstance.deserialize(deserializer),
+      : identifier = RemoteInstance.deserialize(deserializer),
         typeDeclarationResolver = RemoteInstance.deserialize(deserializer),
         super.deserialize(deserializer, serializationZoneId);
 
   @override
   void serialize(Serializer serializer) {
-    serializer.addNum(MessageType.declarationOfRequest.index);
-    type.serialize(serializer);
+    serializer.addInt(MessageType.declarationOfRequest.index);
+    identifier.serialize(serializer);
     typeDeclarationResolver.serialize(serializer);
     super.serialize(serializer);
+  }
+}
+
+/// A request to get an inferred [TypeAnnotation] for an
+/// [OmittedTypeAnnotation].
+class InferTypeRequest extends Request {
+  final OmittedTypeAnnotationImpl omittedType;
+  final RemoteInstanceImpl typeInferrer;
+
+  InferTypeRequest(this.omittedType, this.typeInferrer,
+      {required int serializationZoneId})
+      : super(serializationZoneId: serializationZoneId);
+
+  /// When deserializing we have already consumed the message type, so we don't
+  /// consume it again.
+  InferTypeRequest.deserialize(
+      Deserializer deserializer, int serializationZoneId)
+      : omittedType = RemoteInstance.deserialize(deserializer),
+        typeInferrer = RemoteInstance.deserialize(deserializer),
+        super.deserialize(deserializer, serializationZoneId);
+
+  @override
+  void serialize(Serializer serializer) {
+    serializer.addInt(MessageType.inferTypeRequest.index);
+    omittedType.serialize(serializer);
+    typeInferrer.serialize(serializer);
+    super.serialize(serializer);
+  }
+}
+
+/// Client side implementation of an [IdentifierResolver], which creates a
+/// [ResolveIdentifierRequest] and passes it to a given [_sendRequest] function
+/// which can return the [Response].
+class ClientIdentifierResolver implements IdentifierResolver {
+  /// The actual remote instance of this type resolver.
+  final RemoteInstanceImpl remoteInstance;
+
+  /// The ID of the zone in which to find the original type resolver.
+  final int serializationZoneId;
+
+  /// A function that can send a request and return a response using an
+  /// arbitrary communication channel.
+  final Future<Response> Function(Request request) _sendRequest;
+
+  ClientIdentifierResolver(this._sendRequest,
+      {required this.remoteInstance, required this.serializationZoneId});
+
+  @override
+  Future<Identifier> resolveIdentifier(Uri library, String name) async {
+    ResolveIdentifierRequest request = new ResolveIdentifierRequest(
+        library, name, remoteInstance,
+        serializationZoneId: serializationZoneId);
+    return _handleResponse(await _sendRequest(request));
   }
 }
 
@@ -423,7 +601,7 @@ class ClientTypeResolver implements TypeResolver {
       {required this.remoteInstance, required this.serializationZoneId});
 
   @override
-  Future<StaticType> resolve(TypeAnnotationImpl typeAnnotation) async {
+  Future<StaticType> resolve(TypeAnnotationCode typeAnnotation) async {
     ResolveTypeRequest request = new ResolveTypeRequest(
         typeAnnotation, remoteInstance,
         serializationZoneId: serializationZoneId);
@@ -587,11 +765,36 @@ class ClientTypeDeclarationResolver implements TypeDeclarationResolver {
       {required this.remoteInstance, required this.serializationZoneId});
 
   @override
-  Future<TypeDeclaration> declarationOf(ClientNamedStaticTypeImpl type) async {
+  Future<TypeDeclaration> declarationOf(IdentifierImpl identifier) async {
     DeclarationOfRequest request = new DeclarationOfRequest(
-        type.remoteInstance, remoteInstance,
+        identifier, remoteInstance,
         serializationZoneId: serializationZoneId);
     return _handleResponse<TypeDeclaration>(await sendRequest(request));
+  }
+}
+
+/// Client side implementation of a [TypeInferrer], converts all
+/// invocations into remote procedure calls.
+class ClientTypeInferrer implements TypeInferrer {
+  /// The actual remote instance of this type resolver.
+  final RemoteInstanceImpl remoteInstance;
+
+  /// The ID of the zone in which to find the original type resolver.
+  final int serializationZoneId;
+
+  /// A function that can send a request and return a response using an
+  /// arbitrary communication channel.
+  final Future<Response> Function(Request request) sendRequest;
+
+  ClientTypeInferrer(this.sendRequest,
+      {required this.remoteInstance, required this.serializationZoneId});
+
+  @override
+  Future<TypeAnnotation> inferType(
+      OmittedTypeAnnotationImpl omittedType) async {
+    InferTypeRequest request = new InferTypeRequest(omittedType, remoteInstance,
+        serializationZoneId: serializationZoneId);
+    return _handleResponse<TypeAnnotation>(await sendRequest(request));
   }
 }
 
@@ -612,11 +815,15 @@ class RemoteException implements Exception {
 T _handleResponse<T>(Response response) {
   if (response.responseType == MessageType.error) {
     throw new RemoteException(response.error!.toString(), response.stackTrace);
+  } else if (response.responseType == MessageType.argumentError) {
+    throw new ArgumentError(response.error!.toString());
   }
+
   return response.response as T;
 }
 
 enum MessageType {
+  argumentError,
   boolean,
   constructorsOfRequest,
   declarationOfRequest,
@@ -627,13 +834,17 @@ enum MessageType {
   mixinsOfRequest,
   superclassOfRequest,
   error,
+  executeDeclarationsPhaseRequest,
   executeDefinitionsPhaseRequest,
+  executeTypesPhaseRequest,
   instantiateMacroRequest,
+  resolveIdentifierRequest,
+  resolveTypeRequest,
+  inferTypeRequest,
   isExactlyTypeRequest,
   isSubtypeOfRequest,
   loadMacroRequest,
   remoteInstance,
-  resolveTypeRequest,
   macroClassIdentifier,
   macroInstanceIdentifier,
   macroExecutionResult,

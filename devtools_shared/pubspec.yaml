@@ -1,7 +1,7 @@
 name: devtools_shared
 description: Package of shared structures between devtools_app, dds, and other tools.
 
-version: 2.11.4
+version: 2.12.1
 
 homepage: https://github.com/flutter/devtools
 
@@ -14,3 +14,6 @@ dependencies:
   usage: ^4.0.0
   vm_service: ^8.1.0
   webkit_inspection_protocol: '>=0.5.0 <2.0.0'
+
+dev_dependencies:
+  test: ^1.0.0

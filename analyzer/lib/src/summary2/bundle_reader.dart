@@ -186,7 +186,7 @@ abstract class ElementLinkedData<E extends ElementImpl> {
 
   void read(ElementImpl element) {
     if (_offset == -1) {
-      return null;
+      return;
     }
 
     var dataReader = _libraryReader._reader.fork(_offset);
@@ -276,6 +276,9 @@ class EnumElementLinkedData extends ElementLinkedData<EnumElementImpl> {
       unitElement: element.enclosingElement,
     );
     _readTypeParameters(reader, element.typeParameters);
+    element.supertype = reader._readOptionalInterfaceType();
+    element.mixins = reader._readInterfaceTypeList();
+    element.interfaces = reader._readInterfaceTypeList();
     applyConstantOffsets?.perform();
   }
 }

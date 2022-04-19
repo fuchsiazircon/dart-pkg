@@ -27,7 +27,7 @@
       "rootUri": "./args/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "async",
       "packageUri": "lib/",
       "rootUri": "./async/"

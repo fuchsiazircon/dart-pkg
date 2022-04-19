@@ -46,7 +46,8 @@ Revivable reviveInstance(DartObject object, [LibraryElement? origin]) {
 
   if (element is ClassElement) {
     for (final e in element.fields.where(
-        (f) => f.isPublic && f.isConst && f.computeConstantValue() == object)) {
+      (f) => f.isPublic && f.isConst && f.computeConstantValue() == object,
+    )) {
       return Revivable._(
         source: url.removeFragment(),
         accessor: '${element.name}.${e.name}',
@@ -63,8 +64,7 @@ Revivable reviveInstance(DartObject object, [LibraryElement? origin]) {
     return !result.isPrivate;
   }
 
-  // ignore: deprecated_member_use
-  for (final type in origin!.definingCompilationUnit.types) {
+  for (final type in origin!.definingCompilationUnit.classes) {
     for (final e in type.fields
         .where((f) => f.isConst && f.computeConstantValue() == object)) {
       final result = Revivable._(

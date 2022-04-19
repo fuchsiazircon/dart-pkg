@@ -1,3 +1,10 @@
+## 1.2.2
+
+* Enable the fix for single cascade statements when formatting Dart code.
+  * Individual builders can opt out of this by providing a custom `formatOutput`
+    function to the `PartBuilder` or `LibraryBuilder` constructors.
+* Allow analyzer version 4.x.
+
 ## 1.2.1
 
 - Allow reviving constants which are static fields defined on the class which
@@ -56,6 +63,10 @@
   - `ConstantReader.isAny`.
   - `ConstantReader.anyValue`.
   - `LibraryReader.classElements`.
+
+## 0.9.10+5
+
+* Widen `dart_style` range to include v2.x.
 
 ## 0.9.10+4
 

@@ -1,5 +1,5 @@
 name: test
-version: 1.20.1
+version: 1.20.2
 description: >-
   A full featured library for writing and running Dart tests across platforms.
 repository: https://github.com/dart-lang/test/blob/master/pkgs/test
@@ -41,3 +41,9 @@ dev_dependencies:
   lints: ^1.0.0
   test_descriptor: ^2.0.0
   test_process: ^2.0.0
+
+# dependency_overrides:
+#   test_core:
+#     path: ../test_core
+#   test_api:
+#     path: ../test_api

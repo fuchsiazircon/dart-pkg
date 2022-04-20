@@ -57,17 +57,16 @@ abstract class RemoteInstance implements Serializable {
   /// [SerializationMode.client], so that only an ID is sent.
   @mustCallSuper
   void serialize(Serializer serializer) {
-    serializer.addNum(id);
-    switch (serializationMode) {
-      case SerializationMode.client:
-        // We only send the ID from the client side.
-        return;
-      case SerializationMode.server:
-        serializer.addNum(kind.index);
-        _remoteInstanceCache[id] = this;
-        return;
-    }
+    serializer.addInt(id);
+    // We only send the ID from the client side.
+    if (serializationMode.isClient) return;
+
+    serializer.addInt(kind.index);
+    _remoteInstanceCache[id] = this;
   }
+
+  @override
+  bool operator ==(Object other) => other is RemoteInstance && id == other.id;
 }
 
 /// A remote instance which is just a pointer to some server side instance of
@@ -96,14 +95,18 @@ enum RemoteInstanceKind {
   fieldDeclaration,
   functionDeclaration,
   functionTypeAnnotation,
+  identifier,
+  identifierResolver,
   namedStaticType,
   methodDeclaration,
   namedTypeAnnotation,
+  omittedTypeAnnotation,
   parameterDeclaration,
   staticType,
   typeAliasDeclaration,
   typeParameterDeclaration,
   typeResolver,
   typeDeclarationResolver,
+  typeInferrer,
   variableDeclaration,
 }

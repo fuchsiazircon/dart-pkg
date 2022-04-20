@@ -67,7 +67,10 @@ class Debugger extends Domain {
 
   PauseState _pauseState = PauseState.none;
 
-  bool _pausedOverlayVisible = false;
+  // TODO(elliette): https://github.com/dart-lang/webdev/issues/1501 Re-enable
+  // after checking with Chrome team if there is a way to check if the Chrome
+  // DevTools is showing an overlay. Both cannot be shown at the same time:
+  // bool _pausedOverlayVisible = false;
 
   String get pauseState => _pauseModePauseStates.entries
       .firstWhere((entry) => entry.value == _pauseState)
@@ -309,6 +312,10 @@ class Debugger extends Domain {
     }
   }
 
+  /// Returns Chrome script uri for Chrome script ID.
+  String _urlForScriptId(String scriptId) =>
+      _remoteDebugger.scripts[scriptId]?.url;
+
   /// Returns source [Location] for the paused event.
   ///
   /// If we do not have [Location] data for the embedded JS location, null is
@@ -316,8 +323,11 @@ class Debugger extends Domain {
   Future<Location> _sourceLocation(DebuggerPausedEvent e) {
     var frame = e.params['callFrames'][0];
     var location = frame['location'];
-    return _locations.locationForJs(
-        frame['url'] as String, (location['lineNumber'] as int) + 1);
+    var scriptId = location['scriptId'] as String;
+    var lineNumber = location['lineNumber'] as int;
+
+    var url = _urlForScriptId(scriptId);
+    return _locations.locationForJs(url, lineNumber + 1);
   }
 
   /// The variables visible in a frame in Dart protocol [BoundVariable] form.
@@ -394,24 +404,28 @@ class Debugger extends Domain {
     return await inspector.jsCallFunctionOn(receiver, expression, args);
   }
 
+  // TODO(elliette): https://github.com/dart-lang/webdev/issues/1501 Re-enable
+  // after checking with Chrome team if there is a way to check if the Chrome
+  // DevTools is showing an overlay. Both cannot be shown at the same time:
+
   // Renders the paused at breakpoint overlay over the application.
-  void _showPausedOverlay() async {
-    if (_pausedOverlayVisible) return;
-    handleErrorIfPresent(await _remoteDebugger?.sendCommand('DOM.enable'));
-    handleErrorIfPresent(await _remoteDebugger?.sendCommand('Overlay.enable'));
-    handleErrorIfPresent(await _remoteDebugger
-        ?.sendCommand('Overlay.setPausedInDebuggerMessage', params: {
-      'message': 'Paused in Dart DevTools',
-    }));
-    _pausedOverlayVisible = true;
-  }
+  // void _showPausedOverlay() async {
+  //   if (_pausedOverlayVisible) return;
+  //   handleErrorIfPresent(await _remoteDebugger?.sendCommand('DOM.enable'));
+  //   handleErrorIfPresent(await _remoteDebugger?.sendCommand('Overlay.enable'));
+  //   handleErrorIfPresent(await _remoteDebugger
+  //       ?.sendCommand('Overlay.setPausedInDebuggerMessage', params: {
+  //     'message': 'Paused',
+  //   }));
+  //   _pausedOverlayVisible = true;
+  // }
 
   // Removes the paused at breakpoint overlay from the application.
-  void _hidePausedOverlay() async {
-    if (!_pausedOverlayVisible) return;
-    handleErrorIfPresent(await _remoteDebugger?.sendCommand('Overlay.disable'));
-    _pausedOverlayVisible = false;
-  }
+  // void _hidePausedOverlay() async {
+  //   if (!_pausedOverlayVisible) return;
+  //   handleErrorIfPresent(await _remoteDebugger?.sendCommand('Overlay.disable'));
+  //   _pausedOverlayVisible = false;
+  // }
 
   /// Calls the Chrome Runtime.getProperties API for the object with [objectId].
   ///
@@ -448,10 +462,17 @@ class Debugger extends Domain {
     // Chrome is 0 based. Account for this.
     var line = location.lineNumber + 1;
     var column = location.columnNumber + 1;
+
+    var url = _urlForScriptId(location.scriptId);
+    if (url == null) {
+      logger.severe('Failed to create dart frame for ${frame.functionName}: '
+          'cannot find location for script ${location.scriptId}');
+    }
+
     // TODO(sdk/issues/37240) - ideally we look for an exact location instead
     // of the closest location on a given line.
     Location bestLocation;
-    for (var location in await _locations.locationsForUrl(frame.url)) {
+    for (var location in await _locations.locationsForUrl(url)) {
       if (location.jsLocation.line == line) {
         bestLocation ??= location;
         if ((location.jsLocation.column - column).abs() <
@@ -551,8 +572,14 @@ class Debugger extends Domain {
       // If we don't have source location continue stepping.
       if (_isStepping && (await _sourceLocation(e)) == null) {
         var frame = e.params['callFrames'][0];
-        var url = '${frame["url"]}';
         var scriptId = '${frame["location"]["scriptId"]}';
+
+        var url = _urlForScriptId(scriptId);
+        if (url == null) {
+          logger.severe('Stepping failed: '
+              'cannot find location for script $scriptId');
+        }
+
         // TODO(grouma) - In the future we should send all previously computed
         // skipLists.
         await _remoteDebugger.stepInto(params: {
@@ -584,7 +611,10 @@ class Debugger extends Domain {
       logger.warning('Error calculating Dart frames', e, s);
     }
 
-    _showPausedOverlay();
+    // TODO(elliette): https://github.com/dart-lang/webdev/issues/1501 Re-enable
+    // after checking with Chrome team if there is a way to check if the Chrome
+    // DevTools is showing an overlay. Both cannot be shown at the same time.
+    // _showPausedOverlay();
     isolate.pauseEvent = event;
     _streamNotify('Debug', event);
   }
@@ -602,7 +632,10 @@ class Debugger extends Domain {
         timestamp: DateTime.now().millisecondsSinceEpoch,
         isolate: inspector.isolateRef);
 
-    _hidePausedOverlay();
+    // TODO(elliette): https://github.com/dart-lang/webdev/issues/1501 Re-enable
+    // after checking with Chrome team if there is a way to check if the Chrome
+    // DevTools is showing an overlay. Both cannot be shown at the same time.
+    // _hidePausedOverlay();
     isolate.pauseEvent = event;
     _streamNotify('Debug', event);
   }

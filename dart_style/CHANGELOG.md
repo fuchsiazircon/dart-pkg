@@ -1,3 +1,13 @@
+# 2.2.3
+
+- Allow the latest version of `package:analyzer`.
+
+# 2.2.2
+
+* Format named arguments anywhere (#1072).
+* Format enhanced enums (#1075).
+* Format "super." parameters (#1091).
+
 # 2.2.1
 
 * Require `package:analyzer` version `2.6.0`.

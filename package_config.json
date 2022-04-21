@@ -369,7 +369,7 @@
       "rootUri": "./mime/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.13",
       "name": "mobx",
       "packageUri": "lib/",
       "rootUri": "./mobx/"

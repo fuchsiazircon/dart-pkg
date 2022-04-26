@@ -207,12 +207,6 @@
       "rootUri": "./flutter_image/"
     },
     {
-      "languageVersion": "2.12",
-      "name": "flutter_mobx",
-      "packageUri": "lib/",
-      "rootUri": "./flutter_mobx/"
-    },
-    {
       "languageVersion": "1.19",
       "name": "flutter_staggered_grid_view",
       "packageUri": "lib/",

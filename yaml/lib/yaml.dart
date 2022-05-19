@@ -1,6 +1,9 @@
-// Copyright (c) 2012, the Dart project authors.  Please see the AUTHORS file
-// for details. All rights reserved. Use of this source code is governed by a
-// BSD-style license that can be found in the LICENSE file.
+// Copyright (c) 2012, the Dart project authors.
+// Copyright (c) 2006, Kirill Simonov.
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file or at
+// https://opensource.org/licenses/MIT.
 
 import 'src/error_listener.dart';
 import 'src/loader.dart';
@@ -32,10 +35,10 @@ export 'src/yaml_node.dart' hide setSpan;
 /// If [sourceUrl] is passed, it's used as the URL from which the YAML
 /// originated for error reporting.
 ///
-/// If [recover] is true, will attempt to recover from parse errors and may return
-/// invalid or synthetic nodes. If [errorListener] is also supplied, its onError
-/// method will be called for each error recovered from. It is not valid to
-/// provide [errorListener] if [recover] is false.
+/// If [recover] is true, will attempt to recover from parse errors and may
+/// return invalid or synthetic nodes. If [errorListener] is also supplied, its
+/// onError method will be called for each error recovered from. It is not valid
+/// to provide [errorListener] if [recover] is false.
 dynamic loadYaml(String yaml,
         {Uri? sourceUrl, bool recover = false, ErrorListener? errorListener}) =>
     loadYamlNode(yaml,

@@ -1,4 +1,21 @@
-## 1.2.0
+## 1.3.1
+* Fix running `dart pub global run coverage:test_with_coverage` or 
+  `dart run coverage:test_with_coverage`
+
+## 1.3.0 - 2022-5-11
+
+* Bump the minimum Dart SDK version to 2.15.0
+* Add a `--package` flag, which takes the package's root directory, instead of
+  the .package file. Deprecate the `--packages` flag.
+* Deprecate the packagesPath parameter and add packagePath instead, in
+  `HitMap.parseJson`, `HitMap.parseFiles`, `createHitmap`, and `parseCoverage`.
+* Add a new executable to the package, `test_with_coverage`. This simplifies the
+  most common use case of coverage, running all the tests for a package, and
+  generating an lcov.info file.
+* Use the `libraryFilters` option in `getSourceReport` to speed up coverage runs
+  that use `scopedOutput`.
+
+## 1.2.0 - 2022-3-24
 
 * Support branch level coverage information, when running tests in the Dart VM.
   This is not supported for web tests yet.

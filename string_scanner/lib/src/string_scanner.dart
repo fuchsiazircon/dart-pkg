@@ -2,9 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:charcode/charcode.dart';
 import 'package:source_span/source_span.dart';
 
+import 'charcode.dart';
 import 'exception.dart';
 import 'utils.dart';
 
@@ -22,7 +22,7 @@ class StringScanner {
   /// The current position of the scanner in the string, in characters.
   int get position => _position;
   set position(int position) {
-    if (position < 0 || position > string.length) {
+    if (position.isNegative || position > string.length) {
       throw ArgumentError('Invalid position $position');
     }
 
@@ -110,7 +110,7 @@ class StringScanner {
     if (name == null) {
       if (character == $backslash) {
         name = r'"\"';
-      } else if (character == $double_quote) {
+      } else if (character == $doubleQuote) {
         name = r'"\""';
       } else {
         name = '"${String.fromCharCode(character)}"';

@@ -10,33 +10,29 @@ import 'dart:typed_data';
 import 'package:_fe_analyzer_shared/src/macros/executor/protocol.dart';
 
 import '../executor/message_grouper.dart';
-import '../executor/multi_executor.dart';
 import '../executor/executor_base.dart';
 import '../executor/serialization.dart';
 import '../executor.dart';
 
-/// Returns a [MacroExecutor] which loads macros as separate processes using
-/// precompiled binaries and communicates with that program using
-/// [serializationMode].
+/// Spawns a [MacroExecutor] as a separate process, by running [program] with
+/// [arguments], and communicating using [serializationMode].
 ///
-/// The [serializationMode] must be a `server` variant, and any precompiled
-/// programs spawned must use the corresponding `client` variant.
+/// The [serializationMode] must be a `server` variant, and [program] must use
+/// the corresponding `client` variant.
 ///
 /// This is the only public api exposed by this library.
-Future<MacroExecutor> start(SerializationMode serializationMode) async =>
-    new MultiMacroExecutor((Uri library, String name,
-        {Uri? precompiledKernelUri}) {
-      if (precompiledKernelUri == null) {
-        throw new UnsupportedError(
-            'This environment requires a non-null `precompiledKernelUri` to be '
-            'passed when loading macros.');
-      }
-
-      // TODO: We actually assume this is a full precompiled AOT binary, and not
-      // a kernel file. We launch it directly using `Process.start`.
-      return _SingleProcessMacroExecutor.start(
-          library, name, serializationMode, precompiledKernelUri.toFilePath());
-    });
+Future<MacroExecutor> start(SerializationMode serializationMode,
+    CommunicationChannel communicationChannel, String program,
+    [List<String> arguments = const []]) {
+  switch (communicationChannel) {
+    case CommunicationChannel.stdio:
+      return _SingleProcessMacroExecutor.startWithStdio(
+          serializationMode, program, arguments);
+    case CommunicationChannel.socket:
+      return _SingleProcessMacroExecutor.startWithSocket(
+          serializationMode, program, arguments);
+  }
+}
 
 /// Actual implementation of the separate process based macro executor.
 class _SingleProcessMacroExecutor extends ExternalMacroExecutorBase {
@@ -55,9 +51,65 @@ class _SingleProcessMacroExecutor extends ExternalMacroExecutorBase {
       : super(
             messageStream: messageStream, serializationMode: serializationMode);
 
-  static Future<_SingleProcessMacroExecutor> start(Uri library, String name,
-      SerializationMode serializationMode, String programPath) async {
-    Process process = await Process.start(programPath, []);
+  static Future<_SingleProcessMacroExecutor> startWithSocket(
+      SerializationMode serializationMode,
+      String programPath,
+      List<String> arguments) async {
+    ServerSocket serverSocket;
+    // Try an ipv6 address loopback first, and fall back on ipv4.
+    try {
+      serverSocket = await ServerSocket.bind(InternetAddress.loopbackIPv6, 0);
+    } on SocketException catch (_) {
+      serverSocket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    }
+    Process process = await Process.start(programPath, [
+      ...arguments,
+      serverSocket.address.address,
+      serverSocket.port.toString(),
+    ]);
+    process.stderr
+        .transform(const Utf8Decoder())
+        .listen((content) => throw new RemoteException(content));
+    process.stdout.transform(const Utf8Decoder()).listen(
+        (event) => print('Stdout from MacroExecutor at $programPath:\n$event'));
+
+    Completer<Socket> clientCompleter = new Completer();
+    serverSocket.listen((client) {
+      clientCompleter.complete(client);
+    });
+    Socket client = await clientCompleter.future;
+
+    Stream<Object> messageStream;
+
+    if (serializationMode == SerializationMode.byteDataServer) {
+      messageStream = new MessageGrouper(client).messageStream;
+    } else if (serializationMode == SerializationMode.jsonServer) {
+      messageStream = const Utf8Decoder()
+          .bind(client)
+          .transform(const LineSplitter())
+          .map((line) => jsonDecode(line)!);
+    } else {
+      throw new UnsupportedError(
+          'Unsupported serialization mode \$serializationMode for '
+          'ProcessExecutor');
+    }
+
+    return new _SingleProcessMacroExecutor(
+        onClose: () {
+          client.close();
+          serverSocket.close();
+          process.kill();
+        },
+        messageStream: messageStream,
+        outSink: client,
+        serializationMode: serializationMode);
+  }
+
+  static Future<_SingleProcessMacroExecutor> startWithStdio(
+      SerializationMode serializationMode,
+      String programPath,
+      List<String> arguments) async {
+    Process process = await Process.start(programPath, arguments);
     process.stderr
         .transform(const Utf8Decoder())
         .listen((content) => throw new RemoteException(content));
@@ -87,7 +139,7 @@ class _SingleProcessMacroExecutor extends ExternalMacroExecutorBase {
   }
 
   @override
-  void close() => onClose();
+  Future<void> close() => new Future.sync(onClose);
 
   /// Sends the [Serializer.result] to [stdin].
   ///
@@ -114,4 +166,9 @@ class _SingleProcessMacroExecutor extends ExternalMacroExecutorBase {
           'ProcessExecutor');
     }
   }
+}
+
+enum CommunicationChannel {
+  socket,
+  stdio,
 }

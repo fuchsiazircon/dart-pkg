@@ -1,12 +1,15 @@
-// Copyright (c) 2014, the Dart project authors.  Please see the AUTHORS file
-// for details. All rights reserved. Use of this source code is governed by a
-// BSD-style license that can be found in the LICENSE file.
+// Copyright (c) 2014, the Dart project authors.
+// Copyright (c) 2006, Kirill Simonov.
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file or at
+// https://opensource.org/licenses/MIT.
 
 import 'package:source_span/source_span.dart';
-import 'package:yaml/src/error_listener.dart';
 
 import 'charcodes.dart';
 import 'equality.dart';
+import 'error_listener.dart';
 import 'event.dart';
 import 'parser.dart';
 import 'yaml_document.dart';
@@ -88,7 +91,7 @@ class Loader {
       case EventType.mappingStart:
         return _loadMapping(firstEvent as MappingStartEvent);
       default:
-        throw 'Unreachable';
+        throw StateError('Unreachable');
     }
   }
 

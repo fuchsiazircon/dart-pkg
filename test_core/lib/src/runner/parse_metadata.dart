@@ -220,7 +220,7 @@ class _Parser {
       for (var expression in expressions) {
         if (expression is InstanceCreationExpression) {
           var className = _resolveConstructor(
-                  expression.constructorName.type2.name,
+                  expression.constructorName.type.name,
                   expression.constructorName.name)
               .first;
 
@@ -356,7 +356,7 @@ class _Parser {
 
   String? _findConstructornameFromInstantiation(
       InstanceCreationExpression constructor, String className) {
-    var pair = _resolveConstructor(constructor.constructorName.type2.name,
+    var pair = _resolveConstructor(constructor.constructorName.type.name,
         constructor.constructorName.name);
     var actualClassName = pair.first;
     var constructorName = pair.last;
@@ -403,7 +403,7 @@ class _Parser {
   ///
   /// This can be fooled - for instance the invocation `foo.Bar()` may look like
   /// a prefixed instantiation of a `Bar` even though it is a named constructor
-  /// instantiation of a `foo`, or a method infocation on a variable `foo`, or
+  /// instantiation of a `foo`, or a method invocation on a variable `foo`, or
   /// ...
   ///
   /// Similarly `Baz.another` may look like the named constructor invocation of

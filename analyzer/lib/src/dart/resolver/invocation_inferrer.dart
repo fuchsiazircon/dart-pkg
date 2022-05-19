@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:_fe_analyzer_shared/src/base/errors.dart';
+import 'package:_fe_analyzer_shared/src/deferred_function_literal_heuristic.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -13,8 +14,38 @@ import 'package:analyzer/src/dart/element/generic_inferrer.dart';
 import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
+import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/error/codes.dart';
 import 'package:analyzer/src/generated/resolver.dart';
+
+Set<Object> _computeExplicitlyTypedParameterSet(
+    FunctionExpression functionExpression) {
+  List<FormalParameter> parameters =
+      functionExpression.parameters?.parameters ?? const [];
+  Set<Object> result = {};
+  for (var formalParameter in parameters) {
+    int unnamedParameterIndex = 0;
+    var key = formalParameter.isNamed
+        ? formalParameter.identifier?.name ?? ''
+        : unnamedParameterIndex++;
+    if (formalParameter.isExplicitlyTyped) {
+      result.add(key);
+    }
+  }
+  return result;
+}
+
+/// Given an iterable of parameters, computes a map whose keys are either the
+/// parameter name (for named parameters) or the zero-based integer index (for
+/// unnamed parameters), and whose values are the parameters themselves.
+Map<Object, ParameterElement> _computeParameterMap(
+    Iterable<ParameterElement> parameters) {
+  int unnamedParameterIndex = 0;
+  return {
+    for (var parameter in parameters)
+      parameter.isNamed ? parameter.name : unnamedParameterIndex++: parameter
+  };
+}
 
 /// Specialization of [InvocationInferrer] for performing type inference on AST
 /// nodes of type [Annotation] that resolve to a constructor invocation.
@@ -26,28 +57,38 @@ class AnnotationInferrer extends FullInvocationInferrer<AnnotationImpl> {
   /// arguments filled in.
   final SimpleIdentifierImpl? constructorName;
 
-  AnnotationInferrer({required this.constructorName}) : super._();
+  AnnotationInferrer(
+      {required ResolverVisitor resolver,
+      required AnnotationImpl node,
+      required ArgumentListImpl argumentList,
+      required DartType? contextType,
+      required List<WhyNotPromotedGetter> whyNotPromotedList,
+      required this.constructorName})
+      : super._(
+            resolver: resolver,
+            node: node,
+            argumentList: argumentList,
+            contextType: contextType,
+            whyNotPromotedList: whyNotPromotedList);
+
+  @override
+  bool get _isConst => true;
+
+  @override
+  bool get _isGenericInferenceDisabled => !resolver.genericMetadataIsEnabled;
 
   @override
   bool get _needsTypeArgumentBoundsCheck => true;
+
+  @override
+  TypeArgumentListImpl? get _typeArguments => node.typeArguments;
 
   @override
   ErrorCode get _wrongNumberOfTypeArgumentsErrorCode =>
       CompileTimeErrorCode.WRONG_NUMBER_OF_TYPE_ARGUMENTS;
 
   @override
-  bool _getIsConst(AnnotationImpl node) => true;
-
-  @override
-  TypeArgumentListImpl? _getTypeArguments(AnnotationImpl node) =>
-      node.typeArguments;
-
-  @override
-  bool _isGenericInferenceDisabled(ResolverVisitor resolver) =>
-      !resolver.genericMetadataIsEnabled;
-
-  @override
-  List<ParameterElement>? _storeResult(AnnotationImpl node,
+  List<ParameterElement>? _storeResult(
       List<DartType>? typeArgumentTypes, FunctionType? invokeType) {
     if (invokeType != null) {
       var constructorElement = ConstructorMember.from(
@@ -66,28 +107,40 @@ class AnnotationInferrer extends FullInvocationInferrer<AnnotationImpl> {
 /// nodes that require full downward and upward inference.
 abstract class FullInvocationInferrer<Node extends AstNodeImpl>
     extends InvocationInferrer<Node> {
-  const FullInvocationInferrer._();
+  FullInvocationInferrer._(
+      {required ResolverVisitor resolver,
+      required Node node,
+      required ArgumentListImpl argumentList,
+      required DartType? contextType,
+      required List<WhyNotPromotedGetter> whyNotPromotedList})
+      : super(
+            resolver: resolver,
+            node: node,
+            argumentList: argumentList,
+            contextType: contextType,
+            whyNotPromotedList: whyNotPromotedList);
+
+  AstNode get _errorNode => node;
+
+  bool get _isConst => false;
+
+  bool get _isGenericInferenceDisabled => false;
 
   bool get _needsTypeArgumentBoundsCheck => false;
+
+  TypeArgumentListImpl? get _typeArguments;
 
   ErrorCode get _wrongNumberOfTypeArgumentsErrorCode =>
       CompileTimeErrorCode.WRONG_NUMBER_OF_TYPE_ARGUMENTS_METHOD;
 
   @override
-  DartType resolveInvocation({
-    required ResolverVisitor resolver,
-    required Node node,
-    required ArgumentListImpl argumentList,
-    required FunctionType? rawType,
-    required DartType? contextType,
-    required List<WhyNotPromotedGetter> whyNotPromotedList,
-  }) {
-    var typeArgumentList = _getTypeArguments(node);
+  DartType resolveInvocation({required FunctionType? rawType}) {
+    var typeArgumentList = _typeArguments;
 
     List<DartType>? typeArgumentTypes;
     GenericInferrer? inferrer;
     Substitution? substitution;
-    if (_isGenericInferenceDisabled(resolver)) {
+    if (_isGenericInferenceDisabled) {
       if (rawType != null && rawType.typeFormals.isNotEmpty) {
         typeArgumentTypes = List.filled(
           rawType.typeFormals.length,
@@ -103,7 +156,7 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
           typeArgumentList.arguments.length != rawType.typeFormals.length) {
         var typeParameters = rawType.typeFormals;
         _reportWrongNumberOfTypeArguments(
-            resolver, typeArgumentList, rawType, typeParameters);
+            typeArgumentList, rawType, typeParameters);
         typeArgumentTypes = List.filled(
           typeParameters.length,
           DynamicTypeImpl.instance,
@@ -151,53 +204,54 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
         typeParameters: rawType.typeFormals,
         declaredReturnType: rawType.returnType,
         contextReturnType: contextType,
-        isConst: _getIsConst(node),
+        isConst: _isConst,
         errorReporter: resolver.errorReporter,
-        errorNode: _getErrorNode(node),
+        errorNode: _errorNode,
         genericMetadataIsEnabled: resolver.genericMetadataIsEnabled,
       );
 
-      substitution = Substitution.fromPairs(
-          rawType.typeFormals, inferrer.downwardsInfer());
+      substitution =
+          Substitution.fromPairs(rawType.typeFormals, inferrer.partialInfer());
     }
 
     List<EqualityInfo<PromotableElement, DartType>?>? identicalInfo =
-        _isIdentical(node) ? [] : null;
-    _visitArguments(
-        resolver: resolver,
-        node: node,
-        argumentList: argumentList,
-        rawType: rawType,
-        contextType: contextType,
-        whyNotPromotedList: whyNotPromotedList,
+        _isIdentical ? [] : null;
+    var parameterMap = _computeParameterMap(rawType?.parameters ?? const []);
+    var deferredFunctionLiterals = _visitArguments(
+        parameterMap: parameterMap,
         identicalInfo: identicalInfo,
-        substitution: substitution);
+        substitution: substitution,
+        inferrer: inferrer);
+    if (deferredFunctionLiterals != null) {
+      bool isFirstStage = true;
+      for (var stage in _FunctionLiteralDependencies(
+              resolver.typeSystem,
+              deferredFunctionLiterals,
+              rawType?.typeFormals.toSet() ?? const {},
+              _computeUndeferredParamInfo(
+                  rawType, parameterMap, deferredFunctionLiterals))
+          .planReconciliationStages()) {
+        if (inferrer != null && !isFirstStage) {
+          substitution = Substitution.fromPairs(
+              rawType!.typeFormals, inferrer.partialInfer());
+        }
+        _resolveDeferredFunctionLiterals(
+            deferredFunctionLiterals: stage,
+            identicalInfo: identicalInfo,
+            substitution: substitution,
+            inferrer: inferrer);
+        isFirstStage = false;
+      }
+    }
 
     if (inferrer != null) {
-      // Get the parameters that correspond to the uninstantiated generic.
-      List<ParameterElement?> rawParameters =
-          ResolverVisitor.resolveArgumentsToParameters(
-        argumentList: argumentList,
-        parameters: rawType!.parameters,
-      );
-
-      List<ParameterElement> params = <ParameterElement>[];
-      List<DartType> argTypes = <DartType>[];
-      for (int i = 0, length = rawParameters.length; i < length; i++) {
-        ParameterElement? parameter = rawParameters[i];
-        if (parameter != null) {
-          params.add(parameter);
-          argTypes.add(argumentList.arguments[i].typeOrThrow);
-        }
-      }
-      inferrer.constrainArguments(parameters: params, argumentTypes: argTypes);
       typeArgumentTypes = inferrer.upwardsInfer();
     }
     FunctionType? invokeType = typeArgumentTypes != null
         ? rawType?.instantiate(typeArgumentTypes)
         : rawType;
 
-    var parameters = _storeResult(node, typeArgumentTypes, invokeType);
+    var parameters = _storeResult(typeArgumentTypes, invokeType);
     if (parameters != null) {
       argumentList.correspondingStaticParameters =
           ResolverVisitor.resolveArgumentsToParameters(
@@ -207,32 +261,33 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
       );
     }
     var returnType = _refineReturnType(
-        resolver, node, InvocationInferrer.computeInvokeReturnType(invokeType));
-    _recordIdenticalInfo(
-        resolver: resolver,
-        node: node,
-        argumentList: argumentList,
-        identicalInfo: identicalInfo);
+        InvocationInferrer.computeInvokeReturnType(invokeType));
+    _recordIdenticalInfo(identicalInfo);
     return returnType;
   }
 
-  AstNode _getErrorNode(Node node) => node;
+  /// Computes a list of [_ParamInfo] objects corresponding to the invocation
+  /// parameters that were *not* deferred.
+  List<_ParamInfo> _computeUndeferredParamInfo(
+      FunctionType? rawType,
+      Map<Object, ParameterElement> parameterMap,
+      List<_DeferredParamInfo> deferredFunctionLiterals) {
+    if (rawType == null) return const [];
+    var parameterKeysAlreadyCovered = {
+      for (var functionLiteral in deferredFunctionLiterals)
+        functionLiteral.parameterKey
+    };
+    return [
+      for (var entry in parameterMap.entries)
+        if (!parameterKeysAlreadyCovered.contains(entry.key))
+          _ParamInfo(entry.value)
+    ];
+  }
 
-  bool _getIsConst(Node node) => false;
+  DartType _refineReturnType(DartType returnType) => returnType;
 
-  TypeArgumentListImpl? _getTypeArguments(Node node);
-
-  bool _isGenericInferenceDisabled(ResolverVisitor resolver) => false;
-
-  DartType _refineReturnType(
-          ResolverVisitor resolver, Node node, DartType returnType) =>
-      returnType;
-
-  void _reportWrongNumberOfTypeArguments(
-      ResolverVisitor resolver,
-      TypeArgumentList typeArgumentList,
-      FunctionType rawType,
-      List<TypeParameterElement> typeParameters) {
+  void _reportWrongNumberOfTypeArguments(TypeArgumentList typeArgumentList,
+      FunctionType rawType, List<TypeParameterElement> typeParameters) {
     resolver.errorReporter.reportErrorForNode(
       _wrongNumberOfTypeArgumentsErrorCode,
       typeArgumentList,
@@ -245,7 +300,7 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
   }
 
   List<ParameterElement>? _storeResult(
-      Node node, List<DartType>? typeArgumentTypes, FunctionType? invokeType) {
+      List<DartType>? typeArgumentTypes, FunctionType? invokeType) {
     return invokeType?.parameters;
   }
 }
@@ -254,47 +309,64 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
 /// nodes of type [FunctionExpressionInvocation].
 class FunctionExpressionInvocationInferrer
     extends InvocationExpressionInferrer<FunctionExpressionInvocationImpl> {
-  const FunctionExpressionInvocationInferrer() : super._();
+  FunctionExpressionInvocationInferrer(
+      {required ResolverVisitor resolver,
+      required FunctionExpressionInvocationImpl node,
+      required ArgumentListImpl argumentList,
+      required DartType? contextType,
+      required List<WhyNotPromotedGetter> whyNotPromotedList})
+      : super._(
+            resolver: resolver,
+            node: node,
+            argumentList: argumentList,
+            contextType: contextType,
+            whyNotPromotedList: whyNotPromotedList);
 
   @override
-  ExpressionImpl _getErrorNode(FunctionExpressionInvocationImpl node) =>
-      node.function;
+  ExpressionImpl get _errorNode => node.function;
 }
 
 /// Specialization of [InvocationInferrer] for performing type inference on AST
 /// nodes of type [InstanceCreationExpression].
 class InstanceCreationInferrer
     extends FullInvocationInferrer<InstanceCreationExpressionImpl> {
-  const InstanceCreationInferrer() : super._();
+  InstanceCreationInferrer(
+      {required ResolverVisitor resolver,
+      required InstanceCreationExpressionImpl node,
+      required ArgumentListImpl argumentList,
+      required DartType? contextType,
+      required List<WhyNotPromotedGetter> whyNotPromotedList})
+      : super._(
+            resolver: resolver,
+            node: node,
+            argumentList: argumentList,
+            contextType: contextType,
+            whyNotPromotedList: whyNotPromotedList);
+
+  @override
+  ConstructorNameImpl get _errorNode => node.constructorName;
+
+  @override
+  bool get _isConst => node.isConst;
 
   @override
   bool get _needsTypeArgumentBoundsCheck => true;
 
   @override
-  ConstructorNameImpl _getErrorNode(InstanceCreationExpressionImpl node) =>
-      node.constructorName;
-
-  @override
-  bool _getIsConst(InstanceCreationExpressionImpl node) => node.isConst;
-
-  @override
-  TypeArgumentListImpl? _getTypeArguments(InstanceCreationExpressionImpl node) {
+  TypeArgumentListImpl? get _typeArguments {
     // For an instance creation expression the type arguments are on the
     // constructor name.
     return node.constructorName.type.typeArguments;
   }
 
   @override
-  void _reportWrongNumberOfTypeArguments(
-      ResolverVisitor resolver,
-      TypeArgumentList typeArgumentList,
-      FunctionType rawType,
-      List<TypeParameterElement> typeParameters) {
+  void _reportWrongNumberOfTypeArguments(TypeArgumentList typeArgumentList,
+      FunctionType rawType, List<TypeParameterElement> typeParameters) {
     // Error reporting for instance creations is done elsewhere.
   }
 
   @override
-  List<ParameterElement>? _storeResult(InstanceCreationExpressionImpl node,
+  List<ParameterElement>? _storeResult(
       List<DartType>? typeArgumentTypes, FunctionType? invokeType) {
     if (invokeType != null) {
       var constructedType = invokeType.returnType;
@@ -315,20 +387,31 @@ class InstanceCreationInferrer
 abstract class InvocationExpressionInferrer<
         Node extends InvocationExpressionImpl>
     extends FullInvocationInferrer<Node> {
-  const InvocationExpressionInferrer._() : super._();
+  InvocationExpressionInferrer._(
+      {required ResolverVisitor resolver,
+      required Node node,
+      required ArgumentListImpl argumentList,
+      required DartType? contextType,
+      required List<WhyNotPromotedGetter> whyNotPromotedList})
+      : super._(
+            resolver: resolver,
+            node: node,
+            argumentList: argumentList,
+            contextType: contextType,
+            whyNotPromotedList: whyNotPromotedList);
 
   @override
-  Expression _getErrorNode(Node node) => node.function;
+  Expression get _errorNode => node.function;
 
   @override
-  TypeArgumentListImpl? _getTypeArguments(Node node) => node.typeArguments;
+  TypeArgumentListImpl? get _typeArguments => node.typeArguments;
 
   @override
   List<ParameterElement>? _storeResult(
-      Node node, List<DartType>? typeArgumentTypes, FunctionType? invokeType) {
+      List<DartType>? typeArgumentTypes, FunctionType? invokeType) {
     node.typeArgumentTypes = typeArgumentTypes;
     node.staticInvokeType = invokeType ?? DynamicTypeImpl.instance;
-    return super._storeResult(node, typeArgumentTypes, invokeType);
+    return super._storeResult(typeArgumentTypes, invokeType);
   }
 }
 
@@ -338,48 +421,47 @@ abstract class InvocationExpressionInferrer<
 /// This class may be used directly for inference of [ExtensionOverride],
 /// [RedirectingConstructorInvocation], or [SuperConstructorInvocation].
 class InvocationInferrer<Node extends AstNodeImpl> {
-  const InvocationInferrer();
+  final ResolverVisitor resolver;
+  final Node node;
+  final ArgumentListImpl argumentList;
+  final DartType? contextType;
+  final List<WhyNotPromotedGetter> whyNotPromotedList;
 
-  /// Performs type inference on an invocation expression of type [Node].
-  /// [rawType] should be the type of the function the invocation is resolved to
-  /// (with type arguments not applied yet).
-  void resolveInvocation({
-    required ResolverVisitor resolver,
-    required Node node,
-    required ArgumentListImpl argumentList,
-    required FunctionType? rawType,
-    required DartType? contextType,
-    required List<WhyNotPromotedGetter> whyNotPromotedList,
-  }) {
-    _visitArguments(
-        resolver: resolver,
-        node: node,
-        argumentList: argumentList,
-        rawType: rawType,
-        contextType: contextType,
-        whyNotPromotedList: whyNotPromotedList);
+  /// Prepares to perform type inference on an invocation expression of type
+  /// [Node].
+  InvocationInferrer(
+      {required this.resolver,
+      required this.node,
+      required this.argumentList,
+      required this.contextType,
+      required this.whyNotPromotedList});
+
+  /// Determines whether [node] is an invocation of the core function
+  /// `identical` (which needs special flow analysis treatment).
+  bool get _isIdentical => false;
+
+  /// Performs type inference on the invocation expression.  [rawType] should be
+  /// the type of the function the invocation is resolved to (with type
+  /// arguments not applied yet).
+  void resolveInvocation({required FunctionType? rawType}) {
+    var deferredFunctionLiterals = _visitArguments(
+        parameterMap: _computeParameterMap(rawType?.parameters ?? const []));
+    if (deferredFunctionLiterals != null) {
+      _resolveDeferredFunctionLiterals(
+          deferredFunctionLiterals: deferredFunctionLiterals);
+    }
   }
 
   /// Computes the type context that should be used when evaluating a particular
   /// argument of the invocation.  Usually this is just the type of the
   /// corresponding parameter, but it can be different for certain primitive
   /// numeric operations.
-  DartType? _computeContextForArgument(ResolverVisitor resolver, Node node,
-          DartType parameterType, DartType? methodInvocationContext) =>
-      parameterType;
-
-  /// Determines whether [node] is an invocation of the core function
-  /// `identical` (which needs special flow analysis treatment).
-  bool _isIdentical(Node node) => false;
+  DartType? _computeContextForArgument(DartType parameterType) => parameterType;
 
   /// If the invocation being processed is a call to `identical`, informs flow
   /// analysis about it, so that it can do appropriate promotions.
   void _recordIdenticalInfo(
-      {required ResolverVisitor resolver,
-      required Node node,
-      required ArgumentListImpl argumentList,
-      required List<EqualityInfo<PromotableElement, DartType>?>?
-          identicalInfo}) {
+      List<EqualityInfo<PromotableElement, DartType>?>? identicalInfo) {
     var flow = resolver.flowAnalysis.flow;
     if (identicalInfo != null) {
       flow?.equalityOperation_end(argumentList.parent as Expression,
@@ -387,65 +469,100 @@ class InvocationInferrer<Node extends AstNodeImpl> {
     }
   }
 
-  /// Visits [argumentList], resolving each argument.  If any arguments need to
-  /// be deferred due to the `inference-update-1` feature, a list of them is
-  /// returned.
-  void _visitArguments(
-      {required ResolverVisitor resolver,
-      required Node node,
-      required ArgumentListImpl argumentList,
-      required FunctionType? rawType,
-      required DartType? contextType,
-      required List<WhyNotPromotedGetter> whyNotPromotedList,
+  /// Resolves any function literals that were deferred by [_visitArguments].
+  void _resolveDeferredFunctionLiterals(
+      {required List<_DeferredParamInfo> deferredFunctionLiterals,
       List<EqualityInfo<PromotableElement, DartType>?>? identicalInfo,
-      Substitution? substitution}) {
-    assert(whyNotPromotedList.isEmpty);
-    var parameters = rawType?.parameters;
-    var namedParameters = <String, ParameterElement>{};
-    if (parameters != null) {
-      for (var i = 0; i < parameters.length; i++) {
-        var parameter = parameters[i];
-        if (parameter.isNamed) {
-          namedParameters[parameter.name] = parameter;
-        }
-      }
-    }
-    resolver.checkUnreachableNode(argumentList);
+      Substitution? substitution,
+      GenericInferrer? inferrer}) {
     var flow = resolver.flowAnalysis.flow;
-    var positionalParameterIndex = 0;
     var arguments = argumentList.arguments;
-    for (int i = 0; i < arguments.length; i++) {
-      var argument = arguments[i];
-      ParameterElement? parameter;
-      if (argument is NamedExpression) {
-        parameter = namedParameters[argument.name.label.name];
-      } else if (parameters != null) {
-        while (positionalParameterIndex < parameters.length) {
-          var candidate = parameters[positionalParameterIndex++];
-          if (!candidate.isNamed) {
-            parameter = candidate;
-            break;
-          }
-        }
-      }
+    for (var deferredArgument in deferredFunctionLiterals) {
+      var parameter = deferredArgument.parameter;
       DartType? parameterContextType;
       if (parameter != null) {
         var parameterType = parameter.type;
         if (substitution != null) {
           parameterType = substitution.substituteType(parameterType);
         }
-        parameterContextType = _computeContextForArgument(
-            resolver, node, parameterType, contextType);
+        parameterContextType = _computeContextForArgument(parameterType);
       }
+      var argument = arguments[deferredArgument.index];
       resolver.analyzeExpression(argument, parameterContextType);
       // In case of rewrites, we need to grab the argument again.
-      argument = arguments[i];
+      argument = arguments[deferredArgument.index];
       if (flow != null) {
-        identicalInfo
-            ?.add(flow.equalityOperand_end(argument, argument.typeOrThrow));
-        whyNotPromotedList.add(flow.whyNotPromoted(argument));
+        identicalInfo?[deferredArgument.index] =
+            flow.equalityOperand_end(argument, argument.typeOrThrow);
+      }
+      if (parameter != null) {
+        inferrer?.constrainArgument(
+            argument.typeOrThrow, parameter.type, parameter.name);
       }
     }
+  }
+
+  /// Visits [argumentList], resolving each argument.  If any arguments need to
+  /// be deferred due to the `inference-update-1` feature, a list of them is
+  /// returned.
+  List<_DeferredParamInfo>? _visitArguments(
+      {required Map<Object, ParameterElement> parameterMap,
+      List<EqualityInfo<PromotableElement, DartType>?>? identicalInfo,
+      Substitution? substitution,
+      GenericInferrer? inferrer}) {
+    assert(whyNotPromotedList.isEmpty);
+    List<_DeferredParamInfo>? deferredFunctionLiterals;
+    resolver.checkUnreachableNode(argumentList);
+    var flow = resolver.flowAnalysis.flow;
+    var unnamedArgumentIndex = 0;
+    var arguments = argumentList.arguments;
+    for (int i = 0; i < arguments.length; i++) {
+      var argument = arguments[i];
+      Expression value;
+      ParameterElement? parameter;
+      Object parameterKey;
+      if (argument is NamedExpression) {
+        value = argument.expression;
+        parameterKey = argument.name.label.name;
+      } else {
+        value = argument;
+        parameterKey = unnamedArgumentIndex++;
+      }
+      value = value.unParenthesized;
+      parameter = parameterMap[parameterKey];
+      if (resolver.isInferenceUpdate1Enabled &&
+          value is FunctionExpressionImpl) {
+        (deferredFunctionLiterals ??= [])
+            .add(_DeferredParamInfo(parameter, value, i, parameterKey));
+        identicalInfo?.add(null);
+        // The "why not promoted" list isn't really relevant for function
+        // literals because promoting a function literal doesn't even make
+        // sense.  So we store an innocuous value in the list.
+        whyNotPromotedList.add(() => const {});
+      } else {
+        DartType? parameterContextType;
+        if (parameter != null) {
+          var parameterType = parameter.type;
+          if (substitution != null) {
+            parameterType = substitution.substituteType(parameterType);
+          }
+          parameterContextType = _computeContextForArgument(parameterType);
+        }
+        resolver.analyzeExpression(argument, parameterContextType);
+        // In case of rewrites, we need to grab the argument again.
+        argument = arguments[i];
+        if (flow != null) {
+          identicalInfo
+              ?.add(flow.equalityOperand_end(argument, argument.typeOrThrow));
+          whyNotPromotedList.add(flow.whyNotPromoted(argument));
+        }
+        if (parameter != null) {
+          inferrer?.constrainArgument(
+              argument.typeOrThrow, parameter.type, parameter.name);
+        }
+      }
+    }
+    return deferredFunctionLiterals;
   }
 
   /// Computes the return type of the method or function represented by the
@@ -463,29 +580,21 @@ class InvocationInferrer<Node extends AstNodeImpl> {
 /// nodes of type [MethodInvocation].
 class MethodInvocationInferrer
     extends InvocationExpressionInferrer<MethodInvocationImpl> {
-  const MethodInvocationInferrer() : super._();
+  MethodInvocationInferrer(
+      {required ResolverVisitor resolver,
+      required MethodInvocationImpl node,
+      required ArgumentListImpl argumentList,
+      required DartType? contextType,
+      required List<WhyNotPromotedGetter> whyNotPromotedList})
+      : super._(
+            resolver: resolver,
+            node: node,
+            argumentList: argumentList,
+            contextType: contextType,
+            whyNotPromotedList: whyNotPromotedList);
 
   @override
-  DartType? _computeContextForArgument(
-      ResolverVisitor resolver,
-      MethodInvocationImpl node,
-      DartType parameterType,
-      DartType? methodInvocationContext) {
-    var contextType = super._computeContextForArgument(
-        resolver, node, parameterType, methodInvocationContext);
-    var targetType = node.realTarget?.staticType;
-    if (targetType != null) {
-      contextType = resolver.typeSystem.refineNumericInvocationContext(
-          targetType,
-          node.methodName.staticElement,
-          methodInvocationContext,
-          parameterType);
-    }
-    return contextType;
-  }
-
-  @override
-  bool _isIdentical(MethodInvocationImpl node) {
+  bool get _isIdentical {
     var invokedMethod = node.methodName.staticElement;
     return invokedMethod is FunctionElement &&
         invokedMethod.isDartCoreIdentical &&
@@ -493,8 +602,21 @@ class MethodInvocationInferrer
   }
 
   @override
-  DartType _refineReturnType(ResolverVisitor resolver,
-      MethodInvocationImpl node, DartType returnType) {
+  DartType? _computeContextForArgument(DartType parameterType) {
+    var argumentContextType = super._computeContextForArgument(parameterType);
+    var targetType = node.realTarget?.staticType;
+    if (targetType != null) {
+      argumentContextType = resolver.typeSystem.refineNumericInvocationContext(
+          targetType,
+          node.methodName.staticElement,
+          contextType,
+          parameterType);
+    }
+    return argumentContextType;
+  }
+
+  @override
+  DartType _refineReturnType(DartType returnType) {
     var targetType = node.realTarget?.staticType;
     if (targetType != null) {
       returnType = resolver.typeSystem.refineNumericInvocationType(
@@ -508,4 +630,83 @@ class MethodInvocationInferrer
     }
     return returnType;
   }
+}
+
+/// Information about an invocation argument that needs to be resolved later due
+/// to the fact that it's a function literal and the `inference-update-1`
+/// feature is enabled.
+class _DeferredParamInfo extends _ParamInfo {
+  /// The function literal expression.
+  final FunctionExpression value;
+
+  /// The index into the argument list of the function literal expression.
+  final int index;
+
+  final Object parameterKey;
+
+  _DeferredParamInfo(
+      ParameterElement? parameter, this.value, this.index, this.parameterKey)
+      : super(parameter);
+}
+
+class _FunctionLiteralDependencies extends FunctionLiteralDependencies<
+    TypeParameterElement, _ParamInfo, _DeferredParamInfo> {
+  final TypeSystemImpl _typeSystem;
+
+  final Set<TypeParameterElement> _typeVariables;
+
+  _FunctionLiteralDependencies(
+      this._typeSystem,
+      Iterable<_DeferredParamInfo> deferredParamInfo,
+      this._typeVariables,
+      List<_ParamInfo> undeferredParamInfo)
+      : super(deferredParamInfo, _typeVariables, undeferredParamInfo);
+
+  @override
+  Iterable<TypeParameterElement> typeVarsFreeInParamParams(
+      _DeferredParamInfo paramInfo) {
+    var type = paramInfo.parameter?.type;
+    if (type is FunctionType) {
+      var parameterMap = _computeParameterMap(type.parameters);
+      var explicitlyTypedParameters =
+          _computeExplicitlyTypedParameterSet(paramInfo.value);
+      Set<TypeParameterElement> result = {};
+      for (var entry in parameterMap.entries) {
+        if (explicitlyTypedParameters.contains(entry.key)) continue;
+        result.addAll(_typeSystem.getFreeParameters(entry.value.type,
+                candidates: _typeVariables) ??
+            const []);
+      }
+      return result;
+    } else {
+      return const [];
+    }
+  }
+
+  @override
+  Iterable<TypeParameterElement> typeVarsFreeInParamReturns(
+      _ParamInfo paramInfo) {
+    var type = paramInfo.parameter?.type;
+    if (type is FunctionType) {
+      return _typeSystem.getFreeParameters(type.returnType,
+              candidates: _typeVariables) ??
+          const [];
+    } else if (type != null) {
+      return _typeSystem.getFreeParameters(type, candidates: _typeVariables) ??
+          const [];
+    } else {
+      return const [];
+    }
+  }
+}
+
+/// Information about an invocation argument that may or may not have already
+/// been resolved, as part of the deferred resolution mechanism for the
+/// `inference-update-1` feature.
+class _ParamInfo {
+  /// The function parameter corresponding to the argument, or `null` if we are
+  /// resolving a dynamic invocation.
+  final ParameterElement? parameter;
+
+  _ParamInfo(this.parameter);
 }

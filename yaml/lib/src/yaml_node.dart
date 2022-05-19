@@ -1,6 +1,9 @@
-// Copyright (c) 2012, the Dart project authors.  Please see the AUTHORS file
-// for details. All rights reserved. Use of this source code is governed by a
-// BSD-style license that can be found in the LICENSE file.
+// Copyright (c) 2012, the Dart project authors.
+// Copyright (c) 2006, Kirill Simonov.
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file or at
+// https://opensource.org/licenses/MIT.
 
 import 'dart:collection' as collection;
 
@@ -88,7 +91,7 @@ class YamlMap extends YamlNode with collection.MapMixin, UnmodifiableMapMixin {
         super._(span);
 
   @override
-  dynamic operator [](key) => nodes[key]?.value;
+  dynamic operator [](Object? key) => nodes[key]?.value;
 }
 
 // TODO(nweiz): Use UnmodifiableListMixin when issue 18970 is fixed.
@@ -141,7 +144,7 @@ class YamlList extends YamlNode with collection.ListMixin {
   dynamic operator [](int index) => nodes[index].value;
 
   @override
-  operator []=(int index, value) {
+  void operator []=(int index, Object? value) {
     throw UnsupportedError('Cannot modify an unmodifiable List');
   }
 }

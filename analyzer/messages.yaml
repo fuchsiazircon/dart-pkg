@@ -1554,6 +1554,7 @@ CompileTimeErrorCode:
   NON_CONST_GENERATIVE_ENUM_CONSTRUCTOR:
     problemMessage: Generative enum constructors must be 'const'.
     correctionMessage: Try adding the keyword 'const'.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -1668,6 +1669,7 @@ CompileTimeErrorCode:
   CONCRETE_CLASS_HAS_ENUM_SUPERINTERFACE:
     problemMessage: "Concrete classes can't have 'Enum' as a superinterface."
     correctionMessage: Try specifying a different interface, or remove it from the list.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -3530,6 +3532,7 @@ CompileTimeErrorCode:
   ENUM_CONSTANT_WITH_NON_CONST_CONSTRUCTOR:
     problemMessage: The invoked constructor isn't a 'const' constructor.
     correctionMessage: Try invoking a 'const' generative constructor.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -3569,6 +3572,7 @@ CompileTimeErrorCode:
   ENUM_MIXIN_WITH_INSTANCE_VARIABLE:
     problemMessage: Mixins applied to enums can't have instance variables.
     correctionMessage: Try replacing the instance variables with getters.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -3617,6 +3621,7 @@ CompileTimeErrorCode:
   ENUM_WITH_ABSTRACT_MEMBER:
     problemMessage: "'{0}' must have a method body because '{1}' is an enum."
     correctionMessage: "Try adding a body to '{0}'."
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the name of the abstract method
@@ -3655,6 +3660,7 @@ CompileTimeErrorCode:
   ENUM_WITH_NAME_VALUES:
     problemMessage: The name 'values' is not a valid name for an enum.
     correctionMessage: Try using a different name.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -5417,6 +5423,7 @@ CompileTimeErrorCode:
     sharedName: ILLEGAL_ENUM_VALUES
     problemMessage: An instance member named 'values' can't be declared in a class that implements 'Enum'.
     correctionMessage: Try using a different name.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -5459,6 +5466,7 @@ CompileTimeErrorCode:
     sharedName: ILLEGAL_ENUM_VALUES
     problemMessage: An instance member named 'values' can't be inherited from '{0}' in a class that implements 'Enum'.
     correctionMessage: Try using a different name.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the name of the class that declares 'values'
@@ -5469,6 +5477,7 @@ CompileTimeErrorCode:
     sharedName: ILLEGAL_CONCRETE_ENUM_MEMBER
     problemMessage: A concrete instance member named '{0}' can't be declared in a class that implements 'Enum'.
     correctionMessage: Try using a different name.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the name of member that cannot be declared
@@ -5538,6 +5547,7 @@ CompileTimeErrorCode:
     sharedName: ILLEGAL_CONCRETE_ENUM_MEMBER
     problemMessage: A concrete instance member named '{0}' can't be inherited from '{1}' in a class that implements 'Enum'.
     correctionMessage: Try using a different name.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the name of member that cannot be inherited
@@ -5748,6 +5758,7 @@ CompileTimeErrorCode:
   IMPLICIT_SUPER_INITIALIZER_MISSING_ARGUMENTS:
     problemMessage: The implicitly invoked unnamed constructor from '{0}' has required parameters.
     correctionMessage: Try adding an explicit super parameter with the required arguments.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the name of the superclass
@@ -6760,48 +6771,64 @@ CompileTimeErrorCode:
       Parameters:
       0: the type of the function
       1: the expected function type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_FUNCTION_EXPR:
     problemMessage: "The function expression type '{0}' isn't of type '{1}'. This means its parameter or return type doesn't match what is expected. Consider changing parameter type(s) or the returned type(s)."
     comment: |-
       Parameters:
       0: the type of the torn-off function expression
       1: the expected function type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_LITERAL:
     problemMessage: "The literal '{0}' with type '{1}' isn't of expected type '{2}'."
     comment: |-
       Parameters:
       0: the type of the literal
       1: the expected type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_LITERAL_LIST:
     problemMessage: "The list literal type '{0}' isn't of expected type '{1}'. The list's type can be changed with an explicit generic type argument or by changing the element types."
     comment: |-
       Parameters:
       0: the type of the list literal
       1: the expected type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_LITERAL_MAP:
     problemMessage: "The map literal type '{0}' isn't of expected type '{1}'. The map's type can be changed with an explicit generic type arguments or by changing the key and value types."
     comment: |-
       Parameters:
       0: the type of the map literal
       1: the expected type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_LITERAL_SET:
     problemMessage: "The set literal type '{0}' isn't of expected type '{1}'. The set's type can be changed with an explicit generic type argument or by changing the element types."
     comment: |-
       Parameters:
       0: the type of the set literal
       1: the expected type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_METHOD:
     problemMessage: "The method tear-off '{0}' has type '{1}' that isn't of expected type '{2}'. This means its parameter or return type doesn't match what is expected."
     comment: |-
       Parameters:
       0: the type of the torn-off method
       1: the expected function type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CAST_NEW_EXPR:
     problemMessage: "The constructor returns type '{0}' that isn't of expected type '{1}'."
     comment: |-
       Parameters:
       0: the type of the instantiated object
       1: the expected type
+
+      This error is only reported in libraries which are not null safe.
   INVALID_CONSTANT:
     problemMessage: Invalid constant value.
     comment: |-
@@ -7203,6 +7230,7 @@ CompileTimeErrorCode:
   INVALID_REFERENCE_TO_GENERATIVE_ENUM_CONSTRUCTOR:
     problemMessage: Generative enum constructors can only be used as targets of redirection.
     correctionMessage: Try using an enum constant, or a factory constructor.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -7291,6 +7319,7 @@ CompileTimeErrorCode:
   INVALID_SUPER_FORMAL_PARAMETER_LOCATION:
     problemMessage: Super parameters can only be used in non-redirecting generative constructors.
     correctionMessage: Try removing the 'super' modifier, or changing the constructor to be non-redirecting and generative.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the super modifier
@@ -9595,6 +9624,7 @@ CompileTimeErrorCode:
   NON_FINAL_FIELD_IN_ENUM:
     problemMessage: Enums can only declare final fields.
     correctionMessage: Try making the field final.
+    hasPublishedDocs: true
     comment: No parameters.
     documentation: |-
       #### Description
@@ -10908,6 +10938,7 @@ CompileTimeErrorCode:
   POSITIONAL_SUPER_FORMAL_PARAMETER_WITH_POSITIONAL_ARGUMENT:
     problemMessage: Positional super parameters can't be used when the super constructor invocation has a positional argument.
     correctionMessage: Try making all the positional parameters passed to the super constructor be either all super parameters or all normal parameters.
+    hasPublishedDocs: true
     comment: No parameters.
     documentation: |-
       #### Description
@@ -12409,6 +12440,7 @@ CompileTimeErrorCode:
   SUPER_FORMAL_PARAMETER_TYPE_IS_NOT_SUBTYPE_OF_ASSOCIATED:
     problemMessage: The type '{0}' of this parameter isn't a subtype of the type '{1}' of the associated super constructor parameter.
     correctionMessage: Try removing the explicit type annotation from the parameter.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the type of super-parameter
@@ -12480,6 +12512,7 @@ CompileTimeErrorCode:
   SUPER_FORMAL_PARAMETER_WITHOUT_ASSOCIATED_NAMED:
     problemMessage: No associated named super constructor parameter.
     correctionMessage: Try changing the name to the name of an existing named super constructor parameter, or creating such named parameter.
+    hasPublishedDocs: true
     comment: No parameters.
     documentation: |-
       #### Description
@@ -12550,6 +12583,7 @@ CompileTimeErrorCode:
   SUPER_FORMAL_PARAMETER_WITHOUT_ASSOCIATED_POSITIONAL:
     problemMessage: No associated positional super constructor parameter.
     correctionMessage: Try using a normal parameter, or adding more positional parameters to the super constructor.
+    hasPublishedDocs: true
     comment: No parameters.
     documentation: |-
       #### Description
@@ -12867,6 +12901,7 @@ CompileTimeErrorCode:
   SUPER_IN_ENUM_CONSTRUCTOR:
     problemMessage: The enum constructor can't have a 'super' initializer.
     correctionMessage: Try removing the 'super' invocation.
+    hasPublishedDocs: true
     comment: No parameters.
     documentation: |-
       #### Description
@@ -13796,6 +13831,7 @@ CompileTimeErrorCode:
     sharedName: UNDEFINED_ENUM_CONSTRUCTOR
     problemMessage: The enum doesn't have a constructor named '{0}'.
     correctionMessage: Try correcting the name to the name of an existing constructor, or defining constructor with the name '{0}'.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the name of the constructor that is undefined
@@ -13886,6 +13922,7 @@ CompileTimeErrorCode:
     sharedName: UNDEFINED_ENUM_CONSTRUCTOR
     problemMessage: The enum doesn't have an unnamed constructor.
     correctionMessage: Try adding the name of an existing constructor, or defining an unnamed constructor.
+    hasPublishedDocs: true
   UNDEFINED_EXTENSION_GETTER:
     problemMessage: "The getter '{0}' isn't defined for the extension '{1}'."
     correctionMessage: "Try correcting the name to the name of an existing getter, or defining a getter named '{0}'."
@@ -14962,6 +14999,7 @@ CompileTimeErrorCode:
   VALUES_DECLARATION_IN_ENUM:
     problemMessage: A member named 'values' can't be declared in an enum.
     correctionMessage: Try using a different name.
+    hasPublishedDocs: true
     documentation: |-
       #### Description
       
@@ -15253,6 +15291,7 @@ CompileTimeErrorCode:
   WRONG_NUMBER_OF_TYPE_ARGUMENTS_ENUM:
     problemMessage: The enum is declared with {0} type parameters, but {1} type arguments were given.
     correctionMessage: Try adjusting the number of type arguments.
+    hasPublishedDocs: true
     comment: |-
       Parameters:
       0: the number of type parameters that were declared
@@ -15659,6 +15698,45 @@ FfiCode:
 
       int Function(int) fromPointer(Pointer<NativeFunction<Int8 Function(Int8)>> p) {
         return p.asFunction(isLeaf: true);
+      }
+      ```
+  COMPOUND_IMPLEMENTS_FINALIZABLE:
+    problemMessage: "The class '{0}' can't implement Finalizable."
+    correctionMessage: "Try removing the implements clause from '{0}'."
+    comment: |-
+      Parameters:
+      0: the name of the struct or union class
+    hasPublishedDocs: true
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a subclass of either `Struct`
+      or `Union` implements `Finalizable`.
+
+      For more information about FFI, see [C interop using dart:ffi][].
+
+      #### Example
+
+      The following code produces this diagnostic because the class `S`
+      implements `Finalizable`:
+
+      ```dart
+      import 'dart:ffi';
+
+      class [!S!] extends Struct implements Finalizable {
+        external Pointer notEmpty;
+      }
+      ```
+
+      #### Common fixes
+
+      Try removing the implements clause from the class:
+
+      ```dart
+      import 'dart:ffi';
+
+      class S extends Struct {
+        external Pointer notEmpty;
       }
       ```
   CREATION_OF_STRUCT_OR_UNION:
@@ -20336,6 +20414,11 @@ HintCode:
         }
       }
       ```
+  UNNECESSARY_FINAL:
+    problemMessage: The keyword 'final' isn't necessary because the parameter is implicitly 'final'.
+    correctionMessage: Try removing the 'final'.
+    hasPublishedDocs: false
+    comment: No parameters.
   UNNECESSARY_IGNORE:
     problemMessage: "The diagnostic '{0}' isn't produced at this location so it doesn't need to be ignored."
     correctionMessage: Try removing the name from the list, or removing the whole comment if this is the only name in the list.

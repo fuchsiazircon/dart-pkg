@@ -155,30 +155,28 @@ class ExpressionEvaluator {
     var jsFrame = _inspector.debugger.jsFrameForIndex(frameIndex);
     if (jsFrame == null) {
       return _createError(
-          ErrorKind.internal, 'No frame with index $frameIndex');
+          ErrorKind.internal,
+          'Expression evaluation in async frames '
+          'is not supported. No frame with index $frameIndex.');
     }
 
     var functionName = jsFrame.functionName;
-    var jsLine = jsFrame.location.lineNumber + 1;
+    var jsLine = jsFrame.location.lineNumber;
     var jsScriptId = jsFrame.location.scriptId;
+    var jsColumn = jsFrame.location.columnNumber;
     var jsScope = await _collectLocalJsScope(jsFrame);
 
     // Find corresponding dart location and scope.
-    //
-    // TODO(annagrin): handle unknown dart locations
-    // Debugger does not map every js location to a dart location,
-    // so this will result in expressions not evaluated in some
-    // cases. Invent location matching strategy for those cases.
-    // [issue 890](https://github.com/dart-lang/webdev/issues/890)
     var url = _urlForScriptId(jsScriptId);
-    var locationMap = await _locations.locationForJs(url, jsLine);
+    var locationMap = await _locations.locationForJs(url, jsLine, jsColumn);
     if (locationMap == null) {
       return _createError(
           ErrorKind.internal,
           'Cannot find Dart location for JS location: '
           'url: $url, '
           'function: $functionName, '
-          'line: $jsLine');
+          'line: $jsLine, '
+          'column: $jsColumn');
     }
 
     var dartLocation = locationMap.dartLocation;
@@ -230,6 +228,8 @@ class ExpressionEvaluator {
 
     return ret;
   }
+
+  bool _isUndefined(RemoteObject value) => value.type == 'undefined';
 
   RemoteObject _formatCompilationError(String error) {
     // Frontend currently gives a text message including library name
@@ -286,6 +286,7 @@ class ExpressionEvaluator {
       for (var p in variables) {
         var name = p.name;
         var value = p.value;
+        if (_isUndefined(value)) continue;
 
         if (scopeType == 'closure') {
           // Substitute potentially unavailable captures with their values from

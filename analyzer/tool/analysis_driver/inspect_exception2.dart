@@ -36,11 +36,11 @@ main(List<String> args) {
   print('');
   print('');
 
-  context.files.forEach((file) {
+  for (var file in context.files) {
 //    print("=" * 40);
 
     var path = file.path;
-    if (path.isEmpty) return;
+    if (path.isEmpty) continue;
 
 //    if (path.startsWith(r'C:\Repo\MugalonPoker2\')) {
 //      path=  path.substring(r'C:\Repo\MugalonPoker2\'.length);
@@ -48,8 +48,8 @@ main(List<String> args) {
 //    var parts = path.split(r'\');
 //    var newPath = '/Users/scheglov/tmp/analysis-driver-crash/dump/' + parts.join('/');
 
-    var newPath = '/Users/scheglov/tmp/analysis-driver-crash/dump/' +
-        path.split(r'\').join('/');
+    var newPath = '/Users/scheglov/tmp/analysis-driver-crash/dump/'
+        '${path.split(r'\').join('/')}';
     print(newPath);
     var file2 = File(newPath);
     file2.createSync(recursive: true);
@@ -61,5 +61,5 @@ main(List<String> args) {
 //    print('');
 //    print('');
 //    print('');
-  });
+  }
 }

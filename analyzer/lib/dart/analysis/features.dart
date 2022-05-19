@@ -5,9 +5,6 @@
 import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:pub_semver/pub_semver.dart';
 
-// We use snake_case for these constants.
-// ignore_for_file: non_constant_identifier_names
-
 /// Information about a single language feature whose presence or absence
 /// depends on the supported Dart SDK version, and possibly on the presence of
 /// experimental flags.
@@ -36,6 +33,9 @@ abstract class Feature {
 
   /// Feature information for generic metadata.
   static final generic_metadata = ExperimentalFeatures.generic_metadata;
+
+  /// Feature information for inference-update-1.
+  static final inference_update_1 = ExperimentalFeatures.inference_update_1;
 
   /// Feature information for macros.
   static final macros = ExperimentalFeatures.macros;

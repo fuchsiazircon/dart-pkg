@@ -26,13 +26,15 @@ class SkipLists {
   ) async {
     if (_idToList.containsKey(scriptId)) return _idToList[scriptId];
 
+    var sortedLocations = locations.toList()
+      ..sort((a, b) => a.jsLocation.compareTo(b.jsLocation));
+
     var ranges = <Map<String, dynamic>>[];
     var startLine = 0;
     var startColumn = 0;
-    for (var location in locations) {
-      // Account for 1 based.
-      var endLine = location.jsLocation.line - 1;
-      var endColumn = location.jsLocation.column - 1;
+    for (var location in sortedLocations) {
+      var endLine = location.jsLocation.line;
+      var endColumn = location.jsLocation.column;
       // Stop before the known location.
       endColumn -= 1;
       if (endColumn < 0) {
@@ -40,10 +42,12 @@ class SkipLists {
         endColumn = maxValue;
       }
       if (endLine > startLine || endColumn > startColumn) {
-        ranges.add(
-            _rangeFor(scriptId, startLine, startColumn, endLine, endColumn));
-        startLine = location.jsLocation.line - 1;
-        startColumn = location.jsLocation.column;
+        if (endLine >= startLine) {
+          ranges.add(
+              _rangeFor(scriptId, startLine, startColumn, endLine, endColumn));
+        }
+        startLine = location.jsLocation.line;
+        startColumn = location.jsLocation.column + 1;
       }
     }
     ranges.add(_rangeFor(scriptId, startLine, startColumn, maxValue, maxValue));

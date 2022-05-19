@@ -60,10 +60,9 @@ class CompilerPool {
         var wrapperPath = p.join(dir, 'runInBrowser.dart');
         File(wrapperPath).writeAsStringSync(code);
 
-        var dart2jsPath = _config.dart2jsPath;
-        if (Platform.isWindows) dart2jsPath += '.bat';
-
         var args = [
+          'compile',
+          'js',
           for (var experiment in enabledExperiments)
             '--enable-experiment=$experiment',
           '--enable-asserts',
@@ -76,7 +75,7 @@ class CompilerPool {
 
         if (_config.color) args.add('--enable-diagnostic-colors');
 
-        var process = await Process.start(dart2jsPath, args);
+        var process = await Process.start(Platform.resolvedExecutable, args);
         if (_closed) {
           process.kill();
           return;
@@ -105,7 +104,7 @@ class CompilerPool {
 
         if (exitCode != 0) throw 'dart2js failed.';
 
-        _fixSourceMap(jsPath + '.map');
+        _fixSourceMap('$jsPath.map');
       });
     });
   }
@@ -118,7 +117,7 @@ class CompilerPool {
     var root = map['sourceRoot'] as String;
 
     map['sources'] = map['sources'].map((source) {
-      var url = Uri.parse(root + '$source');
+      var url = Uri.parse('$root$source');
       if (url.scheme != '' && url.scheme != 'file') return source;
       if (url.path.endsWith('/runInBrowser.dart')) return '';
       return p.toUri(mapPath).resolveUri(url).toString();

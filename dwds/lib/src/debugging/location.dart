@@ -40,6 +40,7 @@ class Location {
     var dartColumn = entry.sourceColumn;
     var jsLine = lineEntry.line;
     var jsColumn = entry.column;
+
     // lineEntry data is 0 based according to:
     // https://docs.google.com/document/d/1U1RGAehQwRypUTovF1KRlpiOFze0b-_2gc6fAH0KY0k
     return Location._(
@@ -68,24 +69,28 @@ class DartLocation {
     this.column,
   );
 
+  int compareTo(DartLocation other) => compareToLine(other.line, other.column);
+
+  int compareToLine(int otherLine, int otherColumn) {
+    var result = line.compareTo(otherLine);
+    return result == 0 ? column.compareTo(otherColumn) : result;
+  }
+
   @override
   String toString() => '[${uri.serverPath}:$line:$column]';
 
-  static DartLocation fromZeroBased(DartUri uri, int line, int column) =>
+  factory DartLocation.fromZeroBased(DartUri uri, int line, int column) =>
       DartLocation._(uri, line + 1, column + 1);
-
-  static DartLocation fromOneBased(DartUri uri, int line, int column) =>
-      DartLocation._(uri, line, column);
 }
 
 /// Location information for a JS source.
 class JsLocation {
   final String module;
 
-  /// 1 based row offset within the JS source code.
+  /// 0 based row offset within the JS source code.
   final int line;
 
-  /// 1 based column offset within the JS source code.
+  /// 0 based column offset within the JS source code.
   final int column;
 
   JsLocation._(
@@ -94,13 +99,19 @@ class JsLocation {
     this.column,
   );
 
+  int compareTo(JsLocation other) => compareToLine(other.line, other.column);
+
+  int compareToLine(int otherLine, int otherColumn) {
+    var result = line.compareTo(otherLine);
+    return result == 0 ? column.compareTo(otherColumn) : result;
+  }
+
   @override
   String toString() => '[$module:$line:$column]';
 
-  static JsLocation fromZeroBased(String module, int line, int column) =>
-      JsLocation._(module, line + 1, column + 1);
-
-  static JsLocation fromOneBased(String module, int line, int column) =>
+  // JS Location is 0 based according to:
+  // https://chromedevtools.github.io/devtools-protocol/tot/Debugger#type-Location
+  factory JsLocation.fromZeroBased(String module, int line, int column) =>
       JsLocation._(module, line, column);
 }
 
@@ -155,18 +166,60 @@ class Locations {
   /// Find the [Location] for the given Dart source position.
   ///
   /// The [line] number is 1-based.
-  Future<Location> locationForDart(DartUri uri, int line) async =>
-      (await locationsForDart(uri.serverPath)).firstWhere(
-          (location) => location.dartLocation.line == line,
-          orElse: () => null);
+  Future<Location> locationForDart(DartUri uri, int line, int column) async {
+    var locations = await locationsForDart(uri.serverPath);
+    return _bestDartLocation(locations, line, column);
+  }
 
   /// Find the [Location] for the given JS source position.
   ///
-  /// The [line] number is 1-based.
-  Future<Location> locationForJs(String url, int line) async =>
-      (await locationsForUrl(url)).firstWhere(
-          (location) => location.jsLocation.line == line,
-          orElse: () => null);
+  /// The [line] number is 0-based.
+  Future<Location> locationForJs(String url, int line, int column) async {
+    var locations = await locationsForUrl(url);
+    return _bestJsLocation(locations, line, column);
+  }
+
+  /// Find closest existing Dart location for the line and column.
+  ///
+  /// Dart columns for breakpoints are either exact or start at the
+  /// beginning of the line - return the first existing location
+  /// that comes after the given column.
+  Location _bestDartLocation(
+      Iterable<Location> locations, int line, int column) {
+    Location bestLocation;
+    for (var location in locations) {
+      if (location.dartLocation.line == line &&
+          location.dartLocation.column >= column) {
+        bestLocation ??= location;
+        if (location.dartLocation.compareTo(bestLocation.dartLocation) < 0) {
+          bestLocation = location;
+        }
+      }
+    }
+    return bestLocation;
+  }
+
+  /// Find closest existing JavaScript location for the line and column.
+  ///
+  /// Some JS locations are not stored in the source maps, so we find the
+  /// closest existing location coming before the given column.
+  ///
+  /// This is a known problem that other code bases solve using by finding
+  /// the closest location to the current one:
+  ///
+  /// https://github.com/microsoft/vscode-js-debug/blob/536f96bae61a3d87546b61bc7916097904c81429/src/common/sourceUtils.ts#L286
+  Location _bestJsLocation(Iterable<Location> locations, int line, int column) {
+    Location bestLocation;
+    for (var location in locations) {
+      if (location.jsLocation.compareToLine(line, column) <= 0) {
+        bestLocation ??= location;
+        if (location.jsLocation.compareTo(bestLocation.jsLocation) > 0) {
+          bestLocation = location;
+        }
+      }
+    }
+    return bestLocation;
+  }
 
   /// Returns the tokenPosTable for the provided Dart script path as defined
   /// in:

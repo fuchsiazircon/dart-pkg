@@ -1,3 +1,39 @@
+## 14.0.2
+- Update the min SDK constraint to 2.17.0.
+
+## 14.0.1
+- Add `libraryFilters` optional parameter to the vm service implememtation
+  of `getSourceReport`.
+- Update temp variable detection heuristics so internal JS type objects do
+  not show in the debugger.
+
+## 14.0.0
+- Add column information to breakpoints to allow precise breakpoint placement.
+- Split SDK validation methods to allow validation of separate components.
+- Remove dependency on `package:_fe_analyzer_shared`.
+  Note: this removes current incomplete support for resolving `dart:` uris.
+- Fix issues discovered when using flutter tools with web server device:
+  - Remove `dart:web_sql` from the list of SDK libraries as it is no longer
+    used.
+  - Fix crash when using flutter tools with web server device.
+  - Remove clearing all scripts on page load for extension debugger.
+- Fix breakpoints not hitting after changing a base in index.html.
+- Find best locations for call frames, breakpoints, or expression evaluation.
+- Close the SSE connection when a DebugExtension.detached event is received.
+- Fix issues discovered when using legacy module system, debug extension,
+  and JIT modules:
+  - Improve step-into times by not stepping into library loading code.
+  - Fix incorrect skip lists due to unsorted locations.
+  - Fix memory leak in extension debugger by removing stale script IDs.
+  - Allow mapping JS locations to Dart locations matching other JS lines,
+    to match the behavior of Chrome DevTools.
+  - Fix expression evaluation failure if debugger is stopped in the middle
+    of a variable definition.
+
+**Breaking changes:**
+- Add `basePath` parameter to `FrontendServerRequireStrategy`.
+- Add `loadLibrariesModule` getter to `LoadStrategy` interface.
+
 ## 13.1.0
 - Update _fe_analyzer_shared to version ^38.0.0.
 

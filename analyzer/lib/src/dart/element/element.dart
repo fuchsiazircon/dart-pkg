@@ -40,6 +40,7 @@ import 'package:analyzer/src/generated/utilities_collection.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
 import 'package:analyzer/src/summary2/ast_binary_tokens.dart';
 import 'package:analyzer/src/summary2/bundle_reader.dart';
+import 'package:analyzer/src/summary2/macro.dart';
 import 'package:analyzer/src/summary2/reference.dart';
 import 'package:analyzer/src/task/inference_error.dart';
 import 'package:collection/collection.dart';
@@ -979,10 +980,10 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     implements CompilationUnitElement {
   /// The source that corresponds to this compilation unit.
   @override
-  late Source source;
+  final Source source;
 
   @override
-  late LineInfo lineInfo;
+  LineInfo lineInfo;
 
   /// The source of the library containing this compilation unit.
   ///
@@ -990,7 +991,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   /// except that it does not require the containing [LibraryElement] to be
   /// computed.
   @override
-  late Source librarySource;
+  final Source librarySource;
 
   /// A list containing all of the top-level accessors (getters and setters)
   /// contained in this compilation unit.
@@ -1024,7 +1025,11 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   /// Initialize a newly created compilation unit element to have the given
   /// [name].
-  CompilationUnitElementImpl() : super(null, -1);
+  CompilationUnitElementImpl({
+    required this.source,
+    required this.librarySource,
+    required this.lineInfo,
+  }) : super(null, -1);
 
   @override
   List<PropertyAccessorElement> get accessors {
@@ -1112,18 +1117,6 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   @override
   int get hashCode => source.hashCode;
 
-  @Deprecated('Not useful for clients')
-  @override
-  bool get hasLoadLibraryFunction {
-    final functions = this.functions;
-    for (int i = 0; i < functions.length; i++) {
-      if (functions[i].name == FunctionElement.LOAD_LIBRARY_NAME) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   @override
   String get identifier => '${source.uri}';
 
@@ -1181,12 +1174,6 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
 
   @override
   TypeParameterizedElementMixin? get typeParameterContext => null;
-
-  @Deprecated('Use classes instead')
-  @override
-  List<ClassElement> get types {
-    return _classes;
-  }
 
   @override
   bool operator ==(Object other) =>
@@ -1363,7 +1350,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   int get nameLength {
     final nameEnd = this.nameEnd;
-    if (nameEnd == null || periodOffset == null) {
+    if (nameEnd == null) {
       return 0;
     } else {
       return nameEnd - nameOffset;
@@ -1613,7 +1600,7 @@ class DefaultSuperFormalParameterElementImpl
       return super.evaluationResult;
     }
 
-    var superConstructorParameter = this.superConstructorParameter;
+    var superConstructorParameter = this.superConstructorParameter?.declaration;
     if (superConstructorParameter is ParameterElementImpl) {
       return superConstructorParameter.evaluationResult;
     }
@@ -2843,6 +2830,14 @@ abstract class ExecutableElementImpl extends _ExistingElementImpl
     setModifier(Modifier.IMPLICIT_TYPE, hasImplicitReturnType);
   }
 
+  bool get invokesSuperSelf {
+    return hasModifier(Modifier.INVOKES_SUPER_SELF);
+  }
+
+  set invokesSuperSelf(bool value) {
+    setModifier(Modifier.INVOKES_SUPER_SELF, value);
+  }
+
   @override
   bool get isAbstract {
     return hasModifier(Modifier.ABSTRACT);
@@ -3556,10 +3551,6 @@ class ImportElementImpl extends UriReferencedElementImpl
         NamespaceBuilder().createImportNamespaceForDirective(this);
   }
 
-  @Deprecated('Use prefix.nameOffset instead')
-  @override
-  int get prefixOffset => prefix?.nameOffset ?? -1;
-
   @override
   T? accept<T>(ElementVisitor<T> visitor) => visitor.visitImportElement(this);
 
@@ -3640,6 +3631,8 @@ class LibraryElementImpl extends _ExistingElementImpl
   @override
   late TypeSystemImpl typeSystem;
 
+  late final List<Reference> exportedReferences;
+
   LibraryElementLinkedData? linkedData;
 
   @override
@@ -3685,6 +3678,9 @@ class LibraryElementImpl extends _ExistingElementImpl
 
   /// The scope of this library, `null` if it has not been created yet.
   LibraryScope? _scope;
+
+  /// The macro executor for the bundle to which this library belongs.
+  BundleMacroExecutor? bundleMacroExecutor;
 
   /// Initialize a newly created library element in the given [context] to have
   /// the given [name] and [offset].
@@ -3742,7 +3738,10 @@ class LibraryElementImpl extends _ExistingElementImpl
     final linkedData = this.linkedData;
     if (linkedData != null) {
       var elements = linkedData.elementFactory;
-      return _exportNamespace = elements.buildExportNamespace(source.uri);
+      return _exportNamespace = elements.buildExportNamespace(
+        source.uri,
+        exportedReferences,
+      );
     }
 
     return _exportNamespace!;
@@ -3769,21 +3768,6 @@ class LibraryElementImpl extends _ExistingElementImpl
 
   List<ExportElement> get exports_unresolved {
     return _exports;
-  }
-
-  @Deprecated('Support for dart-ext is replaced with FFI')
-  @override
-  bool get hasExtUri => false;
-
-  @Deprecated('Not useful for clients')
-  @override
-  bool get hasLoadLibraryFunction {
-    for (int i = 0; i < units.length; i++) {
-      if (units[i].hasLoadLibraryFunction) {
-        return true;
-      }
-    }
-    return false;
   }
 
   bool get hasPartOfDirective {
@@ -4350,29 +4334,32 @@ class Modifier implements Comparable<Modifier> {
   /// type being referred to is the return type.
   static const Modifier IMPLICIT_TYPE = Modifier('IMPLICIT_TYPE', 16);
 
+  /// Indicates that the method invokes the super method with the same name.
+  static const Modifier INVOKES_SUPER_SELF = Modifier('INVOKES_SUPER_SELF', 17);
+
   /// Indicates that modifier 'lazy' was applied to the element.
-  static const Modifier LATE = Modifier('LATE', 17);
+  static const Modifier LATE = Modifier('LATE', 18);
 
   /// Indicates that a class is a macro builder.
-  static const Modifier MACRO = Modifier('MACRO', 18);
+  static const Modifier MACRO = Modifier('MACRO', 19);
 
   /// Indicates that a class is a mixin application.
-  static const Modifier MIXIN_APPLICATION = Modifier('MIXIN_APPLICATION', 19);
+  static const Modifier MIXIN_APPLICATION = Modifier('MIXIN_APPLICATION', 20);
 
   /// Indicates that the pseudo-modifier 'set' was applied to the element.
-  static const Modifier SETTER = Modifier('SETTER', 20);
+  static const Modifier SETTER = Modifier('SETTER', 21);
 
   /// See [TypeParameterizedElement.isSimplyBounded].
-  static const Modifier SIMPLY_BOUNDED = Modifier('SIMPLY_BOUNDED', 21);
+  static const Modifier SIMPLY_BOUNDED = Modifier('SIMPLY_BOUNDED', 22);
 
   /// Indicates that the modifier 'static' was applied to the element.
-  static const Modifier STATIC = Modifier('STATIC', 22);
+  static const Modifier STATIC = Modifier('STATIC', 23);
 
   /// Indicates that the element does not appear in the source code but was
   /// implicitly created. For example, if a class does not define any
   /// constructors, an implicit zero-argument constructor will be created and it
   /// will be marked as being synthetic.
-  static const Modifier SYNTHETIC = Modifier('SYNTHETIC', 23);
+  static const Modifier SYNTHETIC = Modifier('SYNTHETIC', 24);
 
   static const List<Modifier> values = [
     ABSTRACT,

@@ -924,9 +924,14 @@ class BinaryExpressionImpl extends ExpressionImpl implements BinaryExpression {
   FunctionType? staticInvokeType;
 
   /// Initialize a newly created binary expression.
-  BinaryExpressionImpl(this._leftOperand, this.operator, this._rightOperand) {
-    _becomeParentOf(_leftOperand);
-    _becomeParentOf(_rightOperand);
+  BinaryExpressionImpl({
+    required ExpressionImpl leftOperand,
+    required this.operator,
+    required ExpressionImpl rightOperand,
+  })  : _leftOperand = leftOperand,
+        _rightOperand = rightOperand {
+    _becomeParentOf(leftOperand);
+    _becomeParentOf(rightOperand);
   }
 
   @override
@@ -3122,6 +3127,9 @@ class DefaultFormalParameterImpl extends FormalParameterImpl
   bool get isConst => _parameter.isConst;
 
   @override
+  bool get isExplicitlyTyped => _parameter.isExplicitlyTyped;
+
+  @override
   bool get isFinal => _parameter.isFinal;
 
   @override
@@ -4433,6 +4441,9 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
   bool get isConst => keyword?.keyword == Keyword.CONST;
 
   @override
+  bool get isExplicitlyTyped => _parameters != null || _type != null;
+
+  @override
   bool get isFinal => keyword?.keyword == Keyword.FINAL;
 
   @override
@@ -5627,6 +5638,9 @@ class FunctionTypedFormalParameterImpl extends NormalFormalParameterImpl
 
   @override
   bool get isConst => false;
+
+  @override
+  bool get isExplicitlyTyped => true;
 
   @override
   bool get isFinal => false;
@@ -7902,7 +7916,6 @@ class NamedExpressionImpl extends ExpressionImpl implements NamedExpression {
 ///
 ///    typeName ::=
 ///        [Identifier] typeArguments? '?'?
-/// ignore: deprecated_member_use_from_same_package
 class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   /// The name of the type.
   IdentifierImpl _name;
@@ -9520,6 +9533,9 @@ class SimpleFormalParameterImpl extends NormalFormalParameterImpl
   bool get isConst => keyword?.keyword == Keyword.CONST;
 
   @override
+  bool get isExplicitlyTyped => _type != null;
+
+  @override
   bool get isFinal => keyword?.keyword == Keyword.FINAL;
 
   @override
@@ -10343,6 +10359,9 @@ class SuperFormalParameterImpl extends NormalFormalParameterImpl
 
   @override
   bool get isConst => keyword?.keyword == Keyword.CONST;
+
+  @override
+  bool get isExplicitlyTyped => _parameters != null || _type != null;
 
   @override
   bool get isFinal => keyword?.keyword == Keyword.FINAL;

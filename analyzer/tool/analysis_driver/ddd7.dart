@@ -1,42 +1,38 @@
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
-import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/file_system/overlay_file_system.dart';
-import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/file_system/memory_file_system.dart';
+import 'package:analyzer/src/test_utilities/mock_sdk.dart';
 
 void main() async {
-  final provider = OverlayResourceProvider(PhysicalResourceProvider.INSTANCE);
-  provider.setOverlay(
-    '/foo/bar.dart',
-    content: '''
-class Property {
-  final String? name;
+  final resourceProvider = MemoryResourceProvider();
 
-  const Property([this.name]);
-}
-
-void x() {
-  @Property() int a, b;
-}
-''',
-    modificationStamp: 0,
+  final sdkRoot = resourceProvider.getFolder('/sdk');
+  createMockSdk(
+    resourceProvider: resourceProvider,
+    root: sdkRoot,
   );
 
-  final collection = AnalysisContextCollection(
-      includedPaths: ['/foo'], resourceProvider: provider);
-  final file = await collection.contexts.single.currentSession
-      .getResolvedLibrary('/foo/bar.dart') as ResolvedLibraryResult;
-
-  file.units.single.unit.accept(_Visitor());
+  var file = resourceProvider.newFile('/home/test/lib.dart', r'''
+class A {
+  void foo() {}
 }
+''');
 
-class _Visitor extends RecursiveAstVisitor<void> {
-  @override
-  void visitVariableDeclaration(VariableDeclaration node) {
-    final element = node.declaredElement;
-    if (element != null) {
-      print('${element.name}: ${element.metadata}');
-    }
-  }
+  final collection = AnalysisContextCollection(
+    includedPaths: ['/home'],
+    resourceProvider: resourceProvider,
+    sdkPath: sdkRoot.path,
+  );
+
+  final analysisContext = collection.contextFor(file.path);
+  final analysisSession = analysisContext.currentSession;
+
+  final unitElementResult = await analysisSession.getUnitElement(file.path);
+  unitElementResult as UnitElementResult;
+
+  var unitElement = unitElementResult.element;
+  var libraryElement = unitElement.enclosingElement;
+  var A = unitElement.classes[0];
+  print(A.lookUpMethod('foo', libraryElement)!.nameOffset);
+  print(A.thisType.lookUpMethod2('foo', libraryElement)!.nameOffset);
 }

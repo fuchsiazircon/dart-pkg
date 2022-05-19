@@ -1,3 +1,8 @@
+## 1.0.1
+
+* Switch to using `package:lints`.
+* Populate the pubspec `repository` field.
+
 ## 1.0.0
 
 * Stable null safety release.

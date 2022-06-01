@@ -705,7 +705,7 @@
       "rootUri": "./webview_flutter_platform_interface/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.17",
       "name": "webview_flutter_wkwebview",
       "packageUri": "lib/",
       "rootUri": "./webview_flutter_wkwebview/"

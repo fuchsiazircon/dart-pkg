@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show File;
 import 'dart:typed_data';
 import 'dart:ui' show Picture;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart' show AssetBundle;
 import 'package:flutter/widgets.dart';
 
 import 'parser.dart';
 import 'src/picture_provider.dart';
 import 'src/picture_stream.dart';
 import 'src/render_picture.dart';
-import 'src/unbounded_color_filtered.dart';
+import 'src/svg/default_theme.dart';
+import 'src/svg/theme.dart';
+import 'src/utilities/file.dart';
 import 'src/vector_drawable.dart';
 
 /// Instance for [Svg]'s utility methods, which can produce a [DrawableRoot]
@@ -43,14 +43,18 @@ class Svg {
   ///
   /// The `colorFilter` property will be applied to any [Paint] objects used during drawing.
   ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
+  ///
   /// The [key] will be used for debugging purposes.
   Future<PictureInfo> svgPictureDecoder(
     Uint8List raw,
     bool allowDrawingOutsideOfViewBox,
     ColorFilter? colorFilter,
-    String key,
-  ) async {
-    final DrawableRoot svgRoot = await fromSvgBytes(raw, key);
+    String key, {
+    SvgTheme theme = const SvgTheme(),
+  }) async {
+    final DrawableRoot svgRoot = await fromSvgBytes(raw, key, theme: theme);
     final Picture pic = svgRoot.toPicture(
       clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
       colorFilter: colorFilter,
@@ -59,6 +63,7 @@ class Svg {
       picture: pic,
       viewport: svgRoot.viewport.viewBoxRect,
       size: svgRoot.viewport.size,
+      compatibilityTester: svgRoot.compatibilityTester,
     );
   }
 
@@ -71,34 +76,46 @@ class Svg {
   ///
   /// The `colorFilter` property will be applied to any [Paint] objects used during drawing.
   ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
+  ///
   /// The [key] will be used for debugging purposes.
   Future<PictureInfo> svgPictureStringDecoder(
-      String raw,
-      bool allowDrawingOutsideOfViewBox,
-      ColorFilter? colorFilter,
-      String key) async {
-    final DrawableRoot svg = await fromSvgString(raw, key);
+    String raw,
+    bool allowDrawingOutsideOfViewBox,
+    ColorFilter? colorFilter,
+    String key, {
+    SvgTheme theme = const SvgTheme(),
+  }) async {
+    final DrawableRoot svgRoot = await fromSvgString(raw, key, theme: theme);
+    final Picture pic = svgRoot.toPicture(
+      clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
+      colorFilter: colorFilter,
+      size: svgRoot.viewport.viewBox,
+    );
     return PictureInfo(
-      picture: svg.toPicture(
-        clipToViewBox: allowDrawingOutsideOfViewBox == true ? false : true,
-        colorFilter: colorFilter,
-        size: svg.viewport.viewBox,
-      ),
-      viewport: svg.viewport.viewBoxRect,
-      size: svg.viewport.size,
+      picture: pic,
+      viewport: svgRoot.viewport.viewBoxRect,
+      size: svgRoot.viewport.size,
+      compatibilityTester: svgRoot.compatibilityTester,
     );
   }
 
-  /// Produces a [Drawableroot] from a [Uint8List] of SVG byte data (assumes UTF8 encoding).
+  /// Produces a [Drawableroot] from a [Uint8List] of SVG byte data (assumes
+  /// UTF8 encoding).
   ///
-  /// The [key] will be used for debugging purposes.
-  Future<DrawableRoot> fromSvgBytes(Uint8List raw, String key) async {
+  /// The `key` will be used for debugging purposes.
+  Future<DrawableRoot> fromSvgBytes(
+    Uint8List raw,
+    String key, {
+    SvgTheme theme = const SvgTheme(),
+  }) async {
     // TODO(dnfield): do utf decoding in another thread?
     // Might just have to live with potentially slow(ish) decoding, this is causing errors.
     // See: https://github.com/dart-lang/sdk/issues/31954
     // See: https://github.com/flutter/flutter/blob/bf3bd7667f07709d0b817ebfcb6972782cfef637/packages/flutter/lib/src/services/asset_bundle.dart#L66
     // if (raw.lengthInBytes < 20 * 1024) {
-    return fromSvgString(utf8.decode(raw), key);
+    return fromSvgString(utf8.decode(raw), key, theme: theme);
     // } else {
     //   final String str =
     //       await compute(_utf8Decode, raw, debugLabel: 'UTF8 decode for SVG');
@@ -113,9 +130,13 @@ class Svg {
   /// Creates a [DrawableRoot] from a string of SVG data.
   ///
   /// The `key` is used for debugging purposes.
-  Future<DrawableRoot> fromSvgString(String rawSvg, String key) async {
+  Future<DrawableRoot> fromSvgString(
+    String rawSvg,
+    String key, {
+    SvgTheme theme = const SvgTheme(),
+  }) async {
     final SvgParser parser = SvgParser();
-    return await parser.parse(rawSvg, key: key);
+    return await parser.parse(rawSvg, theme: theme, key: key);
   }
 }
 
@@ -217,11 +238,12 @@ class SvgPicture extends StatefulWidget {
     this.matchTextDirection = false,
     this.allowDrawingOutsideViewBox = false,
     this.placeholderBuilder,
+    this.colorFilter,
     this.semanticsLabel,
     this.excludeFromSemantics = false,
     this.clipBehavior = Clip.hardEdge,
-    this.colorFilter,
     this.cacheColorFilter = false,
+    this.theme,
   }) : super(key: key);
 
   /// Instantiates a widget that renders an SVG picture from an [AssetBundle].
@@ -249,6 +271,9 @@ class SvgPicture extends StatefulWidget {
   ///
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
+  ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
   ///
   /// ## Assets in packages
   ///
@@ -319,10 +344,11 @@ class SvgPicture extends StatefulWidget {
     this.excludeFromSemantics = false,
     this.clipBehavior = Clip.hardEdge,
     this.cacheColorFilter = false,
+    this.theme,
   })  : pictureProvider = ExactAssetPicture(
           allowDrawingOutsideViewBox == true
-              ? svgStringDecoderOutsideViewBox
-              : svgStringDecoder,
+              ? svgStringDecoderOutsideViewBoxBuilder
+              : svgStringDecoderBuilder,
           assetName,
           bundle: bundle,
           package: package,
@@ -356,6 +382,9 @@ class SvgPicture extends StatefulWidget {
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
   ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
+  ///
   /// All network images are cached regardless of HTTP headers.
   ///
   /// An optional `headers` argument can be used to send custom HTTP headers
@@ -379,10 +408,11 @@ class SvgPicture extends StatefulWidget {
     this.excludeFromSemantics = false,
     this.clipBehavior = Clip.hardEdge,
     this.cacheColorFilter = false,
+    this.theme,
   })  : pictureProvider = NetworkPicture(
           allowDrawingOutsideViewBox == true
-              ? svgByteDecoderOutsideViewBox
-              : svgByteDecoder,
+              ? svgByteDecoderOutsideViewBoxBuilder
+              : svgByteDecoderBuilder,
           url,
           headers: headers,
           colorFilter: svg.cacheColorFilterOverride ?? cacheColorFilter
@@ -415,6 +445,9 @@ class SvgPicture extends StatefulWidget {
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
   ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
+  ///
   /// On Android, this may require the
   /// `android.permission.READ_EXTERNAL_STORAGE` permission.
   ///
@@ -435,10 +468,11 @@ class SvgPicture extends StatefulWidget {
     this.excludeFromSemantics = false,
     this.clipBehavior = Clip.hardEdge,
     this.cacheColorFilter = false,
+    this.theme,
   })  : pictureProvider = FilePicture(
           allowDrawingOutsideViewBox == true
-              ? svgByteDecoderOutsideViewBox
-              : svgByteDecoder,
+              ? svgByteDecoderOutsideViewBoxBuilder
+              : svgByteDecoderBuilder,
           file,
           colorFilter: svg.cacheColorFilterOverride ?? cacheColorFilter
               ? _getColorFilter(color, colorBlendMode)
@@ -470,6 +504,9 @@ class SvgPicture extends StatefulWidget {
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
   ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
+  ///
   /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
   SvgPicture.memory(
     Uint8List bytes, {
@@ -487,10 +524,11 @@ class SvgPicture extends StatefulWidget {
     this.excludeFromSemantics = false,
     this.clipBehavior = Clip.hardEdge,
     this.cacheColorFilter = false,
+    this.theme,
   })  : pictureProvider = MemoryPicture(
           allowDrawingOutsideViewBox == true
-              ? svgByteDecoderOutsideViewBox
-              : svgByteDecoder,
+              ? svgByteDecoderOutsideViewBoxBuilder
+              : svgByteDecoderBuilder,
           bytes,
           colorFilter: svg.cacheColorFilterOverride ?? cacheColorFilter
               ? _getColorFilter(color, colorBlendMode)
@@ -522,9 +560,12 @@ class SvgPicture extends StatefulWidget {
   /// The `color` and `colorBlendMode` arguments, if specified, will be used to set a
   /// [ColorFilter] on any [Paint]s created for this drawing.
   ///
+  /// The `theme` argument, if provided, will override the default theme
+  /// used when parsing SVG elements.
+  ///
   /// If [excludeFromSemantics] is true, then [semanticLabel] will be ignored.
   SvgPicture.string(
-    String bytes, {
+    String string, {
     Key? key,
     this.width,
     this.height,
@@ -539,11 +580,12 @@ class SvgPicture extends StatefulWidget {
     this.excludeFromSemantics = false,
     this.clipBehavior = Clip.hardEdge,
     this.cacheColorFilter = false,
+    this.theme,
   })  : pictureProvider = StringPicture(
           allowDrawingOutsideViewBox == true
-              ? svgStringDecoderOutsideViewBox
-              : svgStringDecoder,
-          bytes,
+              ? svgStringDecoderOutsideViewBoxBuilder
+              : svgStringDecoderBuilder,
+          string,
           colorFilter: svg.cacheColorFilterOverride ?? cacheColorFilter
               ? _getColorFilter(color, colorBlendMode)
               : null,
@@ -559,25 +601,52 @@ class SvgPicture extends StatefulWidget {
   static ColorFilter? _getColorFilter(Color? color, BlendMode colorBlendMode) =>
       color == null ? null : ColorFilter.mode(color, colorBlendMode);
 
-  /// A [PictureInfoDecoder] for [Uint8List]s that will clip to the viewBox.
-  static final PictureInfoDecoder<Uint8List> svgByteDecoder =
-      (Uint8List bytes, ColorFilter? colorFilter, String key) =>
-          svg.svgPictureDecoder(bytes, false, colorFilter, key);
+  /// A [PictureInfoDecoderBuilder] for [Uint8List]s that will clip to the viewBox.
+  static final PictureInfoDecoderBuilder<Uint8List> svgByteDecoderBuilder =
+      (SvgTheme theme) =>
+          (Uint8List bytes, ColorFilter? colorFilter, String key) =>
+              svg.svgPictureDecoder(
+                bytes,
+                false,
+                colorFilter,
+                key,
+                theme: theme,
+              );
 
-  /// A [PictureInfoDecoder] for strings that will clip to the viewBox.
-  static final PictureInfoDecoder<String> svgStringDecoder =
-      (String data, ColorFilter? colorFilter, String key) =>
-          svg.svgPictureStringDecoder(data, false, colorFilter, key);
+  /// A [PictureInfoDecoderBuilder] for strings that will clip to the viewBox.
+  static final PictureInfoDecoderBuilder<String> svgStringDecoderBuilder =
+      (SvgTheme theme) => (String data, ColorFilter? colorFilter, String key) =>
+          svg.svgPictureStringDecoder(
+            data,
+            false,
+            colorFilter,
+            key,
+            theme: theme,
+          );
 
-  /// A [PictureInfoDecoder] for [Uint8List]s that will not clip to the viewBox.
-  static final PictureInfoDecoder<Uint8List> svgByteDecoderOutsideViewBox =
-      (Uint8List bytes, ColorFilter? colorFilter, String key) =>
-          svg.svgPictureDecoder(bytes, true, colorFilter, key);
+  /// A [PictureInfoDecoderBuilder] for [Uint8List]s that will not clip to the viewBox.
+  static final PictureInfoDecoderBuilder<Uint8List>
+      svgByteDecoderOutsideViewBoxBuilder = (SvgTheme theme) =>
+          (Uint8List bytes, ColorFilter? colorFilter, String key) =>
+              svg.svgPictureDecoder(
+                bytes,
+                true,
+                colorFilter,
+                key,
+                theme: theme,
+              );
 
-  /// A [PictureInfoDecoder] for [String]s that will not clip to the viewBox.
-  static final PictureInfoDecoder<String> svgStringDecoderOutsideViewBox =
-      (String data, ColorFilter? colorFilter, String key) =>
-          svg.svgPictureStringDecoder(data, true, colorFilter, key);
+  /// A [PictureInfoDecoderBuilder] for [String]s that will not clip to the viewBox.
+  static final PictureInfoDecoderBuilder<String>
+      svgStringDecoderOutsideViewBoxBuilder = (SvgTheme theme) =>
+          (String data, ColorFilter? colorFilter, String key) =>
+              svg.svgPictureStringDecoder(
+                data,
+                true,
+                colorFilter,
+                key,
+                theme: theme,
+              );
 
   /// If specified, the width to use for the SVG.  If unspecified, the SVG
   /// will take the width of its parent.
@@ -663,24 +732,24 @@ class SvgPicture extends StatefulWidget {
   /// This defaults to false and must not be null.
   final bool cacheColorFilter;
 
+  /// The theme used when parsing SVG elements.
+  final SvgTheme? theme;
+
   @override
   State<SvgPicture> createState() => _SvgPictureState();
 }
 
 class _SvgPictureState extends State<SvgPicture> {
   PictureInfo? _picture;
+  PictureHandle? _handle;
   PictureStream? _pictureStream;
   bool _isListeningToStream = false;
 
   @override
   void didChangeDependencies() {
+    _updatePictureProvider();
     _resolveImage();
-
-    if (TickerMode.of(context)) {
-      _listenToStream();
-    } else {
-      _stopListeningToStream();
-    }
+    _listenToStream();
     super.didChangeDependencies();
   }
 
@@ -688,14 +757,49 @@ class _SvgPictureState extends State<SvgPicture> {
   void didUpdateWidget(SvgPicture oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.pictureProvider != oldWidget.pictureProvider) {
+      _updatePictureProvider();
       _resolveImage();
     }
   }
 
   @override
   void reassemble() {
+    _updatePictureProvider();
     _resolveImage(); // in case the image cache was flushed
     super.reassemble();
+  }
+
+  /// Updates the `currentColor` of the picture provider based on
+  /// either the widget's [SvgTheme] or an inherited [DefaultSvgTheme].
+  ///
+  /// Updates the `fontSize` of the picture provider based on
+  /// either the widget's [SvgTheme], an inherited [DefaultSvgTheme]
+  /// or an inherited [DefaultTextStyle]. If the property does not exist,
+  /// then the font size defaults to 14.
+  void _updatePictureProvider() {
+    final SvgTheme? defaultSvgTheme = DefaultSvgTheme.of(context)?.theme;
+    final TextStyle defaultTextStyle = DefaultTextStyle.of(context).style;
+
+    final Color? currentColor =
+        widget.theme?.currentColor ?? defaultSvgTheme?.currentColor;
+
+    final double fontSize = widget.theme?.fontSize ??
+        defaultSvgTheme?.fontSize ??
+        defaultTextStyle.fontSize ??
+        // Fallback to the default font size if a font size is missing in DefaultTextStyle.
+        // See: https://api.flutter.dev/flutter/painting/TextStyle/fontSize.html
+        14.0;
+
+    final double xHeight = widget.theme?.xHeight ??
+        defaultSvgTheme?.xHeight ??
+        // Fallback to the font size divided by 2.
+        fontSize / 2;
+
+    widget.pictureProvider.theme = SvgTheme(
+      currentColor: currentColor,
+      fontSize: fontSize,
+      xHeight: xHeight,
+    );
   }
 
   void _resolveImage() {
@@ -707,6 +811,8 @@ class _SvgPictureState extends State<SvgPicture> {
 
   void _handleImageChanged(PictureInfo? imageInfo, bool synchronousCall) {
     setState(() {
+      _handle?.dispose();
+      _handle = imageInfo?.createHandle();
       _picture = imageInfo;
     });
   }
@@ -719,8 +825,9 @@ class _SvgPictureState extends State<SvgPicture> {
       return;
     }
 
-    if (_isListeningToStream)
+    if (_isListeningToStream) {
       _pictureStream!.removeListener(_handleImageChanged);
+    }
 
     _pictureStream = newStream;
     if (_isListeningToStream) {
@@ -748,36 +855,14 @@ class _SvgPictureState extends State<SvgPicture> {
   void dispose() {
     assert(_pictureStream != null);
     _stopListeningToStream();
+    _handle?.dispose();
+    _handle = null;
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    Widget _maybeWrapWithSemantics(Widget child) {
-      if (widget.excludeFromSemantics) {
-        return child;
-      }
-      return Semantics(
-        container: widget.semanticsLabel != null,
-        image: true,
-        label: widget.semanticsLabel == null ? '' : widget.semanticsLabel,
-        child: child,
-      );
-    }
-
-    Widget _maybeWrapColorFilter(Widget child) {
-      // The color filter is already applied by the provider, or there is no
-      // color filter to apply at all.
-      if (widget.pictureProvider.colorFilter != null ||
-          widget.colorFilter == null) {
-        return child;
-      }
-      return UnboundedColorFiltered(
-        colorFilter: widget.colorFilter,
-        child: child,
-      );
-    }
-
+    late Widget child;
     if (_picture != null) {
       final Rect viewport = Offset.zero & _picture!.viewport.size;
 
@@ -792,34 +877,45 @@ class _SvgPictureState extends State<SvgPicture> {
         height = width / viewport.width * viewport.height;
       }
 
-      return _maybeWrapWithSemantics(
-        _maybeWrapColorFilter(
-          SizedBox(
-            width: width,
-            height: height,
-            child: FittedBox(
-              fit: widget.fit,
-              alignment: widget.alignment,
-              clipBehavior: widget.clipBehavior,
-              child: SizedBox.fromSize(
-                size: viewport.size,
-                child: RawPicture(
-                  _picture,
-                  matchTextDirection: widget.matchTextDirection,
-                  allowDrawingOutsideViewBox: widget.allowDrawingOutsideViewBox,
-                ),
-              ),
+      child = SizedBox(
+        width: width,
+        height: height,
+        child: FittedBox(
+          fit: widget.fit,
+          alignment: widget.alignment,
+          clipBehavior: widget.clipBehavior,
+          child: SizedBox.fromSize(
+            size: viewport.size,
+            child: RawPicture(
+              _picture,
+              matchTextDirection: widget.matchTextDirection,
+              allowDrawingOutsideViewBox: widget.allowDrawingOutsideViewBox,
             ),
           ),
         ),
       );
-    }
 
-    return _maybeWrapWithSemantics(
-      widget.placeholderBuilder == null
+      if (widget.pictureProvider.colorFilter == null &&
+          widget.colorFilter != null) {
+        child = ColorFiltered(
+          colorFilter: widget.colorFilter!,
+          child: child,
+        );
+      }
+    } else {
+      child = widget.placeholderBuilder == null
           ? _getDefaultPlaceholder(context, widget.width, widget.height)
-          : widget.placeholderBuilder!(context),
-    );
+          : widget.placeholderBuilder!(context);
+    }
+    if (!widget.excludeFromSemantics) {
+      child = Semantics(
+        container: widget.semanticsLabel != null,
+        image: true,
+        label: widget.semanticsLabel == null ? '' : widget.semanticsLabel,
+        child: child,
+      );
+    }
+    return child;
   }
 
   Widget _getDefaultPlaceholder(

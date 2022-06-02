@@ -1,5 +1,3 @@
-import 'dart:collection';
-
 import 'entities/entity_mapping.dart';
 import 'nodes/attribute.dart';
 import 'nodes/cdata.dart';
@@ -14,7 +12,6 @@ import 'nodes/node.dart';
 import 'nodes/processing.dart';
 import 'nodes/text.dart';
 import 'utils/attribute_type.dart';
-import 'utils/exceptions.dart';
 import 'utils/name.dart';
 import 'utils/namespace.dart' as ns;
 
@@ -39,7 +36,7 @@ class XmlBuilder {
   final bool optimizeNamespaces;
 
   /// The current node stack of this builder.
-  final Queue<NodeBuilder> _stack = ListQueue();
+  final List<NodeBuilder> _stack = [];
 
   /// Adds a [XmlText] node with the provided [text].
   ///
@@ -151,34 +148,39 @@ class XmlBuilder {
   ///              ..element('break');
   ///     });
   ///
-  void element(String name,
-      {String? namespace,
-      Map<String, String?> namespaces = const {},
-      Map<String, String> attributes = const {},
-      bool isSelfClosing = true,
-      Object? nest}) {
+  void element(
+    String name, {
+    String? namespace,
+    Map<String, String?> namespaces = const {},
+    Map<String, String> attributes = const {},
+    bool isSelfClosing = true,
+    Object? nest,
+  }) {
     final element = NodeBuilder();
-    _stack.addLast(element);
-    namespaces.forEach(this.namespace);
-    attributes.forEach(attribute);
-    if (nest != null) {
-      _insert(nest);
+    _stack.add(element);
+    try {
+      namespaces.forEach(this.namespace);
+      attributes.forEach(attribute);
+      if (nest != null) {
+        _insert(nest);
+      }
+      element.name = _buildName(name, namespace);
+      element.isSelfClosing = isSelfClosing;
+      if (optimizeNamespaces) {
+        // Remove unused namespaces: The reason we first add them and then remove
+        // them again is to keep the order in which they have been added.
+        element.namespaces.forEach((uri, meta) {
+          if (!meta.used) {
+            final name = meta.name;
+            final attribute = element.attributes
+                .firstWhere((attribute) => attribute.name == name);
+            element.attributes.remove(attribute);
+          }
+        });
+      }
+    } finally {
+      _stack.removeLast();
     }
-    element.name = _buildName(name, namespace);
-    element.isSelfClosing = isSelfClosing;
-    if (optimizeNamespaces) {
-      // Remove unused namespaces: The reason we first add them and then remove
-      // them again is to keep the order in which they have been added.
-      element.namespaces.forEach((uri, meta) {
-        if (!meta.used) {
-          final name = meta.name;
-          final attribute = element.attributes
-              .firstWhere((attribute) => attribute.name == name);
-          element.attributes.remove(attribute);
-        }
-      });
-    }
-    _stack.removeLast();
     _stack.last.children.add(element.buildElement());
   }
 
@@ -242,11 +244,6 @@ class XmlBuilder {
     _stack.last.namespaces[uri] = meta;
   }
 
-  /// Builds and returns the resulting [XmlNode]; resets the builder to its
-  /// initial empty state.
-  @Deprecated('Use buildDocument() or buildFragment() instead')
-  XmlNode build() => buildDocument();
-
   /// Builds and returns the resulting [XmlDocument]; resets the builder to its
   /// initial empty state.
   XmlDocument buildDocument() => _build((builder) => builder.buildDocument());
@@ -273,7 +270,7 @@ class XmlBuilder {
     _stack.clear();
     final node = NodeBuilder();
     node.namespaces[ns.xmlUri] = NamespaceData.xmlData;
-    _stack.addLast(node);
+    _stack.add(node);
   }
 
   // Internal method to build a name.

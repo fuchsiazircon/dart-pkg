@@ -9,7 +9,7 @@
       "rootUri": "./_fe_analyzer_shared/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.15",
       "name": "analyzer",
       "packageUri": "lib/",
       "rootUri": "./analyzer/"
@@ -190,6 +190,12 @@
     },
     {
       "languageVersion": "2.12",
+      "name": "file_testing",
+      "packageUri": "lib/",
+      "rootUri": "./file_testing/"
+    },
+    {
+      "languageVersion": "2.12",
       "name": "fixnum",
       "packageUri": "lib/",
       "rootUri": "./fixnum/"
@@ -213,7 +219,7 @@
       "rootUri": "./flutter_staggered_grid_view/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "flutter_svg",
       "packageUri": "lib/",
       "rootUri": "./flutter_svg/"
@@ -285,7 +291,7 @@
       "rootUri": "./http_parser/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.15",
       "name": "image",
       "packageUri": "lib/",
       "rootUri": "./image/"

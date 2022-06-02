@@ -1,3 +1,11 @@
+## 4.1.0
+* Deprecated `ParameterElement.isNotOptional`, use `isRequired` instead.
+* Deprecated `ResourceProviderMixin.newFile2`, use `newFile` instead.
+* Deprecated `ResourceProviderMixin.newAnalysisOptionsYamlFile2`, use `newAnalysisOptionsYamlFile` instead.
+* Deprecated `DartType.resolveToBound`, use `TypeSystem.resolveToBound` instead.
+* Deprecated `LibraryElement.getImportsWithPrefix`, use `PrefixElement.imports` instead.
+* Fix for `AnalysisSession.getFile()` to return updated content after `applyPendingFileChanges`.
+
 ## 4.0.0
 * Removed deprecated `UriKind` and `Source.uriKind`.
 * Removed deprecated `LibraryElement.hasExtUri`.

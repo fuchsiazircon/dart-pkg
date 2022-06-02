@@ -1,10 +1,11 @@
 import 'package:petitparser/petitparser.dart';
 
 import '../xml/entities/entity_mapping.dart';
-import '../xml/production.dart';
 import '../xml/utils/attribute_type.dart';
 import '../xml/utils/cache.dart';
+import '../xml/utils/character_data_parser.dart';
 import '../xml/utils/token.dart';
+import 'event.dart';
 import 'events/cdata.dart';
 import 'events/comment.dart';
 import 'events/declaration.dart';
@@ -15,79 +16,158 @@ import 'events/start_element.dart';
 import 'events/text.dart';
 import 'utils/event_attribute.dart';
 
-// ignore: deprecated_member_use_from_same_package
-class XmlEventDefinition extends XmlProductionDefinition {
-  XmlEventDefinition(XmlEntityMapping entityMapping) : super(entityMapping);
+class XmlEventParser {
+  const XmlEventParser(this.entityMapping);
 
-  @override
-  Parser start() => ref0(characterData)
-      .or(ref0(startElement))
-      .or(ref0(endElement))
-      .or(ref0(comment))
-      .or(ref0(cdata))
-      .or(ref0(declaration))
-      .or(ref0(processing))
-      .or(ref0(doctype));
+  final XmlEntityMapping entityMapping;
 
-  @override
-  Parser characterData() =>
-      super.characterData().map((each) => XmlTextEvent(each));
+  Parser<XmlEvent> build() => resolve<XmlEvent>(ref0(event));
 
-  Parser startElement() => XmlToken.openElement
-      .toParser()
-      .seq(ref0(qualified))
-      .seq(ref0(attributes))
-      .seq(ref0(spaceOptional))
-      .seq(XmlToken.closeElement
-          .toParser()
-          .or(XmlToken.closeEndElement.toParser()))
-      .map((each) => XmlStartElementEvent(
-          each[1],
-          (each[2] as List).cast<XmlEventAttribute>(),
+  Parser<XmlEvent> event() => [
+        ref0(characterData),
+        ref0(startElement),
+        ref0(endElement),
+        ref0(comment),
+        ref0(cdata),
+        ref0(declaration),
+        ref0(processing),
+        ref0(doctype),
+      ].toChoiceParser(failureJoiner: selectFarthest);
+
+  // Events
+
+  Parser<XmlTextEvent> characterData() =>
+      XmlCharacterDataParser(XmlToken.openElement, 1)
+          .map((each) => XmlRawTextEvent(each, entityMapping));
+
+  Parser<XmlStartElementEvent> startElement() => [
+        XmlToken.openElement.toParser(),
+        ref0(nameToken),
+        ref0(attributes),
+        ref0(spaceOptional),
+        [
+          XmlToken.closeElement.toParser(),
+          XmlToken.closeEndElement.toParser(),
+        ].toChoiceParser(failureJoiner: selectFirst),
+      ].toSequenceParser().map((each) => XmlStartElementEvent(
+          each[1] as String,
+          each[2] as List<XmlEventAttribute>,
           each[4] == XmlToken.closeEndElement));
 
-  @override
-  Parser attribute() =>
-      super.attribute().castList<dynamic>().map((each) => XmlEventAttribute(
-          each[0] as String,
-          (each[4] as List)[1],
-          (each[4] as List)[0] == '"'
-              ? XmlAttributeType.DOUBLE_QUOTE
-              : XmlAttributeType.SINGLE_QUOTE));
+  Parser<List<XmlEventAttribute>> attributes() => ref0(attribute).star();
 
-  Parser endElement() => XmlToken.openEndElement
-      .toParser()
-      .seq(ref0(qualified))
-      .seq(ref0(spaceOptional))
-      .seq(XmlToken.closeElement.toParser())
-      .map((each) => XmlEndElementEvent(each[1]));
+  Parser<XmlEventAttribute> attribute() => [
+        ref0(space),
+        ref0(nameToken),
+        ref0(spaceOptional),
+        XmlToken.equals.toParser(),
+        ref0(spaceOptional),
+        ref0(attributeValue),
+      ].toSequenceParser().map((each) {
+        final attributeValue = each[5] as List<String>;
+        return XmlEventAttribute(
+            each[1] as String,
+            entityMapping.decode(attributeValue[1]),
+            attributeValue[0] == '"'
+                ? XmlAttributeType.DOUBLE_QUOTE
+                : XmlAttributeType.SINGLE_QUOTE);
+      });
 
-  @override
-  Parser comment() => super
-      .comment()
-      .castList<dynamic>()
-      .map((each) => XmlCommentEvent(each[1]));
+  Parser<List<String>> attributeValue() => [
+        ref0(attributeValueDouble),
+        ref0(attributeValueSingle),
+      ].toChoiceParser();
 
-  @override
-  Parser cdata() =>
-      super.cdata().castList<dynamic>().map((each) => XmlCDATAEvent(each[1]));
+  Parser<List<String>> attributeValueDouble() => [
+        XmlToken.doubleQuote.toParser(),
+        XmlCharacterDataParser(XmlToken.doubleQuote, 0),
+        XmlToken.doubleQuote.toParser(),
+      ].toSequenceParser();
 
-  @override
-  Parser declaration() => super.declaration().castList<dynamic>().map((each) =>
-      XmlDeclarationEvent((each[1] as List).cast<XmlEventAttribute>()));
+  Parser<List<String>> attributeValueSingle() => [
+        XmlToken.singleQuote.toParser(),
+        XmlCharacterDataParser(XmlToken.singleQuote, 0),
+        XmlToken.singleQuote.toParser(),
+      ].toSequenceParser();
 
-  @override
-  Parser processing() => super
-      .processing()
-      .castList<dynamic>()
-      .map((each) => XmlProcessingEvent(each[1], each[2]));
+  Parser<XmlEndElementEvent> endElement() => [
+        XmlToken.openEndElement.toParser(),
+        ref0(nameToken),
+        ref0(spaceOptional),
+        XmlToken.closeElement.toParser(),
+      ].toSequenceParser().map((each) => XmlEndElementEvent(each[1]));
 
-  @override
-  Parser doctype() => super
-      .doctype()
-      .castList<dynamic>()
-      .map((each) => XmlDoctypeEvent(each[2]));
+  Parser<XmlCommentEvent> comment() => [
+        XmlToken.openComment.toParser(),
+        any()
+            .starLazy(XmlToken.closeComment.toParser())
+            .flatten('"${XmlToken.closeComment}" expected'),
+        XmlToken.closeComment.toParser(),
+      ].toSequenceParser().map((each) => XmlCommentEvent(each[1]));
+
+  Parser<XmlCDATAEvent> cdata() => [
+        XmlToken.openCDATA.toParser(),
+        any()
+            .starLazy(XmlToken.closeCDATA.toParser())
+            .flatten('"${XmlToken.closeCDATA}" expected'),
+        XmlToken.closeCDATA.toParser(),
+      ].toSequenceParser().map((each) => XmlCDATAEvent(each[1]));
+
+  Parser<XmlDeclarationEvent> declaration() => [
+        XmlToken.openDeclaration.toParser(),
+        ref0(attributes),
+        ref0(spaceOptional),
+        XmlToken.closeDeclaration.toParser(),
+      ].toSequenceParser().map(
+          (each) => XmlDeclarationEvent(each[1] as List<XmlEventAttribute>));
+
+  Parser<XmlProcessingEvent> processing() => [
+        XmlToken.openProcessing.toParser(),
+        ref0(nameToken),
+        [
+          ref0(space),
+          any()
+              .starLazy(XmlToken.closeProcessing.toParser())
+              .flatten('"${XmlToken.closeProcessing}" expected'),
+        ].toSequenceParser().pick(1).optionalWith(''),
+        XmlToken.closeProcessing.toParser(),
+      ].toSequenceParser().map((each) => XmlProcessingEvent(each[1], each[2]));
+
+  Parser<XmlDoctypeEvent> doctype() => [
+        XmlToken.openDoctype.toParser(),
+        ref0(space),
+        [
+          ref0(nameToken),
+          ref0(attributeValue),
+          [
+            XmlToken.openDoctypeBlock.toParser(),
+            any().starLazy(XmlToken.closeDoctypeBlock.toParser()),
+            XmlToken.closeDoctypeBlock.toParser(),
+          ].toSequenceParser(),
+        ]
+            .toChoiceParser()
+            .separatedBy(ref0(spaceOptional))
+            .flatten('"{XmlToken.closeDoctype}" expected'),
+        ref0(spaceOptional),
+        XmlToken.closeDoctype.toParser(),
+      ].toSequenceParser().map((each) => XmlDoctypeEvent(each[2]));
+
+  // Tokens
+
+  Parser<String> space() => whitespace().plus().flatten('whitespace expected');
+
+  Parser<String> spaceOptional() =>
+      whitespace().star().flatten('whitespace expected');
+
+  Parser<String> nameToken() => [
+        ref0(nameStartChar),
+        ref0(nameChar).star(),
+      ].toSequenceParser().flatten('name expected');
+
+  Parser<String> nameStartChar() => pattern(XmlToken.nameStartChars);
+
+  Parser<String> nameChar() => pattern(XmlToken.nameChars);
 }
 
-final XmlCache<XmlEntityMapping, Parser> eventParserCache =
-    XmlCache((entityMapping) => XmlEventDefinition(entityMapping).build(), 5);
+final XmlCache<XmlEntityMapping, Parser<XmlEvent>> eventParserCache =
+    XmlCache((entityMapping) => XmlEventParser(entityMapping).build(), 5);

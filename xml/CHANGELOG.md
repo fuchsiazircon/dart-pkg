@@ -1,8 +1,27 @@
 # Changelog
 
+## 6.0.0 
+
+* Significantly improve parsing performance between 10 and 30%.
+* Improved error handling to include more information, such as tag names and location in the parsed source.
+* Use the pull-based parser for all underlying parsing operations:
+  * Reduce size of library by removing duplicated parsing and validation functionality.
+  * Fix entity decoding if the entity spawns multiple chunks.
+* Cleanup dynamic calls and type declarations:
+  * Avoid all dynamic calls across the library (thanks to https://github.com/srawlins).
+  * Remove deprecated `XmlTransformer` as it requires dynamic calls in the `XmlVisitor`.
+  * Cleanup the dynamic typing of `XmlVisitor`.
+* `XmlBuilder` keeps keeps correct nesting, even in case of exceptions.
+* Remove deprecated code:
+  * `parse(String input)`: use `XmlDocument.parse(String input)` or `XmlDocumentFragment.parse(String input)` instead.
+  * `XmlBuilder.build()`: use `XmlBuilder.buildDocument()` or `XmlBuilder.buildFragment()` instead.
+  * `XmlProductionDefinition`, `XmlGrammarDefinition`, and `XmlParserDefinition`.
+  * `XmlNormalizer.defaultInstance`: use `const XmlNormalizer()` instead.  
+
 ## 5.4.0
 
 * Dart 2.16 requirement.
+* Update to PetitParser 5.0.
 * Escape control characters (thanks to https://github.com/rspilker).
 * Add a predicate to pretty printer to insert a space character before self-closing elements (thanks to https://github.com/rspilker).
 * Add predicates to normalizer to trim leading and trailing whitespaces, as well as collapse consecutive whitespaces.

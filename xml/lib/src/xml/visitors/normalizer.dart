@@ -3,8 +3,8 @@ import '../nodes/document_fragment.dart';
 import '../nodes/element.dart';
 import '../nodes/node.dart';
 import '../nodes/text.dart';
+import '../utils/functions.dart';
 import '../utils/node_type.dart';
-import '../utils/predicate.dart';
 import 'visitor.dart';
 
 extension XmlNormalizerExtension on XmlNode {
@@ -28,9 +28,6 @@ extension XmlNormalizerExtension on XmlNode {
 /// Normalizes a node tree in-place.
 class XmlNormalizer with XmlVisitor {
   const XmlNormalizer({this.trimWhitespace, this.collapseWhitespace});
-
-  @Deprecated('Use `const XmlNormalizer()`.')
-  static const XmlNormalizer defaultInstance = XmlNormalizer();
 
   final Predicate<XmlText>? trimWhitespace;
   final Predicate<XmlText>? collapseWhitespace;

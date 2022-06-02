@@ -10,13 +10,13 @@ import '../utils/node_type.dart';
 /// Immutable abstract XML node.
 abstract class XmlNode extends Object
     with
-        XmlParentBase,
         XmlAttributesBase,
         XmlChildrenBase,
         XmlHasText,
         XmlHasVisitor,
         XmlHasWriter,
-        XmlHasXml {
+        XmlHasXml,
+        XmlParentBase {
   /// Return the node type of this node.
   XmlNodeType get nodeType;
 

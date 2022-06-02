@@ -20,6 +20,7 @@ import 'package:analyzer/src/fasta/token_utils.dart' as util show findPrevious;
 import 'package:analyzer/src/generated/resolver.dart';
 import 'package:analyzer/src/generated/source.dart' show LineInfo, Source;
 import 'package:analyzer/src/generated/utilities_dart.dart';
+import 'package:meta/meta.dart';
 
 /// Two or more string literals that are implicitly concatenated because of
 /// being adjacent (separated only by whitespace).
@@ -36,7 +37,9 @@ class AdjacentStringsImpl extends StringLiteralImpl implements AdjacentStrings {
 
   /// Initialize a newly created list of adjacent strings. To be syntactically
   /// valid, the list of [strings] must contain at least two elements.
-  AdjacentStringsImpl(List<StringLiteral> strings) {
+  AdjacentStringsImpl({
+    required List<StringLiteral> strings,
+  }) {
     _strings._initialize(this, strings);
   }
 
@@ -340,8 +343,11 @@ class ArgumentListImpl extends AstNodeImpl implements ArgumentList {
 
   /// Initialize a newly created list of arguments. The list of [arguments] can
   /// be `null` if there are no arguments.
-  ArgumentListImpl(
-      this.leftParenthesis, List<Expression> arguments, this.rightParenthesis) {
+  ArgumentListImpl({
+    required this.leftParenthesis,
+    required List<Expression> arguments,
+    required this.rightParenthesis,
+  }) {
     _arguments._initialize(this, arguments);
   }
 
@@ -422,7 +428,12 @@ class AsExpressionImpl extends ExpressionImpl implements AsExpression {
   TypeAnnotationImpl _type;
 
   /// Initialize a newly created as expression.
-  AsExpressionImpl(this._expression, this.asOperator, this._type) {
+  AsExpressionImpl({
+    required ExpressionImpl expression,
+    required this.asOperator,
+    required TypeAnnotationImpl type,
+  })  : _expression = expression,
+        _type = type {
     _becomeParentOf(_expression);
     _becomeParentOf(_type);
   }
@@ -497,8 +508,15 @@ class AssertInitializerImpl extends ConstructorInitializerImpl
   Token rightParenthesis;
 
   /// Initialize a newly created assert initializer.
-  AssertInitializerImpl(this.assertKeyword, this.leftParenthesis,
-      this._condition, this.comma, this._message, this.rightParenthesis) {
+  AssertInitializerImpl({
+    required this.assertKeyword,
+    required this.leftParenthesis,
+    required ExpressionImpl condition,
+    required this.comma,
+    required ExpressionImpl? message,
+    required this.rightParenthesis,
+  })  : _condition = condition,
+        _message = message {
     _becomeParentOf(_condition);
     _becomeParentOf(_message);
   }
@@ -570,8 +588,16 @@ class AssertStatementImpl extends StatementImpl implements AssertStatement {
   Token semicolon;
 
   /// Initialize a newly created assert statement.
-  AssertStatementImpl(this.assertKeyword, this.leftParenthesis, this._condition,
-      this.comma, this._message, this.rightParenthesis, this.semicolon) {
+  AssertStatementImpl({
+    required this.assertKeyword,
+    required this.leftParenthesis,
+    required ExpressionImpl condition,
+    required this.comma,
+    required ExpressionImpl? message,
+    required this.rightParenthesis,
+    required this.semicolon,
+  })  : _condition = condition,
+        _message = message {
     _becomeParentOf(_condition);
     _becomeParentOf(_message);
   }
@@ -641,8 +667,12 @@ class AssignmentExpressionImpl extends ExpressionImpl
   MethodElement? staticElement;
 
   /// Initialize a newly created assignment expression.
-  AssignmentExpressionImpl(
-      this._leftHandSide, this.operator, this._rightHandSide) {
+  AssignmentExpressionImpl({
+    required ExpressionImpl leftHandSide,
+    required this.operator,
+    required ExpressionImpl rightHandSide,
+  })  : _leftHandSide = leftHandSide,
+        _rightHandSide = rightHandSide {
     _becomeParentOf(_leftHandSide);
     _becomeParentOf(_rightHandSide);
   }
@@ -858,7 +888,10 @@ class AwaitExpressionImpl extends ExpressionImpl implements AwaitExpression {
   ExpressionImpl _expression;
 
   /// Initialize a newly created await expression.
-  AwaitExpressionImpl(this.awaitKeyword, this._expression) {
+  AwaitExpressionImpl({
+    required this.awaitKeyword,
+    required ExpressionImpl expression,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -7106,6 +7139,60 @@ class LabelImpl extends AstNodeImpl implements Label {
 
 /// A library directive.
 ///
+///    libraryAugmentationDirective ::=
+///        [metadata] 'library' 'augment' [StringLiteral] ';'
+@experimental
+class LibraryAugmentationDirectiveImpl extends UriBasedDirectiveImpl
+    implements LibraryAugmentationDirective {
+  @override
+  Token libraryKeyword;
+
+  @override
+  Token augmentKeyword;
+
+  @override
+  Token semicolon;
+
+  LibraryAugmentationDirectiveImpl({
+    required CommentImpl? comment,
+    required List<Annotation>? metadata,
+    required this.libraryKeyword,
+    required this.augmentKeyword,
+    required StringLiteralImpl uri,
+    required this.semicolon,
+  }) : super(comment, metadata, uri);
+
+  @override
+  Token get endToken => semicolon;
+
+  @override
+  Token get firstTokenAfterCommentAndMetadata => libraryKeyword;
+
+  @override
+  Token get keyword => libraryKeyword;
+
+  @override
+  LibraryElement? get uriElement {
+    // TODO(scheglov) Implement it.
+    throw UnimplementedError();
+    // return element?.importedLibrary;
+  }
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('libraryKeyword', libraryKeyword)
+    ..addToken('augmentKeyword', augmentKeyword)
+    ..addNode('uri', uri)
+    ..addToken('semicolon', semicolon);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    return visitor.visitLibraryAugmentationDirective(this);
+  }
+}
+
+/// A library directive.
+///
 ///    libraryDirective ::=
 ///        [Annotation] 'library' [Identifier] ';'
 class LibraryDirectiveImpl extends DirectiveImpl implements LibraryDirective {
@@ -8804,8 +8891,7 @@ class PrefixedIdentifierImpl extends IdentifierImpl
   bool get isDeferred {
     Element? element = _prefix.staticElement;
     if (element is PrefixElement) {
-      List<ImportElement> imports =
-          element.enclosingElement.getImportsWithPrefix(element);
+      List<ImportElement> imports = element.imports;
       if (imports.length != 1) {
         return false;
       }

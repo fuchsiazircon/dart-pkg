@@ -7917,6 +7917,13 @@ CompileTimeErrorCode:
       ```dart
       List<num> x = [1, 2.5, 3];
       ```
+  MACRO_EXECUTION_EXCEPTION:
+    problemMessage: "Exception during macro execution: {0}\n{1}"
+    correctionMessage: Re-install the Dart or Flutter SDK.
+    comment: |-
+      Parameters:
+      0: the message of the exception
+      1: the stack trace
   MAIN_FIRST_POSITIONAL_PARAMETER_TYPE:
     problemMessage: "The type of the first positional parameter of the 'main' function must be a supertype of 'List<String>'."
     correctionMessage: Try changing the type of the parameter.
@@ -8297,12 +8304,11 @@ CompileTimeErrorCode:
       }
       ```
   MIXINS_SUPER_CLASS:
+    sharedName: IMPLEMENTS_SUPER_CLASS
     problemMessage: "'{0}' can't be used in both 'extends' and 'with' clauses."
     correctionMessage: Try removing one of the occurrences.
+    hasPublishedDocs: true
     comment: |-
-      Technically this is [IMPLEMENTS_SUPER_CLASS].
-      See https://github.com/dart-lang/sdk/issues/25765#issuecomment-307422593
-
       Parameters:
       0: the name of the class that appears in both "extends" and "with" clauses
   MIXIN_APPLICATION_CONCRETE_SUPER_INVOKED_MEMBER_TYPE:
@@ -16366,9 +16372,12 @@ FfiCode:
       }
       ```
   MISSING_ANNOTATION_ON_STRUCT_FIELD:
-    problemMessage: "Fields in a struct class must either have the type 'Pointer' or an annotation indicating the native type."
+    problemMessage: "Fields of type '{0}' in a subclass of '{1}' must have an annotation indicating the native type."
     correctionMessage: Try adding an annotation.
-    comment: No parameters.
+    comment: |-
+      Parameters:
+      0: the type that is missing a native type annotation
+      1: the superclass which is extended by this field's class
     hasPublishedDocs: true
     documentation: |-
       #### Description

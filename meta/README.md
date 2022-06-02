@@ -1,4 +1,5 @@
-# Annotations for Static Analysis
+[![pub package](https://img.shields.io/pub/v/meta.svg)](https://pub.dev/packages/meta)
+[![package publisher](https://img.shields.io/pub/publisher/meta.svg)](https://pub.dev/packages/meta/publisher)
 
 This package defines annotations that can be used by the tools that are shipped
 with the Dart SDK.
@@ -30,5 +31,5 @@ Questions and discussions are welcome at the
 See the [LICENSE][license] file.
 
 [issues]: https://github.com/dart-lang/sdk/issues
-[license]: https://github.com/dart-lang/sdk/blob/master/pkg/analyzer/LICENSE
+[license]: https://github.com/dart-lang/sdk/blob/main/pkg/analyzer/LICENSE
 [list]: https://groups.google.com/a/dartlang.org/forum/#!forum/analyzer-discuss

@@ -1,6 +1,6 @@
-import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/file_system/memory_file_system.dart';
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/src/test_utilities/mock_sdk.dart';
 
 void main() async {
@@ -12,27 +12,39 @@ void main() async {
     root: sdkRoot,
   );
 
-  var file = resourceProvider.newFile('/home/test/lib.dart', r'''
-class A {
-  void foo() {}
+  resourceProvider.newFile('/home/test/lib/a.dart', r'''
+void f(int a) {
+  a as int;
 }
 ''');
 
-  final collection = AnalysisContextCollection(
+  resourceProvider.newFile('/home/test/lib/b.dart', r'''
+void f(int a) {}
+''');
+
+  var file = resourceProvider.newFile('/home/test/lib/test.dart', r'''
+import 'a.dart'
+  if (my.flag) 'b.dart';
+''');
+
+  final collection = AnalysisContextCollectionImpl(
     includedPaths: ['/home'],
     resourceProvider: resourceProvider,
     sdkPath: sdkRoot.path,
+    declaredVariables: {
+      'my.flag': 'false',
+    },
   );
 
   final analysisContext = collection.contextFor(file.path);
   final analysisSession = analysisContext.currentSession;
 
-  final unitElementResult = await analysisSession.getUnitElement(file.path);
-  unitElementResult as UnitElementResult;
+  final unitResult = await analysisSession.getResolvedUnit(file.path);
+  unitResult as ResolvedUnitResult;
 
-  var unitElement = unitElementResult.element;
-  var libraryElement = unitElement.enclosingElement;
-  var A = unitElement.classes[0];
-  print(A.lookUpMethod('foo', libraryElement)!.nameOffset);
-  print(A.thisType.lookUpMethod2('foo', libraryElement)!.nameOffset);
+  print(
+    unitResult.libraryElement.importedLibraries
+        .map((e) => e.source.fullName)
+        .toList(),
+  );
 }

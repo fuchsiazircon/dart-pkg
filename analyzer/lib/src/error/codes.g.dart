@@ -9018,6 +9018,18 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   );
 
   /**
+   * Parameters:
+   * 0: the message of the exception
+   * 1: the stack trace
+   */
+  static const CompileTimeErrorCode MACRO_EXECUTION_EXCEPTION =
+      CompileTimeErrorCode(
+    'MACRO_EXECUTION_EXCEPTION',
+    "Exception during macro execution: {0}\n{1}",
+    correctionMessage: "Re-install the Dart or Flutter SDK.",
+  );
+
+  /**
    * No parameters.
    */
   // #### Description
@@ -9475,16 +9487,15 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   );
 
   /**
-   * Technically this is [IMPLEMENTS_SUPER_CLASS].
-   * See https://github.com/dart-lang/sdk/issues/25765#issuecomment-307422593
-   *
    * Parameters:
    * 0: the name of the class that appears in both "extends" and "with" clauses
    */
   static const CompileTimeErrorCode MIXINS_SUPER_CLASS = CompileTimeErrorCode(
-    'MIXINS_SUPER_CLASS',
+    'IMPLEMENTS_SUPER_CLASS',
     "'{0}' can't be used in both 'extends' and 'with' clauses.",
     correctionMessage: "Try removing one of the occurrences.",
+    hasPublishedDocs: true,
+    uniqueName: 'MIXINS_SUPER_CLASS',
   );
 
   /**

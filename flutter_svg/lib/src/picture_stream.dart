@@ -3,9 +3,11 @@
 // found in the LICENSE file.
 
 import 'dart:async';
-import 'dart:ui' show Picture, Rect, hashValues, Size;
+import 'dart:ui' show Picture, Rect, Size;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// The signature of a method that listens for errors on picture stream resolution.
 typedef PictureErrorListener = void Function(
@@ -21,21 +23,26 @@ class _PictureListenerPair {
 }
 
 /// Represents information about a ui.Picture to be drawn on a canvas.
-@immutable
 class PictureInfo {
   /// Creates a new PictureInfo object.
-  const PictureInfo({
-    required this.picture,
+  PictureInfo({
+    required Picture picture,
     required this.viewport,
     this.size = Size.infinite,
+    required this.compatibilityTester,
   })  : assert(picture != null), // ignore: unnecessary_null_comparison
         assert(viewport != null), // ignore: unnecessary_null_comparison
-        assert(size != null); // ignore: unnecessary_null_comparison
+        assert(size != null), // ignore: unnecessary_null_comparison
+        _picture = picture;
 
   /// The raw picture.
   ///
-  /// This is the object to pass to the [Canvas.drawPicture] when painting.
-  final Picture picture;
+  /// This picture's lifecycle will be managed by the provider. It will be
+  /// reused as long as the picture does not change, and disposed when the
+  /// provider loses all of its listeners or it is unset. Once it has been
+  /// disposed, it will return null.
+  Picture? get picture => _picture;
+  Picture? _picture;
 
   /// The viewport enclosing the coordinates used in the picture.
   final Rect viewport;
@@ -44,18 +51,78 @@ class PictureInfo {
   /// [viewport.size].
   final Size size;
 
+  /// A tester for whether ambienty property changes should invalidate the cache
+  /// for the [Picture].
+  final CacheCompatibilityTester compatibilityTester;
+
+  /// Creates a [PictureLayer] that will suitably manage the lifecycle of the
+  /// [picture].
+  ///
+  /// This must not be called if all created handles have been disposed.
+  PictureLayer createLayer() {
+    assert(picture != null);
+    return _NonOwningComplexPictureLayer(this);
+  }
+
+  final Set<int> _handles = <int>{};
+
+  /// Returns the number of open picture handles on this picture info.
+  ///
+  /// Outside of debug mode, this returns null.
+  int? get debugHandleCount {
+    if (kDebugMode) {
+      return _handles.length;
+    }
+    return null;
+  }
+
+  /// Creates a [PictureHandle] that keeps the [picture] from being disposed.
+  ///
+  /// Once all created handles are disposed, the underlying [picture] must not
+  /// be used again.
+  PictureHandle createHandle() {
+    final PictureHandle handle = PictureHandle._(this);
+    _handles.add(handle._id);
+    return handle;
+  }
+
+  void _disposeHandle(PictureHandle handle) {
+    assert(_handles.isNotEmpty);
+    assert(_picture != null);
+    final bool removed = _handles.remove(handle._id);
+    assert(removed);
+    if (_handles.isEmpty) {
+      _picture!.dispose();
+      _picture = null;
+    }
+  }
+}
+
+/// An opaque handle used by [PictureInfo] to track the lifecycle of a
+/// [Picture].
+///
+/// Create handles using [PictureInfo.createHandle]. Dispose of them using
+/// [dispose].
+@immutable
+class PictureHandle {
+  PictureHandle._(this._owner);
+
+  static int _counter = 1;
+  final int _id = _counter++;
+
+  final PictureInfo _owner;
+
+  /// Disposes of this handle. Must not be called more than once.
+  void dispose() {
+    _owner._disposeHandle(this);
+  }
+
   @override
-  int get hashCode => hashValues(picture, viewport, size);
+  int get hashCode => _id;
 
   @override
   bool operator ==(Object other) {
-    if (other.runtimeType != runtimeType) {
-      return false;
-    }
-    return other is PictureInfo &&
-        other.picture == picture &&
-        other.viewport == viewport &&
-        other.size == size;
+    return other is PictureHandle && other._id == _id;
   }
 }
 
@@ -194,6 +261,23 @@ class PictureStream with Diagnosticable {
 abstract class PictureStreamCompleter with Diagnosticable {
   final List<_PictureListenerPair> _listeners = <_PictureListenerPair>[];
   PictureInfo? _current;
+  PictureHandle? _handle;
+
+  bool _cached = false;
+
+  /// Whether or not this completer is in the [PictureCache].
+  bool get cached => _cached;
+  set cached(bool value) {
+    if (value == _cached) {
+      return;
+    }
+    if (!value && _listeners.isEmpty) {
+      _handle?.dispose();
+      _handle = null;
+      _current = null;
+    }
+    _cached = value;
+  }
 
   /// Adds a listener callback that is called whenever a new concrete [PictureInfo]
   /// object is available. If a concrete image is already available, this object
@@ -226,12 +310,25 @@ abstract class PictureStreamCompleter with Diagnosticable {
     _listeners.removeWhere(
       (_PictureListenerPair pair) => pair.listener == listener,
     );
+    if (_listeners.isEmpty && !cached) {
+      _handle?.dispose();
+      _current = null;
+      _handle = null;
+    }
+  }
+
+  /// Tests whether the currently set [PictureInfo], if any, is compatible for
+  /// the given theme change.
+  bool isCompatible(SvgTheme oldData, SvgTheme newData) {
+    return _current?.compatibilityTester.isCompatible(oldData, newData) ?? true;
   }
 
   /// Calls all the registered listeners to notify them of a new picture.
   @protected
   void setPicture(PictureInfo? picture) {
+    _handle?.dispose();
     _current = picture;
+    _handle = _current?.createHandle();
     if (_listeners.isEmpty) {
       return;
     }
@@ -245,7 +342,10 @@ abstract class PictureStreamCompleter with Diagnosticable {
           listenerPair.errorListener!(exception, stack);
         } else {
           _handleImageError(
-              ErrorDescription('by a picture listener'), exception, stack);
+            ErrorDescription('by a picture listener'),
+            exception,
+            stack,
+          );
         }
       }
     }
@@ -264,19 +364,18 @@ abstract class PictureStreamCompleter with Diagnosticable {
     ));
   }
 
-  /// Accumulates a list of strings describing the object's state. Subclasses
-  /// should override this to have their information included in [toString].
   @override
-  void debugFillProperties(DiagnosticPropertiesBuilder description) {
-    super.debugFillProperties(description);
-    description.add(DiagnosticsProperty<PictureInfo>('current', _current,
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<PictureInfo>('current', _current,
         ifNull: 'unresolved', showName: false));
-    description.add(ObjectFlagProperty<List<_PictureListenerPair>>(
+    properties.add(ObjectFlagProperty<List<_PictureListenerPair>>(
       'listeners',
       _listeners,
       ifPresent:
           '${_listeners.length} listener${_listeners.length == 1 ? "" : "s"}',
     ));
+    properties.add(FlagProperty('cached', value: cached, ifTrue: 'cached'));
   }
 }
 
@@ -295,8 +394,7 @@ class OneFramePictureStreamCompleter extends PictureStreamCompleter {
   ///
   /// Errors are reported using [FlutterError.reportError] with the `silent`
   /// argument on [FlutterErrorDetails] set to true, meaning that by default the
-  /// message is only dumped to the console in debug mode (see [new
-  /// FlutterErrorDetails]).
+  /// message is only dumped to the console in debug mode (see [FlutterErrorDetails]).
   OneFramePictureStreamCompleter(
     Future<PictureInfo?> picture, {
     InformationCollector? informationCollector,
@@ -312,5 +410,33 @@ class OneFramePictureStreamCompleter extends PictureStreamCompleter {
         silent: true,
       ));
     });
+  }
+}
+
+class _NonOwningComplexPictureLayer extends PictureLayer {
+  _NonOwningComplexPictureLayer(this._owner)
+      : _handle = _owner.createHandle(),
+        super(_owner.viewport);
+
+  final PictureInfo _owner;
+  PictureHandle? _handle;
+
+  @override
+  bool get isComplexHint => true;
+
+  @override
+  Picture? get picture => _owner.picture;
+
+  @override
+  set picture(Picture? picture) {
+    // Should only get called from dispose.
+    assert(picture == null);
+    assert(_handle != null);
+    if (picture != null) {
+      markNeedsAddToScene();
+    } else {
+      _handle?.dispose();
+      _handle = null;
+    }
   }
 }

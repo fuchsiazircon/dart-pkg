@@ -1,9 +1,9 @@
 import '../../xml/utils/attribute_type.dart';
+import '../annotations/has_parent.dart';
 import 'named.dart';
-import 'parented.dart';
 
 /// Immutable attributes of XML events.
-class XmlEventAttribute with XmlNamed, XmlParented {
+class XmlEventAttribute with XmlNamed, XmlHasParent {
   XmlEventAttribute(this.name, this.value, this.attributeType);
 
   @override
@@ -14,7 +14,7 @@ class XmlEventAttribute with XmlNamed, XmlParented {
   final XmlAttributeType attributeType;
 
   @override
-  int get hashCode => name.hashCode ^ value.hashCode;
+  int get hashCode => Object.hash(name, value, attributeType);
 
   @override
   bool operator ==(Object other) =>

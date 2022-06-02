@@ -1,5 +1,95 @@
 # CHANGES
 
+## 1.1.0
+
+- Respect stroke* properties when a paint definition is used for a stroke.
+- Respect stroke* properties from groups with no `@stroke` property.
+- Bump package versions.
+
+## 1.0.3+1
+
+- Fix bugs in picture disposal.
+
+## 1.0.3
+
+- Use `longestLine` rather than `minIntrinsicWidth` to place text.
+- Avoid unnecessary painting when a picture doesn't actually change in
+  [RenderPicture].
+
+## 1.0.2
+
+- Avoid cache invalidation when `currentColor` or font based units are not used.
+- Support `rem` units.
+
+## 1.0.1
+
+- Fix bug with incorrect fills in some cases of `<use>` elements.
+- Analysis cleanup of Dart code.
+- Fix bug where self-closing `<g>` tags could alter rendering.
+- Fix bug where an invalid `@stroke-dasharray` could cause an infinite loop.
+- Fix bugs related to nested `<g>` elements in `<defs>`.
+- Remove unnecessary `sync*` related code.
+
+## 1.0.0
+
+- New widget/RenderObject implementation to avoid rebuilds/paints when
+  near or overlapping an animating widget. Also should improve raster
+  cacheability.
+- Correctly list web as a supported platform.
+- Support for em/ex units.
+- Stable 1.0.0 release.
+
+## 0.23.0+1
+
+- Missing commit that reduced breakages introduced in 0.23.0
+
+## 0.23.0
+
+- Support for currentColor
+- Some API breaks around PictureProvider to support currentColor
+- Support for `xml:space`
+- Support for `text-decoration`
+- Support for `font-style`
+
+## 0.22.1
+
+- Pick up performance improvements in path_parsing 0.2.1
+- Performance improvements in XML parsing of SVGs.
+
+## 0.22.0
+
+- Expose `PictureCache` on `PictureProvider`, and deprecate
+  `PictureProvider.cacheCount` and `PictureProvider.clearCache`. This is
+  intended to allow users to set a maximum cache size, which was previously
+  impossible.
+
+## 0.21.0+1
+
+- Fix alignment/sizing issues introduced in 0.21.0
+
+## 0.21.0
+
+- Stable nullsafe release.
+
+## 0.21.0-nullsafety.1
+
+- Fix bug introduced when width and height are both null on the widget.
+- Use more efficient method for XML attribute parsing.
+
+## 0.21.0-nullsafety.0
+
+- Fix sizing when both width and height are null. This is potentially breaking.
+- Bump versions to stable nullsafe when possible
+- Update README with links to alternative implementations of SVG in Flutter.
+- Attempt to report file source/key when errors happen.
+- Add missing platforms to example project, update Android embedding.
+- Minor fixes for future error handling to respect new Dart rules/expectations.
+
+## 0.20.0-nullsafety.4
+
+- Adds option `warningsAsErrors` that throws errors when detecting unsupported
+  SVG elements.
+
 ## 0.20.0-nullsafety.3
 
 - Fix broken image for pub.

@@ -84,7 +84,7 @@ import 'package:meta/meta.dart';
 /// TODO(scheglov) Clean up the list of implicitly analyzed files.
 class AnalysisDriver implements AnalysisDriverGeneric {
   /// The version of data format, should be incremented on every format change.
-  static const int DATA_VERSION = 215;
+  static const int DATA_VERSION = 218;
 
   /// The number of exception contexts allowed to write. Once this field is
   /// zero, we stop writing any new exception contexts in this process.
@@ -165,6 +165,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// [getResolvedLibrary] to the [Completer]s to report the result.
   final _requestedLibraries =
       <String, List<Completer<ResolvedLibraryResult>>>{};
+
+  /// The queue of requests for completion.
+  final List<_ResolveForCompletionRequest> _resolveForCompletionRequests = [];
 
   /// The task that discovers available files.  If this field is not `null`,
   /// and the task is not completed, it should be performed and completed
@@ -401,6 +404,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   @override
   AnalysisDriverPriority get workPriority {
+    if (_resolveForCompletionRequests.isNotEmpty) {
+      return AnalysisDriverPriority.completion;
+    }
     if (_requestedFiles.isNotEmpty) {
       return AnalysisDriverPriority.interactive;
     }
@@ -1035,13 +1041,22 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   @override
   Future<void> performWork() async {
-    if (_fileTracker.verifyChangedFilesIfNeeded()) {
-      return;
-    }
-
     if (!_hasDartCoreDiscovered) {
       _hasDartCoreDiscovered = true;
       _discoverDartCore();
+    }
+
+    if (_resolveForCompletionRequests.isNotEmpty) {
+      final request = _resolveForCompletionRequests.removeLast();
+      try {
+        final result = await _resolveForCompletion(request);
+        request.completer.complete(result);
+      } catch (exception, stackTrace) {
+        _reportException(request.path, exception, stackTrace);
+        request.completer.completeError(exception, stackTrace);
+        _clearLibraryContextAfterException();
+      }
+      return;
     }
 
     // Analyze a requested file.
@@ -1311,54 +1326,14 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     required int offset,
     required OperationPerformanceImpl performance,
   }) async {
-    if (!_isAbsolutePath(path)) {
-      return null;
-    }
-
-    if (!_fsState.hasUri(path)) {
-      return null;
-    }
-
-    // Process pending changes.
-    while (_fileTracker.verifyChangedFilesIfNeeded()) {}
-
-    var file = _fsState.getFileForPath(path);
-
-    var library = file.isPart ? file.library : file;
-    if (library == null) {
-      return null;
-    }
-
-    await libraryContext.load(library);
-    var unitElement = libraryContext.computeUnitElement(library, file)
-        as CompilationUnitElementImpl;
-
-    var analysisResult = LibraryAnalyzer(
-      analysisOptions as AnalysisOptionsImpl,
-      declaredVariables,
-      sourceFactory,
-      libraryContext.elementFactory.libraryOfUri2(library.uriStr),
-      libraryContext.elementFactory.analysisSession.inheritanceManager,
-      library,
-      testingData: testingData,
-    ).analyzeForCompletion(
-      file: file,
+    final request = _ResolveForCompletionRequest(
+      path: path,
       offset: offset,
-      unitElement: unitElement,
       performance: performance,
     );
-
-    return ResolvedForCompletionResultImpl(
-      analysisSession: currentSession,
-      path: path,
-      uri: file.uri,
-      exists: file.exists,
-      content: file.content,
-      lineInfo: file.lineInfo,
-      parsedUnit: analysisResult.parsedUnit,
-      unitElement: unitElement,
-      resolvedNodes: analysisResult.resolvedNodes,
-    );
+    _resolveForCompletionRequests.add(request);
+    _scheduler.notify(this);
+    return request.completer.future;
   }
 
   void _addDeclaredVariablesToSignature(ApiSignature buffer) {
@@ -1390,6 +1365,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       }
     }
     _pendingFileChanges.clear();
+
+    // Read files, so that synchronous methods also see new content.
+    while (_fileTracker.verifyChangedFilesIfNeeded()) {}
 
     if (_pendingFileChangesCompleters.isNotEmpty) {
       var completers = _pendingFileChangesCompleters.toList();
@@ -1869,6 +1847,57 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     );
   }
 
+  Future<ResolvedForCompletionResultImpl?> _resolveForCompletion(
+    _ResolveForCompletionRequest request,
+  ) async {
+    final path = request.path;
+    if (!_isAbsolutePath(path)) {
+      return null;
+    }
+
+    if (!_fsState.hasUri(path)) {
+      return null;
+    }
+
+    var file = _fsState.getFileForPath(path);
+
+    var library = file.isPart ? file.library : file;
+    if (library == null) {
+      return null;
+    }
+
+    await libraryContext.load(library);
+    var unitElement = libraryContext.computeUnitElement(library, file)
+        as CompilationUnitElementImpl;
+
+    var analysisResult = LibraryAnalyzer(
+      analysisOptions as AnalysisOptionsImpl,
+      declaredVariables,
+      sourceFactory,
+      libraryContext.elementFactory.libraryOfUri2(library.uriStr),
+      libraryContext.elementFactory.analysisSession.inheritanceManager,
+      library,
+      testingData: testingData,
+    ).analyzeForCompletion(
+      file: file,
+      offset: request.offset,
+      unitElement: unitElement,
+      performance: request.performance,
+    );
+
+    return ResolvedForCompletionResultImpl(
+      analysisSession: currentSession,
+      path: path,
+      uri: file.uri,
+      exists: file.exists,
+      content: file.content,
+      lineInfo: file.lineInfo,
+      parsedUnit: analysisResult.parsedUnit,
+      unitElement: unitElement,
+      resolvedNodes: analysisResult.resolvedNodes,
+    );
+  }
+
   /// Serialize the given [resolvedUnit] errors and index into bytes.
   Uint8List _serializeResolvedUnit(
       CompilationUnit resolvedUnit, List<AnalysisError> errors) {
@@ -1905,24 +1934,24 @@ class AnalysisDriver implements AnalysisDriverGeneric {
               files: contextFiles);
       var bytes = contextBuilder.toBuffer();
 
-      String _twoDigits(int n) {
+      String twoDigits(int n) {
         if (n >= 10) return '$n';
         return '0$n';
       }
 
-      String _threeDigits(int n) {
+      String threeDigits(int n) {
         if (n >= 100) return '$n';
         if (n >= 10) return '0$n';
         return '00$n';
       }
 
       DateTime time = DateTime.now();
-      String m = _twoDigits(time.month);
-      String d = _twoDigits(time.day);
-      String h = _twoDigits(time.hour);
-      String min = _twoDigits(time.minute);
-      String sec = _twoDigits(time.second);
-      String ms = _threeDigits(time.millisecond);
+      String m = twoDigits(time.month);
+      String d = twoDigits(time.day);
+      String h = twoDigits(time.hour);
+      String min = twoDigits(time.minute);
+      String sec = twoDigits(time.second);
+      String ms = threeDigits(time.millisecond);
       String key = 'exception_${time.year}$m${d}_$h$min${sec}_$ms';
 
       _byteStore.put(key, bytes);
@@ -2002,7 +2031,8 @@ enum AnalysisDriverPriority {
   generalChanged,
   changedFiles,
   priority,
-  interactive
+  interactive,
+  completion
 }
 
 /// Instances of this class schedule work in multiple [AnalysisDriver]s so that
@@ -2617,4 +2647,17 @@ class _FilesReferencingNameTask {
     completer.complete(referencingFiles);
     return true;
   }
+}
+
+class _ResolveForCompletionRequest {
+  final String path;
+  final int offset;
+  final OperationPerformanceImpl performance;
+  final Completer<ResolvedForCompletionResultImpl?> completer = Completer();
+
+  _ResolveForCompletionRequest({
+    required this.path,
+    required this.offset,
+    required this.performance,
+  });
 }

@@ -5,7 +5,7 @@
 import 'dart:typed_data';
 
 import 'package:_fe_analyzer_shared/src/scanner/token_impl.dart'
-    show StringToken;
+    show StringTokenImpl;
 import 'package:analyzer/dart/analysis/declared_variables.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -43,16 +43,11 @@ import 'package:meta/meta.dart';
 import 'package:path/path.dart' as package_path;
 import 'package:pub_semver/pub_semver.dart';
 
-var counterFileStateRefresh = 0;
-var counterUnlinkedBytes = 0;
-var counterUnlinkedLinkedBytes = 0;
-var timerFileStateRefresh = Stopwatch();
-
 /// A library from [SummaryDataStore].
 class ExternalLibrary {
   final Uri uri;
 
-  ExternalLibrary(this.uri);
+  ExternalLibrary._(this.uri);
 }
 
 /// [FileContentOverlay] is used to temporary override content of files.
@@ -148,6 +143,11 @@ class FileState {
   /// might be fixed by a change to another file.
   bool hasErrorOrWarning = false;
 
+  /// Set to `true` if this file contains code that might be executed by
+  /// a macro - declares a macro class itself, or is directly or indirectly
+  /// imported into a library that declares one.
+  bool mightBeExecutedByMacroClass = false;
+
   FileState._(
     this._fsState,
     this.path,
@@ -232,20 +232,9 @@ class FileState {
 
   LibraryCycle? get internal_libraryCycle => _libraryCycle;
 
-  /// Return `true` if the file is a stub created for a library in the provided
-  /// external summary store.
-  bool get isExternalLibrary {
-    return _fsState.externalSummaries != null &&
-        _fsState.externalSummaries!.hasLinkedLibrary(uriStr);
-  }
-
   /// Return `true` if the file does not have a `library` directive, and has a
   /// `part of` directive, so is probably a part.
   bool get isPart {
-    if (_fsState.externalSummaries != null &&
-        _fsState.externalSummaries!.hasUnlinkedUnit(uriStr)) {
-      return _fsState.externalSummaries!.isPartUnit(uriStr);
-    }
     return !_unlinked2!.hasLibraryDirective && _unlinked2!.hasPartOfDirective;
   }
 
@@ -331,7 +320,7 @@ class FileState {
   String get transitiveSignature {
     var librarySignatureBuilder = ApiSignature()
       ..addString(uriStr)
-      ..addString(libraryCycle.transitiveSignature);
+      ..addString(libraryCycle.apiSignature);
     return librarySignatureBuilder.toHex();
   }
 
@@ -375,23 +364,15 @@ class FileState {
   /// Read the file content and ensure that all of the file properties are
   /// consistent with the read content, including API signature.
   ///
-  /// Return `true` if the API signature changed since the last refresh.
-  bool refresh() {
-    counterFileStateRefresh++;
-
-    var timerWasRunning = timerFileStateRefresh.isRunning;
-    if (!timerWasRunning) {
-      timerFileStateRefresh.start();
-    }
-
+  /// Return how the file changed since the last refresh.
+  FileStateRefreshResult refresh() {
     _invalidateCurrentUnresolvedData();
 
-    {
-      var rawFileState = _fsState._fileContentCache.get(path);
-      _content = rawFileState.content;
-      _exists = rawFileState.exists;
-      _contentHash = rawFileState.contentHash;
-    }
+    final rawFileState = _fsState._fileContentCache.get(path);
+    final contentChanged = _contentHash != rawFileState.contentHash;
+    _content = rawFileState.content;
+    _exists = rawFileState.exists;
+    _contentHash = rawFileState.contentHash;
 
     // Prepare the unlinked bundle key.
     {
@@ -464,12 +445,14 @@ class FileState {
       files.add(this);
     }
 
-    if (!timerWasRunning) {
-      timerFileStateRefresh.stop();
+    // Return how the file changed.
+    if (apiSignatureChanged) {
+      return FileStateRefreshResult.apiChanged;
+    } else if (contentChanged) {
+      return FileStateRefreshResult.contentChanged;
+    } else {
+      return FileStateRefreshResult.nothing;
     }
-
-    // Return whether the API signature changed.
-    return apiSignatureChanged;
   }
 
   @override
@@ -518,8 +501,6 @@ class FileState {
       );
       var bytes = driverUnlinkedUnit.toBytes();
       _fsState._byteStore.put(_unlinkedKey!, bytes);
-      counterUnlinkedBytes += bytes.length;
-      counterUnlinkedLinkedBytes += bytes.length;
       return driverUnlinkedUnit;
     });
   }
@@ -563,7 +544,7 @@ class FileState {
 
     // StringToken uses a static instance of StringCanonicalizer, so we need
     // to clear it explicitly once we are done using it for this file.
-    StringToken.canonicalizer.clear();
+    StringTokenImpl.canonicalizer.clear();
 
     return unit;
   }
@@ -698,6 +679,17 @@ class FileState {
       uri: directive.uri.stringValue ?? '',
     );
   }
+}
+
+enum FileStateRefreshResult {
+  /// No changes to the content, so no changes at all.
+  nothing,
+
+  /// The content changed, but the API of the file is the same.
+  contentChanged,
+
+  /// The content changed, and the API of the file is different.
+  apiChanged,
 }
 
 @visibleForTesting
@@ -869,10 +861,11 @@ class FileSystemState {
   Either2<FileState?, ExternalLibrary> getFileForUri(Uri uri) {
     // If the external store has this URI, create a stub file for it.
     // We are given all required unlinked and linked summaries for it.
+    final externalSummaries = this.externalSummaries;
     if (externalSummaries != null) {
       String uriStr = uri.toString();
-      if (externalSummaries!.hasLinkedLibrary(uriStr)) {
-        return Either2.t2(ExternalLibrary(uri));
+      if (externalSummaries.hasLinkedLibrary(uriStr)) {
+        return Either2.t2(ExternalLibrary._(uri));
       }
     }
 

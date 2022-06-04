@@ -1,5 +1,16 @@
 # Changelog
 
+# 8.3.2
+
+- Migrate `built_value_test` to null safety.
+
+# 8.3.1
+
+- Fix generation support for optional generic bounds, e.g. 
+  `class Foo<T extends Object?>`.
+- Fix generation for classes with names starting `$`.
+- Ignore lint `unnecessary_lambdas` in generated code.
+
 # 8.3.0
 
 - Change generated `build` methods to return only public types, creating

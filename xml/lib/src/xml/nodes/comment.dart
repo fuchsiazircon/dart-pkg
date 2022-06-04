@@ -1,11 +1,11 @@
-import '../utils/node_type.dart';
+import '../enums/node_type.dart';
 import '../visitors/visitor.dart';
 import 'data.dart';
 
 /// XML comment node.
 class XmlComment extends XmlData {
   /// Create a comment section with `text`.
-  XmlComment(String text) : super(text);
+  XmlComment(super.text);
 
   @override
   XmlNodeType get nodeType => XmlNodeType.COMMENT;

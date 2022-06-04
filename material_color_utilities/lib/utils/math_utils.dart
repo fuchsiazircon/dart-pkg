@@ -18,22 +18,18 @@
 class MathUtils {
   /// The signum function.
   ///
-  ///
   /// Returns 1 if num > 0, -1 if num < 0, and 0 if num = 0
   static int signum(double num) {
     if (num < 0) {
       return -1;
+    } else if (num == 0) {
+      return 0;
     } else {
-      if (num == 0) {
-        return 0;
-      } else {
-        return 1;
-      }
+      return 1;
     }
   }
 
   /// The linear interpolation function.
-  ///
   ///
   /// Returns start if amount = 0 and stop if amount = 1
   static double lerp(double start, double stop, double amount) {
@@ -42,38 +38,33 @@ class MathUtils {
 
   /// Clamps an integer between two integers.
   ///
-  ///
   /// Returns input when min <= input <= max, and either min or max
   /// otherwise.
   static int clampInt(int min, int max, int input) {
     if (input < min) {
       return min;
-    } else {
-      if (input > max) {
-        return max;
-      }
+    } else if (input > max) {
+      return max;
     }
+
     return input;
   }
 
   /// Clamps an integer between two floating-point numbers.
-  ///
   ///
   /// Returns input when min <= input <= max, and either min or max
   /// otherwise.
   static double clampDouble(double min, double max, double input) {
     if (input < min) {
       return min;
-    } else {
-      if (input > max) {
-        return max;
-      }
+    } else if (input > max) {
+      return max;
     }
+
     return input;
   }
 
   /// Sanitizes a degree measure as an integer.
-  ///
   ///
   /// Returns a degree measure between 0 (inclusive) and 360
   /// (exclusive).
@@ -86,7 +77,6 @@ class MathUtils {
   }
 
   /// Sanitizes a degree measure as a floating-point number.
-  ///
   ///
   /// Returns a degree measure between 0.0 (inclusive) and 360.0
   /// (exclusive).

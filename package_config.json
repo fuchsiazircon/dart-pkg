@@ -190,12 +190,6 @@
     },
     {
       "languageVersion": "2.12",
-      "name": "file_testing",
-      "packageUri": "lib/",
-      "rootUri": "./file_testing/"
-    },
-    {
-      "languageVersion": "2.12",
       "name": "fixnum",
       "packageUri": "lib/",
       "rootUri": "./fixnum/"
@@ -717,7 +711,7 @@
       "rootUri": "./webview_flutter_wkwebview/"
     },
     {
-      "languageVersion": "2.16",
+      "languageVersion": "2.17",
       "name": "xml",
       "packageUri": "lib/",
       "rootUri": "./xml/"

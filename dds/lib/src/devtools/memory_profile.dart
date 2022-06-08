@@ -8,10 +8,9 @@
 import 'dart:async';
 import 'dart:io' as io;
 
+import 'package:collection/collection.dart';
 import 'package:devtools_shared/devtools_shared.dart';
 import 'package:vm_service/vm_service.dart';
-
-import 'service_registrations.dart' as service_registrations;
 
 class MemoryProfile {
   MemoryProfile(this.service, String profileFilename, this._verboseMode) {
@@ -76,7 +75,7 @@ class MemoryProfile {
 
   Future<Response?> getAdbMemoryInfo() async {
     return await callService(
-      service_registrations.flutterMemory.service,
+      flutterMemory.service,
       isolateId: _selectedIsolate.id,
     );
   }
@@ -117,7 +116,7 @@ class MemoryProfile {
 
   AdbMemoryInfo? adbMemoryInfo;
 
-  late EventSample eventSample;
+  EventSample eventSample = EventSample.empty();
 
   RasterCache? rasterCache;
 
@@ -220,16 +219,15 @@ class MemoryProfile {
   /// @throws Exception if no 'FlutterView'.
   Future<String?> getFlutterViewId(IsolateRef selectedIsolate) async {
     final flutterViewListResponse = await service!.callServiceExtension(
-      service_registrations.flutterListViews,
+      flutterListViews,
       isolateId: selectedIsolate.id,
     );
     final List<dynamic> views =
         flutterViewListResponse.json!['views'].cast<Map<String, dynamic>>();
 
     // Each isolate should only have one FlutterView.
-    final flutterView = views.firstWhere(
+    final flutterView = views.firstWhereOrNull(
       (view) => view['type'] == 'FlutterView',
-      orElse: () => null,
     );
 
     if (flutterView == null) {
@@ -253,7 +251,7 @@ class MemoryProfile {
     final viewId = await getFlutterViewId(selectedIsolate);
 
     return await service!.callServiceExtension(
-      service_registrations.flutterEngineRasterCache,
+      flutterEngineRasterCache,
       args: {'viewId': viewId},
       isolateId: selectedIsolate.id,
     );

@@ -1553,7 +1553,8 @@ class _Parser {
       } else if (!pseudoElement &&
           (name == 'host' ||
               name == 'host-context' ||
-              name == 'global-context')) {
+              name == 'global-context' ||
+              name == '-acx-global-context')) {
         _eat(TokenKind.LPAREN);
         var selector = processCompoundSelector();
         if (selector == null) {
@@ -2254,7 +2255,8 @@ class _Parser {
           _warning('Expected hex number', _makeSpan(start));
         }
         // Construct the bad hex value with a #<space>number.
-        return _parseHex(' ${processTerm().text}', _makeSpan(start));
+        return _parseHex(
+            ' ${(processTerm() as LiteralTerm).text}', _makeSpan(start));
       case TokenKind.INTEGER:
         t = _next();
         value = int.parse('$unary${t.text}');
@@ -2290,14 +2292,14 @@ class _Parser {
       case TokenKind.LBRACK:
         _next();
 
-        var term = processTerm();
-        if (!(term is NumberTerm)) {
+        var term = processTerm() as LiteralTerm;
+        if (term is! NumberTerm) {
           _error('Expecting a positive number', _makeSpan(start));
         }
 
         _eat(TokenKind.RBRACK);
 
-        return ItemTerm(term.value, term.text as String, _makeSpan(start));
+        return ItemTerm(term.value, term.text, _makeSpan(start));
       case TokenKind.IDENTIFIER:
         var nameValue = identifier(); // Snarf up the ident we'll remap, maybe.
 
@@ -2609,7 +2611,8 @@ class _Parser {
     var start = _peekToken.span;
 
     var name = func.name;
-    if (name == 'calc' || name == '-webkit-calc' || name == '-moz-calc') {
+    if (const {'calc', '-webkit-calc', '-moz-calc', 'min', 'max', 'clamp'}
+        .contains(name)) {
       // TODO(terry): Implement expression parsing properly.
       var expression = processCalcExpression();
       var calcExpr = LiteralTerm(expression, expression, _makeSpan(start));

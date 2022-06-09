@@ -742,6 +742,14 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
+  Future<Success> setIsolatePauseMode(String isolateId,
+      {String exceptionPauseMode, bool shouldPauseOnExit}) async {
+    // TODO(elliette): Is there a way to respect the shouldPauseOnExit parameter
+    // in Chrome?
+    return setExceptionPauseMode(isolateId, exceptionPauseMode);
+  }
+
+  @override
   Future<Success> setExceptionPauseMode(String isolateId, String mode) async {
     await isInitialized;
     return (await _debugger).setExceptionPauseMode(isolateId, mode);
@@ -842,15 +850,19 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
           ..timestamp = e.timestamp.toInt());
       });
       if (includeExceptions) {
-        exceptionsSubscription = remoteDebugger.onExceptionThrown.listen((e) {
+        exceptionsSubscription =
+            remoteDebugger.onExceptionThrown.listen((e) async {
           var isolate = _inspector?.isolate;
           if (isolate == null) return;
+          var description = e.exceptionDetails.exception.description;
+          if (description != null) {
+            description = await _inspector.mapExceptionStackTrace(description);
+          }
           controller.add(Event(
               kind: EventKind.kWriteEvent,
               timestamp: DateTime.now().millisecondsSinceEpoch,
               isolate: _inspector.isolateRef)
-            ..bytes = base64.encode(
-                utf8.encode(e.exceptionDetails.exception.description ?? '')));
+            ..bytes = base64.encode(utf8.encode(description ?? '')));
         });
       }
     });

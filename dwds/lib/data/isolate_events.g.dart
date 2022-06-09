@@ -1,5 +1,4 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// @dart=2.9
 
 part of 'isolate_events.dart';
 
@@ -18,13 +17,13 @@ class _$IsolateExitSerializer implements StructuredSerializer<IsolateExit> {
   final String wireName = 'IsolateExit';
 
   @override
-  Iterable<Object> serialize(Serializers serializers, IsolateExit object,
+  Iterable<Object?> serialize(Serializers serializers, IsolateExit object,
       {FullType specifiedType = FullType.unspecified}) {
-    return <Object>[];
+    return <Object?>[];
   }
 
   @override
-  IsolateExit deserialize(Serializers serializers, Iterable<Object> serialized,
+  IsolateExit deserialize(Serializers serializers, Iterable<Object?> serialized,
       {FullType specifiedType = FullType.unspecified}) {
     return new IsolateExitBuilder().build();
   }
@@ -37,20 +36,21 @@ class _$IsolateStartSerializer implements StructuredSerializer<IsolateStart> {
   final String wireName = 'IsolateStart';
 
   @override
-  Iterable<Object> serialize(Serializers serializers, IsolateStart object,
+  Iterable<Object?> serialize(Serializers serializers, IsolateStart object,
       {FullType specifiedType = FullType.unspecified}) {
-    return <Object>[];
+    return <Object?>[];
   }
 
   @override
-  IsolateStart deserialize(Serializers serializers, Iterable<Object> serialized,
+  IsolateStart deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
       {FullType specifiedType = FullType.unspecified}) {
     return new IsolateStartBuilder().build();
   }
 }
 
 class _$IsolateExit extends IsolateExit {
-  factory _$IsolateExit([void Function(IsolateExitBuilder) updates]) =>
+  factory _$IsolateExit([void Function(IsolateExitBuilder)? updates]) =>
       (new IsolateExitBuilder()..update(updates))._build();
 
   _$IsolateExit._() : super._();
@@ -75,12 +75,12 @@ class _$IsolateExit extends IsolateExit {
 
   @override
   String toString() {
-    return newBuiltValueToStringHelper('IsolateExit').toString();
+    return newBuiltValueToStringHelper(r'IsolateExit').toString();
   }
 }
 
 class IsolateExitBuilder implements Builder<IsolateExit, IsolateExitBuilder> {
-  _$IsolateExit _$v;
+  _$IsolateExit? _$v;
 
   IsolateExitBuilder();
 
@@ -91,7 +91,7 @@ class IsolateExitBuilder implements Builder<IsolateExit, IsolateExitBuilder> {
   }
 
   @override
-  void update(void Function(IsolateExitBuilder) updates) {
+  void update(void Function(IsolateExitBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
@@ -106,7 +106,7 @@ class IsolateExitBuilder implements Builder<IsolateExit, IsolateExitBuilder> {
 }
 
 class _$IsolateStart extends IsolateStart {
-  factory _$IsolateStart([void Function(IsolateStartBuilder) updates]) =>
+  factory _$IsolateStart([void Function(IsolateStartBuilder)? updates]) =>
       (new IsolateStartBuilder()..update(updates))._build();
 
   _$IsolateStart._() : super._();
@@ -131,13 +131,13 @@ class _$IsolateStart extends IsolateStart {
 
   @override
   String toString() {
-    return newBuiltValueToStringHelper('IsolateStart').toString();
+    return newBuiltValueToStringHelper(r'IsolateStart').toString();
   }
 }
 
 class IsolateStartBuilder
     implements Builder<IsolateStart, IsolateStartBuilder> {
-  _$IsolateStart _$v;
+  _$IsolateStart? _$v;
 
   IsolateStartBuilder();
 
@@ -148,7 +148,7 @@ class IsolateStartBuilder
   }
 
   @override
-  void update(void Function(IsolateStartBuilder) updates) {
+  void update(void Function(IsolateStartBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
@@ -162,4 +162,4 @@ class IsolateStartBuilder
   }
 }
 
-// ignore_for_file: always_put_control_body_on_new_line,always_specify_types,annotate_overrides,avoid_annotating_with_dynamic,avoid_as,avoid_catches_without_on_clauses,avoid_returning_this,deprecated_member_use_from_same_package,lines_longer_than_80_chars,no_leading_underscores_for_local_identifiers,omit_local_variable_types,prefer_expression_function_bodies,sort_constructors_first,test_types_in_equals,unnecessary_const,unnecessary_new
+// ignore_for_file: always_put_control_body_on_new_line,always_specify_types,annotate_overrides,avoid_annotating_with_dynamic,avoid_as,avoid_catches_without_on_clauses,avoid_returning_this,deprecated_member_use_from_same_package,lines_longer_than_80_chars,no_leading_underscores_for_local_identifiers,omit_local_variable_types,prefer_expression_function_bodies,sort_constructors_first,test_types_in_equals,unnecessary_const,unnecessary_new,unnecessary_lambdas

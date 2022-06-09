@@ -2,22 +2,23 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-/// A Shelf adapter for handling [HttpRequest] objects from `dart:io`.
+/// A Shelf adapter for handling [HttpRequest] objects from `dart:io`'s
+/// [HttpServer].
 ///
 /// One can provide an instance of [HttpServer] as the `requests` parameter in
 /// [serveRequests].
 ///
-/// This adapter supports request hijacking; see [Request.hijack]. It also
-/// supports the `"shelf.io.buffer_output"` `Response.context` property. If this
-/// property is `true` (the default), streamed responses will be buffered to
-/// improve performance; if it's `false`, all chunks will be pushed over the
-/// wire as they're received. See
-/// [`HttpResponse.bufferOutput`](https://api.dart.dev/stable/dart-io/HttpResponse/bufferOutput.html)
-/// for more information.
+/// This adapter supports request hijacking; see [Request.hijack].
 ///
-/// `Request`s passed to a `Handler` will contain the
-/// `"shelf.io.connection_info"` `Request.context` property, which holds the
-/// `HttpConnectionInfo` object from the underlying `HttpRequest`.
+/// [Request]s passed to a [Handler] will contain the [Request.context] key
+/// `"shelf.io.connection_info"` containing the [HttpConnectionInfo] object from
+/// the underlying [HttpRequest].
+///
+/// When creating [Response] instances for this adapter, you can set the
+/// `"shelf.io.buffer_output"` key in [Response.context]. If `true`,
+/// (the default), streamed responses will be buffered to improve performance.
+/// If `false`, all chunks will be pushed over the wire as they're received.
+/// See [HttpResponse.bufferOutput] for more information.
 import 'dart:async';
 import 'dart:io';
 
@@ -29,7 +30,7 @@ import 'package:stream_channel/stream_channel.dart';
 import 'shelf.dart';
 import 'src/util.dart';
 
-export 'src/io_server.dart';
+export 'src/io_server.dart' show IOServer;
 
 /// Starts an [HttpServer] that listens on the specified [address] and
 /// [port] and sends requests to [handler].
@@ -40,7 +41,7 @@ export 'src/io_server.dart';
 /// for more details on [address], [port], [backlog], and [shared].
 Future<HttpServer> serve(
   Handler handler,
-  address,
+  Object address,
   int port, {
   SecurityContext? securityContext,
   int? backlog,
@@ -80,7 +81,7 @@ void serveRequests(Stream<HttpRequest> requests, Handler handler) {
 /// Uses [handler] to handle [request].
 ///
 /// Returns a [Future] which completes when the request has been handled.
-Future handleRequest(HttpRequest request, Handler handler) async {
+Future<void> handleRequest(HttpRequest request, Handler handler) async {
   Request shelfRequest;
   try {
     shelfRequest = _fromHttpRequest(request);
@@ -178,7 +179,7 @@ Request _fromHttpRequest(HttpRequest request) {
   );
 }
 
-Future _writeResponse(Response response, HttpResponse httpResponse) {
+Future<void> _writeResponse(Response response, HttpResponse httpResponse) {
   if (response.context.containsKey('shelf.io.buffer_output')) {
     httpResponse.bufferOutput =
         response.context['shelf.io.buffer_output'] as bool;

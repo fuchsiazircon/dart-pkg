@@ -29,19 +29,6 @@ abstract class GeneratedMessage {
     if (eventPlugin != null) eventPlugin!.attach(this);
   }
 
-  GeneratedMessage.fromBuffer(
-      List<int> input, ExtensionRegistry extensionRegistry) {
-    __fieldSet = _FieldSet(this, info_, eventPlugin);
-    if (eventPlugin != null) eventPlugin!.attach(this);
-    mergeFromBuffer(input, extensionRegistry);
-  }
-
-  GeneratedMessage.fromJson(String input, ExtensionRegistry extensionRegistry) {
-    __fieldSet = _FieldSet(this, info_, eventPlugin);
-    if (eventPlugin != null) eventPlugin!.attach(this);
-    mergeFromJson(input, extensionRegistry);
-  }
-
   // Overridden by subclasses.
   BuilderInfo get info_;
 
@@ -76,10 +63,10 @@ abstract class GeneratedMessage {
   /// If `true` all sub-messages are frozen.
   bool get isFrozen => _fieldSet._isReadOnly;
 
-  /// Returns a writable, shallow copy of this message.
+  /// Creates a writable, shallow copy of this message.
   ///
-  /// Sub messages will be shared with `this` and will still be frozen if `this`
-  /// is frozen.
+  /// Sub messages will be shared with this message and will still be frozen if
+  /// this message is frozen.
   ///
   /// The lists representing repeated fields are copied. But their elements will
   /// be shared with the corresponding list in `this`.
@@ -95,7 +82,7 @@ abstract class GeneratedMessage {
 
   /// Apply [updates] to a copy of this message.
   ///
-  /// Makes a writable shawwol copy of this message, applies the [updates] to
+  /// Makes a writable shallow copy of this message, applies the [updates] to
   /// it, and marks the copy read-only before returning it.
   @Deprecated('Using this can add significant size overhead to your binary. '
       'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
@@ -106,10 +93,12 @@ abstract class GeneratedMessage {
     return builder.freeze();
   }
 
+  /// Whether the message has required fields.
+  ///
+  /// Note that proto3 doesn't have required fields, only proto2 does.
   bool hasRequiredFields() => info_.hasRequiredFields;
 
-  /// Returns [:true:] if all required fields in the message and all embedded
-  /// messages are set, false otherwise.
+  /// Whether all required fields in the message and embedded messages are set.
   bool isInitialized() => _fieldSet._hasRequiredValues();
 
   /// Clears all data that was set in this message.
@@ -122,7 +111,7 @@ abstract class GeneratedMessage {
   int? getTagNumber(String fieldName) => info_.tagNumber(fieldName);
 
   @override
-  bool operator ==(other) {
+  bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is GeneratedMessage
         ? _fieldSet._equals(other._fieldSet)
@@ -238,30 +227,31 @@ abstract class GeneratedMessage {
 
   /// Merges field values from [json], a JSON object using proto3 encoding.
   ///
-  /// Well-known types and their special JSON encoding are supported.
+  /// Well-known types and their special JSON encodings are supported.
   ///
-  /// If [ignoreUnknownFields] is `false` (the default) an
-  /// [FormatException] is be thrown if an unknown field or enum name
-  /// is encountered. Otherwise the unknown field or enum is ignored.
+  /// Throws [FormatException] if [ignoreUnknownFields] is `false` (the
+  /// default) and an unknown field or enum name is encountered. Otherwise the
+  /// unknown field or enum is ignored.
   ///
   /// If [supportNamesWithUnderscores] is `true` (the default) field names in
   /// the JSON can be represented as either camel-case JSON-names or names with
-  /// underscores.
-  /// If `false` only the JSON names are supported.
+  /// underscores. Otherwise only the JSON names are supported.
   ///
-  /// If [permissiveEnums] is `true` (default `false`) enum values in the
-  /// JSON will be matched without case insensitivity and ignoring `-`s and `_`.
+  /// If [permissiveEnums] is `true` (default `false`) enum values in the JSON
+  /// will be matched without case insensitivity and ignoring `-`s and `_`s.
   /// This allows JSON values like `camelCase` and `kebab-case` to match the
   /// enum values `CAMEL_CASE` and `KEBAB_CASE`.
+  ///
   /// In case of ambiguities between the enum values, the first matching value
-  /// will be found.
+  /// will be used.
   ///
-  /// The [typeRegistry] is be used for decoding `Any` messages. If an `Any`
-  /// message encoding a type not in [typeRegistry] is encountered, a
-  /// [FormatException] is thrown.
+  /// The [typeRegistry] is used for decoding `Any` messages.
   ///
-  /// If the JSON is otherwise not formatted correctly (a String where a
-  /// number was expected etc.) a [FormatException] is thrown.
+  /// Throws [FormatException] if an `Any` message type is not in
+  /// [typeRegistry].
+  ///
+  /// Throws [FormatException] if the JSON not formatted correctly (a String
+  /// where a number was expected etc.).
   void mergeFromProto3Json(Object? json,
           {TypeRegistry typeRegistry = const TypeRegistry.empty(),
           bool ignoreUnknownFields = false,
@@ -365,12 +355,12 @@ abstract class GeneratedMessage {
   dynamic getDefaultForField(int tagNumber) =>
       _fieldSet._ensureInfo(tagNumber).readonlyDefault;
 
-  /// Returns [:true:] if a value of [extension] is present.
+  /// Returns `true` if a value of [extension] is present.
   bool hasExtension(Extension extension) =>
       _fieldSet._hasExtensions &&
       _fieldSet._extensions!._getFieldOrNull(extension) != null;
 
-  /// Returns [:true:] if this message has a field associated with [tagNumber].
+  /// Whether this message has a field associated with [tagNumber].
   bool hasField(int tagNumber) => _fieldSet._hasField(tagNumber);
 
   /// Merges the contents of the [other] into this message.
@@ -398,11 +388,12 @@ abstract class GeneratedMessage {
 
   /// Sets the value of a field by its [tagNumber].
   ///
-  /// Throws an [:ArgumentError:] if [value] does not match the type
-  /// associated with [tagNumber].
+  /// Throws an [ArgumentError] if [value] does not match the type associated
+  /// with [tagNumber].
   ///
-  /// Throws an [:ArgumentError:] if [value] is [:null:]. To clear a field of
-  /// it's current value, use [clearField] instead.
+  /// Throws an [ArgumentError] if [value] is `null`.
+  ///
+  /// To clear a field of it's current value, use [clearField] instead.
   @pragma('dart2js:noInline')
   void setField(int tagNumber, Object value) {
     _fieldSet._setField(tagNumber, value);
@@ -506,27 +497,42 @@ abstract class GeneratedMessage {
 
   // Support for generating a read-only default singleton instance.
 
-  static final Map<Function?, Function> _defaultMakers = {};
+  static final Map<Function?, _SingletonMaker<GeneratedMessage>>
+      _defaultMakers = {};
 
   static T Function() _defaultMakerFor<T extends GeneratedMessage>(
-      T Function()? createFn) {
-    return (_defaultMakers[createFn] ??= _createDefaultMakerFor<T>(createFn!))
-        as T Function();
-  }
-
-  static T Function() _createDefaultMakerFor<T extends GeneratedMessage>(
-      T Function() createFn) {
-    T? defaultValue;
-    T defaultMaker() {
-      return defaultValue ??= createFn()..freeze();
-    }
-
-    return defaultMaker;
-  }
+          T Function()? createFn) =>
+      _getSingletonMaker(createFn!)._frozenSingletonCreator;
 
   /// For generated code only.
   static T $_defaultFor<T extends GeneratedMessage>(T Function() createFn) =>
-      _defaultMakerFor<T>(createFn)();
+      _getSingletonMaker(createFn)._frozenSingleton;
+
+  static _SingletonMaker<T> _getSingletonMaker<T extends GeneratedMessage>(
+      T Function() fun) {
+    final oldMaker = _defaultMakers[fun];
+    if (oldMaker != null) {
+      // The CFE will insert an implicit downcast to `_SingletonMaker<T>`. We
+      // avoid making that explicit because implicit downcasts are avoided by
+      // dart2js in production code.
+      return oldMaker as dynamic;
+    }
+    return _defaultMakers[fun] = _SingletonMaker<T>(fun);
+  }
+}
+
+// We use a class that creates singletones instead of a closure function. We do
+// so because the result of the lookup in [_defaultMakers] has to be downcasted.
+// A downcast to a generic interface type is much easier to perform at runtime
+// than a downcast to a generic function type.
+class _SingletonMaker<T extends GeneratedMessage> {
+  final T Function() _creator;
+
+  _SingletonMaker(this._creator);
+
+  late final T _frozenSingleton = _creator()..freeze();
+  // ignore: prefer_function_declarations_over_variables
+  late final T Function() _frozenSingletonCreator = () => _frozenSingleton;
 }
 
 /// The package name of a protobuf message.
@@ -543,6 +549,8 @@ extension GeneratedMessageGenericExtensions<T extends GeneratedMessage> on T {
   ///
   /// Makes a writable shallow copy of this message, applies the [updates] to
   /// it, and marks the copy read-only before returning it.
+  @UseResult('[GeneratedMessageGenericExtensions.rebuild] '
+      'does not update the message, returns a new message')
   T rebuild(void Function(T) updates) {
     if (!isFrozen) {
       throw ArgumentError('Rebuilding only works on frozen messages.');

@@ -1,9 +1,9 @@
 name: protobuf
-version: 2.0.1
+version: 2.1.0
 description: >-
   Runtime library for protocol buffers support.
   Use https://pub.dev/packages/protoc_plugin to generate dart code for your '.proto' files.
-homepage: https://github.com/google/protobuf.dart
+repository: https://github.com/google/protobuf.dart/tree/master/protobuf
 
 environment:
   sdk: '>=2.12.0 <3.0.0'
@@ -11,6 +11,7 @@ environment:
 dependencies:
   fixnum: ^1.0.0
   collection: ^1.15.0
+  meta: ^1.7.0
 
 dev_dependencies:
   test: ^1.16.0

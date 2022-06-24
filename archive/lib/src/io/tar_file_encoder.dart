@@ -9,74 +9,91 @@ import 'input_file_stream.dart';
 import 'output_file_stream.dart';
 
 class TarFileEncoder {
-  late String tar_path;
+  late String tarPath;
   late OutputFileStream _output;
   late TarEncoder _encoder;
 
   static const int STORE = 0;
   static const int GZIP = 1;
 
-  void tarDirectory(Directory dir,
-      {int compression = STORE, String? filename, bool followLinks = true}) {
+  Future<void> tarDirectory(
+    Directory dir, {
+    int compression = STORE,
+    String? filename,
+    bool followLinks = true,
+    int? level,
+  }) async {
     final dirPath = dir.path;
-    var tar_path = filename ?? '$dirPath.tar';
-    final tgz_path = filename ?? '$dirPath.tar.gz';
+    var tarPath = filename ?? '$dirPath.tar';
+    final tgzPath = filename ?? '$dirPath.tar.gz';
 
-    Directory temp_dir;
+    Directory tempDir;
     if (compression == GZIP) {
-      temp_dir = Directory.systemTemp.createTempSync('dart_archive');
-      tar_path = temp_dir.path + '/temp.tar';
+      tempDir = Directory.systemTemp.createTempSync('dart_archive');
+      tarPath = tempDir.path + '/temp.tar';
     }
 
     // Encode a directory from disk to disk, no memory
-    open(tar_path);
-    addDirectory(Directory(dirPath), followLinks: followLinks);
-    close();
+    open(tarPath);
+    await addDirectory(Directory(dirPath), followLinks: followLinks);
+    await close();
 
     if (compression == GZIP) {
-      final input = InputFileStream(tar_path);
-      final output = OutputFileStream(tgz_path);
-      GZipEncoder().encode(input, output: output);
-      input.close();
-      File(input.path).deleteSync();
+      final input = InputFileStream(tarPath);
+      final output = OutputFileStream(tgzPath);
+      GZipEncoder().encode(input, output: output, level: level);
+      await input.close();
+      File(input.path).delete();
     }
   }
 
-  void open(String tar_path) => create(tar_path);
+  void open(String tarPath) => create(tarPath);
 
-  void create(String tar_path) {
-    this.tar_path = tar_path;
-    _output = OutputFileStream(tar_path);
+  void create(String tarPath) {
+    this.tarPath = tarPath;
+    _output = OutputFileStream(tarPath);
     _encoder = TarEncoder();
     _encoder.start(_output);
   }
 
-  void addDirectory(Directory dir, {bool followLinks = true}) {
-    List files = dir.listSync(recursive: true, followLinks: followLinks);
+  Future<void> addDirectory(Directory dir,
+      {bool followLinks = true,
+        bool includeDirName = true}) async {
+    final files = dir.listSync(recursive: true, followLinks: followLinks);
 
-    for (var fe in files) {
-      if (fe is! File) {
-        continue;
+    final dirName = path.basename(dir.path);
+    var futures = <Future<void>>[];
+    for (var file in files) {
+      if (file is Directory) {
+        var filename = path.relative(file.path, from: dir.path);
+        filename = includeDirName ? (dirName + '/' + filename) : filename;
+        final af = ArchiveFile(filename + '/', 0, null);
+        af.mode = file.statSync().mode;
+        af.isFile = false;
+        _encoder.add(af);
+      } else if (file is File) {
+        final dirName = path.basename(dir.path);
+        final relPath = path.relative(file.path, from: dir.path);
+        futures.add(addFile(
+            file, includeDirName ? (dirName + '/' + relPath) : relPath));
       }
-
-      final f = fe;
-      final rel_path = path.relative(f.path, from: dir.path);
-      addFile(f, rel_path);
     }
+
+    await Future.wait(futures);
   }
 
-  void addFile(File file, [String? filename]) {
-    final file_stream = InputFileStream.file(file);
+  Future<void> addFile(File file, [String? filename]) async {
+    final fileStream = InputFileStream(file.path);
     final f = ArchiveFile.stream(
-        filename ?? file.path, file.lengthSync(), file_stream);
+        filename ?? file.path, file.lengthSync(), fileStream);
     f.lastModTime = file.lastModifiedSync().millisecondsSinceEpoch ~/ 1000;
     f.mode = file.statSync().mode;
     _encoder.add(f);
-    file_stream.close();
+    await fileStream.close();
   }
 
-  void close() {
+  Future<void> close() async {
     _encoder.finish();
-    _output.close();
+    await _output.close();
   }
 }

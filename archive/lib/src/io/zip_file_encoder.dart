@@ -8,7 +8,7 @@ import 'input_file_stream.dart';
 import 'output_file_stream.dart';
 
 class ZipFileEncoder {
-  late String zip_path;
+  late String zipPath;
   late OutputFileStream _output;
   late ZipEncoder _encoder;
 
@@ -21,54 +21,63 @@ class ZipFileEncoder {
       bool followLinks = true,
       DateTime? modified}) {
     final dirPath = dir.path;
-    final zip_path = filename ?? '$dirPath.zip';
+    final zipPath = filename ?? '$dirPath.zip';
     level ??= GZIP;
-    create(zip_path, level: level, modified: modified);
+    create(zipPath, level: level, modified: modified);
     addDirectory(dir,
         includeDirName: false, level: level, followLinks: followLinks);
     close();
   }
 
-  void open(String zip_path) => create(zip_path);
+  void open(String zipPath) => create(zipPath);
 
-  void create(String zip_path, {int? level, DateTime? modified}) {
-    this.zip_path = zip_path;
+  void create(String zipPath, {int? level, DateTime? modified}) {
+    this.zipPath = zipPath;
 
-    _output = OutputFileStream(zip_path);
+    _output = OutputFileStream(zipPath);
     _encoder = ZipEncoder();
     _encoder.startEncode(_output, level: level, modified: modified);
   }
 
-  void addDirectory(Directory dir,
-      {bool includeDirName = true, int? level, bool followLinks = true}) {
-    List files = dir.listSync(recursive: true, followLinks: followLinks);
-    for (var file in files) {
-      if (file is! File) {
-        continue;
-      }
+  Future<void> addDirectory(Directory dir,
+      {bool includeDirName = true, int? level, bool followLinks = true}) async {
 
-      final f = file;
-      final dir_name = path.basename(dir.path);
-      final rel_path = path.relative(f.path, from: dir.path);
-      addFile(
-          f, includeDirName ? (dir_name + '/' + rel_path) : rel_path, level);
+    final dirName = path.basename(dir.path);
+    List files = dir.listSync(recursive: true, followLinks: followLinks);
+    var futures = <Future<void>>[];
+    for (var file in files) {
+      if (file is Directory) {
+        var filename = path.relative(file.path, from: dir.path);
+        filename = includeDirName ? (dirName + '/' + filename) : filename;
+        final af = ArchiveFile(filename + '/', 0, null);
+        af.mode = file.statSync().mode;
+        af.isFile = false;
+        _encoder.addFile(af);
+      } else if (file is File) {
+        final dirName = path.basename(dir.path);
+        final relPath = path.relative(file.path, from: dir.path);
+        futures.add(addFile(
+            file, includeDirName ? (dirName + '/' + relPath) : relPath, level));
+      }
     }
+    await Future.wait(futures);
   }
 
-  void addFile(File file, [String? filename, int? level = GZIP]) {
-    var file_stream = InputFileStream.file(file);
+  Future<void> addFile(File file, [String? filename, int? level = GZIP]) async {
+    var fileStream = InputFileStream(file.path);
     var archiveFile = ArchiveFile.stream(
-        filename ?? path.basename(file.path), file.lengthSync(), file_stream);
+        filename ?? path.basename(file.path), file.lengthSync(), fileStream);
 
     if (level == STORE) {
       archiveFile.compress = false;
     }
 
-    archiveFile.lastModTime = file.lastModifiedSync().millisecondsSinceEpoch ~/ 1000;
+    archiveFile.lastModTime = file.lastModifiedSync()
+        .millisecondsSinceEpoch ~/ 1000;
     archiveFile.mode = file.statSync().mode;
 
     _encoder.addFile(archiveFile);
-    file_stream.close();
+    await fileStream.close();
   }
 
   void addArchiveFile(ArchiveFile file) {

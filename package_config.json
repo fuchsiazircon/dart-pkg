@@ -231,7 +231,7 @@
       "rootUri": "./frontend_server_client/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.15",
       "name": "glob",
       "packageUri": "lib/",
       "rootUri": "./glob/"
@@ -507,7 +507,7 @@
       "rootUri": "./shelf/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "shelf_packages_handler",
       "packageUri": "lib/",
       "rootUri": "./shelf_packages_handler/"
@@ -519,13 +519,13 @@
       "rootUri": "./shelf_proxy/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "shelf_static",
       "packageUri": "lib/",
       "rootUri": "./shelf_static/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "shelf_web_socket",
       "packageUri": "lib/",
       "rootUri": "./shelf_web_socket/"
@@ -633,7 +633,7 @@
       "rootUri": "./unicode/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.15",
       "name": "usage",
       "packageUri": "lib/",
       "rootUri": "./usage/"

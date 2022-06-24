@@ -1,3 +1,7 @@
+## 1.3.1
+
+* Update the pubspec `repository` field.
+
 ## 1.3.0
 
 * Add Response.badRequest() constructor

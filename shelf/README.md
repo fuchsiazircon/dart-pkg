@@ -1,8 +1,7 @@
+[![pub package](https://img.shields.io/pub/v/shelf.svg)](https://pub.dev/packages/shelf)
+[![package publisher](https://img.shields.io/pub/publisher/shelf.svg)](https://pub.dev/packages/shelf/publisher)
+
 ## Web Server Middleware for Dart
-
-[![CI](https://github.com/dart-lang/shelf/workflows/CI/badge.svg?branch=master)](https://github.com/dart-lang/shelf/actions?query=workflow%3ACI+branch%3Amaster)
-
-## Introduction
 
 **Shelf** makes it easy to create and compose **web servers** and **parts of web
 servers**. How?

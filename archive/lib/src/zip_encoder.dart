@@ -25,24 +25,36 @@ class _ZipFileData {
   bool isFile = true;
 }
 
+int? _getTime(DateTime? dateTime) {
+  if (dateTime == null) {
+    return null;
+  }
+  final t1 = ((dateTime.minute & 0x7) << 5) | (dateTime.second ~/ 2);
+  final t2 = (dateTime.hour << 3) | (dateTime.minute >> 3);
+  return ((t2 & 0xff) << 8) | (t1 & 0xff);
+}
+
+int? _getDate(DateTime? dateTime) {
+  if (dateTime == null) {
+    return null;
+  }
+  final d1 = ((dateTime.month & 0x7) << 5) | dateTime.day;
+  final d2 = (((dateTime.year - 1980) & 0x7f) << 1) | (dateTime.month >> 3);
+  return ((d2 & 0xff) << 8) | (d1 & 0xff);
+}
+
 class _ZipEncoderData {
   int? level;
-  late final int time;
-  late final int date;
+  late final int? time;
+  late final int? date;
   int localFileSize = 0;
   int centralDirectorySize = 0;
   int endOfCentralDirectorySize = 0;
   List<_ZipFileData> files = [];
 
   _ZipEncoderData(this.level, [DateTime? dateTime]) {
-    dateTime = dateTime ?? DateTime.now();
-    final t1 = ((dateTime.minute & 0x7) << 5) | (dateTime.second ~/ 2);
-    final t2 = (dateTime.hour << 3) | (dateTime.minute >> 3);
-    time = ((t2 & 0xff) << 8) | (t1 & 0xff);
-
-    final d1 = ((dateTime.month & 0x7) << 5) | dateTime.day;
-    final d2 = (((dateTime.year - 1980) & 0x7f) << 1) | (dateTime.month >> 3);
-    date = ((d2 & 0xff) << 8) | (d1 & 0xff);
+    time = _getTime(dateTime);
+    date = _getDate(dateTime);
   }
 }
 
@@ -50,9 +62,12 @@ class _ZipEncoderData {
 class ZipEncoder {
   late _ZipEncoderData _data;
   OutputStreamBase? _output;
+  final Encoding filenameEncoding;
+
+  ZipEncoder({this.filenameEncoding = const Utf8Codec()});
 
   /// Bit 11 of the general purpose flag, Language encoding flag
-  final int LANGAUGE_ENCODING_BIT_UTF8 = 2048;
+  final int languageEncodingBitUtf8 = 2048;
 
   List<int>? encode(Archive archive,
       {int level = Deflate.BEST_SPEED,
@@ -65,6 +80,7 @@ class ZipEncoder {
       addFile(file);
     }
     endEncode(comment: archive.comment);
+
     if (output is OutputStream) {
       return output.getBytes();
     }
@@ -79,6 +95,9 @@ class ZipEncoder {
   }
 
   int getFileCrc32(ArchiveFile file) {
+    if (file.content == null) {
+      return 0;
+    }
     if (file.content is InputStreamBase) {
       var s = file.content as InputStreamBase;
       s.reset();
@@ -94,14 +113,19 @@ class ZipEncoder {
     final fileData = _ZipFileData();
     _data.files.add(fileData);
 
+    final lastModMS = file.lastModTime * 1000;
+    final lastModTime = DateTime.fromMillisecondsSinceEpoch(lastModMS);
+
     fileData.name = file.name;
-    fileData.time = _data.time;
-    fileData.date = _data.date;
+    // If the archive modification time was overwritten, use that, otherwise
+    // use the lastModTime from the file.
+    fileData.time = _data.time ?? _getTime(lastModTime)!;
+    fileData.date = _data.date ?? _getDate(lastModTime)!;
     fileData.mode = file.mode;
     fileData.isFile = file.isFile;
 
     InputStreamBase? compressedData;
-    int crc32;
+    int crc32 = 0;
 
     // If the user want's to store the file without compressing it,
     // make sure it's decompressed.
@@ -130,7 +154,7 @@ class ZipEncoder {
       } else {
         crc32 = getFileCrc32(file);
       }
-    } else {
+    } else if (file.isFile) {
       // Otherwise we need to compress it now.
       crc32 = getFileCrc32(file);
 
@@ -142,17 +166,18 @@ class ZipEncoder {
       compressedData = InputStream(bytes);
     }
 
-    var filename = Utf8Encoder().convert(file.name);
+    var encodedFilename = filenameEncoding.encode(file.name);
     var comment =
-        file.comment != null ? Utf8Encoder().convert(file.comment!) : null;
+        file.comment != null ? filenameEncoding.encode(file.comment!) : null;
 
-    _data.localFileSize += 30 + filename.length + compressedData!.length;
+    var dataLen = compressedData?.length ?? 0;
+    _data.localFileSize += 30 + encodedFilename.length + dataLen;
 
     _data.centralDirectorySize +=
-        46 + filename.length + (comment != null ? comment.length : 0);
+        46 + encodedFilename.length + (comment != null ? comment.length : 0);
 
     fileData.crc32 = crc32;
-    fileData.compressedSize = compressedData.length;
+    fileData.compressedSize = dataLen;
     fileData.compressedData = compressedData;
     fileData.uncompressedSize = file.size;
     fileData.compress = file.compress;
@@ -167,6 +192,9 @@ class ZipEncoder {
   void endEncode({String? comment = ''}) {
     // Write Central Directory and End Of Central Directory
     _writeCentralDirectory(_data.files, comment, _output!);
+    if (_output is OutputStreamBase) {
+      _output!.flush();
+    }
   }
 
   void _writeFile(_ZipFileData fileData, OutputStreamBase output) {
@@ -175,7 +203,8 @@ class ZipEncoder {
     output.writeUint32(ZipFile.SIGNATURE);
 
     final version = VERSION;
-    final flags = LANGAUGE_ENCODING_BIT_UTF8;
+    final flags =
+        filenameEncoding.name == "utf-8" ? languageEncodingBitUtf8 : 0;
     final compressionMethod =
         fileData.compress ? ZipFile.DEFLATE : ZipFile.STORE;
     final lastModFileTime = fileData.time;
@@ -185,9 +214,9 @@ class ZipEncoder {
     final uncompressedSize = fileData.uncompressedSize;
     final extra = <int>[];
 
-    final compressedData = fileData.compressedData!;
+    final compressedData = fileData.compressedData;
 
-    var filenameUtf8 = Utf8Encoder().convert(filename);
+    var encodedFilename = filenameEncoding.encode(filename);
 
     output.writeUint16(version);
     output.writeUint16(flags);
@@ -197,18 +226,20 @@ class ZipEncoder {
     output.writeUint32(crc32);
     output.writeUint32(compressedSize);
     output.writeUint32(uncompressedSize);
-    output.writeUint16(filenameUtf8.length);
+    output.writeUint16(encodedFilename.length);
     output.writeUint16(extra.length);
-    output.writeBytes(filenameUtf8);
+    output.writeBytes(encodedFilename);
     output.writeBytes(extra);
 
-    output.writeInputStream(compressedData);
+    if (compressedData != null) {
+      output.writeInputStream(compressedData);
+    }
   }
 
   void _writeCentralDirectory(
       List<_ZipFileData> files, String? comment, OutputStreamBase output) {
     comment ??= '';
-    var commentUtf8 = Utf8Encoder().convert(comment);
+    var encodedComment = filenameEncoding.encode(comment);
 
     final centralDirPosition = output.length;
     final version = VERSION;
@@ -235,8 +266,8 @@ class ZipEncoder {
       final extraField = <int>[];
       final fileComment = fileData.comment ?? '';
 
-      final filenameUtf8 = Utf8Encoder().convert(fileData.name);
-      final fileCommentUtf8 = Utf8Encoder().convert(fileComment);
+      final encodedFilename = filenameEncoding.encode(fileData.name);
+      final encodedFileComment = filenameEncoding.encode(fileComment);
 
       output.writeUint32(ZipFileHeader.SIGNATURE);
       output.writeUint16(versionMadeBy);
@@ -248,16 +279,16 @@ class ZipEncoder {
       output.writeUint32(crc32);
       output.writeUint32(compressedSize);
       output.writeUint32(uncompressedSize);
-      output.writeUint16(filenameUtf8.length);
+      output.writeUint16(encodedFilename.length);
       output.writeUint16(extraField.length);
-      output.writeUint16(fileCommentUtf8.length);
+      output.writeUint16(encodedFileComment.length);
       output.writeUint16(diskNumberStart);
       output.writeUint16(internalFileAttributes);
       output.writeUint32(externalFileAttributes);
       output.writeUint32(localHeaderOffset);
-      output.writeBytes(filenameUtf8);
+      output.writeBytes(encodedFilename);
       output.writeBytes(extraField);
-      output.writeBytes(fileCommentUtf8);
+      output.writeBytes(encodedFileComment);
     }
 
     final numberOfThisDisk = 0;
@@ -267,15 +298,15 @@ class ZipEncoder {
     final centralDirectorySize = output.length - centralDirPosition;
     final centralDirectoryOffset = centralDirPosition;
 
-    output.writeUint32(ZipDirectory.SIGNATURE);
+    output.writeUint32(ZipDirectory.signature);
     output.writeUint16(numberOfThisDisk);
     output.writeUint16(diskWithTheStartOfTheCentralDirectory);
     output.writeUint16(totalCentralDirectoryEntriesOnThisDisk);
     output.writeUint16(totalCentralDirectoryEntries);
     output.writeUint32(centralDirectorySize);
     output.writeUint32(centralDirectoryOffset);
-    output.writeUint16(commentUtf8.length);
-    output.writeBytes(commentUtf8);
+    output.writeUint16(encodedComment.length);
+    output.writeBytes(encodedComment);
   }
 
   static const int VERSION = 20;

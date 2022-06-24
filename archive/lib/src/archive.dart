@@ -5,8 +5,7 @@ import 'dart:collection';
 class Archive extends IterableBase<ArchiveFile> {
   /// The list of files in the archive.
   List<ArchiveFile> files = [];
-  Map<String, int> _fileMap = {};
-
+  final Map<String, int> _fileMap = {};
   /// A global comment for the archive.
   String? comment;
 
@@ -23,6 +22,17 @@ class Archive extends IterableBase<ArchiveFile> {
     // archive.
     files.add(file);
     _fileMap[file.name] = files.length - 1;
+  }
+
+  Future<void> clear() async {
+    var futures = <Future<void>>[];
+    for (var fp in files) {
+      futures.add(fp.close());
+    }
+    files.clear();
+    _fileMap.clear();
+    comment = null;
+    await Future.wait(futures);
   }
 
   /// The number of files in the archive.

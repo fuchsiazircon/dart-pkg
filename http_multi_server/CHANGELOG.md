@@ -1,3 +1,7 @@
+## 3.2.1
+
+* Populate the pubspec `repository` field.
+
 ## 3.2.0
 
 * Honor the `preserveHeaderCase` argument to `MultiHeaders.set` and `.add`.

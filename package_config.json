@@ -363,12 +363,6 @@
       "rootUri": "./mime/"
     },
     {
-      "languageVersion": "2.17",
-      "name": "mobx",
-      "packageUri": "lib/",
-      "rootUri": "./mobx/"
-    },
-    {
       "languageVersion": "2.12",
       "name": "mockito",
       "packageUri": "lib/",

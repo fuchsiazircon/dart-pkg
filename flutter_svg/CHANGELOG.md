@@ -1,11 +1,5 @@
 # CHANGES
 
-## 1.1.1
-
-- Fix a bug introduced in 1.1.0 related to fill/stroke inheritence.
-- Explicit dev_dependency on flutter_lints
-- Avoid deprecated API from Flutter.
-
 ## 1.1.0
 
 - Respect stroke* properties when a paint definition is used for a stroke.

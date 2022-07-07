@@ -1,3 +1,13 @@
+## 0.4.15
+
+* Support the latest `package:test_api`.
+
+## 0.4.14
+
+* Update the github reporter to output the platform in the test names when
+  multiple platforms are used.
+* Fix `spawnHybridUri` support for `package:` uris.
+
 ## 0.4.13
 
 * Re-publish changes from 0.4.12.

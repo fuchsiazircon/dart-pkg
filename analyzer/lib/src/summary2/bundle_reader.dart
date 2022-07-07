@@ -22,6 +22,7 @@ import 'package:analyzer/src/summary2/ast_binary_reader.dart';
 import 'package:analyzer/src/summary2/ast_binary_tag.dart';
 import 'package:analyzer/src/summary2/data_reader.dart';
 import 'package:analyzer/src/summary2/element_flags.dart';
+import 'package:analyzer/src/summary2/export.dart';
 import 'package:analyzer/src/summary2/informative_data.dart';
 import 'package:analyzer/src/summary2/linked_element_factory.dart';
 import 'package:analyzer/src/summary2/macro_application_error.dart';
@@ -33,7 +34,7 @@ class BundleReader {
   final SummaryDataReader _reader;
   final Map<Uri, Uint8List> _unitsInformativeBytes;
 
-  final Map<String, LibraryReader> libraryMap = {};
+  final Map<Uri, LibraryReader> libraryMap = {};
 
   BundleReader({
     required LinkedElementFactory elementFactory,
@@ -57,16 +58,16 @@ class BundleReader {
     _reader.offset = librariesOffset;
     var libraryHeaderList = _reader.readTypedList(() {
       return _LibraryHeader(
-        uriStr: _reader.readStringReference(),
+        uri: Uri.parse(_reader.readStringReference()),
         offset: _reader.readUInt30(),
         classMembersLengths: _reader.readUInt30List(),
       );
     });
 
     for (var libraryHeader in libraryHeaderList) {
-      var uriStr = libraryHeader.uriStr;
-      var reference = elementFactory.rootReference.getChild(uriStr);
-      libraryMap[uriStr] = LibraryReader._(
+      var uri = libraryHeader.uri;
+      var reference = elementFactory.rootReference.getChild('$uri');
+      libraryMap[uri] = LibraryReader._(
         elementFactory: elementFactory,
         reader: _reader,
         unitsInformativeBytes: _unitsInformativeBytes,
@@ -462,10 +463,9 @@ class LibraryReader {
       units.add(unitElement);
     }
 
-    var exportsIndexList = _reader.readUInt30List();
-    libraryElement.exportedReferences = exportsIndexList
-        .map((index) => _referenceReader.referenceOfIndex(index))
-        .toList();
+    libraryElement.exportedReferences = _reader.readTypedList(
+      _readExportedReference,
+    );
 
     libraryElement.definingCompilationUnit = units[0];
     libraryElement.parts = units.skip(1).toList();
@@ -625,6 +625,26 @@ class LibraryReader {
     unitElement.enums = List.generate(count, (_) {
       return _readEnumElement(unitElement, unitReference);
     });
+  }
+
+  ExportedReference _readExportedReference() {
+    final kind = _reader.readByte();
+    if (kind == 0) {
+      final index = _reader.readUInt30();
+      final reference = _referenceReader.referenceOfIndex(index);
+      return ExportedReferenceDeclared(
+        reference: reference,
+      );
+    } else if (kind == 1) {
+      final index = _reader.readUInt30();
+      final reference = _referenceReader.referenceOfIndex(index);
+      return ExportedReferenceExported(
+        reference: reference,
+        indexes: _reader.readUInt30List(),
+      );
+    } else {
+      throw StateError('kind: $kind');
+    }
   }
 
   ExportElementImpl _readExportElement() {
@@ -1800,7 +1820,7 @@ class TypeAliasElementLinkedData
 /// so that when we need to read this library, we know where it starts without
 /// reading previous libraries.
 class _LibraryHeader {
-  final String uriStr;
+  final Uri uri;
   final int offset;
 
   /// We don't read class members when reading libraries, by performance
@@ -1809,7 +1829,7 @@ class _LibraryHeader {
   final Uint32List classMembersLengths;
 
   _LibraryHeader({
-    required this.uriStr,
+    required this.uri,
     required this.offset,
     required this.classMembersLengths,
   });

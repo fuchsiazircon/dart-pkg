@@ -2,9 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// @dart = 2.9
-
 import 'package:async/async.dart';
+import 'package:dwds/src/loaders/require.dart';
+import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:source_maps/parser.dart';
 import 'package:source_maps/source_maps.dart';
@@ -36,16 +36,16 @@ class Location {
     TargetEntry entry,
     DartUri dartUri,
   ) {
-    var dartLine = entry.sourceLine;
-    var dartColumn = entry.sourceColumn;
-    var jsLine = lineEntry.line;
-    var jsColumn = entry.column;
+    final dartLine = entry.sourceLine;
+    final dartColumn = entry.sourceColumn;
+    final jsLine = lineEntry.line;
+    final jsColumn = entry.column;
 
     // lineEntry data is 0 based according to:
     // https://docs.google.com/document/d/1U1RGAehQwRypUTovF1KRlpiOFze0b-_2gc6fAH0KY0k
     return Location._(
       JsLocation.fromZeroBased(module, jsLine, jsColumn),
-      DartLocation.fromZeroBased(dartUri, dartLine, dartColumn),
+      DartLocation.fromZeroBased(dartUri, dartLine ?? 0, dartColumn ?? 0),
     );
   }
 
@@ -72,7 +72,7 @@ class DartLocation {
   int compareTo(DartLocation other) => compareToLine(other.line, other.column);
 
   int compareToLine(int otherLine, int otherColumn) {
-    var result = line.compareTo(otherLine);
+    final result = line.compareTo(otherLine);
     return result == 0 ? column.compareTo(otherColumn) : result;
   }
 
@@ -102,7 +102,7 @@ class JsLocation {
   int compareTo(JsLocation other) => compareToLine(other.line, other.column);
 
   int compareToLine(int otherLine, int otherColumn) {
-    var result = line.compareTo(otherLine);
+    final result = line.compareTo(otherLine);
     return result == 0 ? column.compareTo(otherColumn) : result;
   }
 
@@ -117,6 +117,8 @@ class JsLocation {
 
 /// Contains meta data for known [Location]s.
 class Locations {
+  final _logger = Logger('Locations');
+
   /// [Location] data for Dart server path.
   final Map<String, Set<Location>> _sourceToLocation = {};
   final Map<String, AsyncMemoizer<Set<Location>>> _locationMemoizer = {};
@@ -133,7 +135,7 @@ class Locations {
   final Modules _modules;
   final String _root;
 
-  String _entrypoint;
+  late String _entrypoint;
 
   Locations(this._assetReader, this._modules, this._root);
 
@@ -149,33 +151,42 @@ class Locations {
 
   /// Returns all [Location] data for a provided Dart source.
   Future<Set<Location>> locationsForDart(String serverPath) async {
-    var module = await _modules.moduleForSource(serverPath);
-    await _locationsForModule(module);
+    final module = await _modules.moduleForSource(serverPath);
+    if (module == null) {
+      _logger.warning('No module for server path $serverPath');
+    } else {
+      await _locationsForModule(module);
+    }
     return _sourceToLocation[serverPath] ?? {};
   }
 
   /// Returns all [Location] data for a provided JS server path.
   Future<Set<Location>> locationsForUrl(String url) async {
-    var module = await globalLoadStrategy.moduleForServerPath(
+    final module = await globalLoadStrategy.moduleForServerPath(
         _entrypoint, Uri.parse(url).path);
-    var cache = _moduleToLocations[module];
+    final cache = _moduleToLocations[module];
     if (cache != null) return cache;
-    return await _locationsForModule(module) ?? {};
+    if (module == null) {
+      _logger.warning('No module for $url');
+    } else {
+      await _locationsForModule(module);
+    }
+    return _moduleToLocations[module] ?? {};
   }
 
   /// Find the [Location] for the given Dart source position.
   ///
   /// The [line] number is 1-based.
-  Future<Location> locationForDart(DartUri uri, int line, int column) async {
-    var locations = await locationsForDart(uri.serverPath);
+  Future<Location?> locationForDart(DartUri uri, int line, int column) async {
+    final locations = await locationsForDart(uri.serverPath);
     return _bestDartLocation(locations, line, column);
   }
 
   /// Find the [Location] for the given JS source position.
   ///
   /// The [line] number is 0-based.
-  Future<Location> locationForJs(String url, int line, int column) async {
-    var locations = await locationsForUrl(url);
+  Future<Location?> locationForJs(String url, int line, int column) async {
+    final locations = await locationsForUrl(url);
     return _bestJsLocation(locations, line, column);
   }
 
@@ -184,9 +195,9 @@ class Locations {
   /// Dart columns for breakpoints are either exact or start at the
   /// beginning of the line - return the first existing location
   /// that comes after the given column.
-  Location _bestDartLocation(
+  Location? _bestDartLocation(
       Iterable<Location> locations, int line, int column) {
-    Location bestLocation;
+    Location? bestLocation;
     for (var location in locations) {
       if (location.dartLocation.line == line &&
           location.dartLocation.column >= column) {
@@ -208,8 +219,9 @@ class Locations {
   /// the closest location to the current one:
   ///
   /// https://github.com/microsoft/vscode-js-debug/blob/536f96bae61a3d87546b61bc7916097904c81429/src/common/sourceUtils.ts#L286
-  Location _bestJsLocation(Iterable<Location> locations, int line, int column) {
-    Location bestLocation;
+  Location? _bestJsLocation(
+      Iterable<Location> locations, int line, int column) {
+    Location? bestLocation;
     for (var location in locations) {
       if (location.jsLocation.compareToLine(line, column) <= 0) {
         bestLocation ??= location;
@@ -230,17 +242,18 @@ class Locations {
     // Construct the tokenPosTable which is of the form:
     // [lineNumber, (tokenId, columnNumber)*]
     tokenPosTable = <List<int>>[];
-    var locations = await locationsForDart(serverPath);
-    var lineNumberToLocation = <int, Set<Location>>{};
+    final locations = await locationsForDart(serverPath);
+    final lineNumberToLocation = <int, Set<Location>>{};
     for (var location in locations) {
       lineNumberToLocation
           .putIfAbsent(location.dartLocation.line, () => <Location>{})
           .add(location);
     }
     for (var lineNumber in lineNumberToLocation.keys) {
+      final locations = lineNumberToLocation[lineNumber]!;
       tokenPosTable.add([
         lineNumber,
-        for (var location in lineNumberToLocation[lineNumber]) ...[
+        for (var location in locations) ...[
           location.tokenPos,
           location.dartLocation.column
         ]
@@ -256,40 +269,42 @@ class Locations {
   ///
   /// This will populate the [_sourceToLocation] and [_moduleToLocations] maps.
   Future<Set<Location>> _locationsForModule(String module) async {
-    _locationMemoizer.putIfAbsent(module, () => AsyncMemoizer());
+    final memoizer =
+        _locationMemoizer.putIfAbsent(module, () => AsyncMemoizer());
 
-    return await _locationMemoizer[module].runOnce(() async {
-      if (module == null) return {};
-      if (_moduleToLocations[module] != null) return _moduleToLocations[module];
-      var result = <Location>{};
-      if (module?.isEmpty ?? true) return _moduleToLocations[module] = result;
+    return await memoizer.runOnce(() async {
+      if (_moduleToLocations.containsKey(module)) {
+        return _moduleToLocations[module]!;
+      }
+      final result = <Location>{};
+      if (module.isEmpty) return _moduleToLocations[module] = result;
       if (module.endsWith('dart_sdk') || module.endsWith('dart_library')) {
         return result;
       }
-      var modulePath =
+      final modulePath =
           await globalLoadStrategy.serverPathForModule(_entrypoint, module);
-      var sourceMapPath =
+      final sourceMapPath =
           await globalLoadStrategy.sourceMapPathForModule(_entrypoint, module);
-      var sourceMapContents =
+      final sourceMapContents =
           await _assetReader.sourceMapContents(sourceMapPath);
-      var scriptLocation = p.url.dirname('/$modulePath');
+      final scriptLocation = p.url.dirname('/${relativizePath(modulePath)}');
       if (sourceMapContents == null) return result;
       // This happens to be a [SingleMapping] today in DDC.
-      var mapping = parse(sourceMapContents);
+      final mapping = parse(sourceMapContents);
       if (mapping is SingleMapping) {
         // Create TokenPos for each entry in the source map.
         for (var lineEntry in mapping.lines) {
           for (var entry in lineEntry.entries) {
-            var index = entry.sourceUrlId;
+            final index = entry.sourceUrlId;
             if (index == null) continue;
             // Source map URLS are relative to the script. They may have platform separators
             // or they may use URL semantics. To be sure, we split and re-join them.
             // This works on Windows because path treats both / and \ as separators.
             // It will fail if the path has both separators in it.
-            var relativeSegments = p.split(mapping.urls[index]);
-            var path = p.url.normalize(
+            final relativeSegments = p.split(mapping.urls[index]);
+            final path = p.url.normalize(
                 p.url.joinAll([scriptLocation, ...relativeSegments]));
-            var dartUri = DartUri(path, _root);
+            final dartUri = DartUri(path, _root);
             result.add(Location.from(
               modulePath,
               lineEntry,

@@ -15,24 +15,15 @@ class ClassDeclarationImpl extends macro.ClassDeclarationImpl {
   late final ClassElement element;
 
   ClassDeclarationImpl._({
-    required int id,
-    required macro.IdentifierImpl identifier,
-    required List<macro.TypeParameterDeclarationImpl> typeParameters,
-    required List<macro.TypeAnnotationImpl> interfaces,
-    required bool isAbstract,
-    required bool isExternal,
-    required List<macro.TypeAnnotationImpl> mixins,
-    required macro.TypeAnnotationImpl? superclass,
-  }) : super(
-          id: id,
-          identifier: identifier,
-          typeParameters: typeParameters,
-          interfaces: interfaces,
-          isAbstract: isAbstract,
-          isExternal: isExternal,
-          mixins: mixins,
-          superclass: superclass,
-        );
+    required super.id,
+    required super.identifier,
+    required super.typeParameters,
+    required super.interfaces,
+    required super.isAbstract,
+    required super.isExternal,
+    required super.mixins,
+    required super.superclass,
+  });
 }
 
 class DeclarationBuilder {
@@ -66,15 +57,16 @@ class DeclarationBuilder {
 class DeclarationBuilderFromElement {
   final Map<Element, IdentifierImpl> _identifierMap = Map.identity();
 
-  final Map<ClassElement, ClassDeclarationImpl> _classMap = Map.identity();
+  final Map<ClassElement, IntrospectableClassDeclarationImpl> _classMap =
+      Map.identity();
 
   final Map<FieldElement, FieldDeclarationImpl> _fieldMap = Map.identity();
 
   final Map<TypeParameterElement, macro.TypeParameterDeclarationImpl>
       _typeParameterMap = Map.identity();
 
-  macro.ClassDeclarationImpl classElement(ClassElement element) {
-    return _classMap[element] ??= _classElement(element);
+  macro.IntrospectableClassDeclarationImpl classElement(ClassElement element) {
+    return _classMap[element] ??= _introspectableClassElement(element);
   }
 
   macro.FieldDeclarationImpl fieldElement(FieldElement element) {
@@ -92,20 +84,6 @@ class DeclarationBuilderFromElement {
     TypeParameterElement element,
   ) {
     return _typeParameterMap[element] ??= _typeParameter(element);
-  }
-
-  ClassDeclarationImpl _classElement(ClassElement element) {
-    assert(!_classMap.containsKey(element));
-    return ClassDeclarationImpl._(
-      id: macro.RemoteInstance.uniqueId,
-      identifier: identifier(element),
-      typeParameters: element.typeParameters.map(_typeParameter).toList(),
-      interfaces: element.interfaces.map(_dartType).toList(),
-      isAbstract: element.isAbstract,
-      isExternal: false,
-      mixins: element.mixins.map(_dartType).toList(),
-      superclass: element.supertype.mapOrNull(_dartType),
-    )..element = element;
   }
 
   macro.TypeAnnotationImpl _dartType(DartType type) {
@@ -144,6 +122,28 @@ class DeclarationBuilderFromElement {
     );
   }
 
+  IntrospectableClassDeclarationImpl _introspectableClassElement(
+      ClassElement element) {
+    assert(!_classMap.containsKey(element));
+    return IntrospectableClassDeclarationImpl._(
+      id: macro.RemoteInstance.uniqueId,
+      identifier: identifier(element),
+      typeParameters: element.typeParameters.map(_typeParameter).toList(),
+      interfaces: element.interfaces
+          .map(_dartType)
+          .cast<macro.NamedTypeAnnotationImpl>()
+          .toList(),
+      isAbstract: element.isAbstract,
+      isExternal: false,
+      mixins: element.mixins
+          .map(_dartType)
+          .cast<macro.NamedTypeAnnotationImpl>()
+          .toList(),
+      superclass: element.supertype.mapOrNull(_dartType)
+          as macro.NamedTypeAnnotationImpl?,
+    )..element = element;
+  }
+
   macro.TypeParameterDeclarationImpl _typeParameter(
     TypeParameterElement element,
   ) {
@@ -159,31 +159,13 @@ class DeclarationBuilderFromNode {
   final Map<ast.SimpleIdentifier, IdentifierImpl> _identifierMap =
       Map.identity();
 
-  final Map<ast.ClassDeclaration, ClassDeclarationImpl> _classMap =
-      Map.identity();
+  final Map<ast.ClassDeclaration, IntrospectableClassDeclarationImpl>
+      _classMap = Map.identity();
 
   macro.ClassDeclarationImpl classDeclaration(
     ast.ClassDeclaration node,
   ) {
-    return _classMap[node] ??= _classDeclaration(node);
-  }
-
-  ClassDeclarationImpl _classDeclaration(
-    ast.ClassDeclaration node,
-  ) {
-    assert(!_classMap.containsKey(node));
-    return ClassDeclarationImpl._(
-      id: macro.RemoteInstance.uniqueId,
-      identifier: _identifier(node.name),
-      typeParameters: _typeParameters(node.typeParameters),
-      interfaces: _typeAnnotations(node.implementsClause?.interfaces),
-      isAbstract: node.abstractKeyword != null,
-      isExternal: false,
-      mixins: _typeAnnotations(node.withClause?.mixinTypes),
-      superclass: node.extendsClause?.superclass.mapOrNull(
-        _typeAnnotation,
-      ),
-    );
+    return _classMap[node] ??= _introspectableClassDeclaration(node);
   }
 
   macro.FunctionTypeParameterImpl _formalParameter(
@@ -222,11 +204,30 @@ class DeclarationBuilderFromNode {
     );
   }
 
-  macro.TypeAnnotationImpl _typeAnnotation(ast.TypeAnnotation? node) {
+  IntrospectableClassDeclarationImpl _introspectableClassDeclaration(
+    ast.ClassDeclaration node,
+  ) {
+    assert(!_classMap.containsKey(node));
+    return IntrospectableClassDeclarationImpl._(
+      id: macro.RemoteInstance.uniqueId,
+      identifier: _identifier(node.name),
+      typeParameters: _typeParameters(node.typeParameters),
+      interfaces: _typeAnnotations(node.implementsClause?.interfaces),
+      isAbstract: node.abstractKeyword != null,
+      isExternal: false,
+      mixins: _typeAnnotations(node.withClause?.mixinTypes),
+      superclass: node.extendsClause?.superclass.mapOrNull(
+        _typeAnnotation,
+      ),
+    );
+  }
+
+  T _typeAnnotation<T extends macro.TypeAnnotationImpl>(
+      ast.TypeAnnotation? node) {
     if (node == null) {
       return macro.OmittedTypeAnnotationImpl(
         id: macro.RemoteInstance.uniqueId,
-      );
+      ) as T;
     } else if (node is ast.GenericFunctionType) {
       return macro.FunctionTypeAnnotationImpl(
         id: macro.RemoteInstance.uniqueId,
@@ -241,24 +242,25 @@ class DeclarationBuilderFromNode {
             .toList(),
         returnType: _typeAnnotation(node.returnType),
         typeParameters: _typeParameters(node.typeParameters),
-      );
+      ) as T;
     } else if (node is ast.NamedType) {
       return macro.NamedTypeAnnotationImpl(
         id: macro.RemoteInstance.uniqueId,
         identifier: _identifier(node.name),
         isNullable: node.question != null,
         typeArguments: _typeAnnotations(node.typeArguments?.arguments),
-      );
+      ) as T;
     } else {
       throw UnimplementedError('(${node.runtimeType}) $node');
     }
   }
 
-  List<macro.TypeAnnotationImpl> _typeAnnotations(
+  List<T> _typeAnnotations<T extends macro.TypeAnnotationImpl>(
     List<ast.TypeAnnotation>? elements,
   ) {
     if (elements != null) {
-      return elements.map(_typeAnnotation).toList();
+      return List.generate(
+          elements.length, (i) => _typeAnnotation(elements[i]));
     } else {
       return const [];
     }
@@ -270,7 +272,7 @@ class DeclarationBuilderFromNode {
     return macro.TypeParameterDeclarationImpl(
       id: macro.RemoteInstance.uniqueId,
       identifier: _identifier(node.name),
-      bound: node.bound?.mapOrNull(_typeAnnotation),
+      bound: node.bound.mapOrNull(_typeAnnotation),
     );
   }
 
@@ -287,31 +289,37 @@ class DeclarationBuilderFromNode {
 
 class FieldDeclarationImpl extends macro.FieldDeclarationImpl {
   FieldDeclarationImpl({
-    required int id,
-    required macro.IdentifierImpl identifier,
-    required bool isExternal,
-    required bool isFinal,
-    required bool isLate,
-    required macro.TypeAnnotationImpl type,
-    required macro.IdentifierImpl definingClass,
-    required bool isStatic,
-  }) : super(
-          id: id,
-          identifier: identifier,
-          isExternal: isExternal,
-          isFinal: isFinal,
-          isLate: isLate,
-          type: type,
-          definingClass: definingClass,
-          isStatic: isStatic,
-        );
+    required super.id,
+    required super.identifier,
+    required super.isExternal,
+    required super.isFinal,
+    required super.isLate,
+    required super.type,
+    required super.definingClass,
+    required super.isStatic,
+  });
 }
 
 class IdentifierImpl extends macro.IdentifierImpl {
   late final Element? element;
 
-  IdentifierImpl({required int id, required String name})
-      : super(id: id, name: name);
+  IdentifierImpl({required super.id, required super.name});
+}
+
+class IntrospectableClassDeclarationImpl
+    extends macro.IntrospectableClassDeclarationImpl {
+  late final ClassElement element;
+
+  IntrospectableClassDeclarationImpl._({
+    required super.id,
+    required super.identifier,
+    required super.typeParameters,
+    required super.interfaces,
+    required super.isAbstract,
+    required super.isExternal,
+    required super.mixins,
+    required super.superclass,
+  });
 }
 
 extension<T> on T? {

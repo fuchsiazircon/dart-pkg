@@ -77,13 +77,13 @@ class Resolver {
       return resolveSymbolicLinks(filePath);
     }
     if (uri.scheme == 'package') {
-      final _packages = this._packages;
-      if (_packages == null) {
+      final packages = _packages;
+      if (packages == null) {
         return null;
       }
 
       final packageName = uri.pathSegments[0];
-      final packageUri = _packages[packageName];
+      final packageUri = packages[packageName];
       if (packageUri == null) {
         failed.add('$uri');
         return null;
@@ -195,6 +195,18 @@ class Loader {
     try {
       // Ensure `readAsLines` runs within the try block so errors are caught.
       return await File(path).readAsLines();
+    } catch (_) {
+      failed.add(path);
+      return null;
+    }
+  }
+
+  /// Loads an imported resource and returns a [List] of lines.
+  /// Returns `null` if the resource could not be loaded.
+  List<String>? loadSync(String path) {
+    try {
+      // Ensure `readAsLinesSync` runs within the try block so errors are caught.
+      return File(path).readAsLinesSync();
     } catch (_) {
       failed.add(path);
       return null;

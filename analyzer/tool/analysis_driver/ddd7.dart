@@ -1,50 +1,44 @@
 import 'package:analyzer/dart/analysis/results.dart';
-import 'package:analyzer/file_system/memory_file_system.dart';
+import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
-import 'package:analyzer/src/test_utilities/mock_sdk.dart';
 
 void main() async {
-  final resourceProvider = MemoryResourceProvider();
+  final resourceProvider = PhysicalResourceProvider.INSTANCE;
 
-  final sdkRoot = resourceProvider.getFolder('/sdk');
-  createMockSdk(
-    resourceProvider: resourceProvider,
-    root: sdkRoot,
-  );
-
-  resourceProvider.newFile('/home/test/lib/a.dart', r'''
-void f(int a) {
-  a as int;
-}
-''');
-
-  resourceProvider.newFile('/home/test/lib/b.dart', r'''
-void f(int a) {}
-''');
-
-  var file = resourceProvider.newFile('/home/test/lib/test.dart', r'''
-import 'a.dart'
-  if (my.flag) 'b.dart';
-''');
-
+  // var rootPath = '/Users/scheglov/Source/flutter/packages/flutter/lib';
+  var rootPath = '/Users/scheglov/Source/Dart/sdk.git/sdk/pkg/analyzer/lib';
   final collection = AnalysisContextCollectionImpl(
-    includedPaths: ['/home'],
+    includedPaths: [rootPath],
     resourceProvider: resourceProvider,
-    sdkPath: sdkRoot.path,
-    declaredVariables: {
-      'my.flag': 'false',
-    },
   );
 
-  final analysisContext = collection.contextFor(file.path);
+  final analysisContext = collection.contextFor(rootPath);
   final analysisSession = analysisContext.currentSession;
 
-  final unitResult = await analysisSession.getResolvedUnit(file.path);
-  unitResult as ResolvedUnitResult;
-
-  print(
-    unitResult.libraryElement.importedLibraries
-        .map((e) => e.source.fullName)
-        .toList(),
-  );
+  var classCount = 0;
+  var staticFieldCount = 0;
+  for (final path in analysisContext.contextRoot.analyzedFiles()) {
+    print(path);
+    var uri = analysisSession.uriConverter.pathToUri(path);
+    var libraryResult = await analysisSession.getLibraryByUri('$uri');
+    print(libraryResult);
+    if (libraryResult is LibraryElementResult) {
+      for (final unitElement in libraryResult.element.units) {
+        for (final classElement in unitElement.classes) {
+          if (classElement.isPrivate) continue;
+          print(classElement.name);
+          classCount++;
+          for (final field in classElement.fields) {
+            if (field.isPrivate) continue;
+            if (!field.isSynthetic && field.isStatic) {
+              print('  $field');
+              staticFieldCount++;
+            }
+          }
+        }
+      }
+    }
+  }
+  print('classCount: $classCount');
+  print('staticFieldCount: $staticFieldCount');
 }

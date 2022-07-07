@@ -1,3 +1,11 @@
+## 0.4.11
+
+* Support the latest version of `package:matcher`.
+
+## 0.4.10
+
+* Add `Target` to restrict `TestOn` annotation to library level.
+
 ## 0.4.9
 
 * Add `ignoreTimeouts` option to `Suite`, which disables all timeouts for all

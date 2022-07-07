@@ -1,10 +1,9 @@
 name: matcher
-version: 0.12.11
-
+version: 0.12.12
 description: >-
   Support for specifying test expectations via an extensible Matcher class.
   Also includes a number of built-in Matcher implementations for common cases.
-homepage: https://github.com/dart-lang/matcher
+repository: https://github.com/dart-lang/matcher
 
 environment:
   sdk: ">=2.12.0 <3.0.0"
@@ -19,15 +18,4 @@ dev_dependencies:
   test_core: any
 
 dependency_overrides:
-  test_api:
-    git:
-      url: https://github.com/dart-lang/test.git
-      path: pkgs/test_api
-  test_core:
-    git:
-      url: git://github.com/dart-lang/test
-      path: pkgs/test_core
-  test:
-    git:
-      url: git://github.com/dart-lang/test
-      path: pkgs/test
+  test_api: any

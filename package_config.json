@@ -9,7 +9,7 @@
       "rootUri": "./_fe_analyzer_shared/"
     },
     {
-      "languageVersion": "2.15",
+      "languageVersion": "2.17",
       "name": "analyzer",
       "packageUri": "lib/",
       "rootUri": "./analyzer/"

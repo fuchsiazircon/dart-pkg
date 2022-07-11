@@ -1,3 +1,7 @@
+## 0.4.12
+
+* Internal cleanup.
+
 ## 0.4.11
 
 * Support the latest version of `package:matcher`.

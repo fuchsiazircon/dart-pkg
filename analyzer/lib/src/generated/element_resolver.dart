@@ -26,7 +26,7 @@ import 'package:analyzer/src/generated/super_context.dart';
 ///    * An identifier within the declaration of that name should resolve to the
 ///      element being declared.
 ///    * An identifier denoting a prefix should resolve to the element
-///      representing the import that defines the prefix (an [ImportElement]).
+///      representing the import that defines the prefix (an [LibraryImportElement]).
 ///    * An identifier denoting a variable should resolve to the element
 ///      representing the variable (a [VariableElement]).
 ///    * An identifier denoting a parameter should resolve to the element
@@ -56,8 +56,8 @@ import 'package:analyzer/src/generated/super_context.dart';
 ///    specified library does not exist.
 /// 5. Every [ImportDirective] and [ExportDirective] should resolve to the
 ///    element representing the library being specified by the directive unless
-///    the specified library does not exist (an [ImportElement] or
-///    [ExportElement]).
+///    the specified library does not exist (an [LibraryImportElement] or
+///    [LibraryExportElement]).
 /// 6. The identifier representing the prefix in an [ImportDirective] should
 ///    resolve to the element representing the prefix (a [PrefixElement]).
 /// 7. The identifiers in the hide and show combinators in [ImportDirective]s
@@ -110,6 +110,10 @@ class ElementResolver {
   ErrorReporter get _errorReporter => _resolver.errorReporter;
 
   TypeProviderImpl get _typeProvider => _resolver.typeProvider;
+
+  void visitAugmentationImportDirective(AugmentationImportDirectiveImpl node) {
+    _resolveAnnotations(node.metadata);
+  }
 
   void visitClassDeclaration(ClassDeclaration node) {
     _resolveAnnotations(node.metadata);
@@ -188,7 +192,7 @@ class ElementResolver {
   }
 
   void visitExportDirective(ExportDirective node) {
-    var exportElement = node.element;
+    var exportElement = node.element2;
     if (exportElement != null) {
       // The element is null when the URI is invalid
       // TODO(brianwilkerson) Figure out whether the element can ever be
@@ -240,7 +244,7 @@ class ElementResolver {
         }
       }
     }
-    var importElement = node.element;
+    var importElement = node.element2;
     if (importElement != null) {
       // The element is null when the URI is invalid
       var library = importElement.importedLibrary;
@@ -260,6 +264,10 @@ class ElementResolver {
     if (parameters != null) {
       argumentList.correspondingStaticParameters = parameters;
     }
+  }
+
+  void visitLibraryAugmentationDirective(LibraryAugmentationDirective node) {
+    _resolveAnnotations(node.metadata);
   }
 
   void visitLibraryDirective(LibraryDirective node) {
@@ -357,7 +365,7 @@ class ElementResolver {
     } else {
       if (element.isFactory &&
           // Check if we've reported [NO_GENERATIVE_CONSTRUCTORS_IN_SUPERCLASS].
-          !element.enclosingElement.constructors
+          !element.enclosingElement2.constructors
               .every((constructor) => constructor.isFactory)) {
         _errorReporter.reportErrorForNode(
             CompileTimeErrorCode.NON_GENERATIVE_CONSTRUCTOR, node, [element]);

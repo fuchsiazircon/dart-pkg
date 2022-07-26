@@ -101,15 +101,15 @@ class BundleWriter {
     _sink._writeStringReference(libraryElement.name);
     _writeFeatureSet(libraryElement.featureSet);
     _writeLanguageVersion(libraryElement.languageVersion);
-    _resolutionSink._writeAnnotationList(libraryElement.metadata);
-    _writeList(libraryElement.imports, _writeImportElement);
-    _writeList(libraryElement.exports, _writeExportElement);
+    _writeLibraryOrAugmentationElement(libraryElement);
+    for (final partElement in libraryElement.parts2) {
+      _resolutionSink._writeAnnotationList(partElement.metadata);
+    }
     _resolutionSink.writeElement(libraryElement.entryPoint);
     LibraryElementFlags.write(_sink, libraryElement);
-    _sink.writeUInt30(libraryElement.units.length);
-    for (var unitElement in libraryElement.units) {
-      _writeUnitElement(unitElement);
-    }
+    _writeUnitElement(libraryElement.definingCompilationUnit);
+    _writeList(libraryElement.parts2, _writePartElement);
+
     _writeExportedReferences(libraryElement.exportedReferences);
 
     _libraries.add(
@@ -119,6 +119,21 @@ class BundleWriter {
         classMembersOffsets: _classMembersLengths,
       ),
     );
+  }
+
+  void _writeAugmentationElement(LibraryAugmentationElement augmentation) {
+    augmentation as LibraryAugmentationElementImpl;
+    _writeUnitElement(augmentation.definingCompilationUnit);
+    // The offset where resolution for the augmentation starts.
+    // We need it to skip resolution information from the unit.
+    _sink.writeUInt30(_resolutionSink.offset);
+    _writeLibraryOrAugmentationElement(augmentation);
+  }
+
+  void _writeAugmentationImportElement(AugmentationImportElement element) {
+    element as AugmentationImportElementImpl;
+    _resolutionSink._writeAnnotationList(element.metadata);
+    _writeDirectiveUri(element.uri);
   }
 
   void _writeClassElement(ClassElement element) {
@@ -172,6 +187,46 @@ class BundleWriter {
     });
   }
 
+  void _writeDirectiveUri(DirectiveUri element) {
+    void writeWithUriString(DirectiveUriWithRelativeUriString element) {
+      _sink._writeStringReference(element.relativeUriString);
+    }
+
+    void writeWithRelativeUri(DirectiveUriWithRelativeUri element) {
+      writeWithUriString(element);
+      _sink._writeStringReference('${element.relativeUri}');
+    }
+
+    void writeWithSource(DirectiveUriWithSource element) {
+      writeWithRelativeUri(element);
+      _sink._writeStringReference('${element.source.uri}');
+    }
+
+    if (element is DirectiveUriWithAugmentationImpl) {
+      _sink.writeByte(DirectiveUriKind.withAugmentation.index);
+      writeWithSource(element);
+      _writeAugmentationElement(element.augmentation);
+    } else if (element is DirectiveUriWithLibrary) {
+      _sink.writeByte(DirectiveUriKind.withLibrary.index);
+      writeWithSource(element);
+    } else if (element is DirectiveUriWithUnit) {
+      _sink.writeByte(DirectiveUriKind.withUnit.index);
+      writeWithSource(element);
+      _writeUnitElement(element.unit);
+    } else if (element is DirectiveUriWithSource) {
+      _sink.writeByte(DirectiveUriKind.withSource.index);
+      writeWithSource(element);
+    } else if (element is DirectiveUriWithRelativeUri) {
+      _sink.writeByte(DirectiveUriKind.withRelativeUri.index);
+      writeWithRelativeUri(element);
+    } else if (element is DirectiveUriWithRelativeUriString) {
+      _sink.writeByte(DirectiveUriKind.withRelativeUriString.index);
+      writeWithUriString(element);
+    } else {
+      _sink.writeByte(DirectiveUriKind.withNothing.index);
+    }
+  }
+
   void _writeEnumElement(ClassElement element) {
     element as EnumElementImpl;
     _sink.writeUInt30(_resolutionSink.offset);
@@ -209,18 +264,23 @@ class BundleWriter {
       } else if (exported is ExportedReferenceExported) {
         _sink.writeByte(1);
         _sink.writeUInt30(index);
-        _sink.writeUint30List(exported.indexes);
+        _sink.writeList(exported.locations, _writeExportLocation);
       } else {
         throw UnimplementedError('(${exported.runtimeType}) $exported');
       }
     });
   }
 
-  void _writeExportElement(ExportElement element) {
-    _sink._writeOptionalStringReference(element.uri);
-    _sink.writeList(element.combinators, _writeNamespaceCombinator);
+  void _writeExportElement(LibraryExportElement element) {
+    element as LibraryExportElementImpl;
     _resolutionSink._writeAnnotationList(element.metadata);
-    _resolutionSink.writeElement(element.exportedLibrary);
+    _sink.writeList(element.combinators, _writeNamespaceCombinator);
+    _writeDirectiveUri(element.uri);
+  }
+
+  void _writeExportLocation(ExportLocation location) {
+    _sink.writeUInt30(location.containerIndex);
+    _sink.writeUInt30(location.exportIndex);
   }
 
   void _writeExtensionElement(ExtensionElement element) {
@@ -279,14 +339,25 @@ class BundleWriter {
     });
   }
 
-  void _writeImportElement(ImportElement element) {
-    element as ImportElementImpl;
-    ImportElementFlags.write(_sink, element);
-    _sink._writeOptionalStringReference(element.uri);
-    _sink._writeOptionalStringReference(element.prefix?.name);
-    _sink.writeList(element.combinators, _writeNamespaceCombinator);
+  void _writeImportElement(LibraryImportElement element) {
+    element as LibraryImportElementImpl;
     _resolutionSink._writeAnnotationList(element.metadata);
-    _resolutionSink.writeElement(element.importedLibrary);
+    _sink.writeList(element.combinators, _writeNamespaceCombinator);
+    _writeImportElementPrefix(element.prefix);
+    _writeDirectiveUri(element.uri);
+    LibraryImportElementFlags.write(_sink, element);
+  }
+
+  void _writeImportElementPrefix(ImportElementPrefix? prefix) {
+    if (prefix is DeferredImportElementPrefix) {
+      _sink.writeByte(ImportElementPrefixKind.isDeferred.index);
+      _sink._writeStringReference(prefix.element.name);
+    } else if (prefix is ImportElementPrefix) {
+      _sink.writeByte(ImportElementPrefixKind.isNotDeferred.index);
+      _sink._writeStringReference(prefix.element.name);
+    } else {
+      _sink.writeByte(ImportElementPrefixKind.isNull.index);
+    }
   }
 
   void _writeLanguageVersion(LibraryLanguageVersion version) {
@@ -301,6 +372,18 @@ class BundleWriter {
     } else {
       _sink.writeBool(false);
     }
+  }
+
+  void _writeLibraryOrAugmentationElement(
+    LibraryOrAugmentationElementImpl container,
+  ) {
+    _resolutionSink._writeAnnotationList(container.metadata);
+    _writeList(container.libraryImports, _writeImportElement);
+    _writeList(container.libraryExports, _writeExportElement);
+    _writeList(
+      container.augmentationImports,
+      _writeAugmentationImportElement,
+    );
   }
 
   void _writeList<T>(List<T> elements, void Function(T) writeElement) {
@@ -391,6 +474,10 @@ class BundleWriter {
     });
   }
 
+  void _writePartElement(PartElement element) {
+    _writeDirectiveUri(element.uri);
+  }
+
   void _writePropertyAccessorElement(PropertyAccessorElement element) {
     element as PropertyAccessorElementImpl;
     _sink.writeUInt30(_resolutionSink.offset);
@@ -455,10 +542,8 @@ class BundleWriter {
     unitElement as CompilationUnitElementImpl;
     _sink.writeUInt30(_resolutionSink.offset);
 
-    _sink._writeStringReference('${unitElement.source.uri}');
     _sink._writeOptionalStringReference(unitElement.uri);
     _sink.writeBool(unitElement.isSynthetic);
-    _resolutionSink._writeAnnotationList(unitElement.metadata);
     _writeList(unitElement.classes, _writeClassElement);
     _writeList(unitElement.enums, _writeEnumElement);
     _writeList(unitElement.extensions, _writeExtensionElement);
@@ -762,7 +847,7 @@ class ResolutionSink extends _SummaryDataWriter {
       return const [];
     }
 
-    var enclosing = declaration.enclosingElement;
+    var enclosing = declaration.enclosingElement2;
     if (enclosing is TypeParameterizedElement) {
       if (enclosing is! ClassElement && enclosing is! ExtensionElement) {
         return const <DartType>[];

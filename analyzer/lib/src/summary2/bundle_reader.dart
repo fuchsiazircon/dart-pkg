@@ -125,8 +125,6 @@ class ClassElementLinkedData extends ElementLinkedData<ClassElementImpl> {
 
 class CompilationUnitElementLinkedData
     extends ElementLinkedData<CompilationUnitElementImpl> {
-  ApplyConstantOffsets? applyConstantOffsets;
-
   CompilationUnitElementLinkedData({
     required Reference reference,
     required LibraryReader libraryReader,
@@ -135,12 +133,7 @@ class CompilationUnitElementLinkedData
   }) : super(reference, libraryReader, unitElement, offset);
 
   @override
-  void _read(element, reader) {
-    element.metadata = reader._readAnnotationList(
-      unitElement: unitElement,
-    );
-    applyConstantOffsets?.perform();
-  }
+  void _read(element, reader) {}
 }
 
 class ConstructorElementLinkedData
@@ -207,7 +200,7 @@ abstract class ElementLinkedData<E extends ElementImpl> {
     ResolutionReader reader,
     ElementImpl element,
   ) {
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
     if (enclosing is ClassElement) {
       reader._addTypeParameters(enclosing.typeParameters);
     } else if (enclosing is CompilationUnitElement) {
@@ -275,7 +268,7 @@ class EnumElementLinkedData extends ElementLinkedData<EnumElementImpl> {
   @override
   void _read(element, reader) {
     element.metadata = reader._readAnnotationList(
-      unitElement: element.enclosingElement,
+      unitElement: element.enclosingElement2,
     );
     _readTypeParameters(reader, element.typeParameters);
     element.supertype = reader._readOptionalInterfaceType();
@@ -299,7 +292,7 @@ class ExtensionElementLinkedData
   @override
   void _read(element, reader) {
     element.metadata = reader._readAnnotationList(
-      unitElement: element.enclosingElement,
+      unitElement: element.enclosingElement2,
     );
     _readTypeParameters(reader, element.typeParameters);
     element.extendedType = reader.readRequiredType();
@@ -357,8 +350,21 @@ class FunctionElementLinkedData extends ElementLinkedData<FunctionElementImpl> {
   }
 }
 
+/// Not a [ElementLinkedData], just a bundle with data.
+class LibraryAugmentationElementLinkedData {
+  final int offset;
+  ApplyConstantOffsets? applyConstantOffsets;
+
+  LibraryAugmentationElementLinkedData({
+    required this.offset,
+  });
+}
+
 class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
   ApplyConstantOffsets? applyConstantOffsets;
+
+  /// When we are applying offsets to a library, we want to lock it.
+  bool _isLocked = false;
 
   LibraryElementLinkedData({
     required Reference reference,
@@ -371,31 +377,82 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
     return _libraryReader._elementFactory;
   }
 
+  void lock() {
+    assert(!_isLocked);
+    _isLocked = true;
+  }
+
+  @override
+  void read(ElementImpl element) {
+    if (!_isLocked) {
+      super.read(element);
+    }
+  }
+
+  void unlock() {
+    assert(_isLocked);
+    _isLocked = false;
+  }
+
   @override
   void _read(element, reader) {
-    element.metadata = reader._readAnnotationList(
-      unitElement: unitElement,
-    );
-
-    for (var import in element.imports) {
-      import as ImportElementImpl;
-      import.metadata = reader._readAnnotationList(
+    _readLibraryOrAugmentation(element, reader);
+    for (final part in element.parts2) {
+      part as PartElementImpl;
+      part.metadata = reader._readAnnotationList(
         unitElement: unitElement,
       );
-      import.importedLibrary = reader.readElement() as LibraryElementImpl?;
-    }
-
-    for (var export in element.exports) {
-      export as ExportElementImpl;
-      export.metadata = reader._readAnnotationList(
-        unitElement: unitElement,
-      );
-      export.exportedLibrary = reader.readElement() as LibraryElementImpl?;
     }
 
     element.entryPoint = reader.readElement() as FunctionElement?;
 
     applyConstantOffsets?.perform();
+  }
+
+  void _readLibraryOrAugmentation(
+    LibraryOrAugmentationElementImpl element,
+    ResolutionReader reader,
+  ) {
+    element.metadata = reader._readAnnotationList(
+      unitElement: unitElement,
+    );
+
+    for (var import in element.libraryImports) {
+      import as LibraryImportElementImpl;
+      import.metadata = reader._readAnnotationList(
+        unitElement: unitElement,
+      );
+      final uri = import.uri;
+      if (uri is DirectiveUriWithLibraryImpl) {
+        uri.library = reader.libraryOfUri(uri.source.uri);
+      }
+    }
+
+    for (var export in element.libraryExports) {
+      export as LibraryExportElementImpl;
+      export.metadata = reader._readAnnotationList(
+        unitElement: unitElement,
+      );
+      final uri = export.uri;
+      if (uri is DirectiveUriWithLibraryImpl) {
+        uri.library = reader.libraryOfUri(uri.source.uri);
+      }
+    }
+
+    for (var import in element.augmentationImports) {
+      import as AugmentationImportElementImpl;
+      import.metadata = reader._readAnnotationList(
+        // TODO(scheglov) Here and for parts, unit is not valid. Test and fix.
+        unitElement: unitElement,
+      );
+      final importedAugmentation = import.importedAugmentation;
+      if (importedAugmentation != null) {
+        final linkedData = importedAugmentation.linkedData!;
+        reader.setOffset(linkedData.offset);
+        _readLibraryOrAugmentation(importedAugmentation, reader);
+        linkedData.applyConstantOffsets?.perform();
+      }
+    }
   }
 }
 
@@ -432,7 +489,6 @@ class LibraryReader {
   LibraryElementImpl readElement({required Source librarySource}) {
     var analysisContext = _elementFactory.analysisContext;
     var analysisSession = _elementFactory.analysisSession;
-    var sourceFactory = analysisContext.sourceFactory;
 
     _reader.offset = _offset;
     var resolutionOffset = _baseResolutionOffset + _reader.readUInt30();
@@ -446,34 +502,29 @@ class LibraryReader {
     libraryElement.reference = _reference;
 
     libraryElement.languageVersion = _readLanguageVersion();
-    libraryElement.imports = _reader.readTypedList(_readImportElement);
-    libraryElement.exports = _reader.readTypedList(_readExportElement);
+    _readLibraryOrAugmentationElement(libraryElement);
     LibraryElementFlags.read(_reader, libraryElement);
 
-    var unitContainerRef = _reference.getChild('@unit');
-    var unitCount = _reader.readUInt30();
-    var units = <CompilationUnitElementImpl>[];
-    for (var i = 0; i < unitCount; i++) {
-      var unitElement = _readUnitElement(
-        sourceFactory: sourceFactory,
-        unitContainerRef: unitContainerRef,
+    libraryElement.definingCompilationUnit = _readUnitElement(
+      containerSource: librarySource,
+      unitSource: librarySource,
+      unitContainerRef: _reference.getChild('@unit'),
+    );
+
+    libraryElement.parts2 = _reader.readTypedList(() {
+      return _readPartElement(
         libraryElement: libraryElement,
-        librarySource: librarySource,
       );
-      units.add(unitElement);
-    }
+    });
 
     libraryElement.exportedReferences = _reader.readTypedList(
       _readExportedReference,
     );
 
-    libraryElement.definingCompilationUnit = units[0];
-    libraryElement.parts = units.skip(1).toList();
-
     libraryElement.linkedData = LibraryElementLinkedData(
       reference: _reference,
       libraryReader: this,
-      unitElement: units[0],
+      unitElement: libraryElement.definingCompilationUnit,
       offset: resolutionOffset,
     );
 
@@ -491,6 +542,45 @@ class LibraryReader {
       _reference.getChild('dynamic').element = DynamicElementImpl.instance;
       _reference.getChild('Never').element = NeverElementImpl.instance;
     }
+  }
+
+  LibraryAugmentationElementImpl _readAugmentationElement({
+    required LibraryOrAugmentationElementImpl augmented,
+    required Source unitSource,
+  }) {
+    final definingUnit = _readUnitElement(
+      containerSource: unitSource,
+      unitSource: unitSource,
+      unitContainerRef: _reference.getChild('@augmentation'),
+    );
+
+    final augmentation = LibraryAugmentationElementImpl(
+      augmented: augmented,
+      nameOffset: -1, // TODO(scheglov) implement, test
+    );
+    augmentation.definingCompilationUnit = definingUnit;
+    augmentation.reference = definingUnit.reference!;
+
+    final resolutionOffset = _baseResolutionOffset + _reader.readUInt30();
+    _readLibraryOrAugmentationElement(augmentation);
+
+    augmentation.linkedData = LibraryAugmentationElementLinkedData(
+      offset: resolutionOffset,
+    );
+
+    return augmentation;
+  }
+
+  AugmentationImportElementImpl _readAugmentationImportElement({
+    required LibraryOrAugmentationElementImpl container,
+  }) {
+    final uri = _readDirectiveUri(
+      container: container,
+    );
+    return AugmentationImportElementImpl(
+      importKeywordOffset: -1, // TODO(scheglov) implement, test
+      uri: uri,
+    );
   }
 
   ClassElementImpl _readClassElement(
@@ -581,6 +671,90 @@ class LibraryReader {
     });
   }
 
+  DirectiveUri _readDirectiveUri({
+    required LibraryOrAugmentationElementImpl container,
+  }) {
+    DirectiveUriWithRelativeUriStringImpl readWithRelativeUriString() {
+      final relativeUriString = _reader.readStringReference();
+      return DirectiveUriWithRelativeUriStringImpl(
+        relativeUriString: relativeUriString,
+      );
+    }
+
+    DirectiveUriWithRelativeUriImpl readWithRelativeUri() {
+      final parent = readWithRelativeUriString();
+      final relativeUri = Uri.parse(_reader.readStringReference());
+      return DirectiveUriWithRelativeUriImpl(
+        relativeUriString: parent.relativeUriString,
+        relativeUri: relativeUri,
+      );
+    }
+
+    DirectiveUriWithSourceImpl readWithSource() {
+      final parent = readWithRelativeUri();
+
+      final analysisContext = _elementFactory.analysisContext;
+      final sourceFactory = analysisContext.sourceFactory;
+
+      final sourceUriStr = _reader.readStringReference();
+      final sourceUri = Uri.parse(sourceUriStr);
+      final source = sourceFactory.forUri2(sourceUri);
+
+      // TODO(scheglov) https://github.com/dart-lang/sdk/issues/49431
+      final fixedSource = source ?? sourceFactory.forUri('dart:math')!;
+
+      return DirectiveUriWithSourceImpl(
+        relativeUriString: parent.relativeUriString,
+        relativeUri: parent.relativeUri,
+        source: fixedSource,
+      );
+    }
+
+    final kindIndex = _reader.readByte();
+    final kind = DirectiveUriKind.values[kindIndex];
+    switch (kind) {
+      case DirectiveUriKind.withAugmentation:
+        final parent = readWithSource();
+        final augmentation = _readAugmentationElement(
+          augmented: container,
+          unitSource: parent.source,
+        );
+        return DirectiveUriWithAugmentationImpl(
+          relativeUriString: parent.relativeUriString,
+          relativeUri: parent.relativeUri,
+          source: parent.source,
+          augmentation: augmentation,
+        );
+      case DirectiveUriKind.withLibrary:
+        final parent = readWithSource();
+        return DirectiveUriWithLibraryImpl.read(
+          relativeUriString: parent.relativeUriString,
+          relativeUri: parent.relativeUri,
+          source: parent.source,
+        );
+      case DirectiveUriKind.withUnit:
+        final parent = readWithSource();
+        final unitElement = _readUnitElement(
+          containerSource: container.source,
+          unitSource: parent.source,
+          unitContainerRef: _reference.getChild('@unit'),
+        );
+        return DirectiveUriWithUnitImpl(
+          relativeUriString: parent.relativeUriString,
+          relativeUri: parent.relativeUri,
+          unit: unitElement,
+        );
+      case DirectiveUriKind.withSource:
+        return readWithSource();
+      case DirectiveUriKind.withRelativeUri:
+        return readWithRelativeUri();
+      case DirectiveUriKind.withRelativeUriString:
+        return readWithRelativeUriString();
+      case DirectiveUriKind.withNothing:
+        return DirectiveUriImpl();
+    }
+  }
+
   EnumElementImpl _readEnumElement(
     CompilationUnitElementImpl unitElement,
     Reference unitReference,
@@ -640,18 +814,30 @@ class LibraryReader {
       final reference = _referenceReader.referenceOfIndex(index);
       return ExportedReferenceExported(
         reference: reference,
-        indexes: _reader.readUInt30List(),
+        locations: _reader.readTypedList(_readExportLocation),
       );
     } else {
       throw StateError('kind: $kind');
     }
   }
 
-  ExportElementImpl _readExportElement() {
-    var element = ExportElementImpl(-1);
-    element.uri = _reader.readOptionalStringReference();
-    element.combinators = _reader.readTypedList(_readNamespaceCombinator);
-    return element;
+  LibraryExportElementImpl _readExportElement({
+    required LibraryOrAugmentationElementImpl container,
+  }) {
+    return LibraryExportElementImpl(
+      combinators: _reader.readTypedList(_readNamespaceCombinator),
+      exportKeywordOffset: -1,
+      uri: _readDirectiveUri(
+        container: container,
+      ),
+    );
+  }
+
+  ExportLocation _readExportLocation() {
+    return ExportLocation(
+      containerIndex: _reader.readUInt30(),
+      exportIndex: _reader.readUInt30(),
+    );
   }
 
   ExtensionElementImpl _readExtensionElement(
@@ -793,19 +979,54 @@ class LibraryReader {
     });
   }
 
-  ImportElementImpl _readImportElement() {
-    var element = ImportElementImpl(-1);
-    ImportElementFlags.read(_reader, element);
-    element.uri = _reader.readOptionalStringReference();
-    var prefixName = _reader.readOptionalStringReference();
-    if (prefixName != null) {
-      var reference = _reference.getChild('@prefix').getChild(prefixName);
-      var prefixElement =
-          PrefixElementImpl(prefixName, -1, reference: reference);
-      element.prefix = prefixElement;
-    }
-    element.combinators = _reader.readTypedList(_readNamespaceCombinator);
+  LibraryImportElementImpl _readImportElement({
+    required LibraryOrAugmentationElementImpl container,
+  }) {
+    final element = LibraryImportElementImpl(
+      combinators: _reader.readTypedList(_readNamespaceCombinator),
+      importKeywordOffset: -1,
+      prefix: _readImportElementPrefix(
+        container: container,
+      ),
+      uri: _readDirectiveUri(
+        container: container,
+      ),
+    );
+    LibraryImportElementFlags.read(_reader, element);
     return element;
+  }
+
+  ImportElementPrefixImpl? _readImportElementPrefix({
+    required LibraryOrAugmentationElementImpl container,
+  }) {
+    PrefixElementImpl buildElement(String name) {
+      // TODO(scheglov) Make reference required.
+      final containerRef = container.reference!;
+      final reference = containerRef.getChild('@prefix').getChild(name);
+      final existing = reference.element;
+      if (existing is PrefixElementImpl) {
+        return existing;
+      } else {
+        return PrefixElementImpl(name, -1, reference: reference);
+      }
+    }
+
+    final kindIndex = _reader.readByte();
+    final kind = ImportElementPrefixKind.values[kindIndex];
+    switch (kind) {
+      case ImportElementPrefixKind.isDeferred:
+        final name = _reader.readStringReference();
+        return DeferredImportElementPrefixImpl(
+          element: buildElement(name),
+        );
+      case ImportElementPrefixKind.isNotDeferred:
+        final name = _reader.readStringReference();
+        return ImportElementPrefixImpl(
+          element: buildElement(name),
+        );
+      case ImportElementPrefixKind.isNull:
+        return null;
+    }
   }
 
   LibraryLanguageVersion _readLanguageVersion() {
@@ -821,6 +1042,35 @@ class LibraryReader {
     }
 
     return LibraryLanguageVersion(package: package, override: override);
+  }
+
+  void _readLibraryOrAugmentationElement(
+    LibraryOrAugmentationElementImpl container,
+  ) {
+    container.libraryImports = _reader.readTypedList(() {
+      return _readImportElement(
+        container: container,
+      );
+    });
+
+    container.libraryExports = _reader.readTypedList(() {
+      return _readExportElement(
+        container: container,
+      );
+    });
+
+    container.augmentationImports = _reader.readTypedList(() {
+      return _readAugmentationImportElement(
+        container: container,
+      );
+    });
+
+    for (final import in container.libraryImports) {
+      final prefixElement = import.prefix?.element;
+      if (prefixElement is PrefixElementImpl) {
+        container.encloseElement(prefixElement);
+      }
+    }
   }
 
   List<MethodElementImpl> _readMethods(
@@ -975,6 +1225,18 @@ class LibraryReader {
       element.parameters = _readParameters(element, reference);
       return element;
     });
+  }
+
+  PartElement _readPartElement({
+    required LibraryElementImpl libraryElement,
+  }) {
+    final uri = _readDirectiveUri(
+      container: libraryElement,
+    );
+
+    return PartElementImpl(
+      uri: uri,
+    );
   }
 
   PropertyAccessorElementImpl _readPropertyAccessorElement(
@@ -1192,23 +1454,19 @@ class LibraryReader {
   }
 
   CompilationUnitElementImpl _readUnitElement({
-    required SourceFactory sourceFactory,
+    required Source containerSource,
+    required Source unitSource,
     required Reference unitContainerRef,
-    required LibraryElementImpl libraryElement,
-    required Source librarySource,
   }) {
     var resolutionOffset = _baseResolutionOffset + _reader.readUInt30();
-    var unitUriStr = _reader.readStringReference();
-    var unitUri = Uri.parse(unitUriStr);
-    var unitSource = sourceFactory.forUri2(unitUri)!;
 
     var unitElement = CompilationUnitElementImpl(
       source: unitSource,
-      librarySource: librarySource,
+      librarySource: containerSource,
       lineInfo: LineInfo([0]),
     );
 
-    var unitReference = unitContainerRef.getChild(unitUriStr);
+    final unitReference = unitContainerRef.getChild('${unitSource.uri}');
     unitElement.setLinkedData(
       unitReference,
       CompilationUnitElementLinkedData(
@@ -1292,7 +1550,7 @@ class MixinElementLinkedData extends ElementLinkedData<MixinElementImpl> {
   @override
   void _read(element, reader) {
     element.metadata = reader._readAnnotationList(
-      unitElement: element.enclosingElement,
+      unitElement: element.enclosingElement2,
     );
     _readTypeParameters(reader, element.typeParameters);
     element.superclassConstraints = reader._readInterfaceTypeList();
@@ -1346,6 +1604,10 @@ class ResolutionReader {
     this._reader,
   );
 
+  LibraryElementImpl libraryOfUri(Uri uri) {
+    return _elementFactory.libraryOfUri2(uri);
+  }
+
   int readByte() {
     return _reader.readByte();
   }
@@ -1372,7 +1634,7 @@ class ResolutionReader {
       // TODO(scheglov) why to check for empty? If we have this flags.
       if (arguments.isNotEmpty) {
         var typeParameters =
-            (element.enclosingElement as TypeParameterizedElement)
+            (element.enclosingElement2 as TypeParameterizedElement)
                 .typeParameters;
         var substitution = Substitution.fromPairs(typeParameters, arguments);
         element =
@@ -1493,6 +1755,10 @@ class ResolutionReader {
 
   int readUInt32() {
     return _reader.readUInt32();
+  }
+
+  void setOffset(int offset) {
+    _reader.offset = offset;
   }
 
   void _addFormalParameters(List<ParameterElement> parameters) {

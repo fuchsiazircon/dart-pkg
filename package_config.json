@@ -3,7 +3,7 @@
   "generator": "package_importer.py",
   "packages": [
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "_fe_analyzer_shared",
       "packageUri": "lib/",
       "rootUri": "./_fe_analyzer_shared/"
@@ -219,12 +219,6 @@
       "rootUri": "./flutter_svg/"
     },
     {
-      "languageVersion": "2.1",
-      "name": "flutter_template_images",
-      "packageUri": "lib/",
-      "rootUri": "./flutter_template_images/"
-    },
-    {
       "languageVersion": "2.12",
       "name": "frontend_server_client",
       "packageUri": "lib/",
@@ -381,7 +375,7 @@
       "rootUri": "./mustache_template/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.17",
       "name": "native_stack_traces",
       "packageUri": "lib/",
       "rootUri": "./native_stack_traces/"

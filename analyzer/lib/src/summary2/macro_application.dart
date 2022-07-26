@@ -33,7 +33,7 @@ class LibraryMacroApplier {
       _IdentifierResolver(_linker.elementFactory, declarationBuilder);
 
   late final macro.TypeDeclarationResolver _typeDeclarationResolver =
-      _TypeDeclarationResolver();
+      _TypeDeclarationResolver(declarationBuilder);
 
   late final macro.TypeIntrospector _typeIntrospector =
       _TypeIntrospector(declarationBuilder);
@@ -258,8 +258,8 @@ class LibraryMacroApplier {
       constructorName = annotation.constructorName?.name;
     } else if (nameNode is PrefixedIdentifier) {
       final importPrefixCandidate = nameNode.prefix.name;
-      final hasImportPrefix = libraryBuilder.element.imports
-          .any((import) => import.prefix?.name == importPrefixCandidate);
+      final hasImportPrefix = libraryBuilder.element.libraryImports.any(
+          (import) => import.prefix?.element.name == importPrefixCandidate);
       if (hasImportPrefix) {
         prefix = importPrefixCandidate;
         name = nameNode.identifier.name;
@@ -273,8 +273,8 @@ class LibraryMacroApplier {
       throw StateError('${nameNode.runtimeType} $nameNode');
     }
 
-    for (final import in libraryBuilder.element.imports) {
-      if (import.prefix?.name != prefix) {
+    for (final import in libraryBuilder.element.libraryImports) {
+      if (import.prefix?.element.name != prefix) {
         continue;
       }
 
@@ -570,11 +570,20 @@ class _StaticTypeImpl extends macro.StaticType {
 }
 
 class _TypeDeclarationResolver implements macro.TypeDeclarationResolver {
+  final DeclarationBuilder declarationBuilder;
+
+  _TypeDeclarationResolver(this.declarationBuilder);
+
   @override
   Future<macro.TypeDeclaration> declarationOf(
-      covariant macro.Identifier identifier) {
-    // TODO: implement declarationOf
-    throw UnimplementedError();
+    covariant IdentifierImpl identifier,
+  ) async {
+    final element = identifier.element;
+    if (element is ClassElementImpl) {
+      return declarationBuilder.fromElement.classElement(element);
+    } else {
+      throw ArgumentError('element: $element');
+    }
   }
 }
 

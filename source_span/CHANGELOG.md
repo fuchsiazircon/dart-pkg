@@ -1,3 +1,9 @@
+# 1.9.1
+
+* Properly handle multi-line labels for multi-span highlights.
+
+* Populate the pubspec `repository` field.
+
 # 1.9.0
 
 * Add `SourceSpanWithContextExtension.subspan` that returns a

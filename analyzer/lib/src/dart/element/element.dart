@@ -16,7 +16,6 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:analyzer/src/context/source.dart';
 import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
@@ -48,6 +47,7 @@ import 'package:analyzer/src/summary2/macro.dart';
 import 'package:analyzer/src/summary2/macro_application_error.dart';
 import 'package:analyzer/src/summary2/reference.dart';
 import 'package:analyzer/src/task/inference_error.dart';
+import 'package:analyzer/src/util/file_paths.dart' as file_paths;
 import 'package:collection/collection.dart';
 
 /// A concrete implementation of a [ClassElement].
@@ -103,8 +103,14 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
   @override
   String get displayName => name;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   CompilationUnitElementImpl get enclosingElement {
+    return _enclosingElement as CompilationUnitElementImpl;
+  }
+
+  @override
+  CompilationUnitElementImpl get enclosingElement2 {
     return _enclosingElement as CompilationUnitElementImpl;
   }
 
@@ -314,7 +320,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
               !getter.isAbstract &&
               !getter.isStatic &&
               getter.isAccessibleIn2(library) &&
-              getter.enclosingElement != this));
+              getter.enclosingElement2 != this));
 
   ExecutableElement? lookUpInheritedConcreteMember(
       String name, LibraryElement library) {
@@ -334,7 +340,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
               !method.isAbstract &&
               !method.isStatic &&
               method.isAccessibleIn2(library) &&
-              method.enclosingElement != this));
+              method.enclosingElement2 != this));
 
   @override
   PropertyAccessorElement? lookUpInheritedConcreteSetter(
@@ -344,7 +350,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
               !setter.isAbstract &&
               !setter.isStatic &&
               setter.isAccessibleIn2(library) &&
-              setter.enclosingElement != this));
+              setter.enclosingElement2 != this));
 
   @override
   MethodElement? lookUpInheritedMethod(
@@ -353,7 +359,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
           (MethodElement method) =>
               !method.isStatic &&
               method.isAccessibleIn2(library) &&
-              method.enclosingElement != this));
+              method.enclosingElement2 != this));
 
   @override
   MethodElement? lookUpMethod(String methodName, LibraryElement library) =>
@@ -526,20 +532,37 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
   }
 }
 
-/// A concrete implementation of a [AugmentationImportElement].
-class AugmentationImportElementImpl extends UriReferencedElementImpl
+class AugmentationImportElementImpl extends _ExistingElementImpl
     implements AugmentationImportElement {
   @override
-  final LibraryAugmentationElement augmentation;
-
-  AugmentationImportElementImpl({
-    required this.augmentation,
-    required int nameOffset,
-  }) : super(null, nameOffset);
+  final int importKeywordOffset;
 
   @override
+  final DirectiveUri uri;
+
+  AugmentationImportElementImpl({
+    required this.importKeywordOffset,
+    required this.uri,
+  }) : super(null, importKeywordOffset);
+
+  @Deprecated('Use enclosingElement2 instead')
+  @override
   LibraryOrAugmentationElementImpl get enclosingElement {
-    return super.enclosingElement as LibraryOrAugmentationElementImpl;
+    return super.enclosingElement2 as LibraryOrAugmentationElementImpl;
+  }
+
+  @override
+  LibraryOrAugmentationElementImpl get enclosingElement2 {
+    return super.enclosingElement2 as LibraryOrAugmentationElementImpl;
+  }
+
+  @override
+  LibraryAugmentationElementImpl? get importedAugmentation {
+    final uri = this.uri;
+    if (uri is DirectiveUriWithAugmentationImpl) {
+      return uri.augmentation;
+    }
+    return null;
   }
 
   @override
@@ -679,7 +702,7 @@ class ClassElementImpl extends AbstractClassElementImpl {
   bool get hasNoSuchMethod {
     MethodElement? method = lookUpConcreteMethod(
         FunctionElement.NO_SUCH_METHOD_METHOD_NAME, library);
-    var definingClass = method?.enclosingElement as ClassElement?;
+    var definingClass = method?.enclosingElement2 as ClassElement?;
     return definingClass != null && !definingClass.isDartCoreObject;
   }
 
@@ -1104,13 +1127,14 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     _classes = classes;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement =>
-      super.enclosingElement as LibraryElement;
+      super.enclosingElement2 as LibraryElement;
 
   @override
   LibraryOrAugmentationElement get enclosingElement2 =>
-      super.enclosingElement as LibraryOrAugmentationElement;
+      super.enclosingElement2 as LibraryOrAugmentationElement;
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
@@ -1187,7 +1211,7 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  AnalysisSession get session => enclosingElement.session;
+  AnalysisSession get session => enclosingElement2.session;
 
   @override
   List<TopLevelVariableElement> get topLevelVariables {
@@ -1355,7 +1379,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   String get displayName {
-    var className = enclosingElement.name;
+    var className = enclosingElement2.name;
     var name = this.name;
     if (name.isNotEmpty) {
       return '$className.$name';
@@ -1364,9 +1388,14 @@ class ConstructorElementImpl extends ExecutableElementImpl
     }
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   AbstractClassElementImpl get enclosingElement =>
-      super.enclosingElement as AbstractClassElementImpl;
+      super.enclosingElement2 as AbstractClassElementImpl;
+
+  @override
+  AbstractClassElementImpl get enclosingElement2 =>
+      super.enclosingElement2 as AbstractClassElementImpl;
 
   @override
   bool get isConst {
@@ -1403,7 +1432,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   Element get nonSynthetic {
-    return isSynthetic ? enclosingElement : this;
+    return isSynthetic ? enclosingElement2 : this;
   }
 
   @override
@@ -1428,7 +1457,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   InterfaceType get returnTypeInternal {
-    return (_returnType ??= enclosingElement.thisType) as InterfaceType;
+    return (_returnType ??= enclosingElement2.thisType) as InterfaceType;
   }
 
   ConstructorElement? get superConstructor {
@@ -1557,7 +1586,7 @@ mixin ConstVariableElement implements ElementImpl, ConstantEvaluationTarget {
       if (library == null) {
         throw StateError(
           '[library: null][this: ($runtimeType) $this]'
-          '[enclosingElement: $enclosingElement]'
+          '[enclosingElement2: $enclosingElement2]'
           '[reference: $reference]',
         );
       }
@@ -1660,6 +1689,96 @@ class DefaultSuperFormalParameterElementImpl
 
     return _superConstructorParameterDefaultValue;
   }
+}
+
+class DeferredImportElementPrefixImpl extends ImportElementPrefixImpl
+    implements DeferredImportElementPrefix {
+  DeferredImportElementPrefixImpl({
+    required super.element,
+  });
+}
+
+class DirectiveUriImpl implements DirectiveUri {}
+
+class DirectiveUriWithAugmentationImpl extends DirectiveUriWithSourceImpl
+    implements DirectiveUriWithAugmentation {
+  @override
+  late LibraryAugmentationElementImpl augmentation;
+
+  DirectiveUriWithAugmentationImpl({
+    required super.relativeUriString,
+    required super.relativeUri,
+    required super.source,
+    required this.augmentation,
+  });
+}
+
+class DirectiveUriWithLibraryImpl extends DirectiveUriWithSourceImpl
+    implements DirectiveUriWithLibrary {
+  @override
+  late LibraryElementImpl library;
+
+  DirectiveUriWithLibraryImpl({
+    required super.relativeUriString,
+    required super.relativeUri,
+    required super.source,
+    required this.library,
+  });
+
+  DirectiveUriWithLibraryImpl.read({
+    required super.relativeUriString,
+    required super.relativeUri,
+    required super.source,
+  });
+}
+
+class DirectiveUriWithRelativeUriImpl
+    extends DirectiveUriWithRelativeUriStringImpl
+    implements DirectiveUriWithRelativeUri {
+  @override
+  final Uri relativeUri;
+
+  DirectiveUriWithRelativeUriImpl({
+    required super.relativeUriString,
+    required this.relativeUri,
+  });
+}
+
+class DirectiveUriWithRelativeUriStringImpl
+    implements DirectiveUriWithRelativeUriString {
+  @override
+  final String relativeUriString;
+
+  DirectiveUriWithRelativeUriStringImpl({
+    required this.relativeUriString,
+  });
+}
+
+class DirectiveUriWithSourceImpl extends DirectiveUriWithRelativeUriImpl
+    implements DirectiveUriWithSource {
+  @override
+  final Source source;
+
+  DirectiveUriWithSourceImpl({
+    required super.relativeUriString,
+    required super.relativeUri,
+    required this.source,
+  });
+}
+
+class DirectiveUriWithUnitImpl extends DirectiveUriWithRelativeUriImpl
+    implements DirectiveUriWithUnit {
+  @override
+  final CompilationUnitElementImpl unit;
+
+  DirectiveUriWithUnitImpl({
+    required super.relativeUriString,
+    required super.relativeUri,
+    required this.unit,
+  });
+
+  @override
+  Source get source => unit.source;
 }
 
 /// The synthetic element representing the declaration of the type `dynamic`.
@@ -1835,7 +1954,7 @@ class ElementAnnotationImpl implements ElementAnnotation {
     final element = this.element;
     if (element is ConstructorElement) {
       return element.library.isDartCore &&
-          element.enclosingElement.name == _DEPRECATED_CLASS_NAME;
+          element.enclosingElement2.name == _DEPRECATED_CLASS_NAME;
     } else if (element is PropertyAccessorElement) {
       return element.library.isDartCore &&
           element.name == _DEPRECATED_VARIABLE_NAME;
@@ -1962,7 +2081,7 @@ class ElementAnnotationImpl implements ElementAnnotation {
   }) {
     final element = this.element;
     return element is ConstructorElement &&
-        element.enclosingElement.name == className &&
+        element.enclosingElement2.name == className &&
         element.library.name == libraryName;
   }
 
@@ -2076,6 +2195,7 @@ abstract class ElementImpl implements Element {
     _docComment = doc;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element? get enclosingElement => _enclosingElement;
 
@@ -2083,6 +2203,9 @@ abstract class ElementImpl implements Element {
   set enclosingElement(Element? element) {
     _enclosingElement = element as ElementImpl?;
   }
+
+  @override
+  Element? get enclosingElement2 => _enclosingElement;
 
   /// Return the enclosing unit element (which might be the same as `this`), or
   /// `null` if this element is not contained in any compilation unit.
@@ -2420,12 +2543,12 @@ abstract class ElementImpl implements Element {
 
   @override
   AnalysisSession? get session {
-    return enclosingElement?.session;
+    return enclosingElement2?.session;
   }
 
   @override
   Source? get source {
-    return enclosingElement?.source;
+    return enclosingElement2?.source;
   }
 
   /// Return the context to resolve type parameters in, or `null` if neither
@@ -2446,7 +2569,9 @@ abstract class ElementImpl implements Element {
     if (identical(this, other)) {
       return true;
     }
-    return other is Element && other.kind == kind && other.location == location;
+    return other is ElementImpl &&
+        other.kind == kind &&
+        other.location == location;
   }
 
   /// Append a textual representation of this element to the given [builder].
@@ -2528,21 +2653,25 @@ abstract class ElementImpl implements Element {
   }
 
   @override
-  E thisOrAncestorMatching<E extends Element>(
+  E? thisOrAncestorMatching<E extends Element>(
     bool Function(Element) predicate,
   ) {
     Element? element = this;
     while (element != null && !predicate(element)) {
-      element = element.enclosingElement;
+      element = element.enclosingElement2;
     }
-    return element as E;
+    return element as E?;
   }
 
   @override
   E? thisOrAncestorOfType<E extends Element>() {
     Element? element = this;
     while (element != null && element is! E) {
-      element = element.enclosingElement;
+      if (element is CompilationUnitElement) {
+        element = element.enclosingElement2;
+      } else {
+        element = element.enclosingElement2;
+      }
     }
     return element as E?;
   }
@@ -2620,7 +2749,7 @@ class ElementLocationImpl implements ElementLocation {
     Element? ancestor = element;
     while (ancestor != null) {
       components.insert(0, (ancestor as ElementImpl).identifier);
-      ancestor = ancestor.enclosingElement;
+      ancestor = ancestor.enclosingElement2;
     }
     _components = components;
   }
@@ -2864,8 +2993,12 @@ abstract class ExecutableElementImpl extends _ExistingElementImpl
   /// [offset].
   ExecutableElementImpl(String super.name, super.offset, {super.reference});
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
-  Element get enclosingElement => super.enclosingElement!;
+  Element get enclosingElement => super.enclosingElement2!;
+
+  @override
+  Element get enclosingElement2 => super.enclosingElement2!;
 
   @override
   bool get hasImplicitReturnType {
@@ -3043,16 +3176,17 @@ abstract class ExecutableElementImpl extends _ExistingElementImpl
 }
 
 /// A concrete implementation of an [ExportElement].
-class ExportElementImpl extends UriReferencedElementImpl
+@Deprecated('Use LibraryExportElement instead')
+class ExportElementImpl extends ElementImpl
+    with WrapperElementImpl
     implements ExportElement {
   @override
-  LibraryElement? exportedLibrary;
+  final LibraryExportElementImpl base;
+
+  ExportElementImpl(this.base) : super(base.name, base.nameOffset);
 
   @override
-  List<NamespaceCombinator> combinators = const [];
-
-  /// Initialize a newly created export element at the given [offset].
-  ExportElementImpl(int offset) : super(null, offset);
+  List<NamespaceCombinator> get combinators => base.combinators;
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
@@ -3061,18 +3195,40 @@ class ExportElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  String get identifier => exportedLibrary!.name;
+  LibraryElement? get exportedLibrary {
+    final uri = base.uri;
+    if (uri is DirectiveUriWithLibrary) {
+      return uri.library;
+    }
+    return null;
+  }
+
+  @override
+  String get identifier => 'export@$nameOffset';
 
   @override
   ElementKind get kind => ElementKind.EXPORT;
 
   @override
-  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitExportElement(this);
+  String? get uri {
+    final uri = base.uri;
+    if (uri is DirectiveUriWithRelativeUriString) {
+      return uri.relativeUriString;
+    } else {
+      return null;
+    }
+  }
 
   @override
-  void appendTo(ElementDisplayStringBuilder builder) {
-    builder.writeExportElement(this);
-  }
+  // TODO: implement uriEnd
+  int get uriEnd => throw UnimplementedError();
+
+  @override
+  // TODO: implement uriOffset
+  int get uriOffset => throw UnimplementedError();
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitExportElement(this);
 }
 
 /// A concrete implementation of an [ExtensionElement].
@@ -3114,9 +3270,15 @@ class ExtensionElementImpl extends _ExistingElementImpl
   @override
   String get displayName => name ?? '';
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   CompilationUnitElementImpl get enclosingElement {
     return _enclosingElement as CompilationUnitElementImpl;
+  }
+
+  @override
+  CompilationUnitElementImpl get enclosingElement2 {
+    return super.enclosingElement2 as CompilationUnitElementImpl;
   }
 
   @override
@@ -3311,7 +3473,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   ///
   /// Such fields are `index`, `_name`, and `values`.
   bool get isSyntheticEnumField {
-    return enclosingElement is EnumElementImpl &&
+    return enclosingElement2 is EnumElementImpl &&
         isSynthetic &&
         getter?.isSynthetic == true &&
         setter == null;
@@ -3379,7 +3541,7 @@ class FunctionElementImpl extends ExecutableElementImpl
   @override
   String get identifier {
     String identifier = super.identifier;
-    Element? enclosing = enclosingElement;
+    Element? enclosing = enclosingElement2;
     if (enclosing is ExecutableElement || enclosing is VariableElement) {
       identifier += "@$nameOffset";
     }
@@ -3548,23 +3710,17 @@ class HideElementCombinatorImpl implements HideElementCombinator {
 }
 
 /// A concrete implementation of an [ImportElement].
-class ImportElementImpl extends UriReferencedElementImpl
+@Deprecated('Use LibraryImportElement instead')
+class ImportElementImpl extends ElementImpl
+    with WrapperElementImpl
     implements ImportElement {
   @override
-  LibraryElement? importedLibrary;
+  final LibraryImportElementImpl base;
+
+  ImportElementImpl(this.base) : super(base.name, base.nameOffset);
 
   @override
-  PrefixElement? prefix;
-
-  @override
-  List<NamespaceCombinator> combinators = const [];
-
-  /// The cached value of [namespace].
-  Namespace? _namespace;
-
-  /// Initialize a newly created import element at the given [offset].
-  /// The offset may be `-1` if the import is synthetic.
-  ImportElementImpl(int offset) : super(null, offset);
+  List<NamespaceCombinator> get combinators => base.combinators;
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
@@ -3573,40 +3729,62 @@ class ImportElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  String get identifier => "${importedLibrary?.identifier}@$nameOffset";
+  String get identifier => 'import@$nameOffset';
 
   @override
-  bool get isDeferred {
-    return hasModifier(Modifier.DEFERRED);
-  }
-
-  /// Set whether this import is for a deferred library.
-  set isDeferred(bool isDeferred) {
-    setModifier(Modifier.DEFERRED, isDeferred);
-  }
-
-  @override
-  ElementKind get kind => ElementKind.IMPORT;
-
-  @override
-  Namespace get namespace {
-    return _namespace ??=
-        NamespaceBuilder().createImportNamespaceForDirective(this);
+  LibraryElement? get importedLibrary {
+    final uri = base.uri;
+    if (uri is DirectiveUriWithLibrary) {
+      return uri.library;
+    }
+    return null;
   }
 
   @override
-  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitImportElement(this);
+  bool get isDeferred => base.prefix is DeferredImportElementPrefix;
 
   @override
-  void appendTo(ElementDisplayStringBuilder builder) {
-    builder.writeImportElement(this);
+  Namespace get namespace => base.namespace;
+
+  @override
+  PrefixElement? get prefix => base.prefix?.element;
+
+  @override
+  String? get uri {
+    final uri = base.uri;
+    if (uri is DirectiveUriWithRelativeUriString) {
+      return uri.relativeUriString;
+    } else {
+      return null;
+    }
   }
 
   @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    prefix?.accept(visitor);
+  // TODO: implement uriEnd
+  int get uriEnd => throw UnimplementedError();
+
+  @override
+  // TODO: implement uriOffset
+  int get uriOffset => throw UnimplementedError();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other);
   }
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) {
+    return visitor.visitImportElement(this);
+  }
+}
+
+class ImportElementPrefixImpl implements ImportElementPrefix {
+  @override
+  final PrefixElement element;
+
+  ImportElementPrefixImpl({
+    required this.element,
+  });
 }
 
 /// A concrete implementation of a [LabelElement].
@@ -3631,9 +3809,14 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   @override
   String get displayName => name;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   ExecutableElement get enclosingElement =>
-      super.enclosingElement as ExecutableElement;
+      super.enclosingElement2 as ExecutableElement;
+
+  @override
+  ExecutableElement get enclosingElement2 =>
+      super.enclosingElement2 as ExecutableElement;
 
   /// Return `true` if this label is associated with a `switch` member (`case
   /// ` or`default`).
@@ -3657,6 +3840,8 @@ class LibraryAugmentationElementImpl extends LibraryOrAugmentationElementImpl
   @override
   final LibraryOrAugmentationElementImpl augmented;
 
+  LibraryAugmentationElementLinkedData? linkedData;
+
   LibraryAugmentationElementImpl({
     required this.augmented,
     required super.nameOffset,
@@ -3665,6 +3850,12 @@ class LibraryAugmentationElementImpl extends LibraryOrAugmentationElementImpl
   @override
   // TODO: implement accessibleExtensions
   List<ExtensionElement> get accessibleExtensions => throw UnimplementedError();
+
+  @override
+  List<AugmentationImportElement> get augmentationImports {
+    _readLinkedData();
+    return super.augmentationImports;
+  }
 
   @override
   FeatureSet get featureSet => augmented.featureSet;
@@ -3679,8 +3870,21 @@ class LibraryAugmentationElementImpl extends LibraryOrAugmentationElementImpl
   LibraryLanguageVersion get languageVersion => augmented.languageVersion;
 
   @override
-  // TODO: implement scope
-  Scope get scope => throw UnimplementedError();
+  LibraryElementImpl get library => augmented.library;
+
+  @override
+  List<LibraryExportElement> get libraryExports {
+    return _libraryExports;
+  }
+
+  @override
+  List<LibraryImportElement> get libraryImports {
+    _readLinkedData();
+    return _libraryImports;
+  }
+
+  @override
+  Source get librarySource => library.source;
 
   @override
   AnalysisSessionImpl get session => augmented.session;
@@ -3694,6 +3898,11 @@ class LibraryAugmentationElementImpl extends LibraryOrAugmentationElementImpl
   @override
   T? accept<T>(ElementVisitor<T> visitor) {
     return visitor.visitLibraryAugmentationElement(this);
+  }
+
+  @override
+  void _readLinkedData() {
+    augmented._readLinkedData();
   }
 }
 
@@ -3730,9 +3939,8 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   /// an entry point.
   FunctionElement? _entryPoint;
 
-  /// A list containing all of the compilation units that are included in this
-  /// library using a `part` directive.
-  List<CompilationUnitElement> _parts = const <CompilationUnitElement>[];
+  /// The list of `part` directives of this library.
+  List<PartElement> _parts2 = const <PartElement>[];
 
   /// The element representing the synthetic function `loadLibrary` that is
   /// defined for this library, or `null` if the element has not yet been
@@ -3750,11 +3958,12 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   /// computed yet.
   Namespace? _publicNamespace;
 
-  /// The scope of this library, `null` if it has not been created yet.
-  LibraryScope? _scope;
-
   /// The macro executor for the bundle to which this library belongs.
   BundleMacroExecutor? bundleMacroExecutor;
+
+  /// All augmentations of this library, in the depth-first pre-order order.
+  late final List<LibraryAugmentationElementImpl> augmentations =
+      _computeAugmentations();
 
   /// Initialize a newly created library element in the given [context] to have
   /// the given [name] and [offset].
@@ -3767,13 +3976,19 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   List<ExtensionElement> get accessibleExtensions => scope.extensions;
 
   @override
+  List<AugmentationImportElement> get augmentationImports {
+    _readLinkedData();
+    return super.augmentationImports;
+  }
+
+  @override
   CompilationUnitElementImpl get enclosingUnit {
     return _definingCompilationUnit;
   }
 
   @override
   FunctionElement? get entryPoint {
-    linkedData?.read(this);
+    _readLinkedData();
     return _entryPoint;
   }
 
@@ -3783,14 +3998,11 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
 
   @override
   List<LibraryElement> get exportedLibraries {
-    HashSet<LibraryElement> libraries = HashSet<LibraryElement>();
-    for (ExportElement element in exports) {
-      var library = element.exportedLibrary;
-      if (library != null) {
-        libraries.add(library);
-      }
-    }
-    return libraries.toList(growable: false);
+    return libraryExports
+        .map((import) => import.exportedLibrary)
+        .whereNotNull()
+        .toSet()
+        .toList();
   }
 
   @override
@@ -3813,12 +4025,6 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
     _exportNamespace = exportNamespace;
   }
 
-  @override
-  List<ExportElement> get exports {
-    linkedData?.read(this);
-    return _exports;
-  }
-
   bool get hasPartOfDirective {
     return hasModifier(Modifier.HAS_PART_OF_DIRECTIVE);
   }
@@ -3832,20 +4038,11 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
 
   @override
   List<LibraryElement> get importedLibraries {
-    HashSet<LibraryElement> libraries = HashSet<LibraryElement>();
-    for (ImportElement element in imports) {
-      var library = element.importedLibrary;
-      if (library != null) {
-        libraries.add(library);
-      }
-    }
-    return libraries.toList(growable: false);
-  }
-
-  @override
-  List<ImportElement> get imports {
-    linkedData?.read(this);
-    return _imports;
+    return libraryImports
+        .map((import) => import.importedLibrary)
+        .whereNotNull()
+        .toSet()
+        .toList();
   }
 
   @override
@@ -3917,36 +4114,55 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   LibraryElementImpl get library => this;
 
   @override
+  List<LibraryExportElement> get libraryExports {
+    _readLinkedData();
+    return _libraryExports;
+  }
+
+  @override
+  List<LibraryImportElement> get libraryImports {
+    _readLinkedData();
+    return _libraryImports;
+  }
+
+  @override
   FunctionElement get loadLibraryFunction {
     return _loadLibraryFunction;
   }
 
   @override
   List<ElementAnnotation> get metadata {
-    linkedData?.read(this);
+    _readLinkedData();
     return super.metadata;
   }
 
   @override
   String get name => super.name!;
 
+  @Deprecated('Use parts2 instead')
   @override
-  List<CompilationUnitElement> get parts => _parts;
+  List<CompilationUnitElement> get parts {
+    return _partUnits;
+  }
 
-  /// Set the compilation units that are included in this library using a `part`
-  /// directive to the given list of [parts].
-  set parts(List<CompilationUnitElement> parts) {
-    for (CompilationUnitElement compilationUnit in parts) {
-      assert((compilationUnit as CompilationUnitElementImpl).librarySource ==
-          source);
-      (compilationUnit as CompilationUnitElementImpl).enclosingElement = this;
+  @override
+  List<PartElement> get parts2 => _parts2;
+
+  set parts2(List<PartElement> parts) {
+    for (final part in parts) {
+      part as PartElementImpl;
+      part.enclosingElement = this;
+      final uri = part.uri;
+      if (uri is DirectiveUriWithUnitImpl) {
+        uri.unit.enclosingElement = this;
+      }
     }
-    _parts = parts;
+    _parts2 = parts;
   }
 
   @override
   List<PrefixElement> get prefixes =>
-      _prefixes ??= buildPrefixesFromImports(imports);
+      _prefixes ??= buildPrefixesFromImports(libraryImports);
 
   @override
   Namespace get publicNamespace {
@@ -3956,11 +4172,6 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
 
   set publicNamespace(Namespace publicNamespace) {
     _publicNamespace = publicNamespace;
-  }
-
-  @override
-  LibraryScope get scope {
-    return _scope ??= LibraryScope(this);
   }
 
   @override
@@ -3984,10 +4195,19 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
 
   @override
   List<CompilationUnitElement> get units {
-    List<CompilationUnitElement> units = <CompilationUnitElement>[];
-    units.add(_definingCompilationUnit);
-    units.addAll(_parts);
-    return units;
+    return [
+      _definingCompilationUnit,
+      ..._partUnits,
+      ...augmentations.map((e) => e.definingCompilationUnit),
+    ];
+  }
+
+  List<CompilationUnitElement> get _partUnits {
+    return parts2
+        .map((e) => e.uri)
+        .whereType<DirectiveUriWithUnit>()
+        .map((e) => e.unit)
+        .toList();
   }
 
   @override
@@ -4004,12 +4224,8 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   }
 
   ClassElement? getEnum(String name) {
-    var element = _definingCompilationUnit.getEnum(name);
-    if (element != null) {
-      return element;
-    }
-    for (CompilationUnitElement part in _parts) {
-      element = part.getEnum(name);
+    for (final unitElement in units) {
+      final element = unitElement.getEnum(name);
       if (element != null) {
         return element;
       }
@@ -4024,8 +4240,14 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   }
 
   @override
-  ClassElement? getType(String className) {
-    return getTypeFromParts(className, _definingCompilationUnit, _parts);
+  ClassElement? getType(String name) {
+    for (final unitElement in units) {
+      final element = unitElement.getType(name);
+      if (element != null) {
+        return element;
+      }
+    }
+    return null;
   }
 
   /// Indicates whether it is unnecessary to report an undefined identifier
@@ -4042,8 +4264,8 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
     required String? prefix,
     required String name,
   }) {
-    for (var importElement in imports) {
-      if (importElement.prefix?.name == prefix &&
+    for (var importElement in libraryImports) {
+      if (importElement.prefix?.element.name == prefix &&
           importElement.importedLibrary?.isSynthetic != false) {
         var showCombinators = importElement.combinators
             .whereType<ShowElementCombinator>()
@@ -4060,8 +4282,19 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
     }
 
     if (prefix == null && name.startsWith(r'_$')) {
-      for (var partElement in parts) {
-        if (partElement.isSynthetic && isGeneratedSource(partElement.source)) {
+      for (final augmentation in augmentationImports) {
+        final uri = augmentation.uri;
+        if (uri is DirectiveUriWithSource &&
+            uri is! DirectiveUriWithAugmentation &&
+            file_paths.isGenerated(uri.relativeUriString)) {
+          return true;
+        }
+      }
+      for (var partElement in parts2) {
+        final uri = partElement.uri;
+        if (uri is DirectiveUriWithSource &&
+            uri is! DirectiveUriWithUnit &&
+            file_paths.isGenerated(uri.relativeUriString)) {
           return true;
         }
       }
@@ -4101,14 +4334,42 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   @override
   void visitChildren(ElementVisitor visitor) {
     super.visitChildren(visitor);
-    safelyVisitChildren(_parts, visitor);
+    safelyVisitChildren(parts2, visitor);
+    for (final partUnit in _partUnits) {
+      partUnit.accept(visitor);
+    }
+  }
+
+  List<LibraryAugmentationElementImpl> _computeAugmentations() {
+    final result = <LibraryAugmentationElementImpl>[];
+
+    void visitAugmentations(LibraryOrAugmentationElementImpl container) {
+      if (container is LibraryAugmentationElementImpl) {
+        result.add(container);
+      }
+      for (final import in container.augmentationImports) {
+        import as AugmentationImportElementImpl;
+        final augmentation = import.importedAugmentation;
+        if (augmentation != null) {
+          visitAugmentations(augmentation);
+        }
+      }
+    }
+
+    visitAugmentations(this);
+    return result;
+  }
+
+  @override
+  void _readLinkedData() {
+    linkedData?.read(this);
   }
 
   static List<PrefixElement> buildPrefixesFromImports(
-      List<ImportElement> imports) {
+      List<LibraryImportElement> imports) {
     HashSet<PrefixElement> prefixes = HashSet<PrefixElement>();
-    for (ImportElement element in imports) {
-      var prefix = element.prefix;
+    for (LibraryImportElement element in imports) {
+      var prefix = element.prefix?.element;
       if (prefix != null) {
         prefixes.add(prefix);
       }
@@ -4134,6 +4395,122 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   }
 }
 
+class LibraryExportElementImpl extends _ExistingElementImpl
+    implements LibraryExportElement {
+  @override
+  final List<NamespaceCombinator> combinators;
+
+  @override
+  final int exportKeywordOffset;
+
+  @override
+  final DirectiveUri uri;
+
+  LibraryExportElementImpl({
+    required this.combinators,
+    required this.exportKeywordOffset,
+    required this.uri,
+  }) : super(null, exportKeywordOffset);
+
+  @override
+  LibraryElement? get exportedLibrary {
+    final uri = this.uri;
+    if (uri is DirectiveUriWithLibrary) {
+      return uri.library;
+    }
+    return null;
+  }
+
+  @override
+  int get hashCode => identityHashCode(this);
+
+  @override
+  ElementKind get kind => ElementKind.EXPORT;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other);
+  }
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) {
+    return visitor.visitLibraryExportElement(this);
+  }
+
+  @override
+  void appendTo(ElementDisplayStringBuilder builder) {
+    builder.writeExportElement(this);
+  }
+}
+
+class LibraryImportElementImpl extends _ExistingElementImpl
+    implements LibraryImportElement {
+  @override
+  final List<NamespaceCombinator> combinators;
+
+  @override
+  final int importKeywordOffset;
+
+  @override
+  final ImportElementPrefix? prefix;
+
+  @override
+  final DirectiveUri uri;
+
+  Namespace? _namespace;
+
+  LibraryImportElementImpl({
+    required this.combinators,
+    required this.importKeywordOffset,
+    required this.prefix,
+    required this.uri,
+  }) : super(null, importKeywordOffset);
+
+  @override
+  int get hashCode => identityHashCode(this);
+
+  @override
+  LibraryElement? get importedLibrary {
+    final uri = this.uri;
+    if (uri is DirectiveUriWithLibrary) {
+      return uri.library;
+    }
+    return null;
+  }
+
+  @override
+  ElementKind get kind => ElementKind.IMPORT;
+
+  @override
+  Namespace get namespace {
+    final uri = this.uri;
+    if (uri is DirectiveUriWithLibrary) {
+      return _namespace ??=
+          NamespaceBuilder().createImportNamespaceForDirective(
+        importedLibrary: uri.library,
+        combinators: combinators,
+        prefix: prefix?.element,
+      );
+    }
+    return Namespace.EMPTY;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other);
+  }
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) {
+    return visitor.visitLibraryImportElement(this);
+  }
+
+  @override
+  void appendTo(ElementDisplayStringBuilder builder) {
+    builder.writeImportElement(this);
+  }
+}
+
 /// A concrete implementation of a [LibraryOrAugmentationElement].
 abstract class LibraryOrAugmentationElementImpl extends ElementImpl
     implements LibraryOrAugmentationElement, MacroTargetElementContainer {
@@ -4145,14 +4522,17 @@ abstract class LibraryOrAugmentationElementImpl extends ElementImpl
 
   /// A list containing specifications of all of the imports defined in this
   /// library.
-  List<ImportElement> _imports = _Sentinel.importElement;
+  List<LibraryExportElement> _libraryExports = _Sentinel.libraryExportElement;
 
-  /// A list containing specifications of all of the exports defined in this
+  /// A list containing specifications of all of the imports defined in this
   /// library.
-  List<ExportElement> _exports = _Sentinel.exportElement;
+  List<LibraryImportElement> _libraryImports = _Sentinel.libraryImportElement;
 
   /// The cached list of prefixes.
   List<PrefixElement>? _prefixes;
+
+  /// The scope of this library, `null` if it has not been created yet.
+  LibraryOrAugmentationScope? _scope;
 
   LibraryOrAugmentationElementImpl({
     required String? name,
@@ -4166,7 +4546,9 @@ abstract class LibraryOrAugmentationElementImpl extends ElementImpl
 
   set augmentationImports(List<AugmentationImportElement> imports) {
     for (final importElement in imports) {
-      (importElement as AugmentationImportElementImpl).enclosingElement = this;
+      importElement as AugmentationImportElementImpl;
+      importElement.enclosingElement = this;
+      importElement.importedAugmentation?.enclosingElement = this;
     }
     _augmentationImports = imports;
   }
@@ -4188,53 +4570,69 @@ abstract class LibraryOrAugmentationElementImpl extends ElementImpl
     return _definingCompilationUnit;
   }
 
+  @Deprecated('Use libraryExports instead')
   @override
   List<ExportElement> get exports {
-    return _exports;
+    return libraryExports
+        .map((e) => ExportElementImpl(e as LibraryExportElementImpl))
+        .toList();
   }
 
-  /// Set the specifications of all of the exports defined in this library to
-  /// the given list of [exports].
-  set exports(List<ExportElement> exports) {
-    for (ExportElement exportElement in exports) {
-      (exportElement as ExportElementImpl).enclosingElement = this;
-    }
-    _exports = exports;
-  }
-
-  List<ExportElement> get exports_unresolved {
-    return _exports;
+  List<LibraryExportElement> get exports_unresolved {
+    return _libraryExports;
   }
 
   @override
   String get identifier => '${_definingCompilationUnit.source.uri}';
 
+  @Deprecated('Use libraryImports instead')
   @override
   List<ImportElement> get imports {
-    return _imports;
+    return libraryImports
+        .map((e) => ImportElementImpl(e as LibraryImportElementImpl))
+        .toList();
+  }
+
+  List<LibraryImportElement> get imports_unresolved {
+    return _libraryImports;
+  }
+
+  @override
+  LibraryElementImpl get library;
+
+  @override
+  List<LibraryExportElement> get libraryExports {
+    _readLinkedData();
+    return _libraryExports;
+  }
+
+  /// Set the specifications of all of the exports defined in this library to
+  /// the given list of [exports].
+  set libraryExports(List<LibraryExportElement> exports) {
+    for (final exportElement in exports) {
+      (exportElement as LibraryExportElementImpl).enclosingElement = this;
+    }
+    _libraryExports = exports;
   }
 
   /// Set the specifications of all of the imports defined in this library to
   /// the given list of [imports].
-  set imports(List<ImportElement> imports) {
-    for (ImportElement importElement in imports) {
-      (importElement as ImportElementImpl).enclosingElement = this;
-      var prefix = importElement.prefix as PrefixElementImpl?;
-      if (prefix != null) {
-        prefix.enclosingElement = this;
-      }
+  set libraryImports(List<LibraryImportElement> imports) {
+    for (final importElement in imports) {
+      (importElement as LibraryImportElementImpl).enclosingElement = this;
     }
-    _imports = imports;
+    _libraryImports = imports;
     _prefixes = null;
-  }
-
-  List<ImportElement> get imports_unresolved {
-    return _imports;
   }
 
   @override
   List<PrefixElement> get prefixes =>
-      _prefixes ??= buildPrefixesFromImports(imports);
+      _prefixes ??= buildPrefixesFromImports(libraryImports);
+
+  @override
+  LibraryOrAugmentationScope get scope {
+    return _scope ??= LibraryOrAugmentationScope(this);
+  }
 
   @override
   AnalysisSessionImpl get session;
@@ -4248,17 +4646,23 @@ abstract class LibraryOrAugmentationElementImpl extends ElementImpl
   void visitChildren(ElementVisitor visitor) {
     super.visitChildren(visitor);
     _definingCompilationUnit.accept(visitor);
+    // ignore: deprecated_member_use_from_same_package
     safelyVisitChildren(exports, visitor);
+    safelyVisitChildren(libraryExports, visitor);
+    // ignore: deprecated_member_use_from_same_package
     safelyVisitChildren(imports, visitor);
+    safelyVisitChildren(libraryImports, visitor);
   }
 
+  void _readLinkedData();
+
   static List<PrefixElement> buildPrefixesFromImports(
-      List<ImportElement> imports) {
+      List<LibraryImportElement> imports) {
     HashSet<PrefixElement> prefixes = HashSet<PrefixElement>();
-    for (ImportElement element in imports) {
-      var prefix = element.prefix;
+    for (final import in imports) {
+      var prefix = import.prefix;
       if (prefix != null) {
-        prefixes.add(prefix);
+        prefixes.add(prefix.element);
       }
     }
     return prefixes.toList(growable: false);
@@ -4365,8 +4769,8 @@ class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
 
   @override
   Element get nonSynthetic {
-    if (isSynthetic && enclosingElement is EnumElementImpl) {
-      return enclosingElement;
+    if (isSynthetic && enclosingElement2 is EnumElementImpl) {
+      return enclosingElement2;
     }
     return this;
   }
@@ -4604,6 +5008,9 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   Element? get enclosingElement => null;
 
   @override
+  Element? get enclosingElement2 => null;
+
+  @override
   bool get hasAlwaysThrows => false;
 
   @override
@@ -4790,14 +5197,14 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
 
 /// The synthetic element representing the declaration of the type `Never`.
 class NeverElementImpl extends ElementImpl implements TypeDefiningElement {
-  /// Return the unique instance of this class.
-  static NeverElementImpl get instance => NeverTypeImpl.instance.element;
+  /// The unique instance of this class.
+  static final instance = NeverElementImpl._();
 
   /// Initialize a newly created instance of this class. Instances of this class
   /// should <b>not</b> be created except as part of creating the type
   /// associated with this element. The single instance of this class should be
   /// accessed through the method [instance].
-  NeverElementImpl() : super('Never', -1) {
+  NeverElementImpl._() : super('Never', -1) {
     setModifier(Modifier.SYNTHETIC, true);
   }
 
@@ -4828,8 +5235,12 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl
   /// [offset].
   NonParameterVariableElementImpl(String super.name, super.offset);
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
-  Element get enclosingElement => super.enclosingElement!;
+  Element get enclosingElement => super.enclosingElement2!;
+
+  @override
+  Element get enclosingElement2 => super.enclosingElement2!;
 
   bool get hasInitializer {
     return hasModifier(Modifier.HAS_INITIALIZER);
@@ -5089,6 +5500,35 @@ mixin ParameterElementMixin implements ParameterElement {
   }
 }
 
+class PartElementImpl extends _ExistingElementImpl implements PartElement {
+  @override
+  final DirectiveUri uri;
+
+  PartElementImpl({
+    required this.uri,
+  }) : super(null, -1);
+
+  @override
+  CompilationUnitElementImpl get enclosingUnit {
+    var enclosingLibrary = enclosingElement2 as LibraryElementImpl;
+    return enclosingLibrary._definingCompilationUnit;
+  }
+
+  @override
+  String get identifier => 'part';
+
+  @override
+  ElementKind get kind => ElementKind.PART;
+
+  @override
+  T? accept<T>(ElementVisitor<T> visitor) => visitor.visitPartElement(this);
+
+  @override
+  void appendTo(ElementDisplayStringBuilder builder) {
+    builder.writePartElement(this);
+  }
+}
+
 /// A concrete implementation of a [PrefixElement].
 class PrefixElementImpl extends _ExistingElementImpl implements PrefixElement {
   /// The scope of this prefix, `null` if it has not been created yet.
@@ -5104,16 +5544,24 @@ class PrefixElementImpl extends _ExistingElementImpl implements PrefixElement {
   @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement =>
-      super.enclosingElement as LibraryElement;
+      super.enclosingElement2 as LibraryElement;
 
   @override
   LibraryOrAugmentationElementImpl get enclosingElement2 =>
-      super.enclosingElement as LibraryOrAugmentationElementImpl;
+      super.enclosingElement2 as LibraryOrAugmentationElementImpl;
 
+  @Deprecated('Use imports2 instead')
   @override
   List<ImportElement> get imports {
     return enclosingElement2.imports
         .where((import) => identical(import.prefix, this))
+        .toList();
+  }
+
+  @override
+  List<LibraryImportElement> get imports2 {
+    return enclosingElement2.libraryImports
+        .where((import) => import.prefix?.element == this)
         .toList();
   }
 
@@ -5261,8 +5709,12 @@ class PropertyAccessorElementImpl_ImplicitGetter
     reference?.element = this;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
-  Element get enclosingElement => variable.enclosingElement!;
+  Element get enclosingElement => variable.enclosingElement2!;
+
+  @override
+  Element get enclosingElement2 => variable.enclosingElement2!;
 
   @override
   bool get hasImplicitReturnType => variable.hasImplicitType;
@@ -5276,8 +5728,8 @@ class PropertyAccessorElementImpl_ImplicitGetter
     if (!variable.isSynthetic) {
       return variable;
     }
-    assert(enclosingElement is EnumElementImpl);
-    return enclosingElement;
+    assert(enclosingElement2 is EnumElementImpl);
+    return enclosingElement2;
   }
 
   @override
@@ -5322,8 +5774,12 @@ class PropertyAccessorElementImpl_ImplicitSetter
     property.setter = this;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
-  Element get enclosingElement => variable.enclosingElement!;
+  Element get enclosingElement => variable.enclosingElement2!;
+
+  @override
+  Element get enclosingElement2 => variable.enclosingElement2!;
 
   @override
   bool get isSetter => true;
@@ -5421,10 +5877,10 @@ abstract class PropertyInducingElementImpl
   @override
   Element get nonSynthetic {
     if (isSynthetic) {
-      if (enclosingElement is EnumElementImpl) {
+      if (enclosingElement2 is EnumElementImpl) {
         // TODO(scheglov) remove 'index'?
         if (name == 'index' || name == 'values') {
-          return enclosingElement;
+          return enclosingElement2;
         }
       }
       return (getter ?? setter)!;
@@ -5565,16 +6021,16 @@ class SuperFormalParameterElementImpl extends ParameterElementImpl
 
   @override
   ParameterElement? get superConstructorParameter {
-    final enclosingElement = this.enclosingElement;
-    if (enclosingElement is ConstructorElementImpl) {
-      var superConstructor = enclosingElement.superConstructor;
+    final enclosingElement2 = this.enclosingElement2;
+    if (enclosingElement2 is ConstructorElementImpl) {
+      var superConstructor = enclosingElement2.superConstructor;
       if (superConstructor != null) {
         var superParameters = superConstructor.parameters;
         if (isNamed) {
           return superParameters
               .firstWhereOrNull((e) => e.isNamed && e.name == name);
         } else {
-          var index = indexIn(enclosingElement);
+          var index = indexIn(enclosingElement2);
           var positionalSuperParameters =
               superParameters.where((e) => e.isPositional).toList();
           if (index >= 0 && index < positionalSuperParameters.length) {
@@ -5675,9 +6131,14 @@ class TypeAliasElementImpl extends _ExistingElementImpl
   @override
   String get displayName => name;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   CompilationUnitElement get enclosingElement =>
-      super.enclosingElement as CompilationUnitElement;
+      super.enclosingElement2 as CompilationUnitElement;
+
+  @override
+  CompilationUnitElement get enclosingElement2 =>
+      super.enclosingElement2 as CompilationUnitElement;
 
   /// Returns whether this alias is a "proper rename" of [aliasedClass], as
   /// defined in the constructor-tearoffs specification.
@@ -5917,7 +6378,7 @@ class TypeParameterElementImpl extends ElementImpl
       return true;
     }
     if (other is TypeParameterElement) {
-      if (other.enclosingElement == null || enclosingElement == null) {
+      if (other.enclosingElement2 == null || enclosingElement2 == null) {
         return identical(other, this);
       }
       return other.location == location;
@@ -6130,6 +6591,177 @@ abstract class VariableElementImpl extends ElementImpl
   DartObject? computeConstantValue() => null;
 }
 
+@Deprecated('Remove it when removing its uses')
+mixin WrapperElementImpl implements ElementImpl {
+  _ExistingElementImpl get base;
+
+  @override
+  AnalysisContext get context => base.context;
+
+  @override
+  Element get declaration => base.declaration;
+
+  @override
+  String get displayName => base.displayName;
+
+  @override
+  String? get documentationComment => base.documentationComment;
+
+  @override
+  Element? get enclosingElement => base.enclosingElement2;
+
+  @override
+  bool get hasAlwaysThrows => base.hasAlwaysThrows;
+
+  @override
+  bool get hasDeprecated => base.hasDeprecated;
+
+  @override
+  bool get hasDoNotStore => base.hasDoNotStore;
+
+  @override
+  bool get hasFactory => base.hasFactory;
+
+  @override
+  bool get hasInternal => base.hasInternal;
+
+  @override
+  bool get hasIsTest => base.hasIsTest;
+
+  @override
+  bool get hasIsTestGroup => base.hasIsTestGroup;
+
+  @override
+  bool get hasJS => base.hasJS;
+
+  @override
+  bool get hasLiteral => base.hasLiteral;
+
+  @override
+  bool get hasMustCallSuper => base.hasMustCallSuper;
+
+  @override
+  bool get hasNonVirtual => base.hasNonVirtual;
+
+  @override
+  bool get hasOptionalTypeArgs => base.hasOptionalTypeArgs;
+
+  @override
+  bool get hasOverride => base.hasOverride;
+
+  @override
+  bool get hasProtected => base.hasProtected;
+
+  @override
+  bool get hasRequired => base.hasRequired;
+
+  @override
+  bool get hasSealed => base.hasSealed;
+
+  @override
+  bool get hasUseResult => base.hasUseResult;
+
+  @override
+  bool get hasVisibleForOverriding => base.hasVisibleForOverriding;
+
+  @override
+  bool get hasVisibleForTemplate => base.hasVisibleForTemplate;
+
+  @override
+  bool get hasVisibleForTesting => base.hasVisibleForTesting;
+
+  @override
+  int get id => base.id;
+
+  @override
+  bool get isPrivate => base.isPrivate;
+
+  @override
+  bool get isPublic => base.isPublic;
+
+  @override
+  bool get isSynthetic => base.isSynthetic;
+
+  @override
+  ElementKind get kind => base.kind;
+
+  @override
+  LibraryElementImpl get library => base.library;
+
+  @override
+  Source get librarySource => base.librarySource;
+
+  @override
+  ElementLocation get location => base.location;
+
+  @override
+  List<ElementAnnotation> get metadata => base.metadata;
+
+  @override
+  String? get name => base.name;
+
+  @override
+  int get nameLength => base.nameLength;
+
+  @override
+  int get nameOffset => base.nameOffset;
+
+  @override
+  Element get nonSynthetic => this;
+
+  @override
+  AnalysisSession? get session => base.session;
+
+  @override
+  Source get source => base.source;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other);
+  }
+
+  @override
+  String getDisplayString(
+      {required bool withNullability, bool multiline = false}) {
+    return base.getDisplayString(
+      withNullability: withNullability,
+      multiline: multiline,
+    );
+  }
+
+  @override
+  String getExtendedDisplayName(String? shortName) {
+    return base.getExtendedDisplayName(shortName);
+  }
+
+  @Deprecated('Use isAccessibleIn2() instead')
+  @override
+  bool isAccessibleIn(LibraryElement? library) {
+    return base.isAccessibleIn(library);
+  }
+
+  @override
+  bool isAccessibleIn2(LibraryElement library) {
+    return base.isAccessibleIn2(library);
+  }
+
+  @override
+  E? thisOrAncestorMatching<E extends Element>(
+      bool Function(Element p1) predicate) {
+    return base.thisOrAncestorMatching(predicate);
+  }
+
+  @override
+  E? thisOrAncestorOfType<E extends Element>() {
+    return base.thisOrAncestorOfType();
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    base.visitChildren(visitor);
+  }
+}
+
 abstract class _ExistingElementImpl extends ElementImpl with _HasLibraryMixin {
   _ExistingElementImpl(super.name, super.offset, {super.reference});
 }
@@ -6142,19 +6774,21 @@ mixin _HasLibraryMixin on ElementImpl {
   Source get librarySource => library.source;
 
   @override
-  Source get source => enclosingElement!.source!;
+  Source get source => enclosingElement2!.source!;
 }
 
 /// Instances of [List]s that are used as "not yet computed" values, they
 /// must be not `null`, and not identical to `const <T>[]`.
 class _Sentinel {
-  static final List<ConstructorElement> constructorElement =
-      List.unmodifiable([]);
-  static final List<ExportElement> exportElement = List.unmodifiable([]);
-  static final List<FieldElement> fieldElement = List.unmodifiable([]);
   static final List<AugmentationImportElement> augmentationImportElement =
       List.unmodifiable([]);
-  static final List<ImportElement> importElement = List.unmodifiable([]);
+  static final List<ConstructorElement> constructorElement =
+      List.unmodifiable([]);
+  static final List<FieldElement> fieldElement = List.unmodifiable([]);
+  static final List<LibraryExportElement> libraryExportElement =
+      List.unmodifiable([]);
+  static final List<LibraryImportElement> libraryImportElement =
+      List.unmodifiable([]);
   static final List<MethodElement> methodElement = List.unmodifiable([]);
   static final List<PropertyAccessorElement> propertyAccessorElement =
       List.unmodifiable([]);

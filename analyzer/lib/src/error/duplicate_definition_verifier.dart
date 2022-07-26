@@ -141,7 +141,7 @@ class DuplicateDefinitionVerifier {
             [
               enumElement.displayName,
               baseName,
-              inherited.enclosingElement.displayName,
+              inherited.enclosingElement2.displayName,
             ],
           );
         }
@@ -168,7 +168,7 @@ class DuplicateDefinitionVerifier {
             [
               enumElement.displayName,
               baseName,
-              inherited.enclosingElement.displayName,
+              inherited.enclosingElement2.displayName,
             ],
           );
         }
@@ -318,8 +318,8 @@ class DuplicateDefinitionVerifier {
       }
     }
 
-    for (ImportElement importElement in _currentLibrary.imports) {
-      var prefix = importElement.prefix;
+    for (final importElement in _currentLibrary.libraryImports) {
+      var prefix = importElement.prefix?.element;
       if (prefix != null) {
         definedGetters[prefix.name] = prefix;
       }
@@ -327,11 +327,11 @@ class DuplicateDefinitionVerifier {
     CompilationUnitElement element = node.declaredElement!;
     if (element != _currentLibrary.definingCompilationUnit) {
       addWithoutChecking(_currentLibrary.definingCompilationUnit);
-      for (CompilationUnitElement part in _currentLibrary.parts) {
-        if (element == part) {
+      for (final unitElement in _currentLibrary.units) {
+        if (element == unitElement) {
           break;
         }
-        addWithoutChecking(part);
+        addWithoutChecking(unitElement);
       }
     }
     for (CompilationUnitMember member in node.declarations) {

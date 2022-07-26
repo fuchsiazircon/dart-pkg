@@ -56,12 +56,23 @@ import 'package:pub_semver/pub_semver.dart';
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
-abstract class AugmentationImportElement implements UriReferencedElement {
-  /// Returns the augmentation library that this element imports.
-  LibraryAugmentationElement get augmentation;
-
+abstract class AugmentationImportElement implements _ExistingElement {
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryOrAugmentationElement get enclosingElement;
+
+  @override
+  LibraryOrAugmentationElement get enclosingElement2;
+
+  /// Returns the [LibraryAugmentationElement], if [uri] is a
+  /// [DirectiveUriWithAugmentation].
+  LibraryAugmentationElement? get importedAugmentation;
+
+  /// The offset of the `import` keyword.
+  int get importKeywordOffset;
+
+  /// The interpretation of the URI specified in the directive.
+  DirectiveUri get uri;
 }
 
 /// An element that represents a class or a mixin. The class can be defined by
@@ -88,8 +99,12 @@ abstract class ClassElement
   @override
   String get displayName;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   CompilationUnitElement get enclosingElement;
+
+  @override
+  CompilationUnitElement get enclosingElement2;
 
   /// Return a list containing all of the fields declared in this class.
   List<FieldElement> get fields;
@@ -385,8 +400,12 @@ abstract class ClassMemberElement implements Element {
   // TODO(brianwilkerson) Either remove this class or rename it to something
   //  more correct.
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement;
+
+  @override
+  Element get enclosingElement2;
 
   /// Return `true` if this element is a static element. A static element is an
   /// element that is not associated with a particular instance, but rather with
@@ -406,11 +425,12 @@ abstract class CompilationUnitElement implements UriReferencedElement {
   /// unit.
   List<ClassElement> get classes;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement;
 
   /// Return the library, or library augmentation that encloses this unit.
-  @experimental
+  @override
   LibraryOrAugmentationElement get enclosingElement2;
 
   /// Return a list containing all of the enums contained in this compilation
@@ -466,8 +486,12 @@ abstract class ConstructorElement
   @override
   String get displayName;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   ClassElement get enclosingElement;
+
+  @override
+  ClassElement get enclosingElement2;
 
   /// Return `true` if this constructor is a const constructor.
   bool get isConst;
@@ -502,6 +526,65 @@ abstract class ConstructorElement
 
   @override
   InterfaceType get returnType;
+}
+
+/// [ImportElementPrefix] that is used together with `deferred`.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DeferredImportElementPrefix implements ImportElementPrefix {}
+
+/// Meaning of a URI referenced in a directive.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUri {}
+
+/// [DirectiveUriWithSource] that references a [LibraryAugmentationElement].
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUriWithAugmentation extends DirectiveUriWithSource {
+  /// The library augmentation referenced by the [source].
+  LibraryAugmentationElement get augmentation;
+}
+
+/// [DirectiveUriWithSource] that references a [LibraryElement].
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUriWithLibrary extends DirectiveUriWithSource {
+  /// The library referenced by the [source].
+  LibraryElement get library;
+}
+
+/// [DirectiveUriWithRelativeUriString] that can be parsed into a relative URI.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUriWithRelativeUri
+    extends DirectiveUriWithRelativeUriString {
+  /// The relative URI, parsed from [relativeUriString].
+  Uri get relativeUri;
+}
+
+/// [DirectiveUri] for which we can get its relative URI string.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUriWithRelativeUriString extends DirectiveUri {
+  /// The relative URI string specified in code.
+  String get relativeUriString;
+}
+
+/// [DirectiveUriWithRelativeUri] that resolves to a [Source].
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUriWithSource extends DirectiveUriWithRelativeUri {
+  /// The result of resolving [relativeUri] against the enclosing URI.
+  Source get source;
+}
+
+/// [DirectiveUriWithSource] that references a [CompilationUnitElement].
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class DirectiveUriWithUnit extends DirectiveUriWithSource {
+  /// The unit referenced by the [source].
+  CompilationUnitElement get unit;
 }
 
 /// The base class for all of the elements in the element model. Generally
@@ -553,7 +636,13 @@ abstract class Element implements AnalysisTarget {
   /// Return the element that either physically or logically encloses this
   /// element. This will be `null` if this element is a library because
   /// libraries are the top-level elements in the model.
+  @Deprecated('Use enclosingElement2 instead')
   Element? get enclosingElement;
+
+  /// Return the element that either physically or logically encloses this
+  /// element. This will be `null` if this element is a library because
+  /// libraries are the top-level elements in the model.
+  Element? get enclosingElement2;
 
   /// Return `true` if this element has an annotation of the form
   /// `@alwaysThrows`.
@@ -932,23 +1021,25 @@ class ElementKind implements Comparable<ElementKind> {
   static const ElementKind PARAMETER =
       ElementKind('PARAMETER', 21, "parameter");
 
-  static const ElementKind PREFIX = ElementKind('PREFIX', 22, "import prefix");
+  static const ElementKind PART = ElementKind('PART', 22, "part");
 
-  static const ElementKind SETTER = ElementKind('SETTER', 23, "setter");
+  static const ElementKind PREFIX = ElementKind('PREFIX', 23, "import prefix");
+
+  static const ElementKind SETTER = ElementKind('SETTER', 24, "setter");
 
   static const ElementKind TOP_LEVEL_VARIABLE =
-      ElementKind('TOP_LEVEL_VARIABLE', 24, "top level variable");
+      ElementKind('TOP_LEVEL_VARIABLE', 25, "top level variable");
 
   static const ElementKind FUNCTION_TYPE_ALIAS =
-      ElementKind('FUNCTION_TYPE_ALIAS', 25, "function type alias");
+      ElementKind('FUNCTION_TYPE_ALIAS', 26, "function type alias");
 
   static const ElementKind TYPE_PARAMETER =
-      ElementKind('TYPE_PARAMETER', 26, "type parameter");
+      ElementKind('TYPE_PARAMETER', 27, "type parameter");
 
   static const ElementKind TYPE_ALIAS =
-      ElementKind('TYPE_ALIAS', 27, "type alias");
+      ElementKind('TYPE_ALIAS', 28, "type alias");
 
-  static const ElementKind UNIVERSE = ElementKind('UNIVERSE', 28, "<universe>");
+  static const ElementKind UNIVERSE = ElementKind('UNIVERSE', 29, "<universe>");
 
   static const List<ElementKind> values = [
     CLASS,
@@ -970,6 +1061,7 @@ class ElementKind implements Comparable<ElementKind> {
     NAME,
     NEVER,
     PARAMETER,
+    PART,
     PREFIX,
     SETTER,
     TOP_LEVEL_VARIABLE,
@@ -1043,6 +1135,7 @@ abstract class ElementVisitor<R> {
 
   R? visitConstructorElement(ConstructorElement element);
 
+  @Deprecated('Override visitLibraryExportElement() instead')
   R? visitExportElement(ExportElement element);
 
   R? visitExtensionElement(ExtensionElement element);
@@ -1055,6 +1148,7 @@ abstract class ElementVisitor<R> {
 
   R? visitGenericFunctionTypeElement(GenericFunctionTypeElement element);
 
+  @Deprecated('Override visitLibraryImportElement() instead')
   R? visitImportElement(ImportElement element);
 
   R? visitLabelElement(LabelElement element);
@@ -1063,6 +1157,10 @@ abstract class ElementVisitor<R> {
 
   R? visitLibraryElement(LibraryElement element);
 
+  R? visitLibraryExportElement(LibraryExportElement element);
+
+  R? visitLibraryImportElement(LibraryImportElement element);
+
   R? visitLocalVariableElement(LocalVariableElement element);
 
   R? visitMethodElement(MethodElement element);
@@ -1070,6 +1168,8 @@ abstract class ElementVisitor<R> {
   R? visitMultiplyDefinedElement(MultiplyDefinedElement element);
 
   R? visitParameterElement(ParameterElement element);
+
+  R? visitPartElement(PartElement element);
 
   R? visitPrefixElement(PrefixElement element);
 
@@ -1095,8 +1195,12 @@ abstract class ExecutableElement implements FunctionTypedElement {
   @override
   String get displayName;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement;
+
+  @override
+  Element get enclosingElement2;
 
   /// Return `true` if this executable element did not have an explicit return
   /// type specified for it in the original source.
@@ -1140,6 +1244,7 @@ abstract class ExecutableElement implements FunctionTypedElement {
 /// An export directive within a library.
 ///
 /// Clients may not extend, implement or mix-in this class.
+@Deprecated('Use LibraryExportElement instead')
 abstract class ExportElement implements UriReferencedElement {
   /// Return a list containing the combinators that were specified as part of
   /// the export directive in the order in which they were specified.
@@ -1158,8 +1263,12 @@ abstract class ExtensionElement implements TypeParameterizedElement {
   /// declared in this extension.
   List<PropertyAccessorElement> get accessors;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   CompilationUnitElement get enclosingElement;
+
+  @override
+  CompilationUnitElement get enclosingElement2;
 
   /// Return the type that is extended by this extension.
   DartType get extendedType;
@@ -1296,6 +1405,7 @@ abstract class HideElementCombinator implements NamespaceCombinator {
 /// A single import directive within a library.
 ///
 /// Clients may not extend, implement or mix-in this class.
+@Deprecated('Use LibraryImportElement instead')
 abstract class ImportElement implements UriReferencedElement {
   /// Return a list containing the combinators that were specified as part of
   /// the import directive in the order in which they were specified.
@@ -1316,12 +1426,25 @@ abstract class ImportElement implements UriReferencedElement {
   PrefixElement? get prefix;
 }
 
+/// Usage of a [PrefixElement] in an `import` directive.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class ImportElementPrefix {
+  /// Return the prefix that was specified as part of the import directive, or
+  /// `null` if there was no prefix specified.
+  PrefixElement get element;
+}
+
 /// A label associated with a statement.
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class LabelElement implements Element {
+  @Deprecated('Use enclosingElement2 instead')
   @override
   ExecutableElement get enclosingElement;
+
+  @override
+  ExecutableElement get enclosingElement2;
 
   @override
   String get name;
@@ -1331,7 +1454,8 @@ abstract class LabelElement implements Element {
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
-abstract class LibraryAugmentationElement extends LibraryOrAugmentationElement {
+abstract class LibraryAugmentationElement
+    implements LibraryOrAugmentationElement, _ExistingElement {
   /// Returns the library that is augmented by this augmentation.
   LibraryOrAugmentationElement get augmented;
 }
@@ -1388,7 +1512,11 @@ abstract class LibraryElement
   /// Return a list containing all of the compilation units that are included in
   /// this library using a `part` directive. This does not include the defining
   /// compilation unit that contains the `part` directives.
+  @Deprecated('Use parts2 instead')
   List<CompilationUnitElement> get parts;
+
+  /// Returns the list of `part` directives of this library.
+  List<PartElement> get parts2;
 
   /// The public [Namespace] of this library.
   Namespace get publicNamespace;
@@ -1419,6 +1547,49 @@ abstract class LibraryElement
   /// If a legacy library, return the legacy version of the [type].
   /// Otherwise, return the original type.
   DartType toLegacyTypeIfOptOut(DartType type);
+}
+
+/// A single export directive within a library.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class LibraryExportElement implements _ExistingElement {
+  /// Return a list containing the combinators that were specified as part of
+  /// the export directive in the order in which they were specified.
+  List<NamespaceCombinator> get combinators;
+
+  /// Returns the [LibraryElement], if [uri] is a [DirectiveUriWithLibrary].
+  LibraryElement? get exportedLibrary;
+
+  /// The offset of the `export` keyword.
+  int get exportKeywordOffset;
+
+  /// The interpretation of the URI specified in the directive.
+  DirectiveUri get uri;
+}
+
+/// A single import directive within a library.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class LibraryImportElement implements _ExistingElement {
+  /// Return a list containing the combinators that were specified as part of
+  /// the import directive in the order in which they were specified.
+  List<NamespaceCombinator> get combinators;
+
+  /// Returns the [LibraryElement], if [uri] is a [DirectiveUriWithLibrary].
+  LibraryElement? get importedLibrary;
+
+  /// The offset of the `import` keyword.
+  int get importKeywordOffset;
+
+  /// The [Namespace] that this directive contributes to the containing library.
+  Namespace get namespace;
+
+  /// Return the prefix that was specified as part of the import directive, or
+  /// `null` if there was no prefix specified.
+  ImportElementPrefix? get prefix;
+
+  /// The interpretation of the URI specified in the directive.
+  DirectiveUri get uri;
 }
 
 class LibraryLanguageVersion {
@@ -1456,6 +1627,7 @@ abstract class LibraryOrAugmentationElement implements Element {
   CompilationUnitElement get definingCompilationUnit;
 
   /// Return a list containing all of the exports defined in this library.
+  @Deprecated('Use libraryExports instead')
   List<ExportElement> get exports;
 
   /// The set of features available to this library.
@@ -1466,12 +1638,22 @@ abstract class LibraryOrAugmentationElement implements Element {
   FeatureSet get featureSet;
 
   /// Return a list containing all of the imports defined in this library.
+  @Deprecated('Use libraryImports instead')
   List<ImportElement> get imports;
 
   bool get isNonNullableByDefault;
 
   /// The language version for this library.
   LibraryLanguageVersion get languageVersion;
+
+  @override
+  LibraryElement get library;
+
+  /// Return a list containing all of the exports defined in this library.
+  List<LibraryExportElement> get libraryExports;
+
+  /// Return a list containing all of the imports defined in this library.
+  List<LibraryImportElement> get libraryImports;
 
   /// Return a list containing elements for each of the prefixes used to
   /// `import` libraries into this library. Each prefix can be used in more
@@ -1656,19 +1838,32 @@ abstract class ParameterElement
   });
 }
 
+/// A 'part' directive within a library.
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class PartElement implements _ExistingElement {
+  /// The interpretation of the URI specified in the directive.
+  DirectiveUri get uri;
+}
+
 /// A prefix used to import one or more libraries into another library.
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class PrefixElement implements _ExistingElement {
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement;
 
   /// Return the library, or library augmentation that encloses this element.
-  @experimental
+  @override
   LibraryOrAugmentationElement get enclosingElement2;
 
   /// Return the imports that share this prefix.
+  @Deprecated('Use imports2 instead')
   List<ImportElement> get imports;
+
+  /// Return the imports that share this prefix.
+  List<LibraryImportElement> get imports2;
 
   @override
   String get name;
@@ -1716,8 +1911,12 @@ abstract class PropertyAccessorElement implements ExecutableElement {
   @override
   PropertyAccessorElement get declaration;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement;
+
+  @override
+  Element get enclosingElement2;
 
   /// Return `true` if this accessor represents a getter.
   bool get isGetter;
@@ -1835,8 +2034,12 @@ abstract class TypeAliasElement
   /// a [FunctionType].
   DartType get aliasedType;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   CompilationUnitElement get enclosingElement;
+
+  @override
+  CompilationUnitElement get enclosingElement2;
 
   @override
   String get name;

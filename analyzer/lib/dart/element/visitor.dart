@@ -104,6 +104,7 @@ class GeneralizingElementVisitor<R> implements ElementVisitor<R> {
 
   R? visitExecutableElement(ExecutableElement element) => visitElement(element);
 
+  @Deprecated('Override visitLibraryExportElement() instead')
   @override
   R? visitExportElement(ExportElement element) => visitElement(element);
 
@@ -126,6 +127,7 @@ class GeneralizingElementVisitor<R> implements ElementVisitor<R> {
   R? visitGenericFunctionTypeElement(GenericFunctionTypeElement element) =>
       visitElement(element);
 
+  @Deprecated('Override visitLibraryImportElement() instead')
   @override
   R? visitImportElement(ImportElement element) => visitElement(element);
 
@@ -138,6 +140,14 @@ class GeneralizingElementVisitor<R> implements ElementVisitor<R> {
 
   @override
   R? visitLibraryElement(LibraryElement element) => visitElement(element);
+
+  @override
+  R? visitLibraryExportElement(LibraryExportElement element) =>
+      visitElement(element);
+
+  @override
+  R? visitLibraryImportElement(LibraryImportElement element) =>
+      visitElement(element);
 
   R? visitLocalElement(LocalElement element) {
     if (element is LocalVariableElement) {
@@ -165,6 +175,9 @@ class GeneralizingElementVisitor<R> implements ElementVisitor<R> {
   @override
   R? visitParameterElement(ParameterElement element) =>
       visitLocalElement(element);
+
+  @override
+  R? visitPartElement(PartElement element) => visitElement(element);
 
   @override
   R? visitPrefixElement(PrefixElement element) => visitElement(element);
@@ -233,6 +246,7 @@ class RecursiveElementVisitor<R> implements ElementVisitor<R> {
     return null;
   }
 
+  @Deprecated('Override visitLibraryExportElement() instead')
   @override
   R? visitExportElement(ExportElement element) {
     element.visitChildren(this);
@@ -269,6 +283,7 @@ class RecursiveElementVisitor<R> implements ElementVisitor<R> {
     return null;
   }
 
+  @Deprecated('Override visitLibraryImportElement() instead')
   @override
   R? visitImportElement(ImportElement element) {
     element.visitChildren(this);
@@ -294,6 +309,18 @@ class RecursiveElementVisitor<R> implements ElementVisitor<R> {
   }
 
   @override
+  R? visitLibraryExportElement(LibraryExportElement element) {
+    element.visitChildren(this);
+    return null;
+  }
+
+  @override
+  R? visitLibraryImportElement(LibraryImportElement element) {
+    element.visitChildren(this);
+    return null;
+  }
+
+  @override
   R? visitLocalVariableElement(LocalVariableElement element) {
     element.visitChildren(this);
     return null;
@@ -313,6 +340,12 @@ class RecursiveElementVisitor<R> implements ElementVisitor<R> {
 
   @override
   R? visitParameterElement(ParameterElement element) {
+    element.visitChildren(this);
+    return null;
+  }
+
+  @override
+  R? visitPartElement(PartElement element) {
     element.visitChildren(this);
     return null;
   }
@@ -376,6 +409,7 @@ class SimpleElementVisitor<R> implements ElementVisitor<R> {
   @override
   R? visitConstructorElement(ConstructorElement element) => null;
 
+  @Deprecated('Override visitLibraryExportElement() instead')
   @override
   R? visitExportElement(ExportElement element) => null;
 
@@ -396,6 +430,7 @@ class SimpleElementVisitor<R> implements ElementVisitor<R> {
   R? visitGenericFunctionTypeElement(GenericFunctionTypeElement element) =>
       null;
 
+  @Deprecated('Override visitLibraryImportElement() instead')
   @override
   R? visitImportElement(ImportElement element) => null;
 
@@ -410,6 +445,12 @@ class SimpleElementVisitor<R> implements ElementVisitor<R> {
   R? visitLibraryElement(LibraryElement element) => null;
 
   @override
+  R? visitLibraryExportElement(LibraryExportElement element) => null;
+
+  @override
+  R? visitLibraryImportElement(LibraryImportElement element) => null;
+
+  @override
   R? visitLocalVariableElement(LocalVariableElement element) => null;
 
   @override
@@ -420,6 +461,9 @@ class SimpleElementVisitor<R> implements ElementVisitor<R> {
 
   @override
   R? visitParameterElement(ParameterElement element) => null;
+
+  @override
+  R? visitPartElement(PartElement element) => null;
 
   @override
   R? visitPrefixElement(PrefixElement element) => null;
@@ -466,6 +510,7 @@ class ThrowingElementVisitor<R> implements ElementVisitor<R> {
   @override
   R? visitConstructorElement(ConstructorElement element) => _throw(element);
 
+  @Deprecated('Override visitLibraryExportElement() instead')
   @override
   R? visitExportElement(ExportElement element) => _throw(element);
 
@@ -486,6 +531,7 @@ class ThrowingElementVisitor<R> implements ElementVisitor<R> {
   R? visitGenericFunctionTypeElement(GenericFunctionTypeElement element) =>
       _throw(element);
 
+  @Deprecated('Override visitLibraryImportElement() instead')
   @override
   R? visitImportElement(ImportElement element) => _throw(element);
 
@@ -500,6 +546,12 @@ class ThrowingElementVisitor<R> implements ElementVisitor<R> {
   R? visitLibraryElement(LibraryElement element) => _throw(element);
 
   @override
+  R? visitLibraryExportElement(LibraryExportElement element) => _throw(element);
+
+  @override
+  R? visitLibraryImportElement(LibraryImportElement element) => _throw(element);
+
+  @override
   R? visitLocalVariableElement(LocalVariableElement element) => _throw(element);
 
   @override
@@ -511,6 +563,9 @@ class ThrowingElementVisitor<R> implements ElementVisitor<R> {
 
   @override
   R? visitParameterElement(ParameterElement element) => _throw(element);
+
+  @override
+  R? visitPartElement(PartElement element) => _throw(element);
 
   @override
   R? visitPrefixElement(PrefixElement element) => _throw(element);

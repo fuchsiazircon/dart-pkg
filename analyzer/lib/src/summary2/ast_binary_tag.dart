@@ -7,6 +7,22 @@ class AliasedElementTag {
   static const int genericFunctionElement = 1;
 }
 
+enum DirectiveUriKind {
+  withAugmentation,
+  withLibrary,
+  withUnit,
+  withSource,
+  withRelativeUri,
+  withRelativeUriString,
+  withNothing,
+}
+
+enum ImportElementPrefixKind {
+  isDeferred,
+  isNotDeferred,
+  isNull,
+}
+
 class Tag {
   static const int Nothing = 0;
   static const int Something = 1;
@@ -94,6 +110,7 @@ class Tag {
   static const int MemberLegacyWithoutTypeArguments = 1;
   static const int MemberLegacyWithTypeArguments = 2;
   static const int MemberWithTypeArguments = 3;
+  static const int ImportPrefixElement = 4;
 
   static const int ParameterKindRequiredPositional = 1;
   static const int ParameterKindOptionalPositional = 2;

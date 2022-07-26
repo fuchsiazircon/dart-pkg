@@ -85,7 +85,7 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 /// TODO(scheglov) Clean up the list of implicitly analyzed files.
 class AnalysisDriver implements AnalysisDriverGeneric {
   /// The version of data format, should be incremented on every format change.
-  static const int DATA_VERSION = 226;
+  static const int DATA_VERSION = 237;
 
   /// The number of exception contexts allowed to write. Once this field is
   /// zero, we stop writing any new exception contexts in this process.
@@ -167,7 +167,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// The mapping from the files for which analysis was requested using
   /// [getResolvedLibrary] to the [Completer]s to report the result.
   final _requestedLibraries =
-      <LibraryFileStateKind, List<Completer<ResolvedLibraryResult>>>{};
+      <LibraryFileKind, List<Completer<ResolvedLibraryResult>>>{};
 
   /// The queue of requests for completion.
   final List<_ResolveForCompletionRequest> _resolveForCompletionRequests = [];
@@ -196,6 +196,10 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// [getUnitElement] to the [Completer]s to report the result.
   final _unitElementRequestedFiles =
       <String, List<Completer<SomeUnitElementResult>>>{};
+
+  /// The list of dispose requests, added in [dispose2], almost always empty.
+  /// We expect that at most one is added, at the very end of the life cycle.
+  final List<Completer<void>> _disposeRequests = [];
 
   /// The controller for the [results] stream.
   final _resultController = StreamController<Object>();
@@ -397,6 +401,9 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   @override
   AnalysisDriverPriority get workPriority {
+    if (_disposeRequests.isNotEmpty) {
+      return AnalysisDriverPriority.interactive;
+    }
     if (_resolveForCompletionRequests.isNotEmpty) {
       return AnalysisDriverPriority.completion;
     }
@@ -581,10 +588,19 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     return _discoverAvailableFilesTask!.completer.future;
   }
 
+  @Deprecated('Use dispose2() instead')
   @override
   void dispose() {
     _scheduler.remove(this);
     clearLibraryContext();
+  }
+
+  @override
+  Future<void> dispose2() async {
+    final completer = Completer<void>();
+    _disposeRequests.add(completer);
+    _scheduler.notify(this);
+    return completer.future;
   }
 
   /// Return the cached [ResolvedUnitResult] for the Dart file with the given
@@ -712,10 +728,10 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         }
 
         final kind = file.kind;
-        if (kind is LibraryFileStateKind) {
-        } else if (kind is AugmentationFileStateKind) {
+        if (kind is LibraryFileKind) {
+        } else if (kind is AugmentationFileKind) {
           return NotLibraryButAugmentationResult();
-        } else if (kind is PartFileStateKind) {
+        } else if (kind is PartFileKind) {
           return NotLibraryButPartResult();
         } else {
           throw UnimplementedError('(${kind.runtimeType}) $kind');
@@ -767,10 +783,10 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
     final file = _fsState.getFileForPath(path);
     final kind = file.kind;
-    if (kind is LibraryFileStateKind) {
-    } else if (kind is AugmentationFileStateKind) {
+    if (kind is LibraryFileKind) {
+    } else if (kind is AugmentationFileKind) {
       return NotLibraryButAugmentationResult();
-    } else if (kind is PartFileStateKind) {
+    } else if (kind is PartFileKind) {
       return NotLibraryButPartResult();
     } else {
       throw UnimplementedError('(${kind.runtimeType}) $kind');
@@ -830,16 +846,16 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
     final file = _fsState.getFileForPath(path);
     final kind = file.kind;
-    if (kind is LibraryFileStateKind) {
+    if (kind is LibraryFileKind) {
       final completer = Completer<ResolvedLibraryResult>();
       _requestedLibraries
           .putIfAbsent(kind, () => <Completer<ResolvedLibraryResult>>[])
           .add(completer);
       _scheduler.notify(this);
       return completer.future;
-    } else if (kind is AugmentationFileStateKind) {
+    } else if (kind is AugmentationFileKind) {
       return NotLibraryButAugmentationResult();
-    } else if (kind is PartFileStateKind) {
+    } else if (kind is PartFileKind) {
       return NotLibraryButPartResult();
     } else {
       throw UnimplementedError('(${kind.runtimeType}) $kind');
@@ -1330,7 +1346,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         var results = LibraryAnalyzer(
           analysisOptions as AnalysisOptionsImpl,
           declaredVariables,
-          sourceFactory,
           libraryContext.elementFactory.libraryOfUri2(library.file.uri),
           libraryContext.elementFactory.analysisSession.inheritanceManager,
           library,
@@ -1363,7 +1378,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         return result;
       } catch (exception, stackTrace) {
         String? contextKey =
-            _storeExceptionContext(path, library.file, exception, stackTrace);
+            _storeExceptionContext(path, library, exception, stackTrace);
         throw _ExceptionState(exception, stackTrace, contextKey);
       }
     });
@@ -1384,7 +1399,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// Return the newly computed resolution result of the library with the
   /// given [path].
   Future<ResolvedLibraryResultImpl> _computeResolvedLibrary(
-    LibraryFileStateKind library,
+    LibraryFileKind library,
   ) async {
     final path = library.file.path;
     return _logger.runAsync('Compute resolved library $path', () async {
@@ -1397,7 +1412,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       var unitResults = LibraryAnalyzer(
               analysisOptions as AnalysisOptionsImpl,
               declaredVariables,
-              sourceFactory,
               libraryContext.elementFactory.libraryOfUri2(library.file.uri),
               libraryContext.elementFactory.analysisSession.inheritanceManager,
               library,
@@ -1500,7 +1514,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// When we look at a part that has a `part of name;` directive, we
   /// usually don't know the library (in contrast to `part of uri;`).
   /// So, we have no choice than to resolve this part as its own library.
-  /// TODO(scheglov) Maybe just return an error result instead?
   ///
   /// But parts of `dart:xyz` libraries are special. The reason is that
   /// `dart:core` is always implicitly imported. So, when we start building
@@ -1519,7 +1532,8 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
     _fsState.getFileForUri(Uri.parse('dart:core')).map(
       (file) {
-        file?.transitiveFiles;
+        final kind = file?.kind as LibraryFileKind;
+        kind.discoverReferencedFiles();
       },
       (externalLibrary) {},
     );
@@ -1627,8 +1641,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   /// Return the signature that identifies fully resolved results for the [file]
   /// in the [library], e.g. element model, errors, index, etc.
-  String _getResolvedUnitSignature(
-      LibraryFileStateKind library, FileState file) {
+  String _getResolvedUnitSignature(LibraryFileKind library, FileState file) {
     ApiSignature signature = ApiSignature();
     signature.addUint32List(_saltForResolution);
     signature.addString(library.file.uriStr);
@@ -1649,6 +1662,17 @@ class AnalysisDriver implements AnalysisDriverGeneric {
 
   bool _isAbsolutePath(String path) {
     return _resourceProvider.pathContext.isAbsolute(path);
+  }
+
+  Future<void> _maybeDispose() async {
+    if (_disposeRequests.isNotEmpty) {
+      _scheduler.remove(this);
+      clearLibraryContext();
+
+      for (final completer in _disposeRequests.toList()) {
+        completer.complete();
+      }
+    }
   }
 
   /// We detected that one of the required `dart` libraries is missing.
@@ -1684,7 +1708,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     // TODO(scheglov) Eventually list of `LibraryOrAugmentationFileKind`.
     for (final file in affected) {
       final kind = file.kind;
-      if (kind is LibraryFileStateKind) {
+      if (kind is LibraryFileKind) {
         kind.invalidateLibraryCycle();
       }
       accumulatedAffected.add(file.path);
@@ -1771,7 +1795,6 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     var analysisResult = LibraryAnalyzer(
       analysisOptions as AnalysisOptionsImpl,
       declaredVariables,
-      sourceFactory,
       libraryContext.elementFactory.libraryOfUri2(library.file.uri),
       libraryContext.elementFactory.analysisSession.inheritanceManager,
       library,
@@ -1810,7 +1833,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
         .toBuffer();
   }
 
-  String? _storeExceptionContext(String path, FileState libraryFile,
+  String? _storeExceptionContext(String path, LibraryFileKind library,
       Object exception, StackTrace stackTrace) {
     if (allowedNumberOfContextsToWrite <= 0) {
       return null;
@@ -1818,8 +1841,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       allowedNumberOfContextsToWrite--;
     }
     try {
-      List<AnalysisDriverExceptionFileBuilder> contextFiles = libraryFile
-          .transitiveFiles
+      final contextFiles = library.files
           .map((file) => AnalysisDriverExceptionFileBuilder(
               path: file.path, content: file.content))
           .toList();
@@ -1912,7 +1934,11 @@ abstract class AnalysisDriverGeneric {
   void addFile(String path);
 
   /// Notify the driver that the client is going to stop using it.
+  @Deprecated('Use dispose2() instead')
   void dispose();
+
+  /// Notify the driver that the client is going to stop using it.
+  Future<void> dispose2();
 
   /// Perform a single chunk of work and produce [results].
   Future<void> performWork();
@@ -2058,6 +2084,12 @@ class AnalysisDriverScheduler {
       }
 
       await _hasWork.signal;
+
+      for (final driver in _drivers.toList()) {
+        if (driver is AnalysisDriver) {
+          await driver._maybeDispose();
+        }
+      }
 
       for (var driver in _drivers) {
         if (driver is AnalysisDriver) {

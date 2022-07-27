@@ -1,3 +1,17 @@
+## 4.2.0
+
+* Add an ignore for a lint from the `package:lints` recommended set. The lint,
+  `no_leading_underscores_for_library_prefixes` is most useful for hand edited
+  code where the appearance of a private name which is already not visible
+  outside the library is confusing.
+* Fix the docs for `Expression.assign`, `ifNullThen`, and `assignNullAware`
+  which had the argument and receiver flipped.
+* Add `declareConst`, `declareFinal`, and `declareVar` to replace
+  `Expression.assignConst`, `assignFinal`, and `assignVar`. Add support for late
+  variables with the `declare*` utilities.
+* Add `ParameterBuilder.toSuper` so suport super formal parameters language
+  feature.
+
 ## 4.1.0
 
 * Add `Expression.spread` for the spread operator `...`.

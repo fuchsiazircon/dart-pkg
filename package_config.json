@@ -357,7 +357,7 @@
       "rootUri": "./mime/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "mockito",
       "packageUri": "lib/",
       "rootUri": "./mockito/"

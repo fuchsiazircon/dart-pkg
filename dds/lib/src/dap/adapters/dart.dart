@@ -311,7 +311,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
   /// The DDS instance that was started and that [vmService] is connected to.
   ///
   /// `null` if the session is running in noDebug mode of the connection has not
-  /// yet been made.
+  /// yet been made or has been shut down.
   DartDevelopmentService? _dds;
 
   /// The [InitializeRequestArguments] provided by the client in the
@@ -786,8 +786,10 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     isTerminating = true;
 
     await disconnectImpl();
-    await shutdown();
+    await shutdownDebugee();
     sendResponse();
+
+    await shutdown();
   }
 
   /// evaluateRequest is called by the client to evaluate a string expression.
@@ -1227,16 +1229,38 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     sendResponse(SetExceptionBreakpointsResponseBody());
   }
 
-  /// Shuts down and cleans up.
+  /// Shuts down/detatches from the debugee and cleans up.
   ///
   /// This is called by [disconnectRequest] and [terminateRequest] but may also
   /// be called if the client just disconnects from the server without calling
   /// either.
   ///
   /// This method must tolerate being called multiple times.
-  @mustCallSuper
-  Future<void> shutdown() async {
+  @nonVirtual
+  Future<void> shutdownDebugee() async {
     await _dds?.shutdown();
+    _dds = null;
+  }
+
+  /// Shuts down the debug adapter, including terminating/detatching from the
+  /// debugee if required.
+  @nonVirtual
+  Future<void> shutdown() async {
+    await _waitForPendingOutputEvents();
+    await shutdownDebugee();
+
+    // Delay the shutdown slightly to allow any pending responses (such as the
+    // terminate response) to be sent.
+    //
+    // If we don't wait long enough here, the client may miss events like the
+    // TerminatedEvent. Waiting too long is generally not an issue, as the
+    // client can terminate the process itself once it processes the
+    // TerminatedEvent.
+
+    Future.delayed(
+      Duration(milliseconds: 500),
+      () => super.shutdown(),
+    );
   }
 
   /// [sourceRequest] is called by the client to request source code for a given
@@ -1445,8 +1469,10 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     isTerminating = true;
 
     await terminateImpl();
-    await shutdown();
+    await shutdownDebugee();
     sendResponse();
+
+    await shutdown();
   }
 
   /// Handles a request from the client for the list of threads.
@@ -1711,7 +1737,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
               ? _converter.convertToRelativePath(path)
               : uri.toString())
           : null;
-      // Because we split on newlines, all items exept the last one need to
+      // Because we split on newlines, all items except the last one need to
       // have their trailing newlines added back.
       final output = i == lines.length - 1 ? line : '$line\n';
       events.add(
@@ -1815,6 +1841,33 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     }
   }
 
+  /// Helper to convert to InstanceRef to a complete untruncated String,
+  /// handling [vm.InstanceKind.kNull] which is the type for the unused fields
+  /// of a log event.
+  Future<String?> getFullString(ThreadInfo thread, vm.InstanceRef? ref) async {
+    if (ref == null || ref.kind == vm.InstanceKind.kNull) {
+      return null;
+    }
+    return _converter
+        .convertVmInstanceRefToDisplayString(
+      thread,
+      ref,
+      // Always allow calling toString() here as the user expects the full
+      // string they logged regardless of the evaluateToStringInDebugViews
+      // setting.
+      allowCallingToString: true,
+      allowTruncatedValue: false,
+      includeQuotesAroundString: false,
+    )
+        .catchError((e) {
+      // Fetching strings from the server may throw if they have been
+      // collected since (for example if a Hot Restart occurs while
+      // we're running this). Log the error and just return null so
+      // nothing is shown.
+      logger?.call('$e');
+    });
+  }
+
   /// Handles a dart:developer log() event, sending output to the client.
   @protected
   @mustCallSuper
@@ -1825,40 +1878,13 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
       return;
     }
 
-    /// Helper to convert to InstanceRef to a String, taking into account
-    /// [vm.InstanceKind.kNull] which is the type for the unused fields of a
-    /// log event.
-    Future<String?> asString(vm.InstanceRef? ref) async {
-      if (ref == null || ref.kind == vm.InstanceKind.kNull) {
-        return null;
-      }
-      return _converter
-          .convertVmInstanceRefToDisplayString(
-        thread,
-        ref,
-        // Always allow calling toString() here as the user expects the full
-        // string they logged regardless of the evaluateToStringInDebugViews
-        // setting.
-        allowCallingToString: true,
-        allowTruncatedValue: false,
-        includeQuotesAroundString: false,
-      )
-          .catchError((e) {
-        // Fetching strings from the server may throw if they have been
-        // collected since (for example if a Hot Restart occurs while
-        // we're running this). Log the error and just return null so
-        // nothing is shown.
-        logger?.call('$e');
-      });
-    }
-
-    var loggerName = await asString(record.loggerName);
+    var loggerName = await getFullString(thread, record.loggerName);
     if (loggerName?.isEmpty ?? true) {
       loggerName = 'log';
     }
-    final message = await asString(record.message);
-    final error = await asString(record.error);
-    final stack = await asString(record.stackTrace);
+    final message = await getFullString(thread, record.message);
+    final error = await getFullString(thread, record.error);
+    final stack = await getFullString(thread, record.stackTrace);
 
     final prefix = '[$loggerName] ';
 

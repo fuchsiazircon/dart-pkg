@@ -41,20 +41,20 @@ abstract class InfiniteIterable<T> extends IterableBase<T> {
       throw UnsupportedError('fold');
 
   @override
-  void forEach(void f(T element)) => throw UnsupportedError('forEach');
+  void forEach(void action(T element)) => throw UnsupportedError('forEach');
 
   @override
   String join([String separator = '']) => throw UnsupportedError('join');
 
   @override
-  T lastWhere(bool test(T value), {T orElse()}) =>
+  T lastWhere(bool test(T value), {T orElse()?}) =>
       throw UnsupportedError('lastWhere');
 
   @override
   T reduce(T combine(T value, T element)) => throw UnsupportedError('reduce');
 
   @override
-  T singleWhere(bool test(T value), {T orElse()}) =>
+  T singleWhere(bool test(T value), {T orElse()?}) =>
       throw UnsupportedError('singleWhere');
 
   @override

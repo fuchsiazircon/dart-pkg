@@ -26,7 +26,7 @@ import 'dart:async';
 ///
 /// # Example
 ///
-/// This class is useful when you need to retreive some object via a `Future`,
+/// This class is useful when you need to retrieve some object via a `Future`,
 /// then return a `Stream` from that object:
 ///
 ///     var futureOfStream = getResource().then((resource) => resource.stream);
@@ -36,10 +36,8 @@ class FutureStream<T> extends Stream<T> {
     _future = future.then(_identity, onError: (e, stackTrace) {
       // Since [controller] is synchronous, it's likely that emitting an error
       // will cause it to be cancelled before we call close.
-      if (_controller != null) {
-        _controller.addError(e, stackTrace);
-        _controller.close();
-      }
+      _controller?.addError(e, stackTrace);
+      _controller?.close();
       _controller = null;
     });
 
@@ -54,31 +52,31 @@ class FutureStream<T> extends Stream<T> {
 
   static T _identity<T>(T t) => t;
 
-  Future<Stream<T>> _future;
-  StreamController<T> _controller;
-  StreamSubscription<T> _subscription;
+  late final Future<Stream<T>> _future;
+  StreamController<T>? _controller;
+  StreamSubscription<T>? _subscription;
 
   void _onListen() {
     _future.then((stream) {
       if (_controller == null) return;
-      _subscription = stream.listen(_controller.add,
-          onError: _controller.addError, onDone: _controller.close);
+      _subscription = stream.listen(_controller!.add,
+          onError: _controller!.addError, onDone: _controller!.close);
     });
   }
 
   void _onCancel() {
-    if (_subscription != null) _subscription.cancel();
+    _subscription?.cancel();
     _subscription = null;
     _controller = null;
   }
 
   @override
-  StreamSubscription<T> listen(void onData(T event),
-      {Function onError, void onDone(), bool cancelOnError}) {
-    return _controller.stream.listen(onData,
+  StreamSubscription<T> listen(void onData(T event)?,
+      {Function? onError, void onDone()?, bool? cancelOnError}) {
+    return _controller!.stream.listen(onData,
         onError: onError, onDone: onDone, cancelOnError: cancelOnError);
   }
 
   @override
-  bool get isBroadcast => _controller.stream.isBroadcast;
+  bool get isBroadcast => _controller?.stream.isBroadcast ?? false;
 }

@@ -1,3 +1,56 @@
+#### 3.1.0 - 2022-05-03
+
+  * Fix: Make Cache.get ifAbsent parameter nullable. The parameter was always
+    optional; this just corrects the type.
+  * Fix: Remove documentation links to the (previously removed) mirrors library.
+
+#### 3.0.1+2 - 2022-03-09
+
+  * Remove broken references to the defunct mirrors library.
+
+#### 3.0.1+1 - 2021-10-14
+
+  * Add documentation to `Optional` suggesting that adding new uses be avoided
+    and existing uses should be migrated to nullable types in codebases where
+    non-null by default has been enabled.
+
+#### 3.0.1 - 2021-04-06
+
+  * Fix: Eliminate null check error on removal of root node of
+    `AVLTree`.
+  * Fix: Eliminate null check in partition internal iterator `current` getter.
+  * Minor documentation typo corrections.
+
+#### 3.0.0 - 2021-02-16
+
+  * BREAKING CHANGE: This version requires Dart SDK 2.12.0 or later.
+  * BREAKING CHANGE: Remove `assertCheckedMode`. This was deprecated in 2.1.2.
+    Checked mode no longer exists in Dart 2.0 since the vast majority of what
+    checked mode did is now done in the type system itself.
+  * BREAKING CHANGE: Remove `doWhileAsync`. This was deprecated in 2.1.1.
+    Existing callers should migrate to `Future.doWhile()`.
+  * BREAKING CHANGE: Remove IO library. This was deprecated in 2.1.4.
+  * BREAKING CHANGE: Remove mirrors library. This was deprecated in 2.1.4.
+  * BREAKING CHANGE: forEachAsync now returns Future<void> instead of
+    Future<Null>.
+  * BREAKING CHANGE: BiMap no longer throws ArgumentError on insertion
+    of a null key or value, if the corresponding K or V type is
+    nullable. As before, values in the map must be unique and
+    ArgumentError is thrown on attempts to add a key-value pair whose
+    value is already in the map.
+  * BREAKING CHANGE: `TreeSet.first` and `TreeSet.last` now throw
+    StateError if no element exists, as specified by the Set API
+    contract both with null safety enabled or disabled.
+  * BREAKING CHANGE: `TreeSet` iterators now throw if `Iterator.current`
+    is called before `moveNext` is called, or after `moveNext` has
+    returned false when running with null safety enabled.
+  * Deprecate `checkNotNull`. Users of this function should migrate to
+    `ArgumentError.checkNotNull`. This will be removed in 4.0.0.
+  * Deprecate `firstNonNull`. Users of this function should migrate to
+    `var v = o1 ?? o2 ?? o3 ?? o4; ArgumentError.checkNotNull(v);`. This will be
+    removed in 4.0.0
+  * Eliminate dependency on package:meta.
+
 #### 2.1.5 - 2020-11-05
 
   * Deprecate `forEachAsync`, `reduceAsync`. Existing callers should
@@ -297,7 +350,7 @@
 #### 0.20.0 - 2014-12-10
    * Multimap: better `toString()` on returned collections.
    * Multimap: Bugfix: support edits on empty value collections.
-   * Multimap: Added missing return statment in `fold`.
+   * Multimap: Added missing return statement in `fold`.
    * Added isEmpty() in `strings`.
    * Added max SDK constraint <2.0.0
    * Minor updates to README.md.

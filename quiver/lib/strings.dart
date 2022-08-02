@@ -16,7 +16,7 @@ library quiver.strings;
 
 /// Returns [true] if [s] is either null, empty or is solely made of whitespace
 /// characters (as defined by [String.trim]).
-bool isBlank(String s) => s == null || s.trim().isEmpty;
+bool isBlank(String? s) => s == null || s.trim().isEmpty;
 
 /// Returns [true] if [s] is neither null, empty nor is solely made of whitespace
 /// characters.
@@ -24,13 +24,13 @@ bool isBlank(String s) => s == null || s.trim().isEmpty;
 /// See also:
 ///
 ///  * [isBlank]
-bool isNotBlank(String s) => s != null && s.trim().isNotEmpty;
+bool isNotBlank(String? s) => s != null && s.trim().isNotEmpty;
 
 /// Returns [true] if [s] is either null or empty.
-bool isEmpty(String s) => s == null || s.isEmpty;
+bool isEmpty(String? s) => s == null || s.isEmpty;
 
 /// Returns [true] if [s] is a not empty string.
-bool isNotEmpty(String s) => s != null && s.isNotEmpty;
+bool isNotEmpty(String? s) => s != null && s.isNotEmpty;
 
 /// Returns a string with characters from the given [s] in reverse order.
 ///
@@ -38,7 +38,7 @@ bool isNotEmpty(String s) => s != null && s.isNotEmpty;
 /// sequences including zero-width joiners, etc. this function is unsafe to
 /// use. No replacement is provided.
 String _reverse(String s) {
-  if (s == null || s == '') return s;
+  if (s == '') return s;
   StringBuffer sb = StringBuffer();
   var runes = s.runes.iterator..reset(s.length);
   while (runes.movePrevious()) {
@@ -67,9 +67,9 @@ String _reverse(String s) {
 /// loop('ab', 0, 6) == 'ababab'
 /// loop('test.txt', -3) == 'txt'
 /// loop('ldwor', -3, 2) == 'world'
-String loop(String s, int from, [int to]) {
-  if (s == null || s == '') {
-    throw ArgumentError('Input string cannot be null or empty');
+String loop(String s, int from, [int? to]) {
+  if (s.isEmpty) {
+    throw ArgumentError('Input string cannot be empty');
   }
   if (to != null && to < from) {
     // TODO(cbracken): throw ArgumentError in this case.
@@ -126,16 +126,16 @@ bool isWhitespace(int rune) =>
 /// characters on the left and right from [fill].  On the right, characters are
 /// selected from [fill] starting at the end so that the last character in
 /// [fill] is the last character in the result. [fill] is repeated if
-/// neccessary to pad.
+/// necessary to pad.
 ///
 /// Returns [input] if `input.length` is equal to or greater than width.
 /// [input] can be `null` and is treated as an empty string.
 ///
 /// If there are an odd number of characters to pad, then the right will be
 /// padded with one more than the left.
-String center(String input, int width, String fill) {
-  if (fill == null || fill.isEmpty) {
-    throw ArgumentError('fill cannot be null or empty');
+String center(String? input, int width, String fill) {
+  if (fill.isEmpty) {
+    throw ArgumentError('fill cannot be empty');
   }
   input ??= '';
   if (input.length >= width) return input;
@@ -149,7 +149,7 @@ String center(String input, int width, String fill) {
 
 /// Returns `true` if [a] and [b] are equal after being converted to lower
 /// case, or are both null.
-bool equalsIgnoreCase(String a, String b) =>
+bool equalsIgnoreCase(String? a, String? b) =>
     (a == null && b == null) ||
     (a != null && b != null && a.toLowerCase() == b.toLowerCase());
 

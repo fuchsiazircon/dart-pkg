@@ -31,7 +31,7 @@ as a socket.
 `FutureStream` turns a `Future<Stream>` into a `Stream` which emits the same
 events as the stream returned from the future.
 
-`StreamRouter` splits a Stream into mulltiple streams based on a set of
+`StreamRouter` splits a Stream into multiple streams based on a set of
 predicates.
 
 `CountdownTimer` is a simple countdown timer that fires events in regular
@@ -58,14 +58,12 @@ might have eviction policies.
 
 ## [quiver.check][]
 
-`checkArgument` throws `ArgumentError` if the specifed argument check expression
+`checkArgument` throws `ArgumentError` if the specified argument check expression
 is false.
 
 `checkListIndex` throws `RangeError` if the specified index is out of bounds.
 
-`checkNotNull` throws `ArgumentError` if the specified argument is null.
-
-`checkState` throws `StateError` if the specifed state check expression is
+`checkState` throws `StateError` if the specified state check expression is
 false.
 
 [quiver.check]: https://pub.dev/documentation/quiver/latest/quiver.check/quiver.check-library.html
@@ -94,8 +92,6 @@ the ability to iterate from an arbitrary anchor, and 'nearest' search.
 
 `Optional` is a way to represent optional values without allowing `null`.
 
-`firstNonNull` returns its first non-null argument.
-
 `hashObjects`, `hash2`, `hash3`, and `hash4` generate high-quality hashCodes for
 a list of objects, or 2, 3, or 4 arguments respectively.
 
@@ -118,23 +114,6 @@ an object graph, like the parent relationship in a tree.
 require a finite length.
 
 [quiver.iterables]: https://pub.dev/documentation/quiver/latest/quiver.iterables/quiver.iterables-library.html
-
-## [quiver.mirrors][]
-
-`getTypeName` returns the name of a Type instance.
-
-`implements` and `classImplements` determine if an instance or ClassMirror,
-respectively, implement the interface represented by a Type instance. They
-implement the behavior of `is` for mirrors, except for generics.
-
-`getMemberMirror` searches though a ClassMirror and its class hierarchy for
-a member. This makes up for the fact that `ClassMirror.members` doesn't
-contain members from interfaces or superclasses.
-
-`Method` wraps an InstanceMirror and Symbol to create a callable that invokes
-a method on the instance. It in effect closurizes a method reflectively.
-
-[quiver.mirrors]: https://pub.dev/documentation/quiver/latest/quiver.mirrors/quiver.mirrors-library.html
 
 ## [quiver.pattern][]
 

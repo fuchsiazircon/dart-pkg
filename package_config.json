@@ -477,7 +477,7 @@
       "rootUri": "./pubspec_parse/"
     },
     {
-      "languageVersion": "2.0",
+      "languageVersion": "2.12",
       "name": "quiver",
       "packageUri": "lib/",
       "rootUri": "./quiver/"
@@ -603,7 +603,7 @@
       "rootUri": "./test_core/"
     },
     {
-      "languageVersion": "2.0",
+      "languageVersion": "2.12",
       "name": "tuple",
       "packageUri": "lib/",
       "rootUri": "./tuple/"

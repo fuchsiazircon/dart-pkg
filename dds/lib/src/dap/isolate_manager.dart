@@ -501,14 +501,20 @@ class IsolateManager {
       // If we stopped at an exception, capture the exception instance so we
       // can add a variables scope for it so it can be examined.
       final exception = event.exception;
+      String? text;
       if (exception != null) {
         _adapter.storeEvaluateName(exception, threadExceptionExpression);
         thread.exceptionReference = thread.storeData(exception);
+        text = await _adapter.getFullString(thread, exception);
       }
 
       // Notify the client.
       _adapter.sendEvent(
-        StoppedEventBody(reason: reason, threadId: thread.threadId),
+        StoppedEventBody(
+          reason: reason,
+          threadId: thread.threadId,
+          text: text,
+        ),
       );
     }
   }
@@ -817,8 +823,8 @@ class ThreadInfo {
   /// sdk-path/lib/core/print.dart -> dart:core/print.dart
   ///
   /// This is required so that when the user sets a breakpoint in an SDK source
-  /// (which they may have nagivated to via the Analysis Server) we generate a
-  /// vaid URI that the VM would create a breakpoint for.
+  /// (which they may have navigated to via the Analysis Server) we generate a
+  /// valid URI that the VM would create a breakpoint for.
   Future<Uri?> resolvePathToUri(String filePath) async {
     // We don't currently need to call lookupPackageUris because the VM can
     // handle incoming file:/// URIs for packages, and also the org-dartlang-sdk

@@ -27,13 +27,13 @@ while (( "$#" )); do
   case $TASK in
   dartfmt) echo
     echo -e '\033[1mTASK: dartfmt\033[22m'
-    echo -e 'dartfmt -n --set-exit-if-changed .'
-    dartfmt -n --set-exit-if-changed . || EXIT_CODE=$?
+    echo -e 'dart format --set-exit-if-changed -o none .'
+    dart format --set-exit-if-changed -o none . || EXIT_CODE=$?
     ;;
   dartanalyzer) echo
     echo -e '\033[1mTASK: dartanalyzer\033[22m'
-    echo -e 'dartanalyzer --fatal-warnings .'
-    dartanalyzer --fatal-warnings . || EXIT_CODE=$?
+    echo -e 'dart analyze --fatal-warnings --fatal-infos .'
+    dart analyze --fatal-warnings --fatal-infos . || EXIT_CODE=$?
     ;;
   vm_test) echo
     echo -e '\033[1mTASK: vm_test\033[22m'
@@ -47,7 +47,10 @@ while (( "$#" )); do
     ;;
   dartdevc_test) echo
     echo -e '\033[1mTASK: dartdevc_test\033[22m'
-    ./tool/travis/ddc_test.sh -p chrome -x fails-on-dartdevc -r expanded || EXIT_CODE=$?
+    echo -e '*** TEMPORARILY DISABLED ON null_safety branch pending migration on build_* packages'
+    # TODO(cbracken): Re-enable when build_packages have NNBD releases.
+    # https://github.com/google/quiver-dart/issues/619
+    #./tool/travis/ddc_test.sh -p chrome -x fails-on-dartdevc -r expanded || EXIT_CODE=$?
     ;;
   *) echo -e "\033[31mUnknown task: '${TASK}'. Error!\033[0m"
     EXIT_CODE=1

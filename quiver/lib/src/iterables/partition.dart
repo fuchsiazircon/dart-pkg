@@ -37,10 +37,12 @@ class _PartitionIterator<T> implements Iterator<List<T>> {
 
   final Iterator<T> _iterator;
   final int _size;
-  List<T> _current;
+  List<T>? _current;
 
   @override
-  List<T> get current => _current;
+  List<T> get current {
+    return _current as List<T>;
+  }
 
   @override
   bool moveNext() {

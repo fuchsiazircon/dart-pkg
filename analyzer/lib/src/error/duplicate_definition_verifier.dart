@@ -5,17 +5,21 @@
 import 'dart:collection';
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
+import 'package:analyzer/src/diagnostic/diagnostic_factory.dart';
 import 'package:analyzer/src/error/codes.dart';
 
 class DuplicateDefinitionVerifier {
   final InheritanceManager3 _inheritanceManager;
   final LibraryElement _currentLibrary;
   final ErrorReporter _errorReporter;
+
+  final DiagnosticFactory _diagnosticFactory = DiagnosticFactory();
 
   DuplicateDefinitionVerifier(
     this._inheritanceManager,
@@ -25,15 +29,18 @@ class DuplicateDefinitionVerifier {
 
   /// Check that the exception and stack trace parameters have different names.
   void checkCatchClause(CatchClause node) {
-    var exceptionParameter = node.exceptionParameter;
-    var stackTraceParameter = node.stackTraceParameter;
+    var exceptionParameter = node.exceptionParameter2;
+    var stackTraceParameter = node.stackTraceParameter2;
     if (exceptionParameter != null && stackTraceParameter != null) {
-      String exceptionName = exceptionParameter.name;
-      if (exceptionName == stackTraceParameter.name) {
-        _errorReporter.reportErrorForNode(
-            CompileTimeErrorCode.DUPLICATE_DEFINITION,
-            stackTraceParameter,
-            [exceptionName]);
+      String exceptionName = exceptionParameter.name.lexeme;
+      if (exceptionName == stackTraceParameter.name.lexeme) {
+        _errorReporter.reportError(_diagnosticFactory
+            .duplicateDefinitionForNodes(
+                _errorReporter.source,
+                CompileTimeErrorCode.DUPLICATE_DEFINITION,
+                stackTraceParameter,
+                exceptionParameter,
+                [exceptionName]));
       }
     }
   }
@@ -54,8 +61,9 @@ class DuplicateDefinitionVerifier {
     var staticSetters = <String, Element>{};
 
     for (EnumConstantDeclaration constant in node.constants) {
-      _checkDuplicateIdentifier(staticGetters, constant.name);
-      _checkValuesDeclarationInEnum(constant.name);
+      _checkDuplicateIdentifier(staticGetters, constant.name2,
+          element: constant.declaredElement!);
+      _checkValuesDeclarationInEnum(constant.name2);
     }
 
     for (var member in node.members) {
@@ -79,10 +87,11 @@ class DuplicateDefinitionVerifier {
         }
       } else if (member is FieldDeclaration) {
         for (var field in member.fields.variables) {
-          var identifier = field.name;
+          var identifier = field.name2;
           _checkDuplicateIdentifier(
             member.isStatic ? staticGetters : instanceGetters,
             identifier,
+            element: field.declaredElement!,
             setterScope: member.isStatic ? staticSetters : instanceSetters,
           );
           _checkValuesDeclarationInEnum(identifier);
@@ -90,27 +99,28 @@ class DuplicateDefinitionVerifier {
       } else if (member is MethodDeclaration) {
         _checkDuplicateIdentifier(
           member.isStatic ? staticGetters : instanceGetters,
-          member.name,
+          member.name2,
+          element: member.declaredElement!,
           setterScope: member.isStatic ? staticSetters : instanceSetters,
         );
         if (!(member.isStatic && member.isSetter)) {
-          _checkValuesDeclarationInEnum(member.name);
+          _checkValuesDeclarationInEnum2(member.name2);
         }
       }
     }
 
     if (enumName == 'values') {
-      _errorReporter.reportErrorForNode(
+      _errorReporter.reportErrorForToken(
         CompileTimeErrorCode.ENUM_WITH_NAME_VALUES,
-        node.name,
+        node.name2,
       );
     }
 
     for (var constant in node.constants) {
-      if (constant.name.name == enumName) {
-        _errorReporter.reportErrorForNode(
+      if (constant.name2.lexeme == enumName) {
+        _errorReporter.reportErrorForToken(
           CompileTimeErrorCode.ENUM_CONSTANT_SAME_NAME_AS_ENCLOSING,
-          constant.name,
+          constant.name2,
         );
       }
     }
@@ -141,7 +151,7 @@ class DuplicateDefinitionVerifier {
             [
               enumElement.displayName,
               baseName,
-              inherited.enclosingElement2.displayName,
+              inherited.enclosingElement3.displayName,
             ],
           );
         }
@@ -168,7 +178,7 @@ class DuplicateDefinitionVerifier {
             [
               enumElement.displayName,
               baseName,
-              inherited.enclosingElement2.displayName,
+              inherited.enclosingElement3.displayName,
             ],
           );
         }
@@ -186,17 +196,19 @@ class DuplicateDefinitionVerifier {
     for (var member in node.members) {
       if (member is FieldDeclaration) {
         for (var field in member.fields.variables) {
-          var identifier = field.name;
+          var identifier = field.name2;
           _checkDuplicateIdentifier(
             member.isStatic ? staticGetters : instanceGetters,
             identifier,
+            element: field.declaredElement!,
             setterScope: member.isStatic ? staticSetters : instanceSetters,
           );
         }
       } else if (member is MethodDeclaration) {
         _checkDuplicateIdentifier(
           member.isStatic ? staticGetters : instanceGetters,
-          member.name,
+          member.name2,
+          element: member.declaredElement!,
           setterScope: member.isStatic ? staticSetters : instanceSetters,
         );
       }
@@ -207,11 +219,11 @@ class DuplicateDefinitionVerifier {
       if (member is FieldDeclaration) {
         if (member.isStatic) {
           for (var field in member.fields.variables) {
-            var identifier = field.name;
-            var name = identifier.name;
+            var identifier = field.name2;
+            var name = identifier.lexeme;
             if (instanceGetters.containsKey(name) ||
                 instanceSetters.containsKey(name)) {
-              _errorReporter.reportErrorForNode(
+              _errorReporter.reportErrorForToken(
                 CompileTimeErrorCode.EXTENSION_CONFLICTING_STATIC_AND_INSTANCE,
                 identifier,
                 [name],
@@ -221,11 +233,11 @@ class DuplicateDefinitionVerifier {
         }
       } else if (member is MethodDeclaration) {
         if (member.isStatic) {
-          var identifier = member.name;
-          var name = identifier.name;
+          var identifier = member.name2;
+          var name = identifier.lexeme;
           if (instanceGetters.containsKey(name) ||
               instanceSetters.containsKey(name)) {
-            _errorReporter.reportErrorForNode(
+            _errorReporter.reportErrorForToken(
               CompileTimeErrorCode.EXTENSION_CONFLICTING_STATIC_AND_INSTANCE,
               identifier,
               [name],
@@ -241,7 +253,8 @@ class DuplicateDefinitionVerifier {
   void checkForVariables(VariableDeclarationList node) {
     Map<String, Element> definedNames = HashMap<String, Element>();
     for (VariableDeclaration variable in node.variables) {
-      _checkDuplicateIdentifier(definedNames, variable.name);
+      _checkDuplicateIdentifier(definedNames, variable.name2,
+          element: variable.declaredElement!);
     }
   }
 
@@ -253,11 +266,12 @@ class DuplicateDefinitionVerifier {
   void checkParameters(FormalParameterList node) {
     Map<String, Element> definedNames = HashMap<String, Element>();
     for (FormalParameter parameter in node.parameters) {
-      var identifier = parameter.identifier;
+      var identifier = parameter.name;
       if (identifier != null) {
         // The identifier can be null if this is a parameter list for a generic
         // function type.
-        _checkDuplicateIdentifier(definedNames, identifier);
+        _checkDuplicateIdentifier(definedNames, identifier,
+            element: parameter.declaredElement!);
       }
     }
   }
@@ -268,11 +282,15 @@ class DuplicateDefinitionVerifier {
     for (Statement statement in statements) {
       if (statement is VariableDeclarationStatement) {
         for (VariableDeclaration variable in statement.variables.variables) {
-          _checkDuplicateIdentifier(definedNames, variable.name);
+          _checkDuplicateIdentifier(definedNames, variable.name2,
+              element: variable.declaredElement!);
         }
       } else if (statement is FunctionDeclarationStatement) {
         _checkDuplicateIdentifier(
-            definedNames, statement.functionDeclaration.name);
+          definedNames,
+          statement.functionDeclaration.name2,
+          element: statement.functionDeclaration.declaredElement!,
+        );
       }
     }
   }
@@ -281,7 +299,8 @@ class DuplicateDefinitionVerifier {
   void checkTypeParameters(TypeParameterList node) {
     Map<String, Element> definedNames = HashMap<String, Element>();
     for (TypeParameter parameter in node.typeParameters) {
-      _checkDuplicateIdentifier(definedNames, parameter.name);
+      _checkDuplicateIdentifier(definedNames, parameter.name2,
+          element: parameter.declaredElement!);
     }
   }
 
@@ -301,7 +320,7 @@ class DuplicateDefinitionVerifier {
       for (ClassElement class_ in element.classes) {
         definedGetters[class_.name] = class_;
       }
-      for (ClassElement type in element.enums) {
+      for (final type in element.enums2) {
         definedGetters[type.name] = type;
       }
       for (FunctionElement function in element.functions) {
@@ -336,18 +355,18 @@ class DuplicateDefinitionVerifier {
     }
     for (CompilationUnitMember member in node.declarations) {
       if (member is ExtensionDeclaration) {
-        var identifier = member.name;
+        var identifier = member.name2;
         if (identifier != null) {
           _checkDuplicateIdentifier(definedGetters, identifier,
-              setterScope: definedSetters);
+              element: member.declaredElement!, setterScope: definedSetters);
         }
       } else if (member is NamedCompilationUnitMember) {
-        _checkDuplicateIdentifier(definedGetters, member.name,
-            setterScope: definedSetters);
+        _checkDuplicateIdentifier(definedGetters, member.name2,
+            element: member.declaredElement!, setterScope: definedSetters);
       } else if (member is TopLevelVariableDeclaration) {
         for (VariableDeclaration variable in member.variables.variables) {
-          _checkDuplicateIdentifier(definedGetters, variable.name,
-              setterScope: definedSetters);
+          _checkDuplicateIdentifier(definedGetters, variable.name2,
+              element: variable.declaredElement!, setterScope: definedSetters);
         }
       }
     }
@@ -367,7 +386,7 @@ class DuplicateDefinitionVerifier {
           // [member] is erroneous; do not count it as a possible duplicate.
           continue;
         }
-        var name = member.name?.name ?? '';
+        var name = member.name2?.lexeme ?? '';
         if (name == 'new') {
           name = '';
         }
@@ -383,17 +402,18 @@ class DuplicateDefinitionVerifier {
         }
       } else if (member is FieldDeclaration) {
         for (VariableDeclaration field in member.fields.variables) {
-          SimpleIdentifier identifier = field.name;
           _checkDuplicateIdentifier(
             member.isStatic ? staticGetters : instanceGetters,
-            identifier,
+            field.name2,
+            element: field.declaredElement!,
             setterScope: member.isStatic ? staticSetters : instanceSetters,
           );
         }
       } else if (member is MethodDeclaration) {
         _checkDuplicateIdentifier(
           member.isStatic ? staticGetters : instanceGetters,
-          member.name,
+          member.name2,
+          element: member.declaredElement!,
           setterScope: member.isStatic ? staticSetters : instanceSetters,
         );
       }
@@ -412,12 +432,12 @@ class DuplicateDefinitionVerifier {
       if (member is FieldDeclaration) {
         if (member.isStatic) {
           for (VariableDeclaration field in member.fields.variables) {
-            SimpleIdentifier identifier = field.name;
-            String name = identifier.name;
+            final identifier = field.name2;
+            String name = identifier.lexeme;
             if (instanceGetters.containsKey(name) ||
                 instanceSetters.containsKey(name)) {
               String className = element.displayName;
-              _errorReporter.reportErrorForNode(
+              _errorReporter.reportErrorForToken(
                   CompileTimeErrorCode.CONFLICTING_STATIC_AND_INSTANCE,
                   identifier,
                   [className, name, className]);
@@ -426,12 +446,12 @@ class DuplicateDefinitionVerifier {
         }
       } else if (member is MethodDeclaration) {
         if (member.isStatic) {
-          SimpleIdentifier identifier = member.name;
-          String name = identifier.name;
+          final identifier = member.name2;
+          String name = identifier.lexeme;
           if (instanceGetters.containsKey(name) ||
               instanceSetters.containsKey(name)) {
             String className = element.name;
-            _errorReporter.reportErrorForNode(
+            _errorReporter.reportErrorForToken(
                 CompileTimeErrorCode.CONFLICTING_STATIC_AND_INSTANCE,
                 identifier,
                 [className, name, className]);
@@ -476,20 +496,19 @@ class DuplicateDefinitionVerifier {
   /// in one of the scopes - [getterScope] or [setterScope], and produce an
   /// error if it is.
   void _checkDuplicateIdentifier(
-      Map<String, Element> getterScope, SimpleIdentifier identifier,
-      {Element? element, Map<String, Element>? setterScope}) {
+      Map<String, Element> getterScope, Token identifier,
+      {required Element element, Map<String, Element>? setterScope}) {
     if (identifier.isSynthetic) {
       return;
     }
-    element ??= identifier.staticElement!;
 
     // Fields define getters and setters, so check them separately.
     if (element is PropertyInducingElement) {
       _checkDuplicateIdentifier(getterScope, identifier,
-          element: element.getter, setterScope: setterScope);
+          element: element.getter!, setterScope: setterScope);
       if (!element.isConst && !element.isFinal) {
         _checkDuplicateIdentifier(getterScope, identifier,
-            element: element.setter, setterScope: setterScope);
+            element: element.setter!, setterScope: setterScope);
       }
       return;
     }
@@ -504,7 +523,7 @@ class DuplicateDefinitionVerifier {
       return CompileTimeErrorCode.DUPLICATE_DEFINITION;
     }
 
-    var name = identifier.name;
+    var name = identifier.lexeme;
     if (element is MethodElement) {
       name = element.name;
     }
@@ -512,11 +531,12 @@ class DuplicateDefinitionVerifier {
     var previous = getterScope[name];
     if (previous != null) {
       if (!_isGetterSetterPair(element, previous)) {
-        _errorReporter.reportErrorForNode(
+        _errorReporter.reportError(_diagnosticFactory.duplicateDefinition(
           getError(previous, element),
-          identifier,
+          element,
+          previous,
           [name],
-        );
+        ));
       }
     } else {
       getterScope[name] = element;
@@ -526,11 +546,12 @@ class DuplicateDefinitionVerifier {
       if (element is PropertyAccessorElement && element.isSetter) {
         previous = setterScope[name];
         if (previous != null) {
-          _errorReporter.reportErrorForNode(
+          _errorReporter.reportError(_diagnosticFactory.duplicateDefinition(
             getError(previous, element),
-            identifier,
+            element,
+            previous,
             [name],
-          );
+          ));
         } else {
           setterScope[name] = element;
         }
@@ -538,9 +559,18 @@ class DuplicateDefinitionVerifier {
     }
   }
 
-  void _checkValuesDeclarationInEnum(SimpleIdentifier name) {
-    if (name.name == 'values') {
-      _errorReporter.reportErrorForNode(
+  void _checkValuesDeclarationInEnum(Token name) {
+    if (name.lexeme == 'values') {
+      _errorReporter.reportErrorForToken(
+        CompileTimeErrorCode.VALUES_DECLARATION_IN_ENUM,
+        name,
+      );
+    }
+  }
+
+  void _checkValuesDeclarationInEnum2(Token name) {
+    if (name.lexeme == 'values') {
+      _errorReporter.reportErrorForToken(
         CompileTimeErrorCode.VALUES_DECLARATION_IN_ENUM,
         name,
       );

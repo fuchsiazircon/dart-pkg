@@ -117,13 +117,6 @@ class LibraryAnalyzer {
 
     var node = NodeLocator(offset).searchWithin(parsedUnit);
 
-    if (_hasEmptyCompletionContext(node)) {
-      return AnalysisForCompletionResult(
-        parsedUnit: parsedUnit,
-        resolvedNodes: [],
-      );
-    }
-
     var errorListener = RecordingErrorListener();
 
     return performance.run('resolve', (performance) {
@@ -198,27 +191,30 @@ class LibraryAnalyzer {
 
     for (var directive in libraryUnit.directives) {
       if (directive is PartDirective) {
-        var partUnit = elementToUnit[directive.uriElement];
-        if (partUnit != null) {
-          var shouldReport = false;
-          var partOverrideToken = partUnit.languageVersionToken;
-          if (libraryOverrideToken != null) {
-            if (partOverrideToken != null) {
-              if (partOverrideToken.major != libraryOverrideToken.major ||
-                  partOverrideToken.minor != libraryOverrideToken.minor) {
+        final elementUri = directive.element2?.uri;
+        if (elementUri is DirectiveUriWithUnit) {
+          final partUnit = elementToUnit[elementUri.unit];
+          if (partUnit != null) {
+            var shouldReport = false;
+            var partOverrideToken = partUnit.languageVersionToken;
+            if (libraryOverrideToken != null) {
+              if (partOverrideToken != null) {
+                if (partOverrideToken.major != libraryOverrideToken.major ||
+                    partOverrideToken.minor != libraryOverrideToken.minor) {
+                  shouldReport = true;
+                }
+              } else {
                 shouldReport = true;
               }
-            } else {
+            } else if (partOverrideToken != null) {
               shouldReport = true;
             }
-          } else if (partOverrideToken != null) {
-            shouldReport = true;
-          }
-          if (shouldReport) {
-            _getErrorReporter(_library.file).reportErrorForNode(
-              CompileTimeErrorCode.INCONSISTENT_LANGUAGE_VERSION_OVERRIDE,
-              directive.uri,
-            );
+            if (shouldReport) {
+              _getErrorReporter(_library.file).reportErrorForNode(
+                CompileTimeErrorCode.INCONSISTENT_LANGUAGE_VERSION_OVERRIDE,
+                directive.uri,
+              );
+            }
           }
         }
       }
@@ -558,11 +554,12 @@ class LibraryAnalyzer {
 
     final uriState = state.uri;
     if (uriState is DirectiveUriWithString) {
+      // ignore: deprecated_member_use_from_same_package
       directive.uriContent = uriState.relativeUriStr;
+      // ignore: deprecated_member_use_from_same_package
       directive.uriSource = uriState.source;
     }
 
-    // TODO(scheglov) Similarly restructure imports/exports.
     final AugmentationFileKind? importedAugmentationKind;
     if (state is AugmentationImportWithFile) {
       importedAugmentationKind = state.importedAugmentation;
@@ -618,6 +615,7 @@ class LibraryAnalyzer {
     units[augmentationFile] = augmentationUnit;
 
     final importedAugmentation = element.importedAugmentation!;
+    // ignore: deprecated_member_use_from_same_package
     directive.uriSource = importedAugmentation.source;
     augmentationUnit.element = importedAugmentation.definingCompilationUnit;
 
@@ -870,18 +868,21 @@ class LibraryAnalyzer {
     required List<file_state.DirectiveUri> configurationUris,
   }) {
     for (var i = 0; i < configurationNodes.length; i++) {
-      final configurationNode = configurationNodes[i];
-      configurationNode as ConfigurationImpl;
-      configurationNode.uriSource = configurationUris[i].source;
+      final node = configurationNodes[i] as ConfigurationImpl;
+      node.resolvedUri = configurationUris[i].asDirectiveUri;
     }
 
     if (primaryUriState is DirectiveUriWithString) {
+      // ignore: deprecated_member_use_from_same_package
       directive.uriContent = primaryUriState.relativeUriStr;
+      // ignore: deprecated_member_use_from_same_package
       directive.uriSource = primaryUriState.source;
     }
 
     if (selectedUriState is DirectiveUriWithString) {
+      // ignore: deprecated_member_use_from_same_package
       directive.selectedUriContent = selectedUriState.relativeUriStr;
+      // ignore: deprecated_member_use_from_same_package
       directive.selectedSource = selectedUriState.source;
     }
   }
@@ -897,6 +898,7 @@ class LibraryAnalyzer {
   }) {
     StringLiteral partUri = directive.uri;
 
+    // ignore: deprecated_member_use_from_same_package
     directive.uriSource = partState.includedSource;
     directive.element = partElement;
 
@@ -982,6 +984,7 @@ class LibraryAnalyzer {
     }
 
     final partSource = includedKind.file.source;
+    // ignore: deprecated_member_use_from_same_package
     directive.uriSource = partSource;
 
     for (final directive in partUnit.directives) {
@@ -1011,81 +1014,6 @@ class LibraryAnalyzer {
       ...dependenciesFinder.dependencies,
     ];
   }
-
-  static bool _hasEmptyCompletionContext(AstNode? node) {
-    if (node is DoubleLiteral || node is IntegerLiteral) {
-      return true;
-    }
-
-    if (node is SimpleIdentifier) {
-      var parent = node.parent;
-
-      if (parent is ConstructorDeclaration && parent.name == node) {
-        return true;
-      }
-
-      if (parent is ConstructorFieldInitializer && parent.fieldName == node) {
-        return true;
-      }
-
-      if (parent is FormalParameter && parent.identifier == node) {
-        // We use elements to access fields.
-        if (parent is FieldFormalParameter) {
-          return false;
-        }
-        // We use elements to access the enclosing constructor.
-        if (parent is SuperFormalParameter) {
-          return false;
-        }
-        // We have a contributor that looks at the type, but it is syntactic.
-        return true;
-      }
-
-      if (parent is FunctionDeclaration && parent.name == node) {
-        return true;
-      }
-
-      if (parent is MethodDeclaration && parent.name == node) {
-        return true;
-      }
-
-      // The name of a NamedType does not provide any context.
-      // So, we don't need to resolve anything.
-      if (parent is NamedType) {
-        var parent3 = parent.parent?.parent;
-        // `class A {foo^ int bar = 0;}` looks as `class A {foo int; bar = 0;}`.
-        if (parent3 is FieldDeclaration) {
-          return false;
-        }
-        // `{foo^ print(0);}` looks as `foo print; (0);`.
-        if (parent3 is VariableDeclarationStatement &&
-            parent3.semicolon.isSynthetic) {
-          return false;
-        }
-        return true;
-      }
-
-      if (parent is TypeParameter && parent.name == node) {
-        return true;
-      }
-
-      // We have a contributor that looks at the type, but it is syntactic.
-      if (parent is VariableDeclaration && parent.name == node) {
-        final parent2 = parent.parent;
-        final parent3 = parent2?.parent;
-        // `class A { foo^ }` looks like `class A { <noType> foo; }`.
-        if (parent2 is VariableDeclarationList &&
-            parent2.type == null &&
-            parent3 is FieldDeclaration &&
-            parent3.semicolon.isSynthetic) {
-          return false;
-        }
-        return true;
-      }
-    }
-
-    return false;
-  }
 }
 
 /// Analysis result for single file.
@@ -1095,4 +1023,27 @@ class UnitAnalysisResult {
   final List<AnalysisError> errors;
 
   UnitAnalysisResult(this.file, this.unit, this.errors);
+}
+
+extension on file_state.DirectiveUri {
+  DirectiveUriImpl get asDirectiveUri {
+    final self = this;
+    if (self is file_state.DirectiveUriWithSource) {
+      return DirectiveUriWithSourceImpl(
+        relativeUriString: self.relativeUriStr,
+        relativeUri: self.relativeUri,
+        source: self.source,
+      );
+    } else if (self is file_state.DirectiveUriWithUri) {
+      return DirectiveUriWithRelativeUriImpl(
+        relativeUriString: self.relativeUriStr,
+        relativeUri: self.relativeUri,
+      );
+    } else if (self is file_state.DirectiveUriWithString) {
+      return DirectiveUriWithRelativeUriStringImpl(
+        relativeUriString: self.relativeUriStr,
+      );
+    }
+    return DirectiveUriImpl();
+  }
 }

@@ -274,7 +274,7 @@ class LibraryBuilder {
     final augmentedUnitElement = element.definingCompilationUnit;
     for (final augmentation in unitElement.classes) {
       // TODO(scheglov) if augmentation
-      final augmented = element.getType(augmentation.name);
+      final augmented = element.getClass(augmentation.name);
       if (augmented is ClassElementImpl) {
         augmented.accessors = [
           ...augmented.accessors,
@@ -440,7 +440,7 @@ class LibraryBuilder {
   }
 
   AugmentationImportElementImpl _buildAugmentationImport(
-    LibraryOrAugmentationElementImpl augmentedElement,
+    LibraryOrAugmentationElementImpl augmentationTarget,
     AugmentationImportState state,
   ) {
     final DirectiveUri uri;
@@ -463,7 +463,7 @@ class LibraryBuilder {
         _bindReference(unitReference, unitElement);
 
         final augmentation = LibraryAugmentationElementImpl(
-          augmented: augmentedElement,
+          augmentationTarget: augmentationTarget,
           nameOffset: importedAugmentation.unlinked.libraryKeywordOffset,
         );
         augmentation.definingCompilationUnit = unitElement;

@@ -211,7 +211,7 @@ class DeclarationsContext {
     }
 
     var contextPathList = <String>[];
-    if (!_analysisContext.contextRoot.workspace.isBazel) {
+    if (!_analysisContext.contextRoot.workspace.isBlaze) {
       _Package? package;
       for (var candidatePackage in _packages) {
         if (candidatePackage.contains(path)) {
@@ -341,7 +341,7 @@ class DeclarationsContext {
     var pubPathPrefixToPathList = <String, List<String>>{};
 
     for (var path in _analysisContext.contextRoot.analyzedFiles()) {
-      if (file_paths.isBazelBuild(pathContext, path)) {
+      if (file_paths.isBlazeBuild(pathContext, path)) {
         var file = _tracker._resourceProvider.getFile(path);
         var packageFolder = file.parent;
         _packages.add(_Package(packageFolder));
@@ -1790,7 +1790,7 @@ class _File {
     for (CompilationUnitMember declaration in unit.declarations) {
       var comment = declaration.documentationComment;
       info.extractTemplate(getCommentNodeRawText(comment));
-      if (declaration is ClassOrMixinDeclaration) {
+      if (declaration is ClassDeclaration) {
         for (ClassMember member in declaration.members) {
           var comment = member.documentationComment;
           info.extractTemplate(getCommentNodeRawText(comment));
@@ -1798,6 +1798,11 @@ class _File {
       } else if (declaration is EnumDeclaration) {
         for (EnumConstantDeclaration constant in declaration.constants) {
           var comment = constant.documentationComment;
+          info.extractTemplate(getCommentNodeRawText(comment));
+        }
+      } else if (declaration is MixinDeclaration) {
+        for (ClassMember member in declaration.members) {
+          var comment = member.documentationComment;
           info.extractTemplate(getCommentNodeRawText(comment));
         }
       }

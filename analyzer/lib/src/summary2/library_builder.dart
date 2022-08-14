@@ -183,8 +183,8 @@ class LibraryBuilder {
       enum_.element.supertype =
           typeProvider.enumType ?? typeProvider.objectType;
       var valuesType = typeProvider.listType(
-        element.typeSystem.instantiateToBounds2(
-          classElement: enum_.element,
+        element.typeSystem.instantiateInterfaceToBounds(
+          element: enum_.element,
           nullabilitySuffix: typeProvider.objectType.nullabilitySuffix,
         ),
       );
@@ -212,7 +212,7 @@ class LibraryBuilder {
               executable.body.accept(collector);
             }
           }
-          var element = declaration.declaredElement as MixinElementImpl;
+          var element = declaration.declaredElement2 as MixinElementImpl;
           element.superInvokedNames = names.toList();
         }
       }

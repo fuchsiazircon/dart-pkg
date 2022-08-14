@@ -5,7 +5,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/test_utilities/function_ast_visitor.dart';
-import 'package:collection/src/iterable_extensions.dart';
+import 'package:collection/collection.dart';
 
 /// Helper for finding elements declared in the resolved [unit].
 class FindElement extends _FindElementBase {
@@ -104,7 +104,7 @@ class FindElement extends _FindElementBase {
 
     unit.accept(FunctionAstVisitor(
       functionDeclarationStatement: (node) {
-        var element = node.functionDeclaration.declaredElement;
+        var element = node.functionDeclaration.declaredElement2;
         if (element is FunctionElement && element.name == name) {
           if (result != null) {
             throw StateError('Not unique: $name');
@@ -137,10 +137,10 @@ class FindElement extends _FindElementBase {
         updateResult(node.declaredElement!);
       },
       declaredIdentifier: (node) {
-        updateResult(node.declaredElement!);
+        updateResult(node.declaredElement2!);
       },
       variableDeclaration: (node) {
-        updateResult(node.declaredElement!);
+        updateResult(node.declaredElement2!);
       },
     ));
 

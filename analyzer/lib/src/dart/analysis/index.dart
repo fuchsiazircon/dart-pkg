@@ -237,7 +237,7 @@ class _ElementRelationInfo {
 ///  - Call [assemble] to produce the final unit index.
 class _IndexAssembler {
   /// The string to use in place of the `null` string.
-  static const NULL_STRING = '--nullString--';
+  static const _nullString = '--nullString--';
 
   /// Map associating referenced elements with their [_ElementInfo]s.
   final Map<Element, _ElementInfo> elementMap = {};
@@ -275,7 +275,7 @@ class _IndexAssembler {
   late final _StringInfo nullString;
 
   _IndexAssembler() {
-    nullString = _getStringInfo(NULL_STRING);
+    nullString = _getStringInfo(_nullString);
   }
 
   void addElementRelation(Element element, IndexRelationKind kind, int offset,
@@ -446,7 +446,7 @@ class _IndexContributor extends GeneralizingAstVisitor {
 
   _IndexContributor(this.assembler);
 
-  void recordIsAncestorOf(ClassElement descendant) {
+  void recordIsAncestorOf(InterfaceElement descendant) {
     _recordIsAncestorOf(descendant, descendant, false, <ClassElement>[]);
   }
 
@@ -561,7 +561,7 @@ class _IndexContributor extends GeneralizingAstVisitor {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     _addSubtypeForClassDeclaration(node);
-    var declaredElement = node.declaredElement!;
+    var declaredElement = node.declaredElement2!;
     if (node.extendsClause == null) {
       final objectElement = declaredElement.supertype?.element2;
       recordRelationOffset(objectElement, IndexRelationKind.IS_EXTENDED_BY,
@@ -574,7 +574,7 @@ class _IndexContributor extends GeneralizingAstVisitor {
   @override
   void visitClassTypeAlias(ClassTypeAlias node) {
     _addSubtypeForClassTypeAlis(node);
-    recordIsAncestorOf(node.declaredElement!);
+    recordIsAncestorOf(node.declaredElement2!);
     super.visitClassTypeAlias(node);
   }
 
@@ -681,7 +681,7 @@ class _IndexContributor extends GeneralizingAstVisitor {
       memberNodes: node.members,
     );
 
-    var declaredElement = node.declaredElement!;
+    var declaredElement = node.declaredElement2!;
     recordIsAncestorOf(declaredElement);
     super.visitEnumDeclaration(node);
   }
@@ -770,7 +770,7 @@ class _IndexContributor extends GeneralizingAstVisitor {
   @override
   void visitMixinDeclaration(MixinDeclaration node) {
     _addSubtypeForMixinDeclaration(node);
-    recordIsAncestorOf(node.declaredElement!);
+    recordIsAncestorOf(node.declaredElement2!);
     super.visitMixinDeclaration(node);
   }
 

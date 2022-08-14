@@ -1,3 +1,15 @@
+## 4.6.0
+* Added `DartType.element2`, so that `InterfaceType.element2` overrides it.
+
+## 4.5.0
+* Update deprecation message for `FormalParameter.identifier`.
+* Deprecated `ClassOrMixinDeclaration`, use `ClassDeclaration` and `MixinDeclaration` directly.
+* Deprecated `Declaration.declaredElement`, use `declaredElement2` instead.
+  This is necessary to separate `ClassElement`, `EnumElement`, and `MixinElement`.
+  And, in the future, augmentations like `ClassAugmentationElement`, etc.
+* Deprecated `TypeSystem.instantiateToBounds2()`, use `instantiateInterfaceToBounds()` or
+  `instantiateTypeAliasToBounds()` instead.
+
 ## 4.4.0
 * Deprecated `ClassDeclaration.isAbstract`, use `abstractKeyword` instead.
 * Deprecated `ClassTypeAlias.isAbstract`, use `abstractKeyword` instead.

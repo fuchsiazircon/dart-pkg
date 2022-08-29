@@ -585,13 +585,13 @@
       "rootUri": "./term_glyph/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.18",
       "name": "test",
       "packageUri": "lib/",
       "rootUri": "./test/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "test_api",
       "packageUri": "lib/",
       "rootUri": "./test_api/"

@@ -1,3 +1,7 @@
+## 0.4.13
+
+* Fix `printOnFailure` output to be associated with the correct test.
+
 ## 0.4.12
 
 * Internal cleanup.

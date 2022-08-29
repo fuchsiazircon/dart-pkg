@@ -1,3 +1,8 @@
+## 1.21.5
+
+* Fix `printOnFailure` output to be associated with the correct test.
+* Migrate all dom interactions to static interop.
+
 ## 1.21.4
 
 * Make the labels for test loading more readable in the compact and expanded

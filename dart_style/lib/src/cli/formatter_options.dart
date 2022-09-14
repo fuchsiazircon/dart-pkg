@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library dart_style.src.formatter_options;
-
 import 'dart:io';
 
 import '../source_code.dart';
@@ -13,7 +11,7 @@ import 'show.dart';
 import 'summary.dart';
 
 // Note: The following line of code is modified by tool/grind.dart.
-const dartStyleVersion = '2.2.2';
+const dartStyleVersion = '2.2.4';
 
 /// Global options that affect how the formatter produces and uses its outputs.
 class FormatterOptions {

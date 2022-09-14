@@ -29,11 +29,24 @@ import 'package:analyzer/src/generated/constant.dart';
 import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/task/api/model.dart';
 
-/// During evaluation of enum constants we might need to report an error
-/// that is associated with the [InstanceCreationExpression], but this
-/// expression is synthetic. Instead, we remember the corresponding
-/// [EnumConstantDeclaration] and report the error on it.
-final enumConstantErrorNodes = Expando<EnumConstantDeclaration>();
+class ConstantEvaluationConfiguration {
+  /// During evaluation of enum constants we might need to report an error
+  /// that is associated with the [InstanceCreationExpression], but this
+  /// expression is synthetic. Instead, we remember the corresponding
+  /// [EnumConstantDeclaration] and report the error on it.
+  final Map<Expression, EnumConstantDeclaration> _enumConstants = {};
+
+  void addEnumConstant({
+    required EnumConstantDeclaration declaration,
+    required Expression initializer,
+  }) {
+    _enumConstants[initializer] = declaration;
+  }
+
+  AstNode errorNode(AstNode node) {
+    return _enumConstants[node] ?? node;
+  }
+}
 
 /// Helper class encapsulating the methods for evaluating constants and
 /// constant instance creation expressions.
@@ -44,6 +57,8 @@ class ConstantEvaluationEngine {
   /// Whether the `non-nullable` feature is enabled.
   final bool _isNonNullableByDefault;
 
+  final ConstantEvaluationConfiguration configuration;
+
   /// Initialize a newly created [ConstantEvaluationEngine].
   ///
   /// [declaredVariables] is the set of variables declared on the command
@@ -51,6 +66,7 @@ class ConstantEvaluationEngine {
   ConstantEvaluationEngine({
     required DeclaredVariables declaredVariables,
     required bool isNonNullableByDefault,
+    required this.configuration,
   })  : _declaredVariables = declaredVariables,
         _isNonNullableByDefault = isNonNullableByDefault;
 
@@ -994,6 +1010,41 @@ class ConstantVisitor extends UnifyingAstVisitor<DartObjectImpl> {
       }
     }
     return _getConstantValue(node, node.propertyName);
+  }
+
+  @override
+  DartObjectImpl? visitRecordLiteral(RecordLiteral node) {
+    if (!node.isConst) {
+      // TODO(brianwilkerson) Merge the error codes into a single error code or
+      //  declare a new error code specific to records.
+      _errorReporter.reportErrorForNode(
+          CompileTimeErrorCode.MISSING_CONST_IN_LIST_LITERAL, node);
+      return null;
+    }
+    var nodeType = node.staticType;
+    if (nodeType == null) {
+      return null;
+    }
+    var positionalFields = <DartObjectImpl>[];
+    var namedFields = <String, DartObjectImpl>{};
+    for (var field in node.fields) {
+      if (field is NamedExpression) {
+        var name = field.name.label.name;
+        var value = field.expression.accept(this);
+        if (value == null) {
+          return null;
+        }
+        namedFields[name] = value;
+      } else {
+        var value = field.accept(this);
+        if (value == null) {
+          return null;
+        }
+        positionalFields.add(value);
+      }
+    }
+    return DartObjectImpl(
+        typeSystem, nodeType, RecordState(positionalFields, namedFields));
   }
 
   @override
@@ -2599,7 +2650,7 @@ class _InstanceCreationEvaluator {
       declaredVariables,
       errorReporter,
       library,
-      enumConstantErrorNodes[node] ?? node,
+      evaluationEngine.configuration.errorNode(node),
       constructor,
       typeArguments,
       namedNodes: namedNodes,

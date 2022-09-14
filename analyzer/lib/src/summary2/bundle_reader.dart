@@ -1728,6 +1728,9 @@ class ResolutionReader {
       var nullability = _readNullability();
       var type = NeverTypeImpl.instance.withNullability(nullability);
       return _readAliasElementArguments(type);
+    } else if (tag == Tag.RecordType) {
+      final type = _readRecordType();
+      return _readAliasElementArguments(type);
     } else if (tag == Tag.TypeParameterType) {
       var element = readElement() as TypeParameterElement;
       var nullability = _readNullability();
@@ -1817,6 +1820,16 @@ class ResolutionReader {
         return InterfaceTypeImpl(
           element2: type.element2,
           typeArguments: type.typeArguments,
+          nullabilitySuffix: type.nullabilitySuffix,
+          alias: InstantiatedTypeAliasElementImpl(
+            element: aliasElement,
+            typeArguments: aliasArguments,
+          ),
+        );
+      } else if (type is RecordTypeImpl) {
+        return RecordTypeImpl(
+          positionalFields: type.positionalFields,
+          namedFields: type.namedFields,
           nullabilitySuffix: type.nullabilitySuffix,
           alias: InstantiatedTypeAliasElementImpl(
             element: aliasElement,
@@ -1978,6 +1991,29 @@ class ResolutionReader {
     var reference = _referenceReader.referenceOfIndex(referenceIndex);
 
     return _elementFactory.elementOfReference(reference);
+  }
+
+  RecordTypeImpl _readRecordType() {
+    final positionalFields = readTypedList(() {
+      return RecordTypePositionalFieldImpl(
+        type: readRequiredType(),
+      );
+    });
+
+    final namedFields = readTypedList(() {
+      return RecordTypeNamedFieldImpl(
+        name: _reader.readStringReference(),
+        type: readRequiredType(),
+      );
+    });
+
+    final nullabilitySuffix = _readNullability();
+
+    return RecordTypeImpl(
+      positionalFields: positionalFields,
+      namedFields: namedFields,
+      nullabilitySuffix: nullabilitySuffix,
+    );
   }
 
   AstNode _readRequiredNode() {

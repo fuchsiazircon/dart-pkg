@@ -11,9 +11,16 @@ class ChromeDebugException extends ExceptionDetails implements Exception {
   /// Optional, the exact contents of the eval that was attempted.
   final String? evalContents;
 
+  /// Optional, the stack where exception happened.
+  @override
+  late final StackTrace? stackTrace;
+
   ChromeDebugException(Map<String, dynamic> exceptionDetails,
       {this.additionalDetails, this.evalContents})
-      : super(exceptionDetails);
+      : super(exceptionDetails) {
+    final json = exceptionDetails['stackTrace'];
+    stackTrace = json == null ? null : StackTrace(json);
+  }
 
   @override
   String toString() {
@@ -22,6 +29,7 @@ class ChromeDebugException extends ExceptionDetails implements Exception {
     description.writeln('text: $text');
     if (exception != null) {
       description.writeln('exception:');
+      description.writeln('  preview: ${exception?.json['preview']}');
       description.writeln('  description: ${exception?.description}');
       description.writeln('  type: ${exception?.type}');
       description.writeln('  value: ${exception?.value}');
@@ -31,6 +39,16 @@ class ChromeDebugException extends ExceptionDetails implements Exception {
     }
     if (additionalDetails != null) {
       description.writeln('additional details:\n  $additionalDetails');
+    }
+    if (stackTrace != null) {
+      var trace = stackTrace;
+      description.writeln('stack trace:');
+      while (trace != null) {
+        for (final frame in trace.printFrames()) {
+          description.writeln(frame);
+        }
+        trace = trace.parent;
+      }
     }
     return description.toString();
   }

@@ -7,7 +7,6 @@ import 'dart:math' as math;
 
 import 'chunk.dart';
 import 'line_splitting/rule_set.dart';
-import 'rule/rule.dart';
 
 /// Set this to `true` to turn on diagnostic output while building chunks.
 bool traceChunkBuilder = false;
@@ -71,52 +70,28 @@ void dumpChunks(int start, List<Chunk> chunks) {
     for (var chunk in chunks) {
       spanSet.addAll(chunk.spans);
 
-      if (chunk.isBlock) addSpans(chunk.block.chunks);
+      if (chunk is BlockChunk) addSpans(chunk.children);
     }
   }
 
   addSpans(chunks);
 
   var spans = spanSet.toList();
-  var rules =
-      chunks.map((chunk) => chunk.rule).where((rule) => rule != null).toSet();
+  var rules = chunks.map((chunk) => chunk.rule).toSet();
 
   var rows = <List<String>>[];
 
   void addChunk(List<Chunk> chunks, String prefix, int index) {
+    var chunk = chunks[index];
+
+    if (chunk is BlockChunk) {
+      for (var j = 0; j < chunk.children.length; j++) {
+        addChunk(chunk.children, '$prefix$index.', j);
+      }
+    }
+
     var row = <String>[];
     row.add('$prefix$index:');
-
-    var chunk = chunks[index];
-    if (chunk.text.length > 70) {
-      row.add(chunk.text.substring(0, 70));
-    } else {
-      row.add(chunk.text);
-    }
-
-    if (spans.length <= 20) {
-      var spanBars = '';
-      for (var span in spans) {
-        if (chunk.spans.contains(span)) {
-          if (index == 0 || !chunks[index - 1].spans.contains(span)) {
-            if (span.cost == 1) {
-              spanBars += '╖';
-            } else {
-              spanBars += span.cost.toString();
-            }
-          } else {
-            spanBars += '║';
-          }
-        } else {
-          if (index > 0 && chunks[index - 1].spans.contains(span)) {
-            spanBars += '╜';
-          } else {
-            spanBars += ' ';
-          }
-        }
-      }
-      row.add(spanBars);
-    }
 
     void writeIf(predicate, String Function() callback) {
       if (predicate) {
@@ -127,38 +102,58 @@ void dumpChunks(int start, List<Chunk> chunks) {
     }
 
     var rule = chunk.rule;
-    if (rule == null) {
-      row.add('');
-      row.add('(no rule)');
-      row.add('');
-    } else {
-      writeIf(rule.cost != 0, () => '\$${rule.cost}');
+    writeIf(rule.cost != 0, () => '\$${rule.cost}');
 
-      var ruleString = rule.toString();
-      if (rule.isHardened) ruleString += '!';
-      row.add(ruleString);
+    var ruleString = rule.toString();
+    if (rule.isHardened) ruleString += '!';
+    row.add(ruleString);
 
-      var constrainedRules = rule.constrainedRules.toSet().intersection(rules);
-      writeIf(constrainedRules.isNotEmpty,
-          () => "-> ${constrainedRules.join(" ")}");
+    var constrainedRules = rule.constrainedRules.toSet().intersection(rules);
+    writeIf(
+        constrainedRules.isNotEmpty, () => "-> ${constrainedRules.join(" ")}");
+
+    var properties = [
+      if (chunk.flushLeft) 'fl',
+      if (chunk.isDouble) '2x',
+      if (chunk.spaceWhenUnsplit) 'sp',
+      if (chunk.canDivide) 'dv',
+    ].join(' ');
+    row.add(properties);
+
+    writeIf(chunk.indent != 0, () => 'indent ${chunk.indent}');
+    writeIf(chunk.nesting.indent != 0, () => 'nest ${chunk.nesting}');
+
+    if (spans.length <= 20) {
+      var spanBars = '';
+      for (var span in spans) {
+        if (chunk.spans.contains(span)) {
+          if (index == 0 || !chunks[index - 1].spans.contains(span)) {
+            if (span.cost == 1) {
+              spanBars += '╓';
+            } else {
+              spanBars += span.cost.toString();
+            }
+          } else {
+            spanBars += '║';
+          }
+        } else {
+          if (index > 0 && chunks[index - 1].spans.contains(span)) {
+            spanBars += '╙';
+          } else {
+            spanBars += ' ';
+          }
+        }
+      }
+      row.add(spanBars);
     }
 
-    writeIf(chunk.indent != null && chunk.indent != 0,
-        () => 'indent ${chunk.indent}');
-
-    writeIf(chunk.nesting?.indent != 0, () => 'nest ${chunk.nesting}');
-
-    writeIf(chunk.flushLeft, () => 'flush');
-
-    writeIf(chunk.canDivide, () => 'divide');
+    if (chunk.text.length > 70) {
+      row.add(chunk.text.substring(0, 70));
+    } else {
+      row.add(chunk.text);
+    }
 
     rows.add(row);
-
-    if (chunk.isBlock) {
-      for (var j = 0; j < chunk.block.chunks.length; j++) {
-        addChunk(chunk.block.chunks, '$prefix$index.', j);
-      }
-    }
   }
 
   for (var i = start; i < chunks.length; i++) {
@@ -175,9 +170,11 @@ void dumpChunks(int start, List<Chunk> chunks) {
   var buffer = StringBuffer();
   for (var row in rows) {
     for (var i = 0; i < row.length; i++) {
+      if (rowWidths[i] == 0) continue;
+
       var cell = row[i].padRight(rowWidths[i]);
 
-      if (i != 1) cell = gray(cell);
+      if (i != row.length - 1) cell = gray(cell);
 
       buffer.write(cell);
       buffer.write('  ');
@@ -191,12 +188,12 @@ void dumpChunks(int start, List<Chunk> chunks) {
 
 /// Shows all of the constraints between the rules used by [chunks].
 void dumpConstraints(List<Chunk> chunks) {
-  var rules = chunks.map((chunk) => chunk.rule).whereType<Rule>().toSet();
+  var rules = chunks.map((chunk) => chunk.rule).toSet();
 
   for (var rule in rules) {
-    var constrainedValues = [];
+    var constrainedValues = <String>[];
     for (var value = 0; value < rule.numValues; value++) {
-      var constraints = [];
+      var constraints = <String>[];
       for (var other in rules) {
         if (rule == other) continue;
 
@@ -219,40 +216,39 @@ void dumpConstraints(List<Chunk> chunks) {
 ///
 /// It will determine how best to split it into multiple lines of output and
 /// return a single string that may contain one or more newline characters.
-void dumpLines(List<Chunk> chunks, int firstLineIndent, SplitSet splits) {
+void dumpLines(List<Chunk> chunks, SplitSet splits) {
   var buffer = StringBuffer();
-
-  void writeIndent(int indent) => buffer.write(gray('| ' * (indent ~/ 2)));
 
   void writeChunksUnsplit(List<Chunk> chunks) {
     for (var chunk in chunks) {
-      buffer.write(chunk.text);
       if (chunk.spaceWhenUnsplit) buffer.write(' ');
 
       // Recurse into the block.
-      if (chunk.isBlock) writeChunksUnsplit(chunk.block.chunks);
+      if (chunk is BlockChunk) writeChunksUnsplit(chunk.children);
+
+      buffer.write(chunk.text);
     }
   }
 
-  writeIndent(firstLineIndent);
-
-  for (var i = 0; i < chunks.length - 1; i++) {
+  for (var i = 0; i < chunks.length; i++) {
     var chunk = chunks[i];
-    buffer.write(chunk.text);
 
     if (splits.shouldSplitAt(i)) {
       for (var j = 0; j < (chunk.isDouble ? 2 : 1); j++) {
         buffer.writeln();
-        writeIndent(splits.getColumn(i));
+        buffer.write(gray('| ' * (splits.getColumn(i) ~/ 2)));
       }
-    } else {
-      if (chunk.isBlock) writeChunksUnsplit(chunk.block.chunks);
-
-      if (chunk.spaceWhenUnsplit) buffer.write(' ');
+    } else if (chunk.spaceWhenUnsplit) {
+      buffer.write(' ');
     }
+
+    if (chunk is BlockChunk && !splits.shouldSplitAt(i)) {
+      writeChunksUnsplit(chunk.children);
+    }
+
+    buffer.write(chunk.text);
   }
 
-  buffer.write(chunks.last.text);
   log(buffer);
 }
 

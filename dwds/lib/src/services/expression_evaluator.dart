@@ -2,13 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// @dart = 2.9
-
+import 'package:dwds/src/utilities/domain.dart';
 import 'package:logging/logging.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
 
 import '../debugging/dart_scope.dart';
-import '../debugging/inspector.dart';
+import '../debugging/debugger.dart';
 import '../debugging/location.dart';
 import '../debugging/modules.dart';
 import '../loaders/strategy.dart';
@@ -36,7 +35,8 @@ class ErrorKind {
 /// ExpressionCompilerInterface to compile dart expressions to JavaScript.
 class ExpressionEvaluator {
   final String _entrypoint;
-  final AppInspector _inspector;
+  final AppInspectorInterface _inspector;
+  final Debugger _debugger;
   final Locations _locations;
   final Modules _modules;
   final ExpressionCompiler _compiler;
@@ -53,8 +53,8 @@ class ExpressionEvaluator {
   static final _loadModuleErrorRegex =
       RegExp(r".*Failed to load '.*\.com/(.*\.js).*");
 
-  ExpressionEvaluator(this._entrypoint, this._inspector, this._locations,
-      this._modules, this._compiler);
+  ExpressionEvaluator(this._entrypoint, this._inspector, this._debugger,
+      this._locations, this._modules, this._compiler);
 
   RemoteObject _createError(ErrorKind severity, String message) {
     return RemoteObject(
@@ -74,25 +74,27 @@ class ExpressionEvaluator {
   /// [expression] dart expression to evaluate.
   Future<RemoteObject> evaluateExpression(
     String isolateId,
-    String libraryUri,
+    String? libraryUri,
     String expression,
-    Map<String, String> scope,
+    Map<String, String>? scope,
   ) async {
-    if (_compiler == null) {
-      return _createError(ErrorKind.internal,
-          'ExpressionEvaluator needs an ExpressionCompiler');
-    }
+    scope ??= {};
 
-    if (expression == null || expression.isEmpty) {
+    if (expression.isEmpty) {
       return _createError(ErrorKind.invalidInput, expression);
     }
 
-    final module = await _modules.moduleForlibrary(libraryUri);
-
-    if (scope != null && scope.isNotEmpty) {
-      final params = scope.keys.join(', ');
-      expression = '($params) => $expression';
+    if (libraryUri == null) {
+      return _createError(ErrorKind.invalidInput, 'no library uri');
     }
+
+    final module = await _modules.moduleForLibrary(libraryUri);
+    if (module == null) {
+      return _createError(ErrorKind.internal, 'no module for $libraryUri');
+    }
+
+    // Wrap the expression in a lambda so we can call it as a function.
+    expression = _createDartLambda(expression, scope.keys);
     _logger.finest('Evaluating "$expression" at $module');
 
     // Compile expression using an expression compiler, such as
@@ -106,23 +108,13 @@ class ExpressionEvaluator {
       return _formatCompilationError(jsResult);
     }
 
+    // Strip try/catch incorrectly added by the expression compiler.
+    var jsCode = _maybeStripTryCatch(jsResult);
+
     // Send JS expression to chrome to evaluate.
-    RemoteObject result;
-    if (scope != null && scope.isNotEmpty) {
-      // Strip try/catch.
-      // TODO: remove adding try/catch block in expression compiler.
-      // https://github.com/dart-lang/webdev/issues/1341
-      final lines = jsResult.split('\n');
-      final inner = lines.getRange(2, lines.length - 3).join('\n');
-      final function = 'function(t) {'
-          '  return $inner(t);'
-          '}';
-      result = await _inspector.callFunction(function, scope.values);
-      result = await _formatEvaluationError(result);
-    } else {
-      result = await _inspector.debugger.evaluate(jsResult);
-      result = await _formatEvaluationError(result);
-    }
+    jsCode = _createJsLambdaWithTryCatch(jsCode, scope.keys);
+    var result = await _inspector.callFunction(jsCode, scope.values);
+    result = await _formatEvaluationError(result);
 
     _logger.finest('Evaluated "$expression" to "$result"');
     return result;
@@ -141,18 +133,22 @@ class ExpressionEvaluator {
   /// [frameIndex] JavaScript frame to evaluate the expression in.
   /// [expression] dart expression to evaluate.
   Future<RemoteObject> evaluateExpressionInFrame(String isolateId,
-      int frameIndex, String expression, Map<String, String> scope) async {
-    if (_compiler == null) {
-      return _createError(ErrorKind.internal,
-          'ExpressionEvaluator needs an ExpressionCompiler');
+      int frameIndex, String expression, Map<String, String>? scope) async {
+    if (scope != null) {
+      // TODO(annagrin): Implement scope support.
+      // Issue: https://github.com/dart-lang/webdev/issues/1344
+      return _createError(
+          ErrorKind.internal,
+          'Using scope for expression evaluation in frame '
+          'is not supported.');
     }
 
-    if (expression == null || expression.isEmpty) {
+    if (expression.isEmpty) {
       return _createError(ErrorKind.invalidInput, expression);
     }
 
     // Get JS scope and current JS location.
-    final jsFrame = _inspector.debugger.jsFrameForIndex(frameIndex);
+    final jsFrame = _debugger.jsFrameForIndex(frameIndex);
     if (jsFrame == null) {
       return _createError(
           ErrorKind.internal,
@@ -167,7 +163,11 @@ class ExpressionEvaluator {
     final jsScope = await _collectLocalJsScope(jsFrame);
 
     // Find corresponding dart location and scope.
-    final url = _urlForScriptId(jsScriptId);
+    final url = _debugger.urlForScriptId(jsScriptId);
+    if (url == null) {
+      return _createError(
+          ErrorKind.internal, 'Cannot find url for JS script: $jsScriptId');
+    }
     final locationMap = await _locations.locationForJs(url, jsLine, jsColumn);
     if (locationMap == null) {
       return _createError(
@@ -180,13 +180,20 @@ class ExpressionEvaluator {
     }
 
     final dartLocation = locationMap.dartLocation;
-    final libraryUri =
-        await _modules.libraryForSource(dartLocation.uri.serverPath);
+    final dartSourcePath = dartLocation.uri.serverPath;
+    final libraryUri = await _modules.libraryForSource(dartSourcePath);
+    if (libraryUri == null) {
+      return _createError(
+          ErrorKind.internal, 'no libraryUri for $dartSourcePath');
+    }
 
-    final currentModule =
-        await _modules.moduleForSource(dartLocation.uri.serverPath);
+    final module = await _modules.moduleForLibrary(libraryUri.toString());
+    if (module == null) {
+      return _createError(
+          ErrorKind.internal, 'no module for $libraryUri ($dartSourcePath)');
+    }
 
-    _logger.finest('Evaluating "$expression" at $currentModule, '
+    _logger.finest('Evaluating "$expression" at $module, '
         '$libraryUri:${dartLocation.line}:${dartLocation.column}');
 
     // Compile expression using an expression compiler, such as
@@ -198,7 +205,7 @@ class ExpressionEvaluator {
         dartLocation.column,
         {},
         jsScope,
-        currentModule,
+        module,
         expression);
 
     final isError = compilationResult.isError;
@@ -207,34 +214,24 @@ class ExpressionEvaluator {
       return _formatCompilationError(jsResult);
     }
 
+    // Strip try/catch incorrectly added by the expression compiler.
+    var jsCode = _maybeStripTryCatch(jsResult);
+
     // Send JS expression to chrome to evaluate.
-    var result = await _inspector.debugger
-        .evaluateJsOnCallFrameIndex(frameIndex, jsResult);
+    jsCode = _createTryCatch(jsCode);
+
+    // Send JS expression to chrome to evaluate.
+    var result = await _debugger.evaluateJsOnCallFrameIndex(frameIndex, jsCode);
     result = await _formatEvaluationError(result);
 
     _logger.finest('Evaluated "$expression" to "$result"');
     return result;
   }
 
-  String _valueToLiteral(RemoteObject value) {
-    if (value.value == null) {
-      return null;
-    }
-
-    final ret = value.value.toString();
-    if (value.type == 'string') {
-      return '\'$ret\'';
-    }
-
-    return ret;
-  }
-
-  bool _isUndefined(RemoteObject value) => value.type == 'undefined';
-
   RemoteObject _formatCompilationError(String error) {
     // Frontend currently gives a text message including library name
     // and function name on compilation error. Strip this information
-    // since it shows syntetic names that are only used for temporary
+    // since it shows synthetic names that are only used for temporary
     // debug library during expression evaluation.
     //
     // TODO(annagrin): modify frontend to avoid stripping dummy names
@@ -286,28 +283,9 @@ class ExpressionEvaluator {
       for (var p in variables) {
         final name = p.name;
         final value = p.value;
-        if (_isUndefined(value)) continue;
-
-        if (scopeType == 'closure') {
-          // Substitute potentially unavailable captures with their values from
-          // the stack.
-          //
-          // Note: this makes some uncaptured values available for evaluation,
-          // which might not be formally correct but convenient, for evample:
-          //
-          // int x = 0;
-          // var f = (int y) {
-          //   // 'x' is not captured so it not available at runtime but is
-          //   // captured on stack, so the code below will make it available
-          //   // for evaluation
-          //   print(y);
-          // }
-          // TODO(annagrin): decide if we would like not to support evaluation
-          // of uncaptured variables
-
-          final capturedValue = _valueToLiteral(value);
-          jsScope[name] = capturedValue ?? name;
-        } else {
+        // TODO: null values represent variables optimized by v8.
+        // Show that to the user.
+        if (name != null && value != null && !_isUndefined(value)) {
           jsScope[name] = name;
         }
       }
@@ -316,16 +294,74 @@ class ExpressionEvaluator {
     // skip library and main scope
     final scopeChain = filterScopes(frame).reversed;
     for (var scope in scopeChain) {
-      final scopeProperties =
-          await _inspector.debugger.getProperties(scope.object.objectId);
-
-      collectVariables(scope.scope, scopeProperties);
+      final objectId = scope.object.objectId;
+      if (objectId != null) {
+        final scopeProperties = await _debugger.getProperties(objectId);
+        collectVariables(scope.scope, scopeProperties);
+      }
     }
 
     return jsScope;
   }
 
-  /// Returns Chrome script uri for Chrome script ID.
-  String _urlForScriptId(String scriptId) =>
-      _inspector.remoteDebugger.scripts[scriptId]?.url;
+  bool _isUndefined(RemoteObject value) => value.type == 'undefined';
+
+  /// Strip try/catch incorrectly added by the expression compiler.
+  /// TODO: remove adding try/catch block in expression compiler.
+  /// https://github.com/dart-lang/webdev/issues/1341, then remove
+  /// this stripping code.
+  String _maybeStripTryCatch(String jsCode) {
+    // Match the wrapping generated by the expression compiler exactly
+    // so the matching does not succeed naturally after the wrapping is
+    // removed:
+    //
+    // Expression compiler's wrapping:
+    //
+    // '\ntry {'
+    // '\n  ($jsExpression('
+    // '\n    $args'
+    // '\n  ))'
+    // '\n} catch (error) {'
+    // '\n  error.name + ": " + error.message;'
+    // '\n}';
+    //
+    final lines = jsCode.split('\n');
+    if (lines.length > 5) {
+      final tryLines = lines.getRange(0, 2).toList();
+      final bodyLines = lines.getRange(2, lines.length - 3);
+      final catchLines =
+          lines.getRange(lines.length - 3, lines.length).toList();
+      if (tryLines[0].isEmpty &&
+          tryLines[1] == 'try {' &&
+          catchLines[0] == '} catch (error) {' &&
+          catchLines[1] == '  error.name + ": " + error.message;' &&
+          catchLines[2] == '}') {
+        return bodyLines.join('\n');
+      }
+    }
+    return jsCode;
+  }
+
+  String _createJsLambdaWithTryCatch(
+      String expression, Iterable<String> params) {
+    final args = params.join(', ');
+    return '  '
+        '  function($args) {\n'
+        '    try {\n'
+        '      return $expression($args);\n'
+        '    } catch (error) {\n'
+        '      return error.name + ": " + error.message;\n'
+        '    }\n'
+        '} ';
+  }
+
+  String _createTryCatch(String expression) => '  '
+      '  try {\n'
+      '    $expression;\n'
+      '  } catch (error) {\n'
+      '    error.name + ": " + error.message;\n'
+      '  }\n';
+
+  String _createDartLambda(String expression, Iterable<String> params) =>
+      '(${params.join(', ')}) => $expression';
 }

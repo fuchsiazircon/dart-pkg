@@ -1,3 +1,8 @@
+## 2.9.4
+
+* Fixes avoid_redundant_argument_values lint warnings and minor typos.
+* Fixes typo in an internal method name, from `setCookieForInsances` to `setCookieForInstances`.
+
 ## 2.9.3
 
 * Updates `webview_flutter_platform_interface` constraint to the correct minimum

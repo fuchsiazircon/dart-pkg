@@ -9,6 +9,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
+import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
@@ -229,6 +230,12 @@ class PropertyElementResolver with ScopeHelpers {
     if (hasRead) {
       var readLookup = LexicalLookup.resolveGetter(scopeLookupResult) ??
           _resolver.thisLookupGetter(node);
+      final callFunctionType = readLookup?.callFunctionType;
+      if (callFunctionType != null) {
+        return PropertyElementResolverResult(
+          functionTypeCallType: callFunctionType,
+        );
+      }
       readElementRequested = _resolver.toLegacyElement(readLookup?.requested);
       if (readElementRequested is PropertyAccessorElement &&
           !readElementRequested.isStatic) {
@@ -447,6 +454,16 @@ class PropertyElementResolver with ScopeHelpers {
         );
       }
       return PropertyElementResolverResult();
+    }
+
+    if (targetType is RecordType) {
+      final name = propertyName.name;
+      final field = targetType.fieldByName(name);
+      if (field != null) {
+        return PropertyElementResolverResult(
+          recordField: field,
+        );
+      }
     }
 
     var result = _resolver.typePropertyResolver.resolve(
@@ -852,6 +869,7 @@ class PropertyElementResolverResult {
   final Element? writeElementRequested;
   final Element? writeElementRecovery;
   final FunctionType? functionTypeCallType;
+  final RecordTypeField? recordField;
 
   /// If [IndexExpression] is resolved, the context type of the index.
   /// Might be `null` if `[]` or `[]=` are not resolved or invalid.
@@ -864,6 +882,7 @@ class PropertyElementResolverResult {
     this.writeElementRecovery,
     this.indexContextType,
     this.functionTypeCallType,
+    this.recordField,
   });
 
   Element? get readElement {

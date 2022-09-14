@@ -172,6 +172,37 @@ class ElementDisplayStringBuilder {
     _write(element.displayName);
   }
 
+  void writeRecordType(RecordTypeImpl type) {
+    final positionalFields = type.positionalFields;
+    final namedFields = type.namedFields;
+    final fieldCount = positionalFields.length + namedFields.length;
+    _write('(');
+
+    var index = 0;
+    for (final field in positionalFields) {
+      _writeType(field.type);
+      if (index++ < fieldCount - 1) {
+        _write(', ');
+      }
+    }
+
+    if (namedFields.isNotEmpty) {
+      _write('{');
+      for (final field in namedFields) {
+        _writeType(field.type);
+        _write(' ');
+        _write(field.name);
+        if (index++ < fieldCount - 1) {
+          _write(', ');
+        }
+      }
+      _write('}');
+    }
+
+    _write(')');
+    _writeNullability(type.nullabilitySuffix);
+  }
+
   void writeTypeAliasElement(TypeAliasElementImpl element) {
     _write('typedef ');
     _write(element.displayName);
@@ -205,14 +236,22 @@ class ElementDisplayStringBuilder {
   }
 
   void writeTypeParameterType(TypeParameterTypeImpl type) {
-    _write(type.element2.displayName);
-    _writeNullability(type.nullabilitySuffix);
-
-    var promotedBound = type.promotedBound;
+    final promotedBound = type.promotedBound;
     if (promotedBound != null) {
+      final hasSuffix = type.nullabilitySuffix != NullabilitySuffix.none;
+      if (hasSuffix) {
+        _write('(');
+      }
+      _write(type.element2.displayName);
       _write(' & ');
       _writeType(promotedBound);
+      if (hasSuffix) {
+        _write(')');
+      }
+    } else {
+      _write(type.element2.displayName);
     }
+    _writeNullability(type.nullabilitySuffix);
   }
 
   void writeUnknownInferredType() {

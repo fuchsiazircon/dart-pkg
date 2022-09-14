@@ -381,9 +381,14 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// the entire `if` statement (or the collection literal entry).
   void ifStatement_thenBegin(Expression condition, Node ifNode);
 
-  /// Call this method after visiting the initializer of a variable declaration.
+  /// Call this method after visiting the initializer of a variable declaration,
+  /// or a variable pattern that is being matched (and hence being initialized
+  /// with an implicit value).
+  ///
+  /// If the initialized value is not known (i.e. because this is a variable
+  /// pattern that's being matched), pass `null` for [initializerExpression].
   void initialize(
-      Variable variable, Type initializerType, Expression initializerExpression,
+      Variable variable, Type matchedType, Expression? initializerExpression,
       {required bool isFinal,
       required bool isLate,
       required bool isImplicitlyTyped});
@@ -525,6 +530,17 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   @visibleForTesting
   SsaNode<Type>? ssaNodeForTesting(Variable variable);
 
+  /// Call this method just after visiting a `when` part of a case clause.  See
+  /// [switchStatement_expressionEnd] for details.
+  ///
+  /// [when] should be the expression following the `when` keyword.
+  void switchStatement_afterWhen(Expression when);
+
+  /// Call this method just before visiting a sequence of two or more `case` or
+  /// `default` clauses that share a body.  See [switchStatement_expressionEnd]
+  /// for details.`
+  void switchStatement_beginAlternatives();
+
   /// Call this method just before visiting one of the cases in the body of a
   /// switch statement.  See [switchStatement_expressionEnd] for details.
   ///
@@ -532,7 +548,7 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   ///
   /// [node] should be the same node that was passed to
   /// [AssignedVariables.endNode] for the switch statement.
-  void switchStatement_beginCase(bool hasLabel, Node node);
+  void switchStatement_beginCase(bool hasLabel, Statement? node);
 
   /// Call this method just after visiting the body of a switch statement.  See
   /// [switchStatement_expressionEnd] for details.
@@ -542,17 +558,37 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// were listed in cases.
   void switchStatement_end(bool isExhaustive);
 
+  /// Call this method just after visiting a `case` or `default` clause, if it
+  /// shares a body with at least one other `case` or `default` clause.  See
+  /// [switchStatement_expressionEnd] for details.`
+  void switchStatement_endAlternative();
+
+  /// Call this method just after visiting a sequence of two or more `case` or
+  /// `default` clauses that share a body.  See [switchStatement_expressionEnd]
+  /// for details.`
+  void switchStatement_endAlternatives();
+
   /// Call this method just after visiting the expression part of a switch
-  /// statement.
+  /// statement or expression.  [switchStatement] should be the switch statement
+  /// itself (or `null` if this is a switch expression).
   ///
   /// The order of visiting a switch statement should be:
   /// - Visit the switch expression.
   /// - Call [switchStatement_expressionEnd].
-  /// - For each switch case (including the default case, if any):
+  /// - For each case body:
   ///   - Call [switchStatement_beginCase].
-  ///   - Visit the case.
+  ///   - If there is more than one `case` or `default` clause associated with
+  ///     this case body, call [switchStatement_beginAlternatives].
+  ///   - For each `case` or `default` clause associated with this case body:
+  ///     - If a `when` clause is present, visit it and then call
+  ///       [switchStatement_afterWhen].
+  ///     - If there is more than one `case` or `default` clause associated with
+  ///       this case body, call [switchStatement_endAlternative].
+  ///   - If there is more than one `case` or `default` clause associated with
+  ///     this case body, call [switchStatement_endAlternatives].
+  ///   - Visit the case body.
   /// - Call [switchStatement_end].
-  void switchStatement_expressionEnd(Statement switchStatement);
+  void switchStatement_expressionEnd(Statement? switchStatement);
 
   /// Call this method just after visiting the expression `this` (or the
   /// pseudo-expression `super`, in the case of the analyzer, which represents
@@ -1009,16 +1045,15 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
 
   @override
   void initialize(
-      Variable variable, Type initializerType, Expression initializerExpression,
+      Variable variable, Type matchedType, Expression? initializerExpression,
       {required bool isFinal,
       required bool isLate,
       required bool isImplicitlyTyped}) {
     _wrap(
-        'initialize($variable, $initializerType, $initializerExpression, '
+        'initialize($variable, $matchedType, $initializerExpression, '
         'isFinal: $isFinal, isLate: $isLate, '
         'isImplicitlyTyped: $isImplicitlyTyped)',
-        () => _wrapped.initialize(
-            variable, initializerType, initializerExpression,
+        () => _wrapped.initialize(variable, matchedType, initializerExpression,
             isFinal: isFinal,
             isLate: isLate,
             isImplicitlyTyped: isImplicitlyTyped));
@@ -1168,7 +1203,19 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void switchStatement_beginCase(bool hasLabel, Node node) {
+  void switchStatement_afterWhen(Expression when) {
+    _wrap('switchStatement_afterWhen($when)',
+        () => _wrapped.switchStatement_afterWhen(when));
+  }
+
+  @override
+  void switchStatement_beginAlternatives() {
+    _wrap('switchStatement_beginAlternatives()',
+        () => _wrapped.switchStatement_beginAlternatives());
+  }
+
+  @override
+  void switchStatement_beginCase(bool hasLabel, Statement? node) {
     _wrap('switchStatement_beginCase($hasLabel, $node)',
         () => _wrapped.switchStatement_beginCase(hasLabel, node));
   }
@@ -1180,7 +1227,19 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void switchStatement_expressionEnd(Statement switchStatement) {
+  void switchStatement_endAlternative() {
+    _wrap('switchStatement_endAlternative()',
+        () => _wrapped.switchStatement_endAlternative());
+  }
+
+  @override
+  void switchStatement_endAlternatives() {
+    _wrap('switchStatement_endAlternatives()',
+        () => _wrapped.switchStatement_endAlternatives());
+  }
+
+  @override
+  void switchStatement_expressionEnd(Statement? switchStatement) {
     _wrap('switchStatement_expressionEnd($switchStatement)',
         () => _wrapped.switchStatement_expressionEnd(switchStatement));
   }
@@ -1320,7 +1379,7 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   T _wrap<T>(String description, T callback(),
-      {bool isQuery: false, bool? isPure}) {
+      {bool isQuery = false, bool? isPure}) {
     isPure ??= isQuery;
     print(description);
     T result;
@@ -1533,9 +1592,9 @@ class FlowModel<Type extends Object> {
   /// and only remove promotions if it can be shown that they aren't restored
   /// later in the loop body.  If we switch to a fixed point analysis, we should
   /// be able to remove this method.
-  FlowModel<Type> conservativeJoin(
+  FlowModel<Type> conservativeJoin(FlowModelHelper<Type> helper,
       Iterable<int> writtenVariables, Iterable<int> capturedVariables) {
-    Map<int, VariableModel<Type>>? newVariableInfo;
+    FlowModel<Type>? newModel;
 
     for (int variableKey in writtenVariables) {
       VariableModel<Type>? info = variableInfo[variableKey];
@@ -1543,25 +1602,25 @@ class FlowModel<Type extends Object> {
       VariableModel<Type> newInfo =
           info.discardPromotionsAndMarkNotUnassigned();
       if (!identical(info, newInfo)) {
-        (newVariableInfo ??= new Map<int, VariableModel<Type>>.of(
-            variableInfo))[variableKey] = newInfo;
+        (newModel ??= _clone()).variableInfo[variableKey] = newInfo;
       }
+      newModel =
+          _discardDependentPropertyPromotions(helper, newModel, variableKey);
     }
 
     for (int variableKey in capturedVariables) {
       VariableModel<Type>? info = variableInfo[variableKey];
       if (info == null) continue;
       if (!info.writeCaptured) {
-        (newVariableInfo ??= new Map<int, VariableModel<Type>>.of(
-            variableInfo))[variableKey] = info.writeCapture();
+        (newModel ??= _clone()).variableInfo[variableKey] = info.writeCapture();
+        // Note: there's no need to discard dependent property promotions,
+        // because when deciding whether a property is promoted,
+        // [_FlowAnalysisImpl._handleProperty] checks whether the variable is
+        // captured.
       }
     }
 
-    FlowModel<Type> result = newVariableInfo == null
-        ? this
-        : new FlowModel<Type>.withInfo(reachable, newVariableInfo);
-
-    return result;
+    return newModel ?? this;
   }
 
   /// Register a declaration of the variable whose key is [variableKey].
@@ -1850,6 +1909,7 @@ class FlowModel<Type extends Object> {
   /// must pass in a non-null value for [nonPromotionReason] describing the
   /// reason for any potential demotion.
   FlowModel<Type> write<Variable extends Object>(
+      FlowModelHelper<Type> helper,
       NonPromotionReason? nonPromotionReason,
       Variable variable,
       int variableKey,
@@ -1857,15 +1917,45 @@ class FlowModel<Type extends Object> {
       SsaNode<Type> newSsaNode,
       Operations<Variable, Type> operations,
       {bool promoteToTypeOfInterest = true}) {
+    FlowModel<Type>? newModel;
     VariableModel<Type>? infoForVar = variableInfo[variableKey];
-    if (infoForVar == null) return this;
+    if (infoForVar != null) {
+      VariableModel<Type> newInfoForVar = infoForVar.write(nonPromotionReason,
+          variable, variableKey, writtenType, operations, newSsaNode,
+          promoteToTypeOfInterest: promoteToTypeOfInterest);
+      if (!identical(newInfoForVar, infoForVar)) {
+        newModel = _updateVariableInfo(variableKey, newInfoForVar);
+      }
+    }
+    newModel =
+        _discardDependentPropertyPromotions(helper, newModel, variableKey);
 
-    VariableModel<Type> newInfoForVar = infoForVar.write(nonPromotionReason,
-        variable, variableKey, writtenType, operations, newSsaNode,
-        promoteToTypeOfInterest: promoteToTypeOfInterest);
-    if (identical(newInfoForVar, infoForVar)) return this;
+    return newModel ?? this;
+  }
 
-    return _updateVariableInfo(variableKey, newInfoForVar);
+  /// Makes a copy of `this` that can be safely edited.  Optional argument
+  /// [reachable] may be used to specify a different reachability.
+  FlowModel<Type> _clone({Reachability? reachable}) {
+    return new FlowModel<Type>.withInfo(reachable ?? this.reachable,
+        new Map<int, VariableModel<Type>>.of(variableInfo));
+  }
+
+  /// Discards promotions on any property (or property of a property) of
+  /// the variable indicated by [variableKey].
+  FlowModel<Type>? _discardDependentPropertyPromotions(
+      FlowModelHelper<Type> helper,
+      FlowModel<Type>? newModel,
+      int variableKey) {
+    for (int key = variableKey;
+        (key = helper.promotionKeyStore.getNextKeyWithSameRoot(key)) !=
+            variableKey;) {
+      VariableModel<Type>? info = variableInfo[key];
+      if (info != null && info.promotedTypes != null) {
+        (newModel ??= _clone()).variableInfo[key] =
+            info.discardPromotionsAndMarkNotUnassigned();
+      }
+    }
+    return newModel;
   }
 
   /// Common algorithm for [tryMarkNonNullable], [tryPromoteForTypeCast],
@@ -1892,19 +1982,13 @@ class FlowModel<Type extends Object> {
     }
 
     List<Type>? newPromotedTypes = info.promotedTypes;
-    Reachability newReachable = reachable;
     if (promotedType != null) {
       newPromotedTypes =
           VariableModel._addToPromotedTypes(info.promotedTypes, promotedType);
-      if (reference.isPromotable(helper) &&
-          helper.typeOperations.isNever(promotedType)) {
-        newReachable = reachable.setUnreachable();
-      }
     }
 
     return identical(newTested, info.tested) &&
-            identical(newPromotedTypes, info.promotedTypes) &&
-            newReachable == reachable
+            identical(newPromotedTypes, info.promotedTypes)
         ? this
         : _updateVariableInfo(
             reference.promotionKey,
@@ -1915,7 +1999,7 @@ class FlowModel<Type extends Object> {
                 unassigned: info.unassigned,
                 ssaNode: info.ssaNode,
                 nonPromotionHistory: info.nonPromotionHistory),
-            reachable: newReachable);
+            reachable: reachable);
   }
 
   /// Gets the info for [promotionKey] reference, creating it if it doesn't
@@ -1928,11 +2012,7 @@ class FlowModel<Type extends Object> {
   FlowModel<Type> _updateVariableInfo(
       int promotionKey, VariableModel<Type> model,
       {Reachability? reachable}) {
-    reachable ??= this.reachable;
-    Map<int, VariableModel<Type>> newVariableInfo =
-        new Map<int, VariableModel<Type>>.of(variableInfo);
-    newVariableInfo[promotionKey] = model;
-    return new FlowModel<Type>.withInfo(reachable, newVariableInfo);
+    return _clone(reachable: reachable)..variableInfo[promotionKey] = model;
   }
 
   /// Forms a new state to reflect a control flow path that might have come from
@@ -2086,12 +2166,6 @@ class FlowModel<Type extends Object> {
 /// variables in [_FlowAnalysisImpl].
 @visibleForTesting
 abstract class FlowModelHelper<Type extends Object> {
-  /// The set of fields that can be promoted.  The type of the set element is
-  /// `Object?` to match the type of the `propertyMember` argument of
-  /// [promotedFieldType], [propertyGet], and [thisOrSuperPropertyGet].
-  @visibleForTesting
-  Set<Object?> get promotableFields;
-
   /// The [PromotionKeyStore], which tracks the unique integer assigned to
   /// everything in the control flow that might be promotable.
   @visibleForTesting
@@ -2339,14 +2413,16 @@ class Reachability {
 /// Container object combining a [Reference] object with its static type.
 @visibleForTesting
 class ReferenceWithType<Type extends Object> {
-  int promotionKey;
+  final int promotionKey;
 
   final Type type;
 
-  ReferenceWithType(this.promotionKey, this.type);
+  final bool isPromotable;
 
-  bool isPromotable(FlowModelHelper<Type> helper) =>
-      helper.promotionKeyStore.variableForKey(promotionKey) != null;
+  final bool isThisOrSuper;
+
+  ReferenceWithType(this.promotionKey, this.type,
+      {required this.isPromotable, required this.isThisOrSuper});
 
   @override
   String toString() => 'ReferenceWithType($promotionKey, $type)';
@@ -3078,13 +3154,16 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   @override
   final PromotionKeyStore<Variable> promotionKeyStore;
 
-  @override
-  final Set<Object?> promotableFields;
+  /// The set of fields that can be promoted.  The type of the set element is
+  /// `Object?` to match the type of the `propertyMember` argument of
+  /// [promotedFieldType], [propertyGet], and [thisOrSuperPropertyGet].
+  final Set<Object?> _promotableFields;
 
   _FlowAnalysisImpl(this.operations, this._assignedVariables,
       {required this.respectImplicitlyTypedVarInitializers,
-      this.promotableFields = const {}})
-      : promotionKeyStore = _assignedVariables.promotionKeyStore {
+      Set<Object?> promotableFields = const {}})
+      : promotionKeyStore = _assignedVariables.promotionKeyStore,
+        _promotableFields = promotableFields {
     if (!_assignedVariables.isFinished) {
       _assignedVariables.finish();
     }
@@ -3190,7 +3269,8 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     _BranchTargetContext<Type> context =
         new _BranchTargetContext<Type>(_current.reachable);
     _stack.add(context);
-    _current = _current.conservativeJoin(info.written, info.captured).split();
+    _current =
+        _current.conservativeJoin(this, info.written, info.captured).split();
     _statementToContext[doStatement] = context;
   }
 
@@ -3286,7 +3366,8 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   @override
   void for_conditionBegin(Node node) {
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _current = _current.conservativeJoin(info.written, info.captured).split();
+    _current =
+        _current.conservativeJoin(this, info.written, info.captured).split();
   }
 
   @override
@@ -3309,7 +3390,8 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   @override
   void forEach_bodyBegin(Node node) {
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _current = _current.conservativeJoin(info.written, info.captured).split();
+    _current =
+        _current.conservativeJoin(this, info.written, info.captured).split();
     _SimpleStatementContext<Type> context =
         new _SimpleStatementContext<Type>(_current.reachable.parent!, _current);
     _stack.add(context);
@@ -3335,9 +3417,11 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   @override
   void functionExpression_begin(Node node) {
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _current = _current.conservativeJoin(const [], info.written);
+    _current = _current.conservativeJoin(this, const [], info.written);
     _stack.add(new _FunctionExpressionContext(_current));
-    _current = _current.conservativeJoin(_assignedVariables.anywhere.written,
+    _current = _current.conservativeJoin(
+        this,
+        _assignedVariables.anywhere.written,
         _assignedVariables.anywhere.captured);
   }
 
@@ -3392,6 +3476,10 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     } else {
       shortcutState = _current;
     }
+    if (operations.classifyType(leftHandSideType) ==
+        TypeClassification.nullOrEquivalent) {
+      shortcutState = shortcutState.setUnreachable();
+    }
     _stack.add(new _IfNullExpressionContext<Type>(shortcutState));
     // Note: we are now on the RHS of the `??`, and so at this point in the
     // flow, it is known that the LHS evaluated to `null`.  It's tempting to
@@ -3445,7 +3533,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
 
   @override
   void initialize(
-      Variable variable, Type initializerType, Expression initializerExpression,
+      Variable variable, Type matchedType, Expression? initializerExpression,
       {required bool isFinal,
       required bool isLate,
       required bool isImplicitlyTyped}) {
@@ -3459,21 +3547,18 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
       // initializer expressions for implicitly typed variables, in order to
       // preserve the buggy behavior of
       // https://github.com/dart-lang/language/issues/1785.
-    } else {
+    } else if (initializerExpression != null) {
       expressionInfo = _getExpressionInfo(initializerExpression);
     }
     SsaNode<Type> newSsaNode = new SsaNode<Type>(
         expressionInfo is _TrivialExpressionInfo ? null : expressionInfo);
     _current = _current.write(
-        null, variable, variableKey, initializerType, newSsaNode, operations,
+        this, null, variable, variableKey, matchedType, newSsaNode, operations,
         promoteToTypeOfInterest: !isImplicitlyTyped && !isFinal);
-    if (isImplicitlyTyped && operations.isTypeParameterType(initializerType)) {
+    if (isImplicitlyTyped && operations.isTypeParameterType(matchedType)) {
       _current = _current
           .tryPromoteForTypeCheck(
-              this,
-              new ReferenceWithType<Type>(variableKey,
-                  promotedType(variable) ?? operations.variableType(variable)),
-              initializerType)
+              this, _variableReference(variable, variableKey), matchedType)
           .ifTrue;
     }
   }
@@ -3488,13 +3573,17 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   @override
   void isExpression_end(Expression isExpression, Expression subExpression,
       bool isNot, Type type) {
-    ReferenceWithType<Type>? subExpressionReference =
-        _getExpressionReference(subExpression);
-    if (subExpressionReference != null) {
-      ExpressionInfo<Type> expressionInfo =
-          _current.tryPromoteForTypeCheck(this, subExpressionReference, type);
-      _storeExpressionInfo(
-          isExpression, isNot ? expressionInfo.invert() : expressionInfo);
+    if (operations.isNever(type)) {
+      booleanLiteral(isExpression, isNot);
+    } else {
+      ReferenceWithType<Type>? subExpressionReference =
+          _getExpressionReference(subExpression);
+      if (subExpressionReference != null) {
+        ExpressionInfo<Type> expressionInfo =
+            _current.tryPromoteForTypeCheck(this, subExpressionReference, type);
+        _storeExpressionInfo(
+            isExpression, isNot ? expressionInfo.invert() : expressionInfo);
+      }
     }
   }
 
@@ -3601,13 +3690,15 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
 
   @override
   void nullAwareAccess_rightBegin(Expression? target, Type targetType) {
-    // ignore:unnecessary_null_comparison
-    assert(targetType != null);
     _current = _current.split();
     _stack.add(new _NullAwareAccessContext<Type>(_current));
     ReferenceWithType<Type>? targetReference = _getExpressionReference(target);
     if (targetReference != null) {
       _current = _current.tryMarkNonNullable(this, targetReference).ifTrue;
+    }
+    if (operations.classifyType(targetType) ==
+        TypeClassification.nullOrEquivalent) {
+      _current = _current.setUnreachable();
     }
   }
 
@@ -3649,13 +3740,29 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
       .variableInfo[promotionKeyStore.keyForVariable(variable)]?.ssaNode;
 
   @override
-  void switchStatement_beginCase(bool hasLabel, Node node) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+  void switchStatement_afterWhen(Expression when) {
+    ExpressionInfo<Type>? expressionInfo = _getExpressionInfo(when);
+    if (expressionInfo != null) {
+      _current = expressionInfo.ifTrue;
+    }
+  }
+
+  @override
+  void switchStatement_beginAlternatives() {
+    _current = _current.split();
+    _SwitchAlternativesContext<Type> context =
+        new _SwitchAlternativesContext<Type>(_current);
+    _stack.add(context);
+  }
+
+  @override
+  void switchStatement_beginCase(bool hasLabel, Statement? node) {
     _SimpleStatementContext<Type> context =
         _stack.last as _SimpleStatementContext<Type>;
     if (hasLabel) {
+      AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node!);
       _current =
-          context._previous.conservativeJoin(info.written, info.captured);
+          context._previous.conservativeJoin(this, info.written, info.captured);
     } else {
       _current = context._previous;
     }
@@ -3678,20 +3785,34 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   }
 
   @override
-  void switchStatement_expressionEnd(Statement switchStatement) {
+  void switchStatement_endAlternative() {
+    _SwitchAlternativesContext<Type> context =
+        _stack.last as _SwitchAlternativesContext<Type>;
+    context._combinedModel = _join(context._combinedModel, _current);
+    _current = context._previous;
+  }
+
+  @override
+  void switchStatement_endAlternatives() {
+    _SwitchAlternativesContext<Type> context =
+        _stack.removeLast() as _SwitchAlternativesContext<Type>;
+    _current = context._combinedModel!.unsplit();
+  }
+
+  @override
+  void switchStatement_expressionEnd(Statement? switchStatement) {
     _current = _current.split();
     _SimpleStatementContext<Type> context =
         new _SimpleStatementContext<Type>(_current.reachable.parent!, _current);
     _stack.add(context);
-    _statementToContext[switchStatement] = context;
+    if (switchStatement != null) {
+      _statementToContext[switchStatement] = context;
+    }
   }
 
   @override
   void thisOrSuper(Expression expression, Type staticType) {
-    _storeExpressionReference(
-        expression,
-        new ReferenceWithType<Type>(
-            promotionKeyStore.thisPromotionKey, staticType));
+    _storeExpressionReference(expression, _thisOrSuperReference(staticType));
   }
 
   @override
@@ -3716,7 +3837,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
 
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(body);
     FlowModel<Type> beforeCatch =
-        beforeBody.conservativeJoin(info.written, info.captured);
+        beforeBody.conservativeJoin(this, info.written, info.captured);
 
     context._beforeCatch = beforeCatch;
     context._afterBodyAndCatches = afterBody;
@@ -3771,7 +3892,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     _TryFinallyContext<Type> context = _stack.last as _TryFinallyContext<Type>;
     context._afterBodyAndCatches = _current;
     _current = _join(_current,
-        context._previous.conservativeJoin(info.written, info.captured));
+        context._previous.conservativeJoin(this, info.written, info.captured));
     context._beforeFinally = _current;
   }
 
@@ -3780,9 +3901,8 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     int variableKey = promotionKeyStore.keyForVariable(variable);
     VariableModel<Type> variableModel = _current._getInfo(variableKey);
     Type? promotedType = variableModel.promotedTypes?.last;
-    Type currentType = promotedType ?? operations.variableType(variable);
     _storeExpressionReference(
-        expression, new ReferenceWithType<Type>(variableKey, currentType));
+        expression, _variableReference(variable, variableKey));
     ExpressionInfo<Type>? expressionInfo = variableModel.ssaNode?.expressionInfo
         ?.rebaseForward(operations, _current);
     if (expressionInfo != null) {
@@ -3806,7 +3926,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   void whileStatement_conditionBegin(Node node) {
     _current = _current.split();
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _current = _current.conservativeJoin(info.written, info.captured);
+    _current = _current.conservativeJoin(this, info.written, info.captured);
   }
 
   @override
@@ -3841,9 +3961,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
       return () => {};
     }
     return _getNonPromotionReasons(
-        new ReferenceWithType<Type>(
-            promotionKeyStore.thisPromotionKey, staticType),
-        currentThisInfo);
+        _thisOrSuperReference(staticType), currentThisInfo);
   }
 
   @override
@@ -3856,6 +3974,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     SsaNode<Type> newSsaNode = new SsaNode<Type>(
         expressionInfo is _TrivialExpressionInfo ? null : expressionInfo);
     _current = _current.write(
+        this,
         new DemoteViaExplicitWrite<Variable>(variable, node),
         variable,
         variableKey,
@@ -3965,6 +4084,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   Type? _handleProperty(Expression? wholeExpression, Expression? target,
       String propertyName, Object? propertyMember, Type staticType) {
     int targetKey;
+    bool isPromotable = _promotableFields.contains(propertyMember);
     if (target == null) {
       targetKey = promotionKeyStore.thisPromotionKey;
     } else {
@@ -3972,14 +4092,25 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
           _getExpressionReference(target);
       if (targetReference == null) return null;
       targetKey = targetReference.promotionKey;
+      if (!targetReference.isPromotable && !targetReference.isThisOrSuper) {
+        isPromotable = false;
+      }
     }
     _PropertyReferenceWithType<Type> propertyReference =
         new _PropertyReferenceWithType<Type>(propertyName, propertyMember,
-            promotionKeyStore.getProperty(targetKey, propertyName), staticType);
+            promotionKeyStore.getProperty(targetKey, propertyName), staticType,
+            isPromotable: isPromotable);
     if (wholeExpression != null) {
       _storeExpressionReference(wholeExpression, propertyReference);
     }
-    if (!propertyReference.isPromotable(this)) {
+    if (!propertyReference.isPromotable) {
+      return null;
+    }
+    if (_current
+        .infoFor(promotionKeyStore.getRootVariableKey(targetKey))
+        .writeCaptured) {
+      // The variable that was used to reach this property has been write
+      // captured, so the property can't be promoted.
       return null;
     }
     Type? promotedType =
@@ -4014,6 +4145,17 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     _expressionWithReference = expression;
     _expressionReference = expressionReference;
   }
+
+  ReferenceWithType<Type> _thisOrSuperReference(Type staticType) =>
+      new ReferenceWithType<Type>(
+          promotionKeyStore.thisPromotionKey, staticType,
+          isPromotable: false, isThisOrSuper: true);
+
+  ReferenceWithType<Type> _variableReference(
+          Variable variable, int variableKey) =>
+      new ReferenceWithType<Type>(variableKey,
+          promotedType(variable) ?? operations.variableType(variable),
+          isPromotable: true, isThisOrSuper: false);
 }
 
 /// Base class for objects representing constructs in the Dart programming
@@ -4275,7 +4417,7 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
 
   @override
   void initialize(
-      Variable variable, Type initializerType, Expression initializerExpression,
+      Variable variable, Type matchedType, Expression? initializerExpression,
       {required bool isFinal,
       required bool isLate,
       required bool isImplicitlyTyped}) {}
@@ -4458,13 +4600,25 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
   }
 
   @override
-  void switchStatement_beginCase(bool hasLabel, Node node) {}
+  void switchStatement_afterWhen(Expression when) {}
+
+  @override
+  void switchStatement_beginAlternatives() {}
+
+  @override
+  void switchStatement_beginCase(bool hasLabel, Statement? node) {}
 
   @override
   void switchStatement_end(bool isExhaustive) {}
 
   @override
-  void switchStatement_expressionEnd(Statement switchStatement) {}
+  void switchStatement_endAlternative() {}
+
+  @override
+  void switchStatement_endAlternatives() {}
+
+  @override
+  void switchStatement_expressionEnd(Statement? switchStatement) {}
 
   @override
   void thisOrSuper(Expression expression, Type staticType) {}
@@ -4669,11 +4823,9 @@ class _PropertyReferenceWithType<Type extends Object>
   final Object? propertyMember;
 
   _PropertyReferenceWithType(
-      this.propertyName, this.propertyMember, super.promotionKey, super.type);
-
-  @override
-  bool isPromotable(FlowModelHelper<Type> helper) =>
-      helper.promotableFields.contains(propertyMember);
+      this.propertyName, this.propertyMember, super.promotionKey, super.type,
+      {required super.isPromotable})
+      : super(isThisOrSuper: false);
 
   @override
   String toString() =>
@@ -4710,6 +4862,14 @@ class _SimpleStatementContext<Type extends Object>
   String toString() => '_SimpleStatementContext(breakModel: $_breakModel, '
       'continueModel: $_continueModel, previous: $_previous, '
       'checkpoint: $_checkpoint)';
+}
+
+class _SwitchAlternativesContext<Type extends Object> extends _FlowContext {
+  final FlowModel<Type> _previous;
+
+  FlowModel<Type>? _combinedModel;
+
+  _SwitchAlternativesContext(this._previous);
 }
 
 /// Specialization of [ExpressionInfo] for the case where the information we

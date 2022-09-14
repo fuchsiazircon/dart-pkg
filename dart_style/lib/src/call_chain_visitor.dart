@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 
 import 'argument_list_visitor.dart';
+import 'ast_extensions.dart';
 import 'rule/argument.dart';
 import 'rule/rule.dart';
 import 'source_visitor.dart';
@@ -185,7 +186,7 @@ class CallChainVisitor {
 
     if (splitOnTarget) {
       if (_properties.length > 1) {
-        _propertyRule = PositionalRule(null, 0, 0);
+        _propertyRule = PositionalRule(null, argumentCount: _properties.length);
         _visitor.builder.startLazyRule(_propertyRule);
       } else {
         _enableRule(lazy: true);
@@ -201,7 +202,7 @@ class CallChainVisitor {
       _properties.single.write(this);
     } else if (_properties.length > 1) {
       if (!splitOnTarget) {
-        _propertyRule = PositionalRule(null, 0, 0);
+        _propertyRule = PositionalRule(null, argumentCount: _properties.length);
         _visitor.builder.startRule(_propertyRule);
       }
 
@@ -311,7 +312,7 @@ class CallChainVisitor {
     var argument = argumentList.arguments.last;
 
     // If the argument list has a trailing comma, treat it like a collection.
-    if (_visitor.hasCommaAfter(argument)) return false;
+    if (argument.hasCommaAfter) return false;
 
     if (argument is NamedExpression) {
       argument = argument.expression;
@@ -376,7 +377,7 @@ class CallChainVisitor {
 
     // If the properties split, force the calls to split too.
     var rule = Rule();
-    _propertyRule?.setNamedArgsRule(rule);
+    _propertyRule?.addNamedArgsConstraints(rule);
 
     if (lazy) {
       _visitor.builder.startLazyRule(rule);
@@ -534,7 +535,7 @@ Expression _unwrapTarget(Expression node, List<_Selector> calls) {
   // Don't include things that look like static method or constructor
   // calls in the call chain because that tends to split up named
   // constructors from their class.
-  if (SourceVisitor.looksLikeStaticCall(node)) return node;
+  if (node.looksLikeStaticCall) return node;
 
   // Selectors.
   if (node is MethodInvocation && node.target != null) {

@@ -50,6 +50,7 @@ import 'package:analyzer/src/dart/resolver/postfix_expression_resolver.dart';
 import 'package:analyzer/src/dart/resolver/prefix_expression_resolver.dart';
 import 'package:analyzer/src/dart/resolver/prefixed_identifier_resolver.dart';
 import 'package:analyzer/src/dart/resolver/property_element_resolver.dart';
+import 'package:analyzer/src/dart/resolver/record_literal_resolver.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/dart/resolver/simple_identifier_resolver.dart';
 import 'package:analyzer/src/dart/resolver/this_lookup.dart';
@@ -247,6 +248,9 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   late final PropertyElementResolver _propertyElementResolver =
       PropertyElementResolver(this);
+
+  late final RecordLiteralResolver _recordLiteralResolver =
+      RecordLiteralResolver(resolver: this);
 
   late final AnnotationResolver _annotationResolver = AnnotationResolver(this);
 
@@ -2112,7 +2116,12 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   @override
   void visitPrefixedIdentifier(covariant PrefixedIdentifierImpl node,
       {DartType? contextType}) {
-    _prefixedIdentifierResolver.resolve(node, contextType: contextType);
+    final rewrittenPropertyAccess =
+        _prefixedIdentifierResolver.resolve(node, contextType: contextType);
+    if (rewrittenPropertyAccess != null) {
+      rewrittenPropertyAccess.accept(this);
+      return;
+    }
     _insertImplicitCallReference(
         insertGenericFunctionInstantiation(node, contextType: contextType),
         contextType: contextType);
@@ -2151,6 +2160,8 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       type = element.returnType;
     } else if (result.functionTypeCallType != null) {
       type = result.functionTypeCallType!;
+    } else if (result.recordField != null) {
+      type = result.recordField!.type;
     } else {
       type = DynamicTypeImpl.instance;
     }
@@ -2173,6 +2184,45 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
     nullShortingTermination(node);
     _insertImplicitCallReference(replacement, contextType: contextType);
+  }
+
+  @override
+  void visitRecordLiteral(
+    covariant RecordLiteralImpl node, {
+    DartType? contextType,
+  }) {
+    checkUnreachableNode(node);
+    _recordLiteralResolver.resolve(node, contextType: contextType);
+  }
+
+  @override
+  void visitRecordTypeAnnotation(covariant RecordTypeAnnotationImpl node) {
+    // All RecordTypeAnnotation(s) are already resolved, so we don't resolve
+    // it here. But there might be types with Expression(s), such as default
+    // values for formal parameters of GenericFunctionType(s). These are
+    // invalid, but if they exist, they should be resolved.
+    node.visitChildren(this);
+  }
+
+  @override
+  void visitRecordTypeAnnotationNamedField(
+    RecordTypeAnnotationNamedField node,
+  ) {
+    node.visitChildren(this);
+  }
+
+  @override
+  void visitRecordTypeAnnotationNamedFields(
+    RecordTypeAnnotationNamedFields node,
+  ) {
+    node.visitChildren(this);
+  }
+
+  @override
+  void visitRecordTypeAnnotationPositionalField(
+    RecordTypeAnnotationPositionalField node,
+  ) {
+    node.visitChildren(this);
   }
 
   @override

@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'chunk.dart';
+import 'constants.dart';
 import 'dart_formatter.dart';
 import 'debug.dart' as debug;
 import 'line_writer.dart';
@@ -12,7 +13,6 @@ import 'nesting_level.dart';
 import 'rule/rule.dart';
 import 'source_code.dart';
 import 'style_fix.dart';
-import 'whitespace.dart';
 
 /// Matches if the last character of a string is an identifier character.
 final _trailingIdentifierChar = RegExp(r'[a-zA-Z0-9_]$');
@@ -45,13 +45,23 @@ class ChunkBuilder {
 
   final List<Chunk> _chunks;
 
-  /// The whitespace that should be written to [_chunks] before the next
-  ///  non-whitespace token.
+  /// The number of newlines that should be written before the next
+  /// non-whitespace token.
   ///
-  /// This ensures that changes to indentation and nesting also apply to the
-  /// most recent split, even if the visitor "creates" the split before changing
-  /// indentation or nesting.
-  Whitespace _pendingWhitespace = Whitespace.none;
+  /// This will always be 0, 1, or 2.
+  int _pendingNewlines = 0;
+
+  /// Whether a non-breaking space should be written before the next text.
+  bool _pendingSpace = false;
+
+  /// Whether the next chunk should use expression nesting.
+  bool _pendingNested = false;
+
+  /// Whether the next chunk should be flush left.
+  bool _pendingFlushLeft = false;
+
+  /// Whether the most recently written output was a comment.
+  bool _afterComment = false;
 
   /// The nested stack of rules that are currently in use.
   ///
@@ -85,24 +95,6 @@ class ChunkBuilder {
   /// A block argument's contents will nest at the last level in this stack.
   final _blockArgumentNesting = <NestingLevel>[];
 
-  /// The index of the "current" chunk being written.
-  ///
-  /// If the last chunk is still being appended to, this is its index.
-  /// Otherwise, it is the index of the next chunk which will be created.
-  int get _currentChunkIndex {
-    if (_chunks.isEmpty) return 0;
-    if (_chunks.last.canAddText) return _chunks.length - 1;
-    return _chunks.length;
-  }
-
-  /// Whether or not there was a leading comment that was flush left before any
-  /// other content was written.
-  ///
-  /// This is used when writing child blocks to make the parent chunk have the
-  /// right flush left value when a comment appears immediately inside the
-  /// block.
-  bool _firstFlushLeft = false;
-
   /// The number of calls to [preventSplit()] that have not been ended by a
   /// call to [endPreventSplit()].
   ///
@@ -113,17 +105,6 @@ class ChunkBuilder {
   ///
   /// When this is non-zero, splits are ignored.
   int _preventSplitNesting = 0;
-
-  /// Whether there is pending whitespace that depends on the number of
-  /// newlines in the source.
-  ///
-  /// This is used to avoid calculating the newlines between tokens unless
-  /// actually needed since doing so is slow when done between every single
-  /// token pair.
-  bool get needsToPreserveNewlines =>
-      _pendingWhitespace == Whitespace.oneOrTwoNewlines ||
-      _pendingWhitespace == Whitespace.splitOrTwoNewlines ||
-      _pendingWhitespace == Whitespace.splitOrNewline;
 
   /// The number of characters of code that can fit in a single line.
   int get pageWidth => _formatter.pageWidth;
@@ -155,45 +136,71 @@ class ChunkBuilder {
   ///
   /// If we didn't do this here, we'd have to call [nestExpression] after the
   /// first token of practically every grammar production.
-  void write(String string) {
-    _emitPendingWhitespace();
+  ///
+  /// If [mergeEmptySplits] is `true`, the default, then any pending split
+  /// information will be combined with a previously created split if no text
+  /// has been written since. This generally comes into play when text is
+  /// written after a comment. The comment may leave some pending split
+  /// information while [SourceVisitor] may have also created a split and we
+  /// want to combine those.
+  ///
+  /// It is only `false` when writing the contents of a multiline string. There,
+  /// we may *want* to have a series of empty chunks because those represent
+  /// empty lines in the multiline string.
+  void write(String string, {bool mergeEmptySplits = true}) {
+    _emitPendingWhitespace(mergeEmptySplits: mergeEmptySplits);
     _writeText(string);
 
     _lazyRules.forEach(_activateRule);
     _lazyRules.clear();
 
     _nesting.commitNesting();
+    _afterComment = false;
   }
 
-  /// Writes a [WhitespaceChunk] of [type].
-  void writeWhitespace(Whitespace type) {
-    _pendingWhitespace = type;
+  /// Writes one or two hard newlines.
+  ///
+  /// Doesn't immediately write them. That way line breaking is correctly
+  /// interleaved with any comments that appear before the next token.
+  ///
+  /// If [isDouble] is `true`, inserts an extra blank line. If [flushLeft] is
+  /// `true`, the next line will start at column 1 and ignore indentation and
+  /// nesting. If [nest] is `true` then the next line will use expression
+  /// nesting.
+  void writeNewline(
+      {bool isDouble = false, bool flushLeft = false, bool nest = false}) {
+    _pendingNewlines = isDouble ? 2 : 1;
+    _pendingFlushLeft = flushLeft;
+    _pendingNested = nest;
+  }
+
+  /// Writes a space before the subsequent non-whitespace text.
+  void writeSpace() {
+    _pendingSpace = true;
   }
 
   /// Write a split owned by the current innermost rule.
   ///
-  /// If [flushLeft] is `true`, then forces the next line to start at column
-  /// one regardless of any indentation or nesting.
-  ///
-  /// If [isDouble] is passed, forces the split to either be a single or double
-  /// newline. Otherwise, leaves it indeterminate.
-  ///
   /// If [nest] is `false`, ignores any current expression nesting. Otherwise,
   /// uses the current nesting level. If unsplit, it expands to a space if
   /// [space] is `true`.
-  Chunk split({bool? flushLeft, bool? isDouble, bool? nest, bool? space}) {
-    space ??= false;
-
+  Chunk split({bool nest = true, bool space = false}) {
     // If we are not allowed to split at all, don't. Returning null for the
     // chunk is safe since the rule that uses the chunk will itself get
     // discarded because no chunk references it.
     if (_preventSplitNesting > 0) {
-      if (space) _pendingWhitespace = Whitespace.space;
+      _pendingNewlines = 0;
+      _pendingNested = false;
+
+      if (space) _pendingSpace = true;
       return Chunk.dummy();
     }
 
-    return _writeSplit(_rules.last,
-        flushLeft: flushLeft, isDouble: isDouble, nest: nest, space: space);
+    // If a hard split after a comment is already pending, then prefer that over
+    // a soft split.
+    if (_pendingNewlines > 0) return Chunk.dummy();
+
+    return _writeSplit(isHard: false, nest: nest, space: space);
   }
 
   /// Outputs the series of [comments] and associated whitespace that appear
@@ -218,14 +225,13 @@ class ChunkBuilder {
     // Normally, a blank line is required after `library`, but since there is
     // one after the comment, we don't need one before it. This is mainly so
     // that commented out directives stick with their preceding group.
-    if (_pendingWhitespace == Whitespace.twoNewlines &&
-        comments.first.linesBefore < 2) {
+    if (_pendingNewlines == 2 && comments.first.linesBefore < 2) {
       if (linesBeforeToken > 1) {
-        _pendingWhitespace = Whitespace.newline;
+        writeNewline();
       } else {
         for (var i = 1; i < comments.length; i++) {
           if (comments[i].linesBefore > 1) {
-            _pendingWhitespace = Whitespace.newline;
+            writeNewline();
             break;
           }
         }
@@ -245,9 +251,9 @@ class ChunkBuilder {
     //
     // When that happens, we need to make sure to preserve the split at the end
     // of the first sequence of comments if there is one.
-    if (_pendingWhitespace == Whitespace.afterHardSplit) {
+    if (_afterComment && _pendingNewlines > 0) {
       comments.first.linesBefore = 1;
-      _pendingWhitespace = Whitespace.none;
+      _pendingNewlines = 0;
     }
 
     // Edge case: if the comments are completely inline (i.e. just a series of
@@ -263,44 +269,46 @@ class ChunkBuilder {
     //
     //     /* a */ /* b */ import 'a.dart';
     if (linesBeforeToken == 0 &&
-        _pendingWhitespace.minimumLines > comments.first.linesBefore &&
+        _pendingNewlines > comments.first.linesBefore &&
         comments.every((comment) => comment.type == CommentType.inlineBlock)) {
-      comments.first.linesBefore = _pendingWhitespace.minimumLines;
+      comments.first.linesBefore = _pendingNewlines;
     }
 
     // Write each comment and the whitespace between them.
     for (var i = 0; i < comments.length; i++) {
       var comment = comments[i];
 
-      preserveNewlines(comment.linesBefore);
-
-      // Don't emit a space because we'll handle it below. If we emit it here,
-      // we may get a trailing space if the comment needs a line before it.
-      if (_pendingWhitespace == Whitespace.space) {
-        _pendingWhitespace = Whitespace.none;
-      }
-      _emitPendingWhitespace();
-
       // See if the comment should follow text on the current line.
-      if (comment.linesBefore == 0 || comment.type == CommentType.inlineBlock) {
-        // If we're sitting on a split, move the comment before it to adhere it
-        // to the preceding text.
-        if (_shouldMoveCommentBeforeSplit(comment)) {
-          _chunks.last.allowText();
+      var chunk = _chunkForComment(comment, token);
+      if (chunk != null) {
+        // The comment follows other text, so decide if it gets a space before
+        // it.
+        _pendingSpace = _needsSpaceBeforeComment(comment, chunk);
+        if (_pendingSpace && chunk != _chunks.last) {
+          // We've already created a split after the comment, so if it doesn't
+          // split, it should get a space.
+          _chunks.last.updateSplit(space: true);
+        }
+      } else {
+        // Split before the comment if it starts a line.
+        if (_pendingNewlines == 0) {
+          if (comment.linesBefore > 0 &&
+              (_afterComment || comment.type != CommentType.inlineBlock)) {
+            writeNewline(
+                isDouble: _needsBlankLineBeforeComment(comment),
+                flushLeft: comment.flushLeft,
+                nest: true);
+          } else if (_chunks.isNotEmpty) {
+            _pendingSpace = _needsSpaceBeforeComment(comment, _chunks.last);
+          }
+        } else {
+          _pendingFlushLeft = comment.flushLeft;
         }
 
-        // The comment follows other text, so we need to decide if it gets a
-        // space before it or not.
-        if (_needsSpaceBeforeComment(comment)) _writeText(' ');
-      } else {
-        // The comment is not inline, so start a new line.
-        _writeHardSplit(
-            flushLeft: comment.flushLeft,
-            isDouble: comment.linesBefore > 1,
-            nest: true);
+        _emitPendingWhitespace(isDouble: _needsBlankLineBeforeComment(comment));
       }
 
-      _writeCommentText(comment);
+      _writeCommentText(comment, chunk);
 
       if (comment.selectionStart != null) {
         startSelectionFromEnd(comment.text.length - comment.selectionStart!);
@@ -329,31 +337,31 @@ class ChunkBuilder {
         }
       }
 
-      if (linesAfter > 0) _writeHardSplit(isDouble: linesAfter > 1, nest: true);
+      if (linesAfter > 0) {
+        writeNewline(
+            isDouble: _pendingNewlines == 2 || linesAfter > 1, nest: true);
+      }
     }
 
     // If the comment has text following it (aside from a grouping character),
     // it needs a trailing space.
-    if (_needsSpaceAfterLastComment(comments, token)) {
-      _pendingWhitespace = Whitespace.space;
-    }
-
-    preserveNewlines(linesBeforeToken);
+    _pendingSpace = _needsSpaceAfterComment(comments.last, token);
+    _afterComment = true;
   }
 
   /// Writes the text of [comment].
   ///
   /// If it's a JavaDoc comment that should be fixed to use `///`, fixes it.
-  void _writeCommentText(SourceComment comment) {
+  void _writeCommentText(SourceComment comment, [Chunk? chunk]) {
     if (!_formatter.fixes.contains(StyleFix.docComments)) {
-      _writeText(comment.text);
+      _writeText(comment.text, chunk);
       return;
     }
 
     // See if it's a JavaDoc comment.
     var match = _javaDocComment.firstMatch(comment.text);
     if (match == null) {
-      _writeText(comment.text);
+      _writeText(comment.text, chunk);
       return;
     }
 
@@ -389,51 +397,15 @@ class ChunkBuilder {
     if (lines.isEmpty) lines.add('');
 
     for (var line in lines) {
-      _writeText('///');
+      _writeText('///', chunk);
       if (line.isNotEmpty) {
         // Discard any indentation shared by all lines.
         line = line.substring(leastIndentation);
-        _writeText(' $line');
+        _writeText(' $line', chunk);
       }
-      _pendingWhitespace = Whitespace.newline;
+
+      writeNewline();
       _emitPendingWhitespace();
-    }
-  }
-
-  /// If the current pending whitespace allows some source discretion, pins
-  /// that down given that the source contains [numLines] newlines at that
-  /// point.
-  void preserveNewlines(int numLines) {
-    // If we didn't know how many newlines the user authored between the last
-    // token and this one, now we do.
-    switch (_pendingWhitespace) {
-      case Whitespace.splitOrNewline:
-        if (numLines > 0) {
-          _pendingWhitespace = Whitespace.nestedNewline;
-        } else {
-          _pendingWhitespace = Whitespace.none;
-          split(space: true);
-        }
-        break;
-
-      case Whitespace.splitOrTwoNewlines:
-        if (numLines > 1) {
-          _pendingWhitespace = Whitespace.twoNewlines;
-        } else {
-          _pendingWhitespace = Whitespace.none;
-          split(space: true);
-        }
-        break;
-
-      case Whitespace.oneOrTwoNewlines:
-        if (numLines > 1) {
-          _pendingWhitespace = Whitespace.twoNewlines;
-        } else {
-          _pendingWhitespace = Whitespace.newline;
-        }
-        break;
-      default:
-        break;
     }
   }
 
@@ -453,7 +425,7 @@ class ChunkBuilder {
   ///
   /// Each call to this needs a later matching call to [endSpan].
   void startSpan([int cost = Cost.normal]) {
-    _openSpans.add(OpenSpan(_currentChunkIndex, cost));
+    _openSpans.add(OpenSpan(_chunks.length, cost));
   }
 
   /// Ends the innermost span.
@@ -461,14 +433,14 @@ class ChunkBuilder {
     var openSpan = _openSpans.removeLast();
 
     // A span that just covers a single chunk can't be split anyway.
-    var end = _currentChunkIndex;
+    var end = _chunks.length;
     if (openSpan.start == end) return;
 
     // Add the span to every chunk that can split it.
     var span = Span(openSpan.cost);
     for (var i = openSpan.start; i < end; i++) {
       var chunk = _chunks[i];
-      if (!chunk.rule!.isHardened) chunk.spans.add(span);
+      if (!chunk.rule.isHardened) chunk.spans.add(span);
     }
   }
 
@@ -490,7 +462,7 @@ class ChunkBuilder {
     // See if any of the rules that contain this one care if it splits.
     for (var outer in _rules) {
       if (!outer.splitsOnInnerRules) continue;
-      rule.imply(outer);
+      rule.constrainWhenSplit(outer);
     }
     _rules.add(rule);
   }
@@ -574,7 +546,14 @@ class ChunkBuilder {
   /// of text containing the selection has been output.
   void endSelectionFromEnd(int fromEnd) {
     assert(_chunks.isNotEmpty);
-    _chunks.last.endSelectionFromEnd(fromEnd);
+
+    // If the selection marker is right on a split, then put it before the
+    // newline.
+    if (_chunks.last.text.isNotEmpty) {
+      _chunks.last.endSelectionFromEnd(fromEnd);
+    } else {
+      _chunks[_chunks.length - 2].endSelectionFromEnd(fromEnd);
+    }
   }
 
   /// Captures the current nesting level as marking where subsequent block
@@ -588,17 +567,30 @@ class ChunkBuilder {
     _blockArgumentNesting.removeLast();
   }
 
-  /// Starts a new block as a child of the current chunk.
+  /// Starts a new block chunk and returns the [ChunkBuilder] for it.
   ///
-  /// Nested blocks are handled using their own independent [LineWriter]. If
-  /// [indent] is `false` then the first line of the block will not get a level
-  /// of leading indentation. Otherwise it does.
-  ChunkBuilder startBlock(Chunk? argumentChunk, {bool indent = true}) {
-    var chunk = _chunks.last;
-    chunk.makeBlock(argumentChunk, indent: indent);
+  /// Nested blocks are handled using their own independent [LineWriter].
+  ChunkBuilder startBlock(
+      {Chunk? argumentChunk, bool indent = true, bool space = false}) {
+    // Start a block chunk for the block. It will contain the chunks for the
+    // contents of the block, and its own text will be the closing block
+    // delimiter.
+    var chunk = BlockChunk(argumentChunk, _rules.last, _nesting.indentation,
+        _blockArgumentNesting.last,
+        space: space, flushLeft: _pendingFlushLeft);
+    _chunks.add(chunk);
+    _pendingFlushLeft = false;
 
-    var builder = ChunkBuilder._(this, _formatter, _source, chunk.block.chunks);
+    var builder = ChunkBuilder._(this, _formatter, _source, chunk.children);
+
     if (indent) builder.indent();
+
+    // Create a hard split for the contents. The rule on the parent BlockChunk
+    // determines whether the body is split or not. This hard rule is only when
+    // the block's contents are split.
+    var rule = Rule.hard();
+    builder.startRule(rule);
+    builder.split(nest: false, space: space);
 
     return builder;
   }
@@ -607,13 +599,16 @@ class ChunkBuilder {
   ///
   /// Forces the chunk that owns the block to split if it can tell that the
   /// block contents will always split. It does that by looking for hard splits
-  /// in the block. If [ignoredSplit] is given, that rule will be ignored
-  /// when determining if a block contains a hard split. If [forceSplit] is
-  /// `true`, the block is considered to always split.
+  /// in the block that aren't for top level elements in the block. If
+  /// [forceSplit] is `true`, the block always splits.
   ///
   /// Returns the previous writer for the surrounding block.
-  ChunkBuilder endBlock(Rule? ignoredSplit, {required bool forceSplit}) {
+  ChunkBuilder endBlock({bool forceSplit = true}) {
     _divideChunks();
+
+    // If the last chunk ends with a comment that wants a newline after it,
+    // then force the block contents to split.
+    forceSplit |= _pendingNested;
 
     // If we don't already know if the block is going to split, see if it
     // contains any hard splits or is longer than a page.
@@ -626,32 +621,21 @@ class ChunkBuilder {
           break;
         }
 
-        if (chunk.rule != null &&
-            chunk.rule!.isHardened &&
-            chunk.rule != ignoredSplit) {
+        // If there are any hardened splits in the chunks (aside from ones
+        // using the initial hard rule created by [startBlock()] which are for
+        // the top level elements in the block), then force the block to split.
+        if (chunk.rule.isHardened && chunk.rule != _rules.first) {
           forceSplit = true;
           break;
         }
       }
     }
 
-    _parent!._endChildBlock(
-        firstFlushLeft: _firstFlushLeft, forceSplit: forceSplit);
-    return _parent!;
-  }
-
-  /// Finishes off the last chunk in a child block of this parent.
-  void _endChildBlock({bool? firstFlushLeft, required bool forceSplit}) {
     // If there is a hard newline within the block, force the surrounding rule
     // for it so that we apply that constraint.
-    if (forceSplit) forceRules();
-
-    // Write the split for the block contents themselves.
-    var chunk = _chunks.last;
-    chunk.applySplit(rule, _nesting.indentation, _blockArgumentNesting.last,
-        flushLeft: firstFlushLeft);
-
-    if (chunk.rule!.isHardened) _handleHardSplit();
+    var parent = _parent!;
+    if (forceSplit) parent.forceRules();
+    return parent;
   }
 
   /// Finishes writing and returns a [SourceCode] containing the final output
@@ -659,7 +643,6 @@ class ChunkBuilder {
   SourceCode end() {
     assert(_rules.isEmpty);
 
-    _writeHardSplit();
     _divideChunks();
 
     if (debug.traceChunkBuilder) {
@@ -669,8 +652,8 @@ class ChunkBuilder {
     }
 
     var writer = LineWriter(_formatter, _chunks);
-    var result = writer.writeLines(_formatter.indent,
-        isCompilationUnit: _source.isCompilationUnit);
+    var result =
+        writer.writeLines(isCompilationUnit: _source.isCompilationUnit);
 
     int? selectionStart;
     int? selectionLength;
@@ -706,66 +689,60 @@ class ChunkBuilder {
   ///
   /// This should only be called after source lines have been preserved to turn
   /// any ambiguous whitespace into a concrete choice.
-  void _emitPendingWhitespace() {
-    // Output any pending whitespace first now that we know it won't be
-    // trailing.
-    switch (_pendingWhitespace) {
-      case Whitespace.space:
-        _writeText(' ');
-        break;
+  void _emitPendingWhitespace(
+      {bool isDouble = false, bool mergeEmptySplits = true}) {
+    if (_pendingNewlines == 0) return;
 
-      case Whitespace.newline:
-        _writeHardSplit();
-        break;
-
-      case Whitespace.nestedNewline:
-        _writeHardSplit(nest: true);
-        break;
-
-      case Whitespace.newlineFlushLeft:
-        _writeHardSplit(flushLeft: true, nest: true);
-        break;
-
-      case Whitespace.twoNewlines:
-        _writeHardSplit(isDouble: true);
-        break;
-
-      case Whitespace.splitOrNewline:
-      case Whitespace.splitOrTwoNewlines:
-      case Whitespace.oneOrTwoNewlines:
-        // We should have pinned these down before getting here.
-        assert(false);
-        break;
-      default:
-        break;
-    }
-
-    _pendingWhitespace = Whitespace.none;
+    if (_pendingNewlines == 2) isDouble = true;
+    _writeSplit(
+        isDouble: isDouble,
+        nest: _pendingNested,
+        mergeEmptySplits: mergeEmptySplits);
   }
 
-  /// Returns `true` if the last chunk is a split that should be moved after the
-  /// comment that is about to be written.
-  bool _shouldMoveCommentBeforeSplit(SourceComment comment) {
+  /// Tries to find an existing chunk to append [comment] to.
+  ///
+  /// If [comment] should be appending to an existing line (in other words,
+  /// should be moved before a split), then this returns that [Chunk].
+  /// Otherwise, returns `null`.
+  Chunk? _chunkForComment(SourceComment comment, String token) {
     // Not if there is nothing before it.
-    if (_chunks.isEmpty) return false;
+    if (_chunks.isEmpty) return null;
 
     // Don't move a comment to a preceding line.
-    if (comment.linesBefore != 0) return false;
+    if (comment.linesBefore != 0) return null;
 
     // Multi-line comments are always pushed to the next line.
-    if (comment.type == CommentType.doc) return false;
-    if (comment.type == CommentType.block) return false;
+    if (comment.type == CommentType.doc) return null;
+    if (comment.type == CommentType.block) return null;
 
-    var text = _chunks.last.text;
+    var chunk = _chunks.last;
+
+    // We may have started a split for a new chunk but not written any text yet.
+    // In that case, the comment may get written to the previous chunk. Keep a
+    // generic method comment before '(' with the '(', so don't move it before
+    // the split.
+    if (chunk.text.isEmpty &&
+        _chunks.length > 1 &&
+        (!_isGenericMethodComment(comment) || token != '(')) {
+      chunk = _chunks[_chunks.length - 2];
+    }
 
     // A block comment following a comma probably refers to the following item.
+    var text = chunk.text;
     if (text.endsWith(',') && comment.type == CommentType.inlineBlock) {
-      return false;
+      return null;
     }
 
     // If the text before the split is an open grouping character, it looks
     // better to keep it with the elements than with the bracket itself.
-    return !text.endsWith('(') && !text.endsWith('[') && !text.endsWith('{');
+    if (text.endsWith('(') ||
+        text.endsWith('[') ||
+        (text.endsWith('{') && !text.endsWith('\${'))) {
+      return null;
+    }
+
+    return chunk;
   }
 
   /// Returns `true` if [comment] appears to be a magic generic method comment.
@@ -789,18 +766,15 @@ class ChunkBuilder {
   /// *   The comment is a block comment immediately following a grouping
   ///     character (`(`, `[`, or `{`). This is to allow `foo(/* comment */)`,
   ///     et. al.
-  bool _needsSpaceBeforeComment(SourceComment comment) {
-    // Not at the start of the file.
-    if (_chunks.isEmpty) return false;
-
-    // Not at the start of a line.
-    if (!_chunks.last.canAddText) return false;
+  bool _needsSpaceBeforeComment(SourceComment comment, Chunk chunk) {
+    // Not at the beginning of a line.
+    var text = chunk.text;
+    if (text.isEmpty) return false;
 
     // Always put a space before line comments.
     if (comment.type == CommentType.line) return true;
 
     // Magic generic method comments like "Foo/*<T>*/" don't get spaces.
-    var text = _chunks.last.text;
     if (_isGenericMethodComment(comment) &&
         _trailingIdentifierChar.hasMatch(text)) {
       return false;
@@ -812,15 +786,14 @@ class ChunkBuilder {
 
   /// Returns `true` if a space should be output after the last comment which
   /// was just written and the token that will be written.
-  bool _needsSpaceAfterLastComment(List<SourceComment> comments, String token) {
-    // Not if there are no comments.
-    if (comments.isEmpty) return false;
-
+  bool _needsSpaceAfterComment(SourceComment comment, String token) {
     // Not at the beginning of a line.
-    if (!_chunks.last.canAddText) return false;
+    if (_chunks.last.text.isEmpty) return false;
+
+    if (_pendingNewlines > 0) return false;
 
     // Magic generic method comments like "Foo/*<T>*/" don't get spaces.
-    if (_isGenericMethodComment(comments.last) && token == '(') {
+    if (_isGenericMethodComment(comment) && token == '(') {
       return false;
     }
 
@@ -834,63 +807,103 @@ class ChunkBuilder {
         token != '';
   }
 
-  /// Appends a hard split with the current indentation and nesting (the latter
-  /// only if [nest] is `true`).
-  ///
-  /// If [double] is `true` or `false`, forces a single or double line to be
-  /// output. Otherwise, it is left indeterminate.
-  ///
-  /// If [flushLeft] is `true`, then the split will always cause the next line
-  /// to be at column zero. Otherwise, it uses the normal indentation and
-  /// nesting behavior.
-  void _writeHardSplit({bool? isDouble, bool? flushLeft, bool nest = false}) {
-    // A hard split overrides any other whitespace.
-    _pendingWhitespace = Whitespace.afterHardSplit;
-    _writeSplit(Rule.hard(),
-        flushLeft: flushLeft, isDouble: isDouble, nest: nest);
+  bool _needsBlankLineBeforeComment(SourceComment comment) {
+    // Only if the source code has a blank line.
+    if (comment.linesBefore < 2) return false;
+
+    // Don't allow blank lines at the beginning of a block.
+    if (_chunks.isEmpty) return false;
+
+    // Don't allow blank lines at the beginning of a child block.
+    var text = _chunks.last.text;
+    if (text.endsWith('{') || text.endsWith('[')) return false;
+
+    return true;
   }
 
-  /// Ends the current chunk (if any) with the given split information.
+  /// Starts a new chunk with the given split information.
   ///
   /// Returns the chunk.
-  Chunk _writeSplit(Rule rule,
-      {bool? flushLeft, bool? isDouble, bool? nest, bool? space}) {
-    nest ??= true;
-    space ??= false;
+  Chunk _writeSplit(
+      {bool isHard = true,
+      bool isDouble = false,
+      required bool nest,
+      bool space = false,
+      bool mergeEmptySplits = true}) {
+    Chunk chunk;
+    // If we've already just created a split (i.e. we have a new chunk but it's
+    // still empty) then update that split with the new information. This avoids
+    // duplicate splits when line comments occur in places where SourceVisitor
+    // also inserts splits.
+    if (mergeEmptySplits && _chunks.isNotEmpty && _chunks.last.text.isEmpty) {
+      chunk = _chunks.last;
 
-    if (_chunks.isEmpty) {
-      if (flushLeft != null) _firstFlushLeft = flushLeft;
-      return Chunk.dummy();
+      // Don't allow a blank newline at the top of a block.
+      if (isDouble) {
+        if (_chunks.length > 1 &&
+            _chunks[_chunks.length - 2].text.endsWith('{')) {
+          isDouble = false;
+        }
+      }
+
+      // Must split before it so that there is a newline after the line comment.
+      chunk.rule.harden();
+
+      chunk.updateSplit(flushLeft: _pendingFlushLeft, isDouble: isDouble);
+    } else {
+      chunk = _startChunk(nest ? _nesting.nesting : NestingLevel(),
+          isHard: isHard, isDouble: isDouble, space: space);
     }
 
-    _chunks.last.applySplit(
-        rule, _nesting.indentation, nest ? _nesting.nesting : NestingLevel(),
-        flushLeft: flushLeft, isDouble: isDouble, space: space);
+    _pendingNewlines = 0;
+    _pendingNested = false;
 
-    if (_chunks.last.rule!.isHardened) _handleHardSplit();
-    return _chunks.last;
+    if (chunk.rule.isHardened) _handleHardSplit();
+    return chunk;
   }
 
   /// Writes [text] to either the current chunk or a new one if the current
   /// chunk is complete.
-  void _writeText(String text) {
-    if (_chunks.isNotEmpty && _chunks.last.canAddText) {
-      _chunks.last.appendText(text);
-    } else {
-      _chunks.add(Chunk(text));
+  void _writeText(String text, [Chunk? chunk]) {
+    if (chunk == null) {
+      if (_chunks.isEmpty) {
+        _startChunk(NestingLevel(), isHard: true);
+      }
+
+      chunk = _chunks.last;
     }
+
+    if (_pendingSpace && chunk.text.isNotEmpty) chunk.appendText(' ');
+    _pendingSpace = false;
+
+    chunk.appendText(text);
+  }
+
+  Chunk _startChunk(NestingLevel nesting,
+      {required bool isHard, bool isDouble = false, bool space = false}) {
+    var rule = isHard ? Rule.hard() : _rules.last;
+
+    var chunk = Chunk(rule, _nesting.indentation, nesting,
+        space: space, flushLeft: _pendingFlushLeft, isDouble: isDouble);
+    _chunks.add(chunk);
+
+    _pendingFlushLeft = false;
+    return chunk;
   }
 
   /// Returns true if we can divide the chunks at [index] and line split the
   /// ones before and after that separately.
   bool _canDivideAt(int i) {
-    // Don't divide after the last chunk.
-    if (i == _chunks.length - 1) return false;
+    // Don't divide at the first chunk.
+    if (i == 0) return false;
 
     var chunk = _chunks[i];
-    if (!chunk.rule!.isHardened) return false;
-    if (chunk.nesting!.isNested) return false;
-    if (chunk.isBlock) return false;
+    if (!chunk.rule.isHardened) return false;
+    if (chunk.nesting.isNested) return false;
+
+    // If the chunk is the ending delimiter of a block, then don't separate it
+    // and its children from the preceding beginning of the block.
+    if (_chunks[i] is BlockChunk) return false;
 
     return true;
   }
@@ -954,7 +967,7 @@ class ChunkBuilder {
     // Discard spans in hardened chunks since we know for certain they will
     // split anyway.
     for (var chunk in _chunks) {
-      if (chunk.rule != null && chunk.rule!.isHardened) {
+      if (chunk.rule.isHardened) {
         chunk.spans.clear();
       }
     }

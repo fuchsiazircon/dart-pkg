@@ -2196,15 +2196,6 @@ class CommentImpl extends AstNodeImpl implements Comment {
     );
   }
 
-  /// Create a documentation comment consisting of the given [tokens].
-  static CommentImpl createDocumentationComment(List<Token> tokens) {
-    return CommentImpl(
-      tokens: tokens,
-      type: CommentType.DOCUMENTATION,
-      references: const <CommentReference>[],
-    );
-  }
-
   /// Create a documentation comment consisting of the given [tokens] and having
   /// the given [references] embedded within it.
   static CommentImpl createDocumentationCommentWithReferences(
@@ -4062,7 +4053,9 @@ class ExportDirectiveImpl extends NamespaceDirectiveImpl
   }
 
   @override
-  LibraryExportElement? get element2 => super.element2 as LibraryExportElement?;
+  LibraryExportElementImpl? get element2 {
+    return super.element2 as LibraryExportElementImpl?;
+  }
 
   @override
   Token get firstTokenAfterCommentAndMetadata => exportKeyword;
@@ -4215,7 +4208,8 @@ abstract class ExpressionImpl extends AstNodeImpl
         child is MapLiteralEntry ||
         child is SpreadElement ||
         child is IfElement ||
-        child is ForElement) {
+        child is ForElement ||
+        child is RecordLiteral) {
       var parent = child.parent;
       if (parent is ConstantContextForExpressionImpl) {
         return true;
@@ -9642,6 +9636,231 @@ class PropertyAccessImpl extends CommentReferableExpressionImpl
   @override
   bool _extendsNullShorting(Expression descendant) =>
       identical(descendant, _target);
+}
+
+class RecordLiteralImpl extends LiteralImpl implements RecordLiteral {
+  @override
+  Token? constKeyword;
+
+  @override
+  Token leftParenthesis;
+
+  /// The syntactic elements used to compute the fields of the record.
+  final NodeListImpl<Expression> _fields = NodeListImpl._();
+
+  @override
+  Token rightParenthesis;
+
+  /// Initialize a newly created record literal.
+  RecordLiteralImpl(
+      {required this.constKeyword,
+      required this.leftParenthesis,
+      required List<Expression> fields,
+      required this.rightParenthesis}) {
+    _fields._initialize(this, fields);
+  }
+
+  @override
+  Token get beginToken => constKeyword ?? leftParenthesis;
+
+  @override
+  Token get endToken => rightParenthesis;
+
+  @override
+  NodeList<Expression> get fields => _fields;
+
+  @override
+  bool get isConst => constKeyword != null || inConstantContext;
+
+  @override
+  // TODO(paulberry): add commas.
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('constKeyword', constKeyword)
+    ..addToken('leftParenthesis', leftParenthesis)
+    ..addNodeList('fields', fields)
+    ..addToken('rightParenthesis', rightParenthesis);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitRecordLiteral(this);
+
+  @override
+  void resolveExpression(ResolverVisitor resolver, DartType? contextType) {
+    resolver.visitRecordLiteral(this, contextType: contextType);
+  }
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    _fields.accept(visitor);
+  }
+}
+
+abstract class RecordTypeAnnotationFieldImpl extends AstNodeImpl
+    implements RecordTypeAnnotationField {
+  @override
+  final NodeListImpl<Annotation> metadata = NodeListImpl._();
+
+  @override
+  final TypeAnnotationImpl type;
+
+  RecordTypeAnnotationFieldImpl({
+    required List<Annotation>? metadata,
+    required this.type,
+  }) {
+    this.metadata._initialize(this, metadata);
+    _becomeParentOf(type);
+  }
+
+  @override
+  Token get beginToken => metadata.beginToken ?? type.beginToken;
+
+  @override
+  Token get endToken => name ?? type.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNodeList('metadata', metadata)
+    ..addNode('type', type)
+    ..addToken('name', name);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    metadata.accept(visitor);
+    type.accept(visitor);
+  }
+}
+
+class RecordTypeAnnotationImpl extends TypeAnnotationImpl
+    implements RecordTypeAnnotation {
+  @override
+  Token leftParenthesis;
+
+  @override
+  final NodeListImpl<RecordTypeAnnotationPositionalField> positionalFields =
+      NodeListImpl._();
+
+  @override
+  final RecordTypeAnnotationNamedFieldsImpl? namedFields;
+
+  @override
+  Token rightParenthesis;
+
+  @override
+  final Token? question;
+
+  @override
+  DartType? type;
+
+  RecordTypeAnnotationImpl({
+    required this.leftParenthesis,
+    required List<RecordTypeAnnotationPositionalField> positionalFields,
+    required this.namedFields,
+    required this.rightParenthesis,
+    required this.question,
+  }) {
+    this.positionalFields._initialize(this, positionalFields);
+  }
+
+  @override
+  Token get beginToken => leftParenthesis;
+
+  @override
+  Token get endToken => rightParenthesis;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('leftParenthesis', leftParenthesis)
+    ..addNodeList('positionalFields', positionalFields)
+    ..addNode('namedFields', namedFields)
+    ..addToken('rightParenthesis', rightParenthesis)
+    ..addToken('question', question);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    return visitor.visitRecordTypeAnnotation(this);
+  }
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    positionalFields.accept(visitor);
+    namedFields?.accept(visitor);
+  }
+}
+
+class RecordTypeAnnotationNamedFieldImpl extends RecordTypeAnnotationFieldImpl
+    implements RecordTypeAnnotationNamedField {
+  @override
+  final Token name;
+
+  RecordTypeAnnotationNamedFieldImpl({
+    required super.metadata,
+    required super.type,
+    required this.name,
+  });
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    return visitor.visitRecordTypeAnnotationNamedField(this);
+  }
+}
+
+class RecordTypeAnnotationNamedFieldsImpl extends AstNodeImpl
+    implements RecordTypeAnnotationNamedFields {
+  @override
+  final Token leftBracket;
+
+  @override
+  final NodeListImpl<RecordTypeAnnotationNamedField> fields = NodeListImpl._();
+
+  @override
+  final Token rightBracket;
+
+  RecordTypeAnnotationNamedFieldsImpl({
+    required this.leftBracket,
+    required List<RecordTypeAnnotationNamedField> fields,
+    required this.rightBracket,
+  }) {
+    this.fields._initialize(this, fields);
+  }
+
+  @override
+  Token get beginToken => leftBracket;
+
+  @override
+  Token get endToken => rightBracket;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('leftBracket', leftBracket)
+    ..addNodeList('fields', fields)
+    ..addToken('rightBracket', rightBracket);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    return visitor.visitRecordTypeAnnotationNamedFields(this);
+  }
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    fields.accept(visitor);
+  }
+}
+
+class RecordTypeAnnotationPositionalFieldImpl
+    extends RecordTypeAnnotationFieldImpl
+    implements RecordTypeAnnotationPositionalField {
+  @override
+  final Token? name;
+
+  RecordTypeAnnotationPositionalFieldImpl({
+    required super.metadata,
+    required super.type,
+    required this.name,
+  });
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    return visitor.visitRecordTypeAnnotationPositionalField(this);
+  }
 }
 
 /// The invocation of a constructor in the same class from within a

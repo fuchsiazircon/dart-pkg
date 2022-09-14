@@ -19,6 +19,7 @@ import 'package:analyzer/src/dart/element/scope.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/ast_rewrite.dart';
 import 'package:analyzer/src/dart/resolver/named_type_resolver.dart';
+import 'package:analyzer/src/dart/resolver/record_type_annotation_resolver.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/error/codes.dart';
 import 'package:analyzer/src/generated/element_walker.dart';
@@ -64,6 +65,7 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
   final ErrorReporter _errorReporter;
   final AstRewriter _astRewriter;
   final NamedTypeResolver _namedTypeResolver;
+  final RecordTypeAnnotationResolver _recordTypeResolver;
 
   /// This index is incremented every time we visit a [LibraryDirective].
   /// There is just one [LibraryElement], so we can support only one node.
@@ -110,6 +112,11 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
       errorReporter,
     );
 
+    final recordTypeResolver = RecordTypeAnnotationResolver(
+      typeProvider: typeProvider,
+      errorReporter: errorReporter,
+    );
+
     return ResolutionVisitor._(
       libraryElement,
       typeProvider,
@@ -118,6 +125,7 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
       errorReporter,
       AstRewriter(errorReporter, typeProvider),
       namedTypeResolver,
+      recordTypeResolver,
       nameScope,
       elementWalker,
       ElementHolder(unitElement),
@@ -132,6 +140,7 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
     this._errorReporter,
     this._astRewriter,
     this._namedTypeResolver,
+    this._recordTypeResolver,
     this._nameScope,
     this._elementWalker,
     this._elementHolder,
@@ -965,6 +974,12 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
     }
 
     super.visitPropertyAccess(node);
+  }
+
+  @override
+  void visitRecordTypeAnnotation(covariant RecordTypeAnnotationImpl node) {
+    node.visitChildren(this);
+    _recordTypeResolver.resolve(node);
   }
 
   @override

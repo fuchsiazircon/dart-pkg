@@ -86,6 +86,7 @@ class Tag {
   static const int PrefixExpression = 79;
   static const int PrefixedIdentifier = 32;
   static const int PropertyAccess = 62;
+  static const int RecordLiteral = 105;
   static const int RedirectingConstructorInvocation = 54;
   static const int SetOrMapLiteral = 65;
   static const int ShowCombinator = 33;
@@ -125,8 +126,9 @@ class Tag {
   static const int InterfaceType_noTypeArguments_none = 7;
   static const int InterfaceType_noTypeArguments_question = 8;
   static const int InterfaceType_noTypeArguments_star = 9;
-  static const int TypeParameterType = 10;
-  static const int VoidType = 11;
+  static const int RecordType = 10;
+  static const int TypeParameterType = 11;
+  static const int VoidType = 12;
 }
 
 enum TypeParameterVarianceTag {

@@ -2754,6 +2754,113 @@ Message _withArgumentsDuplicatedParameterNameCause(String name) {
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateDuplicatedRecordLiteralFieldName = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Duplicated record literal field name '#name'.""",
+    correctionMessageTemplate:
+        r"""Try renaming or removing one of the named record literal fields.""",
+    withArguments: _withArgumentsDuplicatedRecordLiteralFieldName);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeDuplicatedRecordLiteralFieldName =
+    const Code<Message Function(String name)>(
+  "DuplicatedRecordLiteralFieldName",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsDuplicatedRecordLiteralFieldName(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeDuplicatedRecordLiteralFieldName,
+      problemMessage: """Duplicated record literal field name '${name}'.""",
+      correctionMessage:
+          """Try renaming or removing one of the named record literal fields.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<Message Function(String name)>
+    templateDuplicatedRecordLiteralFieldNameContext =
+    const Template<Message Function(String name)>(
+        problemMessageTemplate:
+            r"""This is the existing record literal field named '#name'.""",
+        withArguments: _withArgumentsDuplicatedRecordLiteralFieldNameContext);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)>
+    codeDuplicatedRecordLiteralFieldNameContext =
+    const Code<Message Function(String name)>(
+        "DuplicatedRecordLiteralFieldNameContext",
+        severity: Severity.context);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsDuplicatedRecordLiteralFieldNameContext(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeDuplicatedRecordLiteralFieldNameContext,
+      problemMessage:
+          """This is the existing record literal field named '${name}'.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateDuplicatedRecordTypeFieldName = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate: r"""Duplicated record type field name '#name'.""",
+    correctionMessageTemplate:
+        r"""Try renaming or removing one of the named record type fields.""",
+    withArguments: _withArgumentsDuplicatedRecordTypeFieldName);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeDuplicatedRecordTypeFieldName =
+    const Code<Message Function(String name)>(
+  "DuplicatedRecordTypeFieldName",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsDuplicatedRecordTypeFieldName(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeDuplicatedRecordTypeFieldName,
+      problemMessage: """Duplicated record type field name '${name}'.""",
+      correctionMessage:
+          """Try renaming or removing one of the named record type fields.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<Message Function(String name)>
+    templateDuplicatedRecordTypeFieldNameContext =
+    const Template<Message Function(String name)>(
+        problemMessageTemplate:
+            r"""This is the existing record type field named '#name'.""",
+        withArguments: _withArgumentsDuplicatedRecordTypeFieldNameContext);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)>
+    codeDuplicatedRecordTypeFieldNameContext =
+    const Code<Message Function(String name)>(
+        "DuplicatedRecordTypeFieldNameContext",
+        severity: Severity.context);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsDuplicatedRecordTypeFieldNameContext(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeDuplicatedRecordTypeFieldNameContext,
+      problemMessage:
+          """This is the existing record type field named '${name}'.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Null> codeEmptyNamedParameterList = messageEmptyNamedParameterList;
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -2773,6 +2880,18 @@ const MessageCode messageEmptyOptionalParameterList = const MessageCode(
     analyzerCodes: <String>["MISSING_IDENTIFIER"],
     problemMessage: r"""Optional parameter lists cannot be empty.""",
     correctionMessage: r"""Try adding an optional parameter to the list.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeEmptyRecordTypeNamedFieldsList =
+    messageEmptyRecordTypeNamedFieldsList;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageEmptyRecordTypeNamedFieldsList = const MessageCode(
+    "EmptyRecordTypeNamedFieldsList",
+    index: 129,
+    problemMessage: r"""Record type named fields list can't be empty.""",
+    correctionMessage:
+        r"""Try adding a record type named field to the list.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Null> codeEncoding = messageEncoding;
@@ -8333,12 +8452,51 @@ Message _withArgumentsNonAsciiWhitespace(int codePoint) {
 const Template<
     Message Function(
         String
+            name)> templateNonAugmentationClassConflict = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Class '#name' conflicts with an existing class of the same name in the augmented library.""",
+    correctionMessageTemplate:
+        r"""Try changing the name of the class or adding an 'augment' modifier.""",
+    withArguments: _withArgumentsNonAugmentationClassConflict);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeNonAugmentationClassConflict =
+    const Code<Message Function(String name)>(
+  "NonAugmentationClassConflict",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsNonAugmentationClassConflict(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeNonAugmentationClassConflict,
+      problemMessage:
+          """Class '${name}' conflicts with an existing class of the same name in the augmented library.""",
+      correctionMessage: """Try changing the name of the class or adding an 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeNonAugmentationClassConflictCause =
+    messageNonAugmentationClassConflictCause;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageNonAugmentationClassConflictCause = const MessageCode(
+    "NonAugmentationClassConflictCause",
+    severity: Severity.context,
+    problemMessage: r"""This is the existing class.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
             name)> templateNonAugmentationClassMemberConflict = const Template<
         Message Function(String name)>(
     problemMessageTemplate:
         r"""Member '#name' conflicts with an existing member of the same name in the augmented class.""",
     correctionMessageTemplate:
-        r"""Try changing the name to an existing member or adding an 'augment' modifier.""",
+        r"""Try changing the name of the member or adding an 'augment' modifier.""",
     withArguments: _withArgumentsNonAugmentationClassMemberConflict);
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -8355,19 +8513,127 @@ Message _withArgumentsNonAugmentationClassMemberConflict(String name) {
   return new Message(codeNonAugmentationClassMemberConflict,
       problemMessage:
           """Member '${name}' conflicts with an existing member of the same name in the augmented class.""",
-      correctionMessage: """Try changing the name to an existing member or adding an 'augment' modifier.""",
+      correctionMessage: """Try changing the name of the member or adding an 'augment' modifier.""",
       arguments: {'name': name});
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const Code<Null> codeNonAugmentationClassMemberConflictCause =
-    messageNonAugmentationClassMemberConflictCause;
+const Template<
+    Message Function(
+        String
+            name)> templateNonAugmentationConstructorConflict = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Constructor '#name' conflicts with an existing constructor of the same name in the augmented class.""",
+    correctionMessageTemplate:
+        r"""Try changing the name of the constructor or adding an 'augment' modifier.""",
+    withArguments: _withArgumentsNonAugmentationConstructorConflict);
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode messageNonAugmentationClassMemberConflictCause =
-    const MessageCode("NonAugmentationClassMemberConflictCause",
+const Code<Message Function(String name)>
+    codeNonAugmentationConstructorConflict =
+    const Code<Message Function(String name)>(
+  "NonAugmentationConstructorConflict",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsNonAugmentationConstructorConflict(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeNonAugmentationConstructorConflict,
+      problemMessage:
+          """Constructor '${name}' conflicts with an existing constructor of the same name in the augmented class.""",
+      correctionMessage: """Try changing the name of the constructor or adding an 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeNonAugmentationConstructorConflictCause =
+    messageNonAugmentationConstructorConflictCause;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageNonAugmentationConstructorConflictCause =
+    const MessageCode("NonAugmentationConstructorConflictCause",
         severity: Severity.context,
-        problemMessage: r"""This is the existing member.""");
+        problemMessage: r"""This is the existing constructor.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeNonAugmentationDeclarationConflictCause =
+    messageNonAugmentationDeclarationConflictCause;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageNonAugmentationDeclarationConflictCause =
+    const MessageCode("NonAugmentationDeclarationConflictCause",
+        severity: Severity.context,
+        problemMessage: r"""This is the existing declaration.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateNonAugmentationLibraryConflict = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Declaration '#name' conflicts with an existing declaration of the same name in the augmented library.""",
+    correctionMessageTemplate: r"""Try changing the name of the declaration.""",
+    withArguments: _withArgumentsNonAugmentationLibraryConflict);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeNonAugmentationLibraryConflict =
+    const Code<Message Function(String name)>(
+  "NonAugmentationLibraryConflict",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsNonAugmentationLibraryConflict(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeNonAugmentationLibraryConflict,
+      problemMessage:
+          """Declaration '${name}' conflicts with an existing declaration of the same name in the augmented library.""",
+      correctionMessage: """Try changing the name of the declaration.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateNonAugmentationLibraryMemberConflict = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Member '#name' conflicts with an existing member of the same name in the augmented library.""",
+    correctionMessageTemplate:
+        r"""Try changing the name of the member or adding an 'augment' modifier.""",
+    withArguments: _withArgumentsNonAugmentationLibraryMemberConflict);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)>
+    codeNonAugmentationLibraryMemberConflict =
+    const Code<Message Function(String name)>(
+  "NonAugmentationLibraryMemberConflict",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsNonAugmentationLibraryMemberConflict(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeNonAugmentationLibraryMemberConflict,
+      problemMessage:
+          """Member '${name}' conflicts with an existing member of the same name in the augmented library.""",
+      correctionMessage: """Try changing the name of the member or adding an 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeNonAugmentationMemberConflictCause =
+    messageNonAugmentationMemberConflictCause;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageNonAugmentationMemberConflictCause = const MessageCode(
+    "NonAugmentationMemberConflictCause",
+    severity: Severity.context,
+    problemMessage: r"""This is the existing member.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Null> codeNonConstConstructor = messageNonConstConstructor;
@@ -9623,6 +9889,41 @@ const MessageCode messagePrivateNamedParameter = const MessageCode(
     "PrivateNamedParameter",
     analyzerCodes: <String>["PRIVATE_OPTIONAL_PARAMETER"],
     problemMessage: r"""An optional named parameter can't start with '_'.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeRecordLiteralEmpty = messageRecordLiteralEmpty;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageRecordLiteralEmpty = const MessageCode(
+    "RecordLiteralEmpty",
+    index: 128,
+    problemMessage: r"""Record literal can't be empty.""",
+    correctionMessage:
+        r"""Try adding elements or use 'Record.empty()' instead.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeRecordLiteralOnePositionalFieldNoTrailingComma =
+    messageRecordLiteralOnePositionalFieldNoTrailingComma;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageRecordLiteralOnePositionalFieldNoTrailingComma =
+    const MessageCode("RecordLiteralOnePositionalFieldNoTrailingComma",
+        index: 127,
+        problemMessage:
+            r"""Record literal with one field requires a trailing comma.""",
+        correctionMessage: r"""Try adding a trailing comma.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeRecordTypeOnePositionalFieldNoTrailingComma =
+    messageRecordTypeOnePositionalFieldNoTrailingComma;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageRecordTypeOnePositionalFieldNoTrailingComma =
+    const MessageCode("RecordTypeOnePositionalFieldNoTrailingComma",
+        index: 130,
+        problemMessage:
+            r"""Record type with one entry requires a trailing comma.""",
+        correctionMessage: r"""Try adding a trailing comma.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Null> codeRedirectingConstructorWithAnotherInitializer =
@@ -10988,6 +11289,35 @@ const MessageCode messageUnexpectedTokens = const MessageCode(
 const Template<
     Message Function(
         String
+            name)> templateUnmatchedAugmentationClass = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Augmentation class '#name' doesn't match a class in the augmented library.""",
+    correctionMessageTemplate:
+        r"""Try changing the name to an existing class or removing the 'augment' modifier.""",
+    withArguments: _withArgumentsUnmatchedAugmentationClass);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeUnmatchedAugmentationClass =
+    const Code<Message Function(String name)>(
+  "UnmatchedAugmentationClass",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsUnmatchedAugmentationClass(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeUnmatchedAugmentationClass,
+      problemMessage:
+          """Augmentation class '${name}' doesn't match a class in the augmented library.""",
+      correctionMessage: """Try changing the name to an existing class or removing the 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
             name)> templateUnmatchedAugmentationClassMember = const Template<
         Message Function(String name)>(
     problemMessageTemplate:
@@ -11009,6 +11339,94 @@ Message _withArgumentsUnmatchedAugmentationClassMember(String name) {
   return new Message(codeUnmatchedAugmentationClassMember,
       problemMessage:
           """Augmentation member '${name}' doesn't match a member in the augmented class.""",
+      correctionMessage: """Try changing the name to an existing member or removing the 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateUnmatchedAugmentationConstructor = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Augmentation constructor '#name' doesn't match a constructor in the augmented class.""",
+    correctionMessageTemplate:
+        r"""Try changing the name to an existing constructor or removing the 'augment' modifier.""",
+    withArguments: _withArgumentsUnmatchedAugmentationConstructor);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeUnmatchedAugmentationConstructor =
+    const Code<Message Function(String name)>(
+  "UnmatchedAugmentationConstructor",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsUnmatchedAugmentationConstructor(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeUnmatchedAugmentationConstructor,
+      problemMessage:
+          """Augmentation constructor '${name}' doesn't match a constructor in the augmented class.""",
+      correctionMessage: """Try changing the name to an existing constructor or removing the 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateUnmatchedAugmentationDeclaration = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Augmentation '#name' doesn't match a declaration in the augmented library.""",
+    correctionMessageTemplate:
+        r"""Try changing the name to an existing declaration or removing the 'augment' modifier.""",
+    withArguments: _withArgumentsUnmatchedAugmentationDeclaration);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)> codeUnmatchedAugmentationDeclaration =
+    const Code<Message Function(String name)>(
+  "UnmatchedAugmentationDeclaration",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsUnmatchedAugmentationDeclaration(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeUnmatchedAugmentationDeclaration,
+      problemMessage:
+          """Augmentation '${name}' doesn't match a declaration in the augmented library.""",
+      correctionMessage: """Try changing the name to an existing declaration or removing the 'augment' modifier.""",
+      arguments: {'name': name});
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+    Message Function(
+        String
+            name)> templateUnmatchedAugmentationLibraryMember = const Template<
+        Message Function(String name)>(
+    problemMessageTemplate:
+        r"""Augmentation member '#name' doesn't match a member in the augmented library.""",
+    correctionMessageTemplate:
+        r"""Try changing the name to an existing member or removing the 'augment' modifier.""",
+    withArguments: _withArgumentsUnmatchedAugmentationLibraryMember);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Message Function(String name)>
+    codeUnmatchedAugmentationLibraryMember =
+    const Code<Message Function(String name)>(
+  "UnmatchedAugmentationLibraryMember",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsUnmatchedAugmentationLibraryMember(String name) {
+  if (name.isEmpty) throw 'No name provided';
+  name = demangleMixinApplicationName(name);
+  return new Message(codeUnmatchedAugmentationLibraryMember,
+      problemMessage:
+          """Augmentation member '${name}' doesn't match a member in the augmented library.""",
       correctionMessage: """Try changing the name to an existing member or removing the 'augment' modifier.""",
       arguments: {'name': name});
 }

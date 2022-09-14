@@ -16,6 +16,7 @@ import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/generated/element_type_provider.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
+import 'package:collection/collection.dart';
 
 /// The [Type] representing the type `dynamic`.
 class DynamicTypeImpl extends TypeImpl implements DynamicType {
@@ -101,8 +102,12 @@ class FunctionTypeImpl extends TypeImpl implements FunctionType {
   })  : parameters = _sortNamedParameters(parameters),
         super(null, alias: alias);
 
+  @Deprecated('Use element2 instead')
   @override
-  Element? get element2 => null;
+  Null get element => null;
+
+  @override
+  Null get element2 => null;
 
   @override
   int get hashCode {
@@ -596,6 +601,11 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
   }
 
   @override
+  bool get isDartCoreRecord {
+    return element2.name == "Record" && element2.library.isDartCore;
+  }
+
+  @override
   bool get isDartCoreSet {
     return element2.name == "Set" && element2.library.isDartCore;
   }
@@ -977,6 +987,166 @@ class NeverTypeImpl extends TypeImpl implements NeverType {
   }
 }
 
+abstract class RecordTypeFieldImpl implements RecordTypeField {
+  @override
+  final DartType type;
+
+  RecordTypeFieldImpl({
+    required this.type,
+  });
+}
+
+class RecordTypeImpl extends TypeImpl implements RecordType {
+  @override
+  final List<RecordTypePositionalFieldImpl> positionalFields;
+
+  @override
+  final List<RecordTypeNamedFieldImpl> namedFields;
+
+  @override
+  final NullabilitySuffix nullabilitySuffix;
+
+  RecordTypeImpl({
+    required this.positionalFields,
+    required List<RecordTypeNamedFieldImpl> namedFields,
+    required this.nullabilitySuffix,
+    InstantiatedTypeAliasElement? alias,
+  })  : namedFields = _sortNamedFields(namedFields),
+        super(null, alias: alias);
+
+  @Deprecated('Use element2 instead')
+  @override
+  Null get element => null;
+
+  @override
+  Null get element2 => null;
+
+  @override
+  int get hashCode {
+    return Object.hash(
+      positionalFields.length,
+      namedFields.length,
+    );
+  }
+
+  @Deprecated('Check element, or use getDisplayString()')
+  @override
+  String? get name => null;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) {
+      return true;
+    }
+
+    if (other is! RecordTypeImpl) {
+      return false;
+    }
+
+    if (other.nullabilitySuffix != nullabilitySuffix) {
+      return false;
+    }
+
+    final thisPositional = positionalFields;
+    final otherPositional = other.positionalFields;
+    if (thisPositional.length != otherPositional.length) {
+      return false;
+    }
+    for (var i = 0; i < thisPositional.length; i++) {
+      final thisField = thisPositional[i];
+      final otherField = otherPositional[i];
+      if (thisField.type != otherField.type) {
+        return false;
+      }
+    }
+
+    final thisNamed = namedFields;
+    final otherNamed = other.namedFields;
+    if (thisNamed.length != otherNamed.length) {
+      return false;
+    }
+    for (var i = 0; i < thisNamed.length; i++) {
+      final thisField = thisNamed[i];
+      final otherField = otherNamed[i];
+      if (thisField.name != otherField.name ||
+          thisField.type != otherField.type) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  @override
+  R accept<R>(TypeVisitor<R> visitor) {
+    return visitor.visitRecordType(this);
+  }
+
+  @override
+  R acceptWithArgument<R, A>(
+      TypeVisitorWithArgument<R, A> visitor, A argument) {
+    return visitor.visitRecordType(this, argument);
+  }
+
+  @override
+  void appendTo(ElementDisplayStringBuilder builder) {
+    builder.writeRecordType(this);
+  }
+
+  @override
+  RecordTypeImpl withNullability(NullabilitySuffix nullabilitySuffix) {
+    if (this.nullabilitySuffix == nullabilitySuffix) {
+      return this;
+    }
+
+    return RecordTypeImpl(
+      positionalFields: positionalFields,
+      namedFields: namedFields,
+      nullabilitySuffix: nullabilitySuffix,
+    );
+  }
+
+  /// Returns [fields], if already sorted, or the sorted copy.
+  static List<RecordTypeNamedFieldImpl> _sortNamedFields(
+    List<RecordTypeNamedFieldImpl> fields,
+  ) {
+    var isSorted = true;
+    String? lastName;
+    for (final field in fields) {
+      final name = field.name;
+      if (lastName != null && lastName.compareTo(name) > 0) {
+        isSorted = false;
+        break;
+      }
+      lastName = name;
+    }
+
+    if (isSorted) {
+      return fields;
+    }
+
+    return fields.sortedBy((field) => field.name);
+  }
+}
+
+class RecordTypeNamedFieldImpl extends RecordTypeFieldImpl
+    implements RecordTypeNamedField {
+  @override
+  final String name;
+
+  RecordTypeNamedFieldImpl({
+    required this.name,
+    required super.type,
+  });
+}
+
+class RecordTypePositionalFieldImpl extends RecordTypeFieldImpl
+    implements RecordTypePositionalField {
+  RecordTypePositionalFieldImpl({
+    required super.type,
+  });
+}
+
 /// The abstract class `TypeImpl` implements the behavior common to objects
 /// representing the declared type of elements in the element model.
 abstract class TypeImpl implements DartType {
@@ -1047,6 +1217,9 @@ abstract class TypeImpl implements DartType {
 
   @override
   bool get isDartCoreObject => false;
+
+  @override
+  bool get isDartCoreRecord => false;
 
   @override
   bool get isDartCoreSet => false;
@@ -1283,8 +1456,12 @@ class VoidTypeImpl extends TypeImpl implements VoidType {
   /// Prevent the creation of instances of this class.
   VoidTypeImpl._() : super(null);
 
+  @Deprecated('Use element2 instead')
   @override
-  Element? get element2 => null;
+  Null get element => null;
+
+  @override
+  Null get element2 => null;
 
   @override
   int get hashCode => 2;

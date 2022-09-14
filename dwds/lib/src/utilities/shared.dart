@@ -89,13 +89,29 @@ void serveHttpRequests(Stream<HttpRequest> requests, Handler handler,
 
 /// Throws an [wip.ExceptionDetails] object if `exceptionDetails` is present on the
 /// result.
-void handleErrorIfPresent(wip.WipResponse? response,
-    {String? evalContents, Object? additionalDetails}) {
-  if (response == null || response.result == null) return;
-  if (response.result!.containsKey('exceptionDetails')) {
+void handleErrorIfPresent(wip.WipResponse? response, {String? evalContents}) {
+  final result = response?.result;
+  if (result == null) return;
+  if (result.containsKey('exceptionDetails')) {
     throw ChromeDebugException(
-        response.result!['exceptionDetails'] as Map<String, dynamic>,
-        evalContents: evalContents,
-        additionalDetails: additionalDetails);
+      result['exceptionDetails'] as Map<String, dynamic>,
+      evalContents: evalContents,
+    );
   }
+}
+
+/// Returns result contained in the response.
+/// Throws an [wip.ExceptionDetails] object if `exceptionDetails` is present on the
+/// result or the result is null.
+Map<String, dynamic> getResultOrHandleError(wip.WipResponse? response,
+    {String? evalContents}) {
+  handleErrorIfPresent(response, evalContents: evalContents);
+  final result = response?.result?['result'];
+  if (result == null) {
+    throw ChromeDebugException(
+      {'text': 'null result from Chrome Devtools'},
+      evalContents: evalContents,
+    );
+  }
+  return result;
 }

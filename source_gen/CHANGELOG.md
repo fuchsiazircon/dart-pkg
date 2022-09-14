@@ -1,3 +1,8 @@
+## 1.2.3
+
+* Require `analyzer: '>=4.6.0 <6.0.0'`
+* Require `sdk: '>=2.17.0 <3.0.0'`
+
 ## 1.2.2
 
 * Enable the fix for single cascade statements when formatting Dart code.

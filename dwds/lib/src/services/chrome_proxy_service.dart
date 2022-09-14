@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// @dart = 2.9
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -27,21 +25,11 @@ import '../debugging/skip_list.dart';
 import '../events.dart';
 import '../loaders/strategy.dart';
 import '../readers/asset_reader.dart';
-import '../services/chrome_debug_exception.dart';
 import '../services/expression_compiler.dart';
 import '../utilities/dart_uri.dart';
 import '../utilities/sdk_configuration.dart';
 import '../utilities/shared.dart';
 import 'expression_evaluator.dart';
-
-/// Adds [event] to the stream with [streamId] if there is anybody listening
-/// on that stream.
-typedef StreamNotify = void Function(String streamId, Event event);
-
-/// Returns the [AppInspector] for the current tab.
-///
-/// This may be null during a hot restart or page refresh.
-typedef AppInspectorProvider = AppInspector Function();
 
 /// A proxy from the chrome debug protocol to the dart vm service protocol.
 class ChromeProxyService implements VmServiceInterface {
@@ -54,22 +42,23 @@ class ChromeProxyService implements VmServiceInterface {
   /// are dynamic and roughly map to chrome tabs.
   final VM _vm;
 
-  /// Signals when isolate is intialized.
-  Completer<void> _initializedCompleter = Completer<void>();
+  /// Signals when isolate is initialized.
   Future<void> get isInitialized => _initializedCompleter.future;
+  Completer<void> _initializedCompleter = Completer<void>();
+
+  /// Signals when isolate starts.
+  Future<void> get isStarted => _startedCompleter.future;
+  Completer<void> _startedCompleter = Completer<void>();
 
   /// Signals when expression compiler is ready to evaluate.
-  Completer<void> _compilerCompleter = Completer<void>();
   Future<void> get isCompilerInitialized => _compilerCompleter.future;
+  Completer<void> _compilerCompleter = Completer<void>();
 
   /// The root at which we're serving.
   final String root;
 
   final RemoteDebugger remoteDebugger;
   final ExecutionContext executionContext;
-
-  /// Provides debugger-related functionality.
-  Future<Debugger> get _debugger => _debuggerCompleter.future;
 
   final AssetReader _assetReader;
 
@@ -79,24 +68,36 @@ class ChromeProxyService implements VmServiceInterface {
 
   final Modules _modules;
 
+  /// Provides debugger-related functionality.
+  Future<Debugger> get debuggerFuture => _debuggerCompleter.future;
   final _debuggerCompleter = Completer<Debugger>();
 
-  AppInspector _inspector;
+  /// Provides variable inspection functionality.
+  AppInspector get inspector {
+    if (_inspector == null) {
+      throw StateError('No running isolate (inspector is not set).');
+    }
+    return _inspector!;
+  }
 
-  /// Public only for testing.
+  AppInspector? _inspector;
+
+  /// Determines if there an isolate running currently.
   ///
-  /// Returns the [AppInspector] this service uses.
-  AppInspector appInspectorProvider() => _inspector;
+  /// [_inspector] is `null` iff the isolate is not running,
+  /// for example, before the first isolate starts or during
+  /// a hot restart.
+  bool get _isIsolateRunning => _inspector != null;
 
-  StreamSubscription<ConsoleAPIEvent> _consoleSubscription;
+  StreamSubscription<ConsoleAPIEvent>? _consoleSubscription;
 
   final _disabledBreakpoints = <Breakpoint>{};
   final _previousBreakpoints = <Breakpoint>{};
 
   final _logger = Logger('ChromeProxyService');
 
-  final ExpressionCompiler _compiler;
-  ExpressionEvaluator _expressionEvaluator;
+  final ExpressionCompiler? _compiler;
+  ExpressionEvaluator? _expressionEvaluator;
 
   final SdkConfigurationProvider _sdkConfigurationProvider;
 
@@ -117,12 +118,11 @@ class ChromeProxyService implements VmServiceInterface {
     final debugger = Debugger.create(
       remoteDebugger,
       _streamNotify,
-      appInspectorProvider,
       _locations,
       _skipLists,
       root,
     );
-    _debuggerCompleter.complete(debugger);
+    debugger.then((value) => _debuggerCompleter.complete(value));
   }
 
   static Future<ChromeProxyService> create(
@@ -132,7 +132,7 @@ class ChromeProxyService implements VmServiceInterface {
     LoadStrategy loadStrategy,
     AppConnection appConnection,
     ExecutionContext executionContext,
-    ExpressionCompiler expressionCompiler,
+    ExpressionCompiler? expressionCompiler,
     SdkConfigurationProvider sdkConfigurationProvider,
   ) async {
     final vm = VM(
@@ -169,12 +169,12 @@ class ChromeProxyService implements VmServiceInterface {
     return service;
   }
 
-  /// Initializes metdata in [Locations], [Modules], and [ExpressionCompiler].
+  /// Initializes metadata in [Locations], [Modules], and [ExpressionCompiler].
   Future<void> _initializeEntrypoint(String entrypoint) async {
     _locations.initialize(entrypoint);
     _modules.initialize(entrypoint);
     _skipLists.initialize();
-    // We do not need to wait for compiler dependencies to be udpated as the
+    // We do not need to wait for compiler dependencies to be updated as the
     // [ExpressionEvaluator] is robust to evaluation requests during updates.
     unawaited(_updateCompilerDependencies(entrypoint));
   }
@@ -187,13 +187,14 @@ class ChromeProxyService implements VmServiceInterface {
     _logger.info('Initializing expression compiler for $entrypoint '
         'with sound null safety: $soundNullSafety');
 
-    if (_compiler != null) {
-      await _compiler?.initialize(
+    final compiler = _compiler;
+    if (compiler != null) {
+      await compiler.initialize(
           moduleFormat: moduleFormat, soundNullSafety: soundNullSafety);
       final dependencies =
           await globalLoadStrategy.moduleInfoForEntrypoint(entrypoint);
       await captureElapsedTime(() async {
-        final result = await _compiler.updateDependencies(dependencies);
+        final result = await compiler.updateDependencies(dependencies);
         // Expression evaluation is ready after dependencies are updated.
         if (!_compilerCompleter.isCompleted) _compilerCompleter.complete();
         return result;
@@ -207,24 +208,25 @@ class ChromeProxyService implements VmServiceInterface {
   /// with [destroyIsolate] and recreated with this method there is a hot
   /// restart or full page refresh.
   Future<void> createIsolate(AppConnection appConnection) async {
-    if (_inspector?.isolate != null) {
+    // Inspector is null if the previous isolate is destroyed.
+    if (_isIsolateRunning) {
       throw UnsupportedError(
           'Cannot create multiple isolates for the same app');
     }
     // Waiting for the debugger to be ready before initializing the entrypoint.
     //
-    // Note: moving `await _debugger` after the `_initalizeEntryPoint` call
+    // Note: moving `await debugger` after the `_initializeEntryPoint` call
     // causes `getcwd` system calls to fail. Since that system call is used
     // in first `Uri.base` call in the expression compiler service isolate,
     // the expression compiler service will fail to start.
     // Issue: https://github.com/dart-lang/webdev/issues/1282
-    final debugger = await _debugger;
+    final debugger = await debuggerFuture;
     final entrypoint = appConnection.request.entrypointPath;
     await _initializeEntrypoint(entrypoint);
     final sdkConfiguration = await _sdkConfigurationProvider.configuration;
 
     debugger.notifyPausedAtStart();
-    _inspector = await AppInspector.initialize(
+    _inspector = await AppInspector.create(
       appConnection,
       remoteDebugger,
       _assetReader,
@@ -234,15 +236,18 @@ class ChromeProxyService implements VmServiceInterface {
       executionContext,
       sdkConfiguration,
     );
+    debugger.updateInspector(inspector);
 
-    _expressionEvaluator = _compiler == null
+    final compiler = _compiler;
+    _expressionEvaluator = compiler == null
         ? null
         : ExpressionEvaluator(
             entrypoint,
-            _inspector,
+            inspector,
+            debugger,
             _locations,
             _modules,
-            _compiler,
+            compiler,
           );
 
     await debugger.reestablishBreakpoints(
@@ -251,15 +256,16 @@ class ChromeProxyService implements VmServiceInterface {
 
     unawaited(appConnection.onStart.then((_) async {
       await debugger.resumeFromStart();
+      _startedCompleter.complete();
     }));
 
-    final isolateRef = _inspector.isolateRef;
+    final isolateRef = inspector.isolateRef;
     final timestamp = DateTime.now().millisecondsSinceEpoch;
 
     // Listen for `registerExtension` and `postEvent` calls.
     _setUpChromeConsoleListeners(isolateRef);
 
-    _vm.isolates.add(isolateRef);
+    _vm.isolates?.add(isolateRef);
 
     _streamNotify(
         'Isolate',
@@ -277,7 +283,7 @@ class ChromeProxyService implements VmServiceInterface {
     // TODO: We shouldn't need to fire these events since they exist on the
     // isolate, but devtools doesn't recognize extensions after a page refresh
     // otherwise.
-    for (var extensionRpc in _inspector.isolate.extensionRPCs) {
+    for (var extensionRpc in inspector.isolate.extensionRPCs ?? []) {
       _streamNotify(
           'Isolate',
           Event(
@@ -295,40 +301,44 @@ class ChromeProxyService implements VmServiceInterface {
   ///
   /// Clears out the [_inspector] and all related cached information.
   void destroyIsolate() {
-    final isolate = _inspector?.isolate;
-    if (isolate == null) return;
+    if (!_isIsolateRunning) return;
+    final isolate = inspector.isolate;
+    final isolateRef = inspector.isolateRef;
+
     _initializedCompleter = Completer<void>();
+    _startedCompleter = Completer<void>();
     _compilerCompleter = Completer<void>();
     _streamNotify(
         'Isolate',
         Event(
             kind: EventKind.kIsolateExit,
             timestamp: DateTime.now().millisecondsSinceEpoch,
-            isolate: _inspector.isolateRef));
-    _vm.isolates.removeWhere((ref) => ref.id == isolate.id);
+            isolate: isolateRef));
+    _vm.isolates?.removeWhere((ref) => ref.id == isolate.id);
     _inspector = null;
     _previousBreakpoints.clear();
-    _previousBreakpoints.addAll(isolate.breakpoints);
+    _previousBreakpoints.addAll(isolate.breakpoints ?? []);
     _consoleSubscription?.cancel();
     _consoleSubscription = null;
   }
 
   Future<void> disableBreakpoints() async {
     _disabledBreakpoints.clear();
-    final isolate = _inspector?.isolate;
-    if (isolate == null) return;
-    _disabledBreakpoints.addAll(isolate.breakpoints);
-    for (var breakpoint in isolate.breakpoints.toList()) {
-      await (await _debugger).removeBreakpoint(isolate.id, breakpoint.id);
+    if (!_isIsolateRunning) return;
+    final isolate = inspector.isolate;
+
+    _disabledBreakpoints.addAll(isolate.breakpoints ?? []);
+    for (var breakpoint in isolate.breakpoints?.toList() ?? []) {
+      await (await debuggerFuture).removeBreakpoint(breakpoint.id);
     }
   }
 
   @override
   Future<Breakpoint> addBreakpoint(String isolateId, String scriptId, int line,
-      {int column}) async {
+      {int? column}) async {
     await isInitialized;
-    return (await _debugger)
-        .addBreakpoint(isolateId, scriptId, line, column: column);
+    _checkIsolate('addBreakpoint', isolateId);
+    return (await debuggerFuture).addBreakpoint(scriptId, line, column: column);
   }
 
   @override
@@ -339,31 +349,39 @@ class ChromeProxyService implements VmServiceInterface {
   @override
   Future<Breakpoint> addBreakpointWithScriptUri(
       String isolateId, String scriptUri, int line,
-      {int column}) async {
+      {int? column}) async {
     await isInitialized;
+    _checkIsolate('addBreakpointWithScriptUri', isolateId);
     if (Uri.parse(scriptUri).scheme == 'dart') {
-      _logger.finest('Cannot set breakpoint at $scriptUri:$line:$column: '
-          'breakpoints in dart SDK locations are not supported yet.');
       // TODO(annagrin): Support setting breakpoints in dart SDK locations.
       // Issue: https://github.com/dart-lang/webdev/issues/1584
       throw RPCError(
           'addBreakpoint',
           102,
           'The VM is unable to add a breakpoint '
-              'at the specified line or function');
+              'at the specified line or function: $scriptUri:$line:$column: '
+              'breakpoints in dart SDK locations are not supported yet.');
     }
     final dartUri = DartUri(scriptUri, root);
-    final ref = await _inspector.scriptRefFor(dartUri.serverPath);
-    return (await _debugger)
-        .addBreakpoint(isolateId, ref.id, line, column: column);
+    final scriptRef = await inspector.scriptRefFor(dartUri.serverPath);
+    final scriptId = scriptRef?.id;
+    if (scriptId == null) {
+      throw RPCError(
+          'addBreakpoint',
+          102,
+          'The VM is unable to add a breakpoint '
+              'at the specified line or function: $scriptUri:$line:$column: '
+              'cannot find script ID for ${dartUri.serverPath}');
+    }
+    return (await debuggerFuture).addBreakpoint(scriptId, line, column: column);
   }
 
   @override
   Future<Response> callServiceExtension(String method,
-      {String isolateId, Map args}) async {
+      {String? isolateId, Map? args}) async {
     await isInitialized;
-    // Validate the isolate id is correct, _getIsolate throws if not.
-    if (isolateId != null) _getIsolate(isolateId);
+    isolateId ??= _inspector?.isolate.id;
+    _checkIsolate('callServiceExtension', isolateId);
     args ??= <String, String>{};
     final stringArgs = args.map((k, v) => MapEntry(
         k is String ? k : jsonEncode(k), v is String ? v : jsonEncode(v)));
@@ -371,16 +389,9 @@ class ChromeProxyService implements VmServiceInterface {
 ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     "$method", JSON.stringify(${jsonEncode(stringArgs)}));
 ''';
-    final response =
-        await remoteDebugger.sendCommand('Runtime.evaluate', params: {
-      'expression': expression,
-      'awaitPromise': true,
-      'contextId': await executionContext.id,
-    });
-    handleErrorIfPresent(response, evalContents: expression);
+    final result = await inspector.jsEvaluate(expression, awaitPromise: true);
     final decodedResponse =
-        jsonDecode(response.result['result']['value'] as String)
-            as Map<String, dynamic>;
+        jsonDecode(result.value as String) as Map<String, dynamic>;
     if (decodedResponse.containsKey('code') &&
         decodedResponse.containsKey('message') &&
         decodedResponse.containsKey('data')) {
@@ -395,14 +406,6 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<Success> clearVMTimeline() {
     return _rpcNotSupportedFuture('clearVMTimeline');
-  }
-
-  void _validateIsolateId(String isolateId) {
-    final isolate = _inspector?.isolate;
-    if (isolate?.id != isolateId) {
-      throw RPCError('evaluateInFrame', RPCError.kInvalidParams,
-          'Unrecognized isolate id: $isolateId. Supported isolate: ${isolate?.id}');
-    }
   }
 
   Future<Response> _getEvaluationResult(
@@ -426,7 +429,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
           id: createId(),
         );
       }
-      return _inspector?.instanceHelper?.instanceRefFor(result);
+      return (await _instanceRef(result));
     } on RPCError catch (_) {
       rethrow;
     } catch (e, s) {
@@ -446,53 +449,43 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     String isolateId,
     String targetId,
     String expression, {
-    Map<String, String> scope,
-    bool disableBreakpoints,
+    Map<String, String>? scope,
+    bool? disableBreakpoints,
   }) async {
     // TODO(798) - respect disableBreakpoints.
     return captureElapsedTime(() async {
       await isInitialized;
-      if (_expressionEvaluator != null) {
+      final evaluator = _expressionEvaluator;
+      if (evaluator != null) {
         await isCompilerInitialized;
-        _validateIsolateId(isolateId);
+        _checkIsolate('evaluate', isolateId);
 
-        final library = await _inspector?.getLibrary(isolateId, targetId);
+        final library = await inspector.getLibrary(targetId);
         return await _getEvaluationResult(
-            () => _expressionEvaluator.evaluateExpression(
-                isolateId, library.uri, expression, scope),
+            () => evaluator.evaluateExpression(
+                isolateId, library?.uri, expression, scope),
             expression);
       }
-      // fall back to javascript evaluation
-      final remote = await _inspector?.evaluate(isolateId, targetId, expression,
-          scope: scope);
-      return await _inspector?.instanceHelper?.instanceRefFor(remote);
+      throw RPCError('evaluateInFrame', RPCError.kInvalidRequest,
+          'Expression evaluation is not supported for this configuration.');
     }, (result) => DwdsEvent.evaluate(expression, result));
   }
 
   @override
   Future<Response> evaluateInFrame(
       String isolateId, int frameIndex, String expression,
-      {Map<String, String> scope, bool disableBreakpoints}) async {
+      {Map<String, String>? scope, bool? disableBreakpoints}) async {
     // TODO(798) - respect disableBreakpoints.
 
     return captureElapsedTime(() async {
       await isInitialized;
-      if (_expressionEvaluator != null) {
+      final evaluator = _expressionEvaluator;
+      if (evaluator != null) {
         await isCompilerInitialized;
-        _validateIsolateId(isolateId);
-
-        if (scope != null) {
-          // TODO(annagrin): Implement scope support.
-          // Issue: https://github.com/dart-lang/webdev/issues/1344
-          throw RPCError(
-              'evaluateInFrame',
-              RPCError.kInvalidRequest,
-              'Expression evaluation with scope is not supported '
-                  'for this configuration.');
-        }
+        _checkIsolate('evaluateInFrame', isolateId);
 
         return await _getEvaluationResult(
-            () => _expressionEvaluator.evaluateExpressionInFrame(
+            () => evaluator.evaluateExpressionInFrame(
                 isolateId, frameIndex, expression, scope),
             expression);
       }
@@ -503,7 +496,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<AllocationProfile> getAllocationProfile(String isolateId,
-      {bool gc, bool reset}) {
+      {bool? gc, bool? reset}) {
     return _rpcNotSupportedFuture('getAllocationProfile');
   }
 
@@ -525,43 +518,36 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     return _rpcNotSupportedFuture('getInstances');
   }
 
-  /// Sync version of [getIsolate] for internal use, also has stronger typing
-  /// than the public one which has to be dynamic.
-  Isolate _getIsolate(String isolateId) {
-    final isolate = _inspector?.isolate;
-    if (isolate?.id == isolateId) return isolate;
-    // TODO: Throw an RPC error here.
-    throw ArgumentError.value(isolateId, 'isolateId',
-        'Unrecognized isolate id. (Supported isolate: ${isolate?.id})');
-  }
-
   @override
   Future<Isolate> getIsolate(String isolateId) async {
     return captureElapsedTime(() async {
       await isInitialized;
-      return _getIsolate(isolateId);
+      _checkIsolate('getIsolate', isolateId);
+      return inspector.isolate;
     }, (result) => DwdsEvent.getIsolate());
   }
 
   @override
   Future<MemoryUsage> getMemoryUsage(String isolateId) async {
     await isInitialized;
-    return _inspector.getMemoryUsage(isolateId);
+    _checkIsolate('getMemoryUsage', isolateId);
+    return inspector.getMemoryUsage();
   }
 
   @override
   Future<Obj> getObject(String isolateId, String objectId,
-      {int offset, int count}) async {
+      {int? offset, int? count}) async {
     await isInitialized;
-    return _inspector?.getObject(isolateId, objectId,
-        offset: offset, count: count);
+    _checkIsolate('getObject', isolateId);
+    return inspector.getObject(objectId, offset: offset, count: count);
   }
 
   @override
   Future<ScriptList> getScripts(String isolateId) async {
     return await captureElapsedTime(() async {
       await isInitialized;
-      return _inspector?.getScripts(isolateId);
+      _checkIsolate('getScripts', isolateId);
+      return inspector.getScripts();
     }, (result) => DwdsEvent.getScripts());
   }
 
@@ -569,17 +555,17 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   Future<SourceReport> getSourceReport(
     String isolateId,
     List<String> reports, {
-    String scriptId,
-    int tokenPos,
-    int endTokenPos,
-    bool forceCompile,
-    bool reportLines,
-    List<String> libraryFilters,
+    String? scriptId,
+    int? tokenPos,
+    int? endTokenPos,
+    bool? forceCompile,
+    bool? reportLines,
+    List<String>? libraryFilters,
   }) async {
     return await captureElapsedTime(() async {
       await isInitialized;
-      return await _inspector?.getSourceReport(
-        isolateId,
+      _checkIsolate('getSourceReport', isolateId);
+      return await inspector.getSourceReport(
         reports,
         scriptId: scriptId,
         tokenPos: tokenPos,
@@ -593,13 +579,15 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   /// Returns the current stack.
   ///
-  /// Returns null if the corresponding isolate is not paused.
+  /// Throws RPCError the corresponding isolate is not paused.
   ///
   /// The returned stack will contain up to [limit] frames if provided.
   @override
-  Future<Stack> getStack(String isolateId, {int limit}) async {
+  Future<Stack> getStack(String isolateId, {int? limit}) async {
     await isInitialized;
-    return (await _debugger).getStack(isolateId, limit: limit);
+    await isStarted;
+    _checkIsolate('getStack', isolateId);
+    return (await debuggerFuture).getStack(limit: limit);
   }
 
   @override
@@ -611,7 +599,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future<Timeline> getVMTimeline({int timeOriginMicros, int timeExtentMicros}) {
+  Future<Timeline> getVMTimeline(
+      {int? timeOriginMicros, int? timeExtentMicros}) {
     return _rpcNotSupportedFuture('getVMTimeline');
   }
 
@@ -629,17 +618,12 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<Response> invoke(
       String isolateId, String targetId, String selector, List argumentIds,
-      {bool disableBreakpoints}) async {
+      {bool? disableBreakpoints}) async {
     await isInitialized;
+    _checkIsolate('invoke', isolateId);
     // TODO(798) - respect disableBreakpoints.
-    final remote =
-        await _inspector?.invoke(isolateId, targetId, selector, argumentIds);
-    final result = _inspector?.instanceHelper?.instanceRefFor(remote);
-    if (result == null) {
-      throw ChromeDebugException(
-          {'text': 'null result from invoke of $selector'});
-    }
-    return result;
+    final remote = await inspector.invoke(targetId, selector, argumentIds);
+    return _instanceRef(remote);
   }
 
   @override
@@ -689,21 +673,24 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<Success> pause(String isolateId) async {
     await isInitialized;
-    return (await _debugger).pause();
+    _checkIsolate('pause', isolateId);
+    return (await debuggerFuture).pause();
   }
 
   // Note: Ignore the optional local parameter, it is there to keep the method
   // signature consistent with the VM service interface.
   @override
   Future<UriList> lookupResolvedPackageUris(String isolateId, List<String> uris,
-      {bool local}) async {
+      {bool? local}) async {
     await isInitialized;
+    _checkIsolate('lookupResolvedPackageUris', isolateId);
     return UriList(uris: uris.map(DartUri.toResolvedUri).toList());
   }
 
   @override
   Future<UriList> lookupPackageUris(String isolateId, List<String> uris) async {
     await isInitialized;
+    _checkIsolate('lookupPackageUris', isolateId);
     return UriList(uris: uris.map(DartUri.toPackageUri).toList());
   }
 
@@ -714,7 +701,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<ReloadReport> reloadSources(String isolateId,
-      {bool force, bool pause, String rootLibUri, String packagesUri}) {
+      {bool? force, bool? pause, String? rootLibUri, String? packagesUri}) {
     return Future.error(RPCError(
       'reloadSources',
       RPCError.kMethodNotFound,
@@ -726,39 +713,43 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   Future<Success> removeBreakpoint(
       String isolateId, String breakpointId) async {
     await isInitialized;
+    _checkIsolate('removeBreakpoint', isolateId);
     _disabledBreakpoints
         .removeWhere((breakpoint) => breakpoint.id == breakpointId);
-    return (await _debugger).removeBreakpoint(isolateId, breakpointId);
+    return (await debuggerFuture).removeBreakpoint(breakpointId);
   }
 
   @override
   Future<Success> resume(String isolateId,
-      {String step, int frameIndex}) async {
-    if (_inspector == null) throw StateError('No running isolate.');
-    if (_inspector.appConnection.isStarted) {
+      {String? step, int? frameIndex}) async {
+    if (inspector.appConnection.isStarted) {
       return captureElapsedTime(() async {
         await isInitialized;
-        return await (await _debugger)
-            .resume(isolateId, step: step, frameIndex: frameIndex);
+        await isStarted;
+        _checkIsolate('resume', isolateId);
+        return await (await debuggerFuture)
+            .resume(step: step, frameIndex: frameIndex);
       }, (result) => DwdsEvent.resume(step));
     } else {
-      _inspector.appConnection.runMain();
+      inspector.appConnection.runMain();
       return Success();
     }
   }
 
   @override
   Future<Success> setIsolatePauseMode(String isolateId,
-      {String exceptionPauseMode, bool shouldPauseOnExit}) async {
+      {String? exceptionPauseMode, bool? shouldPauseOnExit}) async {
     // TODO(elliette): Is there a way to respect the shouldPauseOnExit parameter
     // in Chrome?
-    return setExceptionPauseMode(isolateId, exceptionPauseMode);
+    return setExceptionPauseMode(
+        isolateId, exceptionPauseMode ?? ExceptionPauseMode.kNone);
   }
 
   @override
   Future<Success> setExceptionPauseMode(String isolateId, String mode) async {
     await isInitialized;
-    return (await _debugger).setExceptionPauseMode(isolateId, mode);
+    _checkIsolate('setExceptionPauseMode', isolateId);
+    return (await debuggerFuture).setExceptionPauseMode(mode);
   }
 
   @override
@@ -775,8 +766,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<Success> setName(String isolateId, String name) async {
     await isInitialized;
-    final isolate = _getIsolate(isolateId);
-    isolate.name = name;
+    _checkIsolate('setName', isolateId);
+    inspector.isolate.name = name;
     return Success();
   }
 
@@ -830,9 +821,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   StreamController<Event> _chromeConsoleStreamController(
       bool Function(ConsoleAPIEvent) filter,
       {bool includeExceptions = false}) {
-    StreamController<Event> controller;
-    StreamSubscription chromeConsoleSubscription;
-    StreamSubscription exceptionsSubscription;
+    late StreamController<Event> controller;
+    StreamSubscription? chromeConsoleSubscription;
+    StreamSubscription? exceptionsSubscription;
 
     // This is an edge case for this lint apparently
     //
@@ -842,32 +833,32 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       exceptionsSubscription?.cancel();
     }, onListen: () {
       chromeConsoleSubscription = remoteDebugger.onConsoleAPICalled.listen((e) {
-        final isolate = _inspector?.isolate;
-        if (isolate == null) return;
+        if (!_isIsolateRunning) return;
+        final isolateRef = inspector.isolateRef;
         if (!filter(e)) return;
-        final args = e.params['args'] as List;
-        final item = args[0] as Map;
-        final value = '${item["value"]}\n';
+        final args = e.params?['args'] as List?;
+        final item = args?[0] as Map?;
+        final value = '${item?["value"]}\n';
         controller.add(Event(
             kind: EventKind.kWriteEvent,
             timestamp: DateTime.now().millisecondsSinceEpoch,
-            isolate: _inspector.isolateRef)
+            isolate: isolateRef)
           ..bytes = base64.encode(utf8.encode(value))
           ..timestamp = e.timestamp.toInt());
       });
       if (includeExceptions) {
         exceptionsSubscription =
             remoteDebugger.onExceptionThrown.listen((e) async {
-          final isolate = _inspector?.isolate;
-          if (isolate == null) return;
-          var description = e.exceptionDetails.exception.description;
+          if (!_isIsolateRunning) return;
+          final isolateRef = inspector.isolateRef;
+          var description = e.exceptionDetails.exception?.description;
           if (description != null) {
-            description = await _inspector.mapExceptionStackTrace(description);
+            description = await inspector.mapExceptionStackTrace(description);
           }
           controller.add(Event(
               kind: EventKind.kWriteEvent,
               timestamp: DateTime.now().millisecondsSinceEpoch,
-              isolate: _inspector.isolateRef)
+              isolate: isolateRef)
             ..bytes = base64.encode(utf8.encode(description ?? '')));
         });
       }
@@ -887,9 +878,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   /// protocol [Event].
   Future<void> parseDebugEvent(DebugEvent debugEvent) async {
     if (terminatingIsolates) return;
-
-    final isolateRef = _inspector?.isolateRef;
-    if (isolateRef == null) return;
+    if (!_isIsolateRunning) return;
+    final isolateRef = inspector.isolateRef;
 
     _streamNotify(
         EventStreams.kExtension,
@@ -906,14 +896,13 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   /// protocol [Event].
   Future<void> parseRegisterEvent(RegisterEvent registerEvent) async {
     if (terminatingIsolates) return;
+    if (!_isIsolateRunning) return;
 
-    final isolate = _inspector?.isolate;
-    if (isolate == null) return;
+    final isolate = inspector.isolate;
+    final isolateRef = inspector.isolateRef;
     final service = registerEvent.eventData;
-    isolate.extensionRPCs.add(service);
+    isolate.extensionRPCs?.add(service);
 
-    final isolateRef = _inspector?.isolateRef;
-    if (isolateRef == null) return;
     _streamNotify(
         EventStreams.kIsolate,
         Event(
@@ -929,9 +918,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
         remoteDebugger.onConsoleAPICalled.listen((event) async {
       if (terminatingIsolates) return;
       if (event.type != 'debug') return;
+      if (!_isIsolateRunning) return;
 
-      final isolate = _inspector?.isolate;
-      if (isolate == null) return;
+      final isolate = inspector.isolate;
       if (isolateRef.id != isolate.id) return;
 
       final firstArgValue = event.args[0].value as String;
@@ -942,8 +931,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
           // All inspected objects should be real objects.
           if (event.args[1].type != 'object') break;
 
-          final inspectee =
-              await _inspector.instanceHelper.instanceRefFor(event.args[1]);
+          final inspectee = await _instanceRef(event.args[1]);
           _streamNotify(
               EventStreams.kDebug,
               Event(
@@ -969,9 +957,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   void _handleDeveloperLog(IsolateRef isolateRef, ConsoleAPIEvent event) async {
-    final logObject = event.params['args'][1] as Map;
+    final logObject = event.params?['args'][1] as Map?;
     final logParams = <String, RemoteObject>{};
-    for (dynamic obj in logObject['preview']['properties']) {
+    for (dynamic obj in logObject?['preview']?['properties'] ?? {}) {
       if (obj['name'] != null && obj is Map<String, dynamic>) {
         logParams[obj['name'] as String] = RemoteObject(obj);
       }
@@ -981,12 +969,12 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
       message: await _instanceRef(logParams['message']),
       loggerName: await _instanceRef(logParams['name']),
       level: logParams['level'] != null
-          ? int.tryParse(logParams['level'].value.toString())
+          ? int.tryParse(logParams['level']!.value.toString())
           : 0,
       error: await _instanceRef(logParams['error']),
       time: event.timestamp.toInt(),
       sequenceNumber: logParams['sequenceNumber'] != null
-          ? int.tryParse(logParams['sequenceNumber'].value.toString())
+          ? int.tryParse(logParams['sequenceNumber']!.value.toString())
           : 0,
       stackTrace: await _instanceRef(logParams['stackTrace']),
       zone: await _instanceRef(logParams['zone']),
@@ -1047,12 +1035,9 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     ]);
   }
 
-  Future<InstanceRef> _instanceRef(RemoteObject obj) async {
-    if (obj == null) {
-      return InstanceHelper.kNullInstanceRef;
-    } else {
-      return _inspector.instanceHelper.instanceRefFor(obj);
-    }
+  Future<InstanceRef> _instanceRef(RemoteObject? obj) async {
+    final instance = obj == null ? null : await inspector.instanceRefFor(obj);
+    return instance ?? InstanceHelper.kNullInstanceRef;
   }
 
   static RPCError _rpcNotSupported(String method) {
@@ -1073,7 +1058,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<CpuSamples> getAllocationTraces(String isolateId,
-          {int timeOriginMicros, int timeExtentMicros, String classId}) =>
+          {int? timeOriginMicros, int? timeExtentMicros, String? classId}) =>
       throw UnimplementedError();
 
   @override
@@ -1095,6 +1080,28 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   dynamic noSuchMethod(Invocation invocation) {
     return super.noSuchMethod(invocation);
+  }
+
+  /// Validate that isolateId matches the current isolate we're connected to and
+  /// return that isolate.
+  ///
+  /// This is useful to call at the beginning of API methods that are passed an
+  /// isolate id.
+  Isolate _checkIsolate(String methodName, String? isolateId) {
+    final currentIsolateId = inspector.isolate.id;
+    if (currentIsolateId == null) {
+      throw StateError('No running isolate ID');
+    }
+    if (isolateId != currentIsolateId) {
+      _throwSentinel(methodName, SentinelKind.kCollected,
+          'Unrecognized isolateId: $isolateId');
+    }
+    return inspector.isolate;
+  }
+
+  static Never _throwSentinel(String method, String kind, String message) {
+    final data = <String, String>{'kind': kind, 'valueAsString': message};
+    throw SentinelException.parse(method, data);
   }
 }
 

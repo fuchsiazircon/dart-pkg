@@ -1594,7 +1594,12 @@ class ConstructorElementImpl extends ExecutableElementImpl
   /// of formal parameters, are evaluated.
   void computeConstantDependencies() {
     if (!isConstantEvaluated) {
-      computeConstants(context.declaredVariables, [this], library.featureSet);
+      computeConstants(
+        declaredVariables: context.declaredVariables,
+        constants: [this],
+        featureSet: library.featureSet,
+        configuration: ConstantEvaluationConfiguration(),
+      );
     }
   }
 }
@@ -1683,7 +1688,12 @@ mixin ConstVariableElement implements ElementImpl, ConstantEvaluationTarget {
           '[reference: $reference]',
         );
       }
-      computeConstants(context.declaredVariables, [this], library.featureSet);
+      computeConstants(
+        declaredVariables: context.declaredVariables,
+        constants: [this],
+        featureSet: library.featureSet,
+        configuration: ConstantEvaluationConfiguration(),
+      );
     }
     return evaluationResult?.value;
   }
@@ -2159,8 +2169,12 @@ class ElementAnnotationImpl implements ElementAnnotation {
   @override
   DartObject? computeConstantValue() {
     if (evaluationResult == null) {
-      computeConstants(context.declaredVariables, [this],
-          compilationUnit.library.featureSet);
+      computeConstants(
+        declaredVariables: context.declaredVariables,
+        constants: [this],
+        featureSet: compilationUnit.library.featureSet,
+        configuration: ConstantEvaluationConfiguration(),
+      );
     }
     return evaluationResult?.value;
   }
@@ -2745,6 +2759,10 @@ abstract class ElementImpl implements Element {
     return true;
   }
 
+  void resetMetadataFlags() {
+    _metadataFlags = 0;
+  }
+
   /// Use the given [visitor] to visit all of the [children] in the given array.
   void safelyVisitChildren(List<Element> children, ElementVisitor visitor) {
     for (Element child in children) {
@@ -2845,15 +2863,6 @@ class ElementLocationImpl implements ElementLocation {
 
   /// The path to the element whose location is represented by this object.
   late final List<String> _components;
-
-  /// The object managing [indexKeyId] and [indexLocationId].
-  Object? indexOwner;
-
-  /// A cached id of this location in index.
-  int? indexKeyId;
-
-  /// A cached id of this location in index.
-  int? indexLocationId;
 
   /// Initialize a newly created location to represent the given [element].
   ElementLocationImpl.con1(Element element) {
@@ -6492,6 +6501,16 @@ class TypeAliasElementImpl extends _ExistingElementImpl
       return InterfaceTypeImpl(
         element2: type.element2,
         typeArguments: type.typeArguments,
+        nullabilitySuffix: resultNullability,
+        alias: InstantiatedTypeAliasElementImpl(
+          element: this,
+          typeArguments: typeArguments,
+        ),
+      );
+    } else if (type is RecordTypeImpl) {
+      return RecordTypeImpl(
+        positionalFields: type.positionalFields,
+        namedFields: type.namedFields,
         nullabilitySuffix: resultNullability,
         alias: InstantiatedTypeAliasElementImpl(
           element: this,

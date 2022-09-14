@@ -9,6 +9,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_provider.dart';
 import 'package:analyzer/src/dart/resolver/invocation_inference_helper.dart';
@@ -21,6 +22,8 @@ class SimpleIdentifierResolver with ScopeHelpers {
   final ResolverVisitor _resolver;
 
   final InvocationInferenceHelper _inferenceHelper;
+
+  var _currentAlreadyResolved = false;
 
   SimpleIdentifierResolver(this._resolver)
       : _inferenceHelper = _resolver.inferenceHelper;
@@ -35,13 +38,25 @@ class SimpleIdentifierResolver with ScopeHelpers {
       return;
     }
 
+    final thisType = _resolver.thisType;
+    if (thisType is RecordType) {
+      final wasResolved = _resolveOfThisRecordType(
+        node: node,
+        recordType: thisType,
+        contextType: contextType,
+      );
+      if (wasResolved) {
+        return;
+      }
+    }
+
     _resolver.checkUnreachableNode(node);
 
     _resolver.checkReadOfNotAssignedLocalVariable(node, node.staticElement);
 
     _reportDeprecatedExportUse(node);
 
-    _resolve1(node);
+    _resolve1(node, contextType: contextType);
     _resolve2(node, contextType: contextType);
   }
 
@@ -117,7 +132,9 @@ class SimpleIdentifierResolver with ScopeHelpers {
     }
   }
 
-  void _resolve1(SimpleIdentifierImpl node) {
+  void _resolve1(SimpleIdentifierImpl node, {required DartType? contextType}) {
+    _currentAlreadyResolved = false;
+
     //
     // Synthetic identifiers have been already reported during parsing.
     //
@@ -167,6 +184,16 @@ class SimpleIdentifierResolver with ScopeHelpers {
       hasWrite: hasWrite,
     );
 
+    final callFunctionType = result.functionTypeCallType;
+    if (callFunctionType != null) {
+      final staticType = _resolver.inferenceHelper
+          .inferTearOff(node, node, callFunctionType, contextType: contextType);
+      _inferenceHelper.recordStaticType(node, staticType,
+          contextType: contextType);
+      _currentAlreadyResolved = true;
+      return;
+    }
+
     var element = hasRead ? result.readElement : result.writeElement;
 
     var enclosingClass = _resolver.enclosingClass;
@@ -204,6 +231,10 @@ class SimpleIdentifierResolver with ScopeHelpers {
   }
 
   void _resolve2(SimpleIdentifierImpl node, {required DartType? contextType}) {
+    if (_currentAlreadyResolved) {
+      return;
+    }
+
     var element = node.staticElement;
 
     if (element is ExtensionElement) {
@@ -261,6 +292,22 @@ class SimpleIdentifierResolver with ScopeHelpers {
     }
     _inferenceHelper.recordStaticType(node, staticType,
         contextType: contextType);
+  }
+
+  /// This can happen only inside an extension.
+  bool _resolveOfThisRecordType({
+    required SimpleIdentifierImpl node,
+    required RecordType recordType,
+    required DartType? contextType,
+  }) {
+    final field = recordType.fieldByName(node.name);
+    if (field != null) {
+      _inferenceHelper.recordStaticType(node, field.type,
+          contextType: contextType);
+      return true;
+    } else {
+      return false;
+    }
   }
 
   /// TODO(scheglov) this is duplicate

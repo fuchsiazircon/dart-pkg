@@ -1131,6 +1131,14 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   );
 
   ///  Parameters:
+  ///  0: the duplicated name
+  static const CompileTimeErrorCode DUPLICATE_FIELD_NAME = CompileTimeErrorCode(
+    'DUPLICATE_FIELD_NAME',
+    "The field name '{0}' is already used in this record.",
+    correctionMessage: "Try renaming the field.",
+  );
+
+  ///  Parameters:
   ///  0: the name of the parameter that was duplicated
   static const CompileTimeErrorCode DUPLICATE_NAMED_ARGUMENT =
       CompileTimeErrorCode(
@@ -2273,6 +2281,34 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     hasPublishedDocs: true,
   );
 
+  ///  No parameters.
+  static const CompileTimeErrorCode INVALID_FIELD_NAME_FROM_OBJECT =
+      CompileTimeErrorCode(
+    'INVALID_FIELD_NAME',
+    "Record field names can't be the same as a member from 'Object'.",
+    correctionMessage: "Try using a different name for the field.",
+    uniqueName: 'INVALID_FIELD_NAME_FROM_OBJECT',
+  );
+
+  ///  No parameters.
+  static const CompileTimeErrorCode INVALID_FIELD_NAME_POSITIONAL =
+      CompileTimeErrorCode(
+    'INVALID_FIELD_NAME',
+    "Record field names can't be a dollar sign followed by digits because "
+        "those are used to access positional fields.",
+    correctionMessage: "Try using a different name for the field.",
+    uniqueName: 'INVALID_FIELD_NAME_POSITIONAL',
+  );
+
+  ///  No parameters.
+  static const CompileTimeErrorCode INVALID_FIELD_NAME_PRIVATE =
+      CompileTimeErrorCode(
+    'INVALID_FIELD_NAME',
+    "Record field names can't be private.",
+    correctionMessage: "Try removing the leading underscore.",
+    uniqueName: 'INVALID_FIELD_NAME_PRIVATE',
+  );
+
   ///  Parameters:
   ///  0: the name of the declared member that is not a valid override.
   ///  1: the name of the interface that declares the member.
@@ -2637,6 +2673,18 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
         "Try adding either an explicit non-'null' default value or the "
         "'required' modifier.",
     hasPublishedDocs: true,
+  );
+
+  ///  Parameters:
+  ///  0: the name of the parameter
+  static const CompileTimeErrorCode
+      MISSING_DEFAULT_VALUE_FOR_PARAMETER_POSITIONAL = CompileTimeErrorCode(
+    'MISSING_DEFAULT_VALUE_FOR_PARAMETER',
+    "The parameter '{0}' can't have a value of 'null' because of its type, but "
+        "the implicit default value is 'null'.",
+    correctionMessage: "Try adding an explicit non-'null' default value.",
+    hasPublishedDocs: true,
+    uniqueName: 'MISSING_DEFAULT_VALUE_FOR_PARAMETER_POSITIONAL',
   );
 
   ///  No parameters.
@@ -4638,7 +4686,7 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     'URI_DOES_NOT_EXIST',
     "Target of URI doesn't exist: '{0}'.",
     correctionMessage:
-        "Try creating the file referenced by the URI, or Try using a URI for a "
+        "Try creating the file referenced by the URI, or try using a URI for a "
         "file that does exist.",
     hasPublishedDocs: true,
   );

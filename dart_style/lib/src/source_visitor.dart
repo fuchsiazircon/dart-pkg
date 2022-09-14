@@ -11,112 +11,22 @@ import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/src/clients/dart_style/rewrite_cascade.dart';
 
 import 'argument_list_visitor.dart';
+import 'ast_extensions.dart';
 import 'call_chain_visitor.dart';
 import 'chunk.dart';
 import 'chunk_builder.dart';
+import 'constants.dart';
 import 'dart_formatter.dart';
 import 'rule/argument.dart';
 import 'rule/combinator.dart';
-import 'rule/metadata.dart';
 import 'rule/rule.dart';
 import 'rule/type_argument.dart';
 import 'source_code.dart';
 import 'style_fix.dart';
-import 'whitespace.dart';
 
 /// Visits every token of the AST and passes all of the relevant bits to a
 /// [ChunkBuilder].
 class SourceVisitor extends ThrowingAstVisitor {
-  /// Returns `true` if [node] is a method invocation that looks like it might
-  /// be a static method or constructor call without a `new` keyword.
-  ///
-  /// With optional `new`, we can no longer reliably identify constructor calls
-  /// statically, but we still don't want to mix named constructor calls into
-  /// a call chain like:
-  ///
-  ///     Iterable
-  ///         .generate(...)
-  ///         .toList();
-  ///
-  /// And instead prefer:
-  ///
-  ///     Iterable.generate(...)
-  ///         .toList();
-  ///
-  /// So we try to identify these calls syntactically. The heuristic we use is
-  /// that a target that's a capitalized name (possibly prefixed by "_") is
-  /// assumed to be a class.
-  ///
-  /// This has the effect of also keeping static method calls with the class,
-  /// but that tends to look pretty good too, and is certainly better than
-  /// splitting up named constructors.
-  static bool looksLikeStaticCall(Expression node) {
-    if (node is! MethodInvocation) return false;
-    if (node.target == null) return false;
-
-    // A prefixed unnamed constructor call:
-    //
-    //     prefix.Foo();
-    if (node.target is SimpleIdentifier &&
-        _looksLikeClassName(node.methodName.name)) {
-      return true;
-    }
-
-    // A prefixed or unprefixed named constructor call:
-    //
-    //     Foo.named();
-    //     prefix.Foo.named();
-    var target = node.target;
-    if (target is PrefixedIdentifier) target = target.identifier;
-
-    return target is SimpleIdentifier && _looksLikeClassName(target.name);
-  }
-
-  /// Whether [name] appears to be a type name.
-  ///
-  /// Type names begin with a capital letter and contain at least one lowercase
-  /// letter (so that we can distinguish them from SCREAMING_CAPS constants).
-  static bool _looksLikeClassName(String name) {
-    // Handle the weird lowercase corelib names.
-    if (name == 'bool') return true;
-    if (name == 'double') return true;
-    if (name == 'int') return true;
-    if (name == 'num') return true;
-
-    // TODO(rnystrom): A simpler implementation is to test against the regex
-    // "_?[A-Z].*?[a-z]". However, that currently has much worse performance on
-    // AOT: https://github.com/dart-lang/sdk/issues/37785.
-    const underscore = 95;
-    const capitalA = 65;
-    const capitalZ = 90;
-    const lowerA = 97;
-    const lowerZ = 122;
-
-    var start = 0;
-    var firstChar = name.codeUnitAt(start++);
-
-    // It can be private.
-    if (firstChar == underscore) {
-      if (name.length == 1) return false;
-      firstChar = name.codeUnitAt(start++);
-    }
-
-    // It must start with a capital letter.
-    if (firstChar < capitalA || firstChar > capitalZ) return false;
-
-    // And have at least one lowercase letter in it. Otherwise it could be a
-    // SCREAMING_CAPS constant.
-    for (var i = start; i < name.length; i++) {
-      var char = name.codeUnitAt(i);
-      if (char >= lowerA && char <= lowerZ) return true;
-    }
-
-    return false;
-  }
-
-  static bool _isControlFlowElement(AstNode node) =>
-      node is IfElement || node is ForElement;
-
   /// The builder for the block that is currently being visited.
   ChunkBuilder builder;
 
@@ -127,6 +37,13 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   /// The source being formatted.
   final SourceCode _source;
+
+  /// The most recently written token.
+  ///
+  /// This is used to determine how many lines are between a pair of tokens in
+  /// the original source in places where a user can control whether or not a
+  /// blank line or newline is left in the output.
+  late Token _lastToken;
 
   /// `true` if the visitor has written past the beginning of the selection in
   /// the original source text.
@@ -170,7 +87,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// for all of the metadata annotations on parameters in that list is pushed
   /// onto this stack. We reuse this rule for all annotations so that they split
   /// in unison.
-  final List<MetadataRule> _metadataRules = [];
+  final List<Rule> _metadataRules = [];
 
   /// The mapping for blocks that are managed by the argument list that contains
   /// them.
@@ -336,7 +253,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // If the argument list has a trailing comma, format it like a collection
     // literal where each argument goes on its own line, they are indented +2,
     // and the ")" ends up on its own line.
-    if (hasCommaAfter(node.arguments.last)) {
+    if (node.arguments.hasCommaAfter) {
       _visitCollectionLiteral(
           null, node.leftParenthesis, node.arguments, node.rightParenthesis);
       return;
@@ -370,7 +287,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // If the argument list has a trailing comma, format it like a collection
     // literal where each argument goes on its own line, they are indented +2,
     // and the ")" ends up on its own line.
-    if (hasCommaAfter(arguments.last)) {
+    if (arguments.hasCommaAfter) {
       _visitCollectionLiteral(
           null, node.leftParenthesis, arguments, node.rightParenthesis);
       return;
@@ -394,7 +311,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       // If the argument list has a trailing comma, format it like a collection
       // literal where each argument goes on its own line, they are indented +2,
       // and the ")" ends up on its own line.
-      if (hasCommaAfter(arguments.last)) {
+      if (arguments.hasCommaAfter) {
         _visitCollectionLiteral(
             null, node.leftParenthesis, arguments, node.rightParenthesis);
         return;
@@ -479,50 +396,14 @@ class SourceVisitor extends ThrowingAstVisitor {
     // Treat empty blocks specially. In most cases, they are not allowed to
     // split. However, an empty block as the then statement of an if with an
     // else is always split.
-    if (_isEmptyCollection(node.statements, node.rightBracket)) {
+    if (node.statements.isEmptyBody(node.rightBracket)) {
       token(node.leftBracket);
       if (_splitEmptyBlock(node)) newline();
       token(node.rightBracket);
       return;
     }
 
-    // If the block is a function body, it may get expression-level indentation,
-    // so handle it specially. Otherwise, just bump the indentation and keep it
-    // in the current block.
-    if (node.parent is BlockFunctionBody) {
-      _startLiteralBody(node.leftBracket);
-    } else {
-      _beginBody(node.leftBracket);
-    }
-
-    var needsDouble = true;
-    for (var statement in node.statements) {
-      if (needsDouble) {
-        twoNewlines();
-      } else {
-        oneOrTwoNewlines();
-      }
-
-      visit(statement);
-
-      needsDouble = false;
-      if (statement is FunctionDeclarationStatement) {
-        // Add a blank line after non-empty block functions.
-        var body = statement.functionDeclaration.functionExpression.body;
-        if (body is BlockFunctionBody) {
-          needsDouble = body.block.statements.isNotEmpty;
-        }
-      }
-    }
-
-    if (node.statements.isNotEmpty) newline();
-
-    if (node.parent is BlockFunctionBody) {
-      _endLiteralBody(node.rightBracket,
-          forceSplit: node.statements.isNotEmpty);
-    } else {
-      _endBody(node.rightBracket);
-    }
+    _visitBody(node.leftBracket, node.statements, node.rightBracket);
   }
 
   @override
@@ -570,9 +451,9 @@ class SourceVisitor extends ThrowingAstVisitor {
     //     ]
     //       ..add(more);
     var splitIfOperandsSplit =
-        node.cascadeSections.length > 1 || _isCollectionLike(node.target);
+        node.cascadeSections.length > 1 || node.target.isCollectionLike;
     if (splitIfOperandsSplit) {
-      builder.startLazyRule(_allowInlineCascade(node) ? Rule() : Rule.hard());
+      builder.startLazyRule(node.allowInline ? Rule() : Rule.hard());
     }
 
     visit(node.target);
@@ -583,7 +464,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // If the cascade section shouldn't cause the cascade to split, end the
     // rule early so it isn't affected by it.
     if (!splitIfOperandsSplit) {
-      builder.startRule(_allowInlineCascade(node) ? Rule() : Rule.hard());
+      builder.startRule(node.allowInline ? Rule() : Rule.hard());
     }
 
     zeroSplit();
@@ -638,14 +519,12 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// This somewhere between clever and hacky, but it works and allows cascades
   /// of essentially unbounded length to be formatted quickly.
   void _visitSplitCascade(CascadeExpression node) {
-    // Rule to split before the first `..`.
+    // Rule to split the block.
     builder.startLazyRule(Rule.hard());
     visit(node.target);
 
     builder.nestExpression(indent: Indent.cascade, now: true);
     builder.startBlockArgumentNesting();
-
-    zeroSplit();
 
     // If there are comments before the first section, keep them outside of the
     // block. That way code like:
@@ -661,10 +540,10 @@ class SourceVisitor extends ThrowingAstVisitor {
     // Process the inner cascade sections as a separate block. This way the
     // entire cascade expression isn't line split as a single monolithic unit,
     // which is very slow.
-    builder = builder.startBlock(null, indent: false);
+    builder = builder.startBlock(indent: false);
 
     for (var i = 0; i < node.cascadeSections.length - 1; i++) {
-      if (i > 0) newline();
+      newline();
       visit(node.cascadeSections[i]);
     }
 
@@ -673,7 +552,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     writePrecedingCommentsAndNewlines(lastCommentToken);
     _suppressPrecedingCommentsAndNewLines.add(lastCommentToken);
 
-    builder = builder.endBlock(null, forceSplit: true);
+    builder = builder.endBlock();
 
     // The last section is outside of the block.
     visit(node.cascadeSections.last);
@@ -681,62 +560,6 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endRule();
     builder.endBlockArgumentNesting();
     builder.unnest();
-  }
-
-  /// Whether [expression] is a collection literal, or a call with a trailing
-  /// comma in an argument list.
-  ///
-  /// In that case, when the expression is a target of a cascade, we don't
-  /// force a split before the ".." as eagerly to avoid ugly results like:
-  ///
-  ///     [
-  ///       1,
-  ///       2,
-  ///     ]..addAll(numbers);
-  bool _isCollectionLike(Expression expression) {
-    if (expression is ListLiteral) return false;
-    if (expression is SetOrMapLiteral) return false;
-
-    // If the target is a call with a trailing comma in the argument list,
-    // treat it like a collection literal.
-    ArgumentList? arguments;
-    if (expression is InvocationExpression) {
-      arguments = expression.argumentList;
-    } else if (expression is InstanceCreationExpression) {
-      arguments = expression.argumentList;
-    }
-
-    // TODO(rnystrom): Do we want to allow an invocation where the last
-    // argument is a collection literal? Like:
-    //
-    //     foo(argument, [
-    //       element
-    //     ])..cascade();
-
-    return arguments == null ||
-        arguments.arguments.isEmpty ||
-        !hasCommaAfter(arguments.arguments.last);
-  }
-
-  /// Whether a cascade should be allowed to be inline as opposed to moving the
-  /// section to the next line.
-  bool _allowInlineCascade(CascadeExpression node) {
-    // Cascades with multiple sections are handled elsewhere and are never
-    // inline.
-    assert(node.cascadeSections.length == 1);
-
-    // If the receiver is an expression that makes the cascade's very low
-    // precedence confusing, force it to split. For example:
-    //
-    //     a ? b : c..d();
-    //
-    // Here, the cascade is applied to the result of the conditional, not "c".
-    if (node.target is ConditionalExpression) return false;
-    if (node.target is BinaryExpression) return false;
-    if (node.target is PrefixExpression) return false;
-    if (node.target is AwaitExpression) return false;
-
-    return true;
   }
 
   @override
@@ -751,15 +574,20 @@ class SourceVisitor extends ThrowingAstVisitor {
       token(node.catchKeyword);
       space();
       token(node.leftParenthesis);
-      visit(node.exceptionParameter);
+      visit(node.exceptionParameter2);
       token(node.comma, after: space);
-      visit(node.stackTraceParameter);
+      visit(node.stackTraceParameter2);
       token(node.rightParenthesis);
       space();
     } else {
       space();
     }
     visit(node.body);
+  }
+
+  @override
+  visitCatchClauseParameter(CatchClauseParameter node) {
+    token(node.name);
   }
 
   @override
@@ -770,22 +598,15 @@ class SourceVisitor extends ThrowingAstVisitor {
     modifier(node.abstractKeyword);
     token(node.classKeyword);
     space();
-    visit(node.name);
+    token(node.name2);
     visit(node.typeParameters);
     visit(node.extendsClause);
-
-    builder.startRule(CombinatorRule());
-    visit(node.withClause);
-    visit(node.implementsClause);
-    builder.endRule();
-
+    _visitClauses(node.withClause, node.implementsClause);
     visit(node.nativeClause, before: space);
     space();
 
     builder.unnest();
-    _beginBody(node.leftBracket);
-    _visitMembers(node.members);
-    _endBody(node.rightBracket);
+    _visitBody(node.leftBracket, node.members, node.rightBracket);
   }
 
   @override
@@ -796,18 +617,14 @@ class SourceVisitor extends ThrowingAstVisitor {
       modifier(node.abstractKeyword);
       token(node.typedefKeyword);
       space();
-      visit(node.name);
+      token(node.name2);
       visit(node.typeParameters);
       space();
       token(node.equals);
       space();
 
       visit(node.superclass);
-
-      builder.startRule(CombinatorRule());
-      visit(node.withClause);
-      visit(node.implementsClause);
-      builder.endRule();
+      _visitClauses(node.withClause, node.implementsClause);
     });
   }
 
@@ -947,7 +764,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     modifier(node.factoryKeyword);
     visit(node.returnType);
     token(node.period);
-    visit(node.name);
+    token(node.name2);
 
     // Make the rule for the ":" span both the preceding parameter list and
     // the entire initialization list. This ensures that we split before the
@@ -958,7 +775,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // the parameter list gets more deeply indented.
     if (node.redirectedConstructor != null) builder.nestExpression();
 
-    _visitBody(null, node.parameters, node.body, () {
+    _visitFunctionBody(null, node.parameters, node.body, () {
       // Check for redirects or initializer lists.
       if (node.redirectedConstructor != null) {
         _visitConstructorRedirects(node);
@@ -980,8 +797,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   }
 
   void _visitConstructorInitializers(ConstructorDeclaration node) {
-    var hasTrailingComma = node.parameters.parameters.isNotEmpty &&
-        hasCommaAfter(node.parameters.parameters.last);
+    var hasTrailingComma = node.parameters.parameters.hasCommaAfter;
 
     if (hasTrailingComma) {
       // Since the ")", "])", or "})" on the preceding line doesn't take up
@@ -1000,7 +816,7 @@ class SourceVisitor extends ThrowingAstVisitor {
             node.parameters.parameters.last.isOptionalPositional) {
           padding = ' ';
         }
-        _writeText(padding, node.separator!.offset);
+        _writeText(padding, node.separator!);
       }
 
       // ":".
@@ -1086,7 +902,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitDeclaredIdentifier(DeclaredIdentifier node) {
     modifier(node.keyword);
     visit(node.type, after: space);
-    visit(node.identifier);
+    token(node.name);
   }
 
   @override
@@ -1100,7 +916,7 @@ class SourceVisitor extends ThrowingAstVisitor {
         // Change the separator to "=".
         space();
         writePrecedingCommentsAndNewlines(node.separator!);
-        _writeText('=', node.separator!.offset);
+        _writeText('=', node.separator!);
       } else {
         // The '=' separator is preceded by a space, ":" is not.
         if (node.separator!.type == TokenType.EQ) space();
@@ -1165,7 +981,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   @override
   void visitEnumConstantDeclaration(EnumConstantDeclaration node) {
     visitMetadata(node.metadata);
-    visit(node.name);
+    token(node.name2);
 
     var arguments = node.arguments;
     if (arguments != null) {
@@ -1190,22 +1006,19 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.nestExpression();
     token(node.enumKeyword);
     space();
-    visit(node.name);
+    token(node.name2);
     visit(node.typeParameters);
-
-    builder.startRule(CombinatorRule());
-    visit(node.withClause);
-    visit(node.implementsClause);
-    builder.endRule();
+    _visitClauses(node.withClause, node.implementsClause);
     space();
 
     builder.unnest();
 
     _beginBody(node.leftBracket, space: true);
+
     visitCommaSeparatedNodes(node.constants, between: splitOrTwoNewlines);
 
     // If there is a trailing comma, always force the constants to split.
-    Token? trailingComma = _commaAfter(node.constants.last);
+    var trailingComma = node.constants.last.commaAfter;
     if (trailingComma != null) {
       builder.forceRules();
     }
@@ -1230,32 +1043,28 @@ class SourceVisitor extends ThrowingAstVisitor {
 
       token(semicolon);
 
-      // Always split the constants if they end in ";", even if there aren't
-      // any members.
-      builder.forceRules();
-
       // Put a blank line between the constants and members.
       if (node.members.isNotEmpty) twoNewlines();
     }
 
-    _visitMembers(node.members);
+    _visitBodyContents(node.members);
 
-    _endBody(node.rightBracket, space: true);
+    _endBody(node.rightBracket,
+        forceSplit: semicolon != null ||
+            trailingComma != null ||
+            node.members.isNotEmpty);
   }
 
   @override
   void visitExportDirective(ExportDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
-      token(node.keyword);
+      token(node.exportKeyword);
       space();
       visit(node.uri);
 
       _visitConfigurations(node.configurations);
-
-      builder.startRule(CombinatorRule());
-      visitNodes(node.combinators);
-      builder.endRule();
+      _visitCombinators(node.combinators);
     });
   }
 
@@ -1269,7 +1078,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     // Try to keep the "(...) => " with the start of the body for anonymous
     // functions.
-    if (_isInLambda(node)) builder.startSpan();
+    if (node.isFunctionExpressionBody) builder.startSpan();
 
     token(node.functionDefinition); // "=>".
 
@@ -1281,14 +1090,14 @@ class SourceVisitor extends ThrowingAstVisitor {
     // split at `=>` if the operators split. See visitBinaryExpression().
     if (node.expression is! BinaryExpression) builder.endRule();
 
-    if (_isInLambda(node)) builder.endSpan();
+    if (node.isFunctionExpressionBody) builder.endSpan();
 
     // If this function invocation appears in an argument list with trailing
     // comma, don't add extra nesting to preserve normal indentation.
     var isArgWithTrailingComma = false;
     var parent = node.parent;
     if (parent is FunctionExpression) {
-      isArgWithTrailingComma = _isTrailingCommaArgument(parent);
+      isArgWithTrailingComma = parent.isTrailingCommaArgument;
     }
 
     if (!isArgWithTrailingComma) builder.startBlockArgumentNesting();
@@ -1441,9 +1250,9 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     // Don't put a space after `extension` if the extension is unnamed. That
     // way, generic unnamed extensions format like `extension<T> on ...`.
-    if (node.name != null) {
+    if (node.name2 != null) {
       space();
-      visit(node.name);
+      token(node.name2);
     }
 
     visit(node.typeParameters);
@@ -1453,10 +1262,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.extendedType);
     space();
     builder.unnest();
-
-    _beginBody(node.leftBracket);
-    _visitMembers(node.members);
-    _endBody(node.rightBracket);
+    _visitBody(node.leftBracket, node.members, node.rightBracket);
   }
 
   @override
@@ -1480,7 +1286,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       visit(node.type, after: split);
       token(node.thisKeyword);
       token(node.period);
-      visit(node.identifier);
+      token(node.name);
       visit(node.parameters);
       token(node.question);
       _endFormalParameter(node);
@@ -1504,7 +1310,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // If the parameter list has a trailing comma, format it like a collection
     // literal where each parameter goes on its own line, they are indented +2,
     // and the ")" ends up on its own line.
-    if (hasCommaAfter(node.parameters.last)) {
+    if (node.parameters.hasCommaAfter) {
       _visitTrailingCommaParameterList(node);
       return;
     }
@@ -1518,15 +1324,15 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (nestExpression) builder.nestExpression();
     token(node.leftParenthesis);
 
-    _metadataRules.add(MetadataRule());
+    _metadataRules.add(Rule());
 
     PositionalRule? rule;
     if (requiredParams.isNotEmpty) {
-      rule = PositionalRule(null, 0, 0);
-      _metadataRules.last.bindPositionalRule(rule);
+      rule = PositionalRule(null, argumentCount: requiredParams.length);
+      _metadataRules.last.constrainWhenFullySplit(rule);
 
       builder.startRule(rule);
-      if (_isInLambda(node)) {
+      if (node.isFunctionExpressionBody) {
         // Don't allow splitting before the first argument (i.e. right after
         // the bare "(" in a lambda. Instead, just stuff a null chunk in there
         // to avoid confusing the arg rule.
@@ -1551,9 +1357,8 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     if (optionalParams.isNotEmpty) {
       var namedRule = NamedRule(null, 0, 0);
-      if (rule != null) rule.setNamedArgsRule(namedRule);
-
-      _metadataRules.last.bindNamedRule(namedRule);
+      _metadataRules.last.constrainWhenFullySplit(namedRule);
+      if (rule != null) rule.addNamedArgsConstraints(namedRule);
 
       builder.startRule(namedRule);
 
@@ -1589,7 +1394,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitForElement(ForElement node) {
     // Treat a spread of a collection literal like a block in a for statement
     // and don't split after the for parts.
-    var isSpreadBody = _isSpreadCollection(node.body);
+    var isSpreadBody = node.body.isSpreadCollection;
 
     builder.nestExpression();
     token(node.awaitKeyword, after: space);
@@ -1625,7 +1430,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     // If a control flow element is nested inside another, force the outer one
     // to split.
-    if (_isControlFlowElement(node.body)) builder.forceRules();
+    if (node.body.isControlFlowElement) builder.forceRules();
 
     builder.endRule();
   }
@@ -1768,7 +1573,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     var oldConstNesting = _constNesting;
     _constNesting = 0;
 
-    _visitBody(node.typeParameters, node.parameters, node.body);
+    _visitFunctionBody(node.typeParameters, node.parameters, node.body);
 
     _constNesting = oldConstNesting;
   }
@@ -1800,15 +1605,19 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (_formatter.fixes.contains(StyleFix.functionTypedefs)) {
       _simpleStatement(node, () {
         // Inlined visitGenericTypeAlias
-        _visitGenericTypeAliasHeader(node.typedefKeyword, node.name,
-            node.typeParameters, null, (node.returnType ?? node.name).offset);
+        _visitGenericTypeAliasHeader(
+            node.typedefKeyword,
+            node.name2,
+            node.typeParameters,
+            null,
+            node.returnType?.beginToken ?? node.name2);
 
         space();
 
         // Recursively convert function-arguments to Function syntax.
         _insideNewTypedefFix = true;
         _visitGenericFunctionType(
-            node.returnType, null, node.name.offset, null, node.parameters);
+            node.returnType, null, node.name2, null, node.parameters);
         _insideNewTypedefFix = false;
       });
       return;
@@ -1818,7 +1627,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       token(node.typedefKeyword);
       space();
       visit(node.returnType, after: space);
-      visit(node.name);
+      token(node.name2);
       visit(node.typeParameters);
       visit(node.parameters);
     });
@@ -1833,17 +1642,17 @@ class SourceVisitor extends ThrowingAstVisitor {
         visit(node.returnType, after: space);
         // Try to keep the function's parameters with its name.
         builder.startSpan();
-        visit(node.identifier);
+        token(node.name);
         _visitParameterSignature(node.typeParameters, node.parameters);
         token(node.question);
         builder.endSpan();
       } else {
         _beginFormalParameter(node);
-        _visitGenericFunctionType(node.returnType, null, node.identifier.offset,
+        _visitGenericFunctionType(node.returnType, null, node.name,
             node.typeParameters, node.parameters);
         token(node.question);
         split();
-        visit(node.identifier);
+        token(node.name);
         _endFormalParameter(node);
       }
     });
@@ -1860,7 +1669,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitGenericTypeAlias(GenericTypeAlias node) {
     visitNodes(node.metadata, between: newline, after: newline);
     _simpleStatement(node, () {
-      _visitGenericTypeAliasHeader(node.typedefKeyword, node.name,
+      _visitGenericTypeAliasHeader(node.typedefKeyword, node.name2,
           node.typeParameters, node.equals, null);
 
       space();
@@ -1912,7 +1721,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     var spreadRule = Rule();
     var spreadBrackets = <CollectionElement, Token>{};
     for (var element in ifElements) {
-      var spreadBracket = _findSpreadCollectionBracket(element.thenElement);
+      var spreadBracket = element.thenElement.spreadCollectionBracket;
       if (spreadBracket != null) {
         spreadBrackets[element] = spreadBracket;
         beforeBlock(spreadBracket, spreadRule, null);
@@ -1920,7 +1729,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
 
     var elseSpreadBracket =
-        _findSpreadCollectionBracket(ifElements.last.elseElement);
+        ifElements.last.elseElement?.spreadCollectionBracket;
     if (elseSpreadBracket != null) {
       spreadBrackets[ifElements.last.elseElement!] = elseSpreadBracket;
       beforeBlock(elseSpreadBracket, spreadRule, null);
@@ -1962,7 +1771,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       token(element.rightParenthesis);
 
       visitChild(element, element.thenElement);
-      if (_isControlFlowElement(element.thenElement)) {
+      if (element.thenElement.isControlFlowElement) {
         hasInnerControlFlow = true;
       }
 
@@ -1989,7 +1798,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (lastElse != null) {
       visitChild(lastElse, lastElse);
 
-      if (_isControlFlowElement(lastElse)) {
+      if (lastElse.isControlFlowElement) {
         hasInnerControlFlow = true;
       }
     }
@@ -2024,7 +1833,7 @@ class SourceVisitor extends ThrowingAstVisitor {
         // If there is an else clause, always split before both the then and
         // else statements.
         if (node.elseStatement != null) {
-          builder.writeWhitespace(Whitespace.newline);
+          builder.writeNewline();
         } else {
           builder.split(nest: false, space: true);
         }
@@ -2062,7 +1871,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitImportDirective(ImportDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
-      token(node.keyword);
+      token(node.importKeyword);
       space();
       visit(node.uri);
 
@@ -2076,9 +1885,7 @@ class SourceVisitor extends ThrowingAstVisitor {
         visit(node.prefix);
       }
 
-      builder.startRule(CombinatorRule());
-      visitNodes(node.combinators);
-      builder.endRule();
+      _visitCombinators(node.combinators);
     });
   }
 
@@ -2213,7 +2020,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitLibraryDirective(LibraryDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
-      token(node.keyword);
+      token(node.libraryKeyword);
       space();
       visit(node.name);
     });
@@ -2266,7 +2073,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // presence or absence of `new`/`const`. In particular, it means that if
     // they run `dart format --fix`, and then run `dart format` *again*, the
     // second run will not produce any additional changes.
-    if (node.target == null || looksLikeStaticCall(node)) {
+    if (node.target == null || node.looksLikeStaticCall) {
       // Try to keep the entire method invocation one line.
       builder.nestExpression();
       builder.startSpan();
@@ -2314,7 +2121,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.nestExpression();
     token(node.mixinKeyword);
     space();
-    visit(node.name);
+    token(node.name2);
     visit(node.typeParameters);
 
     // If there is only a single superclass constraint, format it like an
@@ -2341,9 +2148,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     space();
 
     builder.unnest();
-    _beginBody(node.leftBracket);
-    _visitMembers(node.members);
-    _endBody(node.rightBracket);
+    _visitBody(node.leftBracket, node.members, node.rightBracket);
   }
 
   @override
@@ -2398,7 +2203,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitPartDirective(PartDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
-      token(node.keyword);
+      token(node.partKeyword);
       space();
       visit(node.uri);
     });
@@ -2408,7 +2213,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void visitPartOfDirective(PartOfDirective node) {
     _visitDirectiveMetadata(node);
     _simpleStatement(node, () {
-      token(node.keyword);
+      token(node.partKeyword);
       space();
       token(node.ofKeyword);
       space();
@@ -2489,7 +2294,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // formatter ensures it gets a newline after it. Since the script tag must
     // come at the top of the file, we don't have to worry about preceding
     // comments or whitespace.
-    _writeText(node.scriptTag.lexeme.trim(), node.offset);
+    _writeText(node.scriptTag.lexeme.trim(), node.scriptTag);
     twoNewlines();
   }
 
@@ -2527,17 +2332,17 @@ class SourceVisitor extends ThrowingAstVisitor {
         // without a name. Add "dynamic" in that case.
 
         // Ensure comments on the identifier comes before the inserted type.
-        token(node.identifier!.token, before: () {
-          _writeText('dynamic', node.identifier!.offset);
+        token(node.name, before: () {
+          _writeText('dynamic', node.name!);
           split();
         });
       } else {
         modifier(node.keyword);
         visit(node.type);
 
-        if (hasType && node.identifier != null) split();
+        if (hasType && node.name != null) split();
 
-        visit(node.identifier);
+        token(node.name);
       }
 
       _endFormalParameter(node);
@@ -2592,7 +2397,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       visit(node.type, after: split);
       token(node.superKeyword);
       token(node.period);
-      visit(node.identifier);
+      token(node.name);
       visit(node.parameters);
       token(node.question);
       _endFormalParameter(node);
@@ -2639,16 +2444,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.expression);
     token(node.rightParenthesis);
     space();
-    token(node.leftBracket);
     builder.unnest();
-    builder.indent();
-    newline();
 
+    _beginBody(node.leftBracket);
     visitNodes(node.members, between: oneOrTwoNewlines, after: newline);
-    token(node.rightBracket, before: () {
-      builder.unindent();
-      newline();
-    });
+    _endBody(node.rightBracket, forceSplit: true);
   }
 
   @override
@@ -2704,7 +2504,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   @override
   void visitTypeParameter(TypeParameter node) {
     visitParameterMetadata(node.metadata, () {
-      visit(node.name);
+      token(node.name2);
       token(node.extendsKeyword, before: space, after: space);
       visit(node.bound);
     });
@@ -2712,7 +2512,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   @override
   void visitTypeParameterList(TypeParameterList node) {
-    _metadataRules.add(MetadataRule());
+    _metadataRules.add(Rule());
 
     _visitGenericList(node.leftBracket, node.rightBracket, node.typeParameters);
 
@@ -2721,7 +2521,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   @override
   void visitVariableDeclaration(VariableDeclaration node) {
-    visit(node.name);
+    token(node.name2);
     if (node.initializer == null) return;
 
     // If there are multiple variables being declared, we want to nest the
@@ -2898,7 +2698,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       space();
     } else {
       var split = soloSplit();
-      if (rule != null) split.imply(rule);
+      if (rule != null) split.constrainWhenSplit(rule);
     }
 
     visit(node.expression);
@@ -2928,6 +2728,22 @@ class SourceVisitor extends ThrowingAstVisitor {
     builder.endSpan();
 
     if (nest) builder.unnest();
+  }
+
+  /// Visits the "with" and "implements" clauses in a type declaration.
+  void _visitClauses(
+      WithClause? withClause, ImplementsClause? implementsClause) {
+    builder.startRule(CombinatorRule());
+    visit(withClause);
+    visit(implementsClause);
+    builder.endRule();
+  }
+
+  /// Visits a list of combinators in a directive.
+  void _visitCombinators(NodeList<Combinator> combinators) {
+    builder.startRule(CombinatorRule());
+    visitNodes(combinators);
+    builder.endRule();
   }
 
   /// Visits a type parameter or type argument list.
@@ -2963,29 +2779,19 @@ class SourceVisitor extends ThrowingAstVisitor {
     visitNodes(labels, between: newline, after: newline);
   }
 
-  /// Visits the list of members in a class or mixin declaration.
-  void _visitMembers(NodeList<ClassMember> members) {
-    for (var member in members) {
-      visit(member);
+  /// Visits the members in a type declaration or the statements in a block.
+  void _visitBodyContents(List<AstNode> nodes) {
+    for (var node in nodes) {
+      visit(node);
 
-      if (member == members.last) {
-        newline();
-        break;
-      }
-
-      // Add a blank line after non-empty block methods.
-      var needsDouble = false;
-      if (member is MethodDeclaration && member.body is BlockFunctionBody) {
-        var body = member.body as BlockFunctionBody;
-        needsDouble = body.block.statements.isNotEmpty;
-      }
-
-      if (needsDouble) {
-        twoNewlines();
-      } else {
-        // Variables and arrow-bodied members can be more tightly packed if
-        // the user wants to group things together.
-        oneOrTwoNewlines();
+      // If the node has a non-empty braced body, then require a blank line
+      // between it and the next node.
+      if (node != nodes.last) {
+        if (node.hasNonEmptyBody) {
+          twoNewlines();
+        } else {
+          oneOrTwoNewlines();
+        }
       }
     }
   }
@@ -3007,7 +2813,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     visit(node.returnType, after: soloSplit);
     modifier(node.propertyKeyword);
     if (node is MethodDeclaration) modifier(node.operatorKeyword);
-    visit(node.name);
+    token(node.name2);
     builder.endSpan();
 
     TypeParameterList? typeParameters;
@@ -3017,7 +2823,7 @@ class SourceVisitor extends ThrowingAstVisitor {
       typeParameters = (node as MethodDeclaration).typeParameters;
     }
 
-    _visitBody(typeParameters, function.parameters, function.body, () {
+    _visitFunctionBody(typeParameters, function.parameters, function.body, () {
       // If the body is a block, we need to exit nesting before we hit the body
       // indentation, but we do want to wrap it around the parameters.
       if (function.body is! ExpressionFunctionBody) builder.unnest();
@@ -3032,7 +2838,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// space before it if it's not empty.
   ///
   /// If [beforeBody] is provided, it is invoked before the body is visited.
-  void _visitBody(TypeParameterList? typeParameters,
+  void _visitFunctionBody(TypeParameterList? typeParameters,
       FormalParameterList? parameters, FunctionBody body,
       [void Function()? beforeBody]) {
     // If the body is "=>", add an extra level of indentation around the
@@ -3156,7 +2962,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// This is also used for argument lists with a trailing comma which are
   /// considered "collection-like". In that case, [node] is `null`.
   void _visitCollectionLiteral(TypedLiteral? node, Token leftBracket,
-      Iterable<AstNode> elements, Token rightBracket,
+      List<AstNode> elements, Token rightBracket,
       [int? cost]) {
     if (node != null) {
       // See if `const` should be removed.
@@ -3172,10 +2978,9 @@ class SourceVisitor extends ThrowingAstVisitor {
       visit(node.typeArguments);
     }
 
-    // Don't allow splitting in an empty collection.
-    if (_isEmptyCollection(elements, rightBracket)) {
-      token(leftBracket);
-      token(rightBracket);
+    // Handle empty collections, with or without comments.
+    if (elements.isEmpty) {
+      _visitBody(leftBracket, elements, rightBracket);
       return;
     }
 
@@ -3187,65 +2992,55 @@ class SourceVisitor extends ThrowingAstVisitor {
     // Add this collection to the stack.
     _collectionSplits.add(false);
 
-    _startLiteralBody(leftBracket);
+    _beginBody(leftBracket);
     if (node != null) _startPossibleConstContext(node.constKeyword);
 
     // If a collection contains a line comment, we assume it's a big complex
     // blob of data with some documented structure. In that case, the user
     // probably broke the elements into lines deliberately, so preserve those.
-    var preserveNewlines = _containsLineComments(elements, rightBracket);
-
-    Rule? rule;
-    late TypeArgumentRule lineRule;
-    if (preserveNewlines) {
+    if (_containsLineComments(elements, rightBracket)) {
       // Newlines are significant, so we'll explicitly write those. Elements
       // on the same line all share an argument-list-like rule that allows
       // splitting between zero, one, or all of them. This is faster in long
       // lists than using individual splits after each element.
-      lineRule = TypeArgumentRule();
+      var lineRule = TypeArgumentRule();
       builder.startLazyRule(lineRule);
-    } else {
-      // Newlines aren't significant, so use a hard rule to split the elements.
-      // The parent chunk of the collection will handle the unsplit case, so
-      // this only comes into play when the collection is split.
-      rule = Rule.hard();
-      builder.startRule(rule);
-    }
 
-    for (var element in elements) {
-      if (element != elements.first) {
-        if (preserveNewlines) {
-          // See if the next element is on the next line.
-          if (_endLine(element.beginToken.previous!) !=
-              _startLine(element.beginToken)) {
-            oneOrTwoNewlines();
+      for (var element in elements) {
+        // See if the next element is on the next line.
+        if (_endLine(element.beginToken.previous!) !=
+            _startLine(element.beginToken)) {
+          oneOrTwoNewlines();
 
-            // Start a new rule for the new line.
-            builder.endRule();
-            lineRule = TypeArgumentRule();
-            builder.startLazyRule(lineRule);
-          } else {
-            lineRule.beforeArgument(split());
-          }
+          // Start a new rule for the new line.
+          builder.endRule();
+          lineRule = TypeArgumentRule();
+          builder.startLazyRule(lineRule);
         } else {
-          builder.split(nest: false, space: true);
+          lineRule.beforeArgument(split());
         }
+
+        visit(element);
+        _writeCommaAfter(element);
       }
 
-      visit(element);
-      _writeCommaAfter(element);
+      builder.endRule();
+    } else {
+      for (var element in elements) {
+        builder.split(nest: false, space: element != elements.first);
+        visit(element);
+        _writeCommaAfter(element);
+      }
     }
-
-    builder.endRule();
 
     // If there is a collection inside this one, it forces this one to split.
     var force = _collectionSplits.removeLast();
 
     // If the collection has a trailing comma, the user must want it to split.
-    if (elements.isNotEmpty && hasCommaAfter(elements.last)) force = true;
+    if (elements.hasCommaAfter) force = true;
 
     if (node != null) _endPossibleConstContext(node.constKeyword);
-    _endLiteralBody(rightBracket, ignoredRule: rule, forceSplit: force);
+    _endBody(rightBracket, forceSplit: force);
   }
 
   /// Writes [parameters], which is assumed to have a trailing comma after the
@@ -3261,7 +3056,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // Can't have a trailing comma if there are no parameters.
     assert(parameters.parameters.isNotEmpty);
 
-    _metadataRules.add(MetadataRule());
+    _metadataRules.add(Rule());
 
     // Always split the parameters.
     builder.startRule(Rule.hard());
@@ -3284,9 +3079,10 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
 
     // Process the parameters as a separate set of chunks.
-    builder = builder.startBlock(null);
+    builder = builder.startBlock();
 
     for (var parameter in parameters.parameters) {
+      newline();
       visit(parameter);
       _writeCommaAfter(parameter);
 
@@ -3297,21 +3093,23 @@ class SourceVisitor extends ThrowingAstVisitor {
         token(parameters.leftDelimiter);
         lastRequired = null;
       }
-
-      newline();
     }
 
     // Put comments before the closing ")", "]", or "}" inside the block.
     var firstDelimiter =
         parameters.rightDelimiter ?? parameters.rightParenthesis;
-    writePrecedingCommentsAndNewlines(firstDelimiter);
-    builder = builder.endBlock(null, forceSplit: true);
+    if (firstDelimiter.precedingComments != null) {
+      newline();
+      writePrecedingCommentsAndNewlines(firstDelimiter);
+    }
+
+    builder = builder.endBlock();
     builder.endRule();
 
     _metadataRules.removeLast();
 
     // Now write the delimiter itself.
-    _writeText(firstDelimiter.lexeme, firstDelimiter.offset);
+    _writeText(firstDelimiter.lexeme, firstDelimiter);
     if (firstDelimiter != parameters.rightParenthesis) {
       token(parameters.rightParenthesis);
     }
@@ -3339,7 +3137,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   void _visitGenericFunctionType(
       AstNode? returnType,
       Token? functionKeyword,
-      int? functionKeywordPosition,
+      Token? positionToken,
       TypeParameterList? typeParameters,
       FormalParameterList parameters) {
     builder.startLazyRule();
@@ -3349,7 +3147,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (functionKeyword != null) {
       token(functionKeyword);
     } else {
-      _writeText('Function', functionKeywordPosition!);
+      _writeText('Function', positionToken!);
     }
 
     builder.unnest();
@@ -3362,8 +3160,8 @@ class SourceVisitor extends ThrowingAstVisitor {
   /// Also used by a fix so there may not be an [equals] token.
   /// If [equals] is `null`, then [equalsPosition] must be a
   /// position to use for the inserted text "=".
-  void _visitGenericTypeAliasHeader(Token typedefKeyword, AstNode name,
-      AstNode? typeParameters, Token? equals, int? equalsPosition) {
+  void _visitGenericTypeAliasHeader(Token typedefKeyword, Token name,
+      AstNode? typeParameters, Token? equals, Token? positionToken) {
     token(typedefKeyword);
     space();
 
@@ -3372,7 +3170,7 @@ class SourceVisitor extends ThrowingAstVisitor {
     // end up on successive lines with the same indentation.
     builder.startRule();
 
-    visit(name);
+    token(name);
 
     visit(typeParameters);
     split();
@@ -3380,31 +3178,11 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (equals != null) {
       token(equals);
     } else {
-      _writeText('=', equalsPosition!);
+      _writeText('=', positionToken!);
     }
 
     builder.endRule();
   }
-
-  /// Whether [node] is an argument in an argument list with a trailing comma.
-  bool _isTrailingCommaArgument(Expression node) {
-    var parent = node.parent;
-    if (parent is NamedExpression) parent = parent.parent;
-
-    return parent is ArgumentList && hasCommaAfter(parent.arguments.last);
-  }
-
-  /// Whether [node] is a spread of a collection literal.
-  bool _isSpreadCollection(AstNode node) =>
-      _findSpreadCollectionBracket(node) != null;
-
-  /// Whether the collection literal or block containing [nodes] and
-  /// terminated by [rightBracket] is empty or not.
-  ///
-  /// An empty collection must have no elements or comments inside. Collections
-  /// like that are treated specially because they cannot be split inside.
-  bool _isEmptyCollection(Iterable<AstNode> nodes, Token rightBracket) =>
-      nodes.isEmpty && rightBracket.precedingComments == null;
 
   /// Whether [node] should be forced to split even if completely empty.
   ///
@@ -3433,30 +3211,6 @@ class SourceVisitor extends ThrowingAstVisitor {
     }
 
     return false;
-  }
-
-  /// If [node] is a spread of a non-empty collection literal, then this
-  /// returns the token for the opening bracket of the collection, as in:
-  ///
-  ///     [ ...[a, list] ]
-  ///     //   ^
-  ///
-  /// Otherwise, returns `null`.
-  Token? _findSpreadCollectionBracket(AstNode? node) {
-    if (node is SpreadElement) {
-      var expression = node.expression;
-      if (expression is ListLiteral) {
-        if (!_isEmptyCollection(expression.elements, expression.rightBracket)) {
-          return expression.leftBracket;
-        }
-      } else if (expression is SetOrMapLiteral) {
-        if (!_isEmptyCollection(expression.elements, expression.rightBracket)) {
-          return expression.leftBracket;
-        }
-      }
-    }
-
-    return null;
   }
 
   /// Gets the cost to split at an assignment (or `:` in the case of a named
@@ -3514,46 +3268,41 @@ class SourceVisitor extends ThrowingAstVisitor {
     return hasLineCommentBefore(rightBracket);
   }
 
-  /// Begins writing a literal body: a collection or block-bodied function
-  /// expression.
+  /// Begins writing a bracket-delimited body whose contents are a nested
+  /// block chunk.
   ///
-  /// Writes the delimiter and then creates the [Rule] that handles splitting
-  /// the body.
-  void _startLiteralBody(Token leftBracket) {
+  /// If [space] is `true`, writes a space after [leftBracket] when not split.
+  ///
+  /// Writes the delimiter (with a space after it when unsplit if [space] is
+  /// `true`).
+  void _beginBody(Token leftBracket, {bool space = false}) {
     token(leftBracket);
 
-    // See if this literal is associated with an argument list or if element
-    // that wants to handle splitting and indenting it. If not, we'll use a
+    // Create a rule for whether or not to split the block contents. If this
+    // literal is associated with an argument list or if element that wants to
+    // handle splitting and indenting it, use its rule. Otherwise, use a
     // default rule.
-    var rule = _blockRules[leftBracket];
-    var argumentChunk = _blockPreviousChunks[leftBracket];
+    builder.startRule(_blockRules[leftBracket]);
 
-    // Create a rule for whether or not to split the block contents.
-    builder.startRule(rule);
-
-    // Process the collection contents as a separate set of chunks.
-    builder = builder.startBlock(argumentChunk);
+    // Process the contents as a separate set of chunks.
+    builder = builder.startBlock(
+        argumentChunk: _blockPreviousChunks[leftBracket], space: space);
   }
 
-  /// Ends the literal body started by a call to [_startLiteralBody()].
+  /// Ends the body started by a call to [_beginBody()].
   ///
-  /// If [forceSplit] is `true`, forces the body to split. If [ignoredRule] is
-  /// given, ignores that rule inside the body when determining if it should
-  /// split.
-  void _endLiteralBody(Token rightBracket,
-      {Rule? ignoredRule, bool? forceSplit}) {
-    forceSplit ??= false;
-
+  /// If [space] is `true`, writes a space before the closing bracket when not
+  /// split. If [forceSplit] is `true`, forces the body to split.
+  void _endBody(Token rightBracket, {bool forceSplit = false}) {
     // Put comments before the closing delimiter inside the block.
     var hasLeadingNewline = writePrecedingCommentsAndNewlines(rightBracket);
 
-    builder = builder.endBlock(ignoredRule,
-        forceSplit: hasLeadingNewline || forceSplit);
+    builder = builder.endBlock(forceSplit: hasLeadingNewline || forceSplit);
 
     builder.endRule();
 
     // Now write the delimiter itself.
-    _writeText(rightBracket.lexeme, rightBracket.offset);
+    _writeText(rightBracket.lexeme, rightBracket);
   }
 
   /// Visits a list of configurations in an import or export directive.
@@ -3632,35 +3381,19 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (previousChunk != null) _blockPreviousChunks[token] = previousChunk;
   }
 
-  /// Writes the beginning of a brace-delimited body and handles indenting and
-  /// starting the rule used to split the contents.
-  void _beginBody(Token leftBracket, {bool space = false}) {
-    token(leftBracket);
+  /// Writes the brace-delimited body containing [nodes].
+  void _visitBody(Token leftBracket, List<AstNode> nodes, Token rightBracket) {
+    // Don't allow splitting in an empty body.
+    if (nodes.isEmptyBody(rightBracket)) {
+      token(leftBracket);
+      token(rightBracket);
+      return;
+    }
 
-    // Indent the body.
-    builder.indent();
-
-    // Split after the bracket.
-    builder.startRule();
-    builder.split(isDouble: false, nest: false, space: space);
+    _beginBody(leftBracket);
+    _visitBodyContents(nodes);
+    _endBody(rightBracket, forceSplit: nodes.isNotEmpty);
   }
-
-  /// Finishes the body started by a call to [_beginBody].
-  void _endBody(Token rightBracket, {bool space = false}) {
-    token(rightBracket, before: () {
-      // Split before the closing bracket character.
-      builder.unindent();
-      builder.split(nest: false, space: space);
-    });
-
-    builder.endRule();
-  }
-
-  /// Returns `true` if [node] is immediately contained within an anonymous
-  /// [FunctionExpression].
-  bool _isInLambda(AstNode node) =>
-      node.parent is FunctionExpression &&
-      node.parent!.parent is! FunctionDeclaration;
 
   /// Writes the string literal [string] to the output.
   ///
@@ -3675,37 +3408,20 @@ class SourceVisitor extends ThrowingAstVisitor {
     var lines = string.lexeme.split(_formatter.lineEnding!);
     var offset = string.offset;
 
-    _writeText(lines.first, offset);
+    _writeText(lines.first, string, offset: offset);
     offset += lines.first.length;
 
     for (var line in lines.skip(1)) {
-      builder.writeWhitespace(Whitespace.newlineFlushLeft);
+      builder.writeNewline(flushLeft: true, nest: true);
       offset++;
-      _writeText(line, offset);
+      _writeText(line, string, offset: offset, mergeEmptySplits: false);
       offset += line.length;
     }
   }
 
   /// Write the comma token following [node], if there is one.
   void _writeCommaAfter(AstNode node) {
-    token(_commaAfter(node));
-  }
-
-  /// Whether there is a comma token immediately following [node].
-  bool hasCommaAfter(AstNode node) => _commaAfter(node) != null;
-
-  /// The comma token immediately following [node] if there is one, or `null`.
-  Token? _commaAfter(AstNode node) {
-    var next = node.endToken.next!;
-    if (next.type == TokenType.COMMA) return next;
-
-    // TODO(sdk#38990): endToken doesn't include the "?" on a nullable
-    // function-typed formal, so check for that case and handle it.
-    if (next.type == TokenType.QUESTION && next.next!.type == TokenType.COMMA) {
-      return next.next;
-    }
-
-    return null;
+    token(node.commaAfter);
   }
 
   /// Emit the given [modifier] if it's non null, followed by non-breaking
@@ -3716,38 +3432,64 @@ class SourceVisitor extends ThrowingAstVisitor {
 
   /// Emit a non-breaking space.
   void space() {
-    builder.writeWhitespace(Whitespace.space);
+    builder.writeSpace();
   }
 
   /// Emit a single mandatory newline.
   void newline() {
-    builder.writeWhitespace(Whitespace.newline);
+    builder.writeNewline();
   }
 
   /// Emit a two mandatory newlines.
   void twoNewlines() {
-    builder.writeWhitespace(Whitespace.twoNewlines);
+    builder.writeNewline(isDouble: true);
   }
 
   /// Allow either a single split or newline to be emitted before the next
   /// non-whitespace token based on whether a newline exists in the source
   /// between the last token and the next one.
   void splitOrNewline() {
-    builder.writeWhitespace(Whitespace.splitOrNewline);
+    if (_linesBeforeNextToken > 0) {
+      builder.writeNewline(nest: true);
+    } else {
+      split();
+    }
   }
 
   /// Allow either a single split or newline to be emitted before the next
-  /// non-whitespace token based on whether a newline exists in the source
+  /// non-whitespace token based on whether any blank lines exist in the source
   /// between the last token and the next one.
   void splitOrTwoNewlines() {
-    builder.writeWhitespace(Whitespace.splitOrTwoNewlines);
+    if (_linesBeforeNextToken > 1) {
+      twoNewlines();
+    } else {
+      split();
+    }
   }
 
   /// Allow either one or two newlines to be emitted before the next
-  /// non-whitespace token based on whether more than one newline exists in the
-  /// source between the last token and the next one.
+  /// non-whitespace token based on whether any blank lines exist in the source
+  /// between the last token and the next one.
   void oneOrTwoNewlines() {
-    builder.writeWhitespace(Whitespace.oneOrTwoNewlines);
+    if (_linesBeforeNextToken > 1) {
+      twoNewlines();
+    } else {
+      newline();
+    }
+  }
+
+  /// The number of newlines between the last written token and the next one to
+  /// be written, including comments.
+  ///
+  /// Zero means "on the same line", one means "on subsequent lines", etc.
+  int get _linesBeforeNextToken {
+    var previous = _lastToken;
+    var next = previous.next!;
+    if (next.precedingComments != null) {
+      next = next.precedingComments!;
+    }
+
+    return _startLine(next) - _endLine(previous);
   }
 
   /// Writes a single space split owned by the current rule.
@@ -3761,7 +3503,7 @@ class SourceVisitor extends ThrowingAstVisitor {
   Chunk zeroSplit() => builder.split();
 
   /// Writes a single space split with its own rule.
-  Rule soloSplit([int? cost]) {
+  Rule soloSplit([int cost = Cost.normal]) {
     var rule = Rule(cost);
     builder.startRule(rule);
     split();
@@ -3789,7 +3531,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     if (before != null) before();
 
-    _writeText(token.lexeme, token.offset);
+    _writeText(token.lexeme, token);
 
     if (after != null) after();
   }
@@ -3800,13 +3542,7 @@ class SourceVisitor extends ThrowingAstVisitor {
 
     // For performance, avoid calculating newlines between tokens unless
     // actually needed.
-    if (comment == null) {
-      if (builder.needsToPreserveNewlines) {
-        builder.preserveNewlines(_startLine(token) - _endLine(token.previous!));
-      }
-
-      return false;
-    }
+    if (comment == null) return false;
 
     // If the token's comments are being moved by a fix, do not write them here.
     if (_suppressPrecedingCommentsAndNewLines.contains(token)) return false;
@@ -3844,7 +3580,13 @@ class SourceVisitor extends ThrowingAstVisitor {
 
       var type = CommentType.block;
       if (text.startsWith('///') && !text.startsWith('////') ||
-          text.startsWith('/**')) {
+          text.startsWith('/**') && text != '/**/') {
+        // TODO(rnystrom): Check that the comment isn't '/**/' because some of
+        // the dart_style tests use that to mean inline block comments. While
+        // refactoring the Chunk representation to move splits to the front of
+        // Chunk, I want to preserve the current test behavior. The fact that
+        // those tests pass with the old representation is a buggy quirk of the
+        // comment handling.
         type = CommentType.doc;
       } else if (comment.type == TokenType.SINGLE_LINE_COMMENT) {
         type = CommentType.line;
@@ -3879,12 +3621,20 @@ class SourceVisitor extends ThrowingAstVisitor {
     return comments.first.linesBefore > 0;
   }
 
-  /// Write [text] to the current chunk, given that it starts at [offset] in
-  /// the original source.
+  /// Write [text] to the current chunk, derived from [token].
   ///
   /// Also outputs the selection endpoints if needed.
-  void _writeText(String text, int offset) {
-    builder.write(text);
+  ///
+  /// Usually, [text] is simply [token]'s lexeme, but for fixes, multi-line
+  /// strings, or a couple of other cases, it will be different.
+  ///
+  /// If [offset] is given, uses that for calculating selection location.
+  /// Otherwise, uses the offset of [token].
+  void _writeText(String text, Token token,
+      {int? offset, bool mergeEmptySplits = true}) {
+    offset ??= token.offset;
+
+    builder.write(text, mergeEmptySplits: mergeEmptySplits);
 
     // If this text contains either of the selection endpoints, mark them in
     // the chunk.
@@ -3897,6 +3647,8 @@ class SourceVisitor extends ThrowingAstVisitor {
     if (end != null) {
       builder.endSelectionFromEnd(text.length - end);
     }
+
+    _lastToken = token;
   }
 
   /// Returns the number of characters past [offset] in the source where the

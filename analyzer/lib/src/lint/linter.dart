@@ -370,6 +370,7 @@ class LinterContextImpl implements LinterContext {
     var evaluationEngine = ConstantEvaluationEngine(
       declaredVariables: declaredVariables,
       isNonNullableByDefault: isEnabled(Feature.non_nullable),
+      configuration: ConstantEvaluationConfiguration(),
     );
 
     var dependencies = <ConstantEvaluationTarget>[];
@@ -378,9 +379,10 @@ class LinterContextImpl implements LinterContext {
     );
 
     computeConstants(
-      declaredVariables,
-      dependencies,
-      libraryElement.featureSet,
+      declaredVariables: declaredVariables,
+      constants: dependencies,
+      featureSet: libraryElement.featureSet,
+      configuration: ConstantEvaluationConfiguration(),
     );
 
     var visitor = ConstantVisitor(
@@ -484,9 +486,10 @@ class LinterContextImpl implements LinterContext {
     var dependenciesFinder = ConstantExpressionsDependenciesFinder();
     node.accept(dependenciesFinder);
     computeConstants(
-      declaredVariables,
-      dependenciesFinder.dependencies.toList(),
-      libraryElement.featureSet,
+      declaredVariables: declaredVariables,
+      constants: dependenciesFinder.dependencies.toList(),
+      featureSet: libraryElement.featureSet,
+      configuration: ConstantEvaluationConfiguration(),
     );
 
     var listener = _ConstantAnalysisErrorListener();
@@ -617,6 +620,15 @@ abstract class LintRule extends Linter implements Comparable<LintRule> {
   @override
   final String name;
 
+  /// The documentation for the lint that should appear on the Diagnostic
+  /// messages page. This field should never be accessed in any code in `lib` or
+  /// `bin`.
+  final String? documentation;
+
+  /// A flag indicating whether this lint has documentation on the Diagnostic
+  /// messages page.
+  final bool hasDocumentation;
+
   /// Until pubspec analysis is pushed into the analyzer proper, we need to
   /// do some extra book-keeping to keep track of details that will help us
   /// constitute AnalysisErrorInfos.
@@ -628,6 +640,8 @@ abstract class LintRule extends Linter implements Comparable<LintRule> {
     required this.description,
     required this.details,
     this.maturity = Maturity.stable,
+    this.documentation,
+    this.hasDocumentation = false,
   });
 
   /// A list of incompatible rule ids.

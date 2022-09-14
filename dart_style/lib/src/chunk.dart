@@ -42,16 +42,17 @@ abstract class Selection {
   }
 }
 
-/// A chunk of non-breaking output text terminated by a hard or soft newline.
+/// A chunk of non-breaking output text that may begin on a newline.
 ///
-/// Chunks are created by [LineWriter] and fed into [LineSplitter]. Each
-/// contains some text, along with the data needed to tell how the next line
-/// should be formatted and how desireable it is to split after the chunk.
+/// Chunks are created by [ChunkBuilder] and fed into [LineSplitter]. Each
+/// contains the data describing where the chunk should appear when starting a
+/// new line, how desireable it is to split, and the subsequent text for that
+/// line.
 ///
-/// Line splitting after chunks comes in a few different forms.
+/// Line splitting before a chunk comes in a few different forms.
 ///
 /// *   A "hard" split is a mandatory newline. The formatted output will contain
-///     at least one newline after the chunk's text.
+///     at least one newline before the chunk's text.
 /// *   A "soft" split is a discretionary newline. If a line doesn't fit within
 ///     the page width, one or more soft splits may be turned into newlines to
 ///     wrap the line to fit within the bounds. If a soft split is not turned
@@ -61,8 +62,8 @@ abstract class Selection {
 ///     blank line in the output. Hard or soft splits may be doubled. This is
 ///     determined by [isDouble].
 ///
-/// A split controls the leading spacing of the subsequent line, both
-/// block-based [indent] and expression-wrapping-based [nesting].
+/// A split controls the leading spacing of the line before the chunk's text,
+/// both block-based [indent] and expression-wrapping-based [nesting].
 class Chunk extends Selection {
   /// The literal text output for the chunk.
   @override
@@ -74,78 +75,42 @@ class Chunk extends Selection {
   ///
   /// For top level chunks that are not inside any block, this also includes
   /// leading indentation.
-  int? get indent => _indent;
-  int? _indent;
+  final int indent;
 
-  /// The expression nesting level following this chunk.
+  /// The expression nesting level preceding this chunk.
   ///
   /// This is used to determine how much to increase the indentation when a
-  /// line starts after this chunk. A single statement may be indented multiple
+  /// line starts at this chunk. A single statement may be indented multiple
   /// times if the splits occur in more deeply nested expressions, for example:
   ///
   ///     // 40 columns                           |
   ///     someFunctionName(argument, argument,
   ///         argument, anotherFunction(argument,
   ///             argument));
-  NestingLevel? get nesting => _nesting;
-  NestingLevel? _nesting;
+  final NestingLevel nesting;
 
-  /// If this chunk marks the beginning of a block, this contains the child
-  /// chunks and other data about that nested block.
-  ///
-  /// This should only be accessed when [isBlock] is `true`.
-  ChunkBlock get block => _block!;
-  ChunkBlock? _block;
-
-  /// Whether this chunk has a [block].
-  bool get isBlock => _block != null;
-
-  /// Whether it's valid to add more text to this chunk or not.
-  ///
-  /// Chunks are built up by adding text and then "capped off" by having their
-  /// split information set by calling [handleSplit]. Once the latter has been
-  /// called, no more text should be added to the chunk since it would appear
-  /// *before* the split.
-  bool get canAddText => _rule == null;
-
-  /// The [Rule] that controls when a split should occur after this chunk.
+  /// The [Rule] that controls when a split should occur before this chunk.
   ///
   /// Multiple splits may share a [Rule].
-  Rule? get rule => _rule;
-  Rule? _rule;
+  final Rule rule;
 
-  /// Whether or not an extra blank line should be output after this chunk if
-  /// it's split.
-  ///
-  /// Internally, this can be either `true`, `false`, or `null`. The latter is
-  /// an indeterminate state that lets later modifications to the split decide
-  /// whether it should be double or not.
-  ///
-  /// However, this getter does not expose that. It will return `false` if the
-  /// chunk is still indeterminate.
-  bool get isDouble => _isDouble ?? false;
-  bool? _isDouble;
+  /// Whether or not an extra blank line should be output before this chunk if
+  /// it splits.
+  bool get isDouble => _isDouble;
+  bool _isDouble;
 
-  /// If `true`, then the line after this chunk should always be at column
-  /// zero regardless of any indentation or expression nesting.
+  /// If `true`, then the line beginning with this chunk should always be at
+  /// column zero regardless of any indentation or expression nesting.
   ///
   /// Used for multi-line strings and commented out code.
   bool get flushLeft => _flushLeft;
-  bool _flushLeft = false;
+  bool _flushLeft;
 
-  /// If `true`, then the line after this chunk and its contained block should
-  /// be flush left.
-  bool get flushLeftAfter {
-    if (!isBlock) return _flushLeft;
-
-    return block.chunks.last.flushLeftAfter;
-  }
-
-  /// Whether this chunk should append an extra space if it does not split.
+  /// Whether this chunk should prepend an extra space if it does not split.
   ///
-  /// This is `true`, for example, in a chunk that ends with a ",".
+  /// This is `true`, for example, in a chunk following a ",".
   bool get spaceWhenUnsplit => _spaceWhenUnsplit;
-  bool _spaceWhenUnsplit = false;
+  bool _spaceWhenUnsplit;
 
   /// Whether this chunk marks the end of a range of chunks that can be line
   /// split independently of the following chunks.
@@ -155,98 +120,62 @@ class Chunk extends Selection {
   late final bool _canDivide;
 
   /// The number of characters in this chunk when unsplit.
-  int get length => _text.length + (spaceWhenUnsplit ? 1 : 0);
+  int get length => (_spaceWhenUnsplit ? 1 : 0) + _text.length;
 
   /// The unsplit length of all of this chunk's block contents.
   ///
   /// Does not include this chunk's own length, just the length of its child
   /// block chunks (recursively).
-  int get unsplitBlockLength {
-    if (!isBlock) return 0;
-
-    var length = 0;
-    for (var chunk in block.chunks) {
-      length += chunk.length + chunk.unsplitBlockLength;
-    }
-
-    return length;
-  }
+  int get unsplitBlockLength => 0;
 
   /// The [Span]s that contain this chunk.
   final spans = <Span>[];
 
-  /// Creates a new chunk starting with [_text].
-  Chunk(this._text);
+  /// Creates a new empty chunk with the given split properties.
+  Chunk(this.rule, this.indent, this.nesting,
+      {required bool space, required bool flushLeft, required bool isDouble})
+      : _text = '',
+        _flushLeft = flushLeft,
+        _isDouble = isDouble,
+        _spaceWhenUnsplit = space;
 
   /// Creates a dummy chunk.
   ///
   /// This is returned in some places by [ChunkBuilder] when there is no useful
   /// chunk to yield and it will not end up being used by the caller anyway.
-  Chunk.dummy() : _text = '(dummy)';
+  Chunk.dummy()
+      : _text = '(dummy)',
+        rule = Rule.dummy,
+        indent = 0,
+        nesting = NestingLevel(),
+        _spaceWhenUnsplit = false,
+        _flushLeft = false,
+        _isDouble = false;
 
-  /// Discard the split for the chunk and put it back into the state where more
-  /// text can be appended.
-  void allowText() {
-    _rule = null;
-  }
-
-  /// Append [text] to the end of the split's text.
+  /// Append [text] to the end of the chunk's text.
   void appendText(String text) {
-    assert(canAddText);
     _text += text;
   }
 
-  /// Finishes off this chunk with the given [rule] and split information.
+  /// Updates the split information for a previously created chunk in response
+  /// to a split from a comment.
+  void updateSplit({bool? flushLeft, bool isDouble = false, bool? space}) {
+    assert(text.isEmpty);
+
+    if (flushLeft != null) _flushLeft = flushLeft;
+
+    // Don't discard an already known blank newline, but do potentially add one.
+    if (isDouble) _isDouble = true;
+
+    if (space != null) _spaceWhenUnsplit = space;
+  }
+
+  /// Returns `true` if this chunk is a block whose children should be
+  /// expression indented given a set of rule values provided by [getValue].
   ///
-  /// This may be called multiple times on the same split since the splits
-  /// produced by walking the source and the splits coming from comments and
-  /// preserved whitespace often overlap. When that happens, this has logic to
-  /// combine that information into a single split.
-  void applySplit(Rule rule, int indent, NestingLevel nesting,
-      {bool? flushLeft, bool? isDouble, bool? space}) {
-    flushLeft ??= false;
-    space ??= false;
-    if (rule.isHardened) {
-      // A hard split always wins.
-      _rule = rule;
-    } else {
-      _rule ??= rule;
-    }
-
-    // Last split settings win.
-    _flushLeft = flushLeft;
-    _nesting = nesting;
-    _indent = indent;
-
-    _spaceWhenUnsplit = space;
-
-    // Pin down the double state, if given and we haven't already.
-    _isDouble ??= isDouble;
-  }
-
-  /// Turns this chunk into one that can contain a block of child chunks.
-  void makeBlock(Chunk? blockArgument, {required bool indent}) {
-    assert(_block == null);
-    _block = ChunkBlock(blockArgument, indent);
-  }
-
-  /// Returns `true` if the block body owned by this chunk should be expression
-  /// indented given a set of rule values provided by [getValue].
-  bool indentBlock(int Function(Rule) getValue) {
-    if (!isBlock) return false;
-
-    var argument = block.argument;
-    if (argument == null) return false;
-
-    var rule = argument.rule;
-
-    // There may be no rule if the block occurs inside a string interpolation.
-    // In that case, it's not clear if anything will look particularly nice, but
-    // expression nesting is probably marginally better.
-    if (rule == null) return true;
-
-    return rule.isSplit(getValue(rule), argument);
-  }
+  /// [getValue] takes a [Rule] and returns the chosen split state value for
+  /// that [Rule].
+  bool indentBlock(int Function(Rule) getValue) => false;
 
   // Mark whether this chunk can divide the range of chunks.
   void markDivide(bool canDivide) {
@@ -255,34 +184,47 @@ class Chunk extends Selection {
 
   @override
   String toString() {
-    var parts = [];
+    var parts = [
+      'indent:$indent',
+      if (spaceWhenUnsplit) 'space',
+      if (isDouble) 'double',
+      if (flushLeft) 'flush',
+      '$rule${rule.isHardened ? '!' : ''}',
+      if (rule.constrainedRules.isNotEmpty)
+        "-> ${rule.constrainedRules.join(' ')}"
+    ];
 
-    if (text.isNotEmpty) parts.add(text);
-
-    if (_indent != null) parts.add('indent:$_indent');
-    if (spaceWhenUnsplit == true) parts.add('space');
-    if (_isDouble == true) parts.add('double');
-    if (_flushLeft == true) parts.add('flush');
-
-    var rule = _rule;
-    if (rule == null) {
-      parts.add('(no split)');
-    } else {
-      parts.add(rule.toString());
-      if (rule.isHardened) parts.add('(hard)');
-
-      if (rule.constrainedRules.isNotEmpty) {
-        parts.add("-> ${rule.constrainedRules.join(' ')}");
-      }
-    }
-
-    return parts.join(' ');
+    return '[${parts.join(' ')}] `$text`';
   }
 }
 
-/// The child chunks owned by a chunk that begins a "block" -- an actual block
-/// statement, function expression, or collection literal.
-class ChunkBlock {
+/// A [Chunk] containing a list of nested "child" chunks that are formatted
+/// independently of the surrounding chunks.
+///
+/// This is used for blocks, function expressions, collection literals, etc.
+/// Basically, anywhere we have a delimited body of code whose formatting
+/// doesn't depend on how the surrounding code is formatted except to determine
+/// indentation.
+///
+/// This chunk's own text is the closing delimiter of the block, so its
+/// children come before itself. For example, given this code:
+///
+///     main() {
+///       var list = [
+///         element,
+///       ];
+///     }
+///
+/// It is organized into a tree of chunks like so:
+///
+///    - Chunk           "main() {"
+///    - BlockChunk
+///      |- Chunk          "var list = ["
+///      |- BlockChunk
+///      |  |- Chunk         "element,"
+///      |  '- (text)      "];"
+///      '- (text)       "}"
+class BlockChunk extends Chunk {
   /// If this block is for a collection literal in an argument list, this will
   /// be the chunk preceding this literal argument.
   ///
@@ -290,65 +232,40 @@ class ChunkBlock {
   /// may need extra expression-level indentation.
   final Chunk? argument;
 
-  /// Whether the first chunk should have a level of indentation before it.
-  final bool indent;
-
   /// The child chunks in this block.
-  final List<Chunk> chunks = [];
+  final List<Chunk> children = [];
 
-  ChunkBlock(this.argument, this.indent);
-}
+  BlockChunk(this.argument, super.rule, super.indent, super.nesting,
+      {required super.space, required super.flushLeft})
+      : super(isDouble: false);
 
-/// Constants for the cost heuristics used to determine which set of splits is
-/// most desirable.
-class Cost {
-  /// The cost of splitting after the `=>` in a lambda or arrow-bodied member.
+  /// The unsplit length of all of this chunk's block contents.
   ///
-  /// We make this zero because there is already a span around the entire body
-  /// and we generally do prefer splitting after the `=>` over other places.
-  static const arrow = 0;
+  /// Does not include this chunk's own length, just the length of its child
+  /// block chunks (recursively).
+  @override
+  int get unsplitBlockLength {
+    var length = 0;
+    for (var chunk in children) {
+      length += chunk.length + chunk.unsplitBlockLength;
+    }
 
-  /// The default cost.
-  ///
-  /// This isn't zero because we want to ensure all splitting has *some* cost,
-  /// otherwise, the formatter won't try to keep things on one line at all.
-  /// Most splits and spans use this. Greater costs tend to come from a greater
-  /// number of nested spans.
-  static const normal = 1;
+    return length;
+  }
 
-  /// Splitting after a "=".
-  static const assign = 1;
+  @override
+  bool indentBlock(int Function(Rule) getValue) {
+    var argument = this.argument;
+    if (argument == null) return false;
 
-  /// Splitting after a "=" when the right-hand side is a collection or cascade.
-  static const assignBlock = 2;
+    // There may be no rule if the block occurs inside a string interpolation.
+    // In that case, it's not clear if anything will look particularly nice, but
+    // expression nesting is probably marginally better.
+    var rule = argument.rule;
+    if (rule == Rule.dummy) return true;
 
-  /// Splitting before the first argument when it happens to be a function
-  /// expression with a block body.
-  static const firstBlockArgument = 2;
-
-  /// The series of positional arguments.
-  static const positionalArguments = 2;
-
-  /// Splitting inside the brackets of a list with only one element.
-  static const singleElementList = 2;
-
-  /// Splitting the internals of block arguments.
-  ///
-  /// Used to prefer splitting at the argument boundary over splitting the block
-  /// contents.
-  static const splitBlocks = 2;
-
-  /// Splitting on the "." in a named constructor.
-  static const constructorName = 4;
-
-  /// Splitting a `[...]` index operator.
-  static const index = 4;
-
-  /// Splitting before a type argument or type parameter.
-  static const typeArgument = 4;
-
-  /// Split between a formal parameter name and its type.
-  static const parameterType = 4;
+    return rule.isSplit(getValue(rule), argument);
+  }
 }
 
 /// The in-progress state for a [Span] that has been started but has not yet

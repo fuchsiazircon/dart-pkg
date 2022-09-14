@@ -74,7 +74,7 @@ class CombiningBuilder implements Builder {
         _ignoreForFile = ignoreForFile ?? const <String>{};
 
   @override
-  Future build(BuildStep buildStep) async {
+  Future<void> build(BuildStep buildStep) async {
     // Pattern used for `findAssets`, which must be glob-compatible
     final pattern = buildStep.inputId.changeExtension('.*$_partFiles').path;
 
@@ -87,7 +87,7 @@ class CombiningBuilder implements Builder {
       [
         '^', // start of string
         RegExp.escape(inputBaseName), // file name, without extension
-        '.', // `.` character
+        r'\.', // `.` character
         partIdRegExpLiteral, // A valid part ID
         RegExp.escape(_partFiles), // the ending part extension
         '\$', // end of string

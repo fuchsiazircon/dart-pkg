@@ -551,6 +551,17 @@ abstract class AstVisitor<R> {
 
   R? visitPropertyAccess(PropertyAccess node);
 
+  R? visitRecordLiteral(RecordLiteral node);
+
+  R? visitRecordTypeAnnotation(RecordTypeAnnotation node);
+
+  R? visitRecordTypeAnnotationNamedField(RecordTypeAnnotationNamedField node);
+
+  R? visitRecordTypeAnnotationNamedFields(RecordTypeAnnotationNamedFields node);
+
+  R? visitRecordTypeAnnotationPositionalField(
+      RecordTypeAnnotationPositionalField node);
+
   R? visitRedirectingConstructorInvocation(
       RedirectingConstructorInvocation node);
 
@@ -4063,6 +4074,34 @@ abstract class PropertyAccess
   Expression? get target;
 }
 
+/// A record literal.
+///
+///    recordLiteral ::= '(' recordField (',' recordField)* ','? ')'
+///
+///    recordField  ::= (identifier ':')? [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class RecordLiteral implements Literal {
+  /// Return the token representing the 'const' keyword, or `null` if the
+  /// literal is not a constant.
+  Token? get constKeyword;
+
+  /// Return the syntactic elements used to compute the fields of the record.
+  NodeList<Expression> get fields;
+
+  /// Return `true` if this literal is a constant expression, either because the
+  /// keyword `const` was explicitly provided or because no keyword was provided
+  /// and this expression is in a constant context.
+  bool get isConst;
+
+  /// Return the left parenthesis.
+  Token get leftParenthesis;
+
+  /// Return the right parenthesis.
+  Token get rightParenthesis;
+}
+
 /// A record type.
 ///
 /// recordType ::=
@@ -4083,11 +4122,17 @@ abstract class PropertyAccess
 /// Clients may not extend, implement or mix-in this class.
 @experimental
 abstract class RecordTypeAnnotation implements TypeAnnotation {
+  /// The left parenthesis.
+  Token get leftParenthesis;
+
   /// The optional named fields.
   RecordTypeAnnotationNamedFields? get namedFields;
 
   /// The positional fields (might be empty).
   NodeList<RecordTypeAnnotationPositionalField> get positionalFields;
+
+  /// The right parenthesis.
+  Token get rightParenthesis;
 }
 
 /// A field in a [RecordTypeAnnotation].
@@ -4095,14 +4140,10 @@ abstract class RecordTypeAnnotation implements TypeAnnotation {
 /// Clients may not extend, implement or mix-in this class.
 @experimental
 abstract class RecordTypeAnnotationField implements AstNode {
-  /// The comma at the end of the field, either before the next field,
-  /// or optional after the last field.
-  Token? get comma;
-
   /// The annotations associated with the field.
   NodeList<Annotation> get metadata;
 
-  /// The optional name of the field.
+  /// The name of the field.
   Token? get name;
 
   /// The type of the field.
@@ -4115,7 +4156,6 @@ abstract class RecordTypeAnnotationField implements AstNode {
 @experimental
 abstract class RecordTypeAnnotationNamedField
     implements RecordTypeAnnotationField {
-  /// The name of the field.
   @override
   Token get name;
 }

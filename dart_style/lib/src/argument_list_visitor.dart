@@ -6,7 +6,9 @@ import 'dart:math' as math;
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 
+import 'ast_extensions.dart';
 import 'chunk.dart';
+import 'constants.dart';
 import 'rule/argument.dart';
 import 'rule/rule.dart';
 import 'source_visitor.dart';
@@ -131,7 +133,7 @@ class ArgumentListVisitor {
         _visitor.visit(argument);
 
         // Write the following comma.
-        if (_visitor.hasCommaAfter(argument)) {
+        if (argument.hasCommaAfter) {
           _visitor.token(argument.endToken.next);
         }
       }
@@ -387,7 +389,10 @@ class ArgumentSublist {
     // Only count the blocks in the positional rule.
     var leadingBlocks = math.min(_leadingBlocks, _positional.length);
     var trailingBlocks = math.max(_trailingBlocks - _named.length, 0);
-    var rule = PositionalRule(_blockRule, leadingBlocks, trailingBlocks);
+    var rule = PositionalRule(_blockRule,
+        argumentCount: _positional.length,
+        leadingCollections: leadingBlocks,
+        trailingCollections: trailingBlocks);
     _visitArguments(visitor, _positional, rule);
 
     return rule;
@@ -404,7 +409,7 @@ class ArgumentSublist {
 
     // Let the positional args force the named ones to split.
     if (positionalRule != null) {
-      positionalRule.setNamedArgsRule(namedRule);
+      positionalRule.addNamedArgsConstraints(namedRule);
     }
 
     _visitArguments(visitor, _named, namedRule);
@@ -480,7 +485,7 @@ class ArgumentSublist {
     }
 
     // Write the following comma.
-    if (visitor.hasCommaAfter(argument)) {
+    if (argument.hasCommaAfter) {
       visitor.token(argument.endToken.next);
     }
   }

@@ -52,7 +52,7 @@ class Modules {
     return _sourceToLibrary[serverPath];
   }
 
-  Future<String?> moduleForlibrary(String libraryUri) async {
+  Future<String?> moduleForLibrary(String libraryUri) async {
     await _moduleMemoizer.runOnce(_initializeMapping);
     return _libraryToModule[libraryUri];
   }
@@ -78,6 +78,7 @@ class Modules {
 
       if (scriptToModule.containsKey(library)) {
         final module = scriptToModule[library]!;
+
         _sourceToModule[libraryServerPath] = module;
         _sourceToLibrary[libraryServerPath] = Uri.parse(library);
         _libraryToModule[library] = module;

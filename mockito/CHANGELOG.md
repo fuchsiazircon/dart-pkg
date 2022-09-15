@@ -1,3 +1,12 @@
+## 5.3.1
+
+* Fix analyzer and code_builder dependencies.
+* Reference `@GenerateNiceMocks` in documentation.
+* Allow generating a mock class which includes overriding members with private
+  types in their signature. Such members cannot be stubbed with mockito, and
+  will only be generated when specified in MockSpec `unsupportedMembers`.
+* Include `required` keyword in functions used as default return values.
+
 ## 5.3.0
 
 * Introduce a new `MockSpec` parameter, `onMissingStub`, which allows

@@ -213,12 +213,15 @@ class DartEmitter extends Object
         ..write(spec.name);
     }
     output.write('(');
+    final hasMultipleParameters =
+        spec.requiredParameters.length + spec.optionalParameters.length > 1;
     if (spec.requiredParameters.isNotEmpty) {
       var count = 0;
       for (final p in spec.requiredParameters) {
         count++;
         _visitParameter(p, output);
-        if (spec.requiredParameters.length != count ||
+        if (hasMultipleParameters ||
+            spec.requiredParameters.length != count ||
             spec.optionalParameters.isNotEmpty) {
           output.write(', ');
         }
@@ -235,7 +238,7 @@ class DartEmitter extends Object
       for (final p in spec.optionalParameters) {
         count++;
         _visitParameter(p, output, optional: true, named: named);
-        if (spec.optionalParameters.length != count) {
+        if (hasMultipleParameters || spec.optionalParameters.length != count) {
           output.write(', ');
         }
       }
@@ -358,7 +361,7 @@ class DartEmitter extends Object
     if (spec.static) {
       output.write('static ');
     }
-    if (spec.late) {
+    if (spec.late && _useNullSafetySyntax) {
       output.write('late ');
     }
     switch (spec.modifier) {
@@ -453,13 +456,20 @@ class DartEmitter extends Object
       out.write('>');
     }
     out.write('(');
+    final needsTrailingComma = spec.requiredParameters.length +
+            spec.optionalParameters.length +
+            spec.namedRequiredParameters.length +
+            spec.namedParameters.length >
+        1;
     visitAll<Reference>(spec.requiredParameters, out, (spec) {
       spec.accept(this, out);
     });
     final hasNamedParameters = spec.namedRequiredParameters.isNotEmpty ||
         spec.namedParameters.isNotEmpty;
     if (spec.requiredParameters.isNotEmpty &&
-        (spec.optionalParameters.isNotEmpty || hasNamedParameters)) {
+        (needsTrailingComma ||
+            spec.optionalParameters.isNotEmpty ||
+            hasNamedParameters)) {
       out.write(', ');
     }
     if (spec.optionalParameters.isNotEmpty) {
@@ -467,6 +477,9 @@ class DartEmitter extends Object
       visitAll<Reference>(spec.optionalParameters, out, (spec) {
         spec.accept(this, out);
       });
+      if (needsTrailingComma) {
+        out.write(', ');
+      }
       out.write(']');
     } else if (hasNamedParameters) {
       out.write('{');
@@ -487,6 +500,9 @@ class DartEmitter extends Object
           ..write(' ')
           ..write(name);
       });
+      if (needsTrailingComma) {
+        out.write(', ');
+      }
       out.write('}');
     }
     out.write(')');
@@ -526,12 +542,15 @@ class DartEmitter extends Object
       }
       visitTypeParameters(spec.types.map((r) => r.type), output);
       output.write('(');
+      final hasMultipleParameters =
+          spec.requiredParameters.length + spec.optionalParameters.length > 1;
       if (spec.requiredParameters.isNotEmpty) {
         var count = 0;
         for (final p in spec.requiredParameters) {
           count++;
           _visitParameter(p, output);
-          if (spec.requiredParameters.length != count ||
+          if (hasMultipleParameters ||
+              spec.requiredParameters.length != count ||
               spec.optionalParameters.isNotEmpty) {
             output.write(', ');
           }
@@ -548,7 +567,8 @@ class DartEmitter extends Object
         for (final p in spec.optionalParameters) {
           count++;
           _visitParameter(p, output, optional: true, named: named);
-          if (spec.optionalParameters.length != count) {
+          if (hasMultipleParameters ||
+              spec.optionalParameters.length != count) {
             output.write(', ');
           }
         }
@@ -668,18 +688,67 @@ class DartEmitter extends Object
     for (var a in spec.annotations) {
       visitAnnotation(a, out);
     }
-    out.writeln('enum ${spec.name} {');
+    out.write('enum ${spec.name}');
+    visitTypeParameters(spec.types.map((r) => r.type), out);
+    if (spec.mixins.isNotEmpty) {
+      out
+        ..write(' with ')
+        ..writeAll(
+            spec.mixins.map<StringSink>((m) => m.type.accept(this)), ', ');
+    }
+    if (spec.implements.isNotEmpty) {
+      out
+        ..write(' implements ')
+        ..writeAll(
+            spec.implements.map<StringSink>((m) => m.type.accept(this)), ', ');
+    }
+    out.write(' { ');
     for (var v in spec.values) {
       v.docs.forEach(out.writeln);
       for (var a in v.annotations) {
         visitAnnotation(a, out);
       }
       out.write(v.name);
+      if (v.constructorName != null) {
+        out.write('.${v.constructorName}');
+      }
+      visitTypeParameters(v.types.map((r) => r.type), out);
+      final takesArguments =
+          v.constructorName != null || v.arguments.isNotEmpty;
+      if (takesArguments) {
+        out.write('(');
+      }
+      if (v.arguments.isNotEmpty) {
+        out.writeAll(
+            v.arguments.map<StringSink>((arg) => arg.accept(this)), ', ');
+      }
+      if (takesArguments) {
+        out.write(')');
+      }
       if (v != spec.values.last) {
         out.writeln(',');
+      } else if (spec.constructors.isNotEmpty ||
+          spec.fields.isNotEmpty ||
+          spec.methods.isNotEmpty) {
+        out.writeln(';');
       }
     }
-    out.writeln('}');
+    for (var c in spec.constructors) {
+      visitConstructor(c, spec.name, out);
+      out.writeln();
+    }
+    for (var f in spec.fields) {
+      visitField(f, out);
+      out.writeln();
+    }
+    for (var m in spec.methods) {
+      visitMethod(m, out);
+      if (_isLambdaMethod(m)) {
+        out.write(';');
+      }
+      out.writeln();
+    }
+    out.writeln(' }');
     return out;
   }
 }

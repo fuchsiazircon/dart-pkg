@@ -1,5 +1,5 @@
 name: coverage
-version: 1.5.0
+version: 1.6.0
 description: Coverage data manipulation and formatting
 repository: https://github.com/dart-lang/coverage
 
@@ -13,9 +13,10 @@ dependencies:
   path: ^1.8.0
   source_maps: ^0.10.10
   stack_trace: ^1.10.0
-  vm_service: ^9.0.0
+  vm_service: ^9.4.0
 
 dev_dependencies:
+  benchmark_harness: ^2.2.0
   build_runner: ^2.1.10
   lints: ^1.0.0
   mockito: ^5.1.0

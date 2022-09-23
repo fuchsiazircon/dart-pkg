@@ -81,7 +81,12 @@ class IsolateManager {
   /// Tracks breakpoints created in the VM so they can be removed when the
   /// editor sends new breakpoints (currently the editor just sends a new list
   /// and not requests to add/remove).
-  final Map<String, Map<String, List<vm.Breakpoint>>>
+  ///
+  /// Breakpoints are indexed by their ID so that duplicates are not stored even
+  /// if multiple client breakpoints resolve to a single VM breakpoint.
+  ///
+  /// IsolateId -> Uri -> breakpointId -> VM Breakpoint.
+  final Map<String, Map<String, Map<String, vm.Breakpoint>>>
       _vmBreakpointsByIsolateIdAndUri = {};
 
   /// The exception pause mode last provided by the client.
@@ -542,7 +547,7 @@ class IsolateManager {
     final isolateId = isolate.id!;
     final uriStrings = uris.map((uri) => uri.toString()).toList();
     final res = await _adapter.vmService
-        ?.lookupResolvedPackageUris(isolateId, uriStrings);
+        ?.lookupResolvedPackageUris(isolateId, uriStrings, local: true);
 
     return res?.uris
         ?.cast<String?>()
@@ -629,14 +634,23 @@ class IsolateManager {
       final existingBreakpointsForIsolate =
           _vmBreakpointsByIsolateIdAndUri.putIfAbsent(isolateId, () => {});
       final existingBreakpointsForIsolateAndUri =
-          existingBreakpointsForIsolate.putIfAbsent(uri, () => []);
+          existingBreakpointsForIsolate.putIfAbsent(uri, () => {});
       // Before doing async work, take a copy of the breakpoints to remove
       // and remove them from the list, so any subsequent calls here don't
-      // try to remove the same ones.
-      final breakpointsToRemove = existingBreakpointsForIsolateAndUri.toList();
+      // try to remove the same ones multiple times.
+      final breakpointsToRemove =
+          existingBreakpointsForIsolateAndUri.values.toList();
       existingBreakpointsForIsolateAndUri.clear();
-      await Future.forEach<vm.Breakpoint>(breakpointsToRemove,
-          (bp) => service.removeBreakpoint(isolateId, bp.id!));
+      await Future.forEach<vm.Breakpoint>(breakpointsToRemove, (bp) async {
+        try {
+          await service.removeBreakpoint(isolateId, bp.id!);
+        } catch (e) {
+          // Swallow errors removing breakpoints rather than failing the whole
+          // request as it's very possible that an isolate exited while we were
+          // sending this and the request will fail.
+          _adapter.logger?.call('Failed to remove old breakpoint $e');
+        }
+      });
 
       // Set new breakpoints.
       final newBreakpoints = _clientBreakpointsByUri[uri] ?? const [];
@@ -648,10 +662,14 @@ class IsolateManager {
             Uri.parse(uri).toFilePath(),
           );
 
+          if (vmUri == null) {
+            return;
+          }
+
           final vmBp = await service.addBreakpointWithScriptUri(
               isolateId, vmUri.toString(), bp.line,
               column: bp.column);
-          existingBreakpointsForIsolateAndUri.add(vmBp);
+          existingBreakpointsForIsolateAndUri[vmBp.id!] = vmBp;
           _clientBreakpointsByVmId[vmBp.id!] = bp;
         } catch (e) {
           // Swallow errors setting breakpoints rather than failing the whole
@@ -826,7 +844,15 @@ class ThreadInfo {
   /// (which they may have navigated to via the Analysis Server) we generate a
   /// valid URI that the VM would create a breakpoint for.
   Future<Uri?> resolvePathToUri(String filePath) async {
-    // We don't currently need to call lookupPackageUris because the VM can
+    var google3Path = _convertPathToGoogle3Uri(filePath);
+    if (google3Path != null) {
+      var result = await _manager._adapter.vmService
+          ?.lookupPackageUris(isolate.id!, [google3Path.toString()]);
+      var uriStr = result?.uris?.first;
+      return uriStr != null ? Uri.parse(uriStr) : null;
+    }
+
+    // We don't need to call lookupPackageUris in non-google3 because the VM can
     // handle incoming file:/// URIs for packages, and also the org-dartlang-sdk
     // URIs directly for SDK sources (we do not need to convert to 'dart:'),
     // however this method is Future-returning in case this changes in future
@@ -960,6 +986,21 @@ class ThreadInfo {
       //   on another device to the VM running this DA).
       final sdkRoot = _manager.sdkRoot;
       return path.joinAll([sdkRoot, ...uri.pathSegments.skip(1)]);
+    }
+
+    return null;
+  }
+
+  Uri? _convertPathToGoogle3Uri(String input) {
+    const search = '/google3/';
+    if (input.startsWith('/google') && input.contains(search)) {
+      var idx = input.indexOf(search);
+      var remainingPath = input.substring(idx + search.length);
+      return Uri(
+        scheme: 'google3',
+        host: '',
+        path: remainingPath,
+      );
     }
 
     return null;

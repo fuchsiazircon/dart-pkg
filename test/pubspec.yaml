@@ -1,14 +1,14 @@
 name: test
-version: 1.21.5
+version: 1.21.6
 description: >-
   A full featured library for writing and running Dart tests across platforms.
 repository: https://github.com/dart-lang/test/tree/master/pkgs/test
 
 environment:
-  sdk: '>=2.18.0-146.0.dev <3.0.0'
+  sdk: '>=2.18.0 <3.0.0'
 
 dependencies:
-  analyzer: '>=2.0.0 <5.0.0'
+  analyzer: '>=2.0.0 <6.0.0'
   async: ^2.5.0
   boolean_selector: ^2.1.0
   collection: ^1.15.0
@@ -32,8 +32,8 @@ dependencies:
   webkit_inspection_protocol: ^1.0.0
   yaml: ^3.0.0
   # Use an exact version until the test_api and test_core package are stable.
-  test_api: 0.4.13
-  test_core: 0.4.17
+  test_api: 0.4.14
+  test_core: 0.4.18
 
 dev_dependencies:
   fake_async: ^1.0.0
@@ -41,9 +41,3 @@ dev_dependencies:
   lints: '>=1.0.0 <3.0.0'
   test_descriptor: ^2.0.0
   test_process: ^2.0.0
-
-# dependency_overrides:
-#   test_core:
-#     path: ../test_core
-#   test_api:
-#     path: ../test_api

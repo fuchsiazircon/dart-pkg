@@ -674,7 +674,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     }
 
     var parent = expression.parent;
-    var genericFunctionInstantiation = astFactory.functionReference(
+    var genericFunctionInstantiation = FunctionReferenceImpl(
       function: expression,
       typeArguments: null,
     );
@@ -787,14 +787,29 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       var whyNotPromoted = flowAnalysis.flow?.whyNotPromoted(node.index);
       checkIndexExpressionIndex(
         node.index,
-        readElement: result.readElement as ExecutableElement?,
+        readElement: hasRead ? result.readElement as ExecutableElement? : null,
         writeElement: result.writeElement as ExecutableElement?,
         whyNotPromoted: whyNotPromoted,
       );
 
       return result;
-    } else if (node is PrefixedIdentifier) {
-      node.prefix.accept(this);
+    } else if (node is PrefixedIdentifierImpl) {
+      final prefix = node.prefix;
+      prefix.accept(this);
+
+      // TODO(scheglov) It would be nice to rewrite all such cases.
+      if (prefix.staticType is RecordType) {
+        final propertyAccess = PropertyAccessImpl(
+          prefix,
+          node.period,
+          node.identifier,
+        );
+        NodeReplacer.replace(node, propertyAccess);
+        return resolveForWrite(
+          node: propertyAccess,
+          hasRead: hasRead,
+        );
+      }
 
       return _propertyElementResolver.resolvePrefixedIdentifier(
         node: node,
@@ -927,7 +942,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       if (flow != null) {
         var target = node.target;
         if (target is SimpleIdentifier &&
-            target.staticElement is ClassElement) {
+            target.staticElement is InterfaceElement) {
           // `?.` to access static methods is equivalent to `.`, so do nothing.
         } else {
           flow.nullAwareAccess_rightBegin(
@@ -1982,7 +1997,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       var flow = flowAnalysis.flow;
       if (flow != null) {
         if (target is SimpleIdentifierImpl &&
-            target.staticElement is ClassElement) {
+            target.staticElement is InterfaceElement) {
           // `?.` to access static methods is equivalent to `.`, so do nothing.
         } else {
           flow.nullAwareAccess_rightBegin(
@@ -2423,7 +2438,11 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
       var members = node.members;
       for (var member in members) {
-        flow.switchStatement_beginCase(member.labels.isNotEmpty, node);
+        flow.switchStatement_beginCase();
+        flow.switchStatement_beginAlternatives();
+        flow.switchStatement_endAlternative();
+        flow.switchStatement_endAlternatives(node,
+            hasLabels: member.labels.isNotEmpty);
         member.accept(this);
 
         exhaustiveness.visitSwitchMember(member);
@@ -2711,7 +2730,8 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
         _migratableAstInfoProvider.isPropertyAccessNullAware(function) &&
         _isNonNullableByDefault) {
       var target = function.target;
-      if (target is SimpleIdentifier && target.staticElement is ClassElement) {
+      if (target is SimpleIdentifier &&
+          target.staticElement is InterfaceElement) {
         // `?.` to access static methods is equivalent to `.`, so do nothing.
       } else {
         flowAnalysis.flow!.nullAwareAccess_rightBegin(function,

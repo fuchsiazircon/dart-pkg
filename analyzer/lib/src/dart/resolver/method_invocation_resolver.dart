@@ -134,7 +134,7 @@ class MethodInvocationResolver with ScopeHelpers {
 
     if (receiver is IdentifierImpl) {
       var element = receiver.staticElement;
-      if (element is ClassElement) {
+      if (element is InterfaceElement) {
         _resolveReceiverTypeLiteral(
             node, element, nameNode, name, whyNotPromotedList,
             contextType: contextType);
@@ -901,10 +901,10 @@ class MethodInvocationResolver with ScopeHelpers {
       functionExpression.staticType = targetType;
     }
 
-    var invocation = astFactory.functionExpressionInvocation(
-      functionExpression,
-      node.typeArguments,
-      node.argumentList,
+    var invocation = FunctionExpressionInvocationImpl(
+      function: functionExpression,
+      typeArguments: node.typeArguments,
+      argumentList: node.argumentList,
     );
     NodeReplacer.replace(node, invocation);
     node.setProperty(_rewriteResultKey, invocation);
@@ -986,10 +986,10 @@ class MethodInvocationResolver with ScopeHelpers {
   /// Checks whether the given [expression] is a reference to a class. If it is
   /// then the element representing the class is returned, otherwise `null` is
   /// returned.
-  static ClassElement? getTypeReference(Expression expression) {
+  static InterfaceElement? getTypeReference(Expression expression) {
     if (expression is Identifier) {
       var staticElement = expression.staticElement;
-      if (staticElement is ClassElement) {
+      if (staticElement is InterfaceElement) {
         return staticElement;
       }
     }

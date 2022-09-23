@@ -6,6 +6,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
+import 'package:collection/collection.dart';
 import 'package:meta/meta_meta.dart';
 
 extension ElementAnnotationExtensions on ElementAnnotation {
@@ -69,7 +70,7 @@ extension ElementExtension on Element {
     }
 
     var ancestor = enclosingElement3;
-    if (ancestor is ClassElement) {
+    if (ancestor is InterfaceElement) {
       if (ancestor.hasDoNotStore) {
         return true;
       }
@@ -95,7 +96,7 @@ extension ElementExtension on Element {
   bool get isInstanceMember {
     var this_ = this;
     var enclosing = this_.enclosingElement3;
-    if (enclosing is ClassElement) {
+    if (enclosing is InterfaceElement) {
       return this_ is MethodElement && !this_.isStatic ||
           this_ is PropertyAccessorElement && !this_.isStatic;
     }
@@ -106,6 +107,16 @@ extension ElementExtension on Element {
 extension ExecutableElementExtension on ExecutableElement {
   bool get isEnumConstructor {
     return this is ConstructorElement && enclosingElement3 is EnumElementImpl;
+  }
+}
+
+extension ExecutableElementExtensionQuestion on ExecutableElement? {
+  DartType? get firstParameterType {
+    final self = this;
+    if (self is MethodElement) {
+      return self.parameters.firstOrNull?.type;
+    }
+    return null;
   }
 }
 

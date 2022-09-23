@@ -5,12 +5,9 @@
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
-import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/ast_factory.dart';
-import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/generated/testing/token_factory.dart';
 import 'package:meta/meta.dart';
 
@@ -53,15 +50,6 @@ class AstTestFactory {
           index: index,
           rightBracket:
               TokenFactory.tokenFromType(TokenType.CLOSE_SQUARE_BRACKET));
-
-  static MethodInvocationImpl cascadedMethodInvocation(String methodName,
-          [List<Expression> arguments = const []]) =>
-      astFactory.methodInvocation(
-          null,
-          TokenFactory.tokenFromType(TokenType.PERIOD_PERIOD),
-          identifier3(methodName),
-          null,
-          argumentList(arguments));
 
   static PropertyAccessImpl cascadedPropertyAccess(String propertyName) =>
       astFactory.propertyAccess(
@@ -238,28 +226,6 @@ class AstTestFactory {
         body: body as FunctionBodyImpl,
       );
 
-  static DeclaredIdentifierImpl declaredIdentifier(
-          Keyword keyword, String identifier) =>
-      declaredIdentifier2(keyword, null, identifier);
-
-  static DeclaredIdentifierImpl declaredIdentifier2(
-          Keyword? keyword, TypeAnnotation? type, String identifier) =>
-      DeclaredIdentifierImpl(
-        comment: null,
-        metadata: null,
-        keyword:
-            keyword == null ? null : TokenFactory.tokenFromKeyword(keyword),
-        type: type as TypeAnnotationImpl?,
-        identifier: identifier3(identifier),
-      );
-
-  static DeclaredIdentifierImpl declaredIdentifier3(String identifier) =>
-      declaredIdentifier2(Keyword.VAR, null, identifier);
-
-  static DeclaredIdentifierImpl declaredIdentifier4(
-          TypeAnnotation type, String identifier) =>
-      declaredIdentifier2(null, type, identifier);
-
   static CommentImpl documentationComment(
       List<Token> tokens, List<CommentReference> references) {
     return astFactory.documentationComment(tokens, references);
@@ -281,13 +247,6 @@ class AstTestFactory {
   static ExportDirectiveImpl exportDirective2(String uri,
           [List<Combinator> combinators = const []]) =>
       exportDirective([], uri, combinators);
-
-  static ExpressionStatementImpl expressionStatement(Expression expression) =>
-      astFactory.expressionStatement(
-          expression, TokenFactory.tokenFromType(TokenType.SEMICOLON));
-
-  static ExtendsClauseImpl extendsClause(NamedType type) => astFactory
-      .extendsClause(TokenFactory.tokenFromKeyword(Keyword.EXTENDS), type);
 
   static ExtensionDeclarationImpl extensionDeclaration(
           {required String name,
@@ -361,32 +320,6 @@ class AstTestFactory {
   static FieldFormalParameterImpl fieldFormalParameter2(String identifier) =>
       fieldFormalParameter(null, null, identifier);
 
-  static ForEachPartsWithDeclarationImpl forEachPartsWithDeclaration(
-          DeclaredIdentifier loopVariable, Expression iterable) =>
-      astFactory.forEachPartsWithDeclaration(
-          loopVariable: loopVariable,
-          inKeyword: TokenFactory.tokenFromKeyword(Keyword.IN),
-          iterable: iterable);
-
-  static ForEachPartsWithIdentifierImpl forEachPartsWithIdentifier(
-          SimpleIdentifier identifier, Expression iterable) =>
-      astFactory.forEachPartsWithIdentifier(
-          identifier: identifier,
-          inKeyword: TokenFactory.tokenFromKeyword(Keyword.IN),
-          iterable: iterable);
-
-  static ForElementImpl forElement(
-          ForLoopParts forLoopParts, CollectionElement body,
-          {bool hasAwait = false}) =>
-      astFactory.forElement(
-          awaitKeyword:
-              hasAwait ? TokenFactory.tokenFromKeyword(Keyword.AWAIT) : null,
-          forKeyword: TokenFactory.tokenFromKeyword(Keyword.FOR),
-          leftParenthesis: TokenFactory.tokenFromType(TokenType.OPEN_PAREN),
-          forLoopParts: forLoopParts,
-          rightParenthesis: TokenFactory.tokenFromType(TokenType.CLOSE_PAREN),
-          body: body);
-
   static FormalParameterListImpl formalParameterList(
           [List<FormalParameter> parameters = const []]) =>
       astFactory.formalParameterList(
@@ -395,37 +328,6 @@ class AstTestFactory {
           null,
           null,
           TokenFactory.tokenFromType(TokenType.CLOSE_PAREN));
-
-  static ForPartsWithDeclarationsImpl forPartsWithDeclarations(
-          VariableDeclarationList variables,
-          Expression? condition,
-          List<Expression>? updaters) =>
-      astFactory.forPartsWithDeclarations(
-          variables: variables,
-          leftSeparator: TokenFactory.tokenFromType(TokenType.SEMICOLON),
-          condition: condition,
-          rightSeparator: TokenFactory.tokenFromType(TokenType.SEMICOLON),
-          updaters: updaters);
-
-  static ForPartsWithExpressionImpl forPartsWithExpression(
-          Expression? initialization,
-          Expression? condition,
-          List<Expression>? updaters) =>
-      astFactory.forPartsWithExpression(
-          initialization: initialization,
-          leftSeparator: TokenFactory.tokenFromType(TokenType.SEMICOLON),
-          condition: condition,
-          rightSeparator: TokenFactory.tokenFromType(TokenType.SEMICOLON),
-          updaters: updaters);
-
-  static ForStatementImpl forStatement(
-          ForLoopParts forLoopParts, Statement body) =>
-      astFactory.forStatement(
-          forKeyword: TokenFactory.tokenFromKeyword(Keyword.FOR),
-          leftParenthesis: TokenFactory.tokenFromType(TokenType.OPEN_PAREN),
-          forLoopParts: forLoopParts,
-          rightParenthesis: TokenFactory.tokenFromType(TokenType.CLOSE_PAREN),
-          body: body);
 
   static FunctionDeclarationImpl functionDeclaration(
           TypeAnnotation? type,
@@ -444,36 +346,6 @@ class AstTestFactory {
         functionExpression: functionExpression as FunctionExpressionImpl,
       );
 
-  static FunctionDeclarationStatementImpl functionDeclarationStatement(
-          TypeAnnotation? type,
-          Keyword? keyword,
-          String name,
-          FunctionExpression functionExpression) =>
-      astFactory.functionDeclarationStatement(
-          functionDeclaration(type, keyword, name, functionExpression));
-
-  static FunctionExpressionImpl functionExpression2(
-          FormalParameterList parameters, FunctionBody body) =>
-      astFactory.functionExpression(null, parameters, body);
-
-  static FunctionExpressionImpl functionExpression3(
-          TypeParameterList typeParameters,
-          FormalParameterList parameters,
-          FunctionBody body) =>
-      astFactory.functionExpression(typeParameters, parameters, body);
-
-  static FunctionExpressionInvocationImpl functionExpressionInvocation(
-          Expression function,
-          [List<Expression> arguments = const []]) =>
-      functionExpressionInvocation2(function, null, arguments);
-
-  static FunctionExpressionInvocationImpl functionExpressionInvocation2(
-          Expression function,
-          [TypeArgumentList? typeArguments,
-          List<Expression> arguments = const []]) =>
-      astFactory.functionExpressionInvocation(
-          function, typeArguments, argumentList(arguments));
-
   static FunctionTypedFormalParameterImpl functionTypedFormalParameter(
           TypeAnnotation? returnType, String identifier,
           [List<FormalParameter> parameters = const []]) =>
@@ -481,14 +353,6 @@ class AstTestFactory {
           returnType: returnType,
           identifier: identifier3(identifier),
           parameters: formalParameterList(parameters));
-
-  static GenericFunctionTypeImpl genericFunctionType(TypeAnnotation returnType,
-          TypeParameterList typeParameters, FormalParameterList parameters,
-          {bool question = false}) =>
-      astFactory.genericFunctionType(returnType,
-          TokenFactory.tokenFromString("Function"), typeParameters, parameters,
-          question:
-              question ? TokenFactory.tokenFromType(TokenType.QUESTION) : null);
 
   static GenericTypeAliasImpl genericTypeAlias(String name,
           TypeParameterList typeParameters, GenericFunctionType functionType) =>
@@ -502,20 +366,6 @@ class AstTestFactory {
         type: functionType as GenericFunctionTypeImpl,
         semicolon: TokenFactory.tokenFromType(TokenType.SEMICOLON),
       );
-
-  static HideClauseImpl hideClause(List<ShowHideClauseElement> elements) =>
-      astFactory.hideClause(
-          hideKeyword: TokenFactory.tokenFromString("hide"),
-          elements: elements);
-
-  static HideCombinatorImpl hideCombinator(
-          List<SimpleIdentifier> identifiers) =>
-      astFactory.hideCombinator(
-          TokenFactory.tokenFromString("hide"), identifiers);
-
-  static HideCombinatorImpl hideCombinator2(List<String> identifiers) =>
-      astFactory.hideCombinator(
-          TokenFactory.tokenFromString("hide"), identifierList(identifiers));
 
   static PrefixedIdentifierImpl identifier(
           SimpleIdentifier prefix, SimpleIdentifier identifier) =>
@@ -573,10 +423,6 @@ class AstTestFactory {
               ? null
               : TokenFactory.tokenFromKeyword(Keyword.ELSE),
           elseStatement);
-
-  static ImplementsClauseImpl implementsClause(List<NamedType> types) =>
-      astFactory.implementsClause(
-          TokenFactory.tokenFromKeyword(Keyword.IMPLEMENTS), types);
 
   static ImportDirectiveImpl importDirective(List<Annotation> metadata,
           String uri, bool isDeferred, String? prefix,
@@ -645,10 +491,6 @@ class AstTestFactory {
           name,
           argumentList(arguments));
 
-  static IntegerLiteralImpl integer(int value) => astFactory.integerLiteral(
-      TokenFactory.tokenFromTypeAndString(TokenType.INT, value.toString()),
-      value);
-
   static InterpolationExpressionImpl interpolationExpression(
           Expression expression) =>
       astFactory.interpolationExpression(
@@ -663,11 +505,6 @@ class AstTestFactory {
           identifier3(identifier),
           null);
 
-  static InterpolationStringImpl interpolationString(
-          String contents, String value) =>
-      astFactory.interpolationString(
-          TokenFactory.tokenFromString(contents), value);
-
   static IsExpressionImpl isExpression(
           Expression expression, bool negated, TypeAnnotation type) =>
       astFactory.isExpression(
@@ -675,12 +512,6 @@ class AstTestFactory {
           TokenFactory.tokenFromKeyword(Keyword.IS),
           negated ? TokenFactory.tokenFromType(TokenType.BANG) : null,
           type);
-
-  static LabelImpl label(SimpleIdentifier label) =>
-      astFactory.label(label, TokenFactory.tokenFromType(TokenType.COLON));
-
-  static LabelImpl label2(String label) =>
-      AstTestFactory.label(identifier3(label));
 
   static LabeledStatementImpl labeledStatement(
           List<Label> labels, Statement statement) =>
@@ -723,19 +554,6 @@ class AstTestFactory {
           TokenFactory.tokenFromType(TokenType.OPEN_SQUARE_BRACKET),
           elements,
           TokenFactory.tokenFromType(TokenType.CLOSE_SQUARE_BRACKET));
-
-  static MapLiteralEntryImpl mapLiteralEntry(String key, Expression value) =>
-      astFactory.mapLiteralEntry(
-          string2(key), TokenFactory.tokenFromType(TokenType.COLON), value);
-
-  static MapLiteralEntryImpl mapLiteralEntry2(
-          Expression key, Expression value) =>
-      astFactory.mapLiteralEntry(
-          key, TokenFactory.tokenFromType(TokenType.COLON), value);
-
-  static MapLiteralEntryImpl mapLiteralEntry3(String key, String value) =>
-      astFactory.mapLiteralEntry(string2(key),
-          TokenFactory.tokenFromType(TokenType.COLON), string2(value));
 
   static MethodDeclarationImpl methodDeclaration(
           Keyword? modifier,
@@ -839,76 +657,6 @@ class AstTestFactory {
         typeParameters: null,
         parameters: parameters as FormalParameterListImpl?,
         body: body as FunctionBodyImpl,
-      );
-
-  static MethodInvocationImpl methodInvocation(
-          Expression? target, String methodName,
-          [List<Expression> arguments = const [],
-          TokenType operator = TokenType.PERIOD]) =>
-      astFactory.methodInvocation(
-          target,
-          target == null ? null : TokenFactory.tokenFromType(operator),
-          identifier3(methodName),
-          null,
-          argumentList(arguments));
-
-  static MethodInvocationImpl methodInvocation2(String methodName,
-          [List<Expression> arguments = const []]) =>
-      methodInvocation(null, methodName, arguments);
-
-  static MethodInvocationImpl methodInvocation3(Expression? target,
-          String methodName, TypeArgumentList? typeArguments,
-          [List<Expression> arguments = const [],
-          TokenType operator = TokenType.PERIOD]) =>
-      astFactory.methodInvocation(
-          target,
-          target == null ? null : TokenFactory.tokenFromType(operator),
-          identifier3(methodName),
-          typeArguments,
-          argumentList(arguments));
-
-  static NamedExpressionImpl namedExpression(
-          Label label, Expression expression) =>
-      astFactory.namedExpression(label, expression);
-
-  static NamedExpressionImpl namedExpression2(
-          String label, Expression expression) =>
-      namedExpression(label2(label), expression);
-
-  /// Create a type name whose name has been resolved to the given [element] and
-  /// whose type has been resolved to the type of the given element.
-  ///
-  /// <b>Note:</b> This method does not correctly handle class elements that
-  /// have type parameters.
-  static NamedTypeImpl namedType(ClassElement element,
-      [List<TypeAnnotation>? arguments]) {
-    var name = identifier3(element.name);
-    name.staticElement = element;
-    var typeName = namedType3(name, arguments);
-    typeName.type = element.instantiate(
-      typeArguments: List.filled(
-        element.typeParameters.length,
-        DynamicTypeImpl.instance,
-      ),
-      nullabilitySuffix: NullabilitySuffix.star,
-    );
-    return typeName;
-  }
-
-  static NamedTypeImpl namedType3(Identifier name,
-          [List<TypeAnnotation>? arguments]) =>
-      astFactory.namedType(
-        name: name,
-        typeArguments: typeArgumentList(arguments),
-      );
-
-  static NamedTypeImpl namedType4(String name,
-          [List<TypeAnnotation>? arguments, bool question = false]) =>
-      astFactory.namedType(
-        name: identifier3(name),
-        typeArguments: typeArgumentList(arguments),
-        question:
-            question ? TokenFactory.tokenFromType(TokenType.QUESTION) : null,
       );
 
   static NativeClauseImpl nativeClause(String nativeCode) =>
@@ -1023,15 +771,6 @@ class AstTestFactory {
       astFactory.showClause(
           showKeyword: TokenFactory.tokenFromString("show"),
           elements: elements);
-
-  static ShowCombinatorImpl showCombinator(
-          List<SimpleIdentifier> identifiers) =>
-      astFactory.showCombinator(
-          TokenFactory.tokenFromString("show"), identifiers);
-
-  static ShowCombinatorImpl showCombinator2(List<String> identifiers) =>
-      astFactory.showCombinator(
-          TokenFactory.tokenFromString("show"), identifierList(identifiers));
 
   static ShowHideElementImpl showHideElement(String name) =>
       astFactory.showHideElement(modifier: null, name: identifier3(name));

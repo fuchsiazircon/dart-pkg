@@ -40,13 +40,6 @@ class AstFactoryImpl {
   CommentImpl endOfLineComment(List<Token> tokens) =>
       CommentImpl.createEndOfLineComment(tokens);
 
-  ExpressionStatementImpl expressionStatement(
-          Expression expression, Token? semicolon) =>
-      ExpressionStatementImpl(expression as ExpressionImpl, semicolon);
-
-  ExtendsClauseImpl extendsClause(Token extendsKeyword, NamedType superclass) =>
-      ExtendsClauseImpl(extendsKeyword, superclass as NamedTypeImpl);
-
   ExtensionOverrideImpl extensionOverride(
           {required Identifier extensionName,
           TypeArgumentList? typeArguments,
@@ -83,35 +76,6 @@ class AstFactoryImpl {
           parameters as FormalParameterListImpl?,
           question);
 
-  ForEachPartsWithDeclarationImpl forEachPartsWithDeclaration(
-          {required DeclaredIdentifier loopVariable,
-          required Token inKeyword,
-          required Expression iterable}) =>
-      ForEachPartsWithDeclarationImpl(loopVariable as DeclaredIdentifierImpl,
-          inKeyword, iterable as ExpressionImpl);
-
-  ForEachPartsWithIdentifierImpl forEachPartsWithIdentifier(
-          {required SimpleIdentifier identifier,
-          required Token inKeyword,
-          required Expression iterable}) =>
-      ForEachPartsWithIdentifierImpl(identifier as SimpleIdentifierImpl,
-          inKeyword, iterable as ExpressionImpl);
-
-  ForElementImpl forElement(
-          {Token? awaitKeyword,
-          required Token forKeyword,
-          required Token leftParenthesis,
-          required ForLoopParts forLoopParts,
-          required Token rightParenthesis,
-          required CollectionElement body}) =>
-      ForElementImpl(
-          awaitKeyword,
-          forKeyword,
-          leftParenthesis,
-          forLoopParts as ForLoopPartsImpl,
-          rightParenthesis,
-          body as CollectionElementImpl);
-
   FormalParameterListImpl formalParameterList(
           Token leftParenthesis,
           List<FormalParameter> parameters,
@@ -120,72 +84,6 @@ class AstFactoryImpl {
           Token rightParenthesis) =>
       FormalParameterListImpl(leftParenthesis, parameters, leftDelimiter,
           rightDelimiter, rightParenthesis);
-
-  ForPartsWithDeclarationsImpl forPartsWithDeclarations(
-          {required VariableDeclarationList variables,
-          required Token leftSeparator,
-          Expression? condition,
-          required Token rightSeparator,
-          List<Expression>? updaters}) =>
-      ForPartsWithDeclarationsImpl(
-          variables as VariableDeclarationListImpl,
-          leftSeparator,
-          condition as ExpressionImpl?,
-          rightSeparator,
-          updaters);
-
-  ForPartsWithExpressionImpl forPartsWithExpression(
-          {Expression? initialization,
-          required Token leftSeparator,
-          Expression? condition,
-          required Token rightSeparator,
-          List<Expression>? updaters}) =>
-      ForPartsWithExpressionImpl(
-          initialization as ExpressionImpl?,
-          leftSeparator,
-          condition as ExpressionImpl?,
-          rightSeparator,
-          updaters);
-
-  ForStatementImpl forStatement(
-      {Token? awaitKeyword,
-      required Token forKeyword,
-      required Token leftParenthesis,
-      required ForLoopParts forLoopParts,
-      required Token rightParenthesis,
-      required Statement body}) {
-    return ForStatementImpl(
-        awaitKeyword,
-        forKeyword,
-        leftParenthesis,
-        forLoopParts as ForLoopPartsImpl,
-        rightParenthesis,
-        body as StatementImpl);
-  }
-
-  FunctionDeclarationStatementImpl functionDeclarationStatement(
-          FunctionDeclaration functionDeclaration) =>
-      FunctionDeclarationStatementImpl(
-          functionDeclaration as FunctionDeclarationImpl);
-
-  FunctionExpressionImpl functionExpression(TypeParameterList? typeParameters,
-          FormalParameterList? parameters, FunctionBody body) =>
-      FunctionExpressionImpl(typeParameters as TypeParameterListImpl?,
-          parameters as FormalParameterListImpl?, body as FunctionBodyImpl);
-
-  FunctionExpressionInvocationImpl functionExpressionInvocation(
-          Expression function,
-          TypeArgumentList? typeArguments,
-          ArgumentList argumentList) =>
-      FunctionExpressionInvocationImpl(
-          function as ExpressionImpl,
-          typeArguments as TypeArgumentListImpl?,
-          argumentList as ArgumentListImpl);
-
-  FunctionReferenceImpl functionReference(
-          {required Expression function, TypeArgumentList? typeArguments}) =>
-      FunctionReferenceImpl(function as ExpressionImpl,
-          typeArguments: typeArguments as TypeArgumentListImpl?);
 
   FunctionTypedFormalParameterImpl functionTypedFormalParameter2(
           {Comment? comment,
@@ -207,28 +105,6 @@ class AstFactoryImpl {
           typeParameters as TypeParameterListImpl?,
           parameters as FormalParameterListImpl,
           question);
-
-  GenericFunctionTypeImpl genericFunctionType(
-          TypeAnnotation? returnType,
-          Token functionKeyword,
-          TypeParameterList? typeParameters,
-          FormalParameterList parameters,
-          {Token? question}) =>
-      GenericFunctionTypeImpl(
-          returnType as TypeAnnotationImpl?,
-          functionKeyword,
-          typeParameters as TypeParameterListImpl?,
-          parameters as FormalParameterListImpl,
-          question: question);
-
-  HideClauseImpl hideClause(
-          {required Token hideKeyword,
-          required List<ShowHideClauseElement> elements}) =>
-      HideClauseImpl(hideKeyword, elements);
-
-  HideCombinatorImpl hideCombinator(
-          Token keyword, List<SimpleIdentifier> hiddenNames) =>
-      HideCombinatorImpl(keyword, hiddenNames);
 
   IfElementImpl ifElement(
           {required Token ifKeyword,
@@ -263,10 +139,6 @@ class AstFactoryImpl {
           thenStatement as StatementImpl,
           elseKeyword,
           elseStatement as StatementImpl?);
-
-  ImplementsClauseImpl implementsClause(
-          Token implementsKeyword, List<NamedType> interfaces) =>
-      ImplementsClauseImpl(implementsKeyword, interfaces);
 
   ImplicitCallReferenceImpl implicitCallReference({
     required Expression expression,
@@ -306,24 +178,15 @@ class AstFactoryImpl {
           argumentList as ArgumentListImpl,
           typeArguments: typeArguments as TypeArgumentListImpl?);
 
-  IntegerLiteralImpl integerLiteral(Token literal, int? value) =>
-      IntegerLiteralImpl(literal, value);
-
   InterpolationExpressionImpl interpolationExpression(
           Token leftBracket, Expression expression, Token? rightBracket) =>
       InterpolationExpressionImpl(
           leftBracket, expression as ExpressionImpl, rightBracket);
 
-  InterpolationStringImpl interpolationString(Token contents, String value) =>
-      InterpolationStringImpl(contents, value);
-
   IsExpressionImpl isExpression(Expression expression, Token isOperator,
           Token? notOperator, TypeAnnotation type) =>
       IsExpressionImpl(expression as ExpressionImpl, isOperator, notOperator,
           type as TypeAnnotationImpl);
-
-  LabelImpl label(SimpleIdentifier label, Token colon) =>
-      LabelImpl(label as SimpleIdentifierImpl, colon);
 
   LabeledStatementImpl labeledStatement(
           List<Label> labels, Statement statement) =>
@@ -353,36 +216,6 @@ class AstFactoryImpl {
         elements,
         rightBracket);
   }
-
-  MapLiteralEntryImpl mapLiteralEntry(
-          Expression key, Token separator, Expression value) =>
-      MapLiteralEntryImpl(
-          key as ExpressionImpl, separator, value as ExpressionImpl);
-
-  MethodInvocationImpl methodInvocation(
-          Expression? target,
-          Token? operator,
-          SimpleIdentifier methodName,
-          TypeArgumentList? typeArguments,
-          ArgumentList argumentList) =>
-      MethodInvocationImpl(
-          target as ExpressionImpl?,
-          operator,
-          methodName as SimpleIdentifierImpl,
-          typeArguments as TypeArgumentListImpl?,
-          argumentList as ArgumentListImpl);
-
-  NamedExpressionImpl namedExpression(Label name, Expression expression) =>
-      NamedExpressionImpl(name as LabelImpl, expression as ExpressionImpl);
-
-  NamedTypeImpl namedType({
-    required Identifier name,
-    TypeArgumentList? typeArguments,
-    Token? question,
-  }) =>
-      NamedTypeImpl(
-          name as IdentifierImpl, typeArguments as TypeArgumentListImpl?,
-          question: question);
 
   NativeClauseImpl nativeClause(Token nativeKeyword, StringLiteral? name) =>
       NativeClauseImpl(nativeKeyword, name as StringLiteralImpl?);
@@ -456,10 +289,6 @@ class AstFactoryImpl {
           {required Token showKeyword,
           required List<ShowHideClauseElement> elements}) =>
       ShowClauseImpl(showKeyword, elements);
-
-  ShowCombinatorImpl showCombinator(
-          Token keyword, List<SimpleIdentifier> shownNames) =>
-      ShowCombinatorImpl(keyword, shownNames);
 
   ShowHideElementImpl showHideElement(
           {required Token? modifier, required SimpleIdentifier name}) =>

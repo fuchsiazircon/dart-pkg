@@ -1,3 +1,8 @@
+## 0.4.14
+
+* Require Dart >= 2.18.0
+* Support the latest `package:analyzer`.
+
 ## 0.4.13
 
 * Fix `printOnFailure` output to be associated with the correct test.

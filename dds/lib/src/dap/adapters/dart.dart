@@ -22,6 +22,7 @@ import '../protocol_converter.dart';
 import '../protocol_generated.dart';
 import '../protocol_stream.dart';
 import '../utils.dart';
+import 'mixins.dart';
 
 /// The mime type to send with source responses to the client.
 ///
@@ -79,14 +80,14 @@ var _subscribeToOutputStreams = false;
 final _trailingSemicolonPattern = RegExp(r';$');
 
 /// An implementation of [AttachRequestArguments] that includes all fields used
-/// by the base Dart debug adapter.
+/// by the Dart CLI and test debug adapters.
 ///
 /// This class represents the data passed from the client editor to the debug
 /// adapter in attachRequest, which is a request to start debugging an
 /// application.
 ///
-/// Specialised adapters (such as Flutter) will likely have their own versions
-/// of this class.
+/// Specialized adapters (such as Flutter) have their own versions of this
+/// class.
 class DartAttachRequestArguments extends DartCommonLaunchAttachRequestArguments
     implements AttachRequestArguments {
   /// The VM Service URI to attach to.
@@ -114,6 +115,8 @@ class DartAttachRequestArguments extends DartCommonLaunchAttachRequestArguments
   }) : super(
           name: name,
           cwd: cwd,
+          // env is not supported for Dart attach because we don't spawn a process.
+          env: null,
           restart: restart,
           additionalProjectPaths: additionalProjectPaths,
           debugSdkLibraries: debugSdkLibraries,
@@ -203,8 +206,7 @@ class DartCommonLaunchAttachRequestArguments extends RequestArguments {
     required this.restart,
     required this.name,
     required this.cwd,
-    // TODO(dantup): This can be made required after Flutter DAP is passing it.
-    this.env,
+    required this.env,
     required this.additionalProjectPaths,
     required this.debugSdkLibraries,
     required this.debugExternalPackageLibraries,
@@ -284,7 +286,8 @@ class DartCommonLaunchAttachRequestArguments extends RequestArguments {
 /// (for example when the server sends a `StoppedEvent` it may cause the client
 /// to then send a `stackTraceRequest` or `scopesRequest` to get variables).
 abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
-    TA extends AttachRequestArguments> extends BaseDebugAdapter<TL, TA> {
+        TA extends AttachRequestArguments> extends BaseDebugAdapter<TL, TA>
+    with FileUtils {
   late final DartCommonLaunchAttachRequestArguments args;
   final _debuggerInitializedCompleter = Completer<void>();
   final _configurationDoneCompleter = Completer<void>();
@@ -543,12 +546,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
   /// The URI protocol will be changed to ws/wss but otherwise not normalised.
   /// The caller should handle any other normalisation (such as adding /ws to
   /// the end if required).
-  Future<void> connectDebugger(
-    Uri uri, {
-    // TODO(dantup): Remove this after parameter after updating the Flutter
-    //   DAP to not pass it.
-    bool? resumeIfStarting,
-  }) async {
+  Future<void> connectDebugger(Uri uri) async {
     // Start up a DDS instance for this VM.
     if (enableDds) {
       logger?.call('Starting a DDS instance for $uri');
@@ -710,7 +708,6 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     void Function(Object?) sendResponse,
   ) async {
     switch (request.command) {
-
       // Used by tests to validate available protocols (e.g. DDS). There may be
       // value in making this available to clients in future, but for now it's
       // internal.
@@ -1190,7 +1187,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
 
     final path = args.source.path;
     final name = args.source.name;
-    final uri = path != null ? Uri.file(path).toString() : name!;
+    final uri = path != null ? Uri.file(normalizePath(path)).toString() : name!;
 
     await _isolateManager.setBreakpoints(uri, breakpoints);
 
@@ -2083,14 +2080,14 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
 }
 
 /// An implementation of [LaunchRequestArguments] that includes all fields used
-/// by the base Dart debug adapter.
+/// by the Dart CLI and test debug adapters.
 ///
 /// This class represents the data passed from the client editor to the debug
 /// adapter in launchRequest, which is a request to start debugging an
 /// application.
 ///
-/// Specialised adapters (such as Flutter) will likely have their own versions
-/// of this class.
+/// Specialized adapters (such as Flutter) have their own versions of this
+/// class.
 class DartLaunchRequestArguments extends DartCommonLaunchAttachRequestArguments
     implements LaunchRequestArguments {
   /// If noDebug is true the launch request should launch the program without

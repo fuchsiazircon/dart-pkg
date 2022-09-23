@@ -38,7 +38,7 @@ import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/src/generated/source.dart' show LineInfo, Source;
+import 'package:analyzer/src/generated/source.dart' show LineInfo;
 import 'package:meta/meta.dart';
 
 /// Two or more string literals that are implicitly concatenated because of
@@ -371,6 +371,8 @@ abstract class AstVisitor<R> {
 
   R? visitBinaryExpression(BinaryExpression node);
 
+  R? visitBinaryPattern(BinaryPattern node);
+
   R? visitBlock(Block node);
 
   R? visitBlockFunctionBody(BlockFunctionBody node);
@@ -380,6 +382,8 @@ abstract class AstVisitor<R> {
   R? visitBreakStatement(BreakStatement node);
 
   R? visitCascadeExpression(CascadeExpression node);
+
+  R? visitCastPattern(CastPattern node);
 
   R? visitCatchClause(CatchClause node);
 
@@ -435,6 +439,8 @@ abstract class AstVisitor<R> {
 
   R? visitExpressionFunctionBody(ExpressionFunctionBody node);
 
+  R? visitExpressionPattern(ExpressionPattern node);
+
   R? visitExpressionStatement(ExpressionStatement node);
 
   R? visitExtendsClause(ExtendsClause node);
@@ -442,6 +448,8 @@ abstract class AstVisitor<R> {
   R? visitExtensionDeclaration(ExtensionDeclaration node);
 
   R? visitExtensionOverride(ExtensionOverride node);
+
+  R? visitExtractorPattern(ExtractorPattern node);
 
   R? visitFieldDeclaration(FieldDeclaration node);
 
@@ -451,6 +459,8 @@ abstract class AstVisitor<R> {
 
   R? visitForEachPartsWithIdentifier(ForEachPartsWithIdentifier node);
 
+  R? visitForEachPartsWithPattern(ForEachPartsWithPattern node);
+
   R? visitForElement(ForElement node);
 
   R? visitFormalParameterList(FormalParameterList node);
@@ -458,6 +468,8 @@ abstract class AstVisitor<R> {
   R? visitForPartsWithDeclarations(ForPartsWithDeclarations node);
 
   R? visitForPartsWithExpression(ForPartsWithExpression node);
+
+  R? visitForPartsWithPattern(ForPartsWithPattern node);
 
   R? visitForStatement(ForStatement node);
 
@@ -517,7 +529,13 @@ abstract class AstVisitor<R> {
 
   R? visitListLiteral(ListLiteral node);
 
+  R? visitListPattern(ListPattern node);
+
   R? visitMapLiteralEntry(MapLiteralEntry node);
+
+  R? visitMapPattern(MapPattern node);
+
+  R? visitMapPatternEntry(MapPatternEntry node);
 
   R? visitMethodDeclaration(MethodDeclaration node);
 
@@ -539,11 +557,24 @@ abstract class AstVisitor<R> {
 
   R? visitParenthesizedExpression(ParenthesizedExpression node);
 
+  R? visitParenthesizedPattern(ParenthesizedPattern node);
+
   R? visitPartDirective(PartDirective node);
 
   R? visitPartOfDirective(PartOfDirective node);
 
+  R? visitPatternAssignment(PatternAssignment node);
+
+  R? visitPatternAssignmentStatement(PatternAssignmentStatement node);
+
+  R? visitPatternVariableDeclaration(PatternVariableDeclaration node);
+
+  R? visitPatternVariableDeclarationStatement(
+      PatternVariableDeclarationStatement node);
+
   R? visitPostfixExpression(PostfixExpression node);
+
+  R? visitPostfixPattern(PostfixPattern node);
 
   R? visitPrefixedIdentifier(PrefixedIdentifier node);
 
@@ -552,6 +583,12 @@ abstract class AstVisitor<R> {
   R? visitPropertyAccess(PropertyAccess node);
 
   R? visitRecordLiteral(RecordLiteral node);
+
+  R? visitRecordPattern(RecordPattern node);
+
+  R? visitRecordPatternField(RecordPatternField node);
+
+  R? visitRecordPatternFieldName(RecordPatternFieldName node);
 
   R? visitRecordTypeAnnotation(RecordTypeAnnotation node);
 
@@ -564,6 +601,8 @@ abstract class AstVisitor<R> {
 
   R? visitRedirectingConstructorInvocation(
       RedirectingConstructorInvocation node);
+
+  R? visitRelationalPattern(RelationalPattern node);
 
   R? visitRethrowExpression(RethrowExpression node);
 
@@ -599,6 +638,16 @@ abstract class AstVisitor<R> {
 
   R? visitSwitchDefault(SwitchDefault node);
 
+  R? visitSwitchExpression(SwitchExpression node);
+
+  R? visitSwitchExpressionCase(SwitchExpressionCase node);
+
+  R? visitSwitchExpressionDefault(SwitchExpressionDefault node);
+
+  R? visitSwitchGuard(SwitchGuard node);
+
+  R? visitSwitchPatternCase(SwitchPatternCase node);
+
   R? visitSwitchStatement(SwitchStatement node);
 
   R? visitSymbolLiteral(SymbolLiteral node);
@@ -625,6 +674,8 @@ abstract class AstVisitor<R> {
 
   R? visitVariableDeclarationStatement(VariableDeclarationStatement node);
 
+  R? visitVariablePattern(VariablePattern node);
+
   R? visitWhileStatement(WhileStatement node);
 
   R? visitWithClause(WithClause node);
@@ -642,10 +693,6 @@ abstract class AstVisitor<R> {
 abstract class AugmentationImportDirective implements UriBasedDirective {
   /// The token representing the 'augment' keyword.
   Token get augmentKeyword;
-
-  @Deprecated('Use element2 instead')
-  @override
-  AugmentationImportElement? get element;
 
   @override
   AugmentationImportElement? get element2;
@@ -691,6 +738,24 @@ abstract class BinaryExpression
   /// The function type of the invocation, or `null` if the AST structure has
   /// not been resolved, or if the invocation could not be resolved.
   FunctionType? get staticInvokeType;
+}
+
+/// A binary (infix) pattern.
+///
+///    binaryPattern ::=
+///        [DartPattern] ('|' | '&') [DartPattern]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class BinaryPattern implements DartPattern {
+  /// Return the pattern used to compute the left operand.
+  DartPattern get leftOperand;
+
+  /// Return the binary operator being applied.
+  Token get operator;
+
+  /// Return the pattern used to compute the right operand.
+  DartPattern get rightOperand;
 }
 
 /// A sequence of statements.
@@ -793,6 +858,28 @@ abstract class CascadeExpression
   Expression get target;
 }
 
+/// A cast pattern.
+///
+///    castPattern ::=
+///        identifier 'as' [TypeAnnotation]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class CastPattern implements DartPattern {
+  /// The `as` token.
+  Token get asToken;
+
+  /// Return the element associated with this declaration, or `null` if the AST
+  /// structure has not been resolved.
+  VariableElement? get declaredElement;
+
+  /// The name of the variable being declared.
+  Token get name;
+
+  /// The type that the value being matched is cast to.
+  TypeAnnotation get type;
+}
+
 /// A catch clause within a try statement.
 ///
 ///    onPart ::=
@@ -817,11 +904,6 @@ abstract class CatchClause implements AstNode {
 
   /// Return the parameter whose value will be the exception that was thrown, or
   /// `null` if there is no 'catch' keyword.
-  @Deprecated('Use exceptionParameter2 instead')
-  SimpleIdentifier? get exceptionParameter;
-
-  /// Return the parameter whose value will be the exception that was thrown, or
-  /// `null` if there is no 'catch' keyword.
   CatchClauseParameter? get exceptionParameter2;
 
   /// Return the type of exceptions caught by this catch clause, or `null` if
@@ -837,11 +919,6 @@ abstract class CatchClause implements AstNode {
 
   /// Return the right parenthesis, or `null` if there is no 'catch' keyword.
   Token? get rightParenthesis;
-
-  /// Return the parameter whose value will be the stack trace associated with
-  /// the exception, or `null` if there is no stack trace parameter.
-  @Deprecated('Use stackTraceParameter2 instead')
-  SimpleIdentifier? get stackTraceParameter;
 
   /// Return the parameter whose value will be the stack trace associated with
   /// the exception, or `null` if there is no stack trace parameter.
@@ -885,18 +962,7 @@ abstract class ClassAugmentationDeclaration
 ///        '{' [ClassMember]* '}'
 ///
 /// Clients may not extend, implement or mix-in this class.
-//
-// TODO(scheglov) Add `ClassOrAugmentationElement get declaredElement`,
-// when [ClassOrMixinDeclaration] is gone.
-abstract class ClassDeclaration
-    implements
-        ClassOrAugmentationDeclaration,
-        // ignore: deprecated_member_use_from_same_package
-        ClassOrMixinDeclaration {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ClassElement? get declaredElement;
-
+abstract class ClassDeclaration implements ClassOrAugmentationDeclaration {
   @override
   ClassElement? get declaredElement2;
 
@@ -904,10 +970,6 @@ abstract class ClassDeclaration
   /// class/mixin does not implement any interfaces.
   @override
   ImplementsClause? get implementsClause;
-
-  /// Return `true` if this class is declared to be an abstract class.
-  @Deprecated('Use abstractKeyword instead')
-  bool get isAbstract;
 
   /// Returns the left curly bracket.
   @override
@@ -929,14 +991,6 @@ abstract class ClassDeclaration
   /// class/mixin does not have any type parameters.
   @override
   TypeParameterList? get typeParameters;
-
-  /// Return the constructor declared in the class with the given [name], or
-  /// `null` if there is no such constructor.
-  ///
-  /// If the [name] is `null` then the default constructor will be searched
-  /// for.
-  @Deprecated('Filter members instead')
-  ConstructorDeclaration? getConstructor(String? name);
 }
 
 /// A node that declares a name within the scope of a class declarations.
@@ -993,48 +1047,6 @@ abstract class ClassOrAugmentationDeclaration
   WithClause? get withClause;
 }
 
-/// The declaration of a class or mixin.
-///
-/// Clients may not extend, implement or mix-in this class.
-@Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-abstract class ClassOrMixinDeclaration implements NamedCompilationUnitMember {
-  @Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-  @override
-  ClassElement? get declaredElement;
-
-  /// Returns the implements clause for the class/mixin, or `null` if the
-  /// class/mixin does not implement any interfaces.
-  @Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-  ImplementsClause? get implementsClause;
-
-  /// Returns the left curly bracket.
-  @Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-  Token get leftBracket;
-
-  /// Returns the members defined by the class/mixin.
-  @Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-  NodeList<ClassMember> get members;
-
-  /// Returns the right curly bracket.
-  @Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-  Token get rightBracket;
-
-  /// Returns the type parameters for the class/mixin, or `null` if the
-  /// class/mixin does not have any type parameters.
-  @Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-  TypeParameterList? get typeParameters;
-
-  /// Returns the field declared in the class/mixin with the given [name], or
-  /// `null` if there is no such field.
-  @Deprecated('Filter members instead')
-  VariableDeclaration? getField(String name);
-
-  /// Returns the method declared in the class/mixin with the given [name], or
-  /// `null` if there is no such method.
-  @Deprecated('Filter members instead')
-  MethodDeclaration? getMethod(String name);
-}
-
 /// A class type alias.
 ///
 ///    classTypeAlias ::=
@@ -1049,10 +1061,6 @@ abstract class ClassTypeAlias implements TypeAlias {
   /// defining an abstract class.
   Token? get abstractKeyword;
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ClassElement? get declaredElement;
-
   @override
   ClassElement? get declaredElement2;
 
@@ -1063,16 +1071,8 @@ abstract class ClassTypeAlias implements TypeAlias {
   /// implements clause.
   ImplementsClause? get implementsClause;
 
-  /// Return `true` if this class is declared to be an abstract class.
-  @Deprecated('Use abstractKeyword instead')
-  bool get isAbstract;
-
   /// Return the name of the superclass of the class being declared.
   NamedType get superclass;
-
-  /// Return the name of the superclass of the class being declared.
-  @Deprecated('Use superclass instead')
-  NamedType get superclass2;
 
   /// Return the type parameters for the class, or `null` if the class does not
   /// have any type parameters.
@@ -1166,10 +1166,6 @@ abstract class CommentReferableExpression implements Expression {}
 abstract class CommentReference implements AstNode {
   /// The comment-referable expression being referenced.
   CommentReferableExpression get expression;
-
-  /// Return the identifier being referenced.
-  @Deprecated('Use expression instead')
-  Identifier get identifier;
 
   /// Return the token representing the 'new' keyword, or `null` if there was no
   /// 'new' keyword.
@@ -1371,10 +1367,6 @@ abstract class Configuration implements AstNode {
   /// is true.
   StringLiteral get uri;
 
-  /// Return the source to which the [uri] was resolved.
-  @Deprecated('Use resolvedUri and check for DirectiveUriWithSource instead')
-  Source? get uriSource;
-
   /// Return the value to which the value of the declared variable will be
   /// compared, or `null` if the condition does not include an equality test.
   StringLiteral? get value;
@@ -1409,10 +1401,6 @@ abstract class ConstructorDeclaration implements ClassMember {
   /// not a const constructor.
   Token? get constKeyword;
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ConstructorElement? get declaredElement;
-
   @override
   ConstructorElement? get declaredElement2;
 
@@ -1425,11 +1413,6 @@ abstract class ConstructorDeclaration implements ClassMember {
 
   /// Return the initializers associated with the constructor.
   NodeList<ConstructorInitializer> get initializers;
-
-  /// Return the name of the constructor, or `null` if the constructor being
-  /// declared is unnamed.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier? get name;
 
   /// Return the name of the constructor, or `null` if the constructor being
   /// declared is unnamed.
@@ -1512,10 +1495,6 @@ abstract class ConstructorName implements AstNode, ConstructorReferenceNode {
 
   /// Return the name of the type defining the constructor.
   NamedType get type;
-
-  /// Return the name of the type defining the constructor.
-  @Deprecated('Use type instead')
-  NamedType get type2;
 }
 
 /// An expression representing a reference to a constructor, e.g. the expression
@@ -1584,18 +1563,38 @@ abstract class ContinueStatement implements Statement {
   AstNode? get target;
 }
 
+/// A pattern.
+///
+///    pattern ::=
+///        [BinaryPattern]
+///      | [ConstantPattern]
+///      | [CastPattern]
+///      | [ExtractorPattern]
+///      | [ListPattern]
+///      | [LiteralPattern]
+///      | [MapPattern]
+///      | [RecordPattern]
+///      | [RelationalPattern]
+///      | [UnaryPattern]
+///      | [VariablePattern]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class DartPattern implements AstNode {
+  /// Return the precedence of this pattern.
+  ///
+  /// The precedence is a positive integer value that defines how the source
+  /// code is parsed into an AST. For example `a | b & c` is parsed as `a | (b
+  /// & c)` because the precedence of `&` is greater than the precedence of `|`.
+  Precedence get precedence;
+}
+
 /// A node that represents the declaration of one or more names.
 ///
 /// Each declared name is visible within a name scope.
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class Declaration implements AnnotatedNode {
-  /// Return the element associated with this declaration, or `null` if either
-  /// this node corresponds to a list of declarations or if the AST structure
-  /// has not been resolved.
-  @Deprecated('Use declaredElement2 instead')
-  Element? get declaredElement;
-
   /// Return the element associated with this declaration, or `null` if either
   /// this node corresponds to a list of declarations or if the AST structure
   /// has not been resolved.
@@ -1609,16 +1608,8 @@ abstract class Declaration implements AnnotatedNode {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class DeclaredIdentifier implements Declaration {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  LocalVariableElement? get declaredElement;
-
   @override
   LocalVariableElement? get declaredElement2;
-
-  /// Return the name of the variable being declared.
-  @Deprecated('Use name instead')
-  SimpleIdentifier get identifier;
 
   /// Return `true` if this variable was declared with the 'const' modifier.
   bool get isConst;
@@ -1677,19 +1668,8 @@ abstract class DefaultFormalParameter implements FormalParameter {
 /// Clients may not extend, implement or mix-in this class.
 abstract class Directive implements AnnotatedNode {
   /// Return the element associated with this directive, or `null` if the AST
-  /// structure has not been resolved or if this directive could not be
-  /// resolved.
-  @Deprecated('Use element2 instead')
-  Element? get element;
-
-  /// Return the element associated with this directive, or `null` if the AST
   /// structure has not been resolved.
   Element? get element2;
-
-  /// Return the token representing the keyword that introduces this directive
-  /// ('import', 'export', 'library' or 'part').
-  @Deprecated('Use specific xyzToken instead')
-  Token get keyword;
 }
 
 /// A do statement.
@@ -1810,10 +1790,6 @@ abstract class EnumConstantDeclaration implements Declaration {
   ConstructorElement? get constructorElement;
 
   /// Return the name of the constant.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier get name;
-
-  /// Return the name of the constant.
   Token get name2;
 }
 
@@ -1828,10 +1804,6 @@ abstract class EnumConstantDeclaration implements Declaration {
 abstract class EnumDeclaration implements NamedCompilationUnitMember {
   /// Return the enumeration constants being declared.
   NodeList<EnumConstantDeclaration> get constants;
-
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ClassElement? get declaredElement;
 
   @override
   EnumElement? get declaredElement2;
@@ -1871,10 +1843,6 @@ abstract class EnumDeclaration implements NamedCompilationUnitMember {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class ExportDirective implements NamespaceDirective {
-  @Deprecated('Use element2 instead')
-  @override
-  ExportElement? get element;
-
   /// Return the element associated with this directive, or `null` if the AST
   /// structure has not been resolved.
   @override
@@ -1892,7 +1860,7 @@ abstract class ExportDirective implements NamespaceDirective {
 ///      | [ThrowExpression]
 ///
 /// Clients may not extend, implement or mix-in this class.
-abstract class Expression implements CollectionElement {
+abstract class Expression implements CollectionElement, IfCondition {
   /// An expression _e_ is said to _occur in a constant context_,
   /// * if _e_ is an element of a constant list literal, or a key or value of an
   ///   entry of a constant map literal.
@@ -1963,6 +1931,30 @@ abstract class ExpressionFunctionBody implements FunctionBody {
   Token? get semicolon;
 }
 
+/// An expression being used as a pattern.
+///
+/// The only expressions that can be validly used as a pattern are
+/// - `bool` literals
+/// - `double` literals
+/// - `int` literals
+/// - `null` literals
+/// - `String` literals
+/// - references to constant variables.
+///
+/// This node is also used to recover from cases where a different kind of
+/// expression is used as a pattern, so clients need to handle the case where
+/// the expression is not one of the valid alternatives.
+///
+///    expressionPattern ::=
+///        [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class ExpressionPattern implements DartPattern {
+  /// Return the expression being used as a pattern.
+  Expression get expression;
+}
+
 /// An expression used as a statement.
 ///
 ///    expressionStatement ::=
@@ -1991,10 +1983,6 @@ abstract class ExtendsClause implements AstNode {
 
   /// Return the name of the class that is being extended.
   NamedType get superclass;
-
-  /// Return the name of the class that is being extended.
-  @Deprecated('Use superclass instead')
-  NamedType get superclass2;
 }
 
 /// The declaration of an extension of a type.
@@ -2006,10 +1994,6 @@ abstract class ExtendsClause implements AstNode {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class ExtensionDeclaration implements CompilationUnitMember {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ExtensionElement? get declaredElement;
-
   @override
   ExtensionElement? get declaredElement2;
 
@@ -2028,11 +2012,6 @@ abstract class ExtensionDeclaration implements CompilationUnitMember {
 
   /// Return the members being added to the extended class.
   NodeList<ClassMember> get members;
-
-  /// Return the name of the extension, or `null` if the extension does not have
-  /// a name.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier? get name;
 
   /// Return the name of the extension, or `null` if the extension does not have
   /// a name.
@@ -2099,6 +2078,31 @@ abstract class ExtensionOverride implements Expression {
   List<DartType>? get typeArgumentTypes;
 }
 
+/// An extractor pattern.
+///
+///    extractorPattern ::=
+///        [Identifier] [TypeArgumentList]? '(' [RecordPatternField] ')'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class ExtractorPattern implements DartPattern {
+  /// Return the patterns matching the properties of the object.
+  NodeList<RecordPatternField> get fields;
+
+  /// Return the left parenthesis.
+  Token get leftParenthesis;
+
+  /// Return the right parenthesis.
+  Token get rightParenthesis;
+
+  /// Return the type arguments associated with this pattern, or `null` if no
+  /// type arguments were declared.
+  TypeArgumentList? get typeArguments;
+
+  /// The name of the type of object from which values will be extracted.
+  Identifier get typeName;
+}
+
 /// The declaration of one or more fields of the same type.
 ///
 ///    fieldDeclaration ::=
@@ -2155,10 +2159,6 @@ abstract class FieldDeclaration implements ClassMember {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FieldFormalParameter implements NormalFormalParameter {
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifier get identifier;
-
   /// Return the token representing either the 'final', 'const' or 'var'
   /// keyword, or `null` if no keyword was used.
   Token? get keyword;
@@ -2228,6 +2228,21 @@ abstract class ForEachPartsWithIdentifier implements ForEachParts {
   SimpleIdentifier get identifier;
 }
 
+/// A for-loop part with a pattern.
+///
+///    forEachPartsWithPattern ::=
+///        ( 'final' | 'var' ) [DartPattern] 'in' [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class ForEachPartsWithPattern implements ForEachParts {
+  /// Return the `var` or `final` keyword introducing the pattern.
+  Token get keyword;
+
+  /// The pattern that will match the expression.
+  DartPattern get pattern;
+}
+
 /// The basic structure of a for element.
 ///
 /// Clients may not extend, implement or mix-in this class.
@@ -2280,12 +2295,6 @@ abstract class FormalParameter implements AstNode {
   /// Return the element representing this parameter, or `null` if this
   /// parameter has not been resolved.
   ParameterElement? get declaredElement;
-
-  /// Return the name of the parameter being declared, or `null` if the
-  /// parameter doesn't have a name, such as when it's part of a generic
-  /// function type.
-  @Deprecated('Use name instead')
-  SimpleIdentifier? get identifier;
 
   /// Return `true` if this parameter was declared with the 'const' modifier.
   bool get isConst;
@@ -2453,6 +2462,18 @@ abstract class ForPartsWithExpression implements ForParts {
   Expression? get initialization;
 }
 
+/// The parts of a for loop that control the iteration when there is a pattern
+/// declaration as part of the for loop.
+///
+///   forLoopParts ::=
+///       [PatternVariableDeclaration] ';' [Expression]? ';' expressionList?
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class ForPartsWithPattern implements ForParts {
+  /// Return the declaration of the loop variables.
+  PatternVariableDeclaration get variables;
+}
+
 /// A for or for-each statement.
 ///
 ///    forStatement ::=
@@ -2552,10 +2573,6 @@ abstract class FunctionBody implements AstNode {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionDeclaration implements NamedCompilationUnitMember {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ExecutableElement? get declaredElement;
-
   @override
   ExecutableElement? get declaredElement2;
 
@@ -2675,10 +2692,6 @@ abstract class FunctionReference
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionTypeAlias implements TypeAlias {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  TypeAliasElement? get declaredElement;
-
   @override
   TypeAliasElement? get declaredElement2;
 
@@ -2702,10 +2715,6 @@ abstract class FunctionTypeAlias implements TypeAlias {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionTypedFormalParameter implements NormalFormalParameter {
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifier get identifier;
-
   @override
   Token get name;
 
@@ -2848,6 +2857,17 @@ abstract class Identifier implements Expression, CommentReferableExpression {
   static bool isPrivateName(String name) => name.isNotEmpty && name[0] == "_";
 }
 
+/// A condition in an `if` statement or `if` element.
+///
+///    ifCondition ::=
+///        [Expression]
+///      | [PatternVariableDeclaration]
+///      | [PatternAssignment]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class IfCondition implements AstNode {}
+
 /// The basic structure of an if element.
 ///
 /// Clients may not extend, implement or mix-in this class.
@@ -2855,6 +2875,11 @@ abstract class IfElement implements CollectionElement {
   /// Return the condition used to determine which of the statements is executed
   /// next.
   Expression get condition;
+
+  /// Return the condition used to determine which of the statements is executed
+  /// next.
+  @experimental
+  IfCondition get condition2;
 
   /// Return the statement that is executed if the condition evaluates to
   /// `false`, or `null` if there is no else statement.
@@ -2888,6 +2913,11 @@ abstract class IfStatement implements Statement {
   /// Return the condition used to determine which of the statements is executed
   /// next.
   Expression get condition;
+
+  /// Return the condition used to determine which of the statements is executed
+  /// next.
+  @experimental
+  IfCondition get condition2;
 
   /// Return the token representing the 'else' keyword, or `null` if there is no
   /// else statement.
@@ -2923,10 +2953,6 @@ abstract class ImplementsClause implements AstNode {
 
   /// Return the list of the interfaces that are being implemented.
   NodeList<NamedType> get interfaces;
-
-  /// Return the list of the interfaces that are being implemented.
-  @Deprecated('Use interfaces instead')
-  NodeList<NamedType> get interfaces2;
 }
 
 /// An expression representing an implicit 'call' method reference.
@@ -2964,113 +2990,6 @@ abstract class ImplicitCallReference implements MethodReferenceExpression {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class ImportDirective implements NamespaceDirective {
-  @Deprecated('This kind of syntactic equality is rarely useful')
-  static Comparator<ImportDirective> COMPARATOR =
-      (ImportDirective import1, ImportDirective import2) {
-    //
-    // uri
-    //
-    StringLiteral uri1 = import1.uri;
-    StringLiteral uri2 = import2.uri;
-    String? uriStr1 = uri1.stringValue;
-    String? uriStr2 = uri2.stringValue;
-    if (uriStr1 != null || uriStr2 != null) {
-      if (uriStr1 == null) {
-        return -1;
-      } else if (uriStr2 == null) {
-        return 1;
-      } else {
-        int compare = uriStr1.compareTo(uriStr2);
-        if (compare != 0) {
-          return compare;
-        }
-      }
-    }
-    //
-    // as
-    //
-    SimpleIdentifier? prefix1 = import1.prefix;
-    SimpleIdentifier? prefix2 = import2.prefix;
-    String? prefixStr1 = prefix1?.name;
-    String? prefixStr2 = prefix2?.name;
-    if (prefixStr1 != null || prefixStr2 != null) {
-      if (prefixStr1 == null) {
-        return -1;
-      } else if (prefixStr2 == null) {
-        return 1;
-      } else {
-        int compare = prefixStr1.compareTo(prefixStr2);
-        if (compare != 0) {
-          return compare;
-        }
-      }
-    }
-    //
-    // hides and shows
-    //
-    NodeList<Combinator> combinators1 = import1.combinators;
-    List<String> allHides1 = <String>[];
-    List<String> allShows1 = <String>[];
-    int length1 = combinators1.length;
-    for (int i = 0; i < length1; i++) {
-      Combinator combinator = combinators1[i];
-      if (combinator is HideCombinator) {
-        NodeList<SimpleIdentifier> hides = combinator.hiddenNames;
-        int hideLength = hides.length;
-        for (int j = 0; j < hideLength; j++) {
-          SimpleIdentifier simpleIdentifier = hides[j];
-          allHides1.add(simpleIdentifier.name);
-        }
-      } else {
-        NodeList<SimpleIdentifier> shows =
-            (combinator as ShowCombinator).shownNames;
-        int showLength = shows.length;
-        for (int j = 0; j < showLength; j++) {
-          SimpleIdentifier simpleIdentifier = shows[j];
-          allShows1.add(simpleIdentifier.name);
-        }
-      }
-    }
-    NodeList<Combinator> combinators2 = import2.combinators;
-    List<String> allHides2 = <String>[];
-    List<String> allShows2 = <String>[];
-    int length2 = combinators2.length;
-    for (int i = 0; i < length2; i++) {
-      Combinator combinator = combinators2[i];
-      if (combinator is HideCombinator) {
-        NodeList<SimpleIdentifier> hides = combinator.hiddenNames;
-        int hideLength = hides.length;
-        for (int j = 0; j < hideLength; j++) {
-          SimpleIdentifier simpleIdentifier = hides[j];
-          allHides2.add(simpleIdentifier.name);
-        }
-      } else {
-        NodeList<SimpleIdentifier> shows =
-            (combinator as ShowCombinator).shownNames;
-        int showLength = shows.length;
-        for (int j = 0; j < showLength; j++) {
-          SimpleIdentifier simpleIdentifier = shows[j];
-          allShows2.add(simpleIdentifier.name);
-        }
-      }
-    }
-    // test lengths of combinator lists first
-    if (allHides1.length != allHides2.length) {
-      return allHides1.length - allHides2.length;
-    }
-    if (allShows1.length != allShows2.length) {
-      return allShows1.length - allShows2.length;
-    }
-    // next ensure that the lists are equivalent
-    if (!allHides1.toSet().containsAll(allHides2)) {
-      return -1;
-    }
-    if (!allShows1.toSet().containsAll(allShows2)) {
-      return -1;
-    }
-    return 0;
-  };
-
   /// Return the token representing the 'as' keyword, or `null` if the imported
   /// names are not prefixed.
   Token? get asKeyword;
@@ -3078,10 +2997,6 @@ abstract class ImportDirective implements NamespaceDirective {
   /// Return the token representing the 'deferred' keyword, or `null` if the
   /// imported URI is not deferred.
   Token? get deferredKeyword;
-
-  @Deprecated('Use element2 instead')
-  @override
-  ImportElement? get element;
 
   /// Return the element associated with this directive, or `null` if the AST
   /// structure has not been resolved.
@@ -3421,6 +3336,28 @@ abstract class ListLiteral implements TypedLiteral {
   Token get rightBracket;
 }
 
+/// A list pattern.
+///
+///    listPattern ::=
+///        [TypeArgumentList]? '[' [DartPattern] (',' [DartPattern])* ','? ']'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class ListPattern implements DartPattern {
+  /// Return the elements in this pattern.
+  NodeList<DartPattern> get elements;
+
+  /// Return the left square bracket.
+  Token get leftBracket;
+
+  /// Return the right square bracket.
+  Token get rightBracket;
+
+  /// Return the type arguments associated with this pattern, or `null` if no
+  /// type arguments were declared.
+  TypeArgumentList? get typeArguments;
+}
+
 /// A node that represents a literal expression.
 ///
 ///    literal ::=
@@ -3454,6 +3391,47 @@ abstract class MapLiteralEntry implements CollectionElement {
   Expression get value;
 }
 
+/// A map pattern.
+///
+///    mapPattern ::=
+///        [TypeArgumentList]? '{' [MapPatternEntry] (',' [MapPatternEntry])*
+///        ','? '}'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class MapPattern implements DartPattern {
+  /// Return the entries in this pattern.
+  NodeList<MapPatternEntry> get entries;
+
+  /// Return the left curly bracket.
+  Token get leftBracket;
+
+  /// Return the right curly bracket.
+  Token get rightBracket;
+
+  /// Return the type arguments associated with this pattern, or `null` if no
+  /// type arguments were declared.
+  TypeArgumentList? get typeArguments;
+}
+
+/// An entry in a map pattern.
+///
+///    mapPatternEntry ::=
+///        [Expression] ':' [DartPattern]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class MapPatternEntry implements AstNode {
+  /// Return the expression computing the key of the entry to be matched.
+  Expression get key;
+
+  /// Return the colon that separates the key from the value.
+  Token get separator;
+
+  /// Return the pattern used to match the value.
+  DartPattern get value;
+}
+
 /// A method declaration.
 ///
 ///    methodDeclaration ::=
@@ -3475,10 +3453,6 @@ abstract class MapLiteralEntry implements CollectionElement {
 abstract class MethodDeclaration implements ClassMember {
   /// Return the body of the method.
   FunctionBody get body;
-
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ExecutableElement? get declaredElement;
 
   @override
   ExecutableElement? get declaredElement2;
@@ -3505,10 +3479,6 @@ abstract class MethodDeclaration implements ClassMember {
   /// Return the token representing the 'abstract' or 'static' keyword, or
   /// `null` if neither modifier was specified.
   Token? get modifierKeyword;
-
-  /// Return the name of the method.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier get name;
 
   /// Return the name of the method.
   Token get name2;
@@ -3618,15 +3588,7 @@ abstract class MixinAugmentationDeclaration
 ///        [OnClause]? [ImplementsClause]? '{' [ClassMember]* '}'
 ///
 /// Clients may not extend, implement or mix-in this class.
-abstract class MixinDeclaration
-    implements
-        MixinOrAugmentationDeclaration,
-        // ignore: deprecated_member_use_from_same_package
-        ClassOrMixinDeclaration {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ClassElement? get declaredElement;
-
+abstract class MixinDeclaration implements MixinOrAugmentationDeclaration {
   @override
   MixinElement? get declaredElement2;
 
@@ -3693,10 +3655,6 @@ abstract class MixinOrAugmentationDeclaration
 /// Clients may not extend, implement or mix-in this class.
 abstract class NamedCompilationUnitMember implements CompilationUnitMember {
   /// Return the name of the member being declared.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier get name;
-
-  /// Return the name of the member being declared.
   Token get name2;
 }
 
@@ -3756,30 +3714,8 @@ abstract class NamespaceDirective implements UriBasedDirective {
   /// loaded at run-time.
   NodeList<Configuration> get configurations;
 
-  /// Return the source that was selected based on the declared variables.
-  ///
-  /// This will be the source from the first configuration whose condition is
-  /// true, or the `[uriSource]` if either there are no configurations or if
-  /// there are no configurations whose condition is true.
-  @Deprecated('Use element2.uri and check for DirectiveUriWithSource instead')
-  Source? get selectedSource;
-
-  /// Return the content of the URI that was selected based on the declared
-  /// variables.
-  ///
-  /// This will be the URI from the first configuration whose condition is
-  /// true, or the `[uriContent]` if either there are no configurations or if
-  /// there are no configurations whose condition is true.
-  @Deprecated(
-      'Use element2.uri and check for DirectiveUriWithRelativeUriString instead')
-  String? get selectedUriContent;
-
   /// Return the semicolon terminating the directive.
   Token get semicolon;
-
-  @Deprecated('Use element2.uri and check for DirectiveUriWithLibrary instead')
-  @override
-  LibraryElement? get uriElement;
 }
 
 /// The "native" clause in an class declaration.
@@ -3901,10 +3837,6 @@ abstract class OnClause implements AstNode {
 
   /// Return the list of the classes are superclass constraints for the mixin.
   NodeList<NamedType> get superclassConstraints;
-
-  /// Return the list of the classes are superclass constraints for the mixin.
-  @Deprecated('Use superclassConstraints instead')
-  NodeList<NamedType> get superclassConstraints2;
 }
 
 /// A parenthesized expression.
@@ -3919,6 +3851,24 @@ abstract class ParenthesizedExpression implements Expression {
 
   /// Return the left parenthesis.
   Token get leftParenthesis;
+
+  /// Return the right parenthesis.
+  Token get rightParenthesis;
+}
+
+/// A parenthesized pattern.
+///
+///    parenthesizedPattern ::=
+///        '(' [DartPattern] ')'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class ParenthesizedPattern implements DartPattern {
+  /// Return the left parenthesis.
+  Token get leftParenthesis;
+
+  /// The pattern within the parentheses.
+  DartPattern get pattern;
 
   /// Return the right parenthesis.
   Token get rightParenthesis;
@@ -3967,6 +3917,77 @@ abstract class PartOfDirective implements Directive {
   StringLiteral? get uri;
 }
 
+/// A pattern assignment.
+///
+///    patternAssignment ::=
+///        [DartPattern] '=' [Expression]
+///
+/// When used as the condition in an `if`, the pattern is always a
+/// [PatternVariable] whose type is not `null`.
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class PatternAssignment implements IfCondition {
+  /// Return the equal sign separating the pattern from the expression.
+  Token get equals;
+
+  /// The expression that will be matched by the pattern.
+  Expression get expression;
+
+  /// The pattern that will match the expression.
+  DartPattern get pattern;
+}
+
+/// A pattern assignment used as a statement.
+///
+///    patternAssignmentStatement ::=
+///        [PatternAssignment] ';'
+///
+/// Clients may not extend, implement or mix-in this class.
+abstract class PatternAssignmentStatement implements Statement {
+  /// Return the pattern assignment that comprises the statement.
+  PatternAssignment get assignment;
+
+  /// Return the semicolon terminating the statement.
+  Token get semicolon;
+}
+
+/// A pattern variable declaration.
+///
+///    patternDeclaration ::=
+///        ( 'final' | 'var' ) [DartPattern] '=' [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class PatternVariableDeclaration implements IfCondition {
+  /// Return the equal sign separating the pattern from the expression.
+  Token get equals;
+
+  /// The expression that will be matched by the pattern.
+  Expression get expression;
+
+  /// Return the `var` or `final` keyword introducing the declaration.
+  Token get keyword;
+
+  /// The pattern that will match the expression.
+  DartPattern get pattern;
+}
+
+/// A pattern variable declaration statement.
+///
+///    patternDeclaration ::=
+///        [PatternVariableDeclaration] ';'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class PatternVariableDeclarationStatement implements Statement {
+  /// The pattern declaration.
+  PatternVariableDeclaration get declaration;
+
+  /// Return the semicolon terminating the statement.
+  Token get semicolon;
+}
+
 /// A postfix unary expression.
 ///
 ///    postfixExpression ::=
@@ -3983,6 +4004,21 @@ abstract class PostfixExpression
   Expression get operand;
 
   /// Return the postfix operator being applied to the operand.
+  Token get operator;
+}
+
+/// A postfix (unary) pattern.
+///
+///    postfixPattern ::=
+///        [DartPattern] ('?' | '!')
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class PostfixPattern implements DartPattern {
+  /// Return the pattern used to compute the operand.
+  DartPattern get operand;
+
+  /// Return the unary operator being applied.
   Token get operator;
 }
 
@@ -4102,6 +4138,54 @@ abstract class RecordLiteral implements Literal {
   Token get rightParenthesis;
 }
 
+/// A record pattern.
+///
+///    recordPattern ::=
+///        '(' [RecordPatternField] (',' [RecordPatternField])* ')'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class RecordPattern implements DartPattern {
+  /// Return the fields of the record pattern.
+  NodeList<RecordPatternField> get fields;
+
+  /// Return the left parenthesis.
+  Token get leftParenthesis;
+
+  /// Return the right parenthesis.
+  Token get rightParenthesis;
+}
+
+/// A field in a record pattern.
+///
+///    recordPatternField ::=
+///        [RecordPatternFieldName]? [DartPattern]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class RecordPatternField implements AstNode {
+  /// The name of the field, or `null` if the field is a positional field.
+  RecordPatternFieldName? get fieldName;
+
+  /// The pattern used to match the corresponding record field.
+  DartPattern get pattern;
+}
+
+/// A field name in a record pattern field.
+///
+///    recordPatternField ::=
+///        [Token] ':'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class RecordPatternFieldName implements AstNode {
+  /// The colon following the name.
+  Token get colon;
+
+  /// The name of the field.
+  Token? get name;
+}
+
 /// A record type.
 ///
 /// recordType ::=
@@ -4204,6 +4288,21 @@ abstract class RedirectingConstructorInvocation
 
   /// Return the token for the 'this' keyword.
   Token get thisKeyword;
+}
+
+/// A relational pattern.
+///
+///    relationalPattern ::=
+///        (equalityOperator | relationalOperator) [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class RelationalPattern implements DartPattern {
+  /// Return the expression used to compute the operand.
+  Expression get operand;
+
+  /// Return the relational operator being applied.
+  Token get operator;
 }
 
 /// A rethrow expression.
@@ -4606,10 +4705,6 @@ abstract class SuperExpression implements Expression {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class SuperFormalParameter implements NormalFormalParameter {
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifier get identifier;
-
   /// Return the token representing either the 'final', 'const' or 'var'
   /// keyword, or `null` if no keyword was used.
   Token? get keyword;
@@ -4663,6 +4758,97 @@ abstract class SwitchCase implements SwitchMember {
 /// Clients may not extend, implement or mix-in this class.
 abstract class SwitchDefault implements SwitchMember {}
 
+/// A switch expression.
+///
+///    switchExpression ::=
+///        'switch' '(' [Expression] ')' '{' [SwitchExpressionCase]*
+///        [SwitchExpressionDefault]? '}'
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class SwitchExpression implements Expression {
+  /// Return the expression used to determine which of the switch members will
+  /// be selected.
+  Expression get expression;
+
+  /// Return the left curly bracket.
+  Token get leftBracket;
+
+  /// Return the left parenthesis.
+  Token get leftParenthesis;
+
+  /// Return the switch expression members that can be selected by the
+  /// expression.
+  NodeList<SwitchExpressionMember> get members;
+
+  /// Return the right curly bracket.
+  Token get rightBracket;
+
+  /// Return the right parenthesis.
+  Token get rightParenthesis;
+
+  /// Return the token representing the 'switch' keyword.
+  Token get switchKeyword;
+}
+
+/// A case in a switch expression.
+///
+///    switchExpressionCase ::=
+///        'case' [DartPattern] [SwitchGuard]? '=>' [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class SwitchExpressionCase
+    implements SwitchExpressionMember, SwitchSelector {}
+
+/// The default case in a switch statement.
+///
+///    switchDefault ::=
+///        'default' '=>' [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class SwitchExpressionDefault implements SwitchExpressionMember {}
+
+/// A member within a switch expression.
+///
+///    switchExpressionMember ::=
+///        [SwitchExpressionCase]
+///      | [SwitchExpressionDefault]
+///
+/// Clients may not extend, implement or mix-in this class.
+// TODO(brianwilkerson) Consider renaming `SwitchMember`, `SwitchCase`, and
+//  `SwitchDefault` to start with `SwitchStatement` for consistency.
+@experimental
+abstract class SwitchExpressionMember implements AstNode {
+  /// Return the arrow separating the keyword or the expression from the
+  /// expression.
+  Token get arrow;
+
+  /// Return the expression whose value will be returned from the switch
+  /// expression if this member is selected.
+  Expression get expression;
+
+  /// Return the token representing the 'case' or 'default' keyword.
+  Token get keyword;
+}
+
+/// A guard in a pattern-based `case` in a `switch` statement or `switch`
+/// expression.
+///
+///    switchCase ::=
+///        'when' [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class SwitchGuard implements AstNode {
+  /// Return the expression controlling whether the statements will be executed.
+  Expression get expression;
+
+  /// Return the `when` keyword.
+  Token get whenKeyword;
+}
+
 /// An element within a switch statement.
 ///
 ///    switchMember ::=
@@ -4684,6 +4870,31 @@ abstract class SwitchMember implements AstNode {
   /// Return the statements that will be executed if this switch member is
   /// selected.
   NodeList<Statement> get statements;
+}
+
+/// A pattern-based case in a switch statement.
+///
+///    switchPatternCase ::=
+///        [Label]* 'case' [DartPattern] [SwitchGuard]? ':' [Statement]*
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class SwitchPatternCase implements SwitchMember, SwitchSelector {}
+
+/// The portion of a [SwitchPatternCase] and [SwitchExpressionCase] that is used
+/// to select the member.
+///
+///    switchCase ::=
+///        [DartPattern] [SwitchGuard]?
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class SwitchSelector implements AstNode {
+  /// Return the expression controlling whether the statements will be executed.
+  SwitchGuard? get guard;
+
+  /// Return the pattern controlling whether the statements will be executed.
+  DartPattern get pattern;
 }
 
 /// A switch statement.
@@ -4911,20 +5122,12 @@ abstract class TypeParameter implements Declaration {
   /// explicit upper bound.
   TypeAnnotation? get bound;
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  TypeParameterElement? get declaredElement;
-
   @override
   TypeParameterElement? get declaredElement2;
 
   /// Return the token representing the 'extends' keyword, or `null` if there is
   /// no explicit upper bound.
   Token? get extendsKeyword;
-
-  /// Return the name of the type parameter.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier get name;
 
   /// Return the name of the type parameter.
   Token get name2;
@@ -4959,25 +5162,6 @@ abstract class TypeParameterList implements AstNode {
 abstract class UriBasedDirective implements Directive {
   /// Return the URI referenced by this directive.
   StringLiteral get uri;
-
-  /// Return the content of the [uri], or `null` if the AST structure has not
-  /// been resolved, or if the [uri] has a string interpolation.
-  @Deprecated(
-      'Use element2.uri and check for DirectiveUriWithRelativeUriString instead')
-  String? get uriContent;
-
-  /// Return the element associated with the [uri] of this directive, or `null`
-  /// if the AST structure has not been resolved or if the URI could not be
-  /// resolved.
-  ///
-  /// Examples of the latter case include a directive that contains an invalid
-  /// URL or a URL that does not exist.
-  @Deprecated('Use element2.uri and check for DirectiveUriWithLibrary instead')
-  Element? get uriElement;
-
-  /// Return the source to which the [uri] was resolved.
-  @Deprecated('Use element2.uri and check for DirectiveUriWithSource instead')
-  Source? get uriSource;
 }
 
 /// An identifier that has an initial value associated with it.
@@ -4994,10 +5178,6 @@ abstract class UriBasedDirective implements Directive {
 // Consider changing the class hierarchy so that [VariableDeclaration] does not
 // extend [Declaration].
 abstract class VariableDeclaration implements Declaration {
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  VariableElement? get declaredElement;
-
   @override
   VariableElement? get declaredElement2;
 
@@ -5020,10 +5200,6 @@ abstract class VariableDeclaration implements Declaration {
 
   /// Return `true` if this variable was declared with the 'late' modifier.
   bool get isLate;
-
-  /// Return the name of the variable being declared.
-  @Deprecated('Use name2 instead')
-  SimpleIdentifier get name;
 
   /// Return the name of the variable being declared.
   Token get name2;
@@ -5089,6 +5265,27 @@ abstract class VariableDeclarationStatement implements Statement {
   VariableDeclarationList get variables;
 }
 
+/// A variable pattern.
+///
+///    variablePattern ::=
+///        [TypeAnnotation]? [Identifier]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class VariablePattern implements DartPattern {
+  /// Return the element associated with this declaration, or `null` if either
+  /// the variable name is `_` (in which case no variable is defined) or the AST
+  /// structure has not been resolved.
+  VariableElement? get declaredElement;
+
+  /// The name of the variable being bound.
+  Token get name;
+
+  /// The type that the variable is required to match, or `null` if any type is
+  /// matched.
+  TypeAnnotation? get type;
+}
+
 /// A while statement.
 ///
 ///    whileStatement ::=
@@ -5122,10 +5319,6 @@ abstract class WhileStatement implements Statement {
 abstract class WithClause implements AstNode {
   /// Return the names of the mixins that were specified.
   NodeList<NamedType> get mixinTypes;
-
-  /// Return the names of the mixins that were specified.
-  @Deprecated('Use mixinTypes instead')
-  NodeList<NamedType> get mixinTypes2;
 
   /// Return the token representing the 'with' keyword.
   Token get withKeyword;

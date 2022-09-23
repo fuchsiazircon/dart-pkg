@@ -19,9 +19,8 @@ import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/resolver/typed_literal_resolver.dart';
 import 'package:analyzer/src/fasta/token_utils.dart' as util show findPrevious;
 import 'package:analyzer/src/generated/resolver.dart';
-import 'package:analyzer/src/generated/source.dart' show LineInfo, Source;
+import 'package:analyzer/src/generated/source.dart' show LineInfo;
 import 'package:analyzer/src/generated/utilities_dart.dart';
-import 'package:analyzer/src/utilities/extensions/object.dart';
 import 'package:meta/meta.dart';
 
 /// Two or more string literals that are implicitly concatenated because of
@@ -915,12 +914,6 @@ class AugmentationImportDirectiveImpl extends UriBasedDirectiveImpl
     _becomeParentOf(_uri);
   }
 
-  @Deprecated('Use element2 instead')
-  @override
-  AugmentationImportElement? get element {
-    throw StateError('Use element2 instead');
-  }
-
   @override
   AugmentationImportElement? get element2 {
     return super.element2 as AugmentationImportElement?;
@@ -931,16 +924,6 @@ class AugmentationImportDirectiveImpl extends UriBasedDirectiveImpl
 
   @override
   Token get firstTokenAfterCommentAndMetadata => importKeyword;
-
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => importKeyword;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  LibraryAugmentationElement? get uriElement {
-    return element2?.importedAugmentation;
-  }
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -1088,6 +1071,51 @@ class BinaryExpressionImpl extends ExpressionImpl implements BinaryExpression {
   void visitChildren(AstVisitor visitor) {
     _leftOperand.accept(visitor);
     _rightOperand.accept(visitor);
+  }
+}
+
+/// A binary (infix) pattern.
+///
+///    binaryPattern ::=
+///        [DartPattern] ('|' | '&') [DartPattern]
+@experimental
+class BinaryPatternImpl extends DartPatternImpl implements BinaryPattern {
+  @override
+  final DartPatternImpl leftOperand;
+
+  @override
+  final Token operator;
+
+  @override
+  final DartPatternImpl rightOperand;
+
+  BinaryPatternImpl(
+      {required this.leftOperand,
+      required this.operator,
+      required this.rightOperand}) {
+    _becomeParentOf(leftOperand);
+    _becomeParentOf(rightOperand);
+  }
+
+  @override
+  Token get beginToken => leftOperand.beginToken;
+
+  @override
+  Token get endToken => rightOperand.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('leftOperand', leftOperand)
+    ..addToken('operator', operator)
+    ..addNode('rightOperand', rightOperand);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitBinaryPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    leftOperand.accept(visitor);
+    rightOperand.accept(visitor);
   }
 }
 
@@ -1412,6 +1440,50 @@ class CascadeExpressionImpl extends ExpressionImpl
   }
 }
 
+/// A cast pattern.
+///
+///    castPattern ::=
+///        identifier 'as' [TypeAnnotation]
+@experimental
+class CastPatternImpl extends DartPatternImpl implements CastPattern {
+  @override
+  final Token asToken;
+
+  @override
+  VariableElement? declaredElement;
+
+  @override
+  final Token name;
+
+  @override
+  final TypeAnnotationImpl type;
+
+  CastPatternImpl(
+      {required this.name, required this.asToken, required this.type}) {
+    _becomeParentOf(type);
+  }
+
+  @override
+  Token get beginToken => name;
+
+  @override
+  Token get endToken => type.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('name', name)
+    ..addToken('asToken', asToken)
+    ..addNode('type', type);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitCastPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    type.accept(visitor);
+  }
+}
+
 /// A catch clause within a try statement.
 ///
 ///    onPart ::=
@@ -1502,12 +1574,6 @@ class CatchClauseImpl extends AstNodeImpl implements CatchClause {
   @override
   Token get endToken => _body.endToken;
 
-  @Deprecated('Use exceptionParameter2 instead')
-  @override
-  SimpleIdentifierImpl? get exceptionParameter {
-    return _exceptionParameter?.nameNode;
-  }
-
   @override
   CatchClauseParameterImpl? get exceptionParameter2 {
     return _exceptionParameter;
@@ -1523,12 +1589,6 @@ class CatchClauseImpl extends AstNodeImpl implements CatchClause {
 
   set exceptionType(TypeAnnotation? exceptionType) {
     _exceptionType = _becomeParentOf(exceptionType as TypeAnnotationImpl?);
-  }
-
-  @Deprecated('Use stackTraceParameter2 instead')
-  @override
-  SimpleIdentifierImpl? get stackTraceParameter {
-    return _stackTraceParameter?.nameNode;
   }
 
   @override
@@ -1567,17 +1627,15 @@ class CatchClauseImpl extends AstNodeImpl implements CatchClause {
 
 class CatchClauseParameterImpl extends AstNodeImpl
     implements CatchClauseParameter {
-  /// TODO(scheglov) Eventually replace with [Token].
-  final SimpleIdentifierImpl nameNode;
+  @override
+  final Token name;
 
   @override
   LocalVariableElement? declaredElement;
 
   CatchClauseParameterImpl({
-    required this.nameNode,
-  }) {
-    _becomeParentOf(nameNode);
-  }
+    required this.name,
+  });
 
   @override
   Token get beginToken => name;
@@ -1586,17 +1644,12 @@ class CatchClauseParameterImpl extends AstNodeImpl
   Token get endToken => name;
 
   @override
-  Token get name => nameNode.token;
-
-  @override
   E? accept<E>(AstVisitor<E> visitor) {
     return visitor.visitCatchClauseParameter(this);
   }
 
   @override
-  void visitChildren(AstVisitor visitor) {
-    nameNode.accept(visitor);
-  }
+  void visitChildren(AstVisitor visitor) {}
 }
 
 /// Helper class to allow iteration of child entities of an AST node.
@@ -1684,8 +1737,7 @@ class ChildEntity {
 ///        ([ExtendsClause] [WithClause]?)?
 ///        [ImplementsClause]?
 ///        '{' [ClassMember]* '}'
-// ignore: deprecated_member_use_from_same_package
-class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
+class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
     implements ClassDeclaration {
   /// The 'abstract' keyword, or `null` if the keyword was absent.
   @override
@@ -1705,9 +1757,17 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
   /// any other class.
   ExtendsClauseImpl? _extendsClause;
 
+  /// The type parameters for the class or mixin,
+  /// or `null` if the declaration does not have any type parameters.
+  TypeParameterListImpl? _typeParameters;
+
   /// The with clause for the class, or `null` if the class does not have a with
   /// clause.
   WithClauseImpl? _withClause;
+
+  /// The implements clause for the class or mixin,
+  /// or `null` if the declaration does not implement any interfaces.
+  ImplementsClauseImpl? _implementsClause;
 
   /// The native clause for the class, or `null` if the class does not have a
   /// native clause.
@@ -1715,6 +1775,17 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
 
   @override
   ClassElement? declaredElement2;
+
+  /// The left curly bracket.
+  @override
+  Token leftBracket;
+
+  /// The members defined by the class or mixin.
+  final NodeListImpl<ClassMember> _members = NodeListImpl._();
+
+  /// The right curly bracket.
+  @override
+  Token rightBracket;
 
   /// Initialize a newly created class declaration. Either or both of the
   /// [comment] and [metadata] can be `null` if the class does not have the
@@ -1732,22 +1803,26 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
     required this.augmentKeyword,
     required this.classKeyword,
     required super.name,
-    required super.typeParameters,
+    required TypeParameterListImpl? typeParameters,
     required ExtendsClauseImpl? extendsClause,
     required WithClauseImpl? withClause,
-    required super.implementsClause,
-    required super.leftBracket,
-    required super.members,
-    required super.rightBracket,
-  })  : _extendsClause = extendsClause,
-        _withClause = withClause {
+    required ImplementsClauseImpl? implementsClause,
+    required this.leftBracket,
+    required List<ClassMember> members,
+    required this.rightBracket,
+  })  : _typeParameters = typeParameters,
+        _extendsClause = extendsClause,
+        _withClause = withClause,
+        _implementsClause = implementsClause {
+    _becomeParentOf(_typeParameters);
     _becomeParentOf(_extendsClause);
     _becomeParentOf(_withClause);
+    _becomeParentOf(_implementsClause);
+    _members._initialize(this, members);
   }
 
-  @Deprecated('Use declaredElement2 instead')
   @override
-  ClassElement? get declaredElement => declaredElement2;
+  Token get endToken => rightBracket;
 
   @override
   ExtendsClauseImpl? get extendsClause => _extendsClause;
@@ -1761,15 +1836,29 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
     return abstractKeyword ?? macroKeyword ?? augmentKeyword ?? classKeyword;
   }
 
-  @Deprecated('Use abstractKeyword instead')
   @override
-  bool get isAbstract => abstractKeyword != null;
+  ImplementsClauseImpl? get implementsClause => _implementsClause;
+
+  set implementsClause(ImplementsClause? implementsClause) {
+    _implementsClause =
+        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
+  }
+
+  @override
+  NodeListImpl<ClassMember> get members => _members;
 
   @override
   NativeClauseImpl? get nativeClause => _nativeClause;
 
   set nativeClause(NativeClause? nativeClause) {
     _nativeClause = _becomeParentOf(nativeClause as NativeClauseImpl?);
+  }
+
+  @override
+  TypeParameterListImpl? get typeParameters => _typeParameters;
+
+  set typeParameters(TypeParameterList? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
   }
 
   @override
@@ -1798,31 +1887,9 @@ class ClassDeclarationImpl extends ClassOrMixinDeclarationImpl
   @override
   E? accept<E>(AstVisitor<E> visitor) => visitor.visitClassDeclaration(this);
 
-  @Deprecated('Filter members instead')
-  @override
-  ConstructorDeclaration? getConstructor(String? name) {
-    int length = _members.length;
-    for (int i = 0; i < length; i++) {
-      ClassMember classMember = _members[i];
-      if (classMember is ConstructorDeclaration) {
-        ConstructorDeclaration constructor = classMember;
-        SimpleIdentifier? constructorName = constructor.name;
-        if (name == null && constructorName == null) {
-          return constructor;
-        }
-        if (constructorName != null && constructorName.name == name) {
-          return constructor;
-        }
-      }
-    }
-    return null;
-  }
-
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _extendsClause?.accept(visitor);
     _withClause?.accept(visitor);
@@ -1841,104 +1908,6 @@ abstract class ClassMemberImpl extends DeclarationImpl implements ClassMember {
     required super.comment,
     required super.metadata,
   });
-}
-
-@Deprecated('Use ClassDeclaration or MixinDeclaration directly')
-abstract class ClassOrMixinDeclarationImpl
-    extends NamedCompilationUnitMemberImpl implements ClassOrMixinDeclaration {
-  /// The type parameters for the class or mixin,
-  /// or `null` if the declaration does not have any type parameters.
-  TypeParameterListImpl? _typeParameters;
-
-  /// The implements clause for the class or mixin,
-  /// or `null` if the declaration does not implement any interfaces.
-  ImplementsClauseImpl? _implementsClause;
-
-  /// The left curly bracket.
-  @override
-  Token leftBracket;
-
-  /// The members defined by the class or mixin.
-  final NodeListImpl<ClassMember> _members = NodeListImpl._();
-
-  /// The right curly bracket.
-  @override
-  Token rightBracket;
-
-  ClassOrMixinDeclarationImpl({
-    required super.comment,
-    required super.metadata,
-    required super.name,
-    required TypeParameterListImpl? typeParameters,
-    required ImplementsClauseImpl? implementsClause,
-    required this.leftBracket,
-    required List<ClassMember> members,
-    required this.rightBracket,
-  })  : _typeParameters = typeParameters,
-        _implementsClause = implementsClause {
-    _becomeParentOf(_typeParameters);
-    _becomeParentOf(_implementsClause);
-    _members._initialize(this, members);
-  }
-
-  @override
-  Token get endToken => rightBracket;
-
-  @override
-  ImplementsClauseImpl? get implementsClause => _implementsClause;
-
-  set implementsClause(ImplementsClause? implementsClause) {
-    _implementsClause =
-        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
-  }
-
-  @override
-  NodeListImpl<ClassMember> get members => _members;
-
-  @override
-  TypeParameterListImpl? get typeParameters => _typeParameters;
-
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
-  }
-
-  @Deprecated('Filter members instead')
-  @override
-  VariableDeclaration? getField(String name) {
-    int memberLength = _members.length;
-    for (int i = 0; i < memberLength; i++) {
-      ClassMember classMember = _members[i];
-      if (classMember is FieldDeclaration) {
-        FieldDeclaration fieldDeclaration = classMember;
-        NodeList<VariableDeclaration> fields =
-            fieldDeclaration.fields.variables;
-        int fieldLength = fields.length;
-        for (int i = 0; i < fieldLength; i++) {
-          VariableDeclaration field = fields[i];
-          if (name == field.name.name) {
-            return field;
-          }
-        }
-      }
-    }
-    return null;
-  }
-
-  @Deprecated('Filter members instead')
-  @override
-  MethodDeclaration? getMethod(String name) {
-    int length = _members.length;
-    for (int i = 0; i < length; i++) {
-      ClassMember classMember = _members[i];
-      if (classMember is MethodDeclaration) {
-        MethodDeclaration method = classMember;
-        if (name == method.name2.lexeme) {
-          return method;
-        }
-      }
-    }
-    return null;
-  }
 }
 
 /// A class type alias.
@@ -2014,10 +1983,6 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
     _becomeParentOf(_implementsClause);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ClassElement? get declaredElement => declaredElement2;
-
   @override
   Token get firstTokenAfterCommentAndMetadata {
     return abstractKeyword ?? macroKeyword ?? augmentKeyword ?? typedefKeyword;
@@ -2031,20 +1996,12 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
         _becomeParentOf(implementsClause as ImplementsClauseImpl?);
   }
 
-  @Deprecated('Use abstractKeyword instead')
-  @override
-  bool get isAbstract => abstractKeyword != null;
-
   @override
   NamedTypeImpl get superclass => _superclass;
 
   set superclass(NamedType superclass) {
     _superclass = _becomeParentOf(superclass as NamedTypeImpl);
   }
-
-  @Deprecated('Use superclass instead')
-  @override
-  NamedTypeImpl get superclass2 => _superclass;
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
@@ -2080,8 +2037,6 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _superclass.accept(visitor);
     _withClause.accept(visitor);
@@ -2109,7 +2064,9 @@ abstract class CombinatorImpl extends AstNodeImpl implements Combinator {
   Token keyword;
 
   /// Initialize a newly created combinator.
-  CombinatorImpl(this.keyword);
+  CombinatorImpl({
+    required this.keyword,
+  });
 
   @override
   Token get beginToken => keyword;
@@ -2253,15 +2210,6 @@ class CommentReferenceImpl extends AstNodeImpl implements CommentReference {
 
   set expression(CommentReferableExpression expression) {
     _expression = _becomeParentOf(expression as CommentReferableExpressionImpl);
-  }
-
-  @override
-  @Deprecated('Use expression instead')
-  IdentifierImpl get identifier => _expression as IdentifierImpl;
-
-  @Deprecated('Use expression= instead')
-  set identifier(Identifier identifier) {
-    _expression = _becomeParentOf(identifier as CommentReferableExpressionImpl);
   }
 
   @override
@@ -2661,12 +2609,6 @@ class ConfigurationImpl extends AstNodeImpl implements Configuration {
     _uri = _becomeParentOf(uri as StringLiteralImpl);
   }
 
-  @Deprecated('Use resolvedUri instead')
-  @override
-  Source? get uriSource {
-    return resolvedUri?.ifTypeOrNull<DirectiveUriWithSource>()?.source;
-  }
-
   @override
   StringLiteralImpl? get value => _value;
 
@@ -2832,10 +2774,6 @@ class ConstructorDeclarationImpl extends ClassMemberImpl
     _body = _becomeParentOf(functionBody as FunctionBodyImpl);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ConstructorElement? get declaredElement => declaredElement2;
-
   @override
   Token get endToken {
     return _body.endToken;
@@ -2850,13 +2788,6 @@ class ConstructorDeclarationImpl extends ClassMemberImpl
 
   @override
   NodeListImpl<ConstructorInitializer> get initializers => _initializers;
-
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl? get name {
-    _name?.staticElement = declaredElement;
-    return _name;
-  }
 
   set name(SimpleIdentifier? name) {
     _name = _becomeParentOf(name as SimpleIdentifierImpl);
@@ -2909,7 +2840,6 @@ class ConstructorDeclarationImpl extends ClassMemberImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _returnType.accept(visitor);
-    _name?.accept(visitor);
     _parameters.accept(visitor);
     _initializers.accept(visitor);
     _redirectedConstructor?.accept(visitor);
@@ -3069,10 +2999,6 @@ class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
   set type(NamedType type) {
     _type = _becomeParentOf(type as NamedTypeImpl);
   }
-
-  @Deprecated('Use type instead')
-  @override
-  NamedTypeImpl get type2 => _type;
 
   @override
   ChildEntities get _childEntities => ChildEntities()
@@ -3239,6 +3165,30 @@ class ContinueStatementImpl extends StatementImpl implements ContinueStatement {
   }
 }
 
+/// A pattern.
+///
+///    pattern ::=
+///        [BinaryPattern]
+///      | [ConstantPattern]
+///      | [CastPattern]
+///      | [ExtractorPattern]
+///      | [ListPattern]
+///      | [LiteralPattern]
+///      | [MapPattern]
+///      | [RecordPattern]
+///      | [RelationalPattern]
+///      | [UnaryPattern]
+///      | [VariablePattern]
+@experimental
+abstract class DartPatternImpl extends AstNodeImpl implements DartPattern {
+  DartPatternImpl();
+
+  @override
+  // TODO(brianwilkerson) Remove this and implement it in subclasses when we
+  //  have constants for pattern-related precedence values.
+  Precedence get precedence => throw UnimplementedError();
+}
+
 /// A node that represents the declaration of one or more names. Each declared
 /// name is visible within a name scope.
 abstract class DeclarationImpl extends AnnotatedNodeImpl
@@ -3267,8 +3217,8 @@ class DeclaredIdentifierImpl extends DeclarationImpl
   /// does not have a declared type.
   TypeAnnotationImpl? _type;
 
-  /// The name of the variable being declared.
-  SimpleIdentifierImpl _identifier;
+  @override
+  Token name;
 
   @override
   LocalVariableElement? declaredElement2;
@@ -3282,34 +3232,17 @@ class DeclaredIdentifierImpl extends DeclarationImpl
     required super.metadata,
     required this.keyword,
     required TypeAnnotationImpl? type,
-    required SimpleIdentifierImpl identifier,
-  })  : _type = type,
-        _identifier = identifier {
+    required this.name,
+  }) : _type = type {
     _becomeParentOf(_type);
-    _becomeParentOf(_identifier);
   }
 
-  @Deprecated('Use declaredElement2 instead')
   @override
-  LocalVariableElement? get declaredElement => declaredElement2;
-
-  @override
-  Token get endToken => _identifier.endToken;
+  Token get endToken => name;
 
   @override
   Token get firstTokenAfterCommentAndMetadata {
-    return keyword ?? _type?.beginToken ?? _identifier.beginToken;
-  }
-
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl get identifier {
-    _identifier.staticElement = declaredElement;
-    return _identifier;
-  }
-
-  set identifier(SimpleIdentifier identifier) {
-    _identifier = _becomeParentOf(identifier as SimpleIdentifierImpl);
+    return keyword ?? _type?.beginToken ?? name;
   }
 
   @override
@@ -3317,9 +3250,6 @@ class DeclaredIdentifierImpl extends DeclarationImpl
 
   @override
   bool get isFinal => keyword?.keyword == Keyword.FINAL;
-
-  @override
-  Token get name => _identifier.token;
 
   @override
   TypeAnnotationImpl? get type => _type;
@@ -3341,8 +3271,6 @@ class DeclaredIdentifierImpl extends DeclarationImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _type?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    identifier.accept(visitor);
   }
 }
 
@@ -3426,10 +3354,6 @@ class DefaultFormalParameterImpl extends FormalParameterImpl
     return _parameter.endToken;
   }
 
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifierImpl? get identifier => _parameter.identifier;
-
   @override
   bool get isConst => _parameter.isConst;
 
@@ -3493,10 +3417,6 @@ abstract class DirectiveImpl extends AnnotatedNodeImpl implements Directive {
     required super.comment,
     required super.metadata,
   });
-
-  @Deprecated('Use element2 instead')
-  @override
-  Element? get element => _element;
 
   /// Set the element associated with this directive to be the given [element].
   set element(Element? element) {
@@ -3805,7 +3725,7 @@ class EnumConstantArgumentsImpl extends AstNodeImpl
 class EnumConstantDeclarationImpl extends DeclarationImpl
     implements EnumConstantDeclaration {
   /// The name of the constant.
-  SimpleIdentifierImpl _name;
+  final Token _name;
 
   @override
   FieldElement? declaredElement2;
@@ -3822,36 +3742,20 @@ class EnumConstantDeclarationImpl extends DeclarationImpl
   EnumConstantDeclarationImpl({
     required super.comment,
     required super.metadata,
-    required SimpleIdentifierImpl name,
+    required Token name,
     required this.arguments,
   }) : _name = name {
-    _becomeParentOf(_name);
     _becomeParentOf(arguments);
   }
 
-  @Deprecated('Use declaredElement2 instead')
   @override
-  FieldElement? get declaredElement => declaredElement2;
+  Token get endToken => arguments?.endToken ?? _name;
 
   @override
-  Token get endToken => (arguments ?? _name).endToken;
+  Token get firstTokenAfterCommentAndMetadata => _name;
 
   @override
-  Token get firstTokenAfterCommentAndMetadata => _name.beginToken;
-
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl get name {
-    _name.staticElement = declaredElement;
-    return _name;
-  }
-
-  set name(SimpleIdentifier name) {
-    _name = _becomeParentOf(name as SimpleIdentifierImpl);
-  }
-
-  @override
-  Token get name2 => _name.token;
+  Token get name2 => _name;
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -3865,8 +3769,6 @@ class EnumConstantDeclarationImpl extends DeclarationImpl
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     arguments?.accept(visitor);
   }
 }
@@ -3945,10 +3847,6 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   NodeListImpl<EnumConstantDeclaration> get constants => _constants;
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ClassElement? get declaredElement => declaredElement2 as ClassElement?;
-
   @override
   Token get endToken => rightBracket;
 
@@ -4000,8 +3898,6 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _withClause?.accept(visitor);
     _implementsClause?.accept(visitor);
@@ -4042,16 +3938,6 @@ class ExportDirectiveImpl extends NamespaceDirectiveImpl
     required super.semicolon,
   });
 
-  @Deprecated('Use element2 instead')
-  @override
-  ExportElement? get element {
-    final element2 = this.element2;
-    if (element2 is LibraryExportElementImpl) {
-      return ExportElementImpl(element2);
-    }
-    return null;
-  }
-
   @override
   LibraryExportElementImpl? get element2 {
     return super.element2 as LibraryExportElementImpl?;
@@ -4059,16 +3945,6 @@ class ExportDirectiveImpl extends NamespaceDirectiveImpl
 
   @override
   Token get firstTokenAfterCommentAndMetadata => exportKeyword;
-
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => exportKeyword;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  LibraryElement? get uriElement {
-    return element2?.exportedLibrary;
-  }
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -4194,7 +4070,7 @@ class ExpressionFunctionBodyImpl extends FunctionBodyImpl
 ///      | [ConditionalExpression] cascadeSection*
 ///      | [ThrowExpression]
 abstract class ExpressionImpl extends AstNodeImpl
-    implements CollectionElementImpl, Expression {
+    implements CollectionElementImpl, Expression, IfConditionImpl {
   /// The static type of this expression, or `null` if the AST structure has not
   /// been resolved.
   @override
@@ -4296,6 +4172,47 @@ abstract class ExpressionImpl extends AstNodeImpl
   void resolveExpression(ResolverVisitor resolver, DartType? contextType);
 }
 
+/// An expression being used as a pattern.
+///
+/// The only expressions that can be validly used as a pattern are `bool`,
+/// `double`, `int`, `null`, and `String` literals and references to constant
+/// variables.
+///
+/// This node is also used to recover from cases where a different kind of
+/// expression is used as a pattern, so clients need to handle the case where
+/// the expression is not one of the valid alternatives.
+///
+///    expressionPattern ::=
+///        [Expression]
+@experimental
+class ExpressionPatternImpl extends DartPatternImpl
+    implements ExpressionPattern {
+  @override
+  final ExpressionImpl expression;
+
+  ExpressionPatternImpl({required this.expression}) {
+    _becomeParentOf(expression);
+  }
+
+  @override
+  Token get beginToken => expression.beginToken;
+
+  @override
+  Token get endToken => expression.endToken;
+
+  @override
+  ChildEntities get _childEntities =>
+      super._childEntities..addNode('expression', expression);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitExpressionPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    expression.accept(visitor);
+  }
+}
+
 /// An expression used as a statement.
 ///
 ///    expressionStatement ::=
@@ -4311,7 +4228,10 @@ class ExpressionStatementImpl extends StatementImpl
   Token? semicolon;
 
   /// Initialize a newly created expression statement.
-  ExpressionStatementImpl(this._expression, this.semicolon) {
+  ExpressionStatementImpl({
+    required ExpressionImpl expression,
+    required this.semicolon,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -4364,7 +4284,10 @@ class ExtendsClauseImpl extends AstNodeImpl implements ExtendsClause {
   NamedTypeImpl _superclass;
 
   /// Initialize a newly created extends clause.
-  ExtendsClauseImpl(this.extendsKeyword, this._superclass) {
+  ExtendsClauseImpl({
+    required this.extendsKeyword,
+    required NamedTypeImpl superclass,
+  }) : _superclass = superclass {
     _becomeParentOf(_superclass);
   }
 
@@ -4380,10 +4303,6 @@ class ExtendsClauseImpl extends AstNodeImpl implements ExtendsClause {
   set superclass(NamedType name) {
     _superclass = _becomeParentOf(name as NamedTypeImpl);
   }
-
-  @Deprecated('Use superclass instead')
-  @override
-  NamedTypeImpl get superclass2 => _superclass;
 
   @override
   ChildEntities get _childEntities => ChildEntities()
@@ -4473,10 +4392,6 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
     _members._initialize(this, members);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ExtensionElement? get declaredElement => declaredElement2;
-
   @override
   Token get endToken => rightBracket;
 
@@ -4499,13 +4414,6 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
 
   @override
   NodeListImpl<ClassMember> get members => _members;
-
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl? get name {
-    _name?.staticElement = declaredElement;
-    return _name;
-  }
 
   set name(SimpleIdentifier? identifier) {
     _name = _becomeParentOf(identifier as SimpleIdentifierImpl?);
@@ -4546,8 +4454,6 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name?.accept(visitor);
     _typeParameters?.accept(visitor);
     _extendedType.accept(visitor);
     _members.accept(visitor);
@@ -4651,6 +4557,65 @@ class ExtensionOverrideImpl extends ExpressionImpl
   }
 }
 
+/// An extractor pattern.
+///
+///    extractorPattern ::=
+///        [Identifier] [TypeArgumentList]? '(' [RecordPatternField] ')'
+@experimental
+class ExtractorPatternImpl extends DartPatternImpl implements ExtractorPattern {
+  final NodeListImpl<RecordPatternField> _fields = NodeListImpl._();
+
+  @override
+  final Token leftParenthesis;
+
+  @override
+  final Token rightParenthesis;
+
+  @override
+  final TypeArgumentListImpl? typeArguments;
+
+  @override
+  final IdentifierImpl typeName;
+
+  ExtractorPatternImpl(
+      {required this.typeName,
+      required this.typeArguments,
+      required this.leftParenthesis,
+      required List<RecordPatternField> fields,
+      required this.rightParenthesis}) {
+    _becomeParentOf(typeName);
+    _becomeParentOf(typeArguments);
+    _fields._initialize(this, fields);
+  }
+
+  @override
+  Token get beginToken => typeName.beginToken;
+
+  @override
+  Token get endToken => rightParenthesis;
+
+  @override
+  NodeList<RecordPatternField> get fields => _fields;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('typeName', typeName)
+    ..addNode('typeArguments', typeArguments)
+    ..addToken('leftParenthesis', leftParenthesis)
+    ..addNodeList('fields', fields)
+    ..addToken('rightParenthesis', rightParenthesis);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitExtractorPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    typeName.accept(visitor);
+    typeArguments?.accept(visitor);
+    fields.accept(visitor);
+  }
+}
+
 /// The declaration of one or more fields of the same type.
 ///
 ///    fieldDeclaration ::=
@@ -4698,9 +4663,6 @@ class FieldDeclarationImpl extends ClassMemberImpl implements FieldDeclaration {
   }) : _fieldList = fieldList {
     _becomeParentOf(_fieldList);
   }
-
-  @override
-  Element? get declaredElement => null;
 
   @override
   Element? get declaredElement2 => null;
@@ -4826,10 +4788,6 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
     return question ?? _parameters?.endToken ?? name;
   }
 
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifierImpl get identifier => super.identifier!;
-
   @override
   bool get isConst => keyword?.keyword == Keyword.CONST;
 
@@ -4880,8 +4838,6 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _type?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    identifier.accept(visitor);
     _typeParameters?.accept(visitor);
     _parameters?.accept(visitor);
   }
@@ -4898,7 +4854,10 @@ abstract class ForEachPartsImpl extends ForLoopPartsImpl
   /// Initialize a newly created for-each statement whose loop control variable
   /// is declared internally (in the for-loop part). The [awaitKeyword] can be
   /// `null` if this is not an asynchronous for loop.
-  ForEachPartsImpl(this.inKeyword, this._iterable) {
+  ForEachPartsImpl({
+    required this.inKeyword,
+    required ExpressionImpl iterable,
+  }) : _iterable = iterable {
     _becomeParentOf(_iterable);
   }
 
@@ -4933,9 +4892,11 @@ class ForEachPartsWithDeclarationImpl extends ForEachPartsImpl
 
   /// Initialize a newly created for-each statement whose loop control variable
   /// is declared internally (inside the for-loop part).
-  ForEachPartsWithDeclarationImpl(
-      this._loopVariable, Token inKeyword, ExpressionImpl iterator)
-      : super(inKeyword, iterator) {
+  ForEachPartsWithDeclarationImpl({
+    required DeclaredIdentifierImpl loopVariable,
+    required super.inKeyword,
+    required super.iterable,
+  }) : _loopVariable = loopVariable {
     _becomeParentOf(_loopVariable);
   }
 
@@ -4972,9 +4933,11 @@ class ForEachPartsWithIdentifierImpl extends ForEachPartsImpl
 
   /// Initialize a newly created for-each statement whose loop control variable
   /// is declared externally (outside the for-loop part).
-  ForEachPartsWithIdentifierImpl(
-      this._identifier, Token inKeyword, ExpressionImpl iterator)
-      : super(inKeyword, iterator) {
+  ForEachPartsWithIdentifierImpl({
+    required SimpleIdentifierImpl identifier,
+    required super.inKeyword,
+    required super.iterable,
+  }) : _identifier = identifier {
     _becomeParentOf(_identifier);
   }
 
@@ -5004,6 +4967,47 @@ class ForEachPartsWithIdentifierImpl extends ForEachPartsImpl
   }
 }
 
+/// A for-loop part with a pattern.
+///
+///    forEachPartsWithPattern ::=
+///        ( 'final' | 'var' ) [DartPattern] 'in' [Expression]
+@experimental
+class ForEachPartsWithPatternImpl extends ForEachPartsImpl
+    implements ForEachPartsWithPattern {
+  @override
+  final Token keyword;
+
+  @override
+  final DartPatternImpl pattern;
+
+  ForEachPartsWithPatternImpl({
+    required this.keyword,
+    required this.pattern,
+    required super.inKeyword,
+    required super.iterable,
+  }) {
+    _becomeParentOf(pattern);
+  }
+
+  @override
+  Token get beginToken => keyword;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('keyword', keyword)
+    ..addNode('pattern', pattern);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitForEachPartsWithPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    pattern.accept(visitor);
+    super.visitChildren(visitor);
+  }
+}
+
 class ForElementImpl extends CollectionElementImpl implements ForElement {
   @override
   Token? awaitKeyword;
@@ -5023,8 +5027,15 @@ class ForElementImpl extends CollectionElementImpl implements ForElement {
   CollectionElementImpl _body;
 
   /// Initialize a newly created for element.
-  ForElementImpl(this.awaitKeyword, this.forKeyword, this.leftParenthesis,
-      this._forLoopParts, this.rightParenthesis, this._body) {
+  ForElementImpl({
+    required this.awaitKeyword,
+    required this.forKeyword,
+    required this.leftParenthesis,
+    required ForLoopPartsImpl forLoopParts,
+    required this.rightParenthesis,
+    required CollectionElementImpl body,
+  })  : _forLoopParts = forLoopParts,
+        _body = body {
     _becomeParentOf(_forLoopParts);
     _becomeParentOf(_body);
   }
@@ -5085,10 +5096,6 @@ abstract class FormalParameterImpl extends AstNodeImpl
     implements FormalParameter {
   @override
   ParameterElement? declaredElement;
-
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifierImpl? get identifier;
 
   /// TODO(scheglov) I was not able to update 'nnbd_migration' any better.
   SimpleIdentifier? get identifierForMigration {
@@ -5256,8 +5263,12 @@ abstract class ForPartsImpl extends ForLoopPartsImpl implements ForParts {
   /// [initialization] must be `null`. Either the [condition] and the list of
   /// [updaters] can be `null` if the loop does not have the corresponding
   /// attribute.
-  ForPartsImpl(this.leftSeparator, this._condition, this.rightSeparator,
-      List<Expression>? updaters) {
+  ForPartsImpl({
+    required this.leftSeparator,
+    required ExpressionImpl? condition,
+    required this.rightSeparator,
+    required List<Expression>? updaters,
+  }) : _condition = condition {
     _becomeParentOf(_condition);
     _updaters._initialize(this, updaters);
   }
@@ -5302,13 +5313,13 @@ class ForPartsWithDeclarationsImpl extends ForPartsImpl
   /// Initialize a newly created for statement. Both the [condition] and the
   /// list of [updaters] can be `null` if the loop does not have the
   /// corresponding attribute.
-  ForPartsWithDeclarationsImpl(
-      this._variableList,
-      Token leftSeparator,
-      ExpressionImpl? condition,
-      Token rightSeparator,
-      List<Expression>? updaters)
-      : super(leftSeparator, condition, rightSeparator, updaters) {
+  ForPartsWithDeclarationsImpl({
+    required VariableDeclarationListImpl variableList,
+    required super.leftSeparator,
+    required super.condition,
+    required super.rightSeparator,
+    required super.updaters,
+  }) : _variableList = variableList {
     _becomeParentOf(_variableList);
   }
 
@@ -5349,13 +5360,13 @@ class ForPartsWithExpressionImpl extends ForPartsImpl
   /// Initialize a newly created for statement. Both the [condition] and the
   /// list of [updaters] can be `null` if the loop does not have the
   /// corresponding attribute.
-  ForPartsWithExpressionImpl(
-      this._initialization,
-      Token leftSeparator,
-      ExpressionImpl? condition,
-      Token rightSeparator,
-      List<Expression>? updaters)
-      : super(leftSeparator, condition, rightSeparator, updaters) {
+  ForPartsWithExpressionImpl({
+    required ExpressionImpl? initialization,
+    required super.leftSeparator,
+    required super.condition,
+    required super.rightSeparator,
+    required super.updaters,
+  }) : _initialization = initialization {
     _becomeParentOf(_initialization);
   }
 
@@ -5385,6 +5396,43 @@ class ForPartsWithExpressionImpl extends ForPartsImpl
   }
 }
 
+/// The parts of a for loop that control the iteration when there is a pattern
+/// declaration as part of the for loop.
+///
+///   forLoopParts ::=
+///       [PatternVariableDeclaration] ';' [Expression]? ';' expressionList?
+class ForPartsWithPatternImpl extends ForPartsImpl
+    implements ForPartsWithPattern {
+  @override
+  final PatternVariableDeclarationImpl variables;
+
+  ForPartsWithPatternImpl({
+    required this.variables,
+    required super.leftSeparator,
+    required super.condition,
+    required super.rightSeparator,
+    required super.updaters,
+  }) {
+    _becomeParentOf(variables);
+  }
+
+  @override
+  Token get beginToken => variables.beginToken;
+
+  @override
+  ChildEntities get _childEntities =>
+      super._childEntities..addNode('variables', variables);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitForPartsWithPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    variables.accept(visitor);
+    super.visitChildren(visitor);
+  }
+}
+
 class ForStatementImpl extends StatementImpl implements ForStatement {
   @override
   Token? awaitKeyword;
@@ -5404,8 +5452,15 @@ class ForStatementImpl extends StatementImpl implements ForStatement {
   StatementImpl _body;
 
   /// Initialize a newly created for statement.
-  ForStatementImpl(this.awaitKeyword, this.forKeyword, this.leftParenthesis,
-      this._forLoopParts, this.rightParenthesis, this._body) {
+  ForStatementImpl({
+    required this.awaitKeyword,
+    required this.forKeyword,
+    required this.leftParenthesis,
+    required ForLoopPartsImpl forLoopParts,
+    required this.rightParenthesis,
+    required StatementImpl body,
+  })  : _forLoopParts = forLoopParts,
+        _body = body {
     _becomeParentOf(_forLoopParts);
     _becomeParentOf(_body);
   }
@@ -5560,10 +5615,6 @@ class FunctionDeclarationImpl extends NamedCompilationUnitMemberImpl
     _becomeParentOf(_functionExpression);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ExecutableElement? get declaredElement => declaredElement2;
-
   @override
   Token get endToken => _functionExpression.endToken;
 
@@ -5613,8 +5664,6 @@ class FunctionDeclarationImpl extends NamedCompilationUnitMemberImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _returnType?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _functionExpression.accept(visitor);
   }
 }
@@ -5626,7 +5675,9 @@ class FunctionDeclarationStatementImpl extends StatementImpl
   FunctionDeclarationImpl _functionDeclaration;
 
   /// Initialize a newly created function declaration statement.
-  FunctionDeclarationStatementImpl(this._functionDeclaration) {
+  FunctionDeclarationStatementImpl({
+    required FunctionDeclarationImpl functionDeclaration,
+  }) : _functionDeclaration = functionDeclaration {
     _becomeParentOf(_functionDeclaration);
   }
 
@@ -5684,7 +5735,13 @@ class FunctionExpressionImpl extends ExpressionImpl
   ExecutableElement? declaredElement;
 
   /// Initialize a newly created function declaration.
-  FunctionExpressionImpl(this._typeParameters, this._parameters, this._body) {
+  FunctionExpressionImpl({
+    required TypeParameterListImpl? typeParameters,
+    required FormalParameterListImpl? parameters,
+    required FunctionBodyImpl body,
+  })  : _typeParameters = typeParameters,
+        _parameters = parameters,
+        _body = body {
     _becomeParentOf(_typeParameters);
     _becomeParentOf(_parameters);
     _becomeParentOf(_body);
@@ -5771,9 +5828,11 @@ class FunctionExpressionInvocationImpl extends InvocationExpressionImpl
   ExecutableElement? staticElement;
 
   /// Initialize a newly created function expression invocation.
-  FunctionExpressionInvocationImpl(this._function,
-      TypeArgumentListImpl? typeArguments, ArgumentListImpl argumentList)
-      : super(typeArguments, argumentList) {
+  FunctionExpressionInvocationImpl({
+    required ExpressionImpl function,
+    required super.typeArguments,
+    required super.argumentList,
+  }) : _function = function {
     _becomeParentOf(_function);
   }
 
@@ -5833,8 +5892,11 @@ class FunctionReferenceImpl extends CommentReferableExpressionImpl
   @override
   List<DartType>? typeArgumentTypes;
 
-  FunctionReferenceImpl(this._function, {TypeArgumentListImpl? typeArguments})
-      : _typeArguments = typeArguments {
+  FunctionReferenceImpl({
+    required ExpressionImpl function,
+    required TypeArgumentListImpl? typeArguments,
+  })  : _function = function,
+        _typeArguments = typeArguments {
     _becomeParentOf(_function);
     _becomeParentOf(_typeArguments);
   }
@@ -5927,10 +5989,6 @@ class FunctionTypeAliasImpl extends TypeAliasImpl implements FunctionTypeAlias {
     _becomeParentOf(_parameters);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  TypeAliasElement? get declaredElement => declaredElement2;
-
   @override
   FormalParameterListImpl get parameters => _parameters;
 
@@ -5968,8 +6026,6 @@ class FunctionTypeAliasImpl extends TypeAliasImpl implements FunctionTypeAlias {
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _returnType?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _parameters.accept(visitor);
   }
@@ -6035,10 +6091,6 @@ class FunctionTypedFormalParameterImpl extends NormalFormalParameterImpl
   @override
   Token get endToken => question ?? _parameters.endToken;
 
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifierImpl get identifier => super.identifier!;
-
   @override
   bool get isConst => false;
 
@@ -6086,8 +6138,6 @@ class FunctionTypedFormalParameterImpl extends NormalFormalParameterImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _returnType?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    identifier.accept(visitor);
     _typeParameters?.accept(visitor);
     _parameters.accept(visitor);
   }
@@ -6148,9 +6198,15 @@ class GenericFunctionTypeImpl extends TypeAnnotationImpl
   GenericFunctionTypeElement? declaredElement;
 
   /// Initialize a newly created generic function type.
-  GenericFunctionTypeImpl(this._returnType, this.functionKeyword,
-      this._typeParameters, this._parameters,
-      {this.question}) {
+  GenericFunctionTypeImpl({
+    required TypeAnnotationImpl? returnType,
+    required this.functionKeyword,
+    required TypeParameterListImpl? typeParameters,
+    required FormalParameterListImpl parameters,
+    required this.question,
+  })  : _returnType = returnType,
+        _typeParameters = typeParameters,
+        _parameters = parameters {
     _becomeParentOf(_returnType);
     _becomeParentOf(_typeParameters);
     _becomeParentOf(_parameters);
@@ -6246,10 +6302,6 @@ class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
     _becomeParentOf(_type);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  Element? get declaredElement => declaredElement2;
-
   /// The type of function being defined by the alias.
   ///
   /// If the non-function type aliases feature is enabled, a type alias may have
@@ -6297,8 +6349,6 @@ class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _type.accept(visitor);
   }
@@ -6317,7 +6367,10 @@ class HideClauseImpl extends AstNodeImpl implements HideClause {
   final NodeListImpl<ShowHideClauseElement> _elements = NodeListImpl._();
 
   /// Initialize a newly created show clause.
-  HideClauseImpl(this.hideKeyword, List<ShowHideClauseElement> elements) {
+  HideClauseImpl({
+    required this.hideKeyword,
+    required List<ShowHideClauseElement> elements,
+  }) {
     _elements._initialize(this, elements);
   }
 
@@ -6354,7 +6407,10 @@ class HideCombinatorImpl extends CombinatorImpl implements HideCombinator {
   final NodeListImpl<SimpleIdentifier> _hiddenNames = NodeListImpl._();
 
   /// Initialize a newly created import show combinator.
-  HideCombinatorImpl(super.keyword, List<SimpleIdentifier> hiddenNames) {
+  HideCombinatorImpl({
+    required super.keyword,
+    required List<SimpleIdentifier> hiddenNames,
+  }) {
     _hiddenNames._initialize(this, hiddenNames);
   }
 
@@ -6389,6 +6445,15 @@ abstract class IdentifierImpl extends CommentReferableExpressionImpl
   bool get isAssignable => true;
 }
 
+/// A condition in an `if` statement or `if` element.
+///
+///    ifCondition ::=
+///        [Expression]
+///      | [PatternVariableDeclaration]
+///      | [PatternAssignment]
+@experimental
+abstract class IfConditionImpl extends AstNodeImpl implements IfCondition {}
+
 class IfElementImpl extends CollectionElementImpl implements IfElement {
   @override
   Token ifKeyword;
@@ -6397,7 +6462,7 @@ class IfElementImpl extends CollectionElementImpl implements IfElement {
   Token leftParenthesis;
 
   /// The condition used to determine which of the branches is executed next.
-  ExpressionImpl _condition;
+  IfConditionImpl _condition;
 
   @override
   Token rightParenthesis;
@@ -6430,11 +6495,14 @@ class IfElementImpl extends CollectionElementImpl implements IfElement {
   Token get beginToken => ifKeyword;
 
   @override
-  ExpressionImpl get condition => _condition;
+  ExpressionImpl get condition => _condition as ExpressionImpl;
 
-  set condition(Expression condition) {
-    _condition = _becomeParentOf(condition as ExpressionImpl);
+  set condition(IfCondition condition) {
+    _condition = _becomeParentOf(condition as IfConditionImpl);
   }
+
+  @override
+  IfCondition get condition2 => _condition;
 
   @override
   CollectionElement? get elseElement => _elseElement;
@@ -6492,7 +6560,7 @@ class IfStatementImpl extends StatementImpl implements IfStatement {
   Token leftParenthesis;
 
   /// The condition used to determine which of the branches is executed next.
-  ExpressionImpl _condition;
+  IfConditionImpl _condition;
 
   @override
   Token rightParenthesis;
@@ -6526,11 +6594,14 @@ class IfStatementImpl extends StatementImpl implements IfStatement {
   Token get beginToken => ifKeyword;
 
   @override
-  ExpressionImpl get condition => _condition;
+  ExpressionImpl get condition => _condition as ExpressionImpl;
 
-  set condition(Expression condition) {
-    _condition = _becomeParentOf(condition as ExpressionImpl);
+  set condition(IfCondition condition) {
+    _condition = _becomeParentOf(condition as IfConditionImpl);
   }
+
+  @override
+  IfCondition get condition2 => _condition;
 
   @override
   StatementImpl? get elseStatement => _elseStatement;
@@ -6588,7 +6659,10 @@ class ImplementsClauseImpl extends AstNodeImpl implements ImplementsClause {
   final NodeListImpl<NamedType> _interfaces = NodeListImpl._();
 
   /// Initialize a newly created implements clause.
-  ImplementsClauseImpl(this.implementsKeyword, List<NamedType> interfaces) {
+  ImplementsClauseImpl({
+    required this.implementsKeyword,
+    required List<NamedType> interfaces,
+  }) {
     _interfaces._initialize(this, interfaces);
   }
 
@@ -6596,14 +6670,10 @@ class ImplementsClauseImpl extends AstNodeImpl implements ImplementsClause {
   Token get beginToken => implementsKeyword;
 
   @override
-  Token get endToken => _interfaces.endToken!;
+  Token get endToken => _interfaces.endToken ?? implementsKeyword;
 
   @override
   NodeListImpl<NamedType> get interfaces => _interfaces;
-
-  @Deprecated('Use interfaces instead')
-  @override
-  NodeListImpl<NamedType> get interfaces2 => _interfaces;
 
   @override
   // TODO(paulberry): add commas.
@@ -6735,37 +6805,17 @@ class ImportDirectiveImpl extends NamespaceDirectiveImpl
     _becomeParentOf(_prefix);
   }
 
-  @Deprecated('Use element2 instead')
-  @override
-  ImportElement? get element {
-    final element2 = this.element2;
-    if (element2 is LibraryImportElementImpl) {
-      return ImportElementImpl(element2);
-    }
-    return null;
-  }
-
   @override
   LibraryImportElement? get element2 => super.element2 as LibraryImportElement?;
 
   @override
   Token get firstTokenAfterCommentAndMetadata => importKeyword;
 
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => importKeyword;
-
   @override
   SimpleIdentifierImpl? get prefix => _prefix;
 
   set prefix(SimpleIdentifier? identifier) {
     _prefix = _becomeParentOf(identifier as SimpleIdentifierImpl?);
-  }
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  LibraryElement? get uriElement {
-    return element2?.importedLibrary;
   }
 
   @override
@@ -7168,7 +7218,10 @@ class IntegerLiteralImpl extends LiteralImpl implements IntegerLiteral {
   int? value = 0;
 
   /// Initialize a newly created integer literal.
-  IntegerLiteralImpl(this.literal, this.value);
+  IntegerLiteralImpl({
+    required this.literal,
+    required this.value,
+  });
 
   @override
   Token get beginToken => literal;
@@ -7339,7 +7392,10 @@ class InterpolationStringImpl extends InterpolationElementImpl
 
   /// Initialize a newly created string of characters that are part of a string
   /// interpolation.
-  InterpolationStringImpl(this.contents, this.value);
+  InterpolationStringImpl({
+    required this.contents,
+    required this.value,
+  });
 
   @override
   Token get beginToken => contents;
@@ -7391,7 +7447,11 @@ abstract class InvocationExpressionImpl extends ExpressionImpl
   DartType? staticInvokeType;
 
   /// Initialize a newly created invocation.
-  InvocationExpressionImpl(this._typeArguments, this._argumentList) {
+  InvocationExpressionImpl({
+    required TypeArgumentListImpl? typeArguments,
+    required ArgumentListImpl argumentList,
+  })  : _typeArguments = typeArguments,
+        _argumentList = argumentList {
     _becomeParentOf(_typeArguments);
     _becomeParentOf(_argumentList);
   }
@@ -7552,7 +7612,10 @@ class LabelImpl extends AstNodeImpl implements Label {
   Token colon;
 
   /// Initialize a newly created label.
-  LabelImpl(this._label, this.colon) {
+  LabelImpl({
+    required SimpleIdentifierImpl label,
+    required this.colon,
+  }) : _label = label {
     _becomeParentOf(_label);
   }
 
@@ -7614,18 +7677,6 @@ class LibraryAugmentationDirectiveImpl extends UriBasedDirectiveImpl
   @override
   Token get firstTokenAfterCommentAndMetadata => libraryKeyword;
 
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => libraryKeyword;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  LibraryElement? get uriElement {
-    // TODO(scheglov) Implement it.
-    throw UnimplementedError();
-    // return element?.importedLibrary;
-  }
-
   @override
   ChildEntities get _childEntities => super._childEntities
     ..addToken('libraryKeyword', libraryKeyword)
@@ -7673,10 +7724,6 @@ class LibraryDirectiveImpl extends DirectiveImpl implements LibraryDirective {
 
   @override
   Token get firstTokenAfterCommentAndMetadata => libraryKeyword;
-
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => libraryKeyword;
 
   @override
   LibraryIdentifierImpl get name => _name;
@@ -7837,6 +7884,58 @@ class ListLiteralImpl extends TypedLiteralImpl implements ListLiteral {
   }
 }
 
+/// A list pattern.
+///
+///    listPattern ::=
+///        [TypeArgumentList]? '[' [DartPattern] (',' [DartPattern])* ','? ']'
+@experimental
+class ListPatternImpl extends DartPatternImpl implements ListPattern {
+  final NodeListImpl<DartPattern> _elements = NodeListImpl._();
+
+  @override
+  final Token leftBracket;
+
+  @override
+  final Token rightBracket;
+
+  @override
+  final TypeArgumentListImpl? typeArguments;
+
+  ListPatternImpl(
+      {required this.typeArguments,
+      required this.leftBracket,
+      required List<DartPattern> elements,
+      required this.rightBracket}) {
+    _becomeParentOf(typeArguments);
+    _elements._initialize(this, elements);
+  }
+
+  @override
+  Token get beginToken => typeArguments?.beginToken ?? leftBracket;
+
+  @override
+  NodeList<DartPattern> get elements => _elements;
+
+  @override
+  Token get endToken => rightBracket;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('typeArguments', typeArguments)
+    ..addToken('leftBracket', leftBracket)
+    ..addNodeList('elements', elements)
+    ..addToken('rightBracket', rightBracket);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitListPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    typeArguments?.accept(visitor);
+    elements.accept(visitor);
+  }
+}
+
 /// A node that represents a literal expression.
 ///
 ///    literal ::=
@@ -7882,7 +7981,12 @@ class MapLiteralEntryImpl extends CollectionElementImpl
   ExpressionImpl _value;
 
   /// Initialize a newly created map literal entry.
-  MapLiteralEntryImpl(this._key, this.separator, this._value) {
+  MapLiteralEntryImpl({
+    required ExpressionImpl key,
+    required this.separator,
+    required ExpressionImpl value,
+  })  : _key = key,
+        _value = value {
     _becomeParentOf(_key);
     _becomeParentOf(_value);
   }
@@ -7926,6 +8030,102 @@ class MapLiteralEntryImpl extends CollectionElementImpl
   void visitChildren(AstVisitor visitor) {
     _key.accept(visitor);
     _value.accept(visitor);
+  }
+}
+
+/// An entry in a map pattern.
+///
+///    mapPatternEntry ::=
+///        [Expression] ':' [DartPattern]
+@experimental
+class MapPatternEntryImpl extends AstNodeImpl implements MapPatternEntry {
+  @override
+  final ExpressionImpl key;
+
+  @override
+  final Token separator;
+
+  @override
+  final DartPatternImpl value;
+
+  MapPatternEntryImpl(
+      {required this.key, required this.separator, required this.value}) {
+    _becomeParentOf(key);
+    _becomeParentOf(value);
+  }
+
+  @override
+  Token get beginToken => key.beginToken;
+
+  @override
+  Token get endToken => value.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('key', key)
+    ..addToken('separator', separator)
+    ..addNode('value', value);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitMapPatternEntry(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    key.accept(visitor);
+    value.accept(visitor);
+  }
+}
+
+/// A map pattern.
+///
+///    mapPattern ::=
+///        [TypeArgumentList]? '{' [MapPatternEntry] (',' [MapPatternEntry])*
+///        ','? '}'
+@experimental
+class MapPatternImpl extends DartPatternImpl implements MapPattern {
+  final NodeListImpl<MapPatternEntry> _entries = NodeListImpl._();
+
+  @override
+  final Token leftBracket;
+
+  @override
+  final Token rightBracket;
+
+  @override
+  final TypeArgumentListImpl? typeArguments;
+
+  MapPatternImpl(
+      {required this.typeArguments,
+      required this.leftBracket,
+      required List<MapPatternEntry> entries,
+      required this.rightBracket}) {
+    _becomeParentOf(typeArguments);
+    _entries._initialize(this, entries);
+  }
+
+  @override
+  Token get beginToken => typeArguments?.beginToken ?? leftBracket;
+
+  @override
+  Token get endToken => rightBracket;
+
+  @override
+  NodeList<MapPatternEntry> get entries => _entries;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('typeArguments', typeArguments)
+    ..addToken('leftBracket', leftBracket)
+    ..addNodeList('entries', entries)
+    ..addToken('rightBracket', rightBracket);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitMapPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    typeArguments?.accept(visitor);
+    entries.accept(visitor);
   }
 }
 
@@ -8028,10 +8228,6 @@ class MethodDeclarationImpl extends ClassMemberImpl
     _body = _becomeParentOf(functionBody as FunctionBodyImpl);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  ExecutableElement? get declaredElement => declaredElement2;
-
   @override
   Token get endToken => _body.endToken;
 
@@ -8061,13 +8257,6 @@ class MethodDeclarationImpl extends ClassMemberImpl
 
   @override
   bool get isStatic => modifierKeyword?.keyword == Keyword.STATIC;
-
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl get name {
-    _name.staticElement = declaredElement;
-    return _name;
-  }
 
   set name(SimpleIdentifier identifier) {
     _name = _becomeParentOf(identifier as SimpleIdentifierImpl);
@@ -8115,8 +8304,6 @@ class MethodDeclarationImpl extends ClassMemberImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _returnType?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _parameters?.accept(visitor);
     _body.accept(visitor);
@@ -8154,9 +8341,14 @@ class MethodInvocationImpl extends InvocationExpressionImpl
 
   /// Initialize a newly created method invocation. The [target] and [operator]
   /// can be `null` if there is no target.
-  MethodInvocationImpl(this._target, this.operator, this._methodName,
-      TypeArgumentListImpl? typeArguments, ArgumentListImpl argumentList)
-      : super(typeArguments, argumentList) {
+  MethodInvocationImpl({
+    required ExpressionImpl? target,
+    required this.operator,
+    required SimpleIdentifierImpl methodName,
+    required super.typeArguments,
+    required super.argumentList,
+  })  : _target = target,
+        _methodName = methodName {
     _becomeParentOf(_target);
     _becomeParentOf(_methodName);
   }
@@ -8283,8 +8475,7 @@ class MethodInvocationImpl extends InvocationExpressionImpl
 ///    mixinDeclaration ::=
 ///        metadata? 'mixin' [SimpleIdentifier] [TypeParameterList]?
 ///        [RequiresClause]? [ImplementsClause]? '{' [ClassMember]* '}'
-// ignore: deprecated_member_use_from_same_package
-class MixinDeclarationImpl extends ClassOrMixinDeclarationImpl
+class MixinDeclarationImpl extends NamedCompilationUnitMemberImpl
     implements MixinDeclaration {
   /// Return the 'augment' keyword, or `null` if the keyword was absent.
   Token? augmentKeyword;
@@ -8292,12 +8483,31 @@ class MixinDeclarationImpl extends ClassOrMixinDeclarationImpl
   @override
   Token mixinKeyword;
 
+  /// The type parameters for the class or mixin,
+  /// or `null` if the declaration does not have any type parameters.
+  TypeParameterListImpl? _typeParameters;
+
   /// The on clause for the mixin, or `null` if the mixin does not have any
   /// super-class constraints.
   OnClauseImpl? _onClause;
 
+  /// The implements clause for the class or mixin,
+  /// or `null` if the declaration does not implement any interfaces.
+  ImplementsClauseImpl? _implementsClause;
+
   @override
   MixinElement? declaredElement2;
+
+  /// The left curly bracket.
+  @override
+  Token leftBracket;
+
+  /// The members defined by the class or mixin.
+  final NodeListImpl<ClassMember> _members = NodeListImpl._();
+
+  /// The right curly bracket.
+  @override
+  Token rightBracket;
 
   /// Initialize a newly created mixin declaration. Either or both of the
   /// [comment] and [metadata] can be `null` if the mixin does not have the
@@ -8312,19 +8522,23 @@ class MixinDeclarationImpl extends ClassOrMixinDeclarationImpl
     required this.augmentKeyword,
     required this.mixinKeyword,
     required super.name,
-    required super.typeParameters,
+    required TypeParameterListImpl? typeParameters,
     required OnClauseImpl? onClause,
-    required super.implementsClause,
-    required super.leftBracket,
-    required super.members,
-    required super.rightBracket,
-  }) : _onClause = onClause {
+    required ImplementsClauseImpl? implementsClause,
+    required this.leftBracket,
+    required List<ClassMember> members,
+    required this.rightBracket,
+  })  : _typeParameters = typeParameters,
+        _onClause = onClause,
+        _implementsClause = implementsClause {
+    _becomeParentOf(_typeParameters);
     _becomeParentOf(_onClause);
+    _becomeParentOf(_implementsClause);
+    _members._initialize(this, members);
   }
 
-  @Deprecated('Use declaredElement2 instead')
   @override
-  ClassElement? get declaredElement => declaredElement2 as ClassElement?;
+  Token get endToken => rightBracket;
 
   @override
   Token get firstTokenAfterCommentAndMetadata {
@@ -8333,6 +8547,11 @@ class MixinDeclarationImpl extends ClassOrMixinDeclarationImpl
 
   @override
   ImplementsClauseImpl? get implementsClause => _implementsClause;
+
+  set implementsClause(ImplementsClause? implementsClause) {
+    _implementsClause =
+        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
+  }
 
   @override
   NodeListImpl<ClassMember> get members => _members;
@@ -8346,6 +8565,10 @@ class MixinDeclarationImpl extends ClassOrMixinDeclarationImpl
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
+
+  set typeParameters(TypeParameterList? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  }
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -8364,8 +8587,6 @@ class MixinDeclarationImpl extends ClassOrMixinDeclarationImpl
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _typeParameters?.accept(visitor);
     _onClause?.accept(visitor);
     _implementsClause?.accept(visitor);
@@ -8390,13 +8611,6 @@ abstract class NamedCompilationUnitMemberImpl extends CompilationUnitMemberImpl
     _becomeParentOf(_name);
   }
 
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl get name {
-    _name.staticElement = declaredElement;
-    return _name;
-  }
-
   set name(SimpleIdentifier identifier) {
     _name = _becomeParentOf(identifier as SimpleIdentifierImpl);
   }
@@ -8418,7 +8632,11 @@ class NamedExpressionImpl extends ExpressionImpl implements NamedExpression {
   ExpressionImpl _expression;
 
   /// Initialize a newly created named expression..
-  NamedExpressionImpl(this._name, this._expression) {
+  NamedExpressionImpl({
+    required LabelImpl name,
+    required ExpressionImpl expression,
+  })  : _name = name,
+        _expression = expression {
     _becomeParentOf(_name);
     _becomeParentOf(_expression);
   }
@@ -8497,7 +8715,12 @@ class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
 
   /// Initialize a newly created type name. The [typeArguments] can be `null` if
   /// there are no type arguments.
-  NamedTypeImpl(this._name, this._typeArguments, {this.question}) {
+  NamedTypeImpl({
+    required IdentifierImpl name,
+    required TypeArgumentListImpl? typeArguments,
+    required this.question,
+  })  : _name = name,
+        _typeArguments = typeArguments {
     _becomeParentOf(_name);
     _becomeParentOf(_typeArguments);
   }
@@ -8568,14 +8791,6 @@ abstract class NamespaceDirectiveImpl extends UriBasedDirectiveImpl
   @override
   Token semicolon;
 
-  @Deprecated('Use element2.uri instead')
-  @override
-  String? selectedUriContent;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  Source? selectedSource;
-
   /// Initialize a newly created namespace directive. Either or both of the
   /// [comment] and [metadata] can be `null` if the directive does not have the
   /// corresponding attribute. The list of [combinators] can be `null` if there
@@ -8600,10 +8815,6 @@ abstract class NamespaceDirectiveImpl extends UriBasedDirectiveImpl
 
   @override
   Token get endToken => semicolon;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  LibraryElement? get uriElement;
 }
 
 /// The "native" clause in an class declaration.
@@ -8867,13 +9078,6 @@ abstract class NormalFormalParameterImpl extends FormalParameterImpl
     _comment = _becomeParentOf(comment as CommentImpl?);
   }
 
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl? get identifier {
-    _identifier?.staticElement = declaredElement;
-    return _identifier;
-  }
-
   set identifier(SimpleIdentifier? identifier) {
     _identifier = _becomeParentOf(identifier as SimpleIdentifierImpl?);
   }
@@ -9027,14 +9231,10 @@ class OnClauseImpl extends AstNodeImpl implements OnClause {
   Token get beginToken => onKeyword;
 
   @override
-  Token get endToken => _superclassConstraints.endToken!;
+  Token get endToken => _superclassConstraints.endToken ?? onKeyword;
 
   @override
   NodeListImpl<NamedType> get superclassConstraints => _superclassConstraints;
-
-  @Deprecated('Use superclassConstraints instead')
-  @override
-  NodeListImpl<NamedType> get superclassConstraints2 => _superclassConstraints;
 
   @override
   // TODO(paulberry): add commas.
@@ -9122,6 +9322,51 @@ class ParenthesizedExpressionImpl extends ExpressionImpl
   }
 }
 
+/// A parenthesized pattern.
+///
+///    parenthesizedPattern ::=
+///        '(' [DartPattern] ')'
+@experimental
+class ParenthesizedPatternImpl extends DartPatternImpl
+    implements ParenthesizedPattern {
+  @override
+  final Token leftParenthesis;
+
+  @override
+  final DartPatternImpl pattern;
+
+  @override
+  final Token rightParenthesis;
+
+  ParenthesizedPatternImpl(
+      {required this.leftParenthesis,
+      required this.pattern,
+      required this.rightParenthesis}) {
+    _becomeParentOf(pattern);
+  }
+
+  @override
+  Token get beginToken => leftParenthesis;
+
+  @override
+  Token get endToken => rightParenthesis;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('leftParenthesis', leftParenthesis)
+    ..addNode('pattern', pattern)
+    ..addToken('rightParenthesis', rightParenthesis);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitParenthesizedPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    pattern.accept(visitor);
+  }
+}
+
 /// A part directive.
 ///
 ///    partDirective ::=
@@ -9156,20 +9401,6 @@ class PartDirectiveImpl extends UriBasedDirectiveImpl implements PartDirective {
 
   @override
   Token get firstTokenAfterCommentAndMetadata => partKeyword;
-
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => partKeyword;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  CompilationUnitElement? get uriElement {
-    final partElementUri = element2?.uri;
-    if (partElementUri is DirectiveUriWithUnit) {
-      return partElementUri.unit;
-    }
-    return null;
-  }
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -9229,10 +9460,6 @@ class PartOfDirectiveImpl extends DirectiveImpl implements PartOfDirective {
   @override
   Token get firstTokenAfterCommentAndMetadata => partKeyword;
 
-  @Deprecated('Use specific xyzToken instead')
-  @override
-  Token get keyword => partKeyword;
-
   @override
   LibraryIdentifierImpl? get libraryName => _libraryName;
 
@@ -9263,6 +9490,182 @@ class PartOfDirectiveImpl extends DirectiveImpl implements PartOfDirective {
     super.visitChildren(visitor);
     _libraryName?.accept(visitor);
     _uri?.accept(visitor);
+  }
+}
+
+/// A pattern assignment.
+///
+///    patternAssignment ::=
+///        [DartPattern] '=' [Expression]
+///
+/// When used as the condition in an `if`, the pattern is always a
+/// [PatternVariable] whose type is not `null`.
+@experimental
+class PatternAssignmentImpl extends AstNodeImpl
+    implements IfConditionImpl, PatternAssignment {
+  @override
+  final Token equals;
+
+  @override
+  final ExpressionImpl expression;
+
+  @override
+  final DartPatternImpl pattern;
+
+  PatternAssignmentImpl(
+      {required this.pattern, required this.equals, required this.expression}) {
+    _becomeParentOf(pattern);
+    _becomeParentOf(expression);
+  }
+
+  @override
+  Token get beginToken => pattern.beginToken;
+
+  @override
+  Token get endToken => expression.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('pattern', pattern)
+    ..addToken('equals', equals)
+    ..addNode('expression', expression);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitPatternAssignment(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    pattern.accept(visitor);
+    expression.accept(visitor);
+  }
+}
+
+/// A pattern assignment used as a statement.
+///
+///    patternAssignmentStatement ::=
+///        [PatternAssignment] ';'
+class PatternAssignmentStatementImpl extends StatementImpl
+    implements PatternAssignmentStatement {
+  @override
+  final PatternAssignmentImpl assignment;
+
+  @override
+  final Token semicolon;
+
+  PatternAssignmentStatementImpl(
+      {required this.assignment, required this.semicolon}) {
+    _becomeParentOf(assignment);
+  }
+
+  @override
+  Token get beginToken => assignment.beginToken;
+
+  @override
+  Token get endToken => semicolon;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('assignment', assignment)
+    ..addToken('semicolon', semicolon);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitPatternAssignmentStatement(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    assignment.accept(visitor);
+  }
+}
+
+/// A pattern variable declaration.
+///
+///    patternDeclaration ::=
+///        ( 'final' | 'var' ) [DartPattern] '=' [Expression]
+@experimental
+class PatternVariableDeclarationImpl extends AstNodeImpl
+    implements IfConditionImpl, PatternVariableDeclaration {
+  @override
+  final Token equals;
+
+  @override
+  final ExpressionImpl expression;
+
+  @override
+  final Token keyword;
+
+  @override
+  final DartPatternImpl pattern;
+
+  PatternVariableDeclarationImpl(
+      {required this.keyword,
+      required this.pattern,
+      required this.equals,
+      required this.expression}) {
+    _becomeParentOf(pattern);
+    _becomeParentOf(expression);
+  }
+
+  @override
+  Token get beginToken => keyword;
+
+  @override
+  Token get endToken => expression.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('keyword', keyword)
+    ..addNode('pattern', pattern)
+    ..addToken('equals', equals)
+    ..addNode('expression', expression);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitPatternVariableDeclaration(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    pattern.accept(visitor);
+    expression.accept(visitor);
+  }
+}
+
+/// A pattern variable declaration statement.
+///
+///    patternDeclarationStatement ::=
+///        [PatternVariableDeclaration] ';'
+@experimental
+class PatternVariableDeclarationStatementImpl extends StatementImpl
+    implements PatternVariableDeclarationStatement {
+  @override
+  final PatternVariableDeclarationImpl declaration;
+
+  @override
+  final Token semicolon;
+
+  PatternVariableDeclarationStatementImpl(
+      {required this.declaration, required this.semicolon}) {
+    _becomeParentOf(declaration);
+  }
+
+  @override
+  Token get beginToken => declaration.beginToken;
+
+  @override
+  Token get endToken => semicolon;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('declaration', declaration)
+    ..addToken('semicolon', semicolon);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitPatternVariableDeclarationStatement(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    declaration.accept(visitor);
   }
 }
 
@@ -9346,6 +9749,42 @@ class PostfixExpressionImpl extends ExpressionImpl
   @override
   bool _extendsNullShorting(Expression descendant) =>
       identical(descendant, operand);
+}
+
+/// A postfix (unary) pattern.
+///
+///    postfixPattern ::=
+///        [DartPattern] ('?' | '!')
+@experimental
+class PostfixPatternImpl extends DartPatternImpl implements PostfixPattern {
+  @override
+  final DartPatternImpl operand;
+
+  @override
+  final Token operator;
+
+  PostfixPatternImpl({required this.operand, required this.operator}) {
+    _becomeParentOf(operand);
+  }
+
+  @override
+  Token get beginToken => operand.beginToken;
+
+  @override
+  Token get endToken => operator;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('operand', operand)
+    ..addToken('operator', operator);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitPostfixPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    operand.accept(visitor);
+  }
 }
 
 /// An identifier that is prefixed or an access to an object property where the
@@ -9694,6 +10133,125 @@ class RecordLiteralImpl extends LiteralImpl implements RecordLiteral {
   }
 }
 
+/// A field in a record pattern.
+///
+///    recordPatternField ::=
+///        [RecordPatternFieldName]? [DartPattern]
+@experimental
+class RecordPatternFieldImpl extends AstNodeImpl implements RecordPatternField {
+  @override
+  final RecordPatternFieldNameImpl? fieldName;
+
+  @override
+  final DartPatternImpl pattern;
+
+  RecordPatternFieldImpl({required this.fieldName, required this.pattern}) {
+    _becomeParentOf(fieldName);
+    _becomeParentOf(pattern);
+  }
+
+  @override
+  Token get beginToken => fieldName?.beginToken ?? pattern.beginToken;
+
+  @override
+  Token get endToken => pattern.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('fieldName', fieldName)
+    ..addNode('pattern', pattern);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitRecordPatternField(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    fieldName?.accept(visitor);
+    pattern.accept(visitor);
+  }
+}
+
+/// A field name in a record pattern field.
+///
+///    recordPatternField ::=
+///        [Token] ':'
+@experimental
+class RecordPatternFieldNameImpl extends AstNodeImpl
+    implements RecordPatternFieldName {
+  @override
+  final Token colon;
+
+  @override
+  final Token? name;
+
+  RecordPatternFieldNameImpl({required this.name, required this.colon});
+
+  @override
+  Token get beginToken => name ?? colon;
+
+  @override
+  Token get endToken => colon;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('name', name)
+    ..addToken('colon', colon);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitRecordPatternFieldName(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    // There are no children to visit.
+  }
+}
+
+/// A record pattern.
+///
+///    recordPattern ::=
+///        '(' [RecordPatternField] (',' [RecordPatternField])* ')'
+@experimental
+class RecordPatternImpl extends DartPatternImpl implements RecordPattern {
+  final NodeListImpl<RecordPatternField> _fields = NodeListImpl._();
+
+  @override
+  final Token leftParenthesis;
+
+  @override
+  final Token rightParenthesis;
+
+  RecordPatternImpl(
+      {required this.leftParenthesis,
+      required List<RecordPatternField> fields,
+      required this.rightParenthesis}) {
+    _fields._initialize(this, fields);
+  }
+
+  @override
+  Token get beginToken => leftParenthesis;
+
+  @override
+  Token get endToken => rightParenthesis;
+
+  @override
+  NodeList<RecordPatternField> get fields => _fields;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('leftParenthesis', leftParenthesis)
+    ..addNodeList('fields', fields)
+    ..addToken('rightParenthesis', rightParenthesis);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitRecordPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    fields.accept(visitor);
+  }
+}
+
 abstract class RecordTypeAnnotationFieldImpl extends AstNodeImpl
     implements RecordTypeAnnotationField {
   @override
@@ -9937,6 +10495,43 @@ class RedirectingConstructorInvocationImpl extends ConstructorInitializerImpl
   void visitChildren(AstVisitor visitor) {
     _constructorName?.accept(visitor);
     _argumentList.accept(visitor);
+  }
+}
+
+/// A relational pattern.
+///
+///    relationalPattern ::=
+///        (equalityOperator | relationalOperator) [Expression]
+@experimental
+class RelationalPatternImpl extends DartPatternImpl
+    implements RelationalPattern {
+  @override
+  final ExpressionImpl operand;
+
+  @override
+  final Token operator;
+
+  RelationalPatternImpl({required this.operator, required this.operand}) {
+    _becomeParentOf(operand);
+  }
+
+  @override
+  Token get beginToken => operator;
+
+  @override
+  Token get endToken => operand.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('operator', operator)
+    ..addNode('operand', operand);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitRelationalPattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    operand.accept(visitor);
   }
 }
 
@@ -10212,7 +10807,10 @@ class ShowCombinatorImpl extends CombinatorImpl implements ShowCombinator {
   final NodeListImpl<SimpleIdentifier> _shownNames = NodeListImpl._();
 
   /// Initialize a newly created import show combinator.
-  ShowCombinatorImpl(super.keyword, List<SimpleIdentifier> shownNames) {
+  ShowCombinatorImpl({
+    required super.keyword,
+    required List<SimpleIdentifier> shownNames,
+  }) {
     _shownNames._initialize(this, shownNames);
   }
 
@@ -10365,8 +10963,6 @@ class SimpleFormalParameterImpl extends NormalFormalParameterImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _type?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    identifier?.accept(visitor);
   }
 }
 
@@ -10519,27 +11115,12 @@ class SimpleIdentifierImpl extends IdentifierImpl implements SimpleIdentifier {
         return false;
       }
     }
-    if (parent is CatchClauseParameterImpl && parent.nameNode == this) {
-      return false;
-    }
     if (parent is ConstructorFieldInitializer &&
         identical(parent.fieldName, target)) {
       return false;
     }
     if (parent is ForEachPartsWithIdentifier) {
       if (identical(parent.identifier, target)) {
-        return false;
-      }
-    }
-    if (parent is FieldFormalParameter) {
-      // ignore: deprecated_member_use_from_same_package
-      if (identical(parent.identifier, target)) {
-        return false;
-      }
-    }
-    if (parent is VariableDeclaration) {
-      // ignore: deprecated_member_use_from_same_package
-      if (identical(parent.name, target)) {
         return false;
       }
     }
@@ -11166,10 +11747,6 @@ class SuperFormalParameterImpl extends NormalFormalParameterImpl
     return question ?? _parameters?.endToken ?? name;
   }
 
-  @Deprecated('Use name instead')
-  @override
-  SimpleIdentifierImpl get identifier => super.identifier!;
-
   @override
   bool get isConst => keyword?.keyword == Keyword.CONST;
 
@@ -11221,8 +11798,6 @@ class SuperFormalParameterImpl extends NormalFormalParameterImpl
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
     _type?.accept(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    identifier.accept(visitor);
     _typeParameters?.accept(visitor);
     _parameters?.accept(visitor);
   }
@@ -11296,6 +11871,226 @@ class SwitchDefaultImpl extends SwitchMemberImpl implements SwitchDefault {
   }
 }
 
+/// A case in a switch expression.
+///
+///    switchExpressionCase ::=
+///        'case' [DartPattern] [SwitchGuard]? '=>' [Expression]
+@experimental
+class SwitchExpressionCaseImpl extends SwitchExpressionMemberImpl
+    implements SwitchExpressionCase {
+  @override
+  final SwitchGuardImpl? guard;
+
+  @override
+  final DartPatternImpl pattern;
+
+  SwitchExpressionCaseImpl(
+      {required super.keyword,
+      required this.pattern,
+      required this.guard,
+      required super.arrow,
+      required super.expression}) {
+    _becomeParentOf(guard);
+    _becomeParentOf(pattern);
+  }
+
+  @override
+  Token get beginToken => keyword;
+
+  @override
+  Token get endToken => expression.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('keyword', keyword)
+    ..addNode('pattern', pattern)
+    ..addNode('guard', guard)
+    ..addToken('arrow', arrow)
+    ..addNode('expression', expression);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitSwitchExpressionCase(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    pattern.accept(visitor);
+    guard?.accept(visitor);
+    expression.accept(visitor);
+  }
+}
+
+/// The default case in a switch statement.
+///
+///    switchDefault ::=
+///        'default' '=>' [Expression]
+@experimental
+class SwitchExpressionDefaultImpl extends SwitchExpressionMemberImpl
+    implements SwitchExpressionDefault {
+  SwitchExpressionDefaultImpl(
+      {required super.keyword,
+      required super.arrow,
+      required super.expression});
+
+  @override
+  Token get beginToken => keyword;
+
+  @override
+  Token get endToken => expression.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('keyword', keyword)
+    ..addToken('arrow', arrow)
+    ..addNode('expression', expression);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) =>
+      visitor.visitSwitchExpressionDefault(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    expression.accept(visitor);
+  }
+}
+
+/// A switch expression.
+///
+///    switchExpression ::=
+///        'switch' '(' [Expression] ')' '{' [SwitchExpressionCase]*
+///        [SwitchExpressionDefault]? '}'
+@experimental
+class SwitchExpressionImpl extends ExpressionImpl implements SwitchExpression {
+  @override
+  final ExpressionImpl expression;
+
+  @override
+  final Token leftBracket;
+
+  @override
+  final Token leftParenthesis;
+
+  final NodeListImpl<SwitchExpressionMember> _members = NodeListImpl._();
+
+  @override
+  final Token rightBracket;
+
+  @override
+  final Token rightParenthesis;
+
+  @override
+  final Token switchKeyword;
+
+  SwitchExpressionImpl(
+      {required this.switchKeyword,
+      required this.leftParenthesis,
+      required this.expression,
+      required this.rightParenthesis,
+      required this.leftBracket,
+      required List<SwitchExpressionMember> members,
+      required this.rightBracket}) {
+    _becomeParentOf(expression);
+    _members._initialize(this, members);
+  }
+
+  @override
+  Token get beginToken => switchKeyword;
+
+  @override
+  Token get endToken => rightBracket;
+
+  @override
+  NodeList<SwitchExpressionMember> get members => _members;
+
+  @override
+  Precedence get precedence => Precedence.primary;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('switchKeyword', switchKeyword)
+    ..addToken('leftParenthesis', leftParenthesis)
+    ..addNode('expression', expression)
+    ..addToken('rightParenthesis', rightParenthesis)
+    ..addToken('leftBracket', leftBracket)
+    ..addNodeList('members', members)
+    ..addToken('rightBracket', rightBracket);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitSwitchExpression(this);
+
+  @override
+  void resolveExpression(ResolverVisitor resolver, DartType? contextType) {
+    // TODO: implement resolveExpression
+    throw UnimplementedError();
+  }
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    expression.accept(visitor);
+    members.accept(visitor);
+  }
+}
+
+/// A member within a switch expression.
+///
+///    switchExpressionMember ::=
+///        [SwitchExpressionCase]
+///      | [SwitchExpressionDefault]
+@experimental
+abstract class SwitchExpressionMemberImpl extends AstNodeImpl
+    implements SwitchExpressionMember {
+  @override
+  final Token arrow;
+
+  @override
+  final ExpressionImpl expression;
+
+  @override
+  final Token keyword;
+
+  SwitchExpressionMemberImpl(
+      {required this.keyword, required this.arrow, required this.expression}) {
+    _becomeParentOf(expression);
+  }
+}
+
+/// A guard in a pattern-based `case` in a `switch` statement or `switch`
+/// expression.
+///
+///    switchCase ::=
+///        'when' [Expression]
+@experimental
+class SwitchGuardImpl extends AstNodeImpl implements SwitchGuard {
+  @override
+  final ExpressionImpl expression;
+
+  @override
+  final Token whenKeyword;
+
+  SwitchGuardImpl({required this.whenKeyword, required this.expression}) {
+    _becomeParentOf(expression);
+  }
+
+  @override
+  Token get beginToken => whenKeyword;
+
+  @override
+  Token get endToken => expression.endToken;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('whenKeyword', whenKeyword)
+    ..addNode('expression', expression);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitSwitchGuard(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    expression.accept(visitor);
+  }
+}
+
 /// An element within a switch statement.
 ///
 ///    switchMember ::=
@@ -11345,6 +12140,52 @@ abstract class SwitchMemberImpl extends AstNodeImpl implements SwitchMember {
 
   @override
   NodeListImpl<Statement> get statements => _statements;
+}
+
+/// A pattern-based case in a switch statement.
+///
+///    switchPatternCase ::=
+///        [Label]* 'case' [DartPattern] [SwitchGuard]? ':' [Statement]*
+@experimental
+class SwitchPatternCaseImpl extends SwitchMemberImpl
+    implements SwitchPatternCase {
+  @override
+  final SwitchGuardImpl? guard;
+
+  @override
+  final DartPatternImpl pattern;
+
+  SwitchPatternCaseImpl(
+      {required List<Label> labels,
+      required Token keyword,
+      required this.pattern,
+      required this.guard,
+      required Token colon,
+      required List<Statement> statements})
+      : super(labels, keyword, colon, statements) {
+    _becomeParentOf(pattern);
+    _becomeParentOf(guard);
+  }
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNodeList('labels', labels)
+    ..addToken('keyword', keyword)
+    ..addNode('pattern', pattern)
+    ..addNode('guard', guard)
+    ..addToken('colon', colon)
+    ..addNodeList('statements', statements);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitSwitchPatternCase(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    labels.accept(visitor);
+    pattern.accept(visitor);
+    guard?.accept(visitor);
+    statements.accept(visitor);
+  }
 }
 
 /// A switch statement.
@@ -11593,9 +12434,6 @@ class TopLevelVariableDeclarationImpl extends CompilationUnitMemberImpl
   }) : _variableList = variableList {
     _becomeParentOf(_variableList);
   }
-
-  @override
-  Element? get declaredElement => null;
 
   @override
   Element? get declaredElement2 => null;
@@ -11957,10 +12795,6 @@ class TypeParameterImpl extends DeclarationImpl implements TypeParameter {
     _bound = _becomeParentOf(type as TypeAnnotationImpl?);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  TypeParameterElement? get declaredElement => declaredElement2;
-
   @override
   Token get endToken {
     if (_bound == null) {
@@ -11971,10 +12805,6 @@ class TypeParameterImpl extends DeclarationImpl implements TypeParameter {
 
   @override
   Token get firstTokenAfterCommentAndMetadata => _name.beginToken;
-
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl get name => _name;
 
   set name(SimpleIdentifier identifier) {
     _name = _becomeParentOf(identifier as SimpleIdentifierImpl);
@@ -11995,8 +12825,6 @@ class TypeParameterImpl extends DeclarationImpl implements TypeParameter {
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _bound?.accept(visitor);
   }
 }
@@ -12058,14 +12886,6 @@ abstract class UriBasedDirectiveImpl extends DirectiveImpl
   /// The URI referenced by this directive.
   StringLiteralImpl _uri;
 
-  @Deprecated('Use element2.uri instead')
-  @override
-  String? uriContent;
-
-  @Deprecated('Use element2.uri instead')
-  @override
-  Source? uriSource;
-
   /// Initialize a newly create URI-based directive. Either or both of the
   /// [comment] and [metadata] can be `null` if the directive does not have the
   /// corresponding attribute.
@@ -12082,11 +12902,6 @@ abstract class UriBasedDirectiveImpl extends DirectiveImpl
 
   set uri(StringLiteral uri) {
     _uri = _becomeParentOf(uri as StringLiteralImpl);
-  }
-
-  @Deprecated('Use element2.uri instead')
-  UriValidationCode? validate() {
-    return validateUri(this is ImportDirective, uri, uriContent);
   }
 
   @override
@@ -12184,10 +12999,6 @@ class VariableDeclarationImpl extends DeclarationImpl
     _becomeParentOf(_initializer);
   }
 
-  @Deprecated('Use declaredElement2 instead')
-  @override
-  VariableElement? get declaredElement => declaredElement2;
-
   /// This overridden implementation of [documentationComment] looks in the
   /// grandparent node for Dartdoc comments if no documentation is specifically
   /// available on the node.
@@ -12239,13 +13050,6 @@ class VariableDeclarationImpl extends DeclarationImpl
     return parent is VariableDeclarationList && parent.isLate;
   }
 
-  @Deprecated('Use name2 instead')
-  @override
-  SimpleIdentifierImpl get name {
-    _name.staticElement = declaredElement;
-    return _name;
-  }
-
   set name(SimpleIdentifier identifier) {
     _name = _becomeParentOf(identifier as SimpleIdentifierImpl);
   }
@@ -12265,8 +13069,6 @@ class VariableDeclarationImpl extends DeclarationImpl
   @override
   void visitChildren(AstVisitor visitor) {
     super.visitChildren(visitor);
-    // ignore: deprecated_member_use_from_same_package
-    name.accept(visitor);
     _initializer?.accept(visitor);
   }
 }
@@ -12412,6 +13214,45 @@ class VariableDeclarationStatementImpl extends StatementImpl
   }
 }
 
+/// A variable pattern.
+///
+///    variablePattern ::=
+///        [TypeAnnotation]? [Identifier]
+@experimental
+class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
+  @override
+  VariableElement? declaredElement;
+
+  @override
+  final Token name;
+
+  @override
+  final TypeAnnotationImpl? type;
+
+  VariablePatternImpl({required this.name, required this.type}) {
+    _becomeParentOf(type);
+  }
+
+  @override
+  Token get beginToken => type?.beginToken ?? name;
+
+  @override
+  Token get endToken => name;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addNode('type', type)
+    ..addToken('name', name);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitVariablePattern(this);
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    type?.accept(visitor);
+  }
+}
+
 /// A while statement.
 ///
 ///    whileStatement ::=
@@ -12501,14 +13342,10 @@ class WithClauseImpl extends AstNodeImpl implements WithClause {
   Token get beginToken => withKeyword;
 
   @override
-  Token get endToken => _mixinTypes.endToken!;
+  Token get endToken => _mixinTypes.endToken ?? withKeyword;
 
   @override
   NodeListImpl<NamedType> get mixinTypes => _mixinTypes;
-
-  @Deprecated('Use mixinTypes instead')
-  @override
-  NodeListImpl<NamedType> get mixinTypes2 => _mixinTypes;
 
   @override
   // TODO(paulberry): add commas.

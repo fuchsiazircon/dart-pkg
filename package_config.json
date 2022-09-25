@@ -489,7 +489,7 @@
       "rootUri": "./retry/"
     },
     {
-      "languageVersion": "2.16",
+      "languageVersion": "2.17",
       "name": "shelf",
       "packageUri": "lib/",
       "rootUri": "./shelf/"
@@ -555,7 +555,7 @@
       "rootUri": "./stack_trace/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "stream_channel",
       "packageUri": "lib/",
       "rootUri": "./stream_channel/"

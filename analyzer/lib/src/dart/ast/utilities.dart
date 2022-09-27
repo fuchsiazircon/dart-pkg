@@ -230,9 +230,17 @@ class AstComparator implements AstVisitor<bool> {
   }
 
   @override
+  bool visitCaseClause(CaseClause node) {
+    var other = _other as CaseClause;
+    return isEqualTokens(node.caseKeyword, other.caseKeyword) &&
+        isEqualNodes(node.pattern, other.pattern) &&
+        isEqualNodes(node.whenClause, other.whenClause);
+  }
+
+  @override
   bool visitCastPattern(CastPattern node) {
     var other = _other as CastPattern;
-    return isEqualTokens(node.name, other.name) &&
+    return isEqualNodes(node.pattern, other.pattern) &&
         isEqualTokens(node.asToken, other.asToken) &&
         isEqualNodes(node.type, other.type);
   }
@@ -265,7 +273,7 @@ class AstComparator implements AstVisitor<bool> {
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.abstractKeyword, other.abstractKeyword) &&
         isEqualTokens(node.classKeyword, other.classKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualNodes(node.extendsClause, other.extendsClause) &&
         isEqualNodes(node.withClause, other.withClause) &&
@@ -282,7 +290,7 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.typedefKeyword, other.typedefKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualTokens(node.equals, other.equals) &&
         isEqualTokens(node.abstractKeyword, other.abstractKeyword) &&
@@ -338,6 +346,13 @@ class AstComparator implements AstVisitor<bool> {
   }
 
   @override
+  bool visitConstantPattern(ConstantPattern node) {
+    var other = _other as ConstantPattern;
+    return isEqualTokens(node.constKeyword, other.constKeyword) &&
+        isEqualNodes(node.expression, other.expression);
+  }
+
+  @override
   bool visitConstructorDeclaration(ConstructorDeclaration node) {
     ConstructorDeclaration other = _other as ConstructorDeclaration;
     return isEqualNodes(
@@ -348,7 +363,7 @@ class AstComparator implements AstVisitor<bool> {
         isEqualTokens(node.factoryKeyword, other.factoryKeyword) &&
         isEqualNodes(node.returnType, other.returnType) &&
         isEqualTokens(node.period, other.period) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.parameters, other.parameters) &&
         isEqualTokens(node.separator, other.separator) &&
         _isEqualNodeLists(node.initializers, other.initializers) &&
@@ -466,7 +481,7 @@ class AstComparator implements AstVisitor<bool> {
     return isEqualNodes(
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
-        isEqualTokens(node.name2, other.name2);
+        isEqualTokens(node.name, other.name);
   }
 
   @override
@@ -476,7 +491,7 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.enumKeyword, other.enumKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualTokens(node.leftBracket, other.leftBracket) &&
         _isEqualNodeLists(node.constants, other.constants) &&
         isEqualTokens(node.rightBracket, other.rightBracket);
@@ -503,12 +518,6 @@ class AstComparator implements AstVisitor<bool> {
   }
 
   @override
-  bool visitExpressionPattern(ExpressionPattern node) {
-    var other = _other as ExpressionPattern;
-    return isEqualNodes(node.expression, other.expression);
-  }
-
-  @override
   bool visitExpressionStatement(ExpressionStatement node) {
     ExpressionStatement other = _other as ExpressionStatement;
     return isEqualNodes(node.expression, other.expression) &&
@@ -529,7 +538,7 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.extensionKeyword, other.extensionKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualTokens(node.onKeyword, other.onKeyword) &&
         isEqualNodes(node.extendedType, other.extendedType) &&
@@ -678,7 +687,7 @@ class AstComparator implements AstVisitor<bool> {
         isEqualTokens(node.externalKeyword, other.externalKeyword) &&
         isEqualNodes(node.returnType, other.returnType) &&
         isEqualTokens(node.propertyKeyword, other.propertyKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.functionExpression, other.functionExpression);
   }
 
@@ -717,7 +726,7 @@ class AstComparator implements AstVisitor<bool> {
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.typedefKeyword, other.typedefKeyword) &&
         isEqualNodes(node.returnType, other.returnType) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualNodes(node.parameters, other.parameters) &&
         isEqualTokens(node.semicolon, other.semicolon);
@@ -751,7 +760,7 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.typedefKeyword, other.typedefKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualTokens(node.equals, other.equals) &&
         isEqualNodes(node.type, other.type);
@@ -906,7 +915,7 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.libraryKeyword, other.libraryKeyword) &&
-        isEqualNodes(node.name, other.name) &&
+        isEqualNodes(node.name2, other.name2) &&
         isEqualTokens(node.semicolon, other.semicolon);
   }
 
@@ -971,7 +980,7 @@ class AstComparator implements AstVisitor<bool> {
         isEqualNodes(node.returnType, other.returnType) &&
         isEqualTokens(node.propertyKeyword, other.propertyKeyword) &&
         isEqualTokens(node.operatorKeyword, other.operatorKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.parameters, other.parameters) &&
         isEqualNodes(node.body, other.body);
   }
@@ -992,7 +1001,7 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.mixinKeyword, other.mixinKeyword) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualNodes(node.typeParameters, other.typeParameters) &&
         isEqualNodes(node.onClause, other.onClause) &&
         isEqualNodes(node.implementsClause, other.implementsClause) &&
@@ -1388,7 +1397,7 @@ class AstComparator implements AstVisitor<bool> {
     var other = _other as SwitchExpressionCase;
     return isEqualTokens(node.keyword, other.keyword) &&
         isEqualNodes(node.pattern, other.pattern) &&
-        isEqualNodes(node.guard, other.guard) &&
+        isEqualNodes(node.whenClause, other.whenClause) &&
         isEqualTokens(node.arrow, other.arrow) &&
         isEqualNodes(node.expression, other.expression);
   }
@@ -1402,19 +1411,12 @@ class AstComparator implements AstVisitor<bool> {
   }
 
   @override
-  bool visitSwitchGuard(SwitchGuard node) {
-    var other = _other as SwitchGuard;
-    return isEqualTokens(node.whenKeyword, other.whenKeyword) &&
-        isEqualNodes(node.expression, other.expression);
-  }
-
-  @override
   bool visitSwitchPatternCase(SwitchPatternCase node) {
     var other = _other as SwitchPatternCase;
     return _isEqualNodeLists(node.labels, other.labels) &&
         isEqualTokens(node.keyword, other.keyword) &&
         isEqualNodes(node.pattern, other.pattern) &&
-        isEqualNodes(node.guard, other.guard) &&
+        isEqualNodes(node.whenClause, other.whenClause) &&
         isEqualTokens(node.colon, other.colon) &&
         _isEqualNodeLists(node.statements, other.statements);
   }
@@ -1494,7 +1496,7 @@ class AstComparator implements AstVisitor<bool> {
     return isEqualNodes(
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualTokens((node as TypeParameterImpl).varianceKeyword,
             (other as TypeParameterImpl).varianceKeyword) &&
         isEqualTokens(node.extendsKeyword, other.extendsKeyword) &&
@@ -1515,7 +1517,7 @@ class AstComparator implements AstVisitor<bool> {
     return isEqualNodes(
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
-        isEqualTokens(node.name2, other.name2) &&
+        isEqualTokens(node.name, other.name) &&
         isEqualTokens(node.equals, other.equals) &&
         isEqualNodes(node.initializer, other.initializer);
   }
@@ -1543,6 +1545,13 @@ class AstComparator implements AstVisitor<bool> {
     var other = _other as VariablePattern;
     return isEqualNodes(node.type, other.type) &&
         isEqualTokens(node.name, other.name);
+  }
+
+  @override
+  bool visitWhenClause(WhenClause node) {
+    var other = _other as WhenClause;
+    return isEqualTokens(node.whenKeyword, other.whenKeyword) &&
+        isEqualNodes(node.expression, other.expression);
   }
 
   @override
@@ -1867,7 +1876,7 @@ class NodeReplacer extends ThrowingAstVisitor<bool> {
 
   /// Initialize a newly created node locator to replace the [_oldNode] with the
   /// [_newNode].
-  NodeReplacer(this._oldNode, this._newNode);
+  NodeReplacer._(this._oldNode, this._newNode);
 
   @override
   bool visitAdjacentStrings(covariant AdjacentStringsImpl node) {
@@ -2771,7 +2780,7 @@ class NodeReplacer extends ThrowingAstVisitor<bool> {
 
   @override
   bool visitLibraryDirective(covariant LibraryDirectiveImpl node) {
-    if (identical(node.name, _oldNode)) {
+    if (identical(node.name2, _oldNode)) {
       node.name = _newNode as LibraryIdentifier;
       return true;
     }
@@ -2893,15 +2902,6 @@ class NodeReplacer extends ThrowingAstVisitor<bool> {
       return true;
     }
     return visitUriBasedDirective(node);
-  }
-
-  @override
-  bool visitNativeClause(covariant NativeClauseImpl node) {
-    if (identical(node.name, _oldNode)) {
-      node.name = _newNode as StringLiteral;
-      return true;
-    }
-    return visitNode(node);
   }
 
   @override
@@ -3393,7 +3393,7 @@ class NodeReplacer extends ThrowingAstVisitor<bool> {
     if (parent == null) {
       throw ArgumentError("The old node is not a child of another node");
     }
-    NodeReplacer replacer = NodeReplacer(oldNode, newNode);
+    NodeReplacer replacer = NodeReplacer._(oldNode, newNode);
     return parent.accept(replacer)!;
   }
 }
@@ -3529,7 +3529,7 @@ class ScopedNameFinder extends GeneralizingAstVisitor<void> {
 
   void _addVariables(NodeList<VariableDeclaration> variables) {
     for (VariableDeclaration variable in variables) {
-      _addToScope(variable.name2);
+      _addToScope(variable.name);
     }
   }
 
@@ -3545,7 +3545,7 @@ class ScopedNameFinder extends GeneralizingAstVisitor<void> {
         _addVariables(statement.variables.variables);
       } else if (statement is FunctionDeclarationStatement &&
           !_referenceIsWithinLocalFunction) {
-        _addToScope(statement.functionDeclaration.name2);
+        _addToScope(statement.functionDeclaration.name);
       }
     }
   }

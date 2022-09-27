@@ -148,8 +148,15 @@ class ToSourceVisitor implements AstVisitor<void> {
   }
 
   @override
+  void visitCaseClause(CaseClause node) {
+    sink.write('case ');
+    _visitNode(node.pattern);
+    _visitNode(node.whenClause, prefix: ' ');
+  }
+
+  @override
   void visitCastPattern(CastPattern node) {
-    sink.write(node.name.lexeme);
+    _visitNode(node.pattern);
     sink.write(' as ');
     _visitNode(node.type);
   }
@@ -183,7 +190,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     _visitToken(node.macroKeyword, suffix: ' ');
     _visitToken(node.augmentKeyword, suffix: ' ');
     sink.write('class ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     _visitNode(node.extendsClause, prefix: ' ');
     _visitNode(node.withClause, prefix: ' ');
@@ -200,7 +207,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     _visitToken(node.abstractKeyword, suffix: ' ');
     _visitToken(node.macroKeyword, suffix: ' ');
     sink.write('class ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     sink.write(' = ');
     _visitNode(node.superclass);
@@ -245,13 +252,19 @@ class ToSourceVisitor implements AstVisitor<void> {
   }
 
   @override
+  void visitConstantPattern(ConstantPattern node) {
+    _visitToken(node.constKeyword, suffix: ' ');
+    _visitNode(node.expression);
+  }
+
+  @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     _visitToken(node.externalKeyword, suffix: ' ');
     _visitToken(node.constKeyword, suffix: ' ');
     _visitToken(node.factoryKeyword, suffix: ' ');
     _visitNode(node.returnType);
-    _visitToken(node.name2, prefix: '.');
+    _visitToken(node.name, prefix: '.');
     _visitNode(node.parameters);
     _visitNodeList(node.initializers, prefix: ' : ', separator: ', ');
     _visitNode(node.redirectedConstructor, prefix: ' = ');
@@ -350,7 +363,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   @override
   void visitEnumConstantDeclaration(EnumConstantDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.arguments);
   }
 
@@ -358,7 +371,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitEnumDeclaration(EnumDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     sink.write('enum ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     _visitNode(node.withClause, prefix: ' ');
     _visitNode(node.implementsClause, prefix: ' ');
@@ -397,11 +410,6 @@ class ToSourceVisitor implements AstVisitor<void> {
   }
 
   @override
-  void visitExpressionPattern(ExpressionPattern node) {
-    _visitNode(node.expression);
-  }
-
-  @override
   void visitExpressionStatement(ExpressionStatement node) {
     _visitNode(node.expression);
     sink.write(';');
@@ -418,7 +426,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     _visitToken(node.extensionKeyword, suffix: ' ');
     _visitToken(node.typeKeyword, suffix: ' ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     sink.write(' ');
     _visitToken(node.onKeyword);
@@ -573,7 +581,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     _visitToken(node.externalKeyword, suffix: ' ');
     _visitNode(node.returnType, suffix: ' ');
     _visitToken(node.propertyKeyword, suffix: ' ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.functionExpression);
   }
 
@@ -607,7 +615,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     sink.write('typedef ');
     _visitNode(node.returnType, suffix: ' ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     _visitNode(node.parameters);
     sink.write(';');
@@ -642,7 +650,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitGenericTypeAlias(GenericTypeAlias node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     sink.write('typedef ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     sink.write(' = ');
     _visitNode(node.type);
@@ -665,6 +673,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitIfElement(IfElement node) {
     sink.write('if (');
     _visitNode(node.condition);
+    _visitNode(node.caseClause, prefix: ' ');
     sink.write(') ');
     _visitNode(node.thenElement);
     _visitNode(node.elseElement, prefix: ' else ');
@@ -674,6 +683,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitIfStatement(IfStatement node) {
     sink.write('if (');
     _visitNode(node.condition);
+    _visitNode(node.caseClause, prefix: ' ');
     sink.write(') ');
     _visitNode(node.thenStatement);
     _visitNode(node.elseStatement, prefix: ' else ');
@@ -783,7 +793,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitLibraryDirective(LibraryDirective node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     sink.write('library ');
-    _visitNode(node.name);
+    _visitNode(node.name2);
     sink.write(';');
   }
 
@@ -839,7 +849,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     _visitNode(node.returnType, suffix: ' ');
     _visitToken(node.propertyKeyword, suffix: ' ');
     _visitToken(node.operatorKeyword, suffix: ' ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     if (!node.isGetter) {
       _visitNode(node.typeParameters);
       _visitNode(node.parameters);
@@ -860,7 +870,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitMixinDeclaration(MixinDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     sink.write('mixin ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.typeParameters);
     _visitNode(node.onClause, prefix: ' ');
     _visitNode(node.implementsClause, prefix: ' ');
@@ -1230,7 +1240,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitSwitchExpressionCase(SwitchExpressionCase node) {
     sink.write('case ');
     _visitNode(node.pattern);
-    _visitNode(node.guard, prefix: ' ');
+    _visitNode(node.whenClause, prefix: ' ');
     sink.write(' => ');
     _visitNode(node.expression);
   }
@@ -1242,17 +1252,11 @@ class ToSourceVisitor implements AstVisitor<void> {
   }
 
   @override
-  void visitSwitchGuard(SwitchGuard node) {
-    sink.write('when ');
-    _visitNode(node.expression);
-  }
-
-  @override
   void visitSwitchPatternCase(SwitchPatternCase node) {
     _visitNodeList(node.labels, separator: ' ', suffix: ' ');
     sink.write('case ');
     _visitNode(node.pattern);
-    _visitNode(node.guard, prefix: ' ');
+    _visitNode(node.whenClause, prefix: ' ');
     sink.write(' : ');
     _visitNodeList(node.statements, separator: ' ');
   }
@@ -1324,7 +1328,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     if (varianceKeyword != null) {
       sink.write('${varianceKeyword.lexeme} ');
     }
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.bound, prefix: ' extends ');
   }
 
@@ -1338,7 +1342,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   @override
   void visitVariableDeclaration(VariableDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
-    _visitToken(node.name2);
+    _visitToken(node.name);
     _visitNode(node.initializer, prefix: ' = ');
   }
 
@@ -1359,9 +1363,16 @@ class ToSourceVisitor implements AstVisitor<void> {
 
   @override
   void visitVariablePattern(VariablePattern node) {
+    _visitToken(node.keyword, suffix: ' ');
     _visitNode(node.type, suffix: ' ');
     sink.write(' ');
     sink.write(node.name.lexeme);
+  }
+
+  @override
+  void visitWhenClause(WhenClause node) {
+    sink.write('when ');
+    _visitNode(node.expression);
   }
 
   @override

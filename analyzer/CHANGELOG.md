@@ -1,3 +1,7 @@
+## 5.1.0
+* Deprecated `AstNode.name2`, use `name` instead.
+* Deprecated `AstNode.declaredElement2`, use `declaredElement` instead.
+
 ## 5.0.0
 * Removed deprecated methods from AST.
 * Removed deprecated `DiagnosticMessage.message`.

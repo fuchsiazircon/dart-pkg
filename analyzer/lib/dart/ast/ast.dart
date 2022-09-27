@@ -383,6 +383,8 @@ abstract class AstVisitor<R> {
 
   R? visitCascadeExpression(CascadeExpression node);
 
+  R? visitCaseClause(CaseClause node);
+
   R? visitCastPattern(CastPattern node);
 
   R? visitCatchClause(CatchClause node);
@@ -402,6 +404,8 @@ abstract class AstVisitor<R> {
   R? visitConditionalExpression(ConditionalExpression node);
 
   R? visitConfiguration(Configuration node);
+
+  R? visitConstantPattern(ConstantPattern node);
 
   R? visitConstructorDeclaration(ConstructorDeclaration node);
 
@@ -438,8 +442,6 @@ abstract class AstVisitor<R> {
   R? visitExportDirective(ExportDirective node);
 
   R? visitExpressionFunctionBody(ExpressionFunctionBody node);
-
-  R? visitExpressionPattern(ExpressionPattern node);
 
   R? visitExpressionStatement(ExpressionStatement node);
 
@@ -644,8 +646,6 @@ abstract class AstVisitor<R> {
 
   R? visitSwitchExpressionDefault(SwitchExpressionDefault node);
 
-  R? visitSwitchGuard(SwitchGuard node);
-
   R? visitSwitchPatternCase(SwitchPatternCase node);
 
   R? visitSwitchStatement(SwitchStatement node);
@@ -675,6 +675,8 @@ abstract class AstVisitor<R> {
   R? visitVariableDeclarationStatement(VariableDeclarationStatement node);
 
   R? visitVariablePattern(VariablePattern node);
+
+  R? visitWhenClause(WhenClause node);
 
   R? visitWhileStatement(WhileStatement node);
 
@@ -858,10 +860,28 @@ abstract class CascadeExpression
   Expression get target;
 }
 
+/// The `case` clause that can optionally appear in an `if` statement.
+///
+///    caseClause ::=
+///        'case' [DartPattern] [WhenClause]?
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class CaseClause implements AstNode {
+  /// Return the token representing the 'case' keyword.
+  Token get caseKeyword;
+
+  /// Return the pattern controlling whether the statements will be executed.
+  DartPattern get pattern;
+
+  /// Return the clause controlling whether the statements will be executed.
+  WhenClause? get whenClause;
+}
+
 /// A cast pattern.
 ///
 ///    castPattern ::=
-///        identifier 'as' [TypeAnnotation]
+///        [DartPattern] 'as' [TypeAnnotation]
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
@@ -869,12 +889,8 @@ abstract class CastPattern implements DartPattern {
   /// The `as` token.
   Token get asToken;
 
-  /// Return the element associated with this declaration, or `null` if the AST
-  /// structure has not been resolved.
-  VariableElement? get declaredElement;
-
-  /// The name of the variable being declared.
-  Token get name;
+  /// The pattern whose matched value will be cast.
+  DartPattern get pattern;
 
   /// The type that the value being matched is cast to.
   TypeAnnotation get type;
@@ -951,6 +967,10 @@ abstract class ClassAugmentationDeclaration
   Token get augmentKeyword;
 
   @override
+  ClassAugmentationElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   ClassAugmentationElement? get declaredElement2;
 }
 
@@ -963,6 +983,10 @@ abstract class ClassAugmentationDeclaration
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class ClassDeclaration implements ClassOrAugmentationDeclaration {
+  @override
+  ClassElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   ClassElement? get declaredElement2;
 
@@ -1017,6 +1041,10 @@ abstract class ClassOrAugmentationDeclaration
   Token get classKeyword;
 
   @override
+  ClassOrAugmentationElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   ClassOrAugmentationElement? get declaredElement2;
 
   /// Returns the `extends` clause for this class, or `null` if the class
@@ -1061,6 +1089,10 @@ abstract class ClassTypeAlias implements TypeAlias {
   /// defining an abstract class.
   Token? get abstractKeyword;
 
+  @override
+  ClassElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   ClassElement? get declaredElement2;
 
@@ -1372,6 +1404,39 @@ abstract class Configuration implements AstNode {
   StringLiteral? get value;
 }
 
+/// A constant expression being used as a pattern.
+///
+/// The only expressions that can be validly used as a pattern are
+/// - `bool` literals
+/// - `double` literals
+/// - `int` literals
+/// - `null` literals
+/// - `String` literals
+/// - references to constant variables
+/// - constant constructor invocations
+/// - constant list literals
+/// - constant set or map literals
+/// - constant expressions wrapped in parentheses and preceeded by the `const`
+///   keyword
+///
+/// This node is also used to recover from cases where a different kind of
+/// expression is used as a pattern, so clients need to handle the case where
+/// the expression is not one of the valid alternatives.
+///
+///    constantPattern ::=
+///        'const'? [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class ConstantPattern implements DartPattern {
+  /// Return the `const` keyword, or `null` if the expression is not preceded by
+  /// the keyword `const`.
+  Token? get constKeyword;
+
+  /// Return the constant expression being used as a pattern.
+  Expression get expression;
+}
+
 /// A constructor declaration.
 ///
 ///    constructorDeclaration ::=
@@ -1402,6 +1467,10 @@ abstract class ConstructorDeclaration implements ClassMember {
   Token? get constKeyword;
 
   @override
+  ConstructorElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   ConstructorElement? get declaredElement2;
 
   /// Return the token for the 'external' keyword to the given [token].
@@ -1416,6 +1485,11 @@ abstract class ConstructorDeclaration implements ClassMember {
 
   /// Return the name of the constructor, or `null` if the constructor being
   /// declared is unnamed.
+  Token? get name;
+
+  /// Return the name of the constructor, or `null` if the constructor being
+  /// declared is unnamed.
+  @Deprecated('Use name instead')
   Token? get name2;
 
   /// Return the parameters associated with the constructor.
@@ -1567,7 +1641,7 @@ abstract class ContinueStatement implements Statement {
 ///
 ///    pattern ::=
 ///        [BinaryPattern]
-///      | [ConstantPattern]
+///      | [ExpressionPattern]
 ///      | [CastPattern]
 ///      | [ExtractorPattern]
 ///      | [ListPattern]
@@ -1575,7 +1649,8 @@ abstract class ContinueStatement implements Statement {
 ///      | [MapPattern]
 ///      | [RecordPattern]
 ///      | [RelationalPattern]
-///      | [UnaryPattern]
+///      | [ParenthesizedPattern]
+///      | [PostfixPattern]
 ///      | [VariablePattern]
 ///
 /// Clients may not extend, implement or mix-in this class.
@@ -1598,6 +1673,12 @@ abstract class Declaration implements AnnotatedNode {
   /// Return the element associated with this declaration, or `null` if either
   /// this node corresponds to a list of declarations or if the AST structure
   /// has not been resolved.
+  Element? get declaredElement;
+
+  /// Return the element associated with this declaration, or `null` if either
+  /// this node corresponds to a list of declarations or if the AST structure
+  /// has not been resolved.
+  @Deprecated('Use declaredElement instead')
   Element? get declaredElement2;
 }
 
@@ -1608,6 +1689,10 @@ abstract class Declaration implements AnnotatedNode {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class DeclaredIdentifier implements Declaration {
+  @override
+  LocalVariableElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   LocalVariableElement? get declaredElement2;
 
@@ -1790,6 +1875,10 @@ abstract class EnumConstantDeclaration implements Declaration {
   ConstructorElement? get constructorElement;
 
   /// Return the name of the constant.
+  Token get name;
+
+  /// Return the name of the constant.
+  @Deprecated('Use name instead')
   Token get name2;
 }
 
@@ -1805,6 +1894,10 @@ abstract class EnumDeclaration implements NamedCompilationUnitMember {
   /// Return the enumeration constants being declared.
   NodeList<EnumConstantDeclaration> get constants;
 
+  @override
+  EnumElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   EnumElement? get declaredElement2;
 
@@ -1860,7 +1953,7 @@ abstract class ExportDirective implements NamespaceDirective {
 ///      | [ThrowExpression]
 ///
 /// Clients may not extend, implement or mix-in this class.
-abstract class Expression implements CollectionElement, IfCondition {
+abstract class Expression implements CollectionElement {
   /// An expression _e_ is said to _occur in a constant context_,
   /// * if _e_ is an element of a constant list literal, or a key or value of an
   ///   entry of a constant map literal.
@@ -1931,30 +2024,6 @@ abstract class ExpressionFunctionBody implements FunctionBody {
   Token? get semicolon;
 }
 
-/// An expression being used as a pattern.
-///
-/// The only expressions that can be validly used as a pattern are
-/// - `bool` literals
-/// - `double` literals
-/// - `int` literals
-/// - `null` literals
-/// - `String` literals
-/// - references to constant variables.
-///
-/// This node is also used to recover from cases where a different kind of
-/// expression is used as a pattern, so clients need to handle the case where
-/// the expression is not one of the valid alternatives.
-///
-///    expressionPattern ::=
-///        [Expression]
-///
-/// Clients may not extend, implement or mix-in this class.
-@experimental
-abstract class ExpressionPattern implements DartPattern {
-  /// Return the expression being used as a pattern.
-  Expression get expression;
-}
-
 /// An expression used as a statement.
 ///
 ///    expressionStatement ::=
@@ -1995,6 +2064,10 @@ abstract class ExtendsClause implements AstNode {
 /// Clients may not extend, implement or mix-in this class.
 abstract class ExtensionDeclaration implements CompilationUnitMember {
   @override
+  ExtensionElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   ExtensionElement? get declaredElement2;
 
   /// Return the type that is being extended.
@@ -2015,6 +2088,11 @@ abstract class ExtensionDeclaration implements CompilationUnitMember {
 
   /// Return the name of the extension, or `null` if the extension does not have
   /// a name.
+  Token? get name;
+
+  /// Return the name of the extension, or `null` if the extension does not have
+  /// a name.
+  @Deprecated('Use name instead')
   Token? get name2;
 
   /// Return the token representing the 'on' keyword.
@@ -2562,7 +2640,10 @@ abstract class FunctionBody implements AstNode {
   bool isPotentiallyMutatedInScope(VariableElement variable);
 }
 
-/// A top-level function declaration.
+/// A function declaration.
+///
+/// Wrapped in a [FunctionDeclarationStatement] to represent a local function
+/// declaration, otherwise a top-level function declaration.
 ///
 ///    functionDeclaration ::=
 ///        'external' functionSignature
@@ -2573,6 +2654,10 @@ abstract class FunctionBody implements AstNode {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionDeclaration implements NamedCompilationUnitMember {
+  @override
+  ExecutableElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   ExecutableElement? get declaredElement2;
 
@@ -2692,6 +2777,10 @@ abstract class FunctionReference
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class FunctionTypeAlias implements TypeAlias {
+  @override
+  TypeAliasElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   TypeAliasElement? get declaredElement2;
 
@@ -2857,29 +2946,18 @@ abstract class Identifier implements Expression, CommentReferableExpression {
   static bool isPrivateName(String name) => name.isNotEmpty && name[0] == "_";
 }
 
-/// A condition in an `if` statement or `if` element.
-///
-///    ifCondition ::=
-///        [Expression]
-///      | [PatternVariableDeclaration]
-///      | [PatternAssignment]
-///
-/// Clients may not extend, implement or mix-in this class.
-@experimental
-abstract class IfCondition implements AstNode {}
-
 /// The basic structure of an if element.
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class IfElement implements CollectionElement {
-  /// Return the condition used to determine which of the statements is executed
-  /// next.
-  Expression get condition;
+  /// Return the `case` clause used to match a pattern against the [condition].
+  @experimental
+  CaseClause? get caseClause;
 
   /// Return the condition used to determine which of the statements is executed
   /// next.
-  @experimental
-  IfCondition get condition2;
+  // TODO(brianwilkerson) Deprecate this when the patterns feature is released.
+  Expression get condition;
 
   /// Return the statement that is executed if the condition evaluates to
   /// `false`, or `null` if there is no else statement.
@@ -2888,6 +2966,11 @@ abstract class IfElement implements CollectionElement {
   /// Return the token representing the 'else' keyword, or `null` if there is no
   /// else statement.
   Token? get elseKeyword;
+
+  /// Return the expression used to either determine which of the statements is
+  /// executed next or to compute the value to be matched against the pattern in
+  /// the `case` clause.
+  Expression get expression;
 
   /// Return the token representing the 'if' keyword.
   Token get ifKeyword;
@@ -2906,18 +2989,19 @@ abstract class IfElement implements CollectionElement {
 /// An if statement.
 ///
 ///    ifStatement ::=
-///        'if' '(' [Expression] ')' [Statement] ('else' [Statement])?
+///        'if' '(' [Expression] [CaseClause]? ')'[Statement]
+///        ('else' [Statement])?
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class IfStatement implements Statement {
-  /// Return the condition used to determine which of the statements is executed
-  /// next.
-  Expression get condition;
+  /// Return the `case` clause used to match a pattern against the [condition].
+  @experimental
+  CaseClause? get caseClause;
 
   /// Return the condition used to determine which of the statements is executed
   /// next.
-  @experimental
-  IfCondition get condition2;
+  // TODO(brianwilkerson) Deprecate this when the patterns feature is released.
+  Expression get condition;
 
   /// Return the token representing the 'else' keyword, or `null` if there is no
   /// else statement.
@@ -2926,6 +3010,11 @@ abstract class IfStatement implements Statement {
   /// Return the statement that is executed if the condition evaluates to
   /// `false`, or `null` if there is no else statement.
   Statement? get elseStatement;
+
+  /// Return the expression used to either determine which of the statements is
+  /// executed next or to compute the value matched against the pattern in the
+  /// `case` clause.
+  Expression get expression;
 
   /// Return the token representing the 'if' keyword.
   Token get ifKeyword;
@@ -3291,7 +3380,7 @@ abstract class LibraryAugmentationDirective implements UriBasedDirective {
 /// A library directive.
 ///
 ///    libraryDirective ::=
-///        [Annotation] 'library' [Identifier] ';'
+///        [Annotation] 'library' [LibraryIdentifier]? ';'
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class LibraryDirective implements Directive {
@@ -3299,7 +3388,11 @@ abstract class LibraryDirective implements Directive {
   Token get libraryKeyword;
 
   /// Return the name of the library being defined.
+  @Deprecated('Use name2')
   LibraryIdentifier get name;
+
+  /// Return the name of the library being defined.
+  LibraryIdentifier? get name2;
 
   /// Return the semicolon terminating the directive.
   Token get semicolon;
@@ -3455,6 +3548,10 @@ abstract class MethodDeclaration implements ClassMember {
   FunctionBody get body;
 
   @override
+  ExecutableElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   ExecutableElement? get declaredElement2;
 
   /// Return the token for the 'external' keyword, or `null` if the constructor
@@ -3481,6 +3578,10 @@ abstract class MethodDeclaration implements ClassMember {
   Token? get modifierKeyword;
 
   /// Return the name of the method.
+  Token get name;
+
+  /// Return the name of the method.
+  @Deprecated('Use name instead')
   Token get name2;
 
   /// Return the token representing the 'operator' keyword, or `null` if this
@@ -3578,6 +3679,10 @@ abstract class MixinAugmentationDeclaration
   Token get augmentKeyword;
 
   @override
+  MixinAugmentationElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   MixinAugmentationElement? get declaredElement2;
 }
 
@@ -3589,6 +3694,10 @@ abstract class MixinAugmentationDeclaration
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class MixinDeclaration implements MixinOrAugmentationDeclaration {
+  @override
+  MixinElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
   @override
   MixinElement? get declaredElement2;
 
@@ -3623,6 +3732,10 @@ abstract class MixinDeclaration implements MixinOrAugmentationDeclaration {
 abstract class MixinOrAugmentationDeclaration
     implements NamedCompilationUnitMember {
   @override
+  MixinOrAugmentationElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   MixinOrAugmentationElement? get declaredElement2;
 
   /// Returns the `implements` clause for the mixin, or `null` if the mixin
@@ -3655,6 +3768,10 @@ abstract class MixinOrAugmentationDeclaration
 /// Clients may not extend, implement or mix-in this class.
 abstract class NamedCompilationUnitMember implements CompilationUnitMember {
   /// Return the name of the member being declared.
+  Token get name;
+
+  /// Return the name of the member being declared.
+  @Deprecated('Use name instead')
   Token get name2;
 }
 
@@ -3765,6 +3882,10 @@ abstract class NodeList<E extends AstNode> implements List<E> {
   /// if the list is empty.
   Token? get endToken;
 
+  @Deprecated('NodeList cannot be resized')
+  @override
+  set length(int newLength);
+
   /// Return the node that is the parent of each of the elements in the list.
   AstNode get owner;
 
@@ -3775,6 +3896,26 @@ abstract class NodeList<E extends AstNode> implements List<E> {
 
   /// Use the given [visitor] to visit each of the nodes in this list.
   void accept(AstVisitor visitor);
+
+  @Deprecated('NodeList cannot be resized')
+  @override
+  void add(E element);
+
+  @Deprecated('NodeList cannot be resized')
+  @override
+  void addAll(Iterable<E> iterable);
+
+  @Deprecated('NodeList cannot be resized')
+  @override
+  void clear();
+
+  @Deprecated('NodeList cannot be resized')
+  @override
+  void insert(int index, E element);
+
+  @Deprecated('NodeList cannot be resized')
+  @override
+  E removeAt(int index);
 }
 
 /// A formal parameter that is required (is not optional).
@@ -3922,12 +4063,9 @@ abstract class PartOfDirective implements Directive {
 ///    patternAssignment ::=
 ///        [DartPattern] '=' [Expression]
 ///
-/// When used as the condition in an `if`, the pattern is always a
-/// [PatternVariable] whose type is not `null`.
-///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
-abstract class PatternAssignment implements IfCondition {
+abstract class PatternAssignment implements Expression {
   /// Return the equal sign separating the pattern from the expression.
   Token get equals;
 
@@ -3959,7 +4097,7 @@ abstract class PatternAssignmentStatement implements Statement {
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
-abstract class PatternVariableDeclaration implements IfCondition {
+abstract class PatternVariableDeclaration implements AstNode {
   /// Return the equal sign separating the pattern from the expression.
   Token get equals;
 
@@ -4174,7 +4312,7 @@ abstract class RecordPatternField implements AstNode {
 /// A field name in a record pattern field.
 ///
 ///    recordPatternField ::=
-///        [Token] ':'
+///        [Token]? ':'
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
@@ -4794,14 +4932,21 @@ abstract class SwitchExpression implements Expression {
 /// A case in a switch expression.
 ///
 ///    switchExpressionCase ::=
-///        'case' [DartPattern] [SwitchGuard]? '=>' [Expression]
+///        'case' [DartPattern] [WhenClause]? '=>' [Expression]
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
-abstract class SwitchExpressionCase
-    implements SwitchExpressionMember, SwitchSelector {}
+abstract class SwitchExpressionCase implements SwitchExpressionMember {
+  /// Return the refutable pattern that must match for the [expression] to be executed.
+  DartPattern get pattern;
 
-/// The default case in a switch statement.
+  /// Return the clause containing the condition that is evaluated when the
+  /// [pattern] matches, that must evaluate to `true` in order for the
+  /// [expression] to be executed.
+  WhenClause? get whenClause;
+}
+
+/// The default case in a switch expression.
 ///
 ///    switchDefault ::=
 ///        'default' '=>' [Expression]
@@ -4833,27 +4978,20 @@ abstract class SwitchExpressionMember implements AstNode {
   Token get keyword;
 }
 
-/// A guard in a pattern-based `case` in a `switch` statement or `switch`
-/// expression.
-///
-///    switchCase ::=
-///        'when' [Expression]
-///
-/// Clients may not extend, implement or mix-in this class.
-@experimental
-abstract class SwitchGuard implements AstNode {
-  /// Return the expression controlling whether the statements will be executed.
-  Expression get expression;
-
-  /// Return the `when` keyword.
-  Token get whenKeyword;
-}
-
 /// An element within a switch statement.
 ///
 ///    switchMember ::=
-///        switchCase
-///      | switchDefault
+///        [SwitchCase]
+///      | [SwitchDefault]
+///      | [SwitchPatternCase]
+///
+/// The class [SwitchPatternCase] exists only to support the 'patterns' feature.
+///
+/// Note that when the patterns feature is enabled by default, the class
+/// [SwitchPatternCase] might replace [SwitchCase] entirely. If we do that, then
+/// legacy code (code opted into a version prior to the release of patterns)
+/// will likely wrap the expression in a [ConstantPattern] with synthetic
+/// tokens.
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class SwitchMember implements AstNode {
@@ -4875,26 +5013,16 @@ abstract class SwitchMember implements AstNode {
 /// A pattern-based case in a switch statement.
 ///
 ///    switchPatternCase ::=
-///        [Label]* 'case' [DartPattern] [SwitchGuard]? ':' [Statement]*
+///        [Label]* 'case' [DartPattern] [WhenClause]? ':' [Statement]*
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
-abstract class SwitchPatternCase implements SwitchMember, SwitchSelector {}
-
-/// The portion of a [SwitchPatternCase] and [SwitchExpressionCase] that is used
-/// to select the member.
-///
-///    switchCase ::=
-///        [DartPattern] [SwitchGuard]?
-///
-/// Clients may not extend, implement or mix-in this class.
-@experimental
-abstract class SwitchSelector implements AstNode {
-  /// Return the expression controlling whether the statements will be executed.
-  SwitchGuard? get guard;
-
+abstract class SwitchPatternCase implements SwitchMember {
   /// Return the pattern controlling whether the statements will be executed.
   DartPattern get pattern;
+
+  /// Return the clause controlling whether the statements will be executed.
+  WhenClause? get whenClause;
 }
 
 /// A switch statement.
@@ -5123,6 +5251,10 @@ abstract class TypeParameter implements Declaration {
   TypeAnnotation? get bound;
 
   @override
+  TypeParameterElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   TypeParameterElement? get declaredElement2;
 
   /// Return the token representing the 'extends' keyword, or `null` if there is
@@ -5130,6 +5262,10 @@ abstract class TypeParameter implements Declaration {
   Token? get extendsKeyword;
 
   /// Return the name of the type parameter.
+  Token get name;
+
+  /// Return the name of the type parameter.
+  @Deprecated('Use name instead')
   Token get name2;
 }
 
@@ -5179,6 +5315,10 @@ abstract class UriBasedDirective implements Directive {
 // extend [Declaration].
 abstract class VariableDeclaration implements Declaration {
   @override
+  VariableElement? get declaredElement;
+
+  @Deprecated('Use declaredElement instead')
+  @override
   VariableElement? get declaredElement2;
 
   /// Return the equal sign separating the variable name from the initial value,
@@ -5202,6 +5342,10 @@ abstract class VariableDeclaration implements Declaration {
   bool get isLate;
 
   /// Return the name of the variable being declared.
+  Token get name;
+
+  /// Return the name of the variable being declared.
+  @Deprecated('Use name instead')
   Token get name2;
 }
 
@@ -5268,7 +5412,7 @@ abstract class VariableDeclarationStatement implements Statement {
 /// A variable pattern.
 ///
 ///    variablePattern ::=
-///        [TypeAnnotation]? [Identifier]
+///        ( 'var' | 'final' | [TypeAnnotation])? [Identifier]
 ///
 /// Clients may not extend, implement or mix-in this class.
 @experimental
@@ -5278,12 +5422,33 @@ abstract class VariablePattern implements DartPattern {
   /// structure has not been resolved.
   VariableElement? get declaredElement;
 
+  /// The 'var' or 'final' keyword used when there is no [type], or `null` if a
+  /// type is given.
+  Token? get keyword;
+
   /// The name of the variable being bound.
   Token get name;
 
   /// The type that the variable is required to match, or `null` if any type is
   /// matched.
   TypeAnnotation? get type;
+}
+
+/// A guard in a pattern-based `case` in a `switch` statement, `switch`
+/// expression, `if` statement, or `if` element.
+///
+///    switchCase ::=
+///        'when' [Expression]
+///
+/// Clients may not extend, implement or mix-in this class.
+@experimental
+abstract class WhenClause implements AstNode {
+  /// Return the condition that is evaluated when the [pattern] matches, that
+  /// must evaluate to `true` in order for the [expression] to be executed.
+  Expression get expression;
+
+  /// Return the `when` keyword.
+  Token get whenKeyword;
 }
 
 /// A while statement.

@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'type_analyzer.dart';
-import 'variable_bindings.dart';
 
 /// Container for the result of running type analysis on an expression.
 ///
@@ -105,44 +104,6 @@ class MatchContext<Node extends Object, Expression extends Node> {
           isLate: isLate,
           switchScrutinee: _switchScrutinee,
           topPattern: topPattern);
-}
-
-/// Data structure returned by the [TypeAnalyzer] `analyze` methods for
-/// patterns.
-abstract class PatternDispatchResult<Node extends Object,
-    Expression extends Node, Variable extends Object, Type extends Object> {
-  /// The AST node for this pattern.
-  Node get node;
-
-  /// The type schema for this pattern.
-  Type get typeSchema;
-
-  /// Called by the [TypeAnalyzer] when an attempt is made to match this
-  /// pattern.
-  ///
-  /// [matchedType] is the type of the thing being matched (for a variable
-  /// declaration, this is the type of the initializer or substructure thereof;
-  /// for a switch statement this is the type of the scrutinee or substructure
-  /// thereof).
-  ///
-  /// [bindings] is a data structure keeping track of the variable patterns seen
-  /// so far and their type information.
-  ///
-  /// [isFinal] and [isLate] only apply to variable patterns, and indicate
-  /// whether the variable in question should be late and/or final.
-  ///
-  /// [initializer] is only present if [node] is the principal pattern of a
-  /// variable declaration; it is the variable declaration's initializer
-  /// expression.  This is used by flow analysis to track when the truth or
-  /// falsity of a boolean variable causes other variables to be promoted.
-  ///
-  /// If the match is happening in an irrefutable context, [irrefutableContext]
-  /// should be the containing AST node that establishes the context as
-  /// irrefutable.  Otherwise it should be `null`.
-  ///
-  /// Stack effect (see [TypeAnalyzer] for explanation): pushes (Pattern).
-  void match(Type matchedType, VariableBindings<Node, Variable, Type> bindings,
-      MatchContext<Node, Expression> context);
 }
 
 /// Container for the result of running type analysis on an expression that does

@@ -58,7 +58,7 @@ class AstFactoryImpl {
           TypeAnnotation? type,
           required Token thisKeyword,
           required Token period,
-          required SimpleIdentifier identifier,
+          required Token name,
           TypeParameterList? typeParameters,
           FormalParameterList? parameters,
           Token? question}) =>
@@ -71,7 +71,7 @@ class AstFactoryImpl {
           type as TypeAnnotationImpl?,
           thisKeyword,
           period,
-          identifier as SimpleIdentifierImpl,
+          name,
           typeParameters as TypeParameterListImpl?,
           parameters as FormalParameterListImpl?,
           question);
@@ -91,7 +91,7 @@ class AstFactoryImpl {
           Token? covariantKeyword,
           Token? requiredKeyword,
           TypeAnnotation? returnType,
-          required SimpleIdentifier identifier,
+          required Token name,
           TypeParameterList? typeParameters,
           required FormalParameterList parameters,
           Token? question}) =>
@@ -101,44 +101,10 @@ class AstFactoryImpl {
           covariantKeyword,
           requiredKeyword,
           returnType as TypeAnnotationImpl?,
-          identifier as SimpleIdentifierImpl,
+          name,
           typeParameters as TypeParameterListImpl?,
           parameters as FormalParameterListImpl,
           question);
-
-  IfElementImpl ifElement(
-          {required Token ifKeyword,
-          required Token leftParenthesis,
-          required Expression condition,
-          required Token rightParenthesis,
-          required CollectionElement thenElement,
-          Token? elseKeyword,
-          CollectionElement? elseElement}) =>
-      IfElementImpl(
-          ifKeyword,
-          leftParenthesis,
-          condition as ExpressionImpl,
-          rightParenthesis,
-          thenElement as CollectionElementImpl,
-          elseKeyword,
-          elseElement as CollectionElementImpl?);
-
-  IfStatementImpl ifStatement(
-          Token ifKeyword,
-          Token leftParenthesis,
-          Expression condition,
-          Token rightParenthesis,
-          Statement thenStatement,
-          Token? elseKeyword,
-          Statement? elseStatement) =>
-      IfStatementImpl(
-          ifKeyword,
-          leftParenthesis,
-          condition as ExpressionImpl,
-          rightParenthesis,
-          thenStatement as StatementImpl,
-          elseKeyword,
-          elseStatement as StatementImpl?);
 
   ImplicitCallReferenceImpl implicitCallReference({
     required Expression expression,
@@ -217,9 +183,6 @@ class AstFactoryImpl {
         rightBracket);
   }
 
-  NativeClauseImpl nativeClause(Token nativeKeyword, StringLiteral? name) =>
-      NativeClauseImpl(nativeKeyword, name as StringLiteralImpl?);
-
   NativeFunctionBodyImpl nativeFunctionBody(
           Token nativeKeyword, StringLiteral? stringLiteral, Token semicolon) =>
       NativeFunctionBodyImpl(
@@ -227,12 +190,6 @@ class AstFactoryImpl {
 
   NodeListImpl<E> nodeList<E extends AstNode>(AstNode owner) =>
       NodeListImpl<E>(owner as AstNodeImpl);
-
-  NullLiteralImpl nullLiteral(Token literal) => NullLiteralImpl(literal);
-
-  OnClauseImpl onClause(
-          Token onKeyword, List<NamedType> superclassConstraints) =>
-      OnClauseImpl(onKeyword, superclassConstraints);
 
   ParenthesizedExpressionImpl parenthesizedExpression(Token leftParenthesis,
           Expression expression, Token rightParenthesis) =>
@@ -301,7 +258,7 @@ class AstFactoryImpl {
           Token? requiredKeyword,
           Token? keyword,
           TypeAnnotation? type,
-          required SimpleIdentifier? identifier}) =>
+          required Token? name}) =>
       SimpleFormalParameterImpl(
           comment as CommentImpl?,
           metadata,
@@ -309,7 +266,7 @@ class AstFactoryImpl {
           requiredKeyword,
           keyword,
           type as TypeAnnotationImpl?,
-          identifier as SimpleIdentifierImpl?);
+          name);
 
   SimpleIdentifierImpl simpleIdentifier(Token token,
       {bool isDeclaration = false}) {
@@ -353,7 +310,7 @@ class AstFactoryImpl {
           TypeAnnotation? type,
           required Token superKeyword,
           required Token period,
-          required SimpleIdentifier identifier,
+          required Token name,
           TypeParameterList? typeParameters,
           FormalParameterList? parameters,
           Token? question}) =>
@@ -366,7 +323,7 @@ class AstFactoryImpl {
           type as TypeAnnotationImpl?,
           superKeyword,
           period,
-          identifier as SimpleIdentifierImpl,
+          name,
           typeParameters as TypeParameterListImpl?,
           parameters as FormalParameterListImpl?,
           question);

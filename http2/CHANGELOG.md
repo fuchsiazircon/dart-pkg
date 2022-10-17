@@ -1,3 +1,8 @@
+## 2.0.1
+
+- Simplify the implementation of `MultiProtocolHttpServer.close`.
+- Require Dart `2.15.0`.
+
 ## 2.0.0
 
 * Migrate to null safety.

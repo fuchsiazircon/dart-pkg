@@ -1098,6 +1098,10 @@ class DrawableGroup implements DrawableStyleable, DrawableParent {
 
     if (style?.clipPath?.isNotEmpty == true) {
       for (Path clipPath in style!.clipPath!) {
+        if (transform != null) {
+          clipPath = clipPath.transform(transform!);
+        }
+
         canvas.save();
         canvas.clipPath(clipPath);
         if (children!.length > 1) {
@@ -1201,11 +1205,11 @@ class DrawableRasterImage implements DrawableStyleable {
         halfDesiredSize.height - scaledHalfImageSize.height,
       );
       canvas.save();
-      canvas.translate(offset.dx + shift.dx, offset.dy + shift.dy);
-      canvas.scale(scale, scale);
       if (transform != null) {
         canvas.transform(transform!);
       }
+      canvas.translate(offset.dx + shift.dx, offset.dy + shift.dy);
+      canvas.scale(scale, scale);
     }
     canvas.drawImage(image, Offset.zero, Paint());
     if (scale != 1.0 || offset != Offset.zero || transform != null) {
@@ -1293,7 +1297,10 @@ class DrawableShape implements DrawableStyleable {
         canvas.drawPath(path, style.fill!.toFlutterPaint());
       }
 
-      if (style.stroke?.color != null) {
+      if (style.stroke?.color != null &&
+          (style.stroke!.strokeWidth == null ||
+              (style.stroke!.strokeWidth != null &&
+                  style.stroke!.strokeWidth! > 0))) {
         assert(style.stroke!.style == PaintingStyle.stroke);
         if (style.dashArray != null &&
             !identical(style.dashArray, DrawableStyle.emptyDashArray)) {

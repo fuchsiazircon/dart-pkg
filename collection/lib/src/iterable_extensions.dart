@@ -7,6 +7,7 @@ import 'dart:math' show Random;
 import 'package:collection/src/utils.dart';
 
 import 'algorithms.dart';
+import 'functions.dart' as functions;
 
 /// Extensions that apply to all iterables.
 ///
@@ -353,6 +354,23 @@ extension IterableExtension<T> on Iterable<T> {
     return null;
   }
 
+  /// The [index]th element, or `null` if there is no such element.
+  ///
+  /// Returns the element at position [index] of this iterable,
+  /// just like [elementAt], if this iterable has such an element.
+  /// If this iterable does not have enough elements to have one with the given
+  /// [index], the `null` value is returned, unlike [elementAt] which throws
+  /// instead.
+  ///
+  /// The [index] must not be negative.
+  T? elementAtOrNull(int index) => skip(index).firstOrNull;
+
+  /// Associates the elements in [this] by the value returned by [key].
+  ///
+  /// Returns a map from keys computed by [key] to the last value for which [key]
+  /// returns that key.
+  Map<K, T> lastBy<K>(K Function(T) key) => functions.lastBy(this, key);
+
   /// Groups elements by [keyOf] then folds the elements in each group.
   ///
   /// A key is found for each element using [keyOf].
@@ -592,6 +610,8 @@ extension IterableNullableExtension<T extends Object> on Iterable<T?> {
 /// since doubles require special handling of [double.nan].
 extension IterableNumberExtension on Iterable<num> {
   /// A minimal element of the iterable, or `null` it the iterable is empty.
+  ///
+  /// If any element is [NaN](double.nan), the result is NaN.
   num? get minOrNull {
     var iterator = this.iterator;
     if (iterator.moveNext()) {
@@ -615,10 +635,14 @@ extension IterableNumberExtension on Iterable<num> {
 
   /// A minimal element of the iterable.
   ///
+  /// If any element is [NaN](double.nan), the result is NaN.
+  ///
   /// The iterable must not be empty.
   num get min => minOrNull ?? (throw StateError('No element'));
 
   /// A maximal element of the iterable, or `null` if the iterable is empty.
+  ///
+  /// If any element is [NaN](double.nan), the result is NaN.
   num? get maxOrNull {
     var iterator = this.iterator;
     if (iterator.moveNext()) {
@@ -641,6 +665,8 @@ extension IterableNumberExtension on Iterable<num> {
   }
 
   /// A maximal element of the iterable.
+  ///
+  /// If any element is [NaN](double.nan), the result is NaN.
   ///
   /// The iterable must not be empty.
   num get max => maxOrNull ?? (throw StateError('No element'));
@@ -765,6 +791,8 @@ extension IterableIntegerExtension on Iterable<int> {
 /// [IterableComparableExtension] since doubles are only `Comparable<num>`.
 extension IterableDoubleExtension on Iterable<double> {
   /// A minimal element of the iterable, or `null` it the iterable is empty.
+  ///
+  /// If any element is [NaN](double.nan), the result is NaN.
   double? get minOrNull {
     var iterator = this.iterator;
     if (iterator.moveNext()) {
@@ -788,10 +816,14 @@ extension IterableDoubleExtension on Iterable<double> {
 
   /// A minimal element of the iterable.
   ///
+  /// If any element is [NaN](double.nan), the result is NaN.
+  ///
   /// The iterable must not be empty.
   double get min => minOrNull ?? (throw StateError('No element'));
 
   /// A maximal element of the iterable, or `null` if the iterable is empty.
+  ///
+  /// If any element is [NaN](double.nan), the result is NaN.
   double? get maxOrNull {
     var iterator = this.iterator;
     if (iterator.moveNext()) {
@@ -814,6 +846,8 @@ extension IterableDoubleExtension on Iterable<double> {
   }
 
   /// A maximal element of the iterable.
+  ///
+  /// If any element is [NaN](double.nan), the result is NaN.
   ///
   /// The iterable must not be empty.
   double get max => maxOrNull ?? (throw StateError('No element'));

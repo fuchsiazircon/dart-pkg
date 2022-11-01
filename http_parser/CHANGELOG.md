@@ -1,3 +1,7 @@
+## 4.0.2
+
+* Remove `package:charcode` from dev_dependencies.
+
 ## 4.0.1
 
 * Remove dependency on `package:charcode`.

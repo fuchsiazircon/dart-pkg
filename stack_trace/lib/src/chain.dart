@@ -21,14 +21,14 @@ final _specKey = Object();
 /// A chain of stack traces.
 ///
 /// A stack chain is a collection of one or more stack traces that collectively
-/// represent the path from [main] through nested function calls to a particular
+/// represent the path from `main` through nested function calls to a particular
 /// code location, usually where an error was thrown. Multiple stack traces are
 /// necessary when using asynchronous functions, since the program's stack is
 /// reset before each asynchronous callback is run.
 ///
 /// Stack chains can be automatically tracked using [Chain.capture]. This sets
 /// up a new [Zone] in which the current stack chain is tracked and can be
-/// accessed using [new Chain.current]. Any errors that would be top-leveled in
+/// accessed using [Chain.current]. Any errors that would be top-leveled in
 /// the zone can be handled, along with their associated chains, with the
 /// `onError` callback. For example:
 ///
@@ -54,8 +54,8 @@ class Chain implements StackTrace {
   /// stack chain is tracked and automatically associated with (most) errors.
   ///
   /// If [when] is `false`, this does not track stack chains. Instead, it's
-  /// identical to [runZoned], except that it wraps any errors in [new
-  /// Chain.forTrace]—which will only wrap the trace unless there's a different
+  /// identical to [runZoned], except that it wraps any errors in
+  /// [Chain.forTrace]—which will only wrap the trace unless there's a different
   /// [Chain.capture] active. This makes it easy for the caller to only capture
   /// stack chains in debug mode or during development.
   ///
@@ -72,20 +72,23 @@ class Chain implements StackTrace {
   ///  If [errorZone] is `false`, [onError] must be `null`.
   ///
   /// If [callback] returns a value, it will be returned by [capture] as well.
+  ///
+  /// [zoneValues] is added to the [runZoned] calls.
   static T capture<T>(T Function() callback,
       {void Function(Object error, Chain)? onError,
       bool when = true,
-      bool errorZone = true}) {
+      bool errorZone = true,
+      Map<Object?, Object?>? zoneValues}) {
     if (!errorZone && onError != null) {
       throw ArgumentError.value(
           onError, 'onError', 'must be null if errorZone is false');
     }
 
     if (!when) {
-      if (onError == null) return runZoned(callback);
+      if (onError == null) return runZoned(callback, zoneValues: zoneValues);
       return runZonedGuarded(callback, (error, stackTrace) {
         onError(error, Chain.forTrace(stackTrace));
-      }) as T;
+      }, zoneValues: zoneValues) as T;
     }
 
     var spec = StackZoneSpecification(onError, errorZone: errorZone);
@@ -93,7 +96,8 @@ class Chain implements StackTrace {
       try {
         return callback();
       } on Object catch (error, stackTrace) {
-        // TODO(nweiz): Don't special-case this when issue 19566 is fixed.
+        // Forward synchronous errors through the async error path to match the
+        // behavior of `runZonedGuarded`.
         Zone.current.handleUncaughtError(error, stackTrace);
 
         // If the expected return type of capture() is not nullable, this will
@@ -102,9 +106,11 @@ class Chain implements StackTrace {
         // where T is a nullable type continue to work.
         return null as T;
       }
-    },
-        zoneSpecification: spec.toSpec(),
-        zoneValues: {_specKey: spec, StackZoneSpecification.disableKey: false});
+    }, zoneSpecification: spec.toSpec(), zoneValues: {
+      ...?zoneValues,
+      _specKey: spec,
+      StackZoneSpecification.disableKey: false
+    });
   }
 
   /// If [when] is `true` and this is called within a [Chain.capture] zone, runs
@@ -124,7 +130,7 @@ class Chain implements StackTrace {
   /// exceptions reported with [Completer.completeError] and
   /// [StreamController.addError] were tracked correctly.
   @Deprecated('Chain.track is not necessary in Dart 1.7+.')
-  static dynamic track(futureOrStream) => futureOrStream;
+  static dynamic track(Object? futureOrStream) => futureOrStream;
 
   /// Returns the current stack chain.
   ///
@@ -173,32 +179,29 @@ class Chain implements StackTrace {
       return Chain(chain
           .split(vmChainGap)
           .where((line) => line.isNotEmpty)
-          .map((trace) => Trace.parseVM(trace)));
+          .map(Trace.parseVM));
     }
     if (!chain.contains(chainGap)) return Chain([Trace.parse(chain)]);
 
-    return Chain(
-        chain.split(chainGap).map((trace) => Trace.parseFriendly(trace)));
+    return Chain(chain.split(chainGap).map(Trace.parseFriendly));
   }
 
   /// Returns a new [Chain] comprised of [traces].
   Chain(Iterable<Trace> traces) : traces = List<Trace>.unmodifiable(traces);
 
-  /// Returns a terser version of [this].
+  /// Returns a terser version of this chain.
   ///
   /// This calls [Trace.terse] on every trace in [traces], and discards any
   /// trace that contain only internal frames.
   ///
   /// This won't do anything with a raw JavaScript trace, since there's no way
   /// to determine which frames come from which Dart libraries. However, the
-  /// [`source_map_stack_trace`][source_map_stack_trace] package can be used to
-  /// convert JavaScript traces into Dart-style traces.
-  ///
-  /// [source_map_stack_trace]: https://pub.dev/packages/source_map_stack_trace
+  /// [`source_map_stack_trace`](https://pub.dev/packages/source_map_stack_trace)
+  /// package can be used to convert JavaScript traces into Dart-style traces.
   Chain get terse => foldFrames((_) => false, terse: true);
 
-  /// Returns a new [Chain] based on [this] where multiple stack frames matching
-  /// [predicate] are folded together.
+  /// Returns a new [Chain] based on this chain where multiple stack frames
+  /// matching [predicate] are folded together.
   ///
   /// This means that whenever there are multiple frames in a row that match
   /// [predicate], only the last one is kept. In addition, traces that are
@@ -234,7 +237,7 @@ class Chain implements StackTrace {
     return Chain(nonEmptyTraces);
   }
 
-  /// Converts [this] to a [Trace].
+  /// Converts this chain to a [Trace].
   ///
   /// The trace version of a chain is just the concatenation of all the traces
   /// in the chain.
@@ -243,18 +246,19 @@ class Chain implements StackTrace {
   @override
   String toString() {
     // Figure out the longest path so we know how much to pad.
-    var longest = traces.map((trace) {
-      return trace.frames
-          .map((frame) => frame.location.length)
-          .fold(0, math.max);
-    }).fold(0, math.max);
+    var longest = traces
+        .map((trace) => trace.frames
+            .map((frame) => frame.location.length)
+            .fold(0, math.max))
+        .fold(0, math.max);
 
     // Don't call out to [Trace.toString] here because that doesn't ensure that
     // padding is consistent across all traces.
-    return traces.map((trace) {
-      return trace.frames.map((frame) {
-        return '${frame.location.padRight(longest)}  ${frame.member}\n';
-      }).join();
-    }).join(chainGap);
+    return traces
+        .map((trace) => trace.frames
+            .map((frame) =>
+                '${frame.location.padRight(longest)}  ${frame.member}\n')
+            .join())
+        .join(chainGap);
   }
 }

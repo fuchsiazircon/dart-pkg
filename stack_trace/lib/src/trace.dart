@@ -94,12 +94,13 @@ class Trace implements StackTrace {
     }
 
     var trace = Trace.from(StackTrace.current);
-    return LazyTrace(() {
-      // JS includes a frame for the call to StackTrace.current, but the VM
-      // doesn't, so we skip an extra frame in a JS context.
-      return Trace(trace.frames.skip(level + (inJS ? 2 : 1)),
-          original: trace.original.toString());
-    });
+    return LazyTrace(
+      () =>
+          // JS includes a frame for the call to StackTrace.current, but the VM
+          // doesn't, so we skip an extra frame in a JS context.
+          Trace(trace.frames.skip(level + (inJS ? 2 : 1)),
+              original: trace.original.toString()),
+    );
   }
 
   /// Returns a new stack trace containing the same data as [trace].
@@ -156,10 +157,7 @@ class Trace implements StackTrace {
       return [];
     }
 
-    var frames = lines
-        .take(lines.length - 1)
-        .map((line) => Frame.parseVM(line))
-        .toList();
+    var frames = lines.take(lines.length - 1).map(Frame.parseVM).toList();
 
     // TODO(nweiz): Remove this when issue 23614 is fixed.
     if (!lines.last.endsWith('.da')) {
@@ -179,7 +177,7 @@ class Trace implements StackTrace {
                 // that looks like a V8 trace line, which will screw this up.
                 // Unfortunately, that's impossible to detect.
                 .skipWhile((line) => !line.startsWith(_v8TraceLine))
-                .map((line) => Frame.parseV8(line)),
+                .map(Frame.parseV8),
             original: trace);
 
   /// Parses a string representation of a JavaScriptCore stack trace.
@@ -188,7 +186,7 @@ class Trace implements StackTrace {
             trace
                 .split('\n')
                 .where((line) => line != '\tat ')
-                .map((line) => Frame.parseV8(line)),
+                .map(Frame.parseV8),
             original: trace);
 
   /// Parses a string representation of an Internet Explorer stack trace.
@@ -204,7 +202,7 @@ class Trace implements StackTrace {
                 .trim()
                 .split('\n')
                 .where((line) => line.isNotEmpty && line != '[native code]')
-                .map((line) => Frame.parseFirefox(line)),
+                .map(Frame.parseFirefox),
             original: trace);
 
   /// Parses a string representation of a Safari stack trace.
@@ -222,7 +220,7 @@ class Trace implements StackTrace {
                 .trim()
                 .split('\n')
                 .where((line) => line != '[native code]')
-                .map((line) => Frame.parseFirefox(line)),
+                .map(Frame.parseFirefox),
             original: trace);
 
   /// Parses this package's string representation of a stack trace.
@@ -238,7 +236,7 @@ class Trace implements StackTrace {
                     .split('\n')
                     // Filter out asynchronous gaps from [Chain]s.
                     .where((line) => !line.startsWith('====='))
-                    .map((line) => Frame.parseFriendly(line)),
+                    .map(Frame.parseFriendly),
             original: trace);
 
   /// Returns a new [Trace] comprised of [frames].
@@ -253,7 +251,7 @@ class Trace implements StackTrace {
   /// platform is being used.
   StackTrace get vmTrace => VMTrace(frames);
 
-  /// Returns a terser version of [this].
+  /// Returns a terser version of this trace.
   ///
   /// This is accomplished by folding together multiple stack frames from the
   /// core library or from this package, as in [foldFrames]. Remaining core
@@ -263,15 +261,13 @@ class Trace implements StackTrace {
   ///
   /// This won't do anything with a raw JavaScript trace, since there's no way
   /// to determine which frames come from which Dart libraries. However, the
-  /// [`source_map_stack_trace`][source_map_stack_trace] package can be used to
-  /// convert JavaScript traces into Dart-style traces.
-  ///
-  /// [source_map_stack_trace]: https://pub.dev/packages/source_map_stack_trace
+  /// [`source_map_stack_trace`][https://pub.dev/packages/source_map_stack_trace]
+  /// package can be used to convert JavaScript traces into Dart-style traces.
   ///
   /// For custom folding, see [foldFrames].
   Trace get terse => foldFrames((_) => false, terse: true);
 
-  /// Returns a new [Trace] based on [this] where multiple stack frames matching
+  /// Returns a new [Trace] based on `this` where multiple stack frames matching
   /// [predicate] are folded together.
   ///
   /// This means that whenever there are multiple frames in a row that match

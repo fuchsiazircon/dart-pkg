@@ -111,7 +111,7 @@
       "rootUri": "./completion/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "convert",
       "packageUri": "lib/",
       "rootUri": "./convert/"
@@ -531,7 +531,7 @@
       "rootUri": "./source_map_stack_trace/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "source_maps",
       "packageUri": "lib/",
       "rootUri": "./source_maps/"
@@ -543,13 +543,13 @@
       "rootUri": "./source_span/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.15",
       "name": "sse",
       "packageUri": "lib/",
       "rootUri": "./sse/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "stack_trace",
       "packageUri": "lib/",
       "rootUri": "./stack_trace/"

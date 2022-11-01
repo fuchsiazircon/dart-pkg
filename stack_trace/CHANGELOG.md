@@ -1,3 +1,10 @@
+## 1.11.0
+
+* Added the parameter `zoneValues` to `Chain.capture` to be able to use custom
+  zone values with the `runZoned` internal calls.
+* Populate the pubspec `repository` field.
+* Require Dart 2.18 or greater
+
 ## 1.10.0
 
 * Stable release for null safety.
@@ -313,7 +320,7 @@
 
 * Remove a workaround for [issue 17083][].
 
-[issue 17083]: http://code.google.com/p/dart/issues/detail?id=17083
+[issue 17083]: https://github.com/dart-lang/sdk/issues/17083
 
 ## 1.0.1
 

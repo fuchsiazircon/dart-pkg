@@ -97,7 +97,7 @@ class TypeArgumentsVerifier {
       return;
     }
 
-    var enumElement = constructorElement.enclosingElement3;
+    var enumElement = constructorElement.enclosingElement;
     var typeParameters = enumElement.typeParameters;
 
     var typeArgumentList = node.arguments?.typeArguments;
@@ -330,8 +330,8 @@ class TypeArgumentsVerifier {
       typeParameters = alias.element.typeParameters;
       typeArguments = alias.typeArguments;
     } else if (type is InterfaceType) {
-      elementName = type.element2.name;
-      typeParameters = type.element2.typeParameters;
+      elementName = type.element.name;
+      typeParameters = type.element.typeParameters;
       typeArguments = type.typeArguments;
     } else {
       return;

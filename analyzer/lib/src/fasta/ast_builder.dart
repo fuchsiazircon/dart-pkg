@@ -75,7 +75,7 @@ class AstBuilder extends StackListener {
 
   final FastaErrorReporter errorReporter;
   final Uri fileUri;
-  ScriptTag? scriptTag;
+  ScriptTagImpl? scriptTag;
   final List<Directive> directives = <Directive>[];
   final List<CompilationUnitMember> declarations = <CompilationUnitMember>[];
 
@@ -201,7 +201,7 @@ class AstBuilder extends StackListener {
       push(
         CascadeExpressionImpl(
           target: expression,
-          cascadeSections: <Expression>[],
+          cascadeSections: <ExpressionImpl>[],
         ),
       );
     }
@@ -408,34 +408,44 @@ class AstBuilder extends StackListener {
   }
 
   ConstructorInitializer? buildInitializer(Object initializerObject) {
-    if (initializerObject is FunctionExpressionInvocation) {
+    if (initializerObject is FunctionExpressionInvocationImpl) {
       Expression function = initializerObject.function;
       if (function is SuperExpression) {
-        return ast.superConstructorInvocation(
-            function.superKeyword, null, null, initializerObject.argumentList);
+        return SuperConstructorInvocationImpl(
+          superKeyword: function.superKeyword,
+          period: null,
+          constructorName: null,
+          argumentList: initializerObject.argumentList,
+        );
       }
       if (function is ThisExpression) {
-        return ast.redirectingConstructorInvocation(
-            function.thisKeyword, null, null, initializerObject.argumentList);
+        return RedirectingConstructorInvocationImpl(
+          thisKeyword: function.thisKeyword,
+          period: null,
+          constructorName: null,
+          argumentList: initializerObject.argumentList,
+        );
       }
       return null;
     }
 
-    if (initializerObject is MethodInvocation) {
+    if (initializerObject is MethodInvocationImpl) {
       var target = initializerObject.target;
-      if (target is SuperExpression) {
-        return ast.superConstructorInvocation(
-            target.superKeyword,
-            initializerObject.operator,
-            initializerObject.methodName,
-            initializerObject.argumentList);
+      if (target is SuperExpressionImpl) {
+        return SuperConstructorInvocationImpl(
+          superKeyword: target.superKeyword,
+          period: initializerObject.operator,
+          constructorName: initializerObject.methodName,
+          argumentList: initializerObject.argumentList,
+        );
       }
-      if (target is ThisExpression) {
-        return ast.redirectingConstructorInvocation(
-            target.thisKeyword,
-            initializerObject.operator,
-            initializerObject.methodName,
-            initializerObject.argumentList);
+      if (target is ThisExpressionImpl) {
+        return RedirectingConstructorInvocationImpl(
+          thisKeyword: target.thisKeyword,
+          period: initializerObject.operator,
+          constructorName: initializerObject.methodName,
+          argumentList: initializerObject.argumentList,
+        );
       }
       return buildInitializerTargetExpressionRecovery(
           target, initializerObject);
@@ -498,15 +508,15 @@ class AstBuilder extends StackListener {
 
   ConstructorInitializer? buildInitializerTargetExpressionRecovery(
       Expression? target, Object initializerObject) {
-    ArgumentList? argumentList;
+    ArgumentListImpl? argumentList;
     while (true) {
-      if (target is FunctionExpressionInvocation) {
+      if (target is FunctionExpressionInvocationImpl) {
         argumentList = target.argumentList;
         target = target.function;
-      } else if (target is MethodInvocation) {
+      } else if (target is MethodInvocationImpl) {
         argumentList = target.argumentList;
         target = target.target;
-      } else if (target is PropertyAccess) {
+      } else if (target is PropertyAccessImpl) {
         argumentList = null;
         target = target.target;
       } else {
@@ -518,15 +528,25 @@ class AstBuilder extends StackListener {
       // This error is also reported in the body builder
       handleRecoverableError(messageInvalidSuperInInitializer,
           target.superKeyword, target.superKeyword);
-      return ast.superConstructorInvocation(target.superKeyword, null, null,
-          argumentList ?? _syntheticArgumentList(target.superKeyword));
+      return SuperConstructorInvocationImpl(
+        superKeyword: target.superKeyword,
+        period: null,
+        constructorName: null,
+        argumentList:
+            argumentList ?? _syntheticArgumentList(target.superKeyword),
+      );
     } else if (target is ThisExpression) {
       // TODO(danrubel): Consider generating this error in the parser
       // This error is also reported in the body builder
       handleRecoverableError(messageInvalidThisInInitializer,
           target.thisKeyword, target.thisKeyword);
-      return ast.redirectingConstructorInvocation(target.thisKeyword, null,
-          null, argumentList ?? _syntheticArgumentList(target.thisKeyword));
+      return RedirectingConstructorInvocationImpl(
+        thisKeyword: target.thisKeyword,
+        period: null,
+        constructorName: null,
+        argumentList:
+            argumentList ?? _syntheticArgumentList(target.thisKeyword),
+      );
     }
     return null;
   }
@@ -572,13 +592,25 @@ class AstBuilder extends StackListener {
   }
 
   void doDotExpression(Token dot) {
-    var identifierOrInvoke = pop() as Expression;
-    var receiver = pop() as Expression?;
-    if (identifierOrInvoke is SimpleIdentifier) {
-      if (receiver is SimpleIdentifier && identical('.', dot.stringValue)) {
-        push(ast.prefixedIdentifier(receiver, dot, identifierOrInvoke));
+    var identifierOrInvoke = pop() as ExpressionImpl;
+    var receiver = pop() as ExpressionImpl?;
+    if (identifierOrInvoke is SimpleIdentifierImpl) {
+      if (receiver is SimpleIdentifierImpl && identical('.', dot.stringValue)) {
+        push(
+          PrefixedIdentifierImpl(
+            prefix: receiver,
+            period: dot,
+            identifier: identifierOrInvoke,
+          ),
+        );
       } else {
-        push(ast.propertyAccess(receiver, dot, identifierOrInvoke));
+        push(
+          PropertyAccessImpl(
+            target: receiver,
+            operator: dot,
+            propertyName: identifierOrInvoke,
+          ),
+        );
       }
     } else if (identifierOrInvoke is MethodInvocationImpl) {
       assert(identifierOrInvoke.target == null);
@@ -593,9 +625,15 @@ class AstBuilder extends StackListener {
       // upon the type of expression. e.g. "x.this" -> templateThisAsIdentifier
       handleRecoverableError(
           templateExpectedIdentifier.withArguments(token), token, token);
-      SimpleIdentifier identifier =
+      SimpleIdentifierImpl identifier =
           ast.simpleIdentifier(token, isDeclaration: false);
-      push(ast.propertyAccess(receiver, dot, identifier));
+      push(
+        PropertyAccessImpl(
+          target: receiver,
+          operator: dot,
+          propertyName: identifier,
+        ),
+      );
     }
   }
 
@@ -627,7 +665,7 @@ class AstBuilder extends StackListener {
     assert(optional(')', rightParenthesis));
     debugEvent("Arguments");
 
-    var expressions = popTypedList2<Expression>(count);
+    var expressions = popTypedList2<ExpressionImpl>(count);
     final arguments = ArgumentListImpl(
       leftParenthesis: leftParenthesis,
       arguments: expressions,
@@ -678,7 +716,7 @@ class AstBuilder extends StackListener {
       case Assert.Expression:
         // The parser has already reported an error indicating that assert
         // cannot be used in an expression. Insert a placeholder.
-        List<Expression> arguments = <Expression>[condition];
+        final arguments = <ExpressionImpl>[condition];
         if (message != null) {
           arguments.add(message);
         }
@@ -773,13 +811,26 @@ class AstBuilder extends StackListener {
   }
 
   @override
+  void endBinaryPattern(Token operatorToken) {
+    assert(operatorToken.isOperator);
+    debugEvent("BinaryPattern");
+
+    var right = pop() as DartPatternImpl;
+    var left = pop() as DartPatternImpl;
+    push(
+      BinaryPatternImpl(
+          leftOperand: left, operator: operatorToken, rightOperand: right),
+    );
+  }
+
+  @override
   void endBlock(
       int count, Token leftBracket, Token rightBracket, BlockKind blockKind) {
     assert(optional('{', leftBracket));
     assert(optional('}', rightBracket));
     debugEvent("Block");
 
-    var statements = popTypedList2<Statement>(count);
+    var statements = popTypedList2<StatementImpl>(count);
     push(
       BlockImpl(
         leftBracket: leftBracket,
@@ -795,7 +846,7 @@ class AstBuilder extends StackListener {
     assert(optional('}', rightBracket));
     debugEvent("BlockFunctionBody");
 
-    var statements = popTypedList2<Statement>(count);
+    var statements = popTypedList2<StatementImpl>(count);
     final block = BlockImpl(
       leftBracket: leftBracket,
       statements: statements,
@@ -828,18 +879,52 @@ class AstBuilder extends StackListener {
   void endCascade() {
     debugEvent("Cascade");
 
-    var expression = pop() as Expression;
+    var expression = pop() as ExpressionImpl;
     var cascade = pop() as CascadeExpressionImpl;
     pop(); // Token.
     push(
       CascadeExpressionImpl(
         target: cascade.target,
-        cascadeSections: <Expression>[
+        cascadeSections: <ExpressionImpl>[
           ...cascade.cascadeSections,
           expression,
         ],
       ),
     );
+  }
+
+  @override
+  void endCaseExpression(Token caseKeyword, Token? when, Token colon) {
+    assert(optional('case', caseKeyword));
+    assert(optional(':', colon));
+    debugEvent("CaseMatch");
+
+    if (_featureSet.isEnabled(Feature.patterns)) {
+      WhenClauseImpl? whenClause;
+      if (when != null) {
+        var expression = pop() as ExpressionImpl;
+        whenClause = WhenClauseImpl(whenKeyword: when, expression: expression);
+      }
+      var pattern = pop() as DartPatternImpl;
+      push(SwitchPatternCaseImpl(
+          labels: <Label>[],
+          keyword: caseKeyword,
+          pattern: pattern,
+          whenClause: whenClause,
+          colon: colon,
+          statements: <Statement>[]));
+    } else {
+      var expression = pop() as ExpressionImpl;
+      push(
+        SwitchCaseImpl(
+          labels: <Label>[],
+          keyword: caseKeyword,
+          expression: expression,
+          colon: colon,
+          statements: <Statement>[],
+        ),
+      );
+    }
   }
 
   @override
@@ -908,7 +993,7 @@ class AstBuilder extends StackListener {
       handleRecoverableError(
           messageConstConstructorWithBody, bodyToken, bodyToken);
     }
-    ConstructorDeclaration constructor = ConstructorDeclarationImpl(
+    var constructor = ConstructorDeclarationImpl(
       comment: comment,
       metadata: metadata,
       externalKeyword: modifiers?.externalKeyword,
@@ -1185,14 +1270,15 @@ class AstBuilder extends StackListener {
     var beginToken = pop() as Token;
     checkEmpty(endToken.charOffset);
 
-    CompilationUnitImpl unit = ast.compilationUnit(
-        beginToken: beginToken,
-        scriptTag: scriptTag,
-        directives: directives,
-        declarations: declarations,
-        endToken: endToken,
-        featureSet: _featureSet,
-        lineInfo: _lineInfo);
+    CompilationUnitImpl unit = CompilationUnitImpl(
+      beginToken: beginToken,
+      scriptTag: scriptTag,
+      directives: directives,
+      declarations: declarations,
+      endToken: endToken,
+      featureSet: _featureSet,
+      lineInfo: _lineInfo,
+    );
     push(unit);
   }
 
@@ -1667,47 +1753,52 @@ class AstBuilder extends StackListener {
       if (superKeyword != null) {
         assert(thisKeyword == null,
             "Can't have both 'this' and 'super' in a parameter.");
-        node = ast.superFormalParameter(
-            name: name!.token,
-            comment: comment,
-            metadata: metadata,
-            covariantKeyword: covariantKeyword,
-            requiredKeyword: requiredKeyword,
-            type: typeOrFunctionTypedParameter.returnType,
-            superKeyword: superKeyword,
-            period: periodAfterThisOrSuper!,
-            typeParameters: typeOrFunctionTypedParameter.typeParameters,
-            parameters: typeOrFunctionTypedParameter.parameters,
-            question: typeOrFunctionTypedParameter.question);
+        node = SuperFormalParameterImpl(
+          name: name!.token,
+          comment: comment,
+          metadata: metadata,
+          covariantKeyword: covariantKeyword,
+          keyword: keyword,
+          requiredKeyword: requiredKeyword,
+          type: typeOrFunctionTypedParameter.returnType,
+          superKeyword: superKeyword,
+          period: periodAfterThisOrSuper!,
+          typeParameters: typeOrFunctionTypedParameter.typeParameters,
+          parameters: typeOrFunctionTypedParameter.parameters,
+          question: typeOrFunctionTypedParameter.question,
+        );
       } else if (thisKeyword != null) {
         assert(superKeyword == null,
             "Can't have both 'this' and 'super' in a parameter.");
-        node = ast.fieldFormalParameter2(
-            name: name!.token,
-            comment: comment,
-            metadata: metadata,
-            covariantKeyword: covariantKeyword,
-            requiredKeyword: requiredKeyword,
-            type: typeOrFunctionTypedParameter.returnType,
-            thisKeyword: thisKeyword,
-            period: periodAfterThisOrSuper!,
-            typeParameters: typeOrFunctionTypedParameter.typeParameters,
-            parameters: typeOrFunctionTypedParameter.parameters,
-            question: typeOrFunctionTypedParameter.question);
+        node = FieldFormalParameterImpl(
+          name: name!.token,
+          comment: comment,
+          metadata: metadata,
+          covariantKeyword: covariantKeyword,
+          keyword: keyword,
+          requiredKeyword: requiredKeyword,
+          type: typeOrFunctionTypedParameter.returnType,
+          thisKeyword: thisKeyword,
+          period: periodAfterThisOrSuper!,
+          typeParameters: typeOrFunctionTypedParameter.typeParameters,
+          parameters: typeOrFunctionTypedParameter.parameters,
+          question: typeOrFunctionTypedParameter.question,
+        );
       } else {
-        node = ast.functionTypedFormalParameter2(
-            name: name!.token,
-            comment: comment,
-            metadata: metadata,
-            covariantKeyword: covariantKeyword,
-            requiredKeyword: requiredKeyword,
-            returnType: typeOrFunctionTypedParameter.returnType,
-            typeParameters: typeOrFunctionTypedParameter.typeParameters,
-            parameters: typeOrFunctionTypedParameter.parameters,
-            question: typeOrFunctionTypedParameter.question);
+        node = FunctionTypedFormalParameterImpl(
+          name: name!.token,
+          comment: comment,
+          metadata: metadata,
+          covariantKeyword: covariantKeyword,
+          requiredKeyword: requiredKeyword,
+          returnType: typeOrFunctionTypedParameter.returnType,
+          typeParameters: typeOrFunctionTypedParameter.typeParameters,
+          parameters: typeOrFunctionTypedParameter.parameters,
+          question: typeOrFunctionTypedParameter.question,
+        );
       }
     } else {
-      var type = typeOrFunctionTypedParameter as TypeAnnotation?;
+      var type = typeOrFunctionTypedParameter as TypeAnnotationImpl?;
       if (superKeyword != null) {
         assert(thisKeyword == null,
             "Can't have both 'this' and 'super' in a parameter.");
@@ -1718,38 +1809,47 @@ class AstBuilder extends StackListener {
             keyword,
           );
         }
-        node = ast.superFormalParameter(
-            comment: comment,
-            metadata: metadata,
-            covariantKeyword: covariantKeyword,
-            requiredKeyword: requiredKeyword,
-            keyword: keyword,
-            type: type,
-            superKeyword: superKeyword,
-            period: periodAfterThisOrSuper!,
-            name: name!.token);
+        node = SuperFormalParameterImpl(
+          comment: comment,
+          metadata: metadata,
+          covariantKeyword: covariantKeyword,
+          requiredKeyword: requiredKeyword,
+          keyword: keyword,
+          type: type,
+          superKeyword: superKeyword,
+          period: periodAfterThisOrSuper!,
+          name: name!.token,
+          typeParameters: null,
+          parameters: null,
+          question: null,
+        );
       } else if (thisKeyword != null) {
         assert(superKeyword == null,
             "Can't have both 'this' and 'super' in a parameter.");
-        node = ast.fieldFormalParameter2(
-            comment: comment,
-            metadata: metadata,
-            covariantKeyword: covariantKeyword,
-            requiredKeyword: requiredKeyword,
-            keyword: keyword,
-            type: type,
-            thisKeyword: thisKeyword,
-            period: thisKeyword.next!,
-            name: name!.token);
+        node = FieldFormalParameterImpl(
+          comment: comment,
+          metadata: metadata,
+          covariantKeyword: covariantKeyword,
+          requiredKeyword: requiredKeyword,
+          keyword: keyword,
+          type: type,
+          thisKeyword: thisKeyword,
+          period: thisKeyword.next!,
+          name: name!.token,
+          typeParameters: null,
+          parameters: null,
+          question: null,
+        );
       } else {
-        node = ast.simpleFormalParameter2(
-            comment: comment,
-            metadata: metadata,
-            covariantKeyword: covariantKeyword,
-            requiredKeyword: requiredKeyword,
-            keyword: keyword,
-            type: type,
-            name: name?.token);
+        node = SimpleFormalParameterImpl(
+          comment: comment,
+          metadata: metadata,
+          covariantKeyword: covariantKeyword,
+          requiredKeyword: requiredKeyword,
+          keyword: keyword,
+          type: type,
+          name: name?.token,
+        );
       }
     }
 
@@ -1781,10 +1881,10 @@ class AstBuilder extends StackListener {
   }
 
   @override
-  void endFormalParameters(
-      int count, Token leftParen, Token rightParen, MemberKind kind) {
-    assert(optional('(', leftParen));
-    assert(optional(')', rightParen));
+  void endFormalParameters(int count, Token leftParenthesis,
+      Token rightParenthesis, MemberKind kind) {
+    assert(optional('(', leftParenthesis));
+    assert(optional(')', rightParenthesis));
     debugEvent("FormalParameters");
 
     var rawParameters = popTypedList(count) ?? const <Object>[];
@@ -1800,8 +1900,15 @@ class AstBuilder extends StackListener {
         parameters.add(raw as FormalParameter);
       }
     }
-    push(ast.formalParameterList(
-        leftParen, parameters, leftDelimiter, rightDelimiter, rightParen));
+    push(
+      FormalParameterListImpl(
+        leftParenthesis: leftParenthesis,
+        parameters: parameters,
+        leftDelimiter: leftDelimiter,
+        rightDelimiter: rightDelimiter,
+        rightParenthesis: rightParenthesis,
+      ),
+    );
   }
 
   @override
@@ -1883,18 +1990,25 @@ class AstBuilder extends StackListener {
       reportErrorIfNullableType(question);
     }
 
-    var formalParameters = pop() as FormalParameterList;
-    var returnType = pop() as TypeAnnotation?;
-    var typeParameters = pop() as TypeParameterList?;
+    var formalParameters = pop() as FormalParameterListImpl;
+    var returnType = pop() as TypeAnnotationImpl?;
+    var typeParameters = pop() as TypeParameterListImpl?;
 
     // Create a temporary formal parameter that will be dissected later in
     // [endFormalParameter].
-    push(ast.functionTypedFormalParameter2(
+    push(
+      FunctionTypedFormalParameterImpl(
+        comment: null,
+        metadata: null,
+        covariantKeyword: null,
+        requiredKeyword: null,
         name: StringToken(TokenType.IDENTIFIER, '', 0),
         returnType: returnType,
         typeParameters: typeParameters,
         parameters: formalParameters,
-        question: question));
+        question: question,
+      ),
+    );
   }
 
   @override
@@ -1921,7 +2035,7 @@ class AstBuilder extends StackListener {
         ifKeyword: ifToken,
         leftParenthesis: condition.leftParenthesis,
         condition: condition.expression,
-        caseClause: null,
+        caseClause: condition.caseClause,
         rightParenthesis: condition.rightParenthesis,
         thenElement: thenElement,
         elseKeyword: null,
@@ -1942,7 +2056,7 @@ class AstBuilder extends StackListener {
         ifKeyword: ifToken,
         leftParenthesis: condition.leftParenthesis,
         condition: condition.expression,
-        caseClause: null,
+        caseClause: condition.caseClause,
         rightParenthesis: condition.rightParenthesis,
         thenElement: thenElement,
         elseKeyword: elseToken,
@@ -1964,7 +2078,7 @@ class AstBuilder extends StackListener {
         ifKeyword: ifToken,
         leftParenthesis: condition.leftParenthesis,
         condition: condition.expression,
-        caseClause: null,
+        caseClause: condition.caseClause,
         rightParenthesis: condition.rightParenthesis,
         thenStatement: thenPart,
         elseKeyword: elseToken,
@@ -2112,9 +2226,14 @@ class AstBuilder extends StackListener {
   void endLabeledStatement(int labelCount) {
     debugEvent("LabeledStatement");
 
-    var statement = pop() as Statement;
+    var statement = pop() as StatementImpl;
     var labels = popTypedList2<Label>(labelCount);
-    push(ast.labeledStatement(labels, statement));
+    push(
+      LabeledStatementImpl(
+        labels: labels,
+        statement: statement,
+      ),
+    );
   }
 
   @override
@@ -2149,7 +2268,11 @@ class AstBuilder extends StackListener {
         startToken: libraryKeyword,
       );
     }
-    var name = libraryName == null ? null : ast.libraryIdentifier(libraryName);
+    var name = libraryName == null
+        ? null
+        : LibraryIdentifierImpl(
+            components: libraryName,
+          );
     var metadata = pop() as List<Annotation>?;
     var comment = _findComment(metadata, libraryKeyword);
     directives.add(
@@ -2170,7 +2293,12 @@ class AstBuilder extends StackListener {
     if (interpolationCount == 0) {
       var token = pop() as Token;
       String value = unescapeString(token.lexeme, token, this);
-      push(ast.simpleStringLiteral(token, value));
+      push(
+        SimpleStringLiteralImpl(
+          literal: token,
+          value: value,
+        ),
+      );
     } else {
       var parts = popTypedList(1 + interpolationCount * 2)!;
       var first = parts.first as Token;
@@ -2209,7 +2337,11 @@ class AstBuilder extends StackListener {
               last.lexeme, quote, last, last.isSynthetic, this),
         ),
       );
-      push(ast.stringInterpolation(elements));
+      push(
+        StringInterpolationImpl(
+          elements: elements,
+        ),
+      );
     }
   }
 
@@ -2219,7 +2351,12 @@ class AstBuilder extends StackListener {
     debugEvent("LiteralSymbol");
 
     var components = popTypedList2<Token>(tokenCount);
-    push(ast.symbolLiteral(hashToken, components));
+    push(
+      SymbolLiteralImpl(
+        poundSign: hashToken,
+        components: components,
+      ),
+    );
   }
 
   @override
@@ -2456,9 +2593,14 @@ class AstBuilder extends StackListener {
     assert(optional('(', leftParenthesis));
     debugEvent("ParenthesizedExpression");
 
-    var expression = pop() as Expression;
-    push(ast.parenthesizedExpression(
-        leftParenthesis, expression, leftParenthesis.endGroup!));
+    var expression = pop() as ExpressionImpl;
+    push(
+      ParenthesizedExpressionImpl(
+        leftParenthesis: leftParenthesis,
+        expression: expression,
+        rightParenthesis: leftParenthesis.endGroup!,
+      ),
+    );
   }
 
   @override
@@ -2494,7 +2636,9 @@ class AstBuilder extends StackListener {
     if (libraryNameOrUri is StringLiteralImpl) {
       uri = libraryNameOrUri;
     } else {
-      name = ast.libraryIdentifier(libraryNameOrUri as List<SimpleIdentifier>);
+      name = LibraryIdentifierImpl(
+        components: libraryNameOrUri as List<SimpleIdentifier>,
+      );
     }
     var metadata = pop() as List<Annotation>?;
     var comment = _findComment(metadata, partKeyword);
@@ -2522,16 +2666,12 @@ class AstBuilder extends StackListener {
       );
     }
 
-    var elements = popTypedList<Expression>(count) ?? const [];
-    List<Expression> expressions = <Expression>[];
-    for (var elem in elements) {
-      expressions.add(elem);
-    }
+    var fields = popTypedList<ExpressionImpl>(count) ?? const [];
 
     push(RecordLiteralImpl(
       constKeyword: constKeyword,
       leftParenthesis: token,
-      fields: expressions,
+      fields: fields,
       rightParenthesis: token.endGroup!,
     ));
   }
@@ -2622,7 +2762,9 @@ class AstBuilder extends StackListener {
     assert(optional(';', semicolon));
     debugEvent("RethrowStatement");
 
-    final expression = ast.rethrowExpression(rethrowToken);
+    final expression = RethrowExpressionImpl(
+      rethrowKeyword: rethrowToken,
+    );
     // TODO(scheglov) According to the specification, 'rethrow' is a statement.
     push(
       ExpressionStatementImpl(
@@ -2639,8 +2781,14 @@ class AstBuilder extends StackListener {
     assert(optional(';', semicolon));
     debugEvent("ReturnStatement");
 
-    var expression = hasExpression ? pop() as Expression : null;
-    push(ast.returnStatement(returnKeyword, expression, semicolon));
+    var expression = hasExpression ? pop() as ExpressionImpl : null;
+    push(
+      ReturnStatementImpl(
+        returnKeyword: returnKeyword,
+        expression: expression,
+        semicolon: semicolon,
+      ),
+    );
   }
 
   @override
@@ -2719,18 +2867,27 @@ class AstBuilder extends StackListener {
     }) {
       if (member is SwitchCaseImpl) {
         return SwitchCaseImpl(
-          labels ?? member.labels,
-          member.keyword,
-          member.expression,
-          member.colon,
-          statements ?? member.statements,
+          labels: labels ?? member.labels,
+          keyword: member.keyword,
+          expression: member.expression,
+          colon: member.colon,
+          statements: statements ?? member.statements,
         );
       } else if (member is SwitchDefaultImpl) {
         return SwitchDefaultImpl(
-          labels ?? member.labels,
-          member.keyword,
-          member.colon,
-          statements ?? member.statements,
+          labels: labels ?? member.labels,
+          keyword: member.keyword,
+          colon: member.colon,
+          statements: statements ?? member.statements,
+        );
+      } else if (member is SwitchPatternCaseImpl) {
+        return SwitchPatternCaseImpl(
+          labels: labels ?? member.labels,
+          keyword: member.keyword,
+          pattern: member.pattern,
+          whenClause: member.whenClause,
+          colon: member.colon,
+          statements: statements ?? member.statements,
         );
       } else {
         throw UnimplementedError('(${member.runtimeType}) $member');
@@ -2744,8 +2901,12 @@ class AstBuilder extends StackListener {
       // Labels and case statements may be intertwined
       if (defaultKeyword != null) {
         final labels = popLabels();
-        final member = ast.switchDefault(
-            labels, defaultKeyword, colonAfterDefault!, <Statement>[]);
+        final member = SwitchDefaultImpl(
+          labels: labels,
+          keyword: defaultKeyword,
+          colon: colonAfterDefault!,
+          statements: <Statement>[],
+        );
         members = List<SwitchMember?>.filled(expressionCount + 1, null);
         members[expressionCount] = member;
       } else {
@@ -2783,14 +2944,17 @@ class AstBuilder extends StackListener {
     var members = pop() as List<SwitchMember>;
     var leftBracket = pop() as Token;
     var condition = pop() as _ParenthesizedCondition;
-    push(ast.switchStatement(
-        switchKeyword,
-        condition.leftParenthesis,
-        condition.expression,
-        condition.rightParenthesis,
-        leftBracket,
-        members,
-        rightBracket));
+    push(
+      SwitchStatementImpl(
+        switchKeyword: switchKeyword,
+        leftParenthesis: condition.leftParenthesis,
+        expression: condition.expression,
+        rightParenthesis: condition.rightParenthesis,
+        leftBracket: leftBracket,
+        members: members,
+        rightBracket: rightBracket,
+      ),
+    );
   }
 
   @override
@@ -2893,11 +3057,18 @@ class AstBuilder extends StackListener {
     assert(optionalOrNull('finally', finallyKeyword));
     debugEvent("TryStatement");
 
-    var finallyBlock = popIfNotNull(finallyKeyword) as Block?;
+    var finallyBlock = popIfNotNull(finallyKeyword) as BlockImpl?;
     var catchClauses = popTypedList2<CatchClause>(catchCount);
-    var body = pop() as Block;
-    push(ast.tryStatement(
-        tryKeyword, body, catchClauses, finallyKeyword, finallyBlock));
+    var body = pop() as BlockImpl;
+    push(
+      TryStatementImpl(
+        tryKeyword: tryKeyword,
+        body: body,
+        catchClauses: catchClauses,
+        finallyKeyword: finallyKeyword,
+        finallyBlock: finallyBlock,
+      ),
+    );
   }
 
   @override
@@ -2907,7 +3078,13 @@ class AstBuilder extends StackListener {
     debugEvent("TypeArguments");
 
     var arguments = popTypedList2<TypeAnnotation>(count);
-    push(ast.typeArgumentList(leftBracket, arguments, rightBracket));
+    push(
+      TypeArgumentListImpl(
+        leftBracket: leftBracket,
+        arguments: arguments,
+        rightBracket: rightBracket,
+      ),
+    );
   }
 
   @override
@@ -2986,7 +3163,7 @@ class AstBuilder extends StackListener {
       reportVarianceModifierNotEnabled(variance);
     }
 
-    var bound = pop() as TypeAnnotation?;
+    var bound = pop() as TypeAnnotationImpl?;
 
     // Peek to leave type parameters on top of stack.
     var typeParameters = peek() as List<TypeParameter>;
@@ -3006,7 +3183,13 @@ class AstBuilder extends StackListener {
     debugEvent("TypeVariables");
 
     var typeParameters = pop() as List<TypeParameter>;
-    push(ast.typeParameterList(beginToken, typeParameters, endToken));
+    push(
+      TypeParameterListImpl(
+        leftBracket: beginToken,
+        typeParameters: typeParameters,
+        rightBracket: endToken,
+      ),
+    );
   }
 
   @override
@@ -3040,8 +3223,8 @@ class AstBuilder extends StackListener {
     // var comment = _findComment(metadata,
     //     variables[0].beginToken ?? type?.beginToken ?? modifiers.beginToken);
     push(
-      ast.variableDeclarationStatement(
-        VariableDeclarationListImpl(
+      VariableDeclarationStatementImpl(
+        variableList: VariableDeclarationListImpl(
           comment: comment,
           metadata: metadata,
           lateKeyword: modifiers?.lateToken,
@@ -3049,7 +3232,7 @@ class AstBuilder extends StackListener {
           type: type,
           variables: variables,
         ),
-        semicolon ?? Tokens.semicolon(),
+        semicolon: semicolon ?? Tokens.semicolon(),
       ),
     );
   }
@@ -3059,10 +3242,17 @@ class AstBuilder extends StackListener {
     assert(optional('while', whileKeyword));
     debugEvent("WhileStatement");
 
-    var body = pop() as Statement;
+    var body = pop() as StatementImpl;
     var condition = pop() as _ParenthesizedCondition;
-    push(ast.whileStatement(whileKeyword, condition.leftParenthesis,
-        condition.expression, condition.rightParenthesis, body));
+    push(
+      WhileStatementImpl(
+        whileKeyword: whileKeyword,
+        leftParenthesis: condition.leftParenthesis,
+        condition: condition.expression,
+        rightParenthesis: condition.rightParenthesis,
+        body: body,
+      ),
+    );
   }
 
   @override
@@ -3077,8 +3267,15 @@ class AstBuilder extends StackListener {
     assert(optional(';', semicolon));
     debugEvent("YieldStatement");
 
-    var expression = pop() as Expression;
-    push(ast.yieldStatement(yieldToken, starToken, expression, semicolon));
+    var expression = pop() as ExpressionImpl;
+    push(
+      YieldStatementImpl(
+        yieldKeyword: yieldToken,
+        star: starToken,
+        expression: expression,
+        semicolon: semicolon,
+      ),
+    );
   }
 
   @override
@@ -3163,14 +3360,13 @@ class AstBuilder extends StackListener {
   }
 
   @override
-  void handleCaseMatch(Token caseKeyword, Token colon) {
-    assert(optional('case', caseKeyword));
-    assert(optional(':', colon));
-    debugEvent("CaseMatch");
+  void handleCastPattern(Token asOperator) {
+    assert(optional('as', asOperator));
+    debugEvent("CastPattern");
 
-    var expression = pop() as Expression;
-    push(ast.switchCase(
-        <Label>[], caseKeyword, expression, colon, <Statement>[]));
+    var type = pop() as TypeAnnotationImpl;
+    var pattern = pop() as DartPatternImpl;
+    push(CastPatternImpl(pattern: pattern, asToken: asOperator, type: type));
   }
 
   @override
@@ -3307,7 +3503,12 @@ class AstBuilder extends StackListener {
     var mixinTypes = _popNamedTypeList(
       errorCode: ParserErrorCode.EXPECTED_NAMED_TYPE_WITH,
     );
-    push(ast.withClause(withKeyword, mixinTypes));
+    push(
+      WithClauseImpl(
+        withKeyword: withKeyword,
+        mixinTypes: mixinTypes,
+      ),
+    );
   }
 
   @override
@@ -3321,9 +3522,16 @@ class AstBuilder extends StackListener {
   ) {
     var identifier = ast.simpleIdentifier(thirdToken);
     if (firstToken != null) {
-      var target = ast.prefixedIdentifier(ast.simpleIdentifier(firstToken),
-          firstPeriod!, ast.simpleIdentifier(secondToken!));
-      var expression = ast.propertyAccess(target, secondPeriod!, identifier);
+      var target = PrefixedIdentifierImpl(
+        prefix: ast.simpleIdentifier(firstToken),
+        period: firstPeriod!,
+        identifier: ast.simpleIdentifier(secondToken!),
+      );
+      var expression = PropertyAccessImpl(
+        target: target,
+        operator: secondPeriod!,
+        propertyName: identifier,
+      );
       push(
         CommentReferenceImpl(
           newKeyword: newKeyword,
@@ -3331,8 +3539,11 @@ class AstBuilder extends StackListener {
         ),
       );
     } else if (secondToken != null) {
-      var expression = ast.prefixedIdentifier(
-          ast.simpleIdentifier(secondToken), secondPeriod!, identifier);
+      var expression = PrefixedIdentifierImpl(
+        prefix: ast.simpleIdentifier(secondToken),
+        period: secondPeriod!,
+        identifier: identifier,
+      );
       push(
         CommentReferenceImpl(
           newKeyword: newKeyword,
@@ -3353,6 +3564,12 @@ class AstBuilder extends StackListener {
   void handleCommentReferenceText(String referenceSource, int referenceOffset) {
     push(referenceSource);
     push(referenceOffset);
+  }
+
+  @override
+  void handleConstantPattern(Token? constKeyword) {
+    push(ConstantPatternImpl(
+        constKeyword: constKeyword, expression: pop() as ExpressionImpl));
   }
 
   @override
@@ -3552,7 +3769,12 @@ class AstBuilder extends StackListener {
     var mixinTypes = _popNamedTypeList(
       errorCode: ParserErrorCode.EXPECTED_NAMED_TYPE_WITH,
     );
-    push(ast.withClause(withKeyword, mixinTypes));
+    push(
+      WithClauseImpl(
+        withKeyword: withKeyword,
+        mixinTypes: mixinTypes,
+      ),
+    );
   }
 
   @override
@@ -3634,11 +3856,51 @@ class AstBuilder extends StackListener {
     ShowClause? showClause;
     if (showKeyword != null) {
       var elements = popTypedList2<ShowHideClauseElement>(showElementCount);
-      showClause = ast.showClause(showKeyword: showKeyword, elements: elements);
+      showClause = ShowClauseImpl(
+        showKeyword: showKeyword,
+        elements: elements,
+      );
     }
 
     push(hideClause ?? NullValue.HideClause);
     push(showClause ?? NullValue.ShowClause);
+  }
+
+  @override
+  void handleExtractorPattern(
+      Token firstIdentifierToken, Token? dot, Token? secondIdentifierToken) {
+    debugEvent("ExtractorPattern");
+
+    var arguments = pop() as _ExtractorPatternFields;
+    var typeArguments = pop() as TypeArgumentListImpl?;
+    var firstIdentifier = SimpleIdentifierImpl(firstIdentifierToken);
+    var typeName = dot == null
+        ? firstIdentifier
+        : PrefixedIdentifierImpl(
+            prefix: firstIdentifier,
+            period: dot,
+            identifier: SimpleIdentifierImpl(secondIdentifierToken!),
+          );
+    push(
+      ExtractorPatternImpl(
+        type: NamedTypeImpl(
+          name: typeName,
+          typeArguments: typeArguments,
+          question: null,
+        ),
+        leftParenthesis: arguments.leftParenthesis,
+        fields: arguments.fields,
+        rightParenthesis: arguments.rightParenthesis,
+      ),
+    );
+  }
+
+  @override
+  void handleExtractorPatternFields(
+      int count, Token beginToken, Token endToken) {
+    debugEvent("ExtractorPatternFields");
+    var fields = popTypedList2<RecordPatternFieldImpl>(count);
+    push(_ExtractorPatternFields(beginToken, endToken, fields));
   }
 
   @override
@@ -3852,34 +4114,44 @@ class AstBuilder extends StackListener {
       reportErrorIfNullableType(question);
     }
 
-    var index = pop() as Expression;
-    var target = pop() as Expression?;
+    var index = pop() as ExpressionImpl;
+    var target = pop() as ExpressionImpl?;
     if (target == null) {
       var receiver = pop() as CascadeExpression;
       var token = peek() as Token;
       push(receiver);
-      IndexExpression expression = ast.indexExpressionForCascade2(
-          period: token,
-          question: question,
-          leftBracket: leftBracket,
-          index: index,
-          rightBracket: rightBracket);
+      IndexExpression expression = IndexExpressionImpl.forCascade(
+        period: token,
+        question: question,
+        leftBracket: leftBracket,
+        index: index,
+        rightBracket: rightBracket,
+      );
       assert(expression.isCascaded);
       push(expression);
     } else {
-      push(ast.indexExpressionForTarget2(
+      push(
+        IndexExpressionImpl.forTarget(
           target: target,
           question: question,
           leftBracket: leftBracket,
           index: index,
-          rightBracket: rightBracket));
+          rightBracket: rightBracket,
+        ),
+      );
     }
   }
 
   @override
   void handleInterpolationExpression(Token leftBracket, Token? rightBracket) {
-    var expression = pop() as Expression;
-    push(ast.interpolationExpression(leftBracket, expression, rightBracket));
+    var expression = pop() as ExpressionImpl;
+    push(
+      InterpolationExpressionImpl(
+        leftBracket: leftBracket,
+        expression: expression,
+        rightBracket: rightBracket,
+      ),
+    );
   }
 
   @override
@@ -3942,9 +4214,9 @@ class AstBuilder extends StackListener {
 
   @override
   void handleInvalidTypeArguments(Token token) {
-    var invalidTypeArgs = pop() as TypeArgumentList;
+    var invalidTypeArgs = pop() as TypeArgumentListImpl;
     var node = pop();
-    if (node is ConstructorName) {
+    if (node is ConstructorNameImpl) {
       push(_ConstructorNameWithInvalidTypeArgs(node, invalidTypeArgs));
     } else {
       throw UnimplementedError(
@@ -3958,9 +4230,16 @@ class AstBuilder extends StackListener {
     assert(optionalOrNull('!', not));
     debugEvent("IsOperator");
 
-    var type = pop() as TypeAnnotation;
-    var expression = pop() as Expression;
-    push(ast.isExpression(expression, isOperator, not, type));
+    var type = pop() as TypeAnnotationImpl;
+    var expression = pop() as ExpressionImpl;
+    push(
+      IsExpressionImpl(
+        expression: expression,
+        isOperator: isOperator,
+        notOperator: not,
+        type: type,
+      ),
+    );
   }
 
   @override
@@ -3975,6 +4254,21 @@ class AstBuilder extends StackListener {
         colon: colon,
       ),
     );
+  }
+
+  @override
+  void handleListPattern(int count, Token leftBracket, Token rightBracket) {
+    assert(optional('[', leftBracket));
+    assert(optional(']', rightBracket));
+    debugEvent("ListPattern");
+
+    var elements = popTypedList2<DartPattern>(count);
+    var typeArguments = pop() as TypeArgumentListImpl?;
+    push(ListPatternImpl(
+        typeArguments: typeArguments,
+        leftBracket: leftBracket,
+        elements: elements,
+        rightBracket: rightBracket));
   }
 
   @override
@@ -4027,10 +4321,17 @@ class AstBuilder extends StackListener {
     debugEvent("LiteralList");
 
     List<CollectionElement> elements = popCollectionElements(count);
-    var typeArguments = pop() as TypeArgumentList?;
+    var typeArguments = pop() as TypeArgumentListImpl?;
 
-    push(ast.listLiteral(
-        constKeyword, typeArguments, leftBracket, elements, rightBracket));
+    push(
+      ListLiteralImpl(
+        constKeyword: constKeyword,
+        typeArguments: typeArguments,
+        leftBracket: leftBracket,
+        elements: elements,
+        rightBracket: rightBracket,
+      ),
+    );
   }
 
   @override
@@ -4073,14 +4374,39 @@ class AstBuilder extends StackListener {
   ) {
     List<CollectionElement> elements = popCollectionElements(count);
 
-    var typeArguments = pop() as TypeArgumentList?;
-    push(ast.setOrMapLiteral(
-      constKeyword: constKeyword,
-      typeArguments: typeArguments,
-      leftBracket: leftBrace,
-      elements: elements,
-      rightBracket: rightBrace,
-    ));
+    var typeArguments = pop() as TypeArgumentListImpl?;
+    push(
+      SetOrMapLiteralImpl(
+        constKeyword: constKeyword,
+        typeArguments: typeArguments,
+        leftBracket: leftBrace,
+        elements: elements,
+        rightBracket: rightBrace,
+      ),
+    );
+  }
+
+  @override
+  void handleMapPattern(int count, Token leftBrace, Token rightBrace) {
+    debugEvent('MapPattern');
+
+    var entries = popTypedList2<MapPatternEntry>(count);
+    var typeArguments = pop() as TypeArgumentListImpl?;
+    push(MapPatternImpl(
+        typeArguments: typeArguments,
+        leftBracket: leftBrace,
+        entries: entries,
+        rightBracket: rightBrace));
+  }
+
+  @override
+  void handleMapPatternEntry(Token colon, Token endToken) {
+    assert(optional(':', colon));
+    debugEvent("MapPatternEntry");
+
+    var value = pop() as DartPatternImpl;
+    var key = pop() as ExpressionImpl;
+    push(MapPatternEntryImpl(key: key, separator: colon, value: value));
   }
 
   @override
@@ -4157,7 +4483,12 @@ class AstBuilder extends StackListener {
     var mixinTypes = _popNamedTypeList(
       errorCode: ParserErrorCode.EXPECTED_NAMED_TYPE_WITH,
     );
-    push(ast.withClause(withKeyword, mixinTypes));
+    push(
+      WithClauseImpl(
+        withKeyword: withKeyword,
+        mixinTypes: mixinTypes,
+      ),
+    );
   }
 
   @override
@@ -4183,7 +4514,13 @@ class AstBuilder extends StackListener {
     // TODO(danrubel) Change the parser to not produce these modifiers.
     pop(); // star
     pop(); // async
-    push(ast.nativeFunctionBody(nativeToken, nativeName, semicolon));
+    push(
+      NativeFunctionBodyImpl(
+        nativeKeyword: nativeToken,
+        stringLiteral: nativeName,
+        semicolon: semicolon,
+      ),
+    );
   }
 
   @override
@@ -4235,7 +4572,12 @@ class AstBuilder extends StackListener {
         startToken: bang,
       );
     } else {
-      push(ast.postfixExpression(pop() as Expression, bang));
+      push(
+        PostfixExpressionImpl(
+          operand: pop() as ExpressionImpl,
+          operator: bang,
+        ),
+      );
     }
   }
 
@@ -4250,6 +4592,23 @@ class AstBuilder extends StackListener {
   @override
   void handleNoVariableInitializer(Token token) {
     debugEvent("NoVariableInitializer");
+  }
+
+  @override
+  void handleNullAssertPattern(Token bang) {
+    debugEvent("NullAssertPattern");
+    push(PostfixPatternImpl(operand: pop() as DartPatternImpl, operator: bang));
+  }
+
+  @override
+  void handleNullCheckPattern(Token question) {
+    debugEvent('NullCheckPattern');
+    if (!_featureSet.isEnabled(Feature.patterns)) {
+      // TODO(paulberry): report the appropriate error
+      throw UnimplementedError('Patterns not enabled');
+    }
+    push(PostfixPatternImpl(
+        operand: pop() as DartPatternImpl, operator: question));
   }
 
   @override
@@ -4271,28 +4630,87 @@ class AstBuilder extends StackListener {
   }
 
   @override
-  void handleParenthesizedCondition(Token leftParenthesis) {
-    push(_ParenthesizedCondition(leftParenthesis, pop() as ExpressionImpl));
+  void handleParenthesizedCondition(
+      Token leftParenthesis, Token? case_, Token? when) {
+    ExpressionImpl condition;
+    CaseClauseImpl? caseClause;
+    if (case_ != null) {
+      WhenClauseImpl? whenClause;
+      if (when != null) {
+        var expression = pop() as ExpressionImpl;
+        whenClause = WhenClauseImpl(whenKeyword: when, expression: expression);
+      }
+      var pattern = pop() as DartPatternImpl;
+      caseClause = CaseClauseImpl(
+          caseKeyword: case_, pattern: pattern, whenClause: whenClause);
+    }
+    condition = pop() as ExpressionImpl;
+    push(_ParenthesizedCondition(leftParenthesis, condition, caseClause));
+  }
+
+  @override
+  void handleParenthesizedPattern(Token leftParenthesis) {
+    assert(optional('(', leftParenthesis));
+    debugEvent("ParenthesizedPattern");
+
+    var pattern = pop() as DartPatternImpl;
+    push(ParenthesizedPatternImpl(
+        leftParenthesis: leftParenthesis,
+        pattern: pattern,
+        rightParenthesis: leftParenthesis.endGroup!));
+  }
+
+  @override
+  void handlePatternField(Token? colon) {
+    debugEvent("PatternField");
+
+    var pattern = pop() as DartPatternImpl;
+    RecordPatternFieldNameImpl? fieldName;
+    if (colon != null) {
+      var name = (pop() as SimpleIdentifier?)?.token;
+      fieldName = RecordPatternFieldNameImpl(name: name, colon: colon);
+    }
+    push(RecordPatternFieldImpl(fieldName: fieldName, pattern: pattern));
   }
 
   @override
   void handleQualified(Token period) {
     assert(optional('.', period));
 
-    var identifier = pop() as SimpleIdentifier;
+    var identifier = pop() as SimpleIdentifierImpl;
     var prefix = pop();
     if (prefix is List) {
       // We're just accumulating components into a list.
       prefix.add(identifier);
       push(prefix);
-    } else if (prefix is SimpleIdentifier) {
+    } else if (prefix is SimpleIdentifierImpl) {
       // TODO(paulberry): resolve [identifier].  Note that BodyBuilder handles
       // this situation using SendAccessGenerator.
-      push(ast.prefixedIdentifier(prefix, period, identifier));
+      push(
+        PrefixedIdentifierImpl(
+          prefix: prefix,
+          period: period,
+          identifier: identifier,
+        ),
+      );
     } else {
       // TODO(paulberry): implement.
       logEvent('Qualified with >1 dot');
     }
+  }
+
+  @override
+  void handleRecordPattern(Token token, int count) {
+    debugEvent("RecordPattern");
+
+    var fields = popTypedList2<RecordPatternFieldImpl>(count);
+    push(
+      RecordPatternImpl(
+        leftParenthesis: token,
+        fields: fields,
+        rightParenthesis: token.endGroup!,
+      ),
+    );
   }
 
   @override
@@ -4336,8 +4754,8 @@ class AstBuilder extends StackListener {
         declaration.withClause = withClause;
       } else {
         declaration.withClause = WithClauseImpl(
-          existingClause.withKeyword,
-          [
+          withKeyword: existingClause.withKeyword,
+          mixinTypes: [
             ...existingClause.mixinTypes,
             ...withClause.mixinTypes,
           ],
@@ -4439,11 +4857,20 @@ class AstBuilder extends StackListener {
   }
 
   @override
+  void handleRelationalPattern(Token token) {
+    debugEvent("RelationalPattern");
+    push(RelationalPatternImpl(
+        operator: token, operand: pop() as ExpressionImpl));
+  }
+
+  @override
   void handleScript(Token token) {
     assert(identical(token.type, TokenType.SCRIPT_TAG));
     debugEvent("Script");
 
-    scriptTag = ast.scriptTag(token);
+    scriptTag = ScriptTagImpl(
+      scriptTag: token,
+    );
   }
 
   @override
@@ -4468,18 +4895,20 @@ class AstBuilder extends StackListener {
         modifier.stringValue! == "set" ||
         modifier.stringValue! == "operator");
 
-    SimpleIdentifier name = ast.simpleIdentifier(identifier);
-    ShowHideElement element =
-        ast.showHideElement(modifier: modifier, name: name);
+    var name = ast.simpleIdentifier(identifier);
+    ShowHideElement element = ShowHideElementImpl(
+      modifier: modifier,
+      name: name,
+    );
 
     push(element);
   }
 
   @override
   void handleSpreadExpression(Token spreadToken) {
-    var expression = pop() as Expression;
+    var expression = pop() as ExpressionImpl;
     push(
-      ast.spreadElement(
+      SpreadElementImpl(
         spreadOperator: spreadToken,
         expression: expression,
       ),
@@ -4490,7 +4919,7 @@ class AstBuilder extends StackListener {
   void handleStringJuxtaposition(Token startToken, int literalCount) {
     debugEvent("StringJuxtaposition");
 
-    var strings = popTypedList2<StringLiteral>(literalCount);
+    var strings = popTypedList2<StringLiteralImpl>(literalCount);
     push(AdjacentStringsImpl(strings: strings));
   }
 
@@ -4506,7 +4935,11 @@ class AstBuilder extends StackListener {
   void handleSuperExpression(Token superKeyword, IdentifierContext context) {
     assert(optional('super', superKeyword));
     debugEvent("SuperExpression");
-    push(ast.superExpression(superKeyword));
+    push(
+      SuperExpressionImpl(
+        superKeyword: superKeyword,
+      ),
+    );
   }
 
   @override
@@ -4522,7 +4955,11 @@ class AstBuilder extends StackListener {
     assert(optional('this', thisKeyword));
     debugEvent("ThisExpression");
 
-    push(ast.thisExpression(thisKeyword));
+    push(
+      ThisExpressionImpl(
+        thisKeyword: thisKeyword,
+      ),
+    );
   }
 
   @override
@@ -4530,7 +4967,12 @@ class AstBuilder extends StackListener {
     assert(optional('throw', throwToken));
     debugEvent("ThrowExpression");
 
-    push(ast.throwExpression(throwToken, pop() as Expression));
+    push(
+      ThrowExpressionImpl(
+        throwKeyword: throwToken,
+        expression: pop() as ExpressionImpl,
+      ),
+    );
   }
 
   @override
@@ -4582,13 +5024,18 @@ class AstBuilder extends StackListener {
     assert(operator.type.isUnaryPostfixOperator);
     debugEvent("UnaryPostfixAssignmentExpression");
 
-    var expression = pop() as Expression;
+    var expression = pop() as ExpressionImpl;
     if (!expression.isAssignable) {
       // This error is also reported by the body builder.
       handleRecoverableError(
           messageIllegalAssignmentToNonAssignable, operator, operator);
     }
-    push(ast.postfixExpression(expression, operator));
+    push(
+      PostfixExpressionImpl(
+        operand: expression,
+        operator: operator,
+      ),
+    );
   }
 
   @override
@@ -4596,13 +5043,18 @@ class AstBuilder extends StackListener {
     assert(operator.type.isUnaryPrefixOperator);
     debugEvent("UnaryPrefixAssignmentExpression");
 
-    var expression = pop() as Expression;
+    var expression = pop() as ExpressionImpl;
     if (!expression.isAssignable) {
       // This error is also reported by the body builder.
       handleRecoverableError(messageMissingAssignableSelector,
           expression.endToken, expression.endToken);
     }
-    push(ast.prefixExpression(operator, expression));
+    push(
+      PrefixExpressionImpl(
+        operator: operator,
+        operand: expression,
+      ),
+    );
   }
 
   @override
@@ -4610,7 +5062,12 @@ class AstBuilder extends StackListener {
     assert(operator.type.isUnaryPrefixOperator);
     debugEvent("UnaryPrefixExpression");
 
-    push(ast.prefixExpression(operator, pop() as Expression));
+    push(
+      PrefixExpressionImpl(
+        operator: operator,
+        operand: pop() as ExpressionImpl,
+      ),
+    );
   }
 
   @override
@@ -4620,6 +5077,17 @@ class AstBuilder extends StackListener {
 
     var value = pop() as ExpressionImpl;
     push(_ParameterDefaultValue(equals, value));
+  }
+
+  @override
+  void handleVariablePattern(Token? keyword, Token variable) {
+    debugEvent('VariablePattern');
+    if (!_featureSet.isEnabled(Feature.patterns)) {
+      // TODO(paulberry): report the appropriate error
+      throw UnimplementedError('Patterns not enabled');
+    }
+    var type = pop() as TypeAnnotationImpl?;
+    push(VariablePatternImpl(keyword: keyword, type: type, name: variable));
   }
 
   @override
@@ -4767,23 +5235,32 @@ class AstBuilder extends StackListener {
         dartdoc = dartdoc.next;
       }
     }
-    return ast.documentationComment(tokens, references);
+    return CommentImpl(
+      tokens: tokens,
+      type: CommentType.DOCUMENTATION,
+      references: references,
+    );
   }
 
   void _handleInstanceCreation(Token? token) {
-    var arguments = pop() as MethodInvocation;
-    ConstructorName constructorName;
-    TypeArgumentList? typeArguments;
+    var arguments = pop() as MethodInvocationImpl;
+    ConstructorNameImpl constructorName;
+    TypeArgumentListImpl? typeArguments;
     var object = pop();
     if (object is _ConstructorNameWithInvalidTypeArgs) {
       constructorName = object.name;
       typeArguments = object.invalidTypeArgs;
     } else {
-      constructorName = object as ConstructorName;
+      constructorName = object as ConstructorNameImpl;
     }
-    push(ast.instanceCreationExpression(
-        token, constructorName, arguments.argumentList,
-        typeArguments: typeArguments));
+    push(
+      InstanceCreationExpressionImpl(
+        keyword: token,
+        constructorName: constructorName,
+        argumentList: arguments.argumentList,
+        typeArguments: typeArguments,
+      ),
+    );
   }
 
   List<NamedType> _popNamedTypeList({
@@ -4910,7 +5387,7 @@ class _ClassLikeDeclarationBuilder {
   final TypeParameterListImpl? typeParameters;
 
   Token leftBracket;
-  final List<ClassMember> members = [];
+  final List<ClassMemberImpl> members = [];
   Token rightBracket;
 
   _ClassLikeDeclarationBuilder({
@@ -4923,8 +5400,8 @@ class _ClassLikeDeclarationBuilder {
 }
 
 class _ConstructorNameWithInvalidTypeArgs {
-  final ConstructorName name;
-  final TypeArgumentList invalidTypeArgs;
+  final ConstructorNameImpl name;
+  final TypeArgumentListImpl invalidTypeArgs;
 
   _ConstructorNameWithInvalidTypeArgs(this.name, this.invalidTypeArgs);
 }
@@ -5005,6 +5482,17 @@ class _ExtensionDeclarationBuilder extends _ClassLikeDeclarationBuilder {
       rightBracket: rightBracket,
     );
   }
+}
+
+/// Temporary representation of the fields of an extractor used internally by
+/// the [AstBuilder].
+class _ExtractorPatternFields {
+  final Token leftParenthesis;
+  final Token rightParenthesis;
+  final List<RecordPatternFieldImpl> fields;
+
+  _ExtractorPatternFields(
+      this.leftParenthesis, this.rightParenthesis, this.fields);
 }
 
 class _MixinDeclarationBuilder extends _ClassLikeDeclarationBuilder {
@@ -5121,8 +5609,10 @@ class _ParameterDefaultValue {
 class _ParenthesizedCondition {
   final Token leftParenthesis;
   final ExpressionImpl expression;
+  final CaseClauseImpl? caseClause;
 
-  _ParenthesizedCondition(this.leftParenthesis, this.expression);
+  _ParenthesizedCondition(
+      this.leftParenthesis, this.expression, this.caseClause);
 
   Token get rightParenthesis => leftParenthesis.endGroup!;
 }

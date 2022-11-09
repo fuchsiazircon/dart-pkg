@@ -169,8 +169,8 @@ class ToSourceVisitor implements AstVisitor<void> {
         sink.write(' ');
       }
       sink.write('catch (');
-      _visitNode(node.exceptionParameter2);
-      _visitNode(node.stackTraceParameter2, prefix: ', ');
+      _visitNode(node.exceptionParameter);
+      _visitNode(node.stackTraceParameter, prefix: ', ');
       sink.write(') ');
     } else {
       sink.write(' ');
@@ -186,9 +186,9 @@ class ToSourceVisitor implements AstVisitor<void> {
   @override
   void visitClassDeclaration(covariant ClassDeclarationImpl node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
+    _visitToken(node.augmentKeyword, suffix: ' ');
     _visitToken(node.abstractKeyword, suffix: ' ');
     _visitToken(node.macroKeyword, suffix: ' ');
-    _visitToken(node.augmentKeyword, suffix: ' ');
     sink.write('class ');
     _visitToken(node.name);
     _visitNode(node.typeParameters);
@@ -448,8 +448,7 @@ class ToSourceVisitor implements AstVisitor<void> {
 
   @override
   void visitExtractorPattern(ExtractorPattern node) {
-    _visitNode(node.typeName);
-    _visitNode(node.typeArguments);
+    _visitNode(node.type);
     sink.write('(');
     _visitNodeList(node.fields, separator: ', ');
     sink.write(')');
@@ -1100,6 +1099,7 @@ class ToSourceVisitor implements AstVisitor<void> {
   @override
   void visitRelationalPattern(RelationalPattern node) {
     sink.write(node.operator.lexeme);
+    sink.write(' ');
     _visitNode(node.operand);
   }
 
@@ -1257,7 +1257,7 @@ class ToSourceVisitor implements AstVisitor<void> {
     sink.write('case ');
     _visitNode(node.pattern);
     _visitNode(node.whenClause, prefix: ' ');
-    sink.write(' : ');
+    sink.write(': ');
     _visitNodeList(node.statements, separator: ' ');
   }
 
@@ -1365,7 +1365,6 @@ class ToSourceVisitor implements AstVisitor<void> {
   void visitVariablePattern(VariablePattern node) {
     _visitToken(node.keyword, suffix: ' ');
     _visitNode(node.type, suffix: ' ');
-    sink.write(' ');
     sink.write(node.name.lexeme);
   }
 

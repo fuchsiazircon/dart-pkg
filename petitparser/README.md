@@ -34,14 +34,14 @@ import 'package:petitparser/petitparser.dart';
 
 It is also possible to more selectively import only certain parts of this library, i.e. `package:petitparser/core.dart` and `package:petitparser/parser.dart` for core infrastructure and the basic parsers.
 
-:warning: This library makes extensive use of [static extension methods](https://dart.dev/guides/language/extension-methods). If you [import the library](https://dart.dev/guides/language/language-tour#using-libraries) using a _library prefix_ or only _selectively show classes_ you might miss some of its functionality.
+:warning: This library makes extensive use of [static extension methods](https://dart.dev/guides/language/extension-methods). If you [import the library](https://dart.dev/guides/language/language-tour#using-libraries) using a _library prefix_ or only _selectively show classes_ you might miss some of the functionality.
 
 ### Writing a Simple Grammar
 
 Writing grammars with PetitParser is as simple as writing Dart code. For example, the following code creates a parser that can read identifiers (a letter followed by zero or more letter or digits):
 
 ```dart
-final id = letter() & (letter() | digit()).star();
+final id = letter() & (letter() | digit()).star();  // (0): Parser<List<dynamic>>
 ```
 
 If you inspect the object `id` in the debugger, you'll notice that the code above builds a tree of parser objects:
@@ -53,15 +53,15 @@ If you inspect the object `id` in the debugger, you'll notice that the code abov
       - CharacterParser: This parser accepts a single letter.
       - CharacterParser: This parser accepts a single digit.
 
-The operators `&` and `|` are overloaded and create a sequence and a choice parser respectively. In some contexts it might be more convenient to use chained function calls, or the extension methods on lists. Both of the following parsers accept the same inputs as the parser above:
+The operators `&` and `|` are overloaded and create a sequence and a choice parser respectively. In some contexts it might be more convenient to use chained function calls, or the extension methods on lists. All of the following parsers accept the same inputs as the parser above:
 
 ```dart
-final id1 = letter().seq(letter().or(digit()).star());
-final id2 = [letter(), [letter(), digit()].toChoiceParser().star()].toSequenceParser();
+final id1 = letter().seq(letter().or(digit()).star());  // (1): Parser<List<dynamic>>
+final id2 = [letter(), [letter(), digit()].toChoiceParser().star()].toSequenceParser();  // (2): Parser<List<Object>>
+final id3 = seq2(letter(), [letter(), digit()].toChoiceParser().star());  // (3): Parser<Sequence2<String, List<String>>>
 ```
 
-Note that the inferred type of the 3 parsers is not equivalent: Due to [github.com/dart-lang/language/issues/1557](https://github.com/dart-lang/language/issues/1557) the inferred type of sequence and choice parsers created with operators or chained function calls is `Parser<dynamic>`. The last variation created from lists has more specific type information.
-
+Note that the inferred type of the 3 parsers is not equivalent: Due to [github.com/dart-lang/language/issues/1557](https://github.com/dart-lang/language/issues/1557) the inferred type of sequence and choice parsers created with operators (0) or chained function calls (1) is `Parser<dynamic>`. The parser built from lists (2) provides the most generic type, `List<Object>` in this example. The last variation (3) is the only one that doesn't loose type information and produces a sequence (tuple) with two typed elements `String` and `List<String>`.
 
 ### Parsing Some Input
 
@@ -101,7 +101,11 @@ print(id.accept('123'));                // false
 
 ### Different Kinds of Parsers
 
-PetitParser provides a large set of ready-made parser that you can compose to consume and transform arbitrarily complex languages. Terminal parsers are the simplest. We've already seen a few of those:
+PetitParser provides a large set of ready-made parser that you can compose to consume and transform arbitrarily complex languages. 
+
+#### Terminal Parsers
+
+Terminal parsers are the simplest. We've already seen a few of those:
 
 - `any()` parses any character.
 - `char('a')` (or `'a'.toParser()`) parses the character *a*.
@@ -113,22 +117,38 @@ PetitParser provides a large set of ready-made parser that you can compose to co
 - `stringIgnoreCase('abc')` (or `'abc'.toParser(caseInsensitive: true)`) parses the strings *Abc*, *aBC*, ...
 - `word()` parses a single letter, digit, or the underscore character.
 
-So instead of using the letter and digit predicate above, we could have written our identifier parser like this:
+So instead of using the letter and digit predicate above, we could have written our identifier parser using one of the equivalent variations below:
 
 ```dart
-final id = letter() & pattern('a-zA-Z0-9').star();
+final id1 = letter() & word().star();
+final id2 = letter() & pattern('a-zA-Z0-9').star();
 ```
+
+#### Combinator Parsers
 
 The next set of parsers are used to combine other parsers together:
 
-- `p1 & p2`, `p1.seq(p2)`, or `[p1, p2].toSequenceParser()` parse *p1* followed by *p2* (sequence).
-- `p1 | p2`, `p1.or(p2)`, or `[p1, p2].toChoiceParser()` parse *p1*, if that doesn't work parse *p2* (ordered choice).
+- `p1 & p2`, `p1.seq(p2)`, `[p1, p2].toSequenceParser()`, or `seq2(p1, p2)` parse *p1* followed by *p2* (sequence). The first two produce a result of type `List<dynamic>`, the third one a `List<P1 & P2>`, and the last one a `Sequence2<P1, P2>`.
+- `p1 | p2`, `p1.or(p2)`, or `[p1, p2].toChoiceParser()` parse *p1*, if that doesn't work parse *p2* (ordered choice). The first two produce a result of type `dynamic`, the last one a result of type `P1 & P2`.
+
+The following parsers repeat another parser a configured amount of times, and produce a list of parsed results. Check the documentation for other repeaters that are lazy or greedy, and that can handle separators.
+
 - `p.star()` parses *p* zero or more times.
 - `p.plus()` parses *p* one or more times.
+- `p.times(n)` parsers *p* exactly _n_ times.
+- `p.repeat(n, m)` parses *p* between _n_ and _m_ times.
+
+A variation of the parsers above is the optional operator, it produces the value of *p* or *null*.
+
 - `p.optional()` parses *p*, if possible.
+
+More complicated combinators that can come in handy at times are:
+
 - `p.and()` parses *p*, but does not consume its input.
 - `p.not()` parses *p* and succeed when p fails, but does not consume its input.
 - `p.end()` parses *p* and succeed at the end of the input.
+
+#### Transforming Parsers
 
 The last type of parsers are actions or transformations we can use as follows:
 
@@ -149,10 +169,10 @@ To return a string of the parsed identifier, we can modify our parser like this:
 final id = (letter() & pattern('a-zA-Z0-9').star()).flatten();
 ```
 
-To conveniently find all matches in a given input string you can use `Parser.matchesSkipping`:
+To conveniently find all matches in a given input string you can use `Parser.allMatches`:
 
 ```dart
-final matches = id.matchesSkipping('foo 123 bar4');
+final matches = id.allMatches('foo 123 bar4');
 print(matches);                         // ['foo', 'bar4']
 ```
 
@@ -228,7 +248,7 @@ class ExpressionDefinition extends GrammarDefinition {
 To create a parser with all the references correctly resolved call `build()`.
 
 ```dart
-final definition = new ExpressionDefinition();
+final definition = ExpressionDefinition();
 final parser = definition.build();
 parser.parse('1 + 2 * 3');              // ['1', '+', ['2', '+', '3']]
 ```
@@ -249,7 +269,7 @@ class EvaluatorDefinition extends ExpressionDefinition {
 Similarly, build the evaluator parser like so:
 
 ```dart
-final definition = new EvaluatorDefinition();
+final definition = EvaluatorDefinition();
 final parser = definition.build();
 parser.parse('1 + 2 * 3');              // 7
 ```
@@ -259,7 +279,7 @@ parser.parse('1 + 2 * 3');              // 7
 To use just a part of the parser you can specify the start production when building. For example, to reuse the number parser one would write:
 
 ```dart
-final definition = new EvaluatorDefinition();
+final definition = EvaluatorDefinition();
 final parser = definition.build(start: definition.number);
 parser.parse('42');                     // 42
 ```
@@ -339,7 +359,7 @@ Accessing and testing individual productions is simple: If you organize your gra
 
 ```dart
 test('number parsing', () {
-  final definition = new EvaluatorDefinition();
+  final definition = EvaluatorDefinition();
   final parser = definition.build(start: definition.number);
   expect(parser.parse('42').value, 42);
 });
@@ -351,7 +371,7 @@ To run the linter as part of your tests include the package `petitparser/reflect
 
 ```dart
 test('detect common problems', () {
-  final definition = new EvaluatorDefinition();
+  final definition = EvaluatorDefinition();
   final parser = definition.build();
   expect(linter(parser), isEmpty);
 });
@@ -360,6 +380,37 @@ test('detect common problems', () {
 To exclude certain rules from being reported you can exclude certain rules, i.e. `linter(parser, excludedRules: {'Nested choice'})`.
 
 Check out the extensive test suites of [PetitParser](https://github.com/petitparser/dart-petitparser/blob/main/test) and [PetitParser Examples](https://github.com/petitparser/dart-petitparser-examples/blob/main/test) for examples on testing.
+
+
+### Debugging your Grammars
+
+Sometimes parsers might not behave the way you expect them to. The first step should always be to come up with a small reproducible example. If this doesn't already solve the problem, PetitParser comes with a set of built-in tools that can help you understand what is going on.
+
+The function [trace](https://github.com/petitparser/dart-petitparser/blob/main/lib/src/debug/trace.dart) transforms your grammar so that each parser prints its activation and results:
+
+```dart
+final parser = letter() & word().star();
+trace(parser).parse('f1');
+```
+
+The above snippet produces the following output: 
+
+```
+Instance of 'SequenceParser<dynamic>'
+  Instance of 'CharacterParser'[letter expected]
+  Success[1:2]: f
+  Instance of 'PossessiveRepeatingParser<String>'[0..*]
+    Instance of 'CharacterParser'[letter or digit expected]
+    Success[1:3]: 1
+    Instance of 'CharacterParser'[letter or digit expected]
+    Failure[1:3]: letter or digit expected
+  Success[1:3]: [1]
+Success[1:3]: [f, [1]]
+```
+
+Indentation signifies the activation of a parser object. Reverse indentation signifies the returning of a parse result either with a success or failure context.
+
+The functions [profile](https://github.com/petitparser/dart-petitparser/blob/main/lib/src/debug/profile.dart) and [progress](https://github.com/petitparser/dart-petitparser/blob/main/lib/src/debug/progress.dart) work similarly: `profile` produces a table of activation counts and times of each parser; and `progress` visualizes how the parsers process (and possibly backtrack) through your input. Both tools can help to understand and optimize the performance characteristics of your parsers.
 
 
 Misc

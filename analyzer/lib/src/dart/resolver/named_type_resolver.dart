@@ -238,7 +238,7 @@ class NamedTypeResolver with ScopeHelpers {
     if (element is InterfaceElement) {
       if (identical(node, withClause_namedType)) {
         for (var mixin in enclosingClass!.mixins) {
-          if (mixin.element2 == element) {
+          if (mixin.element == element) {
             return mixin;
           }
         }
@@ -316,7 +316,7 @@ class NamedTypeResolver with ScopeHelpers {
   /// out to be a [ClassElement], so it is probably a `Class.constructor`.
   void _rewriteToConstructorName(
     NamedTypeImpl node,
-    PrefixedIdentifier typeIdentifier,
+    PrefixedIdentifierImpl typeIdentifier,
   ) {
     var constructorName = node.parent;
     if (constructorName is ConstructorNameImpl &&
@@ -569,7 +569,7 @@ class _ErrorHelper {
 
     if (element is LocalVariableElement ||
         (element is FunctionElement &&
-            element.enclosingElement3 is ExecutableElement)) {
+            element.enclosingElement is ExecutableElement)) {
       errorReporter.reportError(
         DiagnosticFactory().referencedBeforeDeclaration(
           errorReporter.source,

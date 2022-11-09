@@ -1,5 +1,4 @@
 import '../../core/parser.dart';
-import '../action/map.dart';
 import 'sequence.dart';
 
 extension SkipParserExtension<T> on Parser<T> {
@@ -12,10 +11,8 @@ extension SkipParserExtension<T> on Parser<T> {
   Parser<T> skip({Parser<void>? before, Parser<void>? after}) => before == null
       ? after == null
           ? this
-          : [this, after].toSequenceParser().map((list) => list[0] as T)
+          : seq2(this, after).map2((value, _) => value)
       : after == null
-          ? [before, this].toSequenceParser().map((list) => list[1] as T)
-          : [before, this, after]
-              .toSequenceParser()
-              .map((list) => list[1] as T);
+          ? seq2(before, this).map2((_, value) => value)
+          : seq3(before, this, after).map3((_, value, __) => value);
 }

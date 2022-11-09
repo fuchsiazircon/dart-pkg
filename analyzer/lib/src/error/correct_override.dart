@@ -131,9 +131,9 @@ class CovariantParametersVerifier {
             errorNode.length,
             [
               _thisMember.name,
-              _thisMember.enclosingElement3.name!,
+              _thisMember.enclosingElement.name!,
               _thisMember.type,
-              superMember.enclosingElement3.name!,
+              superMember.enclosingElement.name!,
               superMember.type,
             ],
           );
@@ -144,12 +144,12 @@ class CovariantParametersVerifier {
 
   List<_SuperMember> _superMembers() {
     var classHierarchy = _session.classHierarchy;
-    var classElement = _thisMember.enclosingElement3 as InterfaceElement;
+    var classElement = _thisMember.enclosingElement as InterfaceElement;
     var interfaces = classHierarchy.implementedInterfaces(classElement);
 
     var superMembers = <_SuperMember>[];
     for (var interface in interfaces) {
-      var superMember = _correspondingMember(interface.element2, _thisMember);
+      var superMember = _correspondingMember(interface.element, _thisMember);
       if (superMember != null) {
         superMembers.add(
           _SuperMember(interface, superMember),
@@ -272,6 +272,5 @@ class _SuperParameter {
 
   _SuperParameter(this.element, this.type);
 
-  ExecutableElement get member =>
-      element.enclosingElement3 as ExecutableElement;
+  ExecutableElement get member => element.enclosingElement as ExecutableElement;
 }

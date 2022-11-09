@@ -446,7 +446,9 @@ class TypeSystemOperations
 
   @override
   DartType? matchListType(DartType type) {
-    throw UnimplementedError('TODO(paulberry)');
+    var listElement = typeSystem.typeProvider.listElement;
+    var listType = type.asInstanceOf(listElement);
+    return listType?.typeArguments[0];
   }
 
   @override
@@ -501,8 +503,8 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor<void> {
   @override
   void visitCatchClause(CatchClause node) {
     for (var identifier in [
-      node.exceptionParameter2,
-      node.stackTraceParameter2,
+      node.exceptionParameter,
+      node.stackTraceParameter,
     ]) {
       if (identifier != null) {
         assignedVariables.declare(identifier.declaredElement!);

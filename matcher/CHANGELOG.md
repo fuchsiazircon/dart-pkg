@@ -1,3 +1,9 @@
+## 0.12.13
+
+* Require Dart 2.17 or greater.
+* Make `isCastError` no longer depend on the deprecated `CastError` type.
+* Annotate `TypeMatcher.having` with `useResult`.
+
 ## 0.12.12
 
 * Add a best practices section to readme.

@@ -5,7 +5,7 @@ import '../parser/action/map.dart';
 import '../parser/combinator/choice.dart';
 import '../parser/combinator/sequence.dart';
 import '../parser/repeater/possessive.dart';
-import '../parser/repeater/separated_by.dart';
+import '../parser/repeater/separated.dart';
 import 'result.dart';
 
 /// Models a group of operators of the same precedence.
@@ -28,8 +28,7 @@ class ExpressionGroup<T> {
   /// delimiter, the `value` and `right` delimiter.
   void wrapper<L, R>(Parser<L> left, Parser<R> right,
           T Function(L left, T value, R right) callback) =>
-      _wrapper.add([left, _loopback, right].toSequenceParser().map(
-          (value) => callback(value[0] as L, value[1] as T, value[2] as R)));
+      _wrapper.add(seq3(left, _loopback, right).map3(callback));
 
   Parser<T> _buildWrapper(Parser<T> inner) =>
       _buildChoice([..._wrapper, inner]);
@@ -46,13 +45,12 @@ class ExpressionGroup<T> {
     if (_prefix.isEmpty) {
       return inner;
     } else {
-      return [_buildChoice(_prefix).star(), inner].toSequenceParser().map(
-          (tuple) => (tuple.first as List).reversed.fold(tuple.last as T,
-              (value, result) => (result as ExpressionResultPrefix)(value)));
+      return seq2(_buildChoice(_prefix).star(), inner).map2((prefix, value) =>
+          prefix.reversed.fold(value, (each, result) => result(each)));
     }
   }
 
-  final List<Parser<ExpressionResultPrefix>> _prefix = [];
+  final List<Parser<ExpressionResultPrefix<T, void>>> _prefix = [];
 
   /// Adds a postfix operator [parser]. Evaluates the [callback] with the parsed
   /// `value` and `operator`.
@@ -64,13 +62,12 @@ class ExpressionGroup<T> {
     if (_postfix.isEmpty) {
       return inner;
     } else {
-      return [inner, _buildChoice(_postfix).star()].toSequenceParser().map(
-          (tuple) => (tuple.last as List).fold(tuple.first as T,
-              (value, result) => (result as ExpressionResultPostfix)(value)));
+      return seq2(inner, _buildChoice(_postfix).star()).map2((value, postfix) =>
+          postfix.fold(value, (each, result) => result(each)));
     }
   }
 
-  final List<Parser<ExpressionResultPostfix>> _postfix = [];
+  final List<Parser<ExpressionResultPostfix<T, void>>> _postfix = [];
 
   /// Adds a right-associative operator [parser]. Evaluates the [callback] with
   /// the parsed `left` term, `operator`, and `right` term.
@@ -83,18 +80,13 @@ class ExpressionGroup<T> {
     if (_right.isEmpty) {
       return inner;
     } else {
-      return inner.separatedBy(_buildChoice(_right)).map((sequence) {
-        var result = sequence.last;
-        for (var i = sequence.length - 2; i > 0; i -= 2) {
-          result =
-              (sequence[i] as ExpressionResultInfix)(sequence[i - 1], result);
-        }
-        return result;
-      });
+      return inner
+          .plusSeparated(_buildChoice(_right))
+          .map((sequence) => sequence.foldRight((a, b, c) => b(a, c)));
     }
   }
 
-  final List<Parser<ExpressionResultInfix>> _right = [];
+  final List<Parser<ExpressionResultInfix<T, void>>> _right = [];
 
   /// Adds a left-associative operator [parser]. Evaluates the [callback] with
   /// the parsed `left` term, `operator`, and `right` term.
@@ -107,18 +99,13 @@ class ExpressionGroup<T> {
     if (_left.isEmpty) {
       return inner;
     } else {
-      return inner.separatedBy(_buildChoice(_left)).map((sequence) {
-        var result = sequence.first;
-        for (var i = 1; i < sequence.length; i += 2) {
-          result =
-              (sequence[i] as ExpressionResultInfix)(result, sequence[i + 1]);
-        }
-        return result;
-      });
+      return inner
+          .plusSeparated(_buildChoice(_left))
+          .map((sequence) => sequence.foldLeft((a, b, c) => b(a, c)));
     }
   }
 
-  final List<Parser<ExpressionResultInfix>> _left = [];
+  final List<Parser<ExpressionResultInfix<T, void>>> _left = [];
 
   // Internal helper to build the group of parsers.
   @internal

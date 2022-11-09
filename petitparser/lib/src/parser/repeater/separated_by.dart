@@ -1,7 +1,7 @@
 import '../../core/parser.dart';
-import '../action/map.dart';
 import '../combinator/optional.dart';
 import '../combinator/sequence.dart';
+import '../misc/epsilon.dart';
 import '../repeater/possessive.dart';
 
 extension SeparatedByParserExtension<T> on Parser<T> {
@@ -12,33 +12,50 @@ extension SeparatedByParserExtension<T> on Parser<T> {
   /// list.
   ///
   /// If the optional argument [includeSeparators] is set to `false`, then the
-  /// separators are not included in the parse result. If the optional argument
-  /// [optionalSeparatorAtEnd] is set to `true` the parser also accepts an
-  /// optional separator at the end.
+  /// separators themselves are not included in the parse result. If the
+  /// optional argument [optionalSeparatorAtStart] or [optionalSeparatorAtEnd]
+  /// is set to `true` the parser also accepts optional separators at the start
+  /// and/or end.
   ///
   /// For example, the parser `digit().separatedBy(char('-'))` returns a parser
   /// that consumes input like `'1-2-3'` and returns a list of the elements and
   /// separators: `['1', '-', '2', '-', '3']`.
-  Parser<List<R>> separatedBy<R>(Parser separator,
-      {bool includeSeparators = true, bool optionalSeparatorAtEnd = false}) {
-    final parser = [
-      this,
-      [separator, this].toSequenceParser().star(),
-      if (optionalSeparatorAtEnd) separator.optional(),
-    ].toSequenceParser();
-    return parser.map((list) {
-      final result = <R>[];
-      result.add(list[0]);
-      for (List tuple in list[1]) {
-        if (includeSeparators) {
-          result.add(tuple[0]);
-        }
-        result.add(tuple[1]);
-      }
-      if (includeSeparators && optionalSeparatorAtEnd && list[2] != null) {
-        result.add(list[2]);
-      }
-      return result;
-    });
-  }
+  @Deprecated('Use `plusSeparated` for a better optimized and strongly typed '
+      'implementation that provides the elements and separators separately')
+  Parser<List<R>> separatedBy<R>(
+    Parser separator, {
+    bool includeSeparators = true,
+    bool optionalSeparatorAtStart = false,
+    bool optionalSeparatorAtEnd = false,
+  }) =>
+      seq4(
+              optionalSeparatorAtStart
+                  ? separator.optional()
+                  : epsilonWith(null),
+              this,
+              seq2(separator, this).star(),
+              optionalSeparatorAtEnd ? separator.optional() : epsilonWith(null))
+          .map4(
+        (separatorAtStart, firstElement, otherElements, separatorAtEnd) {
+          final result = <R>[];
+          if (includeSeparators &&
+              optionalSeparatorAtStart &&
+              separatorAtStart != null) {
+            result.add(separatorAtStart);
+          }
+          result.add(firstElement as R);
+          for (var tuple in otherElements) {
+            if (includeSeparators) {
+              result.add(tuple.first);
+            }
+            result.add(tuple.second as R);
+          }
+          if (includeSeparators &&
+              optionalSeparatorAtEnd &&
+              separatorAtEnd != null) {
+            result.add(separatorAtEnd);
+          }
+          return result;
+        },
+      );
 }

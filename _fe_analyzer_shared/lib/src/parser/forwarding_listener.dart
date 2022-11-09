@@ -36,6 +36,11 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void beginBinaryPattern(Token token) {
+    listener?.beginBinaryPattern(token);
+  }
+
+  @override
   void beginBlock(Token token, BlockKind blockKind) {
     listener?.beginBlock(token, blockKind);
   }
@@ -523,6 +528,12 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleExtractorPatternFields(
+      int count, Token beginToken, Token endToken) {
+    listener?.handleExtractorPatternFields(count, beginToken, endToken);
+  }
+
+  @override
   void endAssert(Token assertKeyword, Assert kind, Token leftParenthesis,
       Token? commaToken, Token semicolonToken) {
     listener?.endAssert(
@@ -537,6 +548,11 @@ class ForwardingListener implements Listener {
   @override
   void endBinaryExpression(Token token) {
     listener?.endBinaryExpression(token);
+  }
+
+  @override
+  void endBinaryPattern(Token token) {
+    listener?.endBinaryPattern(token);
   }
 
   @override
@@ -561,8 +577,8 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void endCaseExpression(Token colon) {
-    listener?.endCaseExpression(colon);
+  void endCaseExpression(Token caseKeyword, Token? when, Token colon) {
+    listener?.endCaseExpression(caseKeyword, when, colon);
   }
 
   @override
@@ -1255,6 +1271,11 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleCastPattern(Token operator) {
+    listener?.handleCastPattern(operator);
+  }
+
+  @override
   void handleAssignmentExpression(Token token) {
     listener?.handleAssignmentExpression(token);
   }
@@ -1268,11 +1289,6 @@ class ForwardingListener implements Listener {
   void handleBreakStatement(
       bool hasTarget, Token breakKeyword, Token endToken) {
     listener?.handleBreakStatement(hasTarget, breakKeyword, endToken);
-  }
-
-  @override
-  void handleCaseMatch(Token caseKeyword, Token colon) {
-    listener?.handleCaseMatch(caseKeyword, colon);
   }
 
   @override
@@ -1562,8 +1578,18 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleListPattern(int count, Token beginToken, Token endToken) {
+    listener?.handleListPattern(count, beginToken, endToken);
+  }
+
+  @override
   void handleLiteralMapEntry(Token colon, Token endToken) {
     listener?.handleLiteralMapEntry(colon, endToken);
+  }
+
+  @override
+  void handleMapPatternEntry(Token colon, Token endToken) {
+    listener?.handleMapPatternEntry(colon, endToken);
   }
 
   @override
@@ -1586,6 +1612,11 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleMapPattern(int count, Token leftBrace, Token rightBrace) {
+    listener?.handleMapPattern(count, leftBrace, rightBrace);
+  }
+
+  @override
   void handleMixinHeader(Token mixinKeyword) {
     listener?.handleMixinHeader(mixinKeyword);
   }
@@ -1598,6 +1629,11 @@ class ForwardingListener implements Listener {
   @override
   void handleNamedArgument(Token colon) {
     listener?.handleNamedArgument(colon);
+  }
+
+  @override
+  void handlePatternField(Token? colon) {
+    listener?.handlePatternField(colon);
   }
 
   @override
@@ -1681,6 +1717,21 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleNullAssertPattern(Token bang) {
+    listener?.handleNullAssertPattern(bang);
+  }
+
+  @override
+  void handleNullCheckPattern(Token question) {
+    listener?.handleNullCheckPattern(question);
+  }
+
+  @override
+  void handleVariablePattern(Token? keyword, Token variable) {
+    listener?.handleVariablePattern(keyword, variable);
+  }
+
+  @override
   void handleNoType(Token lastConsumed) {
     listener?.handleNoType(lastConsumed);
   }
@@ -1716,8 +1767,8 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void handleParenthesizedCondition(Token token) {
-    listener?.handleParenthesizedCondition(token);
+  void handleParenthesizedCondition(Token token, Token? case_, Token? when) {
+    listener?.handleParenthesizedCondition(token, case_, when);
   }
 
   @override
@@ -1731,8 +1782,29 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleRecordPattern(Token token, int count) {
+    listener?.handleRecordPattern(token, count);
+  }
+
+  @override
   void endParenthesizedExpression(Token token) {
     listener?.endParenthesizedExpression(token);
+  }
+
+  @override
+  void handleParenthesizedPattern(Token token) {
+    listener?.handleParenthesizedPattern(token);
+  }
+
+  @override
+  void handleConstantPattern(Token? constKeyword) {
+    listener?.handleConstantPattern(constKeyword);
+  }
+
+  @override
+  void handleExtractorPattern(
+      Token firstIdentifier, Token? dot, Token? secondIdentifier) {
+    listener?.handleExtractorPattern(firstIdentifier, dot, secondIdentifier);
   }
 
   @override
@@ -1837,6 +1909,11 @@ class ForwardingListener implements Listener {
   @override
   void handleUnaryPrefixExpression(Token token) {
     listener?.handleUnaryPrefixExpression(token);
+  }
+
+  @override
+  void handleRelationalPattern(Token token) {
+    listener?.handleRelationalPattern(token);
   }
 
   @override

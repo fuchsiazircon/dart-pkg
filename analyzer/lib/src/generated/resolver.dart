@@ -22,10 +22,10 @@ import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
-import 'package:analyzer/src/dart/ast/ast_factory.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/ast/utilities.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/member.dart' show Member;
 import 'package:analyzer/src/dart/element/nullability_eliminator.dart';
@@ -40,6 +40,7 @@ import 'package:analyzer/src/dart/resolver/binary_expression_resolver.dart';
 import 'package:analyzer/src/dart/resolver/body_inference_context.dart';
 import 'package:analyzer/src/dart/resolver/constructor_reference_resolver.dart';
 import 'package:analyzer/src/dart/resolver/extension_member_resolver.dart';
+import 'package:analyzer/src/dart/resolver/extractor_pattern_resolver.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/for_resolver.dart';
 import 'package:analyzer/src/dart/resolver/function_expression_invocation_resolver.dart';
@@ -49,12 +50,14 @@ import 'package:analyzer/src/dart/resolver/instance_creation_expression_resolver
 import 'package:analyzer/src/dart/resolver/invocation_inference_helper.dart';
 import 'package:analyzer/src/dart/resolver/invocation_inferrer.dart';
 import 'package:analyzer/src/dart/resolver/lexical_lookup.dart';
+import 'package:analyzer/src/dart/resolver/list_pattern_resolver.dart';
 import 'package:analyzer/src/dart/resolver/method_invocation_resolver.dart';
 import 'package:analyzer/src/dart/resolver/postfix_expression_resolver.dart';
 import 'package:analyzer/src/dart/resolver/prefix_expression_resolver.dart';
 import 'package:analyzer/src/dart/resolver/prefixed_identifier_resolver.dart';
 import 'package:analyzer/src/dart/resolver/property_element_resolver.dart';
 import 'package:analyzer/src/dart/resolver/record_literal_resolver.dart';
+import 'package:analyzer/src/dart/resolver/record_pattern_resolver.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/dart/resolver/shared_type_analyzer.dart';
 import 'package:analyzer/src/dart/resolver/simple_identifier_resolver.dart';
@@ -276,6 +279,15 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   late final AnnotationResolver _annotationResolver = AnnotationResolver(this);
 
+  late final ExtractorPatternResolver extractorPatternResolver =
+      ExtractorPatternResolver(this);
+
+  late final ListPatternResolver listPatternResolver =
+      ListPatternResolver(this);
+
+  late final RecordPatternResolver recordPatternResolver =
+      RecordPatternResolver(this);
+
   final bool genericMetadataIsEnabled;
 
   /// Stack for obtaining rewritten expressions.  Prior to visiting an
@@ -418,13 +430,13 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  DartType get boolType => throw UnimplementedError('TODO(paulberry)');
+  DartType get boolType => typeProvider.boolType;
 
   @override
   DartType get doubleType => throw UnimplementedError('TODO(paulberry)');
 
   @override
-  DartType get dynamicType => throw UnimplementedError('TODO(paulberry)');
+  DartType get dynamicType => typeProvider.dynamicType;
 
   /// Return the element representing the function containing the current node,
   /// or `null` if the current node is not contained in a function.
@@ -457,8 +469,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  DartType get objectQuestionType =>
-      throw UnimplementedError('TODO(paulberry)');
+  DartType get objectQuestionType => typeSystem.objectQuestion;
 
   /// Gets the current depth of the [_rewriteStack].  This may be used in
   /// assertions to verify that pushes and pops are properly balanced.
@@ -773,13 +784,44 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   SwitchStatementMemberInfo<AstNode, Statement, Expression>
       getSwitchStatementMemberInfo(covariant SwitchStatement node, int index) {
     var member = node.members[index];
-    Expression? pattern;
+    AstNode? pattern;
+    WhenClause? whenClause;
     if (member is SwitchCase) {
       pattern = member.expression;
+    } else if (member is SwitchPatternCase) {
+      pattern = member.pattern;
+      whenClause = member.whenClause;
     }
     return SwitchStatementMemberInfo(
-        [CaseHeadOrDefaultInfo(pattern: pattern)], member.statements,
-        labels: member.labels);
+      [
+        CaseHeadOrDefaultInfo(
+          pattern: pattern,
+          guard: whenClause?.expression,
+        ),
+      ],
+      member.statements,
+      labels: member.labels,
+    );
+  }
+
+  @override
+  void handle_ifStatement_conditionEnd(Statement node) {
+    // Stack: (Expression condition)
+    var condition = popRewrite()!;
+
+    var whyNotPromoted = flowAnalysis.flow?.whyNotPromoted(condition);
+    boolExpressionVerifier.checkForNonBoolCondition(condition,
+        whyNotPromoted: whyNotPromoted);
+  }
+
+  @override
+  void handle_ifStatement_elseEnd(Statement node, Statement ifFalse) {
+    nullSafetyDeadCodeVerifier.flowEnd(ifFalse);
+  }
+
+  @override
+  void handle_ifStatement_thenEnd(Statement node, Statement ifTrue) {
+    nullSafetyDeadCodeVerifier.flowEnd(ifTrue);
   }
 
   @override
@@ -821,9 +863,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  void handleNoStatement(Statement node) {
-    throw UnimplementedError('TODO(paulberry)');
-  }
+  void handleNoStatement(Statement node) {}
 
   @override
   void handleSwitchScrutinee(DartType type) {
@@ -895,7 +935,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   @override
   DartType listType(DartType elementType) {
-    throw UnimplementedError('TODO(paulberry)');
+    return typeProvider.listType(elementType);
   }
 
   /// If we reached a null-shorting termination, and the [node] has null
@@ -1054,9 +1094,9 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       // TODO(scheglov) It would be nice to rewrite all such cases.
       if (prefix.staticType is RecordType) {
         final propertyAccess = PropertyAccessImpl(
-          prefix,
-          node.period,
-          node.identifier,
+          target: prefix,
+          operator: node.period,
+          propertyName: node.identifier,
         );
         NodeReplacer.replace(node, propertyAccess);
         return resolveForWrite(
@@ -1101,6 +1141,62 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     }
   }
 
+  void resolveRelationalPattern({
+    required RelationalPatternImpl node,
+    required DartType matchedType,
+  }) {
+    final operatorLexeme = node.operator.lexeme;
+    final isEqEq = const {'==', '!='}.contains(operatorLexeme);
+    final methodName = isEqEq ? '==' : operatorLexeme;
+
+    analyzeExpression(node.operand, matchedType);
+    node.operand = popRewrite()!;
+
+    final result = typePropertyResolver.resolve(
+      receiver: null,
+      receiverType: matchedType,
+      name: methodName,
+      propertyErrorEntity: node.operator,
+      nameErrorEntity: node,
+    );
+
+    if (result.needsGetterError) {
+      errorReporter.reportErrorForToken(
+        CompileTimeErrorCode.UNDEFINED_OPERATOR,
+        node.operator,
+        [methodName, matchedType],
+      );
+    }
+
+    final element = result.getter as MethodElement?;
+    node.element = element;
+
+    if (element != null) {
+      final parameterType = element.firstParameterType;
+      if (parameterType != null) {
+        final operandType = node.operand.typeOrThrow;
+        final argumentType =
+            isEqEq ? typeSystem.promoteToNonNull(operandType) : operandType;
+        if (!typeSystem.isAssignableTo(argumentType, parameterType)) {
+          errorReporter.reportErrorForNode(
+            CompileTimeErrorCode.ARGUMENT_TYPE_NOT_ASSIGNABLE,
+            node.operand,
+            [argumentType, parameterType],
+          );
+        }
+      }
+
+      final returnType = element.returnType;
+      if (!typeSystem.isAssignableTo(returnType, typeProvider.boolType)) {
+        errorReporter.reportErrorForToken(
+          CompileTimeErrorCode
+              .RELATIONAL_PATTERN_OPERATOR_RETURN_TYPE_NOT_ASSIGNABLE_TO_BOOL,
+          node.operator,
+        );
+      }
+    }
+  }
+
   void setReadElement(Expression node, Element? element) {
     DartType readType = DynamicTypeImpl.instance;
     if (node is IndexExpression) {
@@ -1140,7 +1236,11 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   @override
   void setVariableType(PromotableElement variable, DartType type) {
-    throw UnimplementedError('TODO(paulberry)');
+    if (variable is LocalVariableElementImpl) {
+      variable.type = type;
+    } else {
+      throw UnimplementedError('TODO(paulberry)');
+    }
   }
 
   void setWriteElement(Expression node, Element? element) {
@@ -1241,7 +1341,8 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   @override
   DartType variableTypeFromInitializerType(DartType type) {
-    throw UnimplementedError('TODO(paulberry)');
+    // TODO(scheglov) https://github.com/dart-lang/sdk/issues/50078
+    return type;
   }
 
   @override
@@ -1750,11 +1851,12 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
               .where((e) => e.isRequiredPositional)
               .length;
           if (requiredParameterCount != 0) {
-            errorReporter.reportErrorForToken(
-              CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS,
-              node.name,
-              [requiredParameterCount, 0],
-            );
+            _reportNotEnoughPositionalArguments(
+                token: node.name,
+                requiredParameterCount: requiredParameterCount,
+                actualArgumentCount: 0,
+                nameNode: node,
+                errorReporter: errorReporter);
           }
         }
       }
@@ -2055,31 +2157,30 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  void visitIfStatement(IfStatement node) {
+  void visitIfStatement(covariant IfStatementImpl node) {
     checkUnreachableNode(node);
-    flowAnalysis.flow?.ifStatement_conditionBegin();
 
-    Expression condition = node.condition;
-
-    analyzeExpression(condition, typeProvider.boolType);
-    condition = popRewrite()!;
-    var whyNotPromoted = flowAnalysis.flow?.whyNotPromoted(condition);
-
-    boolExpressionVerifier.checkForNonBoolCondition(condition,
-        whyNotPromoted: whyNotPromoted);
-
-    flowAnalysis.flow?.ifStatement_thenBegin(condition, node);
-    node.thenStatement.accept(this);
-    nullSafetyDeadCodeVerifier.flowEnd(node.thenStatement);
-
-    var elseStatement = node.elseStatement;
-    if (elseStatement != null) {
-      flowAnalysis.flow?.ifStatement_elseBegin();
-      elseStatement.accept(this);
-      nullSafetyDeadCodeVerifier.flowEnd(elseStatement);
+    final caseClause = node.caseClause;
+    if (caseClause != null) {
+      analyzeIfCaseStatement(
+        node,
+        node.expression,
+        caseClause.pattern,
+        caseClause.whenClause?.expression,
+        node.thenStatement,
+        node.elseStatement,
+      );
+      // Stack: (Expression, Guard)
+      popRewrite(); // guard
+      popRewrite()!; // expression
+    } else {
+      analyzeIfStatement(
+        node,
+        node.expression,
+        node.thenStatement,
+        node.elseStatement,
+      );
     }
-
-    flowAnalysis.flow?.ifStatement_end(elseStatement != null);
   }
 
   @override
@@ -2507,6 +2608,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     RecordTypeAnnotationNamedField node,
   ) {
     node.visitChildren(this);
+    elementResolver.visitRecordTypeAnnotationNamedField(node);
   }
 
   @override
@@ -2521,6 +2623,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     RecordTypeAnnotationPositionalField node,
   ) {
     node.visitChildren(this);
+    elementResolver.visitRecordTypeAnnotationPositionalField(node);
   }
 
   @override
@@ -2743,8 +2846,8 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
         var catchClause = catchClauses[i];
         nullSafetyDeadCodeVerifier.verifyCatchClause(catchClause);
         flow.tryCatchStatement_catchBegin(
-          catchClause.exceptionParameter2?.declaredElement,
-          catchClause.stackTraceParameter2?.declaredElement,
+          catchClause.exceptionParameter?.declaredElement,
+          catchClause.stackTraceParameter?.declaredElement,
         );
         catchClause.accept(this);
         flow.tryCatchStatement_catchEnd();
@@ -2939,7 +3042,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       typeArgumentTypes = [];
     }
 
-    var callReference = astFactory.implicitCallReference(
+    var callReference = ImplicitCallReferenceImpl(
       expression: expression,
       staticElement: callMethod,
       typeArguments: null,
@@ -3063,9 +3166,10 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     int positionalArgumentCount = 0;
     bool noBlankArguments = true;
     Expression? firstUnresolvedArgument;
+    Expression? lastPositionalArgument;
     for (int i = 0; i < argumentCount; i++) {
       Expression argument = arguments[i];
-      if (argument is! NamedExpressionImpl) {
+      if (argument is! NamedExpression) {
         if (argument is SimpleIdentifier && argument.name.isEmpty) {
           noBlankArguments = false;
         }
@@ -3075,6 +3179,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
         } else {
           firstUnresolvedArgument ??= argument;
         }
+        lastPositionalArgument = argument;
       }
     }
 
@@ -3113,10 +3218,18 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     }
 
     if (positionalArgumentCount < requiredParameterCount && noBlankArguments) {
-      errorReporter?.reportErrorForNode(
-          CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS,
-          argumentList,
-          [requiredParameterCount, positionalArgumentCount]);
+      var parent = argumentList.parent;
+      if (errorReporter != null && parent != null) {
+        var token = lastPositionalArgument?.endToken.next ??
+            argumentList.leftParenthesis.next ??
+            argumentList.rightParenthesis;
+        _reportNotEnoughPositionalArguments(
+            token: token,
+            requiredParameterCount: requiredParameterCount,
+            actualArgumentCount: positionalArgumentCount,
+            nameNode: parent,
+            errorReporter: errorReporter);
+      }
     } else if (positionalArgumentCount > unnamedParameterCount &&
         noBlankArguments) {
       ErrorCode errorCode;
@@ -3134,6 +3247,78 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       }
     }
     return resolvedParameters;
+  }
+
+  /// Report [CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS] or one of
+  /// its derivatives at the specified [token], considering the name of the
+  /// [nameNode].
+  static void _reportNotEnoughPositionalArguments(
+      {required Token token,
+      required int requiredParameterCount,
+      required int actualArgumentCount,
+      required AstNode nameNode,
+      required ErrorReporter errorReporter}) {
+    String? name;
+    if (nameNode is InstanceCreationExpression) {
+      var constructorName = nameNode.constructorName;
+      name =
+          constructorName.name?.name ?? '${constructorName.type.name.name}.new';
+    } else if (nameNode is SuperConstructorInvocation) {
+      name = nameNode.constructorName?.name;
+      if (name == null) {
+        var staticElement = nameNode.staticElement;
+        if (staticElement != null) {
+          name =
+              '${staticElement.returnType.getDisplayString(withNullability: true)}.new';
+        }
+      }
+    } else if (nameNode is MethodInvocation) {
+      name = nameNode.methodName.name;
+    } else if (nameNode is FunctionExpressionInvocation) {
+      var function = nameNode.function;
+      if (function is SimpleIdentifier) {
+        name = function.name;
+      }
+    } else if (nameNode is EnumConstantArguments) {
+      var parent = nameNode.parent;
+      if (parent is EnumConstantDeclaration) {
+        var declaredElement = parent.declaredElement;
+        if (declaredElement is VariableElement) {
+          name = declaredElement.type.getDisplayString(withNullability: true);
+        }
+      }
+    } else if (nameNode is EnumConstantDeclaration) {
+      var declaredElement = nameNode.declaredElement;
+      if (declaredElement is VariableElement) {
+        name = declaredElement.type.getDisplayString(withNullability: true);
+      }
+    } else if (nameNode is Annotation) {
+      var nameNodeName = nameNode.name;
+      name = nameNodeName is PrefixedIdentifier
+          ? nameNodeName.identifier.name
+          : '${nameNodeName.name}.new';
+    } else {
+      throw UnimplementedError('(${nameNode.runtimeType}) $nameNode');
+    }
+
+    var isPlural = requiredParameterCount - actualArgumentCount > 1;
+    var arguments = <Object>[];
+    if (isPlural) {
+      arguments.add(requiredParameterCount);
+      arguments.add(actualArgumentCount);
+    }
+    ErrorCode errorCode;
+    if (name == null) {
+      errorCode = isPlural
+          ? CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS_PLURAL
+          : CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS_SINGULAR;
+    } else {
+      errorCode = isPlural
+          ? CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS_NAME_PLURAL
+          : CompileTimeErrorCode.NOT_ENOUGH_POSITIONAL_ARGUMENTS_NAME_SINGULAR;
+      arguments.add(name);
+    }
+    errorReporter.reportErrorForToken(errorCode, token, arguments);
   }
 }
 
@@ -3199,7 +3384,7 @@ class ResolverVisitorForMigration extends ResolverVisitor {
   }
 
   @override
-  void visitIfStatement(IfStatement node) {
+  void visitIfStatement(covariant IfStatementImpl node) {
     var conditionalKnownValue =
         _migrationResolutionHooks.getConditionalKnownValue(node);
     if (conditionalKnownValue == null) {
@@ -3303,13 +3488,13 @@ class ScopeResolverVisitor extends UnifyingAstVisitor<void> {
 
   @override
   void visitCatchClause(CatchClause node) {
-    var exception = node.exceptionParameter2;
+    var exception = node.exceptionParameter;
     if (exception != null) {
       Scope outerScope = nameScope;
       try {
         nameScope = LocalScope(nameScope);
         _define(exception.declaredElement!);
-        var stackTrace = node.stackTraceParameter2;
+        var stackTrace = node.stackTraceParameter;
         if (stackTrace != null) {
           _define(stackTrace.declaredElement!);
         }
@@ -3776,6 +3961,7 @@ class ScopeResolverVisitor extends UnifyingAstVisitor<void> {
   @override
   void visitIfStatement(IfStatement node) {
     node.condition.accept(this);
+    node.caseClause?.accept(this);
     visitStatementInScope(node.thenStatement);
     visitStatementInScope(node.elseStatement);
   }
@@ -3922,7 +4108,7 @@ class ScopeResolverVisitor extends UnifyingAstVisitor<void> {
       if (node.inSetterContext()) {
         _localVariableInfo.potentiallyMutatedInScope.add(element);
         if (_enclosingClosure != null &&
-            element.enclosingElement3 != _enclosingClosure) {
+            element.enclosingElement != _enclosingClosure) {
           _localVariableInfo.potentiallyMutatedInClosure.add(element);
         }
       }
@@ -4122,7 +4308,7 @@ class SwitchExhaustiveness {
 
   factory SwitchExhaustiveness(DartType expressionType) {
     if (expressionType is InterfaceType) {
-      var enum_ = expressionType.element2;
+      var enum_ = expressionType.element;
       if (enum_ is EnumElementImpl) {
         return SwitchExhaustiveness._(
           enum_.constants.toSet(),

@@ -1,12 +1,13 @@
 import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 
 void main() async {
   final resourceProvider = PhysicalResourceProvider.INSTANCE;
 
-  // var rootPath = '/Users/scheglov/Source/flutter/packages/flutter/lib';
-  var rootPath = '/Users/scheglov/Source/Dart/sdk.git/sdk/pkg/analyzer/lib';
+  var rootPath = '/usr/local/google/home/scheglov/Source/fuchsia/'
+      'sdk/dart/fuchsia_vfs/lib/src/pseudo_dir.dart';
   final collection = AnalysisContextCollectionImpl(
     includedPaths: [rootPath],
     resourceProvider: resourceProvider,
@@ -15,30 +16,10 @@ void main() async {
   final analysisContext = collection.contextFor(rootPath);
   final analysisSession = analysisContext.currentSession;
 
-  var classCount = 0;
-  var staticFieldCount = 0;
-  for (final path in analysisContext.contextRoot.analyzedFiles()) {
-    print(path);
-    var uri = analysisSession.uriConverter.pathToUri(path);
-    var libraryResult = await analysisSession.getLibraryByUri('$uri');
-    print(libraryResult);
-    if (libraryResult is LibraryElementResult) {
-      for (final unitElement in libraryResult.element.units) {
-        for (final classElement in unitElement.classes) {
-          if (classElement.isPrivate) continue;
-          print(classElement.name);
-          classCount++;
-          for (final field in classElement.fields) {
-            if (field.isPrivate) continue;
-            if (!field.isSynthetic && field.isStatic) {
-              print('  $field');
-              staticFieldCount++;
-            }
-          }
-        }
-      }
-    }
-  }
-  print('classCount: $classCount');
-  print('staticFieldCount: $staticFieldCount');
+  final result = await analysisSession.getResolvedUnit(rootPath);
+  result as ResolvedUnitResult;
+  print(result.errors
+      .where((error) => error.errorCode.type != ErrorType.TODO)
+      .toList()
+      .join('\n'));
 }

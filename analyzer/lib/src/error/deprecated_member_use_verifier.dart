@@ -30,7 +30,7 @@ abstract class BaseDeprecatedMemberUseVerifier {
   }
 
   void exportDirective(ExportDirective node) {
-    _checkForDeprecated(node.element2?.exportedLibrary, node);
+    _checkForDeprecated(node.element?.exportedLibrary, node);
   }
 
   void functionExpressionInvocation(FunctionExpressionInvocation node) {
@@ -42,7 +42,7 @@ abstract class BaseDeprecatedMemberUseVerifier {
   }
 
   void importDirective(ImportDirective node) {
-    _checkForDeprecated(node.element2?.importedLibrary, node);
+    _checkForDeprecated(node.element?.importedLibrary, node);
   }
 
   void indexExpression(IndexExpression node) {
@@ -167,7 +167,7 @@ abstract class BaseDeprecatedMemberUseVerifier {
       // TODO(jwren) We should modify ConstructorElement.getDisplayName(),
       // or have the logic centralized elsewhere, instead of doing this logic
       // here.
-      displayName = element.enclosingElement3.displayName;
+      displayName = element.enclosingElement.displayName;
       if (element.displayName.isNotEmpty) {
         displayName = "$displayName.${element.displayName}";
       }
@@ -176,7 +176,7 @@ abstract class BaseDeprecatedMemberUseVerifier {
     } else if (node is MethodInvocation &&
         displayName == FunctionElement.CALL_METHOD_NAME) {
       var invokeType = node.staticInvokeType as InterfaceType;
-      var invokeClass = invokeType.element2;
+      var invokeClass = invokeType.element;
       displayName = "${invokeClass.name}.${element.displayName}";
     }
     var message = _deprecatedMessage(element);
@@ -240,7 +240,7 @@ abstract class BaseDeprecatedMemberUseVerifier {
   /// Return `true` if [element] is a [ParameterElement] declared in [node].
   static bool _isLocalParameter(Element? element, AstNode? node) {
     if (element is ParameterElement) {
-      var definingFunction = element.enclosingElement3 as ExecutableElement;
+      var definingFunction = element.enclosingElement as ExecutableElement;
 
       for (; node != null; node = node.parent) {
         if (node is ConstructorDeclaration) {

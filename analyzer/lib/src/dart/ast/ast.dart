@@ -15,6 +15,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/scope.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/ast/to_source_visitor.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/resolver/typed_literal_resolver.dart';
@@ -35,12 +36,12 @@ import 'package:meta/meta.dart';
 ///        [StringLiteral] [StringLiteral]+
 class AdjacentStringsImpl extends StringLiteralImpl implements AdjacentStrings {
   /// The strings that are implicitly concatenated.
-  final NodeListImpl<StringLiteral> _strings = NodeListImpl._();
+  final NodeListImpl<StringLiteralImpl> _strings = NodeListImpl._();
 
   /// Initialize a newly created list of adjacent strings. To be syntactically
   /// valid, the list of [strings] must contain at least two elements.
   AdjacentStringsImpl({
-    required List<StringLiteral> strings,
+    required List<StringLiteralImpl> strings,
   }) {
     _strings._initialize(this, strings);
   }
@@ -52,7 +53,7 @@ class AdjacentStringsImpl extends StringLiteralImpl implements AdjacentStrings {
   Token get endToken => _strings.endToken!;
 
   @override
-  NodeListImpl<StringLiteral> get strings => _strings;
+  NodeListImpl<StringLiteralImpl> get strings => _strings;
 
   @override
   ChildEntities get _childEntities {
@@ -76,8 +77,7 @@ class AdjacentStringsImpl extends StringLiteralImpl implements AdjacentStrings {
   void _appendStringValue(StringBuffer buffer) {
     int length = strings.length;
     for (int i = 0; i < length; i++) {
-      var stringLiteral = strings[i] as StringLiteralImpl;
-      stringLiteral._appendStringValue(buffer);
+      strings[i]._appendStringValue(buffer);
     }
   }
 }
@@ -124,8 +124,8 @@ abstract class AnnotatedNodeImpl extends AstNodeImpl implements AnnotatedNode {
   @override
   CommentImpl? get documentationComment => _comment;
 
-  set documentationComment(Comment? comment) {
-    _comment = _becomeParentOf(comment as CommentImpl?);
+  set documentationComment(CommentImpl? comment) {
+    _comment = _becomeParentOf(comment);
   }
 
   @override
@@ -246,8 +246,8 @@ class AnnotationImpl extends AstNodeImpl implements Annotation {
   @override
   ArgumentListImpl? get arguments => _arguments;
 
-  set arguments(ArgumentList? arguments) {
-    _arguments = _becomeParentOf(arguments as ArgumentListImpl?);
+  set arguments(ArgumentListImpl? arguments) {
+    _arguments = _becomeParentOf(arguments);
   }
 
   @override
@@ -256,8 +256,8 @@ class AnnotationImpl extends AstNodeImpl implements Annotation {
   @override
   SimpleIdentifierImpl? get constructorName => _constructorName;
 
-  set constructorName(SimpleIdentifier? name) {
-    _constructorName = _becomeParentOf(name as SimpleIdentifierImpl?);
+  set constructorName(SimpleIdentifierImpl? name) {
+    _constructorName = _becomeParentOf(name);
   }
 
   @override
@@ -287,8 +287,8 @@ class AnnotationImpl extends AstNodeImpl implements Annotation {
   @override
   IdentifierImpl get name => _name;
 
-  set name(Identifier name) {
-    _name = _becomeParentOf(name as IdentifierImpl)!;
+  set name(IdentifierImpl name) {
+    _name = _becomeParentOf(name)!;
   }
 
   @override
@@ -299,8 +299,8 @@ class AnnotationImpl extends AstNodeImpl implements Annotation {
 
   /// Sets the type arguments to the constructor being invoked to the given
   /// [typeArguments].
-  set typeArguments(TypeArgumentList? typeArguments) {
-    _typeArguments = _becomeParentOf(typeArguments as TypeArgumentListImpl?);
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf(typeArguments);
   }
 
   @override
@@ -341,7 +341,7 @@ class ArgumentListImpl extends AstNodeImpl implements ArgumentList {
   Token leftParenthesis;
 
   /// The expressions producing the values of the arguments.
-  final NodeListImpl<Expression> _arguments = NodeListImpl._();
+  final NodeListImpl<ExpressionImpl> _arguments = NodeListImpl._();
 
   /// The right parenthesis.
   @override
@@ -359,14 +359,14 @@ class ArgumentListImpl extends AstNodeImpl implements ArgumentList {
   /// be `null` if there are no arguments.
   ArgumentListImpl({
     required this.leftParenthesis,
-    required List<Expression> arguments,
+    required List<ExpressionImpl> arguments,
     required this.rightParenthesis,
   }) {
     _arguments._initialize(this, arguments);
   }
 
   @override
-  NodeListImpl<Expression> get arguments => _arguments;
+  NodeListImpl<ExpressionImpl> get arguments => _arguments;
 
   @override
   Token get beginToken => leftParenthesis;
@@ -461,8 +461,8 @@ class AsExpressionImpl extends ExpressionImpl implements AsExpression {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -471,8 +471,8 @@ class AsExpressionImpl extends ExpressionImpl implements AsExpression {
   @override
   TypeAnnotationImpl get type => _type;
 
-  set type(TypeAnnotation type) {
-    _type = _becomeParentOf(type as TypeAnnotationImpl);
+  set type(TypeAnnotationImpl type) {
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -541,8 +541,8 @@ class AssertInitializerImpl extends ConstructorInitializerImpl
   @override
   ExpressionImpl get condition => _condition;
 
-  set condition(Expression condition) {
-    _condition = _becomeParentOf(condition as ExpressionImpl);
+  set condition(ExpressionImpl condition) {
+    _condition = _becomeParentOf(condition);
   }
 
   @override
@@ -551,8 +551,8 @@ class AssertInitializerImpl extends ConstructorInitializerImpl
   @override
   ExpressionImpl? get message => _message;
 
-  set message(Expression? expression) {
-    _message = _becomeParentOf(expression as ExpressionImpl?);
+  set message(ExpressionImpl? expression) {
+    _message = _becomeParentOf(expression);
   }
 
   @override
@@ -622,8 +622,8 @@ class AssertStatementImpl extends StatementImpl implements AssertStatement {
   @override
   ExpressionImpl get condition => _condition;
 
-  set condition(Expression condition) {
-    _condition = _becomeParentOf(condition as ExpressionImpl);
+  set condition(ExpressionImpl condition) {
+    _condition = _becomeParentOf(condition);
   }
 
   @override
@@ -632,7 +632,7 @@ class AssertStatementImpl extends StatementImpl implements AssertStatement {
   @override
   ExpressionImpl? get message => _message;
 
-  set message(Expression? expression) {
+  set message(ExpressionImpl? expression) {
     _message = _becomeParentOf(expression as ExpressionImpl);
   }
 
@@ -700,8 +700,8 @@ class AssignmentExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get leftHandSide => _leftHandSide;
 
-  set leftHandSide(Expression expression) {
-    _leftHandSide = _becomeParentOf(expression as ExpressionImpl);
+  set leftHandSide(ExpressionImpl expression) {
+    _leftHandSide = _becomeParentOf(expression);
   }
 
   @override
@@ -710,8 +710,8 @@ class AssignmentExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get rightHandSide => _rightHandSide;
 
-  set rightHandSide(Expression expression) {
-    _rightHandSide = _becomeParentOf(expression as ExpressionImpl);
+  set rightHandSide(ExpressionImpl expression) {
+    _rightHandSide = _becomeParentOf(expression);
   }
 
   @override
@@ -916,9 +916,13 @@ class AugmentationImportDirectiveImpl extends UriBasedDirectiveImpl
   }
 
   @override
-  AugmentationImportElement? get element2 {
-    return super.element2 as AugmentationImportElement?;
+  AugmentationImportElementImpl? get element {
+    return super.element as AugmentationImportElementImpl?;
   }
+
+  @Deprecated('Use element instead')
+  @override
+  AugmentationImportElement? get element2 => element;
 
   @override
   Token get endToken => semicolon;
@@ -970,8 +974,8 @@ class AwaitExpressionImpl extends ExpressionImpl implements AwaitExpression {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -1040,8 +1044,8 @@ class BinaryExpressionImpl extends ExpressionImpl implements BinaryExpression {
   @override
   ExpressionImpl get leftOperand => _leftOperand;
 
-  set leftOperand(Expression expression) {
-    _leftOperand = _becomeParentOf(expression as ExpressionImpl);
+  set leftOperand(ExpressionImpl expression) {
+    _leftOperand = _becomeParentOf(expression);
   }
 
   @override
@@ -1050,8 +1054,8 @@ class BinaryExpressionImpl extends ExpressionImpl implements BinaryExpression {
   @override
   ExpressionImpl get rightOperand => _rightOperand;
 
-  set rightOperand(Expression expression) {
-    _rightOperand = _becomeParentOf(expression as ExpressionImpl);
+  set rightOperand(ExpressionImpl expression) {
+    _rightOperand = _becomeParentOf(expression);
   }
 
   @override
@@ -1090,10 +1094,11 @@ class BinaryPatternImpl extends DartPatternImpl implements BinaryPattern {
   @override
   final DartPatternImpl rightOperand;
 
-  BinaryPatternImpl(
-      {required this.leftOperand,
-      required this.operator,
-      required this.rightOperand}) {
+  BinaryPatternImpl({
+    required this.leftOperand,
+    required this.operator,
+    required this.rightOperand,
+  }) {
     _becomeParentOf(leftOperand);
     _becomeParentOf(rightOperand);
   }
@@ -1123,7 +1128,9 @@ class BinaryPatternImpl extends DartPatternImpl implements BinaryPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.analyzeLogicalPattern(
+        matchedType, typeInfos, context, this, leftOperand, rightOperand,
+        isAnd: operator.type == TokenType.AMPERSAND);
   }
 
   @override
@@ -1175,8 +1182,8 @@ class BlockFunctionBodyImpl extends FunctionBodyImpl
   @override
   BlockImpl get block => _block;
 
-  set block(Block block) {
-    _block = _becomeParentOf(block as BlockImpl);
+  set block(BlockImpl block) {
+    _block = _becomeParentOf(block);
   }
 
   @override
@@ -1220,7 +1227,7 @@ class BlockImpl extends StatementImpl implements Block {
   Token leftBracket;
 
   /// The statements contained in the block.
-  final NodeListImpl<Statement> _statements = NodeListImpl._();
+  final NodeListImpl<StatementImpl> _statements = NodeListImpl._();
 
   /// The right curly bracket.
   @override
@@ -1229,7 +1236,7 @@ class BlockImpl extends StatementImpl implements Block {
   /// Initialize a newly created block of code.
   BlockImpl({
     required this.leftBracket,
-    required List<Statement> statements,
+    required List<StatementImpl> statements,
     required this.rightBracket,
   }) {
     _statements._initialize(this, statements);
@@ -1242,7 +1249,7 @@ class BlockImpl extends StatementImpl implements Block {
   Token get endToken => rightBracket;
 
   @override
-  NodeListImpl<Statement> get statements => _statements;
+  NodeListImpl<StatementImpl> get statements => _statements;
 
   @override
   ChildEntities get _childEntities => ChildEntities()
@@ -1350,8 +1357,8 @@ class BreakStatementImpl extends StatementImpl implements BreakStatement {
   @override
   SimpleIdentifierImpl? get label => _label;
 
-  set label(SimpleIdentifier? identifier) {
-    _label = _becomeParentOf(identifier as SimpleIdentifierImpl?);
+  set label(SimpleIdentifierImpl? identifier) {
+    _label = _becomeParentOf(identifier);
   }
 
   @override
@@ -1390,13 +1397,13 @@ class CascadeExpressionImpl extends ExpressionImpl
   ExpressionImpl _target;
 
   /// The cascade sections sharing the common target.
-  final NodeListImpl<Expression> _cascadeSections = NodeListImpl._();
+  final NodeListImpl<ExpressionImpl> _cascadeSections = NodeListImpl._();
 
   /// Initialize a newly created cascade expression. The list of
   /// [cascadeSections] must contain at least one element.
   CascadeExpressionImpl({
     required ExpressionImpl target,
-    required List<Expression> cascadeSections,
+    required List<ExpressionImpl> cascadeSections,
   }) : _target = target {
     _becomeParentOf(_target);
     _cascadeSections._initialize(this, cascadeSections);
@@ -1406,7 +1413,7 @@ class CascadeExpressionImpl extends ExpressionImpl
   Token get beginToken => _target.beginToken;
 
   @override
-  NodeListImpl<Expression> get cascadeSections => _cascadeSections;
+  NodeListImpl<ExpressionImpl> get cascadeSections => _cascadeSections;
 
   @override
   Token get endToken => _cascadeSections.endToken!;
@@ -1422,8 +1429,8 @@ class CascadeExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get target => _target;
 
-  set target(Expression target) {
-    _target = _becomeParentOf(target as ExpressionImpl);
+  set target(ExpressionImpl target) {
+    _target = _becomeParentOf(target);
   }
 
   @override
@@ -1471,10 +1478,14 @@ class CaseClauseImpl extends AstNodeImpl implements CaseClause {
   @override
   final DartPatternImpl pattern;
 
-  CaseClauseImpl(
-      {required this.caseKeyword,
-      required this.pattern,
-      required this.whenClause});
+  CaseClauseImpl({
+    required this.caseKeyword,
+    required this.pattern,
+    required this.whenClause,
+  }) {
+    _becomeParentOf(pattern);
+    _becomeParentOf(whenClause);
+  }
 
   @override
   Token get beginToken => caseKeyword;
@@ -1513,8 +1524,12 @@ class CastPatternImpl extends DartPatternImpl implements CastPattern {
   @override
   final TypeAnnotationImpl type;
 
-  CastPatternImpl(
-      {required this.pattern, required this.asToken, required this.type}) {
+  CastPatternImpl({
+    required this.pattern,
+    required this.asToken,
+    required this.type,
+  }) {
+    _becomeParentOf(pattern);
     _becomeParentOf(type);
   }
 
@@ -1543,11 +1558,14 @@ class CastPatternImpl extends DartPatternImpl implements CastPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    type.accept(resolverVisitor);
+    resolverVisitor.analyzeCastPattern(
+        matchedType, typeInfos, context, pattern, type.typeOrThrow);
   }
 
   @override
   void visitChildren(AstVisitor visitor) {
+    pattern.accept(visitor);
     type.accept(visitor);
   }
 }
@@ -1635,38 +1653,50 @@ class CatchClauseImpl extends AstNodeImpl implements CatchClause {
   @override
   BlockImpl get body => _body;
 
-  set body(Block block) {
-    _body = _becomeParentOf(block as BlockImpl);
+  set body(BlockImpl block) {
+    _body = _becomeParentOf(block);
   }
 
   @override
   Token get endToken => _body.endToken;
 
   @override
-  CatchClauseParameterImpl? get exceptionParameter2 {
+  CatchClauseParameterImpl? get exceptionParameter {
     return _exceptionParameter;
   }
 
-  set exceptionParameter2(CatchClauseParameterImpl? parameter) {
+  set exceptionParameter(CatchClauseParameterImpl? parameter) {
     _exceptionParameter = parameter;
     _becomeParentOf(parameter);
+  }
+
+  @Deprecated('Use exceptionParameter instead')
+  @override
+  CatchClauseParameterImpl? get exceptionParameter2 {
+    return exceptionParameter;
   }
 
   @override
   TypeAnnotationImpl? get exceptionType => _exceptionType;
 
-  set exceptionType(TypeAnnotation? exceptionType) {
-    _exceptionType = _becomeParentOf(exceptionType as TypeAnnotationImpl?);
+  set exceptionType(TypeAnnotationImpl? exceptionType) {
+    _exceptionType = _becomeParentOf(exceptionType);
   }
 
   @override
-  CatchClauseParameterImpl? get stackTraceParameter2 {
+  CatchClauseParameterImpl? get stackTraceParameter {
     return _stackTraceParameter;
   }
 
-  set stackTraceParameter2(CatchClauseParameterImpl? parameter) {
+  set stackTraceParameter(CatchClauseParameterImpl? parameter) {
     _stackTraceParameter = parameter;
     _becomeParentOf(parameter);
+  }
+
+  @Deprecated('Use stackTraceParameter instead')
+  @override
+  CatchClauseParameterImpl? get stackTraceParameter2 {
+    return stackTraceParameter;
   }
 
   @override
@@ -1675,9 +1705,9 @@ class CatchClauseImpl extends AstNodeImpl implements CatchClause {
     ..addNode('exceptionType', exceptionType)
     ..addToken('catchKeyword', catchKeyword)
     ..addToken('leftParenthesis', leftParenthesis)
-    ..addNode('exceptionParameter', exceptionParameter2)
+    ..addNode('exceptionParameter', exceptionParameter)
     ..addToken('comma', comma)
-    ..addNode('stackTraceParameter', stackTraceParameter2)
+    ..addNode('stackTraceParameter', stackTraceParameter)
     ..addToken('rightParenthesis', rightParenthesis)
     ..addNode('body', body);
 
@@ -1849,7 +1879,7 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
   Token leftBracket;
 
   /// The members defined by the class or mixin.
-  final NodeListImpl<ClassMember> _members = NodeListImpl._();
+  final NodeListImpl<ClassMemberImpl> _members = NodeListImpl._();
 
   /// The right curly bracket.
   @override
@@ -1877,7 +1907,7 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
     required ImplementsClauseImpl? implementsClause,
     required NativeClauseImpl? nativeClause,
     required this.leftBracket,
-    required List<ClassMember> members,
+    required List<ClassMemberImpl> members,
     required this.rightBracket,
   })  : _typeParameters = typeParameters,
         _extendsClause = extendsClause,
@@ -1902,8 +1932,8 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   ExtendsClauseImpl? get extendsClause => _extendsClause;
 
-  set extendsClause(ExtendsClause? extendsClause) {
-    _extendsClause = _becomeParentOf(extendsClause as ExtendsClauseImpl?);
+  set extendsClause(ExtendsClauseImpl? extendsClause) {
+    _extendsClause = _becomeParentOf(extendsClause);
   }
 
   @override
@@ -1914,33 +1944,32 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   ImplementsClauseImpl? get implementsClause => _implementsClause;
 
-  set implementsClause(ImplementsClause? implementsClause) {
-    _implementsClause =
-        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
+  set implementsClause(ImplementsClauseImpl? implementsClause) {
+    _implementsClause = _becomeParentOf(implementsClause);
   }
 
   @override
-  NodeListImpl<ClassMember> get members => _members;
+  NodeListImpl<ClassMemberImpl> get members => _members;
 
   @override
   NativeClauseImpl? get nativeClause => _nativeClause;
 
-  set nativeClause(NativeClause? nativeClause) {
-    _nativeClause = _becomeParentOf(nativeClause as NativeClauseImpl?);
+  set nativeClause(NativeClauseImpl? nativeClause) {
+    _nativeClause = _becomeParentOf(nativeClause);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
   WithClauseImpl? get withClause => _withClause;
 
-  set withClause(WithClause? withClause) {
-    _withClause = _becomeParentOf(withClause as WithClauseImpl?);
+  set withClause(WithClauseImpl? withClause) {
+    _withClause = _becomeParentOf(withClause);
   }
 
   @override
@@ -2070,30 +2099,29 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
   @override
   ImplementsClauseImpl? get implementsClause => _implementsClause;
 
-  set implementsClause(ImplementsClause? implementsClause) {
-    _implementsClause =
-        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
+  set implementsClause(ImplementsClauseImpl? implementsClause) {
+    _implementsClause = _becomeParentOf(implementsClause);
   }
 
   @override
   NamedTypeImpl get superclass => _superclass;
 
-  set superclass(NamedType superclass) {
-    _superclass = _becomeParentOf(superclass as NamedTypeImpl);
+  set superclass(NamedTypeImpl superclass) {
+    _superclass = _becomeParentOf(superclass);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
+  set typeParameters(TypeParameterListImpl? typeParameters) {
     _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl);
   }
 
   @override
   WithClauseImpl get withClause => _withClause;
 
-  set withClause(WithClause withClause) {
-    _withClause = _becomeParentOf(withClause as WithClauseImpl);
+  set withClause(WithClauseImpl withClause) {
+    _withClause = _becomeParentOf(withClause);
   }
 
   @override
@@ -2222,35 +2250,6 @@ class CommentImpl extends AstNodeImpl implements Comment {
   void visitChildren(AstVisitor visitor) {
     _references.accept(visitor);
   }
-
-  /// Create a block comment consisting of the given [tokens].
-  static CommentImpl createBlockComment(List<Token> tokens) {
-    return CommentImpl(
-      tokens: tokens,
-      type: CommentType.BLOCK,
-      references: const <CommentReference>[],
-    );
-  }
-
-  /// Create a documentation comment consisting of the given [tokens] and having
-  /// the given [references] embedded within it.
-  static CommentImpl createDocumentationCommentWithReferences(
-      List<Token> tokens, List<CommentReference> references) {
-    return CommentImpl(
-      tokens: tokens,
-      type: CommentType.DOCUMENTATION,
-      references: references,
-    );
-  }
-
-  /// Create an end-of-line comment consisting of the given [tokens].
-  static CommentImpl createEndOfLineComment(List<Token> tokens) {
-    return CommentImpl(
-      tokens: tokens,
-      type: CommentType.END_OF_LINE,
-      references: const <CommentReference>[],
-    );
-  }
 }
 
 abstract class CommentReferableExpressionImpl extends ExpressionImpl
@@ -2285,10 +2284,10 @@ class CommentReferenceImpl extends AstNodeImpl implements CommentReference {
   Token get endToken => _expression.endToken;
 
   @override
-  CommentReferableExpression get expression => _expression;
+  CommentReferableExpressionImpl get expression => _expression;
 
-  set expression(CommentReferableExpression expression) {
-    _expression = _becomeParentOf(expression as CommentReferableExpressionImpl);
+  set expression(CommentReferableExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -2388,14 +2387,15 @@ class CompilationUnitImpl extends AstNodeImpl implements CompilationUnit {
   /// in the compilation unit. The list of [directives] can be `null` if there
   /// are no directives in the compilation unit. The list of [declarations] can
   /// be `null` if there are no declarations in the compilation unit.
-  CompilationUnitImpl(
-      this.beginToken,
-      this._scriptTag,
-      List<Directive>? directives,
-      List<CompilationUnitMember>? declarations,
-      this.endToken,
-      this.featureSet,
-      this.lineInfo) {
+  CompilationUnitImpl({
+    required this.beginToken,
+    required ScriptTagImpl? scriptTag,
+    required List<Directive>? directives,
+    required List<CompilationUnitMember>? declarations,
+    required this.endToken,
+    required this.featureSet,
+    required this.lineInfo,
+  }) : _scriptTag = scriptTag {
     _becomeParentOf(_scriptTag);
     _directives._initialize(this, directives);
     _declarations._initialize(this, declarations);
@@ -2440,8 +2440,8 @@ class CompilationUnitImpl extends AstNodeImpl implements CompilationUnit {
   @override
   ScriptTagImpl? get scriptTag => _scriptTag;
 
-  set scriptTag(ScriptTag? scriptTag) {
-    _scriptTag = _becomeParentOf(scriptTag as ScriptTagImpl?);
+  set scriptTag(ScriptTagImpl? scriptTag) {
+    _scriptTag = _becomeParentOf(scriptTag);
   }
 
   @override
@@ -2571,15 +2571,15 @@ class ConditionalExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get condition => _condition;
 
-  set condition(Expression expression) {
-    _condition = _becomeParentOf(expression as ExpressionImpl);
+  set condition(ExpressionImpl expression) {
+    _condition = _becomeParentOf(expression);
   }
 
   @override
   ExpressionImpl get elseExpression => _elseExpression;
 
-  set elseExpression(Expression expression) {
-    _elseExpression = _becomeParentOf(expression as ExpressionImpl);
+  set elseExpression(ExpressionImpl expression) {
+    _elseExpression = _becomeParentOf(expression);
   }
 
   @override
@@ -2591,8 +2591,8 @@ class ConditionalExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get thenExpression => _thenExpression;
 
-  set thenExpression(Expression expression) {
-    _thenExpression = _becomeParentOf(expression as ExpressionImpl);
+  set thenExpression(ExpressionImpl expression) {
+    _thenExpression = _becomeParentOf(expression);
   }
 
   @override
@@ -2677,21 +2677,21 @@ class ConfigurationImpl extends AstNodeImpl implements Configuration {
   @override
   DottedNameImpl get name => _name;
 
-  set name(DottedName name) {
-    _name = _becomeParentOf(name as DottedNameImpl);
+  set name(DottedNameImpl name) {
+    _name = _becomeParentOf(name);
   }
 
   @override
   StringLiteralImpl get uri => _uri;
 
-  set uri(StringLiteral uri) {
-    _uri = _becomeParentOf(uri as StringLiteralImpl);
+  set uri(StringLiteralImpl uri) {
+    _uri = _becomeParentOf(uri);
   }
 
   @override
   StringLiteralImpl? get value => _value;
 
-  set value(StringLiteral? value) {
+  set value(StringLiteralImpl? value) {
     _value = _becomeParentOf(value as StringLiteralImpl);
   }
 
@@ -2746,10 +2746,12 @@ class ConstantPatternImpl extends DartPatternImpl implements ConstantPattern {
   @override
   final Token? constKeyword;
 
-  @override
-  final ExpressionImpl expression;
+  ExpressionImpl _expression;
 
-  ConstantPatternImpl({required this.constKeyword, required this.expression}) {
+  ConstantPatternImpl({
+    required this.constKeyword,
+    required ExpressionImpl expression,
+  }) : _expression = expression {
     _becomeParentOf(expression);
   }
 
@@ -2760,8 +2762,16 @@ class ConstantPatternImpl extends DartPatternImpl implements ConstantPattern {
   Token get endToken => expression.endToken;
 
   @override
-  ChildEntities get _childEntities =>
-      super._childEntities..addNode('expression', expression);
+  ExpressionImpl get expression => _expression;
+
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
+  }
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('const', constKeyword)
+    ..addNode('expression', expression);
 
   @override
   E? accept<E>(AstVisitor<E> visitor) => visitor.visitConstantPattern(this);
@@ -2776,7 +2786,8 @@ class ConstantPatternImpl extends DartPatternImpl implements ConstantPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.analyzeExpression(expression, matchedType);
+    expression = resolverVisitor.popRewrite()!;
   }
 
   @override
@@ -2904,8 +2915,8 @@ class ConstructorDeclarationImpl extends ClassMemberImpl
   @override
   FunctionBodyImpl get body => _body;
 
-  set body(FunctionBody functionBody) {
-    _body = _becomeParentOf(functionBody as FunctionBodyImpl);
+  set body(FunctionBodyImpl functionBody) {
+    _body = _becomeParentOf(functionBody);
   }
 
   @Deprecated('Use declaredElement instead')
@@ -2934,14 +2945,14 @@ class ConstructorDeclarationImpl extends ClassMemberImpl
   @override
   FormalParameterListImpl get parameters => _parameters;
 
-  set parameters(FormalParameterList parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl);
+  set parameters(FormalParameterListImpl parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   ConstructorNameImpl? get redirectedConstructor => _redirectedConstructor;
 
-  set redirectedConstructor(ConstructorName? redirectedConstructor) {
+  set redirectedConstructor(ConstructorNameImpl? redirectedConstructor) {
     _redirectedConstructor =
         _becomeParentOf(redirectedConstructor as ConstructorNameImpl);
   }
@@ -2949,8 +2960,8 @@ class ConstructorDeclarationImpl extends ClassMemberImpl
   @override
   IdentifierImpl get returnType => _returnType;
 
-  set returnType(Identifier typeName) {
-    _returnType = _becomeParentOf(typeName as IdentifierImpl);
+  set returnType(IdentifierImpl typeName) {
+    _returnType = _becomeParentOf(typeName);
   }
 
   @override
@@ -3036,15 +3047,15 @@ class ConstructorFieldInitializerImpl extends ConstructorInitializerImpl
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
   SimpleIdentifierImpl get fieldName => _fieldName;
 
-  set fieldName(SimpleIdentifier identifier) {
-    _fieldName = _becomeParentOf(identifier as SimpleIdentifierImpl);
+  set fieldName(SimpleIdentifierImpl identifier) {
+    _fieldName = _becomeParentOf(identifier);
   }
 
   @override
@@ -3124,15 +3135,15 @@ class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
   @override
   SimpleIdentifierImpl? get name => _name;
 
-  set name(SimpleIdentifier? name) {
-    _name = _becomeParentOf(name as SimpleIdentifierImpl?);
+  set name(SimpleIdentifierImpl? name) {
+    _name = _becomeParentOf(name);
   }
 
   @override
   NamedTypeImpl get type => _type;
 
-  set type(NamedType type) {
-    _type = _becomeParentOf(type as NamedTypeImpl);
+  set type(NamedTypeImpl type) {
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -3281,8 +3292,8 @@ class ContinueStatementImpl extends StatementImpl implements ContinueStatement {
   @override
   SimpleIdentifierImpl? get label => _label;
 
-  set label(SimpleIdentifier? identifier) {
-    _label = _becomeParentOf(identifier as SimpleIdentifierImpl?);
+  set label(SimpleIdentifierImpl? identifier) {
+    _label = _becomeParentOf(identifier);
   }
 
   @override
@@ -3322,6 +3333,9 @@ abstract class DartPatternImpl extends AstNodeImpl implements DartPattern {
   // TODO(brianwilkerson) Remove this and implement it in subclasses when we
   //  have constants for pattern-related precedence values.
   Precedence get precedence => throw UnimplementedError();
+
+  /// The variable pattern, itself, or wrapped in a unary pattern.
+  VariablePatternImpl? get variablePattern => null;
 
   DartType computePatternSchema(ResolverVisitor resolverVisitor);
 
@@ -3401,8 +3415,8 @@ class DeclaredIdentifierImpl extends DeclarationImpl
   @override
   TypeAnnotationImpl? get type => _type;
 
-  set type(TypeAnnotation? type) {
-    _type = _becomeParentOf(type as TypeAnnotationImpl?);
+  set type(TypeAnnotationImpl? type) {
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -3484,13 +3498,13 @@ class DefaultFormalParameterImpl extends FormalParameterImpl
   Token? get covariantKeyword => null;
 
   @override
-  ParameterElement? get declaredElement => _parameter.declaredElement;
+  ParameterElementImpl? get declaredElement => _parameter.declaredElement;
 
   @override
   ExpressionImpl? get defaultValue => _defaultValue;
 
-  set defaultValue(Expression? expression) {
-    _defaultValue = _becomeParentOf(expression as ExpressionImpl?);
+  set defaultValue(ExpressionImpl? expression) {
+    _defaultValue = _becomeParentOf(expression);
   }
 
   @override
@@ -3519,8 +3533,8 @@ class DefaultFormalParameterImpl extends FormalParameterImpl
   @override
   NormalFormalParameterImpl get parameter => _parameter;
 
-  set parameter(NormalFormalParameter formalParameter) {
-    _parameter = _becomeParentOf(formalParameter as NormalFormalParameterImpl);
+  set parameter(NormalFormalParameterImpl formalParameter) {
+    _parameter = _becomeParentOf(formalParameter);
   }
 
   @override
@@ -3565,13 +3579,17 @@ abstract class DirectiveImpl extends AnnotatedNodeImpl implements Directive {
     required super.metadata,
   });
 
+  @override
+  Element? get element => _element;
+
   /// Set the element associated with this directive to be the given [element].
   set element(Element? element) {
     _element = element;
   }
 
+  @Deprecated('Use element instead')
   @override
-  Element? get element2 => _element;
+  Element? get element2 => element;
 }
 
 /// A do statement.
@@ -3626,15 +3644,15 @@ class DoStatementImpl extends StatementImpl implements DoStatement {
   @override
   StatementImpl get body => _body;
 
-  set body(Statement statement) {
-    _body = _becomeParentOf(statement as StatementImpl);
+  set body(StatementImpl statement) {
+    _body = _becomeParentOf(statement);
   }
 
   @override
   ExpressionImpl get condition => _condition;
 
-  set condition(Expression expression) {
-    _condition = _becomeParentOf(expression as ExpressionImpl);
+  set condition(ExpressionImpl expression) {
+    _condition = _becomeParentOf(expression);
   }
 
   @override
@@ -4012,9 +4030,8 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   ImplementsClauseImpl? get implementsClause => _implementsClause;
 
-  set implementsClause(ImplementsClause? implementsClause) {
-    _implementsClause =
-        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
+  set implementsClause(ImplementsClauseImpl? implementsClause) {
+    _implementsClause = _becomeParentOf(implementsClause);
   }
 
   @override
@@ -4023,15 +4040,15 @@ class EnumDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
   WithClauseImpl? get withClause => _withClause;
 
-  set withClause(WithClause? withClause) {
-    _withClause = _becomeParentOf(withClause as WithClauseImpl?);
+  set withClause(WithClauseImpl? withClause) {
+    _withClause = _becomeParentOf(withClause);
   }
 
   @override
@@ -4086,9 +4103,13 @@ class ExportDirectiveImpl extends NamespaceDirectiveImpl
   });
 
   @override
-  LibraryExportElementImpl? get element2 {
-    return super.element2 as LibraryExportElementImpl?;
+  LibraryExportElementImpl? get element {
+    return super.element as LibraryExportElementImpl?;
   }
+
+  @Deprecated('Use element instead')
+  @override
+  LibraryExportElementImpl? get element2 => element;
 
   @override
   Token get firstTokenAfterCommentAndMetadata => exportKeyword;
@@ -4175,8 +4196,8 @@ class ExpressionFunctionBodyImpl extends FunctionBodyImpl
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -4356,8 +4377,8 @@ class ExpressionStatementImpl extends StatementImpl
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -4407,8 +4428,8 @@ class ExtendsClauseImpl extends AstNodeImpl implements ExtendsClause {
   @override
   NamedTypeImpl get superclass => _superclass;
 
-  set superclass(NamedType name) {
-    _superclass = _becomeParentOf(name as NamedTypeImpl);
+  set superclass(NamedTypeImpl name) {
+    _superclass = _becomeParentOf(name);
   }
 
   @override
@@ -4506,8 +4527,8 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
   @override
   TypeAnnotationImpl get extendedType => _extendedType;
 
-  set extendedType(TypeAnnotation extendedClass) {
-    _extendedType = _becomeParentOf(extendedClass as TypeAnnotationImpl);
+  set extendedType(TypeAnnotationImpl extendedClass) {
+    _extendedType = _becomeParentOf(extendedClass);
   }
 
   @override
@@ -4516,8 +4537,8 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
   @override
   HideClauseImpl? get hideClause => _hideClause;
 
-  set hideClause(HideClause? hideClause) {
-    _hideClause = _becomeParentOf(hideClause as HideClauseImpl?);
+  set hideClause(HideClauseImpl? hideClause) {
+    _hideClause = _becomeParentOf(hideClause);
   }
 
   @override
@@ -4530,15 +4551,15 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
   @override
   ShowClauseImpl? get showClause => _showClause;
 
-  set showClause(ShowClause? showClause) {
-    _showClause = _becomeParentOf(showClause as ShowClauseImpl?);
+  set showClause(ShowClauseImpl? showClause) {
+    _showClause = _becomeParentOf(showClause);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -4572,10 +4593,6 @@ class ExtensionDeclarationImpl extends CompilationUnitMemberImpl
 ///        [Identifier] [TypeArgumentList]? [ArgumentList]
 class ExtensionOverrideImpl extends ExpressionImpl
     implements ExtensionOverride {
-  /// The list of arguments to the override. In valid code this will contain a
-  /// single argument, which evaluates to the object being extended.
-  ArgumentListImpl _argumentList;
-
   /// The name of the extension being selected.
   IdentifierImpl _extensionName;
 
@@ -4583,14 +4600,23 @@ class ExtensionOverrideImpl extends ExpressionImpl
   /// arguments were provided.
   TypeArgumentListImpl? _typeArguments;
 
+  /// The list of arguments to the override. In valid code this will contain a
+  /// single argument, which evaluates to the object being extended.
+  ArgumentListImpl _argumentList;
+
   @override
   List<DartType>? typeArgumentTypes;
 
   @override
   DartType? extendedType;
 
-  ExtensionOverrideImpl(
-      this._extensionName, this._typeArguments, this._argumentList) {
+  ExtensionOverrideImpl({
+    required IdentifierImpl extensionName,
+    required TypeArgumentListImpl? typeArguments,
+    required ArgumentListImpl argumentList,
+  })  : _extensionName = extensionName,
+        _typeArguments = typeArguments,
+        _argumentList = argumentList {
     _becomeParentOf(_extensionName);
     _becomeParentOf(_typeArguments);
     _becomeParentOf(_argumentList);
@@ -4599,8 +4625,8 @@ class ExtensionOverrideImpl extends ExpressionImpl
   @override
   ArgumentListImpl get argumentList => _argumentList;
 
-  set argumentList(ArgumentList argumentList) {
-    _argumentList = _becomeParentOf(argumentList as ArgumentListImpl);
+  set argumentList(ArgumentListImpl argumentList) {
+    _argumentList = _becomeParentOf(argumentList);
   }
 
   @override
@@ -4612,8 +4638,8 @@ class ExtensionOverrideImpl extends ExpressionImpl
   @override
   IdentifierImpl get extensionName => _extensionName;
 
-  set extensionName(Identifier extensionName) {
-    _extensionName = _becomeParentOf(extensionName as IdentifierImpl);
+  set extensionName(IdentifierImpl extensionName) {
+    _extensionName = _becomeParentOf(extensionName);
   }
 
   @override
@@ -4634,8 +4660,8 @@ class ExtensionOverrideImpl extends ExpressionImpl
   @override
   TypeArgumentListImpl? get typeArguments => _typeArguments;
 
-  set typeArguments(TypeArgumentList? typeArguments) {
-    _typeArguments = _becomeParentOf(typeArguments as TypeArgumentListImpl?);
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf(typeArguments);
   }
 
   @override
@@ -4668,7 +4694,7 @@ class ExtensionOverrideImpl extends ExpressionImpl
 ///        [Identifier] [TypeArgumentList]? '(' [RecordPatternField] ')'
 @experimental
 class ExtractorPatternImpl extends DartPatternImpl implements ExtractorPattern {
-  final NodeListImpl<RecordPatternField> _fields = NodeListImpl._();
+  final NodeListImpl<RecordPatternFieldImpl> _fields = NodeListImpl._();
 
   @override
   final Token leftParenthesis;
@@ -4677,35 +4703,30 @@ class ExtractorPatternImpl extends DartPatternImpl implements ExtractorPattern {
   final Token rightParenthesis;
 
   @override
-  final TypeArgumentListImpl? typeArguments;
+  final NamedTypeImpl type;
 
-  @override
-  final IdentifierImpl typeName;
-
-  ExtractorPatternImpl(
-      {required this.typeName,
-      required this.typeArguments,
-      required this.leftParenthesis,
-      required List<RecordPatternField> fields,
-      required this.rightParenthesis}) {
-    _becomeParentOf(typeName);
-    _becomeParentOf(typeArguments);
+  ExtractorPatternImpl({
+    required this.type,
+    required this.leftParenthesis,
+    required List<RecordPatternFieldImpl> fields,
+    required this.rightParenthesis,
+  }) {
+    _becomeParentOf(type);
     _fields._initialize(this, fields);
   }
 
   @override
-  Token get beginToken => typeName.beginToken;
+  Token get beginToken => type.beginToken;
 
   @override
   Token get endToken => rightParenthesis;
 
   @override
-  NodeList<RecordPatternField> get fields => _fields;
+  NodeList<RecordPatternFieldImpl> get fields => _fields;
 
   @override
   ChildEntities get _childEntities => super._childEntities
-    ..addNode('typeName', typeName)
-    ..addNode('typeArguments', typeArguments)
+    ..addNode('type', type)
     ..addToken('leftParenthesis', leftParenthesis)
     ..addNodeList('fields', fields)
     ..addToken('rightParenthesis', rightParenthesis);
@@ -4719,17 +4740,22 @@ class ExtractorPatternImpl extends DartPatternImpl implements ExtractorPattern {
 
   @override
   void resolvePattern(
-      ResolverVisitor resolverVisitor,
-      DartType matchedType,
-      Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
-      MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    ResolverVisitor resolverVisitor,
+    DartType matchedType,
+    Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
+    MatchContext<AstNode, Expression> context,
+  ) {
+    resolverVisitor.extractorPatternResolver.resolve(
+      node: this,
+      matchedType: matchedType,
+      typeInfos: typeInfos,
+      context: context,
+    );
   }
 
   @override
   void visitChildren(AstVisitor visitor) {
-    typeName.accept(visitor);
-    typeArguments?.accept(visitor);
+    type.accept(visitor);
     fields.accept(visitor);
   }
 }
@@ -4795,8 +4821,8 @@ class FieldDeclarationImpl extends ClassMemberImpl implements FieldDeclaration {
   @override
   VariableDeclarationListImpl get fields => _fieldList;
 
-  set fields(VariableDeclarationList fields) {
-    _fieldList = _becomeParentOf(fields as VariableDeclarationListImpl);
+  set fields(VariableDeclarationListImpl fields) {
+    _fieldList = _becomeParentOf(fields);
   }
 
   @override
@@ -4868,20 +4894,22 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
   /// [period] can be `null` if the keyword 'this' was not provided.  The
   /// [parameters] can be `null` if this is not a function-typed field formal
   /// parameter.
-  FieldFormalParameterImpl(
-      CommentImpl? comment,
-      List<Annotation>? metadata,
-      Token? covariantKeyword,
-      Token? requiredKeyword,
-      this.keyword,
-      this._type,
-      this.thisKeyword,
-      this.period,
-      Token name,
-      this._typeParameters,
-      this._parameters,
-      this.question)
-      : super(comment, metadata, covariantKeyword, requiredKeyword, name) {
+  FieldFormalParameterImpl({
+    required super.comment,
+    required super.metadata,
+    required super.covariantKeyword,
+    required super.requiredKeyword,
+    required this.keyword,
+    required TypeAnnotationImpl? type,
+    required this.thisKeyword,
+    required this.period,
+    required super.name,
+    required TypeParameterListImpl? typeParameters,
+    required FormalParameterListImpl? parameters,
+    required this.question,
+  })  : _type = type,
+        _typeParameters = typeParameters,
+        _parameters = parameters {
     _becomeParentOf(_type);
     _becomeParentOf(_typeParameters);
     _becomeParentOf(_parameters);
@@ -4924,22 +4952,22 @@ class FieldFormalParameterImpl extends NormalFormalParameterImpl
   @override
   FormalParameterListImpl? get parameters => _parameters;
 
-  set parameters(FormalParameterList? parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl?);
+  set parameters(FormalParameterListImpl? parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   TypeAnnotationImpl? get type => _type;
 
-  set type(TypeAnnotation? type) {
+  set type(TypeAnnotationImpl? type) {
     _type = _becomeParentOf(type as TypeAnnotationImpl);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -4991,8 +5019,8 @@ abstract class ForEachPartsImpl extends ForLoopPartsImpl
   @override
   ExpressionImpl get iterable => _iterable;
 
-  set iterable(Expression expression) {
-    _iterable = _becomeParentOf(expression as ExpressionImpl);
+  set iterable(ExpressionImpl expression) {
+    _iterable = _becomeParentOf(expression);
   }
 
   @override
@@ -5027,8 +5055,8 @@ class ForEachPartsWithDeclarationImpl extends ForEachPartsImpl
   @override
   DeclaredIdentifierImpl get loopVariable => _loopVariable;
 
-  set loopVariable(DeclaredIdentifier variable) {
-    _loopVariable = _becomeParentOf(variable as DeclaredIdentifierImpl);
+  set loopVariable(DeclaredIdentifierImpl variable) {
+    _loopVariable = _becomeParentOf(variable);
   }
 
   @override
@@ -5068,8 +5096,8 @@ class ForEachPartsWithIdentifierImpl extends ForEachPartsImpl
   @override
   SimpleIdentifierImpl get identifier => _identifier;
 
-  set identifier(SimpleIdentifier identifier) {
-    _identifier = _becomeParentOf(identifier as SimpleIdentifierImpl);
+  set identifier(SimpleIdentifierImpl identifier) {
+    _identifier = _becomeParentOf(identifier);
   }
 
   @override
@@ -5167,8 +5195,8 @@ class ForElementImpl extends CollectionElementImpl implements ForElement {
   @override
   CollectionElementImpl get body => _body;
 
-  set body(CollectionElement statement) {
-    _body = _becomeParentOf(statement as CollectionElementImpl);
+  set body(CollectionElementImpl statement) {
+    _body = _becomeParentOf(statement);
   }
 
   @override
@@ -5177,8 +5205,8 @@ class ForElementImpl extends CollectionElementImpl implements ForElement {
   @override
   ForLoopPartsImpl get forLoopParts => _forLoopParts;
 
-  set forLoopParts(ForLoopParts forLoopParts) {
-    _forLoopParts = _becomeParentOf(forLoopParts as ForLoopPartsImpl);
+  set forLoopParts(ForLoopPartsImpl forLoopParts) {
+    _forLoopParts = _becomeParentOf(forLoopParts);
   }
 
   @override
@@ -5217,7 +5245,7 @@ abstract class ForLoopPartsImpl extends AstNodeImpl implements ForLoopParts {}
 abstract class FormalParameterImpl extends AstNodeImpl
     implements FormalParameter {
   @override
-  ParameterElement? declaredElement;
+  ParameterElementImpl? declaredElement;
 
   /// TODO(scheglov) I was not able to update 'nnbd_migration' any better.
   SimpleIdentifier? get identifierForMigration {
@@ -5311,12 +5339,13 @@ class FormalParameterListImpl extends AstNodeImpl
   /// Initialize a newly created parameter list. The list of [parameters] can be
   /// `null` if there are no parameters. The [leftDelimiter] and
   /// [rightDelimiter] can be `null` if there are no optional parameters.
-  FormalParameterListImpl(
-      this.leftParenthesis,
-      List<FormalParameter> parameters,
-      this.leftDelimiter,
-      this.rightDelimiter,
-      this.rightParenthesis) {
+  FormalParameterListImpl({
+    required this.leftParenthesis,
+    required List<FormalParameter> parameters,
+    required this.leftDelimiter,
+    required this.rightDelimiter,
+    required this.rightParenthesis,
+  }) {
     _parameters._initialize(this, parameters);
   }
 
@@ -5401,8 +5430,8 @@ abstract class ForPartsImpl extends ForLoopPartsImpl implements ForParts {
   @override
   ExpressionImpl? get condition => _condition;
 
-  set condition(Expression? expression) {
-    _condition = _becomeParentOf(expression as ExpressionImpl?);
+  set condition(ExpressionImpl? expression) {
+    _condition = _becomeParentOf(expression);
   }
 
   @override
@@ -5451,7 +5480,7 @@ class ForPartsWithDeclarationsImpl extends ForPartsImpl
   @override
   VariableDeclarationListImpl get variables => _variableList;
 
-  set variables(VariableDeclarationList? variableList) {
+  set variables(VariableDeclarationListImpl? variableList) {
     _variableList =
         _becomeParentOf(variableList as VariableDeclarationListImpl);
   }
@@ -5498,8 +5527,8 @@ class ForPartsWithExpressionImpl extends ForPartsImpl
   @override
   ExpressionImpl? get initialization => _initialization;
 
-  set initialization(Expression? initialization) {
-    _initialization = _becomeParentOf(initialization as ExpressionImpl?);
+  set initialization(ExpressionImpl? initialization) {
+    _initialization = _becomeParentOf(initialization);
   }
 
   @override
@@ -5593,8 +5622,8 @@ class ForStatementImpl extends StatementImpl implements ForStatement {
   @override
   StatementImpl get body => _body;
 
-  set body(Statement statement) {
-    _body = _becomeParentOf(statement as StatementImpl);
+  set body(StatementImpl statement) {
+    _body = _becomeParentOf(statement);
   }
 
   @override
@@ -5603,8 +5632,8 @@ class ForStatementImpl extends StatementImpl implements ForStatement {
   @override
   ForLoopPartsImpl get forLoopParts => _forLoopParts;
 
-  set forLoopParts(ForLoopParts forLoopParts) {
-    _forLoopParts = _becomeParentOf(forLoopParts as ForLoopPartsImpl);
+  set forLoopParts(ForLoopPartsImpl forLoopParts) {
+    _forLoopParts = _becomeParentOf(forLoopParts);
   }
 
   @override
@@ -5759,9 +5788,8 @@ class FunctionDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   FunctionExpressionImpl get functionExpression => _functionExpression;
 
-  set functionExpression(FunctionExpression functionExpression) {
-    _functionExpression =
-        _becomeParentOf(functionExpression as FunctionExpressionImpl);
+  set functionExpression(FunctionExpressionImpl functionExpression) {
+    _functionExpression = _becomeParentOf(functionExpression);
   }
 
   @override
@@ -5773,7 +5801,7 @@ class FunctionDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   TypeAnnotationImpl? get returnType => _returnType;
 
-  set returnType(TypeAnnotation? type) {
+  set returnType(TypeAnnotationImpl? type) {
     _returnType = _becomeParentOf(type as TypeAnnotationImpl);
   }
 
@@ -5819,9 +5847,8 @@ class FunctionDeclarationStatementImpl extends StatementImpl
   @override
   FunctionDeclarationImpl get functionDeclaration => _functionDeclaration;
 
-  set functionDeclaration(FunctionDeclaration functionDeclaration) {
-    _functionDeclaration =
-        _becomeParentOf(functionDeclaration as FunctionDeclarationImpl);
+  set functionDeclaration(FunctionDeclarationImpl functionDeclaration) {
+    _functionDeclaration = _becomeParentOf(functionDeclaration);
   }
 
   @override
@@ -5889,8 +5916,8 @@ class FunctionExpressionImpl extends ExpressionImpl
   @override
   FunctionBodyImpl get body => _body;
 
-  set body(FunctionBody functionBody) {
-    _body = _becomeParentOf(functionBody as FunctionBodyImpl);
+  set body(FunctionBodyImpl functionBody) {
+    _body = _becomeParentOf(functionBody);
   }
 
   @override
@@ -5901,8 +5928,8 @@ class FunctionExpressionImpl extends ExpressionImpl
   @override
   FormalParameterListImpl? get parameters => _parameters;
 
-  set parameters(FormalParameterList? parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl?);
+  set parameters(FormalParameterListImpl? parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
@@ -5911,8 +5938,8 @@ class FunctionExpressionImpl extends ExpressionImpl
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -5974,8 +6001,8 @@ class FunctionExpressionInvocationImpl extends InvocationExpressionImpl
   @override
   ExpressionImpl get function => _function;
 
-  set function(Expression expression) {
-    _function = _becomeParentOf(expression as ExpressionImpl);
+  set function(ExpressionImpl expression) {
+    _function = _becomeParentOf(expression);
   }
 
   @override
@@ -5984,6 +6011,7 @@ class FunctionExpressionInvocationImpl extends InvocationExpressionImpl
   @override
   ChildEntities get _childEntities => ChildEntities()
     ..addNode('function', function)
+    ..addNode('typeArguments', typeArguments)
     ..addNode('argumentList', argumentList);
 
   @override
@@ -6125,22 +6153,22 @@ class FunctionTypeAliasImpl extends TypeAliasImpl implements FunctionTypeAlias {
   @override
   FormalParameterListImpl get parameters => _parameters;
 
-  set parameters(FormalParameterList parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl);
+  set parameters(FormalParameterListImpl parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   TypeAnnotationImpl? get returnType => _returnType;
 
-  set returnType(TypeAnnotation? type) {
-    _returnType = _becomeParentOf(type as TypeAnnotationImpl?);
+  set returnType(TypeAnnotationImpl? type) {
+    _returnType = _becomeParentOf(type);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -6189,17 +6217,19 @@ class FunctionTypedFormalParameterImpl extends NormalFormalParameterImpl
   /// [comment] and [metadata] can be `null` if the parameter does not have the
   /// corresponding attribute. The [returnType] can be `null` if no return type
   /// was specified.
-  FunctionTypedFormalParameterImpl(
-      CommentImpl? comment,
-      List<Annotation>? metadata,
-      Token? covariantKeyword,
-      Token? requiredKeyword,
-      this._returnType,
-      Token name,
-      this._typeParameters,
-      this._parameters,
-      this.question)
-      : super(comment, metadata, covariantKeyword, requiredKeyword, name) {
+  FunctionTypedFormalParameterImpl({
+    required super.comment,
+    required super.metadata,
+    required super.covariantKeyword,
+    required super.requiredKeyword,
+    required TypeAnnotationImpl? returnType,
+    required super.name,
+    required TypeParameterListImpl? typeParameters,
+    required FormalParameterListImpl parameters,
+    required this.question,
+  })  : _returnType = returnType,
+        _typeParameters = typeParameters,
+        _parameters = parameters {
     _becomeParentOf(_returnType);
     _becomeParentOf(_typeParameters);
     _becomeParentOf(_parameters);
@@ -6238,22 +6268,22 @@ class FunctionTypedFormalParameterImpl extends NormalFormalParameterImpl
   @override
   FormalParameterListImpl get parameters => _parameters;
 
-  set parameters(FormalParameterList parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl);
+  set parameters(FormalParameterListImpl parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   TypeAnnotationImpl? get returnType => _returnType;
 
-  set returnType(TypeAnnotation? type) {
-    _returnType = _becomeParentOf(type as TypeAnnotationImpl?);
+  set returnType(TypeAnnotationImpl? type) {
+    _returnType = _becomeParentOf(type);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -6353,15 +6383,15 @@ class GenericFunctionTypeImpl extends TypeAnnotationImpl
   @override
   FormalParameterListImpl get parameters => _parameters;
 
-  set parameters(FormalParameterList parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl);
+  set parameters(FormalParameterListImpl parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   TypeAnnotationImpl? get returnType => _returnType;
 
-  set returnType(TypeAnnotation? type) {
-    _returnType = _becomeParentOf(type as TypeAnnotationImpl?);
+  set returnType(TypeAnnotationImpl? type) {
+    _returnType = _becomeParentOf(type);
   }
 
   /// Return the type parameters for the function type, or `null` if the
@@ -6371,8 +6401,8 @@ class GenericFunctionTypeImpl extends TypeAnnotationImpl
 
   /// Set the type parameters for the function type to the given list of
   /// [typeParameters].
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -6457,15 +6487,15 @@ class GenericTypeAliasImpl extends TypeAliasImpl implements GenericTypeAlias {
   TypeAnnotationImpl get type => _type;
 
   /// Set the type being defined by the alias to the given [TypeAnnotation].
-  set type(TypeAnnotation typeAnnotation) {
-    _type = _becomeParentOf(typeAnnotation as TypeAnnotationImpl);
+  set type(TypeAnnotationImpl typeAnnotation) {
+    _type = _becomeParentOf(typeAnnotation);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -6629,17 +6659,17 @@ class IfElementImpl extends CollectionElementImpl implements IfElement {
   Token get beginToken => ifKeyword;
 
   @override
-  Expression get condition => _condition;
+  ExpressionImpl get condition => _condition;
 
-  set condition(Expression condition) {
-    _condition = _becomeParentOf(condition as ExpressionImpl);
+  set condition(ExpressionImpl condition) {
+    _condition = _becomeParentOf(condition);
   }
 
   @override
-  CollectionElement? get elseElement => _elseElement;
+  CollectionElementImpl? get elseElement => _elseElement;
 
-  set elseElement(CollectionElement? element) {
-    _elseElement = _becomeParentOf(element as CollectionElementImpl?);
+  set elseElement(CollectionElementImpl? element) {
+    _elseElement = _becomeParentOf(element);
   }
 
   @override
@@ -6651,8 +6681,8 @@ class IfElementImpl extends CollectionElementImpl implements IfElement {
   @override
   CollectionElementImpl get thenElement => _thenElement;
 
-  set thenElement(CollectionElement element) {
-    _thenElement = _becomeParentOf(element as CollectionElementImpl);
+  set thenElement(CollectionElementImpl element) {
+    _thenElement = _becomeParentOf(element);
   }
 
   @override
@@ -6742,15 +6772,15 @@ class IfStatementImpl extends StatementImpl implements IfStatement {
   @override
   ExpressionImpl get condition => _condition;
 
-  set condition(Expression condition) {
-    _condition = _becomeParentOf(condition as ExpressionImpl);
+  set condition(ExpressionImpl condition) {
+    _condition = _becomeParentOf(condition);
   }
 
   @override
   StatementImpl? get elseStatement => _elseStatement;
 
-  set elseStatement(Statement? statement) {
-    _elseStatement = _becomeParentOf(statement as StatementImpl?);
+  set elseStatement(StatementImpl? statement) {
+    _elseStatement = _becomeParentOf(statement);
   }
 
   @override
@@ -6767,8 +6797,8 @@ class IfStatementImpl extends StatementImpl implements IfStatement {
   @override
   StatementImpl get thenStatement => _thenStatement;
 
-  set thenStatement(Statement statement) {
-    _thenStatement = _becomeParentOf(statement as StatementImpl);
+  set thenStatement(StatementImpl statement) {
+    _thenStatement = _becomeParentOf(statement);
   }
 
   @override
@@ -6850,12 +6880,13 @@ class ImplicitCallReferenceImpl extends ExpressionImpl
   @override
   MethodElement staticElement;
 
-  ImplicitCallReferenceImpl(
-    this._expression, {
+  ImplicitCallReferenceImpl({
+    required ExpressionImpl expression,
     required this.staticElement,
     required TypeArgumentListImpl? typeArguments,
     required this.typeArgumentTypes,
-  }) : _typeArguments = typeArguments {
+  })  : _expression = expression,
+        _typeArguments = typeArguments {
     _becomeParentOf(_expression);
     _becomeParentOf(_typeArguments);
   }
@@ -6954,7 +6985,11 @@ class ImportDirectiveImpl extends NamespaceDirectiveImpl
   }
 
   @override
-  LibraryImportElement? get element2 => super.element2 as LibraryImportElement?;
+  LibraryImportElement? get element => super.element as LibraryImportElement?;
+
+  @Deprecated('Use element instead')
+  @override
+  LibraryImportElement? get element2 => element;
 
   @override
   Token get firstTokenAfterCommentAndMetadata => importKeyword;
@@ -6962,8 +6997,8 @@ class ImportDirectiveImpl extends NamespaceDirectiveImpl
   @override
   SimpleIdentifierImpl? get prefix => _prefix;
 
-  set prefix(SimpleIdentifier? identifier) {
-    _prefix = _becomeParentOf(identifier as SimpleIdentifierImpl?);
+  set prefix(SimpleIdentifierImpl? identifier) {
+    _prefix = _becomeParentOf(identifier);
   }
 
   @override
@@ -6993,10 +7028,12 @@ class ImportDirectiveImpl extends NamespaceDirectiveImpl
   /// to the same absolute URI, so to the same library, regardless of the used
   /// syntax (absolute, relative, not normalized).
   static bool areSyntacticallyIdenticalExceptUri(
-    ImportDirective node1,
-    ImportDirective node2,
+    NamespaceDirective node1,
+    NamespaceDirective node2,
   ) {
-    if (node1.prefix?.name != node2.prefix?.name) {
+    if (node1 is ImportDirective &&
+        node2 is ImportDirective &&
+        node1.prefix?.name != node2.prefix?.name) {
       return false;
     }
 
@@ -7075,15 +7112,26 @@ class IndexExpressionImpl extends ExpressionImpl
 
   /// Initialize a newly created index expression that is a child of a cascade
   /// expression.
-  IndexExpressionImpl.forCascade(this.period, this.question, this.leftBracket,
-      this._index, this.rightBracket) {
+  IndexExpressionImpl.forCascade({
+    required this.period,
+    required this.question,
+    required this.leftBracket,
+    required ExpressionImpl index,
+    required this.rightBracket,
+  }) : _index = index {
     _becomeParentOf(_index);
   }
 
   /// Initialize a newly created index expression that is not a child of a
   /// cascade expression.
-  IndexExpressionImpl.forTarget(this._target, this.question, this.leftBracket,
-      this._index, this.rightBracket) {
+  IndexExpressionImpl.forTarget({
+    required ExpressionImpl? target,
+    required this.question,
+    required this.leftBracket,
+    required ExpressionImpl index,
+    required this.rightBracket,
+  })  : _target = target,
+        _index = index {
     _becomeParentOf(_target);
     _becomeParentOf(_index);
   }
@@ -7102,8 +7150,8 @@ class IndexExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get index => _index;
 
-  set index(Expression expression) {
-    _index = _becomeParentOf(expression as ExpressionImpl);
+  set index(ExpressionImpl expression) {
+    _index = _becomeParentOf(expression);
   }
 
   @override
@@ -7137,8 +7185,8 @@ class IndexExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl? get target => _target;
 
-  set target(Expression? expression) {
-    _target = _becomeParentOf(expression as ExpressionImpl?);
+  set target(ExpressionImpl? expression) {
+    _target = _becomeParentOf(expression);
   }
 
   /// Return the cascade that contains this [IndexExpression].
@@ -7262,20 +7310,24 @@ class InstanceCreationExpressionImpl extends ExpressionImpl
   ArgumentListImpl _argumentList;
 
   /// Initialize a newly created instance creation expression.
-  InstanceCreationExpressionImpl(
-      this.keyword, this._constructorName, this._argumentList,
-      {TypeArgumentListImpl? typeArguments})
-      : _typeArguments = typeArguments {
+  InstanceCreationExpressionImpl({
+    required this.keyword,
+    required ConstructorNameImpl constructorName,
+    required ArgumentListImpl argumentList,
+    required TypeArgumentListImpl? typeArguments,
+  })  : _constructorName = constructorName,
+        _argumentList = argumentList,
+        _typeArguments = typeArguments {
     _becomeParentOf(_constructorName);
-    _becomeParentOf(_typeArguments);
     _becomeParentOf(_argumentList);
+    _becomeParentOf(_typeArguments);
   }
 
   @override
   ArgumentListImpl get argumentList => _argumentList;
 
-  set argumentList(ArgumentList argumentList) {
-    _argumentList = _becomeParentOf(argumentList as ArgumentListImpl);
+  set argumentList(ArgumentListImpl argumentList) {
+    _argumentList = _becomeParentOf(argumentList);
   }
 
   @override
@@ -7284,8 +7336,8 @@ class InstanceCreationExpressionImpl extends ExpressionImpl
   @override
   ConstructorNameImpl get constructorName => _constructorName;
 
-  set constructorName(ConstructorName name) {
-    _constructorName = _becomeParentOf(name as ConstructorNameImpl);
+  set constructorName(ConstructorNameImpl name) {
+    _constructorName = _becomeParentOf(name);
   }
 
   @override
@@ -7316,8 +7368,8 @@ class InstanceCreationExpressionImpl extends ExpressionImpl
   /// with the class in which the constructor is defined. It is always an error
   /// if there are type arguments because Dart doesn't currently support generic
   /// constructors, but we capture them in the AST in order to recover better.
-  set typeArguments(TypeArgumentList? typeArguments) {
-    _typeArguments = _becomeParentOf(typeArguments as TypeArgumentListImpl?);
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf(typeArguments);
   }
 
   @override
@@ -7490,8 +7542,11 @@ class InterpolationExpressionImpl extends InterpolationElementImpl
   Token? rightBracket;
 
   /// Initialize a newly created interpolation expression.
-  InterpolationExpressionImpl(
-      this.leftBracket, this._expression, this.rightBracket) {
+  InterpolationExpressionImpl({
+    required this.leftBracket,
+    required ExpressionImpl expression,
+    required this.rightBracket,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -7504,8 +7559,8 @@ class InterpolationExpressionImpl extends InterpolationElementImpl
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -7607,15 +7662,15 @@ abstract class InvocationExpressionImpl extends ExpressionImpl
   @override
   ArgumentListImpl get argumentList => _argumentList;
 
-  set argumentList(ArgumentList argumentList) {
-    _argumentList = _becomeParentOf(argumentList as ArgumentListImpl);
+  set argumentList(ArgumentListImpl argumentList) {
+    _argumentList = _becomeParentOf(argumentList);
   }
 
   @override
   TypeArgumentListImpl? get typeArguments => _typeArguments;
 
-  set typeArguments(TypeArgumentList? typeArguments) {
-    _typeArguments = _becomeParentOf(typeArguments as TypeArgumentListImpl?);
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf(typeArguments);
   }
 }
 
@@ -7640,8 +7695,13 @@ class IsExpressionImpl extends ExpressionImpl implements IsExpression {
 
   /// Initialize a newly created is expression. The [notOperator] can be `null`
   /// if the sense of the test is not negated.
-  IsExpressionImpl(
-      this._expression, this.isOperator, this.notOperator, this._type) {
+  IsExpressionImpl({
+    required ExpressionImpl expression,
+    required this.isOperator,
+    required this.notOperator,
+    required TypeAnnotationImpl type,
+  })  : _expression = expression,
+        _type = type {
     _becomeParentOf(_expression);
     _becomeParentOf(_type);
   }
@@ -7655,8 +7715,8 @@ class IsExpressionImpl extends ExpressionImpl implements IsExpression {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -7665,8 +7725,8 @@ class IsExpressionImpl extends ExpressionImpl implements IsExpression {
   @override
   TypeAnnotationImpl get type => _type;
 
-  set type(TypeAnnotation type) {
-    _type = _becomeParentOf(type as TypeAnnotationImpl);
+  set type(TypeAnnotationImpl type) {
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -7703,7 +7763,10 @@ class LabeledStatementImpl extends StatementImpl implements LabeledStatement {
   StatementImpl _statement;
 
   /// Initialize a newly created labeled statement.
-  LabeledStatementImpl(List<Label> labels, this._statement) {
+  LabeledStatementImpl({
+    required List<Label> labels,
+    required StatementImpl statement,
+  }) : _statement = statement {
     _labels._initialize(this, labels);
     _becomeParentOf(_statement);
   }
@@ -7725,8 +7788,8 @@ class LabeledStatementImpl extends StatementImpl implements LabeledStatement {
   @override
   StatementImpl get statement => _statement;
 
-  set statement(Statement statement) {
-    _statement = _becomeParentOf(statement as StatementImpl);
+  set statement(StatementImpl statement) {
+    _statement = _becomeParentOf(statement);
   }
 
   @override
@@ -7776,8 +7839,8 @@ class LabelImpl extends AstNodeImpl implements Label {
   @override
   SimpleIdentifierImpl get label => _label;
 
-  set label(SimpleIdentifier label) {
-    _label = _becomeParentOf(label as SimpleIdentifierImpl);
+  set label(SimpleIdentifierImpl label) {
+    _label = _becomeParentOf(label);
   }
 
   @override
@@ -7877,8 +7940,8 @@ class LibraryDirectiveImpl extends DirectiveImpl implements LibraryDirective {
   @Deprecated('Use name2')
   LibraryIdentifierImpl get name => _name!;
 
-  set name(LibraryIdentifier? name) {
-    _name = _becomeParentOf(name as LibraryIdentifierImpl?);
+  set name(LibraryIdentifierImpl? name) {
+    _name = _becomeParentOf(name);
   }
 
   @override
@@ -7910,7 +7973,9 @@ class LibraryIdentifierImpl extends IdentifierImpl
   final NodeListImpl<SimpleIdentifier> _components = NodeListImpl._();
 
   /// Initialize a newly created prefixed identifier.
-  LibraryIdentifierImpl(List<SimpleIdentifier> components) {
+  LibraryIdentifierImpl({
+    required List<SimpleIdentifier> components,
+  }) {
     _components._initialize(this, components);
   }
 
@@ -7981,18 +8046,13 @@ class ListLiteralImpl extends TypedLiteralImpl implements ListLiteral {
   /// if the literal is not a constant. The [typeArguments] can be `null` if no
   /// type arguments were declared. The list of [elements] can be `null` if the
   /// list is empty.
-  ListLiteralImpl(super.constKeyword, super.typeArguments, this.leftBracket,
-      List<Expression> elements, this.rightBracket) {
-    _elements._initialize(this, elements);
-  }
-
-  /// Initialize a newly created list literal.
-  ///
-  /// The [constKeyword] can be `null` if the literal is not a constant. The
-  /// [typeArguments] can be `null` if no type arguments were declared. The list
-  /// of [elements] can be `null` if the list is empty.
-  ListLiteralImpl.experimental(super.constKeyword, super.typeArguments,
-      this.leftBracket, List<CollectionElement> elements, this.rightBracket) {
+  ListLiteralImpl({
+    required super.constKeyword,
+    required super.typeArguments,
+    required this.leftBracket,
+    required List<CollectionElement> elements,
+    required this.rightBracket,
+  }) {
     _elements._initialize(this, elements);
   }
 
@@ -8053,11 +8113,15 @@ class ListPatternImpl extends DartPatternImpl implements ListPattern {
   @override
   final TypeArgumentListImpl? typeArguments;
 
-  ListPatternImpl(
-      {required this.typeArguments,
-      required this.leftBracket,
-      required List<DartPattern> elements,
-      required this.rightBracket}) {
+  @override
+  DartType? requiredType;
+
+  ListPatternImpl({
+    required this.typeArguments,
+    required this.leftBracket,
+    required List<DartPattern> elements,
+    required this.rightBracket,
+  }) {
     _becomeParentOf(typeArguments);
     _elements._initialize(this, elements);
   }
@@ -8091,7 +8155,12 @@ class ListPatternImpl extends DartPatternImpl implements ListPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.listPatternResolver.resolve(
+      node: this,
+      matchedType: matchedType,
+      typeInfos: typeInfos,
+      context: context,
+    );
   }
 
   @override
@@ -8165,15 +8234,15 @@ class MapLiteralEntryImpl extends CollectionElementImpl
   @override
   ExpressionImpl get key => _key;
 
-  set key(Expression string) {
-    _key = _becomeParentOf(string as ExpressionImpl);
+  set key(ExpressionImpl string) {
+    _key = _becomeParentOf(string);
   }
 
   @override
   ExpressionImpl get value => _value;
 
-  set value(Expression expression) {
-    _value = _becomeParentOf(expression as ExpressionImpl);
+  set value(ExpressionImpl expression) {
+    _value = _becomeParentOf(expression);
   }
 
   @override
@@ -8214,8 +8283,11 @@ class MapPatternEntryImpl extends AstNodeImpl implements MapPatternEntry {
   @override
   final DartPatternImpl value;
 
-  MapPatternEntryImpl(
-      {required this.key, required this.separator, required this.value}) {
+  MapPatternEntryImpl({
+    required this.key,
+    required this.separator,
+    required this.value,
+  }) {
     _becomeParentOf(key);
     _becomeParentOf(value);
   }
@@ -8260,11 +8332,12 @@ class MapPatternImpl extends DartPatternImpl implements MapPattern {
   @override
   final TypeArgumentListImpl? typeArguments;
 
-  MapPatternImpl(
-      {required this.typeArguments,
-      required this.leftBracket,
-      required List<MapPatternEntry> entries,
-      required this.rightBracket}) {
+  MapPatternImpl({
+    required this.typeArguments,
+    required this.leftBracket,
+    required List<MapPatternEntry> entries,
+    required this.rightBracket,
+  }) {
     _becomeParentOf(typeArguments);
     _entries._initialize(this, entries);
   }
@@ -8298,7 +8371,7 @@ class MapPatternImpl extends DartPatternImpl implements MapPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    // TODO(scheglov) https://github.com/dart-lang/sdk/issues/50066
   }
 
   @override
@@ -8401,8 +8474,8 @@ class MethodDeclarationImpl extends ClassMemberImpl
   @override
   FunctionBodyImpl get body => _body;
 
-  set body(FunctionBody functionBody) {
-    _body = _becomeParentOf(functionBody as FunctionBodyImpl);
+  set body(FunctionBodyImpl functionBody) {
+    _body = _becomeParentOf(functionBody);
   }
 
   @Deprecated('Use declaredElement instead')
@@ -8446,22 +8519,22 @@ class MethodDeclarationImpl extends ClassMemberImpl
   @override
   FormalParameterListImpl? get parameters => _parameters;
 
-  set parameters(FormalParameterList? parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl?);
+  set parameters(FormalParameterListImpl? parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   TypeAnnotationImpl? get returnType => _returnType;
 
-  set returnType(TypeAnnotation? type) {
-    _returnType = _becomeParentOf(type as TypeAnnotationImpl?);
+  set returnType(TypeAnnotationImpl? type) {
+    _returnType = _becomeParentOf(type);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -8566,8 +8639,8 @@ class MethodInvocationImpl extends InvocationExpressionImpl
   @override
   SimpleIdentifierImpl get methodName => _methodName;
 
-  set methodName(SimpleIdentifier identifier) {
-    _methodName = _becomeParentOf(identifier as SimpleIdentifierImpl);
+  set methodName(SimpleIdentifierImpl identifier) {
+    _methodName = _becomeParentOf(identifier);
   }
 
   /// The invoke type of the [methodName].
@@ -8600,8 +8673,8 @@ class MethodInvocationImpl extends InvocationExpressionImpl
   @override
   ExpressionImpl? get target => _target;
 
-  set target(Expression? expression) {
-    _target = _becomeParentOf(expression as ExpressionImpl?);
+  set target(ExpressionImpl? expression) {
+    _target = _becomeParentOf(expression);
   }
 
   /// Return the cascade that contains this [IndexExpression].
@@ -8730,26 +8803,25 @@ class MixinDeclarationImpl extends NamedCompilationUnitMemberImpl
   @override
   ImplementsClauseImpl? get implementsClause => _implementsClause;
 
-  set implementsClause(ImplementsClause? implementsClause) {
-    _implementsClause =
-        _becomeParentOf(implementsClause as ImplementsClauseImpl?);
+  set implementsClause(ImplementsClauseImpl? implementsClause) {
+    _implementsClause = _becomeParentOf(implementsClause);
   }
 
   @override
   NodeListImpl<ClassMember> get members => _members;
 
   @override
-  OnClause? get onClause => _onClause;
+  OnClauseImpl? get onClause => _onClause;
 
-  set onClause(OnClause? onClause) {
-    _onClause = _becomeParentOf(onClause as OnClauseImpl?);
+  set onClause(OnClauseImpl? onClause) {
+    _onClause = _becomeParentOf(onClause);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -8837,15 +8909,15 @@ class NamedExpressionImpl extends ExpressionImpl implements NamedExpression {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
   LabelImpl get name => _name;
 
-  set name(Label identifier) {
-    _name = _becomeParentOf(identifier as LabelImpl);
+  set name(LabelImpl identifier) {
+    _name = _becomeParentOf(identifier);
   }
 
   @override
@@ -8924,15 +8996,15 @@ class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   @override
   IdentifierImpl get name => _name;
 
-  set name(Identifier identifier) {
-    _name = _becomeParentOf(identifier as IdentifierImpl);
+  set name(IdentifierImpl identifier) {
+    _name = _becomeParentOf(identifier);
   }
 
   @override
   TypeArgumentListImpl? get typeArguments => _typeArguments;
 
-  set typeArguments(TypeArgumentList? typeArguments) {
-    _typeArguments = _becomeParentOf(typeArguments as TypeArgumentListImpl?);
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf(typeArguments);
   }
 
   @override
@@ -9057,8 +9129,11 @@ class NativeFunctionBodyImpl extends FunctionBodyImpl
 
   /// Initialize a newly created function body consisting of the 'native' token,
   /// a string literal, and a semicolon.
-  NativeFunctionBodyImpl(
-      this.nativeKeyword, this._stringLiteral, this.semicolon) {
+  NativeFunctionBodyImpl({
+    required this.nativeKeyword,
+    required StringLiteralImpl? stringLiteral,
+    required this.semicolon,
+  }) : _stringLiteral = stringLiteral {
     _becomeParentOf(_stringLiteral);
   }
 
@@ -9071,8 +9146,8 @@ class NativeFunctionBodyImpl extends FunctionBodyImpl
   @override
   StringLiteralImpl? get stringLiteral => _stringLiteral;
 
-  set stringLiteral(StringLiteral? stringLiteral) {
-    _stringLiteral = _becomeParentOf(stringLiteral as StringLiteralImpl?);
+  set stringLiteral(StringLiteralImpl? stringLiteral) {
+    _stringLiteral = _becomeParentOf(stringLiteral);
   }
 
   @override
@@ -9238,8 +9313,13 @@ abstract class NormalFormalParameterImpl extends FormalParameterImpl
   /// Initialize a newly created formal parameter. Either or both of the
   /// [comment] and [metadata] can be `null` if the parameter does not have the
   /// corresponding attribute.
-  NormalFormalParameterImpl(this._comment, List<Annotation>? metadata,
-      this.covariantKeyword, this.requiredKeyword, this.name) {
+  NormalFormalParameterImpl({
+    required CommentImpl? comment,
+    required List<Annotation>? metadata,
+    required this.covariantKeyword,
+    required this.requiredKeyword,
+    required this.name,
+  }) : _comment = comment {
     _becomeParentOf(_comment);
     _metadata._initialize(this, metadata);
   }
@@ -9247,8 +9327,8 @@ abstract class NormalFormalParameterImpl extends FormalParameterImpl
   @override
   CommentImpl? get documentationComment => _comment;
 
-  set documentationComment(Comment? comment) {
-    _comment = _becomeParentOf(comment as CommentImpl?);
+  set documentationComment(CommentImpl? comment) {
+    _comment = _becomeParentOf(comment);
   }
 
   @override
@@ -9435,8 +9515,11 @@ class ParenthesizedExpressionImpl extends ExpressionImpl
   Token rightParenthesis;
 
   /// Initialize a newly created parenthesized expression.
-  ParenthesizedExpressionImpl(
-      this.leftParenthesis, this._expression, this.rightParenthesis) {
+  ParenthesizedExpressionImpl({
+    required this.leftParenthesis,
+    required ExpressionImpl expression,
+    required this.rightParenthesis,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -9449,8 +9532,8 @@ class ParenthesizedExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -9504,10 +9587,11 @@ class ParenthesizedPatternImpl extends DartPatternImpl
   @override
   final Token rightParenthesis;
 
-  ParenthesizedPatternImpl(
-      {required this.leftParenthesis,
-      required this.pattern,
-      required this.rightParenthesis}) {
+  ParenthesizedPatternImpl({
+    required this.leftParenthesis,
+    required this.pattern,
+    required this.rightParenthesis,
+  }) {
     _becomeParentOf(pattern);
   }
 
@@ -9516,6 +9600,9 @@ class ParenthesizedPatternImpl extends DartPatternImpl
 
   @override
   Token get endToken => rightParenthesis;
+
+  @override
+  VariablePatternImpl? get variablePattern => pattern.variablePattern;
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -9537,7 +9624,7 @@ class ParenthesizedPatternImpl extends DartPatternImpl
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.dispatchPattern(matchedType, typeInfos, context, pattern);
   }
 
   @override
@@ -9571,9 +9658,13 @@ class PartDirectiveImpl extends UriBasedDirectiveImpl implements PartDirective {
   });
 
   @override
-  PartElement? get element2 {
-    return super.element2 as PartElement?;
+  PartElement? get element {
+    return super.element as PartElement?;
   }
+
+  @Deprecated('Use element instead')
+  @override
+  PartElement? get element2 => element;
 
   @override
   Token get endToken => semicolon;
@@ -9642,15 +9733,15 @@ class PartOfDirectiveImpl extends DirectiveImpl implements PartOfDirective {
   @override
   LibraryIdentifierImpl? get libraryName => _libraryName;
 
-  set libraryName(LibraryIdentifier? libraryName) {
-    _libraryName = _becomeParentOf(libraryName as LibraryIdentifierImpl?);
+  set libraryName(LibraryIdentifierImpl? libraryName) {
+    _libraryName = _becomeParentOf(libraryName);
   }
 
   @override
   StringLiteralImpl? get uri => _uri;
 
-  set uri(StringLiteral? uri) {
-    _uri = _becomeParentOf(uri as StringLiteralImpl?);
+  set uri(StringLiteralImpl? uri) {
+    _uri = _becomeParentOf(uri);
   }
 
   @override
@@ -9691,8 +9782,11 @@ class PatternAssignmentImpl extends ExpressionImpl
   @override
   final DartPatternImpl pattern;
 
-  PatternAssignmentImpl(
-      {required this.pattern, required this.equals, required this.expression}) {
+  PatternAssignmentImpl({
+    required this.pattern,
+    required this.equals,
+    required this.expression,
+  }) {
     _becomeParentOf(pattern);
     _becomeParentOf(expression);
   }
@@ -9742,8 +9836,10 @@ class PatternAssignmentStatementImpl extends StatementImpl
   @override
   final Token semicolon;
 
-  PatternAssignmentStatementImpl(
-      {required this.assignment, required this.semicolon}) {
+  PatternAssignmentStatementImpl({
+    required this.assignment,
+    required this.semicolon,
+  }) {
     _becomeParentOf(assignment);
   }
 
@@ -9787,11 +9883,12 @@ class PatternVariableDeclarationImpl extends AstNodeImpl
   @override
   final DartPatternImpl pattern;
 
-  PatternVariableDeclarationImpl(
-      {required this.keyword,
-      required this.pattern,
-      required this.equals,
-      required this.expression}) {
+  PatternVariableDeclarationImpl({
+    required this.keyword,
+    required this.pattern,
+    required this.equals,
+    required this.expression,
+  }) {
     _becomeParentOf(pattern);
     _becomeParentOf(expression);
   }
@@ -9833,8 +9930,10 @@ class PatternVariableDeclarationStatementImpl extends StatementImpl
   @override
   final Token semicolon;
 
-  PatternVariableDeclarationStatementImpl(
-      {required this.declaration, required this.semicolon}) {
+  PatternVariableDeclarationStatementImpl({
+    required this.declaration,
+    required this.semicolon,
+  }) {
     _becomeParentOf(declaration);
   }
 
@@ -9880,7 +9979,10 @@ class PostfixExpressionImpl extends ExpressionImpl
   MethodElement? staticElement;
 
   /// Initialize a newly created postfix expression.
-  PostfixExpressionImpl(this._operand, this.operator) {
+  PostfixExpressionImpl({
+    required ExpressionImpl operand,
+    required this.operator,
+  }) : _operand = operand {
     _becomeParentOf(_operand);
   }
 
@@ -9893,8 +9995,8 @@ class PostfixExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get operand => _operand;
 
-  set operand(Expression expression) {
-    _operand = _becomeParentOf(expression as ExpressionImpl);
+  set operand(ExpressionImpl expression) {
+    _operand = _becomeParentOf(expression);
   }
 
   @override
@@ -9964,6 +10066,9 @@ class PostfixPatternImpl extends DartPatternImpl implements PostfixPattern {
   Token get endToken => operator;
 
   @override
+  VariablePatternImpl? get variablePattern => operand.variablePattern;
+
+  @override
   ChildEntities get _childEntities => super._childEntities
     ..addNode('operand', operand)
     ..addToken('operator', operator);
@@ -9981,7 +10086,9 @@ class PostfixPatternImpl extends DartPatternImpl implements PostfixPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.analyzeNullCheckOrAssertPattern(
+        matchedType, typeInfos, context, this, operand,
+        isAssert: operator.type == TokenType.BANG);
   }
 
   @override
@@ -10008,7 +10115,12 @@ class PrefixedIdentifierImpl extends IdentifierImpl
   SimpleIdentifierImpl _identifier;
 
   /// Initialize a newly created prefixed identifier.
-  PrefixedIdentifierImpl(this._prefix, this.period, this._identifier) {
+  PrefixedIdentifierImpl({
+    required SimpleIdentifierImpl prefix,
+    required this.period,
+    required SimpleIdentifierImpl identifier,
+  })  : _prefix = prefix,
+        _identifier = identifier {
     _becomeParentOf(_prefix);
     _becomeParentOf(_identifier);
   }
@@ -10022,15 +10134,15 @@ class PrefixedIdentifierImpl extends IdentifierImpl
   @override
   SimpleIdentifierImpl get identifier => _identifier;
 
-  set identifier(SimpleIdentifier identifier) {
-    _identifier = _becomeParentOf(identifier as SimpleIdentifierImpl);
+  set identifier(SimpleIdentifierImpl identifier) {
+    _identifier = _becomeParentOf(identifier);
   }
 
   @override
   bool get isDeferred {
     Element? element = _prefix.staticElement;
     if (element is PrefixElement) {
-      final imports = element.imports2;
+      final imports = element.imports;
       if (imports.length != 1) {
         return false;
       }
@@ -10048,8 +10160,8 @@ class PrefixedIdentifierImpl extends IdentifierImpl
   @override
   SimpleIdentifierImpl get prefix => _prefix;
 
-  set prefix(SimpleIdentifier identifier) {
-    _prefix = _becomeParentOf(identifier as SimpleIdentifierImpl);
+  set prefix(SimpleIdentifierImpl identifier) {
+    _prefix = _becomeParentOf(identifier);
   }
 
   @override
@@ -10099,7 +10211,10 @@ class PrefixExpressionImpl extends ExpressionImpl
   MethodElement? staticElement;
 
   /// Initialize a newly created prefix expression.
-  PrefixExpressionImpl(this.operator, this._operand) {
+  PrefixExpressionImpl({
+    required this.operator,
+    required ExpressionImpl operand,
+  }) : _operand = operand {
     _becomeParentOf(_operand);
   }
 
@@ -10112,8 +10227,8 @@ class PrefixExpressionImpl extends ExpressionImpl
   @override
   ExpressionImpl get operand => _operand;
 
-  set operand(Expression expression) {
-    _operand = _becomeParentOf(expression as ExpressionImpl);
+  set operand(ExpressionImpl expression) {
+    _operand = _becomeParentOf(expression);
   }
 
   @override
@@ -10182,7 +10297,12 @@ class PropertyAccessImpl extends CommentReferableExpressionImpl
   SimpleIdentifierImpl _propertyName;
 
   /// Initialize a newly created property access expression.
-  PropertyAccessImpl(this._target, this.operator, this._propertyName) {
+  PropertyAccessImpl({
+    required ExpressionImpl? target,
+    required this.operator,
+    required SimpleIdentifierImpl propertyName,
+  })  : _target = target,
+        _propertyName = propertyName {
     _becomeParentOf(_target);
     _becomeParentOf(_propertyName);
   }
@@ -10221,8 +10341,8 @@ class PropertyAccessImpl extends CommentReferableExpressionImpl
   @override
   SimpleIdentifierImpl get propertyName => _propertyName;
 
-  set propertyName(SimpleIdentifier identifier) {
-    _propertyName = _becomeParentOf(identifier as SimpleIdentifierImpl);
+  set propertyName(SimpleIdentifierImpl identifier) {
+    _propertyName = _becomeParentOf(identifier);
   }
 
   @override
@@ -10236,8 +10356,8 @@ class PropertyAccessImpl extends CommentReferableExpressionImpl
   @override
   ExpressionImpl? get target => _target;
 
-  set target(Expression? expression) {
-    _target = _becomeParentOf(expression as ExpressionImpl?);
+  set target(ExpressionImpl? expression) {
+    _target = _becomeParentOf(expression);
   }
 
   /// Return the cascade that contains this [IndexExpression].
@@ -10288,17 +10408,18 @@ class RecordLiteralImpl extends LiteralImpl implements RecordLiteral {
   Token leftParenthesis;
 
   /// The syntactic elements used to compute the fields of the record.
-  final NodeListImpl<Expression> _fields = NodeListImpl._();
+  final NodeListImpl<ExpressionImpl> _fields = NodeListImpl._();
 
   @override
   Token rightParenthesis;
 
   /// Initialize a newly created record literal.
-  RecordLiteralImpl(
-      {required this.constKeyword,
-      required this.leftParenthesis,
-      required List<Expression> fields,
-      required this.rightParenthesis}) {
+  RecordLiteralImpl({
+    required this.constKeyword,
+    required this.leftParenthesis,
+    required List<ExpressionImpl> fields,
+    required this.rightParenthesis,
+  }) {
     _fields._initialize(this, fields);
   }
 
@@ -10309,7 +10430,7 @@ class RecordLiteralImpl extends LiteralImpl implements RecordLiteral {
   Token get endToken => rightParenthesis;
 
   @override
-  NodeList<Expression> get fields => _fields;
+  NodeList<ExpressionImpl> get fields => _fields;
 
   @override
   bool get isConst => constKeyword != null || inConstantContext;
@@ -10342,6 +10463,9 @@ class RecordLiteralImpl extends LiteralImpl implements RecordLiteral {
 ///        [RecordPatternFieldName]? [DartPattern]
 @experimental
 class RecordPatternFieldImpl extends AstNodeImpl implements RecordPatternField {
+  @override
+  Element? fieldElement;
+
   @override
   final RecordPatternFieldNameImpl? fieldName;
 
@@ -10416,7 +10540,7 @@ class RecordPatternFieldNameImpl extends AstNodeImpl
 ///        '(' [RecordPatternField] (',' [RecordPatternField])* ')'
 @experimental
 class RecordPatternImpl extends DartPatternImpl implements RecordPattern {
-  final NodeListImpl<RecordPatternField> _fields = NodeListImpl._();
+  final NodeListImpl<RecordPatternFieldImpl> _fields = NodeListImpl._();
 
   @override
   final Token leftParenthesis;
@@ -10424,10 +10548,11 @@ class RecordPatternImpl extends DartPatternImpl implements RecordPattern {
   @override
   final Token rightParenthesis;
 
-  RecordPatternImpl(
-      {required this.leftParenthesis,
-      required List<RecordPatternField> fields,
-      required this.rightParenthesis}) {
+  RecordPatternImpl({
+    required this.leftParenthesis,
+    required List<RecordPatternFieldImpl> fields,
+    required this.rightParenthesis,
+  }) {
     _fields._initialize(this, fields);
   }
 
@@ -10438,7 +10563,7 @@ class RecordPatternImpl extends DartPatternImpl implements RecordPattern {
   Token get endToken => rightParenthesis;
 
   @override
-  NodeList<RecordPatternField> get fields => _fields;
+  NodeList<RecordPatternFieldImpl> get fields => _fields;
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -10459,7 +10584,12 @@ class RecordPatternImpl extends DartPatternImpl implements RecordPattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.recordPatternResolver.resolve(
+      node: this,
+      matchedType: matchedType,
+      typeInfos: typeInfos,
+      context: context,
+    );
   }
 
   @override
@@ -10531,6 +10661,7 @@ class RecordTypeAnnotationImpl extends TypeAnnotationImpl
     required this.rightParenthesis,
     required this.question,
   }) {
+    _becomeParentOf(namedFields);
     this.positionalFields._initialize(this, positionalFields);
   }
 
@@ -10670,8 +10801,13 @@ class RedirectingConstructorInvocationImpl extends ConstructorInitializerImpl
   /// constructor with the given name with the given arguments. The
   /// [constructorName] can be `null` if the constructor being invoked is the
   /// unnamed constructor.
-  RedirectingConstructorInvocationImpl(this.thisKeyword, this.period,
-      this._constructorName, this._argumentList) {
+  RedirectingConstructorInvocationImpl({
+    required this.thisKeyword,
+    required this.period,
+    required SimpleIdentifierImpl? constructorName,
+    required ArgumentListImpl argumentList,
+  })  : _constructorName = constructorName,
+        _argumentList = argumentList {
     _becomeParentOf(_constructorName);
     _becomeParentOf(_argumentList);
   }
@@ -10679,8 +10815,8 @@ class RedirectingConstructorInvocationImpl extends ConstructorInitializerImpl
   @override
   ArgumentListImpl get argumentList => _argumentList;
 
-  set argumentList(ArgumentList argumentList) {
-    _argumentList = _becomeParentOf(argumentList as ArgumentListImpl);
+  set argumentList(ArgumentListImpl argumentList) {
+    _argumentList = _becomeParentOf(argumentList);
   }
 
   @override
@@ -10689,8 +10825,8 @@ class RedirectingConstructorInvocationImpl extends ConstructorInitializerImpl
   @override
   SimpleIdentifierImpl? get constructorName => _constructorName;
 
-  set constructorName(SimpleIdentifier? identifier) {
-    _constructorName = _becomeParentOf(identifier as SimpleIdentifierImpl?);
+  set constructorName(SimpleIdentifierImpl? identifier) {
+    _constructorName = _becomeParentOf(identifier);
   }
 
   @override
@@ -10721,13 +10857,18 @@ class RedirectingConstructorInvocationImpl extends ConstructorInitializerImpl
 @experimental
 class RelationalPatternImpl extends DartPatternImpl
     implements RelationalPattern {
-  @override
-  final ExpressionImpl operand;
+  ExpressionImpl _operand;
 
   @override
   final Token operator;
 
-  RelationalPatternImpl({required this.operator, required this.operand}) {
+  @override
+  MethodElement? element;
+
+  RelationalPatternImpl({
+    required this.operator,
+    required ExpressionImpl operand,
+  }) : _operand = operand {
     _becomeParentOf(operand);
   }
 
@@ -10736,6 +10877,13 @@ class RelationalPatternImpl extends DartPatternImpl
 
   @override
   Token get endToken => operand.endToken;
+
+  @override
+  ExpressionImpl get operand => _operand;
+
+  set operand(ExpressionImpl operand) {
+    _operand = _becomeParentOf(operand);
+  }
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -10755,7 +10903,10 @@ class RelationalPatternImpl extends DartPatternImpl
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.resolveRelationalPattern(
+      node: this,
+      matchedType: matchedType,
+    );
   }
 
   @override
@@ -10775,7 +10926,9 @@ class RethrowExpressionImpl extends ExpressionImpl
   Token rethrowKeyword;
 
   /// Initialize a newly created rethrow expression.
-  RethrowExpressionImpl(this.rethrowKeyword);
+  RethrowExpressionImpl({
+    required this.rethrowKeyword,
+  });
 
   @override
   Token get beginToken => rethrowKeyword;
@@ -10823,7 +10976,11 @@ class ReturnStatementImpl extends StatementImpl implements ReturnStatement {
 
   /// Initialize a newly created return statement. The [expression] can be
   /// `null` if no explicit value was provided.
-  ReturnStatementImpl(this.returnKeyword, this._expression, this.semicolon) {
+  ReturnStatementImpl({
+    required this.returnKeyword,
+    required ExpressionImpl? expression,
+    required this.semicolon,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -10836,8 +10993,8 @@ class ReturnStatementImpl extends StatementImpl implements ReturnStatement {
   @override
   ExpressionImpl? get expression => _expression;
 
-  set expression(Expression? expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl?);
+  set expression(ExpressionImpl? expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -10866,7 +11023,9 @@ class ScriptTagImpl extends AstNodeImpl implements ScriptTag {
   Token scriptTag;
 
   /// Initialize a newly created script tag.
-  ScriptTagImpl(this.scriptTag);
+  ScriptTagImpl({
+    required this.scriptTag,
+  });
 
   @override
   Token get beginToken => scriptTag;
@@ -10918,8 +11077,13 @@ class SetOrMapLiteralImpl extends TypedLiteralImpl implements SetOrMapLiteral {
   /// `null` if the literal is not a constant. The [typeArguments] can be `null`
   /// if no type arguments were declared. The [elements] can be `null` if the
   /// set is empty.
-  SetOrMapLiteralImpl(super.constKeyword, super.typeArguments, this.leftBracket,
-      List<CollectionElement> elements, this.rightBracket) {
+  SetOrMapLiteralImpl({
+    required super.constKeyword,
+    required super.typeArguments,
+    required this.leftBracket,
+    required List<CollectionElement> elements,
+    required this.rightBracket,
+  }) {
     _elements._initialize(this, elements);
   }
 
@@ -10998,7 +11162,10 @@ class ShowClauseImpl extends AstNodeImpl implements ShowClause {
   final NodeListImpl<ShowHideClauseElement> _elements = NodeListImpl._();
 
   /// Initialize a newly created show clause.
-  ShowClauseImpl(this.showKeyword, List<ShowHideClauseElement> elements) {
+  ShowClauseImpl({
+    required this.showKeyword,
+    required List<ShowHideClauseElement> elements,
+  }) {
     _elements._initialize(this, elements);
   }
 
@@ -11078,10 +11245,13 @@ class ShowHideElementImpl extends AstNodeImpl implements ShowHideElement {
   Token? modifier;
 
   @override
-  SimpleIdentifier name;
+  SimpleIdentifierImpl name;
 
-  ShowHideElementImpl(this.modifier, this.name) {
-    _becomeParentOf<SimpleIdentifierImpl>(name as SimpleIdentifierImpl);
+  ShowHideElementImpl({
+    required this.modifier,
+    required this.name,
+  }) {
+    _becomeParentOf<SimpleIdentifierImpl>(name);
   }
 
   @override
@@ -11119,25 +11289,19 @@ class SimpleFormalParameterImpl extends NormalFormalParameterImpl
   /// does not have a declared type.
   TypeAnnotationImpl? _type;
 
-  @override
-  // TODO(brianwilkerson) This overrides a concrete implementation in which the
-  // element is assumed to be stored in the `identifier`, but there is no
-  // corresponding inherited setter. This seems inconsistent and error prone.
-  ParameterElement? declaredElement;
-
   /// Initialize a newly created formal parameter. Either or both of the
   /// [comment] and [metadata] can be `null` if the parameter does not have the
   /// corresponding attribute. The [keyword] can be `null` if a type was
   /// specified. The [type] must be `null` if the keyword is 'var'.
-  SimpleFormalParameterImpl(
-      CommentImpl? comment,
-      List<Annotation>? metadata,
-      Token? covariantKeyword,
-      Token? requiredKeyword,
-      this.keyword,
-      this._type,
-      Token? name)
-      : super(comment, metadata, covariantKeyword, requiredKeyword, name) {
+  SimpleFormalParameterImpl({
+    required super.comment,
+    required super.metadata,
+    required super.covariantKeyword,
+    required super.requiredKeyword,
+    required this.keyword,
+    required TypeAnnotationImpl? type,
+    required super.name,
+  }) : _type = type {
     _becomeParentOf(_type);
   }
 
@@ -11173,8 +11337,8 @@ class SimpleFormalParameterImpl extends NormalFormalParameterImpl
   @override
   TypeAnnotationImpl? get type => _type;
 
-  set type(TypeAnnotation? type) {
-    _type = _becomeParentOf(type as TypeAnnotationImpl?);
+  set type(TypeAnnotationImpl? type) {
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -11431,7 +11595,10 @@ class SimpleStringLiteralImpl extends SingleStringLiteralImpl
   String value;
 
   /// Initialize a newly created simple string literal.
-  SimpleStringLiteralImpl(this.literal, this.value);
+  SimpleStringLiteralImpl({
+    required this.literal,
+    required this.value,
+  });
 
   @override
   Token get beginToken => literal;
@@ -11499,7 +11666,10 @@ class SpreadElementImpl extends AstNodeImpl
 
   ExpressionImpl _expression;
 
-  SpreadElementImpl(this.spreadOperator, this._expression) {
+  SpreadElementImpl({
+    required this.spreadOperator,
+    required ExpressionImpl expression,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -11512,8 +11682,8 @@ class SpreadElementImpl extends AstNodeImpl
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -11576,7 +11746,9 @@ class StringInterpolationImpl extends SingleStringLiteralImpl
   final NodeListImpl<InterpolationElement> _elements = NodeListImpl._();
 
   /// Initialize a newly created string interpolation expression.
-  StringInterpolationImpl(List<InterpolationElement> elements) {
+  StringInterpolationImpl({
+    required List<InterpolationElement> elements,
+  }) {
     // TODO(scheglov) Replace asserts with appropriately typed parameters.
     assert(elements.length > 2, 'Expected at last three elements.');
     assert(
@@ -11808,8 +11980,13 @@ class SuperConstructorInvocationImpl extends ConstructorInitializerImpl
   /// constructor with the given name with the given arguments. The [period] and
   /// [constructorName] can be `null` if the constructor being invoked is the
   /// unnamed constructor.
-  SuperConstructorInvocationImpl(this.superKeyword, this.period,
-      this._constructorName, this._argumentList) {
+  SuperConstructorInvocationImpl({
+    required this.superKeyword,
+    required this.period,
+    required SimpleIdentifierImpl? constructorName,
+    required ArgumentListImpl argumentList,
+  })  : _constructorName = constructorName,
+        _argumentList = argumentList {
     _becomeParentOf(_constructorName);
     _becomeParentOf(_argumentList);
   }
@@ -11817,8 +11994,8 @@ class SuperConstructorInvocationImpl extends ConstructorInitializerImpl
   @override
   ArgumentListImpl get argumentList => _argumentList;
 
-  set argumentList(ArgumentList argumentList) {
-    _argumentList = _becomeParentOf(argumentList as ArgumentListImpl);
+  set argumentList(ArgumentListImpl argumentList) {
+    _argumentList = _becomeParentOf(argumentList);
   }
 
   @override
@@ -11827,8 +12004,8 @@ class SuperConstructorInvocationImpl extends ConstructorInitializerImpl
   @override
   SimpleIdentifierImpl? get constructorName => _constructorName;
 
-  set constructorName(SimpleIdentifier? identifier) {
-    _constructorName = _becomeParentOf(identifier as SimpleIdentifierImpl?);
+  set constructorName(SimpleIdentifierImpl? identifier) {
+    _constructorName = _becomeParentOf(identifier);
   }
 
   @override
@@ -11862,7 +12039,9 @@ class SuperExpressionImpl extends ExpressionImpl implements SuperExpression {
   Token superKeyword;
 
   /// Initialize a newly created super expression.
-  SuperExpressionImpl(this.superKeyword);
+  SuperExpressionImpl({
+    required this.superKeyword,
+  });
 
   @override
   Token get beginToken => superKeyword;
@@ -11934,20 +12113,22 @@ class SuperFormalParameterImpl extends NormalFormalParameterImpl
   /// [period] can be `null` if the keyword 'this' was not provided.  The
   /// [parameters] can be `null` if this is not a function-typed field formal
   /// parameter.
-  SuperFormalParameterImpl(
-      CommentImpl? comment,
-      List<Annotation>? metadata,
-      Token? covariantKeyword,
-      Token? requiredKeyword,
-      this.keyword,
-      this._type,
-      this.superKeyword,
-      this.period,
-      Token name,
-      this._typeParameters,
-      this._parameters,
-      this.question)
-      : super(comment, metadata, covariantKeyword, requiredKeyword, name) {
+  SuperFormalParameterImpl({
+    required super.comment,
+    required super.metadata,
+    required super.covariantKeyword,
+    required super.requiredKeyword,
+    required this.keyword,
+    required TypeAnnotationImpl? type,
+    required this.superKeyword,
+    required this.period,
+    required super.name,
+    required TypeParameterListImpl? typeParameters,
+    required FormalParameterListImpl? parameters,
+    required this.question,
+  })  : _type = type,
+        _typeParameters = typeParameters,
+        _parameters = parameters {
     _becomeParentOf(_type);
     _becomeParentOf(_typeParameters);
     _becomeParentOf(_parameters);
@@ -11990,22 +12171,22 @@ class SuperFormalParameterImpl extends NormalFormalParameterImpl
   @override
   FormalParameterListImpl? get parameters => _parameters;
 
-  set parameters(FormalParameterList? parameters) {
-    _parameters = _becomeParentOf(parameters as FormalParameterListImpl?);
+  set parameters(FormalParameterListImpl? parameters) {
+    _parameters = _becomeParentOf(parameters);
   }
 
   @override
   TypeAnnotationImpl? get type => _type;
 
-  set type(TypeAnnotation? type) {
+  set type(TypeAnnotationImpl? type) {
     _type = _becomeParentOf(type as TypeAnnotationImpl);
   }
 
   @override
   TypeParameterListImpl? get typeParameters => _typeParameters;
 
-  set typeParameters(TypeParameterList? typeParameters) {
-    _typeParameters = _becomeParentOf(typeParameters as TypeParameterListImpl?);
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf(typeParameters);
   }
 
   @override
@@ -12041,17 +12222,21 @@ class SwitchCaseImpl extends SwitchMemberImpl implements SwitchCase {
 
   /// Initialize a newly created switch case. The list of [labels] can be `null`
   /// if there are no labels.
-  SwitchCaseImpl(List<Label> labels, Token keyword, this._expression,
-      Token colon, List<Statement> statements)
-      : super(labels, keyword, colon, statements) {
+  SwitchCaseImpl({
+    required super.labels,
+    required super.keyword,
+    required ExpressionImpl expression,
+    required super.colon,
+    required super.statements,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -12080,7 +12265,12 @@ class SwitchCaseImpl extends SwitchMemberImpl implements SwitchCase {
 class SwitchDefaultImpl extends SwitchMemberImpl implements SwitchDefault {
   /// Initialize a newly created switch default. The list of [labels] can be
   /// `null` if there are no labels.
-  SwitchDefaultImpl(super.labels, super.keyword, super.colon, super.statements);
+  SwitchDefaultImpl({
+    required super.labels,
+    required super.keyword,
+    required super.colon,
+    required super.statements,
+  });
 
   @override
   ChildEntities get _childEntities => ChildEntities()
@@ -12112,12 +12302,13 @@ class SwitchExpressionCaseImpl extends SwitchExpressionMemberImpl
   @override
   final DartPatternImpl pattern;
 
-  SwitchExpressionCaseImpl(
-      {required super.keyword,
-      required this.pattern,
-      required this.whenClause,
-      required super.arrow,
-      required super.expression}) {
+  SwitchExpressionCaseImpl({
+    required super.keyword,
+    required this.pattern,
+    required this.whenClause,
+    required super.arrow,
+    required super.expression,
+  }) {
     _becomeParentOf(whenClause);
     _becomeParentOf(pattern);
   }
@@ -12155,10 +12346,11 @@ class SwitchExpressionCaseImpl extends SwitchExpressionMemberImpl
 @experimental
 class SwitchExpressionDefaultImpl extends SwitchExpressionMemberImpl
     implements SwitchExpressionDefault {
-  SwitchExpressionDefaultImpl(
-      {required super.keyword,
-      required super.arrow,
-      required super.expression});
+  SwitchExpressionDefaultImpl({
+    required super.keyword,
+    required super.arrow,
+    required super.expression,
+  });
 
   @override
   Token get beginToken => keyword;
@@ -12209,14 +12401,15 @@ class SwitchExpressionImpl extends ExpressionImpl implements SwitchExpression {
   @override
   final Token switchKeyword;
 
-  SwitchExpressionImpl(
-      {required this.switchKeyword,
-      required this.leftParenthesis,
-      required this.expression,
-      required this.rightParenthesis,
-      required this.leftBracket,
-      required List<SwitchExpressionMember> members,
-      required this.rightBracket}) {
+  SwitchExpressionImpl({
+    required this.switchKeyword,
+    required this.leftParenthesis,
+    required this.expression,
+    required this.rightParenthesis,
+    required this.leftBracket,
+    required List<SwitchExpressionMember> members,
+    required this.rightBracket,
+  }) {
     _becomeParentOf(expression);
     _members._initialize(this, members);
   }
@@ -12276,8 +12469,11 @@ abstract class SwitchExpressionMemberImpl extends AstNodeImpl
   @override
   final Token keyword;
 
-  SwitchExpressionMemberImpl(
-      {required this.keyword, required this.arrow, required this.expression}) {
+  SwitchExpressionMemberImpl({
+    required this.keyword,
+    required this.arrow,
+    required this.expression,
+  }) {
     _becomeParentOf(expression);
   }
 }
@@ -12304,8 +12500,12 @@ abstract class SwitchMemberImpl extends AstNodeImpl implements SwitchMember {
 
   /// Initialize a newly created switch member. The list of [labels] can be
   /// `null` if there are no labels.
-  SwitchMemberImpl(List<Label> labels, this.keyword, this.colon,
-      List<Statement> statements) {
+  SwitchMemberImpl({
+    required List<Label> labels,
+    required this.keyword,
+    required this.colon,
+    required List<Statement> statements,
+  }) {
     _labels._initialize(this, labels);
     _statements._initialize(this, statements);
   }
@@ -12346,14 +12546,14 @@ class SwitchPatternCaseImpl extends SwitchMemberImpl
   @override
   final DartPatternImpl pattern;
 
-  SwitchPatternCaseImpl(
-      {required List<Label> labels,
-      required Token keyword,
-      required this.pattern,
-      required this.whenClause,
-      required Token colon,
-      required List<Statement> statements})
-      : super(labels, keyword, colon, statements) {
+  SwitchPatternCaseImpl({
+    required super.labels,
+    required super.keyword,
+    required this.pattern,
+    required this.whenClause,
+    required super.colon,
+    required super.statements,
+  }) {
     _becomeParentOf(pattern);
     _becomeParentOf(whenClause);
   }
@@ -12413,14 +12613,15 @@ class SwitchStatementImpl extends StatementImpl implements SwitchStatement {
 
   /// Initialize a newly created switch statement. The list of [members] can be
   /// `null` if there are no switch members.
-  SwitchStatementImpl(
-      this.switchKeyword,
-      this.leftParenthesis,
-      this._expression,
-      this.rightParenthesis,
-      this.leftBracket,
-      List<SwitchMember> members,
-      this.rightBracket) {
+  SwitchStatementImpl({
+    required this.switchKeyword,
+    required this.leftParenthesis,
+    required ExpressionImpl expression,
+    required this.rightParenthesis,
+    required this.leftBracket,
+    required List<SwitchMember> members,
+    required this.rightBracket,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
     _members._initialize(this, members);
   }
@@ -12434,8 +12635,8 @@ class SwitchStatementImpl extends StatementImpl implements SwitchStatement {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -12475,7 +12676,10 @@ class SymbolLiteralImpl extends LiteralImpl implements SymbolLiteral {
   final List<Token> components;
 
   /// Initialize a newly created symbol literal.
-  SymbolLiteralImpl(this.poundSign, this.components);
+  SymbolLiteralImpl({
+    required this.poundSign,
+    required this.components,
+  });
 
   @override
   Token get beginToken => poundSign;
@@ -12513,7 +12717,9 @@ class ThisExpressionImpl extends ExpressionImpl implements ThisExpression {
   Token thisKeyword;
 
   /// Initialize a newly created this expression.
-  ThisExpressionImpl(this.thisKeyword);
+  ThisExpressionImpl({
+    required this.thisKeyword,
+  });
 
   @override
   Token get beginToken => thisKeyword;
@@ -12555,7 +12761,10 @@ class ThrowExpressionImpl extends ExpressionImpl implements ThrowExpression {
   ExpressionImpl _expression;
 
   /// Initialize a newly created throw expression.
-  ThrowExpressionImpl(this.throwKeyword, this._expression) {
+  ThrowExpressionImpl({
+    required this.throwKeyword,
+    required ExpressionImpl expression,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -12570,8 +12779,8 @@ class ThrowExpressionImpl extends ExpressionImpl implements ThrowExpression {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override
@@ -12643,8 +12852,8 @@ class TopLevelVariableDeclarationImpl extends CompilationUnitMemberImpl
   @override
   VariableDeclarationListImpl get variables => _variableList;
 
-  set variables(VariableDeclarationList variables) {
-    _variableList = _becomeParentOf(variables as VariableDeclarationListImpl);
+  set variables(VariableDeclarationListImpl variables) {
+    _variableList = _becomeParentOf(variables);
   }
 
   @override
@@ -12693,8 +12902,14 @@ class TryStatementImpl extends StatementImpl implements TryStatement {
   /// Initialize a newly created try statement. The list of [catchClauses] can
   /// be`null` if there are no catch clauses. The [finallyKeyword] and
   /// [finallyBlock] can be `null` if there is no finally clause.
-  TryStatementImpl(this.tryKeyword, this._body, List<CatchClause> catchClauses,
-      this.finallyKeyword, this._finallyBlock) {
+  TryStatementImpl({
+    required this.tryKeyword,
+    required BlockImpl body,
+    required List<CatchClause> catchClauses,
+    required this.finallyKeyword,
+    required BlockImpl? finallyBlock,
+  })  : _body = body,
+        _finallyBlock = finallyBlock {
     _becomeParentOf(_body);
     _catchClauses._initialize(this, catchClauses);
     _becomeParentOf(_finallyBlock);
@@ -12706,8 +12921,8 @@ class TryStatementImpl extends StatementImpl implements TryStatement {
   @override
   BlockImpl get body => _body;
 
-  set body(Block block) {
-    _body = _becomeParentOf(block as BlockImpl);
+  set body(BlockImpl block) {
+    _body = _becomeParentOf(block);
   }
 
   @override
@@ -12726,10 +12941,10 @@ class TryStatementImpl extends StatementImpl implements TryStatement {
   }
 
   @override
-  Block? get finallyBlock => _finallyBlock;
+  BlockImpl? get finallyBlock => _finallyBlock;
 
-  set finallyBlock(Block? block) {
-    _finallyBlock = _becomeParentOf(block as BlockImpl?);
+  set finallyBlock(BlockImpl? block) {
+    _finallyBlock = _becomeParentOf(block);
   }
 
   @override
@@ -12812,8 +13027,11 @@ class TypeArgumentListImpl extends AstNodeImpl implements TypeArgumentList {
   Token rightBracket;
 
   /// Initialize a newly created list of type arguments.
-  TypeArgumentListImpl(
-      this.leftBracket, List<TypeAnnotation> arguments, this.rightBracket) {
+  TypeArgumentListImpl({
+    required this.leftBracket,
+    required List<TypeAnnotation> arguments,
+    required this.rightBracket,
+  }) {
     _arguments._initialize(this, arguments);
   }
 
@@ -12860,7 +13078,10 @@ abstract class TypedLiteralImpl extends LiteralImpl implements TypedLiteral {
   /// Initialize a newly created typed literal. The [constKeyword] can be
   /// `null` if the literal is not a constant. The [typeArguments] can be `null`
   /// if no type arguments were declared.
-  TypedLiteralImpl(this.constKeyword, this._typeArguments) {
+  TypedLiteralImpl({
+    required this.constKeyword,
+    required TypeArgumentListImpl? typeArguments,
+  }) : _typeArguments = typeArguments {
     _becomeParentOf(_typeArguments);
   }
 
@@ -12872,8 +13093,8 @@ abstract class TypedLiteralImpl extends LiteralImpl implements TypedLiteral {
   @override
   TypeArgumentListImpl? get typeArguments => _typeArguments;
 
-  set typeArguments(TypeArgumentList? typeArguments) {
-    _typeArguments = _becomeParentOf(typeArguments as TypeArgumentListImpl?);
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf(typeArguments);
   }
 
   @override
@@ -12901,7 +13122,9 @@ class TypeLiteralImpl extends CommentReferableExpressionImpl
     implements TypeLiteral {
   NamedTypeImpl _typeName;
 
-  TypeLiteralImpl(this._typeName) {
+  TypeLiteralImpl({
+    required NamedTypeImpl typeName,
+  }) : _typeName = typeName {
     _becomeParentOf(_typeName);
   }
 
@@ -12984,8 +13207,8 @@ class TypeParameterImpl extends DeclarationImpl implements TypeParameter {
   @override
   TypeAnnotationImpl? get bound => _bound;
 
-  set bound(TypeAnnotation? type) {
-    _bound = _becomeParentOf(type as TypeAnnotationImpl?);
+  set bound(TypeAnnotationImpl? type) {
+    _bound = _becomeParentOf(type);
   }
 
   @Deprecated('Use declaredElement instead')
@@ -12994,14 +13217,11 @@ class TypeParameterImpl extends DeclarationImpl implements TypeParameter {
 
   @override
   Token get endToken {
-    if (_bound == null) {
-      return name;
-    }
-    return _bound!.endToken;
+    return _bound?.endToken ?? name;
   }
 
   @override
-  Token get firstTokenAfterCommentAndMetadata => name;
+  Token get firstTokenAfterCommentAndMetadata => varianceKeyword ?? name;
 
   @Deprecated('Use name instead')
   @override
@@ -13040,8 +13260,11 @@ class TypeParameterListImpl extends AstNodeImpl implements TypeParameterList {
   final Token rightBracket;
 
   /// Initialize a newly created list of type parameters.
-  TypeParameterListImpl(
-      this.leftBracket, List<TypeParameter> typeParameters, this.rightBracket) {
+  TypeParameterListImpl({
+    required this.leftBracket,
+    required List<TypeParameter> typeParameters,
+    required this.rightBracket,
+  }) {
     _typeParameters._initialize(this, typeParameters);
   }
 
@@ -13094,8 +13317,8 @@ abstract class UriBasedDirectiveImpl extends DirectiveImpl
   @override
   StringLiteralImpl get uri => _uri;
 
-  set uri(StringLiteral uri) {
-    _uri = _becomeParentOf(uri as StringLiteralImpl);
+  set uri(StringLiteralImpl uri) {
+    _uri = _becomeParentOf(uri);
   }
 
   @override
@@ -13224,8 +13447,8 @@ class VariableDeclarationImpl extends DeclarationImpl
   @override
   ExpressionImpl? get initializer => _initializer;
 
-  set initializer(Expression? expression) {
-    _initializer = _becomeParentOf(expression as ExpressionImpl?);
+  set initializer(ExpressionImpl? expression) {
+    _initializer = _becomeParentOf(expression);
   }
 
   @override
@@ -13334,8 +13557,8 @@ class VariableDeclarationListImpl extends AnnotatedNodeImpl
   @override
   TypeAnnotationImpl? get type => _type;
 
-  set type(TypeAnnotation? type) {
-    _type = _becomeParentOf(type as TypeAnnotationImpl?);
+  set type(TypeAnnotationImpl? type) {
+    _type = _becomeParentOf(type);
   }
 
   @override
@@ -13375,7 +13598,10 @@ class VariableDeclarationStatementImpl extends StatementImpl
   Token semicolon;
 
   /// Initialize a newly created variable declaration statement.
-  VariableDeclarationStatementImpl(this._variableList, this.semicolon) {
+  VariableDeclarationStatementImpl({
+    required VariableDeclarationListImpl variableList,
+    required this.semicolon,
+  }) : _variableList = variableList {
     _becomeParentOf(_variableList);
   }
 
@@ -13388,8 +13614,8 @@ class VariableDeclarationStatementImpl extends StatementImpl
   @override
   VariableDeclarationListImpl get variables => _variableList;
 
-  set variables(VariableDeclarationList variables) {
-    _variableList = _becomeParentOf(variables as VariableDeclarationListImpl);
+  set variables(VariableDeclarationListImpl variables) {
+    _variableList = _becomeParentOf(variables);
   }
 
   @override
@@ -13414,7 +13640,7 @@ class VariableDeclarationStatementImpl extends StatementImpl
 @experimental
 class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
   @override
-  VariableElement? declaredElement;
+  VariablePatternElementImpl? declaredElement;
 
   @override
   final Token? keyword;
@@ -13425,8 +13651,11 @@ class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
   @override
   final TypeAnnotationImpl? type;
 
-  VariablePatternImpl(
-      {required this.name, required this.keyword, required this.type}) {
+  VariablePatternImpl({
+    required this.name,
+    required this.keyword,
+    required this.type,
+  }) {
     _becomeParentOf(type);
   }
 
@@ -13435,6 +13664,9 @@ class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
 
   @override
   Token get endToken => name;
+
+  @override
+  VariablePatternImpl? get variablePattern => this;
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -13455,7 +13687,9 @@ class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
       DartType matchedType,
       Map<PromotableElement, VariableTypeInfo<AstNode, DartType>> typeInfos,
       MatchContext<AstNode, Expression> context) {
-    throw UnimplementedError('TODO(paulberry)');
+    resolverVisitor.analyzeVariablePattern(matchedType, typeInfos, context,
+        this, declaredElement, type?.typeOrThrow,
+        isFinal: keyword?.keyword == Keyword.FINAL);
   }
 
   @override
@@ -13471,13 +13705,15 @@ class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
 ///        'when' [Expression]
 @experimental
 class WhenClauseImpl extends AstNodeImpl implements WhenClause {
-  @override
-  final ExpressionImpl expression;
+  ExpressionImpl _expression;
 
   @override
   final Token whenKeyword;
 
-  WhenClauseImpl({required this.whenKeyword, required this.expression}) {
+  WhenClauseImpl({
+    required this.whenKeyword,
+    required ExpressionImpl expression,
+  }) : _expression = expression {
     _becomeParentOf(expression);
   }
 
@@ -13486,6 +13722,13 @@ class WhenClauseImpl extends AstNodeImpl implements WhenClause {
 
   @override
   Token get endToken => expression.endToken;
+
+  @override
+  ExpressionImpl get expression => _expression;
+
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
+  }
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -13525,8 +13768,14 @@ class WhileStatementImpl extends StatementImpl implements WhileStatement {
   StatementImpl _body;
 
   /// Initialize a newly created while statement.
-  WhileStatementImpl(this.whileKeyword, this.leftParenthesis, this._condition,
-      this.rightParenthesis, this._body) {
+  WhileStatementImpl({
+    required this.whileKeyword,
+    required this.leftParenthesis,
+    required ExpressionImpl condition,
+    required this.rightParenthesis,
+    required StatementImpl body,
+  })  : _condition = condition,
+        _body = body {
     _becomeParentOf(_condition);
     _becomeParentOf(_body);
   }
@@ -13537,15 +13786,15 @@ class WhileStatementImpl extends StatementImpl implements WhileStatement {
   @override
   StatementImpl get body => _body;
 
-  set body(Statement statement) {
-    _body = _becomeParentOf(statement as StatementImpl);
+  set body(StatementImpl statement) {
+    _body = _becomeParentOf(statement);
   }
 
   @override
   ExpressionImpl get condition => _condition;
 
-  set condition(Expression expression) {
-    _condition = _becomeParentOf(expression as ExpressionImpl);
+  set condition(ExpressionImpl expression) {
+    _condition = _becomeParentOf(expression);
   }
 
   @override
@@ -13582,7 +13831,10 @@ class WithClauseImpl extends AstNodeImpl implements WithClause {
   final NodeListImpl<NamedType> _mixinTypes = NodeListImpl._();
 
   /// Initialize a newly created with clause.
-  WithClauseImpl(this.withKeyword, List<NamedType> mixinTypes) {
+  WithClauseImpl({
+    required this.withKeyword,
+    required List<NamedType> mixinTypes,
+  }) {
     _mixinTypes._initialize(this, mixinTypes);
   }
 
@@ -13632,8 +13884,12 @@ class YieldStatementImpl extends StatementImpl implements YieldStatement {
 
   /// Initialize a newly created yield expression. The [star] can be `null` if
   /// no star was provided.
-  YieldStatementImpl(
-      this.yieldKeyword, this.star, this._expression, this.semicolon) {
+  YieldStatementImpl({
+    required this.yieldKeyword,
+    required this.star,
+    required ExpressionImpl expression,
+    required this.semicolon,
+  }) : _expression = expression {
     _becomeParentOf(_expression);
   }
 
@@ -13650,8 +13906,8 @@ class YieldStatementImpl extends StatementImpl implements YieldStatement {
   @override
   ExpressionImpl get expression => _expression;
 
-  set expression(Expression expression) {
-    _expression = _becomeParentOf(expression as ExpressionImpl);
+  set expression(ExpressionImpl expression) {
+    _expression = _becomeParentOf(expression);
   }
 
   @override

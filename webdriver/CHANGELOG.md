@@ -1,14 +1,13 @@
+## 3.0.1
+
+* Return Future with non-nullable generic from `waitFor`. The generic `T` may
+  still be a nullable type where required.
+* Treat 405 response code as an unknown command for compatibility with
+  GeckoDriver.
+
 ## 3.0.0
 
 * Stable release for null safety.
-
-## 3.0.0-nullsafety.1
-
-* Make pedantic a dev_dependency.
-
-## 3.0.0-nullsafety.0
-
-- Enable null safety.
 
 ## v2.1.2
 

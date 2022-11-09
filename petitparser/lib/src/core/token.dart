@@ -2,12 +2,9 @@ import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
 
-import '../matcher/matches_skipping.dart';
+import '../matcher/matches.dart';
 import '../parser/action/token.dart';
-import '../parser/character/char.dart';
-import '../parser/combinator/choice.dart';
-import '../parser/combinator/optional.dart';
-import '../parser/combinator/sequence.dart';
+import '../parser/misc/newline.dart';
 import 'parser.dart';
 
 /// A token represents a parsed part of the input stream.
@@ -39,10 +36,10 @@ class Token<T> {
   /// The length of the token.
   int get length => stop - start;
 
-  /// The line number of the token (only works for [String] buffers).
+  /// The line number of the token.
   int get line => Token.lineAndColumnOf(buffer, start)[0];
 
-  /// The column number of this token (only works for [String] buffers).
+  /// The column number of this token.
   int get column => Token.lineAndColumnOf(buffer, start)[1];
 
   /// Converts the value of the token.
@@ -84,15 +81,14 @@ class Token<T> {
     return Token(value, buffer, start, stop);
   }
 
-  /// Returns a parser for that detects newlines platform independently.
-  static Parser newlineParser() => _newlineParser;
-  static final Parser _newlineParser =
-      char('\n') | (char('\r') & char('\n').optional());
+  /// Returns a parser that detects newlines platform independently.
+  static Parser<String> newlineParser() => _newlineParser;
+  static final Parser<String> _newlineParser = newline();
 
   /// Converts the [position] index in a [buffer] to a line and column tuple.
   static List<int> lineAndColumnOf(String buffer, int position) {
     var line = 1, offset = 0;
-    for (final token in newlineParser().token().matchesSkipping(buffer)) {
+    for (final token in newlineParser().token().allMatches(buffer)) {
       if (position < token.stop) {
         return [line, position - offset + 1];
       }

@@ -44,7 +44,11 @@ class ConstructorMember extends ExecutableMember
   String get displayName => declaration.displayName;
 
   @override
-  InterfaceElement get enclosingElement3 => declaration.enclosingElement3;
+  InterfaceElement get enclosingElement => declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  InterfaceElement get enclosingElement3 => enclosingElement;
 
   @override
   bool get isConst => declaration.isConst;
@@ -152,6 +156,9 @@ abstract class ExecutableMember extends Member implements ExecutableElement {
   );
 
   @override
+  List<Element> get children => parameters;
+
+  @override
   ExecutableElement get declaration => super.declaration as ExecutableElement;
 
   @override
@@ -220,12 +227,6 @@ abstract class ExecutableMember extends Member implements ExecutableElement {
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
     builder.writeExecutableElement(this, displayName);
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(parameters, visitor);
   }
 
   static ExecutableElement from2(
@@ -345,7 +346,11 @@ class FieldMember extends VariableMember implements FieldElement {
   String get displayName => declaration.displayName;
 
   @override
-  Element get enclosingElement3 => declaration.enclosingElement3;
+  Element get enclosingElement => declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   PropertyAccessorElement? get getter {
@@ -435,7 +440,11 @@ class FunctionMember extends ExecutableMember implements FunctionElement {
   FunctionElement get declaration => super.declaration as FunctionElement;
 
   @override
-  Element get enclosingElement3 => declaration.enclosingElement3;
+  Element get enclosingElement => declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   bool get isDartCoreIdentical => declaration.isDartCoreIdentical;
@@ -482,6 +491,9 @@ abstract class Member implements Element {
   }
 
   @override
+  List<Element> get children => const [];
+
+  @override
   AnalysisContext get context => _declaration.context;
 
   @override
@@ -494,7 +506,11 @@ abstract class Member implements Element {
   String? get documentationComment => _declaration.documentationComment;
 
   @override
-  Element? get enclosingElement3 => _declaration.enclosingElement3;
+  Element? get enclosingElement => _declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element? get enclosingElement3 => enclosingElement;
 
   @override
   bool get hasAlwaysThrows => _declaration.hasAlwaysThrows;
@@ -629,16 +645,12 @@ abstract class Member implements Element {
       _declaration.getExtendedDisplayName(shortName);
 
   @override
-  bool isAccessibleIn2(LibraryElement library) =>
-      _declaration.isAccessibleIn2(library);
+  bool isAccessibleIn(LibraryElement library) =>
+      _declaration.isAccessibleIn(library);
 
-  /// Use the given [visitor] to visit all of the [children].
-  void safelyVisitChildren(List<Element> children, ElementVisitor visitor) {
-    // TODO(brianwilkerson) Make this private
-    for (Element child in children) {
-      child.accept(visitor);
-    }
-  }
+  @Deprecated('Use isAccessibleIn() instead')
+  @override
+  bool isAccessibleIn2(LibraryElement library) => isAccessibleIn(library);
 
   @override
   E? thisOrAncestorMatching<E extends Element>(
@@ -656,9 +668,13 @@ abstract class Member implements Element {
     return getDisplayString(withNullability: false);
   }
 
+  /// Use the given [visitor] to visit all of the children of this element.
+  /// There is no guarantee of the order in which the children will be visited.
   @override
   void visitChildren(ElementVisitor visitor) {
-    // There are no children to visit
+    for (Element child in children) {
+      child.accept(visitor);
+    }
   }
 
   /// If this member is a legacy view, erase nullability from the [type].
@@ -779,7 +795,11 @@ class MethodMember extends ExecutableMember implements MethodElement {
   MethodElement get declaration => super.declaration as MethodElement;
 
   @override
-  Element get enclosingElement3 => declaration.enclosingElement3;
+  Element get enclosingElement => declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   String get name => declaration.name;
@@ -857,13 +877,20 @@ class ParameterMember extends VariableMember
   );
 
   @override
+  List<Element> get children => parameters;
+
+  @override
   ParameterElement get declaration => super.declaration as ParameterElement;
 
   @override
   String? get defaultValueCode => declaration.defaultValueCode;
 
   @override
-  Element? get enclosingElement3 => declaration.enclosingElement3;
+  Element? get enclosingElement => declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element? get enclosingElement3 => enclosingElement;
 
   @override
   bool get hasDefaultValue => declaration.hasDefaultValue;
@@ -906,12 +933,6 @@ class ParameterMember extends VariableMember
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
     builder.writeFormalParameter(this);
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(parameters, visitor);
   }
 
   static ParameterElement from(
@@ -1004,7 +1025,11 @@ class PropertyAccessorMember extends ExecutableMember
       super.declaration as PropertyAccessorElement;
 
   @override
-  Element get enclosingElement3 => declaration.enclosingElement3;
+  Element get enclosingElement => declaration.enclosingElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   bool get isGetter => declaration.isGetter;

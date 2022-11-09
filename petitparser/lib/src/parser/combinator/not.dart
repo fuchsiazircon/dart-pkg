@@ -2,11 +2,9 @@ import '../../context/context.dart';
 import '../../context/failure.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
-import '../action/cast.dart';
-import '../action/pick.dart';
-import '../combinator/sequence.dart';
 import '../predicate/any.dart';
 import 'delegate.dart';
+import 'sequence.dart';
 
 extension NotParserExtension<T> on Parser<T> {
   /// Returns a parser (logical not-predicate) that succeeds with the [Failure]
@@ -27,13 +25,13 @@ extension NotParserExtension<T> on Parser<T> {
   /// The parser fails for inputs like `'a'` or `'Z'`, but succeeds for
   /// input like `'1'`, `'_'` or `'$'`.
   Parser<String> neg([String message = 'input not expected']) =>
-      [not(message), any()].toSequenceParser().pick(1).cast<String>();
+      seq2(not(message), any()).map2((_, value) => value);
 }
 
 /// The not-predicate, a parser that succeeds whenever its delegate does not,
 /// but consumes no input [Parr 1994, 1995].
 class NotParser<R> extends DelegateParser<R, Failure<R>> {
-  NotParser(Parser<R> delegate, this.message) : super(delegate);
+  NotParser(super.delegate, this.message);
 
   /// Error message to annotate parse failures with.
   final String message;

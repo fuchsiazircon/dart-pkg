@@ -1,5 +1,10 @@
 # Changelog
 
+# 8.4.2
+
+- Prepare for breaking analyzer changes.
+- Bump version of `analyzer`.
+
 # 8.4.1
 
 - Bump version of `analyzer`.

@@ -101,12 +101,26 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
   }
 
   @override
+  List<Element> get children => [
+        ...super.children,
+        ...accessors,
+        ...fields,
+        ...constructors,
+        ...methods,
+        ...typeParameters,
+      ];
+
+  @override
   String get displayName => name;
 
   @override
-  CompilationUnitElementImpl get enclosingElement3 {
+  CompilationUnitElementImpl get enclosingElement {
     return _enclosingElement as CompilationUnitElementImpl;
   }
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  CompilationUnitElementImpl get enclosingElement3 => enclosingElement;
 
   /// Set the fields contained in this class to the given [fields].
   set fields(List<FieldElement> fields) {
@@ -266,7 +280,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
     required NullabilitySuffix nullabilitySuffix,
   }) {
     return InterfaceTypeImpl(
-      element2: this,
+      element: this,
       typeArguments: typeArguments,
       nullabilitySuffix: nullabilitySuffix,
     );
@@ -277,13 +291,13 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
           String methodName, LibraryElement library) =>
       _first(_implementationsOfMethod(methodName).where(
           (MethodElement method) =>
-              !method.isAbstract && method.isAccessibleIn2(library)));
+              !method.isAbstract && method.isAccessibleIn(library)));
 
   @override
   PropertyAccessorElement? lookUpGetter(
           String getterName, LibraryElement library) =>
       _first(_implementationsOfGetter(getterName).where(
-          (PropertyAccessorElement getter) => getter.isAccessibleIn2(library)));
+          (PropertyAccessorElement getter) => getter.isAccessibleIn(library)));
 
   @override
   PropertyAccessorElement? lookUpInheritedConcreteGetter(
@@ -292,8 +306,8 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
           (PropertyAccessorElement getter) =>
               !getter.isAbstract &&
               !getter.isStatic &&
-              getter.isAccessibleIn2(library) &&
-              getter.enclosingElement3 != this));
+              getter.isAccessibleIn(library) &&
+              getter.enclosingElement != this));
 
   ExecutableElement? lookUpInheritedConcreteMember(
       String name, LibraryElement library) {
@@ -312,8 +326,8 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
           (MethodElement method) =>
               !method.isAbstract &&
               !method.isStatic &&
-              method.isAccessibleIn2(library) &&
-              method.enclosingElement3 != this));
+              method.isAccessibleIn(library) &&
+              method.enclosingElement != this));
 
   @override
   PropertyAccessorElement? lookUpInheritedConcreteSetter(
@@ -322,8 +336,8 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
           (PropertyAccessorElement setter) =>
               !setter.isAbstract &&
               !setter.isStatic &&
-              setter.isAccessibleIn2(library) &&
-              setter.enclosingElement3 != this));
+              setter.isAccessibleIn(library) &&
+              setter.enclosingElement != this));
 
   @override
   MethodElement? lookUpInheritedMethod(
@@ -331,19 +345,19 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
       _first(_implementationsOfMethod(methodName).where(
           (MethodElement method) =>
               !method.isStatic &&
-              method.isAccessibleIn2(library) &&
-              method.enclosingElement3 != this));
+              method.isAccessibleIn(library) &&
+              method.enclosingElement != this));
 
   @override
   MethodElement? lookUpMethod(String methodName, LibraryElement library) =>
       _first(_implementationsOfMethod(methodName)
-          .where((MethodElement method) => method.isAccessibleIn2(library)));
+          .where((MethodElement method) => method.isAccessibleIn(library)));
 
   @override
   PropertyAccessorElement? lookUpSetter(
           String setterName, LibraryElement library) =>
       _first(_implementationsOfSetter(setterName).where(
-          (PropertyAccessorElement setter) => setter.isAccessibleIn2(library)));
+          (PropertyAccessorElement setter) => setter.isAccessibleIn(library)));
 
   /// Return the static getter with the [name], accessible to the [library].
   ///
@@ -353,7 +367,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
   PropertyAccessorElement? lookupStaticGetter(
       String name, LibraryElement library) {
     return _first(_implementationsOfGetter(name).where((element) {
-      return element.isStatic && element.isAccessibleIn2(library);
+      return element.isStatic && element.isAccessibleIn(library);
     }));
   }
 
@@ -364,7 +378,7 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
   /// or a superclass.
   MethodElement? lookupStaticMethod(String name, LibraryElement library) {
     return _first(_implementationsOfMethod(name).where((element) {
-      return element.isStatic && element.isAccessibleIn2(library);
+      return element.isStatic && element.isAccessibleIn(library);
     }));
   }
 
@@ -376,18 +390,8 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
   PropertyAccessorElement? lookupStaticSetter(
       String name, LibraryElement library) {
     return _first(_implementationsOfSetter(name).where((element) {
-      return element.isStatic && element.isAccessibleIn2(library);
+      return element.isStatic && element.isAccessibleIn(library);
     }));
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(accessors, visitor);
-    safelyVisitChildren(fields, visitor);
-    safelyVisitChildren(constructors, visitor);
-    safelyVisitChildren(methods, visitor);
-    safelyVisitChildren(typeParameters, visitor);
   }
 
   /// Return an iterable containing all of the implementations of a getter with
@@ -411,12 +415,12 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
         yield getter;
       }
       for (InterfaceType mixin in classElement.mixins.reversed) {
-        getter = mixin.element2.getGetter(getterName);
+        getter = mixin.element.getGetter(getterName);
         if (getter != null) {
           yield getter;
         }
       }
-      classElement = classElement.supertype?.element2;
+      classElement = classElement.supertype?.element;
     }
   }
 
@@ -440,12 +444,12 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
         yield method;
       }
       for (InterfaceType mixin in classElement.mixins.reversed) {
-        method = mixin.element2.getMethod(methodName);
+        method = mixin.element.getMethod(methodName);
         if (method != null) {
           yield method;
         }
       }
-      classElement = classElement.supertype?.element2;
+      classElement = classElement.supertype?.element;
     }
   }
 
@@ -470,12 +474,12 @@ abstract class AbstractClassElementImpl extends _ExistingElementImpl
         yield setter;
       }
       for (InterfaceType mixin in classElement.mixins.reversed) {
-        setter = mixin.element2.getSetter(setterName);
+        setter = mixin.element.getSetter(setterName);
         if (setter != null) {
           yield setter;
         }
       }
-      classElement = classElement.supertype?.element2;
+      classElement = classElement.supertype?.element;
     }
   }
 
@@ -519,8 +523,14 @@ class AugmentationImportElementImpl extends _ExistingElementImpl
   }) : super(null, importKeywordOffset);
 
   @override
+  LibraryOrAugmentationElementImpl get enclosingElement {
+    return super.enclosingElement as LibraryOrAugmentationElementImpl;
+  }
+
+  @Deprecated('Use enclosingElement instead')
+  @override
   LibraryOrAugmentationElementImpl get enclosingElement3 {
-    return super.enclosingElement3 as LibraryOrAugmentationElementImpl;
+    return enclosingElement;
   }
 
   @override
@@ -623,12 +633,12 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
         }
         // check mixins
         for (InterfaceType mixinType in currentElement.mixins) {
-          classesToVisit.add(mixinType.element2);
+          classesToVisit.add(mixinType.element);
         }
         // check super
         final supertype = currentElement.supertype;
         if (supertype != null) {
-          classesToVisit.add(supertype.element2);
+          classesToVisit.add(supertype.element);
         }
       }
     }
@@ -642,7 +652,7 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
   bool get hasNoSuchMethod {
     MethodElement? method = lookUpConcreteMethod(
         FunctionElement.NO_SUCH_METHOD_METHOD_NAME, library);
-    var definingClass = method?.enclosingElement3 as ClassElement?;
+    var definingClass = method?.enclosingElement as ClassElement?;
     return definingClass != null && !definingClass.isDartCoreObject;
   }
 
@@ -666,10 +676,13 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
     return name == 'Object' && library.isDartCore;
   }
 
+  bool get isDartCoreRecord {
+    return name == 'Record' && library.isDartCore;
+  }
+
   bool get isEnumLike {
     // Must be a concrete class.
-    // TODO(scheglov) `is MixinElement` after the separation.
-    if (isAbstract || this is MixinElement) {
+    if (isAbstract) {
       return false;
     }
 
@@ -694,7 +707,7 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
     // No subclasses in the library.
     for (var unit in library.units) {
       for (var class_ in unit.classes) {
-        if (class_.supertype?.element2 == this) {
+        if (class_.supertype?.element == this) {
           return false;
         }
       }
@@ -774,7 +787,7 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
       return <ConstructorElement>[];
     }
 
-    var superElement = supertype!.element2 as ClassElementImpl;
+    var superElement = supertype!.element as ClassElementImpl;
 
     // First get the list of constructors of the superclass which need to be
     // forwarded to this class.
@@ -782,7 +795,7 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
     if (!superElement.isMixinApplication) {
       final library = this.library;
       constructorsToForward = superElement.constructors
-          .where((constructor) => constructor.isAccessibleIn2(library))
+          .where((constructor) => constructor.isAccessibleIn(library))
           .where((constructor) => !constructor.isFactory);
     } else {
       if (visitedClasses == null) {
@@ -820,7 +833,7 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
         Substitution.fromPairs(superClassParameters, argumentTypes);
 
     bool typeHasInstanceVariables(InterfaceType type) =>
-        type.element2.fields.any((e) => !e.isSynthetic);
+        type.element.fields.any((e) => !e.isSynthetic);
 
     // Now create an implicit constructor for every constructor found above,
     // substituting type parameters as appropriate.
@@ -843,7 +856,7 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
           superclassConstructor.isConst && !hasMixinWithInstanceVariables;
       List<ParameterElement> superParameters = superclassConstructor.parameters;
       int count = superParameters.length;
-      var argumentsForSuperInvocation = <Expression>[];
+      var argumentsForSuperInvocation = <ExpressionImpl>[];
       if (count > 0) {
         var implicitParameters = <ParameterElement>[];
         for (int i = 0; i < count; i++) {
@@ -888,15 +901,15 @@ class ClassElementImpl extends ClassOrMixinElementImpl implements ClassElement {
 
       var isNamed = superclassConstructor.name.isNotEmpty;
       implicitConstructor.constantInitializers = [
-        astFactory.superConstructorInvocation(
-          Tokens.super_(),
-          isNamed ? Tokens.period() : null,
-          isNamed
+        SuperConstructorInvocationImpl(
+          superKeyword: Tokens.super_(),
+          period: isNamed ? Tokens.period() : null,
+          constructorName: isNamed
               ? (astFactory.simpleIdentifier(
                   StringToken(TokenType.STRING, superclassConstructor.name, -1),
                 )..staticElement = superclassConstructor)
               : null,
-          ArgumentListImpl(
+          argumentList: ArgumentListImpl(
             leftParenthesis: Tokens.openParenthesis(),
             arguments: argumentsForSuperInvocation,
             rightParenthesis: Tokens.closeParenthesis(),
@@ -1113,6 +1126,19 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
+  List<Element> get children => [
+        ...super.children,
+        ...accessors,
+        ...classes,
+        ...enums,
+        ...extensions,
+        ...functions,
+        ...mixins,
+        ...typeAliases,
+        ...topLevelVariables,
+      ];
+
+  @override
   List<ClassElement> get classes {
     return _classes;
   }
@@ -1132,8 +1158,12 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  LibraryOrAugmentationElement get enclosingElement3 =>
-      super.enclosingElement3 as LibraryOrAugmentationElement;
+  LibraryOrAugmentationElement get enclosingElement =>
+      super.enclosingElement as LibraryOrAugmentationElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  LibraryOrAugmentationElement get enclosingElement3 => enclosingElement;
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
@@ -1141,16 +1171,22 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  List<EnumElement> get enums2 {
+  List<EnumElement> get enums {
     return _enums;
   }
 
   /// Set the enums contained in this compilation unit to the given [enums].
-  set enums2(List<EnumElement> enums) {
+  set enums(List<EnumElement> enums) {
     for (final element in enums) {
       (element as EnumElementImpl).enclosingElement = this;
     }
     _enums = enums;
+  }
+
+  @Deprecated('Use enums instead')
+  @override
+  List<EnumElement> get enums2 {
+    return enums;
   }
 
   @override
@@ -1197,20 +1233,26 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  List<MixinElement> get mixins2 {
+  List<MixinElement> get mixins {
     return _mixins;
   }
 
   /// Set the mixins contained in this compilation unit to the given [mixins].
-  set mixins2(List<MixinElement> mixins) {
+  set mixins(List<MixinElement> mixins) {
     for (var type in mixins) {
       (type as MixinElementImpl).enclosingElement = this;
     }
     _mixins = mixins;
   }
 
+  @Deprecated('Use mixins instead')
   @override
-  AnalysisSession get session => enclosingElement3.session;
+  List<MixinElement> get mixins2 {
+    return mixins;
+  }
+
+  @override
+  AnalysisSession get session => enclosingElement.session;
 
   @override
   List<TopLevelVariableElement> get topLevelVariables {
@@ -1266,8 +1308,8 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
   }
 
   @override
-  EnumElement? getEnum2(String name) {
-    for (final element in enums2) {
+  EnumElement? getEnum(String name) {
+    for (final element in enums) {
       if (element.name == name) {
         return element;
       }
@@ -1275,24 +1317,17 @@ class CompilationUnitElementImpl extends UriReferencedElementImpl
     return null;
   }
 
+  @Deprecated('Use getEnum() instead')
+  @override
+  EnumElement? getEnum2(String name) {
+    return getEnum(name);
+  }
+
   void setLinkedData(Reference reference, ElementLinkedData linkedData) {
     this.reference = reference;
     reference.element = this;
 
     this.linkedData = linkedData;
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(accessors, visitor);
-    safelyVisitChildren(classes, visitor);
-    safelyVisitChildren(enums2, visitor);
-    safelyVisitChildren(extensions, visitor);
-    safelyVisitChildren(functions, visitor);
-    safelyVisitChildren(mixins2, visitor);
-    safelyVisitChildren(typeAliases, visitor);
-    safelyVisitChildren(topLevelVariables, visitor);
   }
 }
 
@@ -1384,7 +1419,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   String get displayName {
-    var className = enclosingElement3.name;
+    var className = enclosingElement.name;
     var name = this.name;
     if (name.isNotEmpty) {
       return '$className.$name';
@@ -1394,8 +1429,12 @@ class ConstructorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  InterfaceElement get enclosingElement3 =>
-      super.enclosingElement3 as AbstractClassElementImpl;
+  InterfaceElement get enclosingElement =>
+      super.enclosingElement as AbstractClassElementImpl;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  InterfaceElement get enclosingElement3 => enclosingElement;
 
   @override
   bool get isConst {
@@ -1432,7 +1471,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   Element get nonSynthetic {
-    return isSynthetic ? enclosingElement3 : this;
+    return isSynthetic ? enclosingElement : this;
   }
 
   @override
@@ -1457,7 +1496,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
 
   @override
   InterfaceType get returnTypeInternal {
-    return (_returnType ??= enclosingElement3.thisType) as InterfaceType;
+    return (_returnType ??= enclosingElement.thisType) as InterfaceType;
   }
 
   ConstructorElement? get superConstructor {
@@ -1591,7 +1630,7 @@ mixin ConstVariableElement implements ElementImpl, ConstantEvaluationTarget {
       if (library == null) {
         throw StateError(
           '[library: null][this: ($runtimeType) $this]'
-          '[enclosingElement: $enclosingElement3]'
+          '[enclosingElement: $enclosingElement]'
           '[reference: $reference]',
         );
       }
@@ -1794,7 +1833,7 @@ class DirectiveUriWithUnitImpl extends DirectiveUriWithRelativeUriImpl
 /// The synthetic element representing the declaration of the type `dynamic`.
 class DynamicElementImpl extends ElementImpl implements TypeDefiningElement {
   /// Return the unique instance of this class.
-  static DynamicElementImpl get instance => DynamicTypeImpl.instance.element2;
+  static DynamicElementImpl get instance => DynamicTypeImpl.instance.element;
 
   /// Initialize a newly created instance of this class. Instances of this class
   /// should <b>not</b> be created except as part of creating the type
@@ -1966,7 +2005,7 @@ class ElementAnnotationImpl implements ElementAnnotation {
     final element = this.element;
     if (element is ConstructorElement) {
       return element.library.isDartCore &&
-          element.enclosingElement3.name == _deprecatedClassName;
+          element.enclosingElement.name == _deprecatedClassName;
     } else if (element is PropertyAccessorElement) {
       return element.library.isDartCore &&
           element.name == _deprecatedVariableName;
@@ -2098,7 +2137,7 @@ class ElementAnnotationImpl implements ElementAnnotation {
   }) {
     final element = this.element;
     return element is ConstructorElement &&
-        element.enclosingElement3.name == className &&
+        element.enclosingElement.name == className &&
         element.library.name == libraryName;
   }
 
@@ -2182,6 +2221,9 @@ abstract class ElementImpl implements Element {
     reference?.element = this;
   }
 
+  @override
+  List<Element> get children => const [];
+
   /// The length of the element's code, or `null` if the element is synthetic.
   int? get codeLength => _codeLength;
 
@@ -2208,13 +2250,17 @@ abstract class ElementImpl implements Element {
     _docComment = doc;
   }
 
+  @override
+  Element? get enclosingElement => _enclosingElement;
+
   /// Set the enclosing element of this element to the given [element].
   set enclosingElement(Element? element) {
     _enclosingElement = element as ElementImpl?;
   }
 
+  @Deprecated('Use enclosingElement instead')
   @override
-  Element? get enclosingElement3 => _enclosingElement;
+  Element? get enclosingElement3 => enclosingElement;
 
   /// Return the enclosing unit element (which might be the same as `this`), or
   /// `null` if this element is not contained in any compilation unit.
@@ -2564,12 +2610,12 @@ abstract class ElementImpl implements Element {
 
   @override
   AnalysisSession? get session {
-    return enclosingElement3?.session;
+    return enclosingElement?.session;
   }
 
   @override
   Source? get source {
-    return enclosingElement3?.source;
+    return enclosingElement?.source;
   }
 
   /// Return the context to resolve type parameters in, or `null` if neither
@@ -2638,22 +2684,21 @@ abstract class ElementImpl implements Element {
       BooleanArray.get(_modifiers, modifier.ordinal);
 
   @override
-  bool isAccessibleIn2(LibraryElement library) {
+  bool isAccessibleIn(LibraryElement library) {
     if (Identifier.isPrivateName(name!)) {
       return library == this.library;
     }
     return true;
   }
 
-  void resetMetadataFlags() {
-    _metadataFlags = 0;
+  @Deprecated('Use isAccessibleIn() instead')
+  @override
+  bool isAccessibleIn2(LibraryElement library) {
+    return isAccessibleIn(library);
   }
 
-  /// Use the given [visitor] to visit all of the [children] in the given array.
-  void safelyVisitChildren(List<Element> children, ElementVisitor visitor) {
-    for (Element child in children) {
-      child.accept(visitor);
-    }
+  void resetMetadataFlags() {
+    _metadataFlags = 0;
   }
 
   /// Set the code range for this element.
@@ -2674,7 +2719,7 @@ abstract class ElementImpl implements Element {
   ) {
     Element? element = this;
     while (element != null && !predicate(element)) {
-      element = element.enclosingElement3;
+      element = element.enclosingElement;
     }
     return element as E?;
   }
@@ -2684,9 +2729,9 @@ abstract class ElementImpl implements Element {
     Element? element = this;
     while (element != null && element is! E) {
       if (element is CompilationUnitElement) {
-        element = element.enclosingElement3;
+        element = element.enclosingElement;
       } else {
-        element = element.enclosingElement3;
+        element = element.enclosingElement;
       }
     }
     return element as E?;
@@ -2697,9 +2742,13 @@ abstract class ElementImpl implements Element {
     return getDisplayString(withNullability: true);
   }
 
+  /// Use the given [visitor] to visit all of the children of this element.
+  /// There is no guarantee of the order in which the children will be visited.
   @override
   void visitChildren(ElementVisitor visitor) {
-    // There are no children to visit
+    for (Element child in children) {
+      child.accept(visitor);
+    }
   }
 
   /// Return flags that denote presence of a few specific annotations.
@@ -2756,7 +2805,7 @@ class ElementLocationImpl implements ElementLocation {
     Element? ancestor = element;
     while (ancestor != null) {
       components.insert(0, (ancestor as ElementImpl).identifier);
-      ancestor = ancestor.enclosingElement3;
+      ancestor = ancestor.enclosingElement;
     }
     _components = components;
   }
@@ -3000,7 +3049,18 @@ abstract class ExecutableElementImpl extends _ExistingElementImpl
   ExecutableElementImpl(String super.name, super.offset, {super.reference});
 
   @override
-  Element get enclosingElement3 => super.enclosingElement3!;
+  List<Element> get children => [
+        ...super.children,
+        ...typeParameters,
+        ...parameters,
+      ];
+
+  @override
+  Element get enclosingElement => super.enclosingElement!;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   bool get hasImplicitReturnType {
@@ -3168,13 +3228,6 @@ abstract class ExecutableElementImpl extends _ExistingElementImpl
 
     this.linkedData = linkedData;
   }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(typeParameters, visitor);
-    safelyVisitChildren(parameters, visitor);
-  }
 }
 
 /// A concrete implementation of an [ExtensionElement].
@@ -3214,11 +3267,26 @@ class ExtensionElementImpl extends _ExistingElementImpl
   }
 
   @override
+  List<Element> get children => [
+        ...super.children,
+        ...accessors,
+        ...fields,
+        ...methods,
+        ...typeParameters,
+      ];
+
+  @override
   String get displayName => name ?? '';
 
   @override
+  CompilationUnitElementImpl get enclosingElement {
+    return super.enclosingElement as CompilationUnitElementImpl;
+  }
+
+  @Deprecated('Use enclosingElement instead')
+  @override
   CompilationUnitElementImpl get enclosingElement3 {
-    return super.enclosingElement3 as CompilationUnitElementImpl;
+    return enclosingElement;
   }
 
   @override
@@ -3350,15 +3418,6 @@ class ExtensionElementImpl extends _ExistingElementImpl
 
     this.linkedData = linkedData;
   }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(accessors, visitor);
-    safelyVisitChildren(fields, visitor);
-    safelyVisitChildren(methods, visitor);
-    safelyVisitChildren(typeParameters, visitor);
-  }
 }
 
 /// A concrete implementation of a [FieldElement].
@@ -3419,7 +3478,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   ///
   /// Such fields are `index`, `_name`, and `values`.
   bool get isSyntheticEnumField {
-    return enclosingElement3 is EnumElementImpl &&
+    return enclosingElement is EnumElementImpl &&
         isSynthetic &&
         getter?.isSynthetic == true &&
         setter == null;
@@ -3487,7 +3546,7 @@ class FunctionElementImpl extends ExecutableElementImpl
   @override
   String get identifier {
     String identifier = super.identifier;
-    Element? enclosing = enclosingElement3;
+    Element? enclosing = enclosingElement;
     if (enclosing is ExecutableElement || enclosing is VariableElement) {
       identifier += "@$nameOffset";
     }
@@ -3544,6 +3603,13 @@ class GenericFunctionTypeElementImpl extends _ExistingElementImpl
   /// [nameOffset]. This is used for function expressions, that have no name.
   GenericFunctionTypeElementImpl.forOffset(int nameOffset)
       : super("", nameOffset);
+
+  @override
+  List<Element> get children => [
+        ...super.children,
+        ...typeParameters,
+        ...parameters,
+      ];
 
   @override
   String get identifier => '-';
@@ -3621,13 +3687,6 @@ class GenericFunctionTypeElementImpl extends _ExistingElementImpl
   void appendTo(ElementDisplayStringBuilder builder) {
     builder.writeGenericFunctionTypeElement(this);
   }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(typeParameters, visitor);
-    safelyVisitChildren(parameters, visitor);
-  }
 }
 
 /// This mixins is added to elements that can have cache completion data.
@@ -3643,7 +3702,7 @@ class HideElementCombinatorImpl implements HideElementCombinator {
   @override
   String toString() {
     StringBuffer buffer = StringBuffer();
-    buffer.write("show ");
+    buffer.write("hide ");
     int count = hiddenNames.length;
     for (int i = 0; i < count; i++) {
       if (i > 0) {
@@ -3687,8 +3746,12 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   String get displayName => name;
 
   @override
-  ExecutableElement get enclosingElement3 =>
-      super.enclosingElement3 as ExecutableElement;
+  ExecutableElement get enclosingElement =>
+      super.enclosingElement as ExecutableElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  ExecutableElement get enclosingElement3 => enclosingElement;
 
   /// Return `true` if this label is associated with a `switch` member (`case
   /// ` or`default`).
@@ -3814,7 +3877,7 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   FunctionElement? _entryPoint;
 
   /// The list of `part` directives of this library.
-  List<PartElement> _parts2 = const <PartElement>[];
+  List<PartElement> _parts = const <PartElement>[];
 
   /// The element representing the synthetic function `loadLibrary` that is
   /// defined for this library, or `null` if the element has not yet been
@@ -3854,6 +3917,13 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
     _readLinkedData();
     return super.augmentationImports;
   }
+
+  @override
+  List<Element> get children => [
+        ...super.children,
+        ...parts,
+        ..._partUnits,
+      ];
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
@@ -4014,9 +4084,9 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   String get name => super.name!;
 
   @override
-  List<PartElement> get parts2 => _parts2;
+  List<PartElement> get parts => _parts;
 
-  set parts2(List<PartElement> parts) {
+  set parts(List<PartElement> parts) {
     for (final part in parts) {
       part as PartElementImpl;
       part.enclosingElement = this;
@@ -4025,8 +4095,12 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
         uri.unit.enclosingElement = this;
       }
     }
-    _parts2 = parts;
+    _parts = parts;
   }
+
+  @Deprecated('Use parts instead')
+  @override
+  List<PartElement> get parts2 => parts;
 
   @override
   List<PrefixElement> get prefixes =>
@@ -4052,10 +4126,10 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
     for (var unit in units) {
       yield* unit.accessors;
       yield* unit.classes;
-      yield* unit.enums2;
+      yield* unit.enums;
       yield* unit.extensions;
       yield* unit.functions;
-      yield* unit.mixins2;
+      yield* unit.mixins;
       yield* unit.topLevelVariables;
       yield* unit.typeAliases;
     }
@@ -4071,7 +4145,7 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   }
 
   List<CompilationUnitElement> get _partUnits {
-    return parts2
+    return parts
         .map((e) => e.uri)
         .whereType<DirectiveUriWithUnit>()
         .map((e) => e.unit)
@@ -4104,7 +4178,7 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
 
   EnumElement? getEnum(String name) {
     for (final unitElement in units) {
-      final element = unitElement.getEnum2(name);
+      final element = unitElement.getEnum(name);
       if (element != null) {
         return element;
       }
@@ -4152,7 +4226,7 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
           return true;
         }
       }
-      for (var partElement in parts2) {
+      for (var partElement in parts) {
         final uri = partElement.uri;
         if (uri is DirectiveUriWithSource &&
             uri is! DirectiveUriWithUnit &&
@@ -4191,15 +4265,6 @@ class LibraryElementImpl extends LibraryOrAugmentationElementImpl
   DartType toLegacyTypeIfOptOut(DartType type) {
     if (isNonNullableByDefault) return type;
     return NullabilityEliminator.perform(typeProvider, type);
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(parts2, visitor);
-    for (final partUnit in _partUnits) {
-      partUnit.accept(visitor);
-    }
   }
 
   List<LibraryAugmentationElementImpl> _computeAugmentations() {
@@ -4405,6 +4470,14 @@ abstract class LibraryOrAugmentationElementImpl extends ElementImpl
   }
 
   @override
+  List<Element> get children => [
+        ...super.children,
+        definingCompilationUnit,
+        ...libraryExports,
+        ...libraryImports,
+      ];
+
+  @override
   CompilationUnitElementImpl get definingCompilationUnit =>
       _definingCompilationUnit;
 
@@ -4475,14 +4548,6 @@ abstract class LibraryOrAugmentationElementImpl extends ElementImpl
   @override
   Source get source {
     return _definingCompilationUnit.source;
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    _definingCompilationUnit.accept(visitor);
-    safelyVisitChildren(libraryExports, visitor);
-    safelyVisitChildren(libraryImports, visitor);
   }
 
   void _readLinkedData();
@@ -4606,8 +4671,8 @@ class MethodElementImpl extends ExecutableElementImpl implements MethodElement {
 
   @override
   Element get nonSynthetic {
-    if (isSynthetic && enclosingElement3 is EnumElementImpl) {
-      return enclosingElement3;
+    if (isSynthetic && enclosingElement is EnumElementImpl) {
+      return enclosingElement;
     }
     return this;
   }
@@ -4851,6 +4916,9 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
       this.context, this.session, this.name, this.conflictingElements);
 
   @override
+  List<Element> get children => const [];
+
+  @override
   Element? get declaration => null;
 
   @override
@@ -4859,6 +4927,10 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   @override
   String? get documentationComment => null;
 
+  @override
+  Element? get enclosingElement => null;
+
+  @Deprecated('Use enclosingElement instead')
   @override
   Element? get enclosingElement3 => null;
 
@@ -4991,13 +5063,19 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
   }
 
   @override
-  bool isAccessibleIn2(LibraryElement library) {
+  bool isAccessibleIn(LibraryElement library) {
     for (Element element in conflictingElements) {
-      if (element.isAccessibleIn2(library)) {
+      if (element.isAccessibleIn(library)) {
         return true;
       }
     }
     return false;
+  }
+
+  @Deprecated('Use isAccessibleIn() instead')
+  @override
+  bool isAccessibleIn2(LibraryElement library) {
+    return isAccessibleIn(library);
   }
 
   @override
@@ -5033,9 +5111,13 @@ class MultiplyDefinedElementImpl implements MultiplyDefinedElement {
     return buffer.toString();
   }
 
+  /// Use the given [visitor] to visit all of the children of this element.
+  /// There is no guarantee of the order in which the children will be visited.
   @override
   void visitChildren(ElementVisitor visitor) {
-    // There are no children to visit
+    for (Element child in children) {
+      child.accept(visitor);
+    }
   }
 }
 
@@ -5080,7 +5162,11 @@ abstract class NonParameterVariableElementImpl extends VariableElementImpl
   NonParameterVariableElementImpl(String super.name, super.offset);
 
   @override
-  Element get enclosingElement3 => super.enclosingElement3!;
+  Element get enclosingElement => super.enclosingElement!;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   bool get hasInitializer {
     return hasModifier(Modifier.HAS_INITIALIZER);
@@ -5137,6 +5223,9 @@ class ParameterElementImpl extends VariableElementImpl
     element.isSynthetic = true;
     return element;
   }
+
+  @override
+  List<Element> get children => parameters;
 
   @override
   ParameterElement get declaration => this;
@@ -5212,12 +5301,6 @@ class ParameterElementImpl extends VariableElementImpl
   @override
   void appendTo(ElementDisplayStringBuilder builder) {
     builder.writeFormalParameter(this);
-  }
-
-  @override
-  void visitChildren(ElementVisitor visitor) {
-    super.visitChildren(visitor);
-    safelyVisitChildren(parameters, visitor);
   }
 }
 
@@ -5346,7 +5429,7 @@ class PartElementImpl extends _ExistingElementImpl implements PartElement {
 
   @override
   CompilationUnitElementImpl get enclosingUnit {
-    var enclosingLibrary = enclosingElement3 as LibraryElementImpl;
+    var enclosingLibrary = enclosingElement as LibraryElementImpl;
     return enclosingLibrary._definingCompilationUnit;
   }
 
@@ -5378,14 +5461,24 @@ class PrefixElementImpl extends _ExistingElementImpl implements PrefixElement {
   String get displayName => name;
 
   @override
-  LibraryOrAugmentationElementImpl get enclosingElement3 =>
-      super.enclosingElement3 as LibraryOrAugmentationElementImpl;
+  LibraryOrAugmentationElementImpl get enclosingElement =>
+      super.enclosingElement as LibraryOrAugmentationElementImpl;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  LibraryOrAugmentationElementImpl get enclosingElement3 => enclosingElement;
 
   @override
-  List<LibraryImportElement> get imports2 {
-    return enclosingElement3.libraryImports
+  List<LibraryImportElement> get imports {
+    return enclosingElement.libraryImports
         .where((import) => import.prefix?.element == this)
         .toList();
+  }
+
+  @Deprecated('Use imports instead')
+  @override
+  List<LibraryImportElement> get imports2 {
+    return imports;
   }
 
   @override
@@ -5397,7 +5490,7 @@ class PrefixElementImpl extends _ExistingElementImpl implements PrefixElement {
   }
 
   @override
-  Scope get scope => _scope ??= PrefixScope(enclosingElement3, this);
+  Scope get scope => _scope ??= PrefixScope(enclosingElement, this);
 
   @override
   T? accept<T>(ElementVisitor<T> visitor) => visitor.visitPrefixElement(this);
@@ -5539,7 +5632,11 @@ class PropertyAccessorElementImpl_ImplicitGetter
   }
 
   @override
-  Element get enclosingElement3 => variable.enclosingElement3!;
+  Element get enclosingElement => variable.enclosingElement!;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   bool get hasImplicitReturnType => variable.hasImplicitType;
@@ -5553,8 +5650,8 @@ class PropertyAccessorElementImpl_ImplicitGetter
     if (!variable.isSynthetic) {
       return variable;
     }
-    assert(enclosingElement3 is EnumElementImpl);
-    return enclosingElement3;
+    assert(enclosingElement is EnumElementImpl);
+    return enclosingElement;
   }
 
   @override
@@ -5600,7 +5697,11 @@ class PropertyAccessorElementImpl_ImplicitSetter
   }
 
   @override
-  Element get enclosingElement3 => variable.enclosingElement3!;
+  Element get enclosingElement => variable.enclosingElement!;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  Element get enclosingElement3 => enclosingElement;
 
   @override
   bool get isSetter => true;
@@ -5698,10 +5799,10 @@ abstract class PropertyInducingElementImpl
   @override
   Element get nonSynthetic {
     if (isSynthetic) {
-      if (enclosingElement3 is EnumElementImpl) {
+      if (enclosingElement is EnumElementImpl) {
         // TODO(scheglov) remove 'index'?
         if (name == 'index' || name == 'values') {
-          return enclosingElement3;
+          return enclosingElement;
         }
       }
       return (getter ?? setter)!;
@@ -5842,16 +5943,16 @@ class SuperFormalParameterElementImpl extends ParameterElementImpl
 
   @override
   ParameterElement? get superConstructorParameter {
-    final enclosingElement3 = this.enclosingElement3;
-    if (enclosingElement3 is ConstructorElementImpl) {
-      var superConstructor = enclosingElement3.superConstructor;
+    final enclosingElement = this.enclosingElement;
+    if (enclosingElement is ConstructorElementImpl) {
+      var superConstructor = enclosingElement.superConstructor;
       if (superConstructor != null) {
         var superParameters = superConstructor.parameters;
         if (isNamed) {
           return superParameters
               .firstWhereOrNull((e) => e.isNamed && e.name == name);
         } else {
-          var index = indexIn(enclosingElement3);
+          var index = indexIn(enclosingElement);
           var positionalSuperParameters =
               superParameters.where((e) => e.isPositional).toList();
           if (index >= 0 && index < positionalSuperParameters.length) {
@@ -5953,8 +6054,12 @@ class TypeAliasElementImpl extends _ExistingElementImpl
   String get displayName => name;
 
   @override
-  CompilationUnitElement get enclosingElement3 =>
-      super.enclosingElement3 as CompilationUnitElement;
+  CompilationUnitElement get enclosingElement =>
+      super.enclosingElement as CompilationUnitElement;
+
+  @Deprecated('Use enclosingElement instead')
+  @override
+  CompilationUnitElement get enclosingElement3 => enclosingElement;
 
   /// Returns whether this alias is a "proper rename" of [aliasedClass], as
   /// defined in the constructor-tearoffs specification.
@@ -5963,7 +6068,7 @@ class TypeAliasElementImpl extends _ExistingElementImpl
     if (aliasedType_ is! InterfaceType) {
       return false;
     }
-    var aliasedClass = aliasedType_.element2;
+    var aliasedClass = aliasedType_.element;
     var typeArguments = aliasedType_.typeArguments;
     var typeParameterCount = typeParameters.length;
     if (typeParameterCount != aliasedClass.typeParameters.length) {
@@ -5979,7 +6084,7 @@ class TypeAliasElementImpl extends _ExistingElementImpl
       }
       final typeArgument = typeArguments[i];
       if (typeArgument is TypeParameterType &&
-          typeParameters[i] != typeArgument.element2) {
+          typeParameters[i] != typeArgument.element) {
         return false;
       }
     }
@@ -6089,7 +6194,7 @@ class TypeAliasElementImpl extends _ExistingElementImpl
       );
     } else if (type is InterfaceType) {
       return InterfaceTypeImpl(
-        element2: type.element2,
+        element: type.element,
         typeArguments: type.typeArguments,
         nullabilitySuffix: resultNullability,
         alias: InstantiatedTypeAliasElementImpl(
@@ -6109,7 +6214,7 @@ class TypeAliasElementImpl extends _ExistingElementImpl
       );
     } else if (type is TypeParameterType) {
       return TypeParameterTypeImpl(
-        element2: type.element2,
+        element: type.element,
         nullabilitySuffix: resultNullability,
         alias: InstantiatedTypeAliasElementImpl(
           element: this,
@@ -6206,7 +6311,7 @@ class TypeParameterElementImpl extends ElementImpl
       return true;
     }
     if (other is TypeParameterElement) {
-      if (other.enclosingElement3 == null || enclosingElement3 == null) {
+      if (other.enclosingElement == null || enclosingElement == null) {
         return identical(other, this);
       }
       return other.location == location;
@@ -6228,7 +6333,7 @@ class TypeParameterElementImpl extends ElementImpl
     required NullabilitySuffix nullabilitySuffix,
   }) {
     return TypeParameterTypeImpl(
-      element2: this,
+      element: this,
       nullabilitySuffix: nullabilitySuffix,
     );
   }
@@ -6419,6 +6524,14 @@ abstract class VariableElementImpl extends ElementImpl
   DartObject? computeConstantValue() => null;
 }
 
+class VariablePatternElementImpl extends LocalVariableElementImpl
+    implements VariablePatternElement {
+  @override
+  final List<VariablePatternElementImpl> aliases = [];
+
+  VariablePatternElementImpl(super.name, super.offset);
+}
+
 abstract class _ExistingElementImpl extends ElementImpl with _HasLibraryMixin {
   _ExistingElementImpl(super.name, super.offset, {super.reference});
 }
@@ -6431,7 +6544,7 @@ mixin _HasLibraryMixin on ElementImpl {
   Source get librarySource => library.source;
 
   @override
-  Source get source => enclosingElement3!.source!;
+  Source get source => enclosingElement!.source!;
 }
 
 /// Instances of [List]s that are used as "not yet computed" values, they

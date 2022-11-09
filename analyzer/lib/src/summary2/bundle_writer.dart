@@ -103,13 +103,13 @@ class BundleWriter {
     _writeFeatureSet(libraryElement.featureSet);
     _writeLanguageVersion(libraryElement.languageVersion);
     _writeLibraryOrAugmentationElement(libraryElement);
-    for (final partElement in libraryElement.parts2) {
+    for (final partElement in libraryElement.parts) {
       _resolutionSink._writeAnnotationList(partElement.metadata);
     }
     _resolutionSink.writeElement(libraryElement.entryPoint);
     LibraryElementFlags.write(_sink, libraryElement);
     _writeUnitElement(libraryElement.definingCompilationUnit);
-    _writeList(libraryElement.parts2, _writePartElement);
+    _writeList(libraryElement.parts, _writePartElement);
 
     _writeExportedReferences(libraryElement.exportedReferences);
 
@@ -546,10 +546,10 @@ class BundleWriter {
     _sink._writeOptionalStringReference(unitElement.uri);
     _sink.writeBool(unitElement.isSynthetic);
     _writeList(unitElement.classes, _writeClassElement);
-    _writeList(unitElement.enums2, _writeEnumElement);
+    _writeList(unitElement.enums, _writeEnumElement);
     _writeList(unitElement.extensions, _writeExtensionElement);
     _writeList(unitElement.functions, _writeFunctionElement);
-    _writeList(unitElement.mixins2, _writeMixinElement);
+    _writeList(unitElement.mixins, _writeMixinElement);
     _writeList(unitElement.typeAliases, _writeTypeAliasElement);
 
     _writeList(
@@ -659,11 +659,11 @@ class ResolutionSink extends _SummaryDataWriter {
           writeByte(Tag.InterfaceType_noTypeArguments_star);
         }
         // TODO(scheglov) Write raw
-        writeElement(type.element2);
+        writeElement(type.element);
       } else {
         writeByte(Tag.InterfaceType);
         // TODO(scheglov) Write raw
-        writeElement(type.element2);
+        writeElement(type.element);
         writeUInt30(typeArguments.length);
         for (var i = 0; i < typeArguments.length; ++i) {
           writeType(typeArguments[i]);
@@ -680,7 +680,7 @@ class ResolutionSink extends _SummaryDataWriter {
       _writeTypeAliasElementArguments(type);
     } else if (type is TypeParameterType) {
       writeByte(Tag.TypeParameterType);
-      writeElement(type.element2);
+      writeElement(type.element);
       _writeNullabilitySuffix(type.nullabilitySuffix);
       _writeTypeAliasElementArguments(type);
     } else if (type is VoidType) {
@@ -866,7 +866,7 @@ class ResolutionSink extends _SummaryDataWriter {
       return const [];
     }
 
-    var enclosing = declaration.enclosingElement3;
+    var enclosing = declaration.enclosingElement;
     if (enclosing is TypeParameterizedElement) {
       if (enclosing is! InterfaceElement && enclosing is! ExtensionElement) {
         return const <DartType>[];

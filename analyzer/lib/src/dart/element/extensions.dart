@@ -22,11 +22,11 @@ extension ElementAnnotationExtensions on ElementAnnotation {
       if (element.isGetter) {
         var type = element.returnType;
         if (type is InterfaceType) {
-          interfaceElement = type.element2;
+          interfaceElement = type.element;
         }
       }
     } else if (element is ConstructorElement) {
-      interfaceElement = element.enclosingElement3;
+      interfaceElement = element.enclosingElement;
     }
     if (interfaceElement == null) {
       return const <TargetKind>{};
@@ -42,7 +42,7 @@ extension ElementAnnotationExtensions on ElementAnnotation {
           // may have been compiled with a different version of pkg:meta.
           var index = kindObject.getField('index')!.toIntValue()!;
           var targetKindClass =
-              (kindObject.type as InterfaceType).element2 as EnumElementImpl;
+              (kindObject.type as InterfaceType).element as EnumElementImpl;
           // Instead, map constants to their TargetKind by comparing getter
           // names.
           var getter = targetKindClass.constants[index];
@@ -69,21 +69,21 @@ extension ElementExtension on Element {
       return true;
     }
 
-    var ancestor = enclosingElement3;
+    var ancestor = enclosingElement;
     if (ancestor is InterfaceElement) {
       if (ancestor.hasDoNotStore) {
         return true;
       }
-      ancestor = ancestor.enclosingElement3;
+      ancestor = ancestor.enclosingElement;
     } else if (ancestor is ExtensionElement) {
       if (ancestor.hasDoNotStore) {
         return true;
       }
-      ancestor = ancestor.enclosingElement3;
+      ancestor = ancestor.enclosingElement;
     }
 
     return ancestor is CompilationUnitElement &&
-        ancestor.enclosingElement3.hasDoNotStore;
+        ancestor.enclosingElement.hasDoNotStore;
   }
 
   /// Return `true` if this element is an instance member of a class or mixin.
@@ -95,7 +95,7 @@ extension ElementExtension on Element {
   /// [PropertyAccessorElement]s.
   bool get isInstanceMember {
     var this_ = this;
-    var enclosing = this_.enclosingElement3;
+    var enclosing = this_.enclosingElement;
     if (enclosing is InterfaceElement) {
       return this_ is MethodElement && !this_.isStatic ||
           this_ is PropertyAccessorElement && !this_.isStatic;
@@ -106,7 +106,7 @@ extension ElementExtension on Element {
 
 extension ExecutableElementExtension on ExecutableElement {
   bool get isEnumConstructor {
-    return this is ConstructorElement && enclosingElement3 is EnumElementImpl;
+    return this is ConstructorElement && enclosingElement is EnumElementImpl;
   }
 }
 
@@ -139,6 +139,13 @@ extension ParameterElementExtensions on ParameterElement {
 extension RecordTypeExtension on RecordType {
   /// A regular expression used to match positional field names.
   static final RegExp _positionalName = RegExp(r'^\$(([0-9])|([1-9][0-9]*))$');
+
+  List<RecordTypeField> get fields {
+    return [
+      ...positionalFields,
+      ...namedFields,
+    ];
+  }
 
   /// The [name] is either an actual name like `foo` in `({int foo})`, or
   /// the name of a positional field like `$0` in `(int, String)`.

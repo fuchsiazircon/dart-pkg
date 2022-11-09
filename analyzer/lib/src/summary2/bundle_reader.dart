@@ -201,7 +201,7 @@ abstract class ElementLinkedData<E extends ElementImpl> {
     ResolutionReader reader,
     ElementImpl element,
   ) {
-    var enclosing = element.enclosingElement3;
+    var enclosing = element.enclosingElement;
     if (enclosing is InterfaceElement) {
       reader._addTypeParameters(enclosing.typeParameters);
     } else if (enclosing is CompilationUnitElement) {
@@ -273,7 +273,7 @@ class EnumElementLinkedData extends ElementLinkedData<EnumElementImpl> {
   @override
   void _read(element, reader) {
     element.metadata = reader._readAnnotationList(
-      unitElement: element.enclosingElement3,
+      unitElement: element.enclosingElement,
     );
     _readTypeParameters(reader, element.typeParameters);
     element.supertype = reader._readOptionalInterfaceType();
@@ -297,7 +297,7 @@ class ExtensionElementLinkedData
   @override
   void _read(element, reader) {
     element.metadata = reader._readAnnotationList(
-      unitElement: element.enclosingElement3,
+      unitElement: element.enclosingElement,
     );
     _readTypeParameters(reader, element.typeParameters);
     element.extendedType = reader.readRequiredType();
@@ -402,7 +402,7 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
   @override
   void _read(element, reader) {
     _readLibraryOrAugmentation(element, reader);
-    for (final part in element.parts2) {
+    for (final part in element.parts) {
       part as PartElementImpl;
       part.metadata = reader._readAnnotationList(
         unitElement: unitElement,
@@ -516,7 +516,7 @@ class LibraryReader {
       unitContainerRef: _reference.getChild('@unit'),
     );
 
-    libraryElement.parts2 = _reader.readTypedList(() {
+    libraryElement.parts = _reader.readTypedList(() {
       return _readPartElement(
         libraryElement: libraryElement,
       );
@@ -802,7 +802,7 @@ class LibraryReader {
     Reference unitReference,
   ) {
     var count = _reader.readUInt30();
-    unitElement.enums2 = List.generate(count, (_) {
+    unitElement.enums = List.generate(count, (_) {
       return _readEnumElement(unitElement, unitReference);
     });
   }
@@ -1147,7 +1147,7 @@ class LibraryReader {
     Reference unitReference,
   ) {
     var length = _reader.readUInt30();
-    unitElement.mixins2 = List.generate(length, (index) {
+    unitElement.mixins = List.generate(length, (index) {
       return _readMixinElement(unitElement, unitReference);
     });
   }
@@ -1558,7 +1558,7 @@ class MixinElementLinkedData extends ElementLinkedData<MixinElementImpl> {
   @override
   void _read(element, reader) {
     element.metadata = reader._readAnnotationList(
-      unitElement: element.enclosingElement3,
+      unitElement: element.enclosingElement,
     );
     _readTypeParameters(reader, element.typeParameters);
     element.superclassConstraints = reader._readInterfaceTypeList();
@@ -1642,7 +1642,7 @@ class ResolutionReader {
       // TODO(scheglov) why to check for empty? If we have this flags.
       if (arguments.isNotEmpty) {
         var typeParameters =
-            (element.enclosingElement3 as TypeParameterizedElement)
+            (element.enclosingElement as TypeParameterizedElement)
                 .typeParameters;
         var substitution = Substitution.fromPairs(typeParameters, arguments);
         element =
@@ -1701,7 +1701,7 @@ class ResolutionReader {
       var typeArguments = _readTypeList();
       var nullability = _readNullability();
       var type = InterfaceTypeImpl(
-        element2: element,
+        element: element,
         typeArguments: typeArguments,
         nullabilitySuffix: nullability,
       );
@@ -1709,7 +1709,7 @@ class ResolutionReader {
     } else if (tag == Tag.InterfaceType_noTypeArguments_none) {
       var element = readElement() as InterfaceElement;
       var type = InterfaceTypeImpl(
-        element2: element,
+        element: element,
         typeArguments: const <DartType>[],
         nullabilitySuffix: NullabilitySuffix.none,
       );
@@ -1717,7 +1717,7 @@ class ResolutionReader {
     } else if (tag == Tag.InterfaceType_noTypeArguments_question) {
       var element = readElement() as InterfaceElement;
       var type = InterfaceTypeImpl(
-        element2: element,
+        element: element,
         typeArguments: const <DartType>[],
         nullabilitySuffix: NullabilitySuffix.question,
       );
@@ -1725,7 +1725,7 @@ class ResolutionReader {
     } else if (tag == Tag.InterfaceType_noTypeArguments_star) {
       var element = readElement() as InterfaceElement;
       var type = InterfaceTypeImpl(
-        element2: element,
+        element: element,
         typeArguments: const <DartType>[],
         nullabilitySuffix: NullabilitySuffix.star,
       );
@@ -1741,7 +1741,7 @@ class ResolutionReader {
       var element = readElement() as TypeParameterElement;
       var nullability = _readNullability();
       var type = TypeParameterTypeImpl(
-        element2: element,
+        element: element,
         nullabilitySuffix: nullability,
       );
       return _readAliasElementArguments(type);
@@ -1824,7 +1824,7 @@ class ResolutionReader {
         );
       } else if (type is InterfaceType) {
         return InterfaceTypeImpl(
-          element2: type.element2,
+          element: type.element,
           typeArguments: type.typeArguments,
           nullabilitySuffix: type.nullabilitySuffix,
           alias: InstantiatedTypeAliasElementImpl(
@@ -1844,7 +1844,7 @@ class ResolutionReader {
         );
       } else if (type is TypeParameterType) {
         return TypeParameterTypeImpl(
-          element2: type.element2,
+          element: type.element,
           nullabilitySuffix: type.nullabilitySuffix,
           alias: InstantiatedTypeAliasElementImpl(
             element: aliasElement,

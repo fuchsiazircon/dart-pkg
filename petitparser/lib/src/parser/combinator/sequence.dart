@@ -1,7 +1,17 @@
 import '../../context/context.dart';
 import '../../context/result.dart';
 import '../../core/parser.dart';
+import '../utils/sequential.dart';
 import 'list.dart';
+
+export 'generated/sequence_2.dart';
+export 'generated/sequence_3.dart';
+export 'generated/sequence_4.dart';
+export 'generated/sequence_5.dart';
+export 'generated/sequence_6.dart';
+export 'generated/sequence_7.dart';
+export 'generated/sequence_8.dart';
+export 'generated/sequence_9.dart';
 
 extension SequenceParserExtension on Parser {
   /// Returns a parser that accepts the receiver followed by [other]. The
@@ -28,8 +38,9 @@ extension SequenceIterableExtension<T> on Iterable<Parser<T>> {
 }
 
 /// A parser that parses a sequence of parsers.
-class SequenceParser<T> extends ListParser<T, List<T>> {
-  SequenceParser(Iterable<Parser<T>> children) : super(children);
+class SequenceParser<T> extends ListParser<T, List<T>>
+    implements SequentialParser {
+  SequenceParser(super.children);
 
   @override
   Result<List<T>> parseOn(Context context) {

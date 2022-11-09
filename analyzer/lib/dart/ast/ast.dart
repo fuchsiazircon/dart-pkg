@@ -697,6 +697,10 @@ abstract class AugmentationImportDirective implements UriBasedDirective {
   Token get augmentKeyword;
 
   @override
+  AugmentationImportElement? get element;
+
+  @Deprecated('Use element instead')
+  @override
   AugmentationImportElement? get element2;
 
   /// The token representing the 'import' keyword.
@@ -920,6 +924,11 @@ abstract class CatchClause implements AstNode {
 
   /// Return the parameter whose value will be the exception that was thrown, or
   /// `null` if there is no 'catch' keyword.
+  CatchClauseParameter? get exceptionParameter;
+
+  /// Return the parameter whose value will be the exception that was thrown, or
+  /// `null` if there is no 'catch' keyword.
+  @Deprecated('Use exceptionParameter instead')
   CatchClauseParameter? get exceptionParameter2;
 
   /// Return the type of exceptions caught by this catch clause, or `null` if
@@ -938,6 +947,11 @@ abstract class CatchClause implements AstNode {
 
   /// Return the parameter whose value will be the stack trace associated with
   /// the exception, or `null` if there is no stack trace parameter.
+  CatchClauseParameter? get stackTraceParameter;
+
+  /// Return the parameter whose value will be the stack trace associated with
+  /// the exception, or `null` if there is no stack trace parameter.
+  @Deprecated('Use stackTraceParameter instead')
   CatchClauseParameter? get stackTraceParameter2;
 }
 
@@ -1754,6 +1768,11 @@ abstract class DefaultFormalParameter implements FormalParameter {
 abstract class Directive implements AnnotatedNode {
   /// Return the element associated with this directive, or `null` if the AST
   /// structure has not been resolved.
+  Element? get element;
+
+  /// Return the element associated with this directive, or `null` if the AST
+  /// structure has not been resolved.
+  @Deprecated('Use element instead')
   Element? get element2;
 }
 
@@ -1938,6 +1957,12 @@ abstract class EnumDeclaration implements NamedCompilationUnitMember {
 abstract class ExportDirective implements NamespaceDirective {
   /// Return the element associated with this directive, or `null` if the AST
   /// structure has not been resolved.
+  @override
+  LibraryExportElement? get element;
+
+  /// Return the element associated with this directive, or `null` if the AST
+  /// structure has not been resolved.
+  @Deprecated('Use element instead')
   @override
   LibraryExportElement? get element2;
 
@@ -2173,12 +2198,8 @@ abstract class ExtractorPattern implements DartPattern {
   /// Return the right parenthesis.
   Token get rightParenthesis;
 
-  /// Return the type arguments associated with this pattern, or `null` if no
-  /// type arguments were declared.
-  TypeArgumentList? get typeArguments;
-
   /// The name of the type of object from which values will be extracted.
-  Identifier get typeName;
+  NamedType get type;
 }
 
 /// The declaration of one or more fields of the same type.
@@ -3090,6 +3111,12 @@ abstract class ImportDirective implements NamespaceDirective {
   /// Return the element associated with this directive, or `null` if the AST
   /// structure has not been resolved.
   @override
+  LibraryImportElement? get element;
+
+  /// Return the element associated with this directive, or `null` if the AST
+  /// structure has not been resolved.
+  @Deprecated('Use element instead')
+  @override
   LibraryImportElement? get element2;
 
   /// The token representing the 'import' keyword.
@@ -3437,6 +3464,10 @@ abstract class ListLiteral implements TypedLiteral {
 /// Clients may not extend, implement or mix-in this class.
 @experimental
 abstract class ListPattern implements DartPattern {
+  /// The required type, specified by [typeArguments] or inferred from the
+  /// matched value type; or `null` if the node is not resolved yet.
+  DartType? requiredType;
+
   /// Return the elements in this pattern.
   NodeList<DartPattern> get elements;
 
@@ -4023,6 +4054,10 @@ abstract class ParenthesizedPattern implements DartPattern {
 /// Clients may not extend, implement or mix-in this class.
 abstract class PartDirective implements UriBasedDirective {
   @override
+  PartElement? get element;
+
+  @Deprecated('Use element instead')
+  @override
   PartElement? get element2;
 
   /// Return the token representing the 'part' keyword.
@@ -4302,6 +4337,10 @@ abstract class RecordPattern implements DartPattern {
 /// Clients may not extend, implement or mix-in this class.
 @experimental
 abstract class RecordPatternField implements AstNode {
+  /// The element referenced explicitly by [fieldName], or implicitly by the
+  /// variable pattern inside [pattern].
+  Element? get fieldElement;
+
   /// The name of the field, or `null` if the field is a positional field.
   RecordPatternFieldName? get fieldName;
 
@@ -4436,6 +4475,9 @@ abstract class RedirectingConstructorInvocation
 /// Clients may not extend, implement or mix-in this class.
 @experimental
 abstract class RelationalPattern implements DartPattern {
+  /// The element of the [operator] for the matched type.
+  MethodElement? get element;
+
   /// Return the expression used to compute the operand.
   Expression get operand;
 
@@ -5420,7 +5462,7 @@ abstract class VariablePattern implements DartPattern {
   /// Return the element associated with this declaration, or `null` if either
   /// the variable name is `_` (in which case no variable is defined) or the AST
   /// structure has not been resolved.
-  VariableElement? get declaredElement;
+  VariablePatternElement? get declaredElement;
 
   /// The 'var' or 'final' keyword used when there is no [type], or `null` if a
   /// type is given.

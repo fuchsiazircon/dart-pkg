@@ -27,13 +27,13 @@
       "rootUri": "./args/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.18",
       "name": "async",
       "packageUri": "lib/",
       "rootUri": "./async/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "boolean_selector",
       "packageUri": "lib/",
       "rootUri": "./boolean_selector/"
@@ -333,7 +333,7 @@
       "rootUri": "./markdown/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "matcher",
       "packageUri": "lib/",
       "rootUri": "./matcher/"
@@ -423,7 +423,7 @@
       "rootUri": "./pedantic/"
     },
     {
-      "languageVersion": "2.16",
+      "languageVersion": "2.18",
       "name": "petitparser",
       "packageUri": "lib/",
       "rootUri": "./petitparser/"
@@ -597,7 +597,7 @@
       "rootUri": "./test_api/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.18",
       "name": "test_core",
       "packageUri": "lib/",
       "rootUri": "./test_core/"
@@ -663,7 +663,7 @@
       "rootUri": "./web_socket_channel/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.14",
       "name": "webdriver",
       "packageUri": "lib/",
       "rootUri": "./webdriver/"
@@ -699,7 +699,7 @@
       "rootUri": "./webview_flutter_wkwebview/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.18",
       "name": "xml",
       "packageUri": "lib/",
       "rootUri": "./xml/"

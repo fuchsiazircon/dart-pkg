@@ -1,4 +1,6 @@
+import '../exceptions/type_exception.dart';
 import '../nodes/document_fragment.dart';
+import '../nodes/node.dart';
 import 'has_children.dart';
 import 'has_parent.dart';
 import 'has_writer.dart';
@@ -15,7 +17,11 @@ mixin XmlHasXml implements XmlChildrenBase, XmlParentBase, XmlHasWriter {
   String get innerXml => children.map((node) => node.toXmlString()).join();
 
   /// Replaces the markup representing the child nodes of this node.
-  set innerXml(String value) => children
-    ..clear()
-    ..add(XmlDocumentFragment.parse(value));
+  set innerXml(String value) {
+    XmlNodeTypeException.checkHasChildren(this as XmlNode);
+    children.clear();
+    if (value.isNotEmpty) {
+      children.add(XmlDocumentFragment.parse(value));
+    }
+  }
 }

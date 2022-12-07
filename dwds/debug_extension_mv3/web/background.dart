@@ -8,12 +8,27 @@ library background;
 import 'package:js/js.dart';
 
 import 'chrome_api.dart';
-import 'web_api.dart';
+import 'messaging.dart';
 
 void main() {
-  console.log('Running Dart Debug Extension.');
-  // Detect clicks on the Dart Debug Extension icon.
-  chrome.action.onClicked.addListener(allowInterop((_) {
-    console.log('Detected click on the Dart Debug Extension icon.');
-  }));
+  _registerListeners();
+}
+
+void _registerListeners() {
+  chrome.runtime.onMessage.addListener(allowInterop(_handleRuntimeMessages));
+}
+
+void _handleRuntimeMessages(
+    dynamic jsRequest, MessageSender sender, Function sendResponse) async {
+  if (jsRequest is! String) return;
+
+  interceptMessage(
+      message: jsRequest,
+      expectedSender: Script.detector,
+      expectedRecipient: Script.background,
+      expectedType: MessageType.dartAppReady,
+      messageHandler: (_) {
+        // Update the icon to show that a Dart app has been detected:
+        chrome.action.setIcon(IconInfo(path: 'dart.png'), /*callback*/ null);
+      });
 }

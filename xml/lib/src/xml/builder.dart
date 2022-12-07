@@ -208,11 +208,26 @@ class XmlBuilder {
   ///        builder.attribute('lang', 'en');
   ///     });
   ///
-  void attribute(String name, Object value,
+  void attribute(String name, Object? value,
       {String? namespace, XmlAttributeType? attributeType}) {
-    final attribute = XmlAttribute(_buildName(name, namespace),
-        value.toString(), attributeType ?? XmlAttributeType.DOUBLE_QUOTE);
-    _stack.last.attributes.add(attribute);
+    final attributes = _stack.last.attributes;
+    final attributeName = _buildName(name, namespace);
+    final attributeIndex = attributes.indexWhere((attribute) =>
+        attribute.localName == attributeName.local &&
+        attribute.namespacePrefix == attributeName.prefix);
+    if (attributeIndex < 0) {
+      if (value != null) {
+        final attribute = XmlAttribute(_buildName(name, namespace),
+            value.toString(), attributeType ?? XmlAttributeType.DOUBLE_QUOTE);
+        attributes.add(attribute);
+      }
+    } else {
+      if (value != null) {
+        attributes[attributeIndex].value = value.toString();
+      } else {
+        attributes.removeAt(attributeIndex);
+      }
+    }
   }
 
   /// Adds a raw XML string. The string will be parsed as [XmlDocumentFragment]
@@ -288,9 +303,9 @@ class XmlBuilder {
   // Internal method to build a name.
   XmlName _buildName(String name, String? uri) {
     if (uri != null && uri.isNotEmpty) {
-      final meta = _lookup(uri);
-      meta.used = true;
-      return XmlName(name, meta.prefix);
+      final namespaceData = _lookup(uri);
+      namespaceData.used = true;
+      return XmlName(name, namespaceData.prefix);
     } else {
       return XmlName.fromString(name);
     }

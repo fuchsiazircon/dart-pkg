@@ -19,7 +19,10 @@ import 'package:dwds/data/register_event.dart';
 import 'package:dwds/data/run_request.dart';
 import 'package:dwds/data/serializers.dart';
 import 'package:dwds/src/sockets.dart';
-import 'package:dwds/src/utilities/batched_stream.dart';
+// NOTE(annagrin): using 'package:dwds/src/utilities/batched_stream.dart'
+// makes dart2js skip creating background.js, so we use a copy instead.
+// import 'package:dwds/src/utilities/batched_stream.dart';
+import 'package:dwds/src/web_utilities/batched_stream.dart';
 import 'package:js/js.dart';
 import 'package:sse/client/sse_client.dart';
 import 'package:uuid/uuid.dart';
@@ -120,7 +123,6 @@ Future<void>? main() {
         if (!event.success) {
           final alert = 'DevTools failed to open with:\n${event.error}';
           if (event.promptExtension && window.confirm(alert)) {
-            // ignore: unsafe_html
             window.open('https://goo.gle/dart-debug-extension', '_blank');
           } else {
             window.alert(alert);

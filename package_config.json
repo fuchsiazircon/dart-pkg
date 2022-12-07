@@ -465,7 +465,7 @@
       "rootUri": "./provider/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "pub_semver",
       "packageUri": "lib/",
       "rootUri": "./pub_semver/"
@@ -513,7 +513,7 @@
       "rootUri": "./shelf_static/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.17",
       "name": "shelf_web_socket",
       "packageUri": "lib/",
       "rootUri": "./shelf_web_socket/"
@@ -561,7 +561,7 @@
       "rootUri": "./stream_channel/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "string_scanner",
       "packageUri": "lib/",
       "rootUri": "./string_scanner/"

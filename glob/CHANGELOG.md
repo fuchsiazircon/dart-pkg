@@ -1,3 +1,7 @@
+## 2.1.1
+
+* Updated the dependency on `package:file` to require at least `6.1.3`.
+
 ## 2.1.0
 
 * Return empty results instead of throwing when trying to list a path that does
@@ -28,6 +32,10 @@ require a `FileSystem` object from `package:file`.
 There is a new convenience import, `package:glob/list_local_fs.dart` which
 provides the old methods as extensions, and automatically passes a
 `LocalFileSystem`.
+
+## 1.2.1
+
+* Add an empty list_local_fs.dart to ease upgrade from 1x to 2x
 
 ## 1.2.0
 

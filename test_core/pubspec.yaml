@@ -1,5 +1,5 @@
 name: test_core
-version: 0.4.19
+version: 0.4.20
 description: A basic library for writing tests and running them on the VM.
 repository: https://github.com/dart-lang/test/tree/master/pkgs/test_core
 
@@ -30,11 +30,11 @@ dependencies:
   # matcher is tightly constrained by test_api
   matcher: any
   # Use an exact version until the test_api package is stable.
-  test_api: 0.4.15
+  test_api: 0.4.16
 
 dev_dependencies:
   lints: '>=1.0.0 <3.0.0'
 
-# dependency_overrides:
-#   test_api:
-#     path: ../test_api
+dependency_overrides:
+  test_api:
+    path: ../test_api

@@ -70,12 +70,6 @@
     },
     {
       "languageVersion": "2.12",
-      "name": "charcode",
-      "packageUri": "lib/",
-      "rootUri": "./charcode/"
-    },
-    {
-      "languageVersion": "2.7",
       "name": "checked_yaml",
       "packageUri": "lib/",
       "rootUri": "./checked_yaml/"
@@ -165,7 +159,7 @@
       "rootUri": "./dwds/"
     },
     {
-      "languageVersion": "2.0",
+      "languageVersion": "2.12",
       "name": "edit_distance",
       "packageUri": "lib/",
       "rootUri": "./edit_distance/"
@@ -177,7 +171,7 @@
       "rootUri": "./fake_async/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "ffi",
       "packageUri": "lib/",
       "rootUri": "./ffi/"
@@ -195,19 +189,13 @@
       "rootUri": "./fixnum/"
     },
     {
-      "languageVersion": "1.24",
-      "name": "flutter_flux",
-      "packageUri": "lib/",
-      "rootUri": "./flutter_flux/"
-    },
-    {
-      "languageVersion": "2.0",
+      "languageVersion": "2.12",
       "name": "flutter_image",
       "packageUri": "lib/",
       "rootUri": "./flutter_image/"
     },
     {
-      "languageVersion": "1.19",
+      "languageVersion": "2.12",
       "name": "flutter_staggered_grid_view",
       "packageUri": "lib/",
       "rootUri": "./flutter_staggered_grid_view/"
@@ -249,7 +237,7 @@
       "rootUri": "./html/"
     },
     {
-      "languageVersion": "2.1",
+      "languageVersion": "2.12",
       "name": "html_unescape",
       "packageUri": "lib/",
       "rootUri": "./html_unescape/"
@@ -303,7 +291,7 @@
       "rootUri": "./js/"
     },
     {
-      "languageVersion": "2.7",
+      "languageVersion": "2.17",
       "name": "json_annotation",
       "packageUri": "lib/",
       "rootUri": "./json_annotation/"
@@ -315,7 +303,7 @@
       "rootUri": "./json_rpc_2/"
     },
     {
-      "languageVersion": "1.0",
+      "languageVersion": "2.12",
       "name": "lists",
       "packageUri": "lib/",
       "rootUri": "./lists/"
@@ -327,7 +315,7 @@
       "rootUri": "./logging/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "markdown",
       "packageUri": "lib/",
       "rootUri": "./markdown/"
@@ -436,12 +424,6 @@
     },
     {
       "languageVersion": "2.12",
-      "name": "plugin_platform_interface",
-      "packageUri": "lib/",
-      "rootUri": "./plugin_platform_interface/"
-    },
-    {
-      "languageVersion": "2.12",
       "name": "pool",
       "packageUri": "lib/",
       "rootUri": "./pool/"
@@ -459,7 +441,7 @@
       "rootUri": "./protobuf/"
     },
     {
-      "languageVersion": "2.7",
+      "languageVersion": "2.12",
       "name": "provider",
       "packageUri": "lib/",
       "rootUri": "./provider/"
@@ -471,7 +453,7 @@
       "rootUri": "./pub_semver/"
     },
     {
-      "languageVersion": "2.7",
+      "languageVersion": "2.14",
       "name": "pubspec_parse",
       "packageUri": "lib/",
       "rootUri": "./pubspec_parse/"
@@ -567,7 +549,7 @@
       "rootUri": "./string_scanner/"
     },
     {
-      "languageVersion": "2.2",
+      "languageVersion": "2.12",
       "name": "strings",
       "packageUri": "lib/",
       "rootUri": "./strings/"
@@ -615,7 +597,7 @@
       "rootUri": "./typed_data/"
     },
     {
-      "languageVersion": "2.2",
+      "languageVersion": "2.12",
       "name": "unicode",
       "packageUri": "lib/",
       "rootUri": "./unicode/"
@@ -673,30 +655,6 @@
       "name": "webkit_inspection_protocol",
       "packageUri": "lib/",
       "rootUri": "./webkit_inspection_protocol/"
-    },
-    {
-      "languageVersion": "2.14",
-      "name": "webview_flutter",
-      "packageUri": "lib/",
-      "rootUri": "./webview_flutter/"
-    },
-    {
-      "languageVersion": "2.14",
-      "name": "webview_flutter_android",
-      "packageUri": "lib/",
-      "rootUri": "./webview_flutter_android/"
-    },
-    {
-      "languageVersion": "2.12",
-      "name": "webview_flutter_platform_interface",
-      "packageUri": "lib/",
-      "rootUri": "./webview_flutter_platform_interface/"
-    },
-    {
-      "languageVersion": "2.17",
-      "name": "webview_flutter_wkwebview",
-      "packageUri": "lib/",
-      "rootUri": "./webview_flutter_wkwebview/"
     },
     {
       "languageVersion": "2.18",

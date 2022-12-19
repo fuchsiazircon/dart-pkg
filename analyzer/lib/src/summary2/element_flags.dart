@@ -10,13 +10,15 @@ class ClassElementFlags {
   static const int _isAbstract = 1 << 0;
   static const int _isMacro = 1 << 1;
   static const int _isMixinApplication = 1 << 2;
-  static const int _isSimplyBounded = 1 << 3;
+  static const int _isSealed = 1 << 3;
+  static const int _isSimplyBounded = 1 << 4;
 
   static void read(SummaryDataReader reader, ClassElementImpl element) {
     var byte = reader.readByte();
     element.isAbstract = (byte & _isAbstract) != 0;
     element.isMacro = (byte & _isMacro) != 0;
     element.isMixinApplication = (byte & _isMixinApplication) != 0;
+    element.isSealed = (byte & _isSealed) != 0;
     element.isSimplyBounded = (byte & _isSimplyBounded) != 0;
   }
 
@@ -25,6 +27,7 @@ class ClassElementFlags {
     result |= element.isAbstract ? _isAbstract : 0;
     result |= element.isMacro ? _isMacro : 0;
     result |= element.isMixinApplication ? _isMixinApplication : 0;
+    result |= element.isSealed ? _isSealed : 0;
     result |= element.isSimplyBounded ? _isSimplyBounded : 0;
     sink.writeByte(result);
   }
@@ -83,9 +86,10 @@ class FieldElementFlags {
   static const int _isExternal = 1 << 7;
   static const int _isFinal = 1 << 8;
   static const int _isLate = 1 << 9;
-  static const int _isStatic = 1 << 10;
-  static const int _isSynthetic = 1 << 11;
-  static const int _isTempAugmentation = 1 << 12;
+  static const int _isPromotable = 1 << 10;
+  static const int _isStatic = 1 << 11;
+  static const int _isSynthetic = 1 << 12;
+  static const int _isTempAugmentation = 1 << 13;
 
   static void read(SummaryDataReader reader, FieldElementImpl element) {
     var byte = reader.readUInt30();
@@ -99,6 +103,7 @@ class FieldElementFlags {
     element.isExternal = (byte & _isExternal) != 0;
     element.isFinal = (byte & _isFinal) != 0;
     element.isLate = (byte & _isLate) != 0;
+    element.isPromotable = (byte & _isPromotable) != 0;
     element.isStatic = (byte & _isStatic) != 0;
     element.isSynthetic = (byte & _isSynthetic) != 0;
     element.isTempAugmentation = (byte & _isTempAugmentation) != 0;
@@ -116,6 +121,7 @@ class FieldElementFlags {
     result |= element.isExternal ? _isExternal : 0;
     result |= element.isFinal ? _isFinal : 0;
     result |= element.isLate ? _isLate : 0;
+    result |= element.isPromotable ? _isPromotable : 0;
     result |= element.isStatic ? _isStatic : 0;
     result |= element.isSynthetic ? _isSynthetic : 0;
     result |= element.isTempAugmentation ? _isTempAugmentation : 0;
@@ -220,15 +226,18 @@ class MethodElementFlags {
 }
 
 class MixinElementFlags {
-  static const int _isSimplyBounded = 1 << 0;
+  static const int _isSealed = 1 << 0;
+  static const int _isSimplyBounded = 1 << 1;
 
   static void read(SummaryDataReader reader, MixinElementImpl element) {
     var byte = reader.readByte();
+    element.isSealed = (byte & _isSealed) != 0;
     element.isSimplyBounded = (byte & _isSimplyBounded) != 0;
   }
 
   static void write(BufferedSink sink, MixinElementImpl element) {
     var result = 0;
+    result |= element.isSealed ? _isSealed : 0;
     result |= element.isSimplyBounded ? _isSimplyBounded : 0;
     sink.writeByte(result);
   }

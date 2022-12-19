@@ -1,5 +1,17 @@
-import 'block_parser.dart';
-import 'inline_parser.dart';
+import 'package:markdown/src/block_syntaxes/ordered_list_with_checkbox_syntax.dart';
+import 'package:markdown/src/block_syntaxes/unordered_list_with_checkbox_syntax.dart';
+
+import 'block_syntaxes/block_syntax.dart';
+import 'block_syntaxes/fenced_code_block_syntax.dart';
+import 'block_syntaxes/header_with_id_syntax.dart';
+import 'block_syntaxes/setext_header_with_id_syntax.dart';
+import 'block_syntaxes/table_syntax.dart';
+import 'inline_syntaxes/autolink_extension_syntax.dart';
+import 'inline_syntaxes/color_swatch_syntax.dart';
+import 'inline_syntaxes/emoji_syntax.dart';
+import 'inline_syntaxes/inline_html_syntax.dart';
+import 'inline_syntaxes/inline_syntax.dart';
+import 'inline_syntaxes/strikethrough_syntax.dart';
 
 /// ExtensionSets provide a simple grouping mechanism for common Markdown
 /// flavors.
@@ -48,6 +60,8 @@ class ExtensionSet {
         const HeaderWithIdSyntax(),
         const SetextHeaderWithIdSyntax(),
         const TableSyntax(),
+        const UnorderedListWithCheckboxSyntax(),
+        const OrderedListWithCheckboxSyntax(),
       ],
     ),
     List<InlineSyntax>.unmodifiable(
@@ -55,20 +69,21 @@ class ExtensionSet {
         InlineHtmlSyntax(),
         StrikethroughSyntax(),
         EmojiSyntax(),
+        ColorSwatchSyntax(),
         AutolinkExtensionSyntax()
       ],
     ),
   );
 
-  /// The [gitHubFlavored] extension set is close to compliance with the [GitHub
-  /// flavored Markdown spec].
-  ///
-  /// [GitHub flavored Markdown]: https://github.github.com/gfm/
+  /// The [gitHubFlavored] extension set is close to compliance with the
+  /// [GitHub flavored Markdown spec](https://github.github.com/gfm/).
   static final ExtensionSet gitHubFlavored = ExtensionSet(
     List<BlockSyntax>.unmodifiable(
       <BlockSyntax>[
         const FencedCodeBlockSyntax(),
         const TableSyntax(),
+        const UnorderedListWithCheckboxSyntax(),
+        const OrderedListWithCheckboxSyntax(),
       ],
     ),
     List<InlineSyntax>.unmodifiable(

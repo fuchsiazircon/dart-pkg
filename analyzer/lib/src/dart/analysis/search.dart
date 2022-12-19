@@ -264,6 +264,24 @@ class Search {
     return elements;
   }
 
+  /// Return the prefixes used to reference the [element] in any of the
+  /// compilation units in the [library]. The returned set will include an empty
+  /// string if the element is referenced without a prefix.
+  Future<Set<String>> prefixesUsedInLibrary(
+      LibraryElementImpl library, Element element) async {
+    var prefixes = <String>{};
+    for (var unit in library.units) {
+      var index = await _driver.getIndex(unit.source.fullName);
+      if (index != null) {
+        _IndexRequest request = _IndexRequest(index);
+        int elementId = request.findElementId(element);
+        var prefixList = index.elementImportPrefixes[elementId].split(',');
+        prefixes.addAll(prefixList);
+      }
+    }
+    return prefixes;
+  }
+
   /// Returns references to the [element].
   Future<List<SearchResult>> references(
       Element? element, SearchedFiles searchedFiles) async {
@@ -315,16 +333,27 @@ class Search {
   /// [Search] object, so should be only searched by it to avoid duplicate
   /// results; and updated to take ownership if the file is not owned yet.
   Future<List<SearchResult>> subTypes(
-      InterfaceElement? type, SearchedFiles searchedFiles) async {
+      InterfaceElement? type, SearchedFiles searchedFiles,
+      {List<FileState>? filesToCheck}) async {
     if (type == null) {
       return const <SearchResult>[];
     }
     List<SearchResult> results = <SearchResult>[];
-    await _addResults(results, type, searchedFiles, const {
-      IndexRelationKind.IS_EXTENDED_BY: SearchResultKind.REFERENCE,
-      IndexRelationKind.IS_MIXED_IN_BY: SearchResultKind.REFERENCE,
-      IndexRelationKind.IS_IMPLEMENTED_BY: SearchResultKind.REFERENCE
-    });
+    await _addResults(
+      results,
+      type,
+      searchedFiles,
+      const {
+        IndexRelationKind.IS_EXTENDED_BY:
+            SearchResultKind.REFERENCE_IN_EXTENDS_CLAUSE,
+        IndexRelationKind.IS_MIXED_IN_BY:
+            SearchResultKind.REFERENCE_IN_WITH_CLAUSE,
+        IndexRelationKind.IS_IMPLEMENTED_BY:
+            SearchResultKind.REFERENCE_IN_IMPLEMENTS_CLAUSE,
+        IndexRelationKind.CONSTRAINS: SearchResultKind.REFERENCE_IN_ON_CLAUSE,
+      },
+      filesToCheck: filesToCheck,
+    );
     return results;
   }
 
@@ -430,7 +459,8 @@ class Search {
       List<SearchResult> results,
       Element element,
       SearchedFiles searchedFiles,
-      Map<IndexRelationKind, SearchResultKind> relationToResultKind) async {
+      Map<IndexRelationKind, SearchResultKind> relationToResultKind,
+      {List<FileState>? filesToCheck}) async {
     // Prepare the element name.
     String name = element.displayName;
     if (element is ConstructorElement) {
@@ -454,7 +484,15 @@ class Search {
         }
       }
     } else {
-      files = await _driver.getFilesReferencingName(name);
+      if (filesToCheck != null) {
+        for (FileState file in filesToCheck) {
+          if (file.referencedNames.contains(name)) {
+            files.add(file.path);
+          }
+        }
+      } else {
+        files = await _driver.getFilesReferencingName(name);
+      }
       if (searchedFiles.add(path, this) && !files.contains(path)) {
         files.add(path);
       }
@@ -718,8 +756,7 @@ class SearchedFiles {
 
   bool add(String path, Search search) {
     final fsState = search._driver.fsState;
-    final file = fsState.resourceProvider.getFile(path);
-    final fileState = fsState.getExisting(file);
+    final fileState = fsState.getExistingFromPath(path);
     if (fileState == null) {
       return false;
     }
@@ -803,6 +840,10 @@ enum SearchResultKind {
   INVOCATION_BY_ENUM_CONSTANT_WITHOUT_ARGUMENTS,
   REFERENCE,
   REFERENCE_BY_CONSTRUCTOR_TEAR_OFF,
+  REFERENCE_IN_EXTENDS_CLAUSE,
+  REFERENCE_IN_WITH_CLAUSE,
+  REFERENCE_IN_ON_CLAUSE,
+  REFERENCE_IN_IMPLEMENTS_CLAUSE,
 }
 
 /// A single subtype of a type.
@@ -1216,12 +1257,13 @@ class _IndexRequest {
           Element enclosingElement =
               _getEnclosingElement(enclosingUnitElement, offset);
           results.add(SearchResult._(
-              enclosingElement,
-              resultKind,
-              offset,
-              index.usedElementLengths[i],
-              true,
-              index.usedElementIsQualifiedFlags[i]));
+            enclosingElement,
+            resultKind,
+            offset,
+            index.usedElementLengths[i],
+            true,
+            index.usedElementIsQualifiedFlags[i],
+          ));
         }
       }
     }

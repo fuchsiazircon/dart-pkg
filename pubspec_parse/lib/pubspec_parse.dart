@@ -6,7 +6,9 @@ export 'src/dependency.dart'
     show
         Dependency,
         HostedDependency,
+        HostedDetails,
         GitDependency,
         SdkDependency,
         PathDependency;
 export 'src/pubspec.dart' show Pubspec;
+export 'src/screenshot.dart' show Screenshot;

@@ -36,7 +36,9 @@ typedef Dispose<T> = void Function(BuildContext context, T value);
 /// - [DeferredStartListening], a variant of this typedef for more advanced
 ///   listening.
 typedef StartListening<T> = VoidCallback Function(
-    InheritedContext<T> element, T value);
+  InheritedContext<T?> element,
+  T value,
+);
 
 /// A generic implementation of an [InheritedWidget].
 ///
@@ -55,16 +57,16 @@ class InheritedProvider<T> extends SingleChildStatelessWidget {
   /// The value will be disposed of when [InheritedProvider] is removed from
   /// the widget tree.
   InheritedProvider({
-    Key key,
-    Create<T> create,
-    T Function(BuildContext context, T value) update,
-    UpdateShouldNotify<T> updateShouldNotify,
-    void Function(T value) debugCheckInvalidValueType,
-    StartListening<T> startListening,
-    Dispose<T> dispose,
+    Key? key,
+    Create<T>? create,
+    T Function(BuildContext context, T? value)? update,
+    UpdateShouldNotify<T>? updateShouldNotify,
+    void Function(T value)? debugCheckInvalidValueType,
+    StartListening<T>? startListening,
+    Dispose<T>? dispose,
     this.builder,
-    bool lazy,
-    Widget child,
+    bool? lazy,
+    Widget? child,
   })  : _lazy = lazy,
         _delegate = _CreateInheritedProvider(
           create: create,
@@ -78,13 +80,13 @@ class InheritedProvider<T> extends SingleChildStatelessWidget {
 
   /// Expose to its descendants an existing value,
   InheritedProvider.value({
-    Key key,
-    @required T value,
-    UpdateShouldNotify<T> updateShouldNotify,
-    StartListening<T> startListening,
-    bool lazy,
+    Key? key,
+    required T value,
+    UpdateShouldNotify<T>? updateShouldNotify,
+    StartListening<T>? startListening,
+    bool? lazy,
     this.builder,
-    Widget child,
+    Widget? child,
   })  : _lazy = lazy,
         _delegate = _ValueInheritedProvider(
           value: value,
@@ -94,17 +96,17 @@ class InheritedProvider<T> extends SingleChildStatelessWidget {
         super(key: key, child: child);
 
   InheritedProvider._constructor({
-    Key key,
-    _Delegate<T> delegate,
-    bool lazy,
+    Key? key,
+    required _Delegate<T> delegate,
+    bool? lazy,
     this.builder,
-    Widget child,
+    Widget? child,
   })  : _lazy = lazy,
         _delegate = delegate,
         super(key: key, child: child);
 
   final _Delegate<T> _delegate;
-  final bool _lazy;
+  final bool? _lazy;
 
   /// Syntax sugar for obtaining a [BuildContext] that can read the provider
   /// created.
@@ -137,7 +139,7 @@ class InheritedProvider<T> extends SingleChildStatelessWidget {
   ///
   /// For an explanation on the `child` parameter that `builder` receives,
   /// see the "Performance optimizations" section of [AnimatedBuilder].
-  final TransitionBuilder builder;
+  final TransitionBuilder? builder;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -151,18 +153,20 @@ class InheritedProvider<T> extends SingleChildStatelessWidget {
   }
 
   @override
-  Widget buildWithChild(BuildContext context, Widget child) {
+  Widget buildWithChild(BuildContext context, Widget? child) {
     assert(
       builder != null || child != null,
       '$runtimeType used outside of MultiProvider must specify a child',
     );
-    return _InheritedProviderScope<T>(
+    return _InheritedProviderScope<T?>(
       owner: this,
+      // ignore: no_runtimetype_tostring
+      debugType: kDebugMode ? '$runtimeType' : '',
       child: builder != null
           ? Builder(
-              builder: (context) => builder(context, child),
+              builder: (context) => builder!(context, child),
             )
-          : child,
+          : child!,
     );
   }
 }
@@ -181,8 +185,26 @@ bool _debugIsSelecting = false;
 
 /// Adds a `select` method on [BuildContext].
 extension SelectContext on BuildContext {
-  /// Watch a value of type [T] exposed from a provider, and listen only partially
-  /// to changes.
+  /// Watch a value of type [T] exposed from a provider, and mark this widget for rebuild
+  /// on changes of that value.
+  ///
+  /// If [T] is nullable and no matching providers are found, [watch] will
+  /// return `null`. Otherwise if [T] is non-nullable, will throw [ProviderNotFoundException].
+  /// If [T] is non-nullable and the provider obtained returned `null`, will
+  /// throw [ProviderNullException].
+  ///
+  /// This allows widgets to optionally depend on a provider:
+  ///
+  /// ```dart
+  /// runApp(
+  ///   Builder(builder: (context) {
+  ///     final title = context.select<Movie?, String>((movie) => movie?.title);
+  ///
+  ///     if (title == null) Text('no Movie found');
+  ///     return Text(title);
+  ///   }),
+  /// );
+  /// ```
   ///
   /// [select] must be used only inside the `build` method of a widget.
   /// It will not work inside other life-cycles, including [State.didChangeDependencies].
@@ -246,19 +268,37 @@ Tried to use `context.select` outside of the `build` method of a widget.
 
 Any usage other than inside the `build` method of a widget are not supported.
 ''');
+
     final inheritedElement = Provider._inheritedElementOf<T>(this);
     try {
-      final value = inheritedElement.value;
+      final value = inheritedElement?.value;
+      if (value is! T) {
+        throw ProviderNullException(T, widget.runtimeType);
+      }
+
       assert(() {
         _debugIsSelecting = true;
         return true;
       }());
       final selected = selector(value);
-      dependOnInheritedElement(
-        inheritedElement,
-        aspect: (T newValue) => !const DeepCollectionEquality()
-            .equals(selector(newValue), selected),
-      );
+
+      if (inheritedElement != null) {
+        dependOnInheritedElement(
+          inheritedElement,
+          aspect: (T? newValue) {
+            if (newValue is! T) {
+              throw ProviderNullException(T, widget.runtimeType);
+            }
+
+            return !const DeepCollectionEquality()
+                .equals(selector(newValue), selected);
+          },
+        );
+      } else {
+        // tell Flutter to rebuild the widget when relocated using GlobalKey
+        // if no provider were found before.
+        dependOnInheritedWidgetOfExactType<_InheritedProviderScope<T?>>();
+      }
       return selected;
     } finally {
       assert(() {
@@ -276,7 +316,8 @@ abstract class InheritedContext<T> extends BuildContext {
   /// The current value exposed by [InheritedProvider].
   ///
   /// This property is lazy loaded, and reading it the first time may trigger
-  /// some side-effects such as creating a [T] instance or start a subscription.
+  /// some side-effects such as creating a [T] instance or starting
+  /// a subscription.
   T get value;
 
   /// Marks the [InheritedProvider] as needing to update dependents.
@@ -285,7 +326,7 @@ abstract class InheritedContext<T> extends BuildContext {
   /// that depends on [T] to rebuild.
   void markNeedsNotifyDependents();
 
-  /// Wether `setState` was called at least once or not.
+  /// Whether `setState` was called at least once or not.
   ///
   /// It can be used by [DeferredStartListening] to differentiate between the
   /// very first listening, and a rebuild after `controller` changed.
@@ -294,11 +335,14 @@ abstract class InheritedContext<T> extends BuildContext {
 
 class _InheritedProviderScope<T> extends InheritedWidget {
   const _InheritedProviderScope({
-    this.owner,
-    @required Widget child,
-  }) : super(child: child);
+    required this.owner,
+    required this.debugType,
+    required Widget child,
+  })  : assert(null is T),
+        super(child: child);
 
   final InheritedProvider<T> owner;
+  final String debugType;
 
   @override
   bool updateShouldNotify(InheritedWidget oldWidget) {
@@ -322,13 +366,50 @@ class _InheritedProviderScopeElement<T> extends InheritedElement
   _InheritedProviderScopeElement(_InheritedProviderScope<T> widget)
       : super(widget);
 
+  static int _nextProviderId = 0;
+
   bool _shouldNotifyDependents = false;
   bool _debugInheritLocked = false;
   bool _isNotifyDependentsEnabled = true;
-  bool _firstBuild = true;
   bool _updatedShouldNotify = false;
   bool _isBuildFromExternalSources = false;
-  _DelegateState<T, _Delegate<T>> _delegateState;
+  late final _DelegateState<T, _Delegate<T>> _delegateState =
+      widget.owner._delegate.createState()..element = this;
+  late String _debugId;
+
+  @override
+  InheritedElement? getElementForInheritedWidgetOfExactType<
+      InheritedWidgetType extends InheritedWidget>() {
+    InheritedElement? inheritedElement;
+
+    // An InheritedProvider<T>'s update tries to obtain a parent provider of
+    // the same type.
+    visitAncestorElements((parent) {
+      inheritedElement =
+          parent.getElementForInheritedWidgetOfExactType<InheritedWidgetType>();
+      return false;
+    });
+    return inheritedElement;
+  }
+
+  @override
+  void mount(Element? parent, dynamic newSlot) {
+    if (kDebugMode) {
+      _debugId = '${_nextProviderId++}';
+      ProviderBinding.debugInstance.providerDetails = {
+        ...ProviderBinding.debugInstance.providerDetails,
+        _debugId: ProviderNode(
+          id: _debugId,
+          childrenNodeIds: const [],
+          // ignore: no_runtimetype_tostring
+          type: widget.debugType,
+          element: this,
+        )
+      };
+    }
+
+    super.mount(parent, newSlot);
+  }
 
   @override
   _InheritedProviderScope<T> get widget =>
@@ -345,7 +426,7 @@ class _InheritedProviderScopeElement<T> extends InheritedElement
   }
 
   @override
-  void updateDependencies(Element dependent, Object aspect) {
+  void updateDependencies(Element dependent, Object? aspect) {
     final dependencies = getDependencies(dependent);
     // once subscribed to everything once, it always stays subscribed to everything
     if (dependencies != null && dependencies is! _Dependency<T>) {
@@ -362,7 +443,7 @@ class _InheritedProviderScopeElement<T> extends InheritedElement
       }
       if (selectorDependency.shouldClearMutationScheduled == false) {
         selectorDependency.shouldClearMutationScheduled = true;
-        SchedulerBinding.instance.addPostFrameCallback((_) {
+        Future.microtask(() {
           selectorDependency
             ..shouldClearMutationScheduled = false
             ..shouldClearSelectors = true;
@@ -379,6 +460,10 @@ class _InheritedProviderScopeElement<T> extends InheritedElement
   @override
   void notifyDependent(InheritedWidget oldWidget, Element dependent) {
     final dependencies = getDependencies(dependent);
+
+    if (kDebugMode) {
+      ProviderBinding.debugInstance.providerDidChange(_debugId);
+    }
 
     var shouldNotify = false;
     if (dependencies != null) {
@@ -415,15 +500,6 @@ class _InheritedProviderScopeElement<T> extends InheritedElement
     if (shouldNotify) {
       dependent.didChangeDependencies();
     }
-  }
-
-  @override
-  void performRebuild() {
-    if (_firstBuild) {
-      _firstBuild = false;
-      _delegateState = widget.owner._delegate.createState()..element = this;
-    }
-    super.performRebuild();
   }
 
   @override
@@ -481,6 +557,11 @@ If you're in this situation, consider passing a `key` unique to each individual 
   @override
   void unmount() {
     _delegateState.dispose();
+    if (kDebugMode) {
+      ProviderBinding.debugInstance.providerDetails = {
+        ...ProviderBinding.debugInstance.providerDetails,
+      }..remove(_debugId);
+    }
     super.unmount();
   }
 
@@ -511,7 +592,7 @@ If you're in this situation, consider passing a `key` unique to each individual 
   @override
   InheritedWidget dependOnInheritedElement(
     InheritedElement ancestor, {
-    Object aspect,
+    Object? aspect,
   }) {
     assert(() {
       if (_debugInheritLocked) {
@@ -561,16 +642,16 @@ abstract class _Delegate<T> {
 }
 
 abstract class _DelegateState<T, D extends _Delegate<T>> {
-  _InheritedProviderScopeElement<T> element;
+  _InheritedProviderScopeElement<T?>? element;
 
   T get value;
 
-  D get delegate => element.widget.owner._delegate as D;
+  D get delegate => element!.widget.owner._delegate as D;
 
   bool get hasValue;
 
   bool debugSetInheritedLock(bool value) {
-    return element._debugSetInheritedLock(value);
+    return element!._debugSetInheritedLock(value);
   }
 
   bool willUpdateDelegate(D newDelegate) => false;
@@ -579,26 +660,26 @@ abstract class _DelegateState<T, D extends _Delegate<T>> {
 
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {}
 
-  void build({@required bool isBuildFromExternalSources}) {}
+  void build({required bool isBuildFromExternalSources}) {}
 }
 
 class _CreateInheritedProvider<T> extends _Delegate<T> {
   _CreateInheritedProvider({
     this.create,
     this.update,
-    UpdateShouldNotify<T> updateShouldNotify,
+    UpdateShouldNotify<T>? updateShouldNotify,
     this.debugCheckInvalidValueType,
     this.startListening,
     this.dispose,
   })  : assert(create != null || update != null),
         _updateShouldNotify = updateShouldNotify;
 
-  final Create<T> create;
-  final T Function(BuildContext context, T value) update;
-  final UpdateShouldNotify<T> _updateShouldNotify;
-  final void Function(T value) debugCheckInvalidValueType;
-  final StartListening<T> startListening;
-  final Dispose<T> dispose;
+  final Create<T>? create;
+  final T Function(BuildContext context, T? value)? update;
+  final UpdateShouldNotify<T>? _updateShouldNotify;
+  final void Function(T value)? debugCheckInvalidValueType;
+  final StartListening<T>? startListening;
+  final Dispose<T>? dispose;
 
   @override
   _CreateInheritedProviderState<T> createState() =>
@@ -615,15 +696,24 @@ bool debugIsInInheritedProviderCreate = false;
 
 class _CreateInheritedProviderState<T>
     extends _DelegateState<T, _CreateInheritedProvider<T>> {
-  VoidCallback _removeListener;
+  VoidCallback? _removeListener;
   bool _didInitValue = false;
-  T _value;
-  _CreateInheritedProvider<T> _previousWidget;
+  T? _value;
+  _CreateInheritedProvider<T>? _previousWidget;
+  FlutterErrorDetails? _initError;
 
   @override
   T get value {
-    bool _debugPreviousIsInInheritedProviderCreate;
-    bool _debugPreviousIsInInheritedProviderUpdate;
+    if (_didInitValue && _initError != null) {
+      // TODO(rrousselGit) update to use Error.throwWithStacktTrace when it reaches stable
+      throw StateError(
+        'Tried to read a provider that threw during the creation of its value.\n'
+        'The exception occurred during the creation of type $T.\n\n'
+        '${_initError?.toString()}',
+      );
+    }
+    bool? _debugPreviousIsInInheritedProviderCreate;
+    bool? _debugPreviousIsInInheritedProviderUpdate;
 
     assert(() {
       _debugPreviousIsInInheritedProviderCreate =
@@ -643,20 +733,27 @@ class _CreateInheritedProviderState<T>
             debugIsInInheritedProviderUpdate = false;
             return true;
           }());
-          _value = delegate.create(element);
+          _value = delegate.create!(element!);
+        } catch (e, stackTrace) {
+          _initError = FlutterErrorDetails(
+            library: 'provider',
+            exception: e,
+            stack: stackTrace,
+          );
+          rethrow;
         } finally {
           assert(() {
             debugIsInInheritedProviderCreate =
-                _debugPreviousIsInInheritedProviderCreate;
+                _debugPreviousIsInInheritedProviderCreate!;
             debugIsInInheritedProviderUpdate =
-                _debugPreviousIsInInheritedProviderUpdate;
+                _debugPreviousIsInInheritedProviderUpdate!;
             return true;
           }());
         }
         assert(debugSetInheritedLock(false));
 
         assert(() {
-          delegate.debugCheckInvalidValueType?.call(_value);
+          delegate.debugCheckInvalidValueType?.call(_value as T);
           return true;
         }());
       }
@@ -667,29 +764,29 @@ class _CreateInheritedProviderState<T>
             debugIsInInheritedProviderUpdate = true;
             return true;
           }());
-          _value = delegate.update(element, _value);
+          _value = delegate.update!(element!, _value);
         } finally {
           assert(() {
             debugIsInInheritedProviderCreate =
-                _debugPreviousIsInInheritedProviderCreate;
+                _debugPreviousIsInInheritedProviderCreate!;
             debugIsInInheritedProviderUpdate =
-                _debugPreviousIsInInheritedProviderUpdate;
+                _debugPreviousIsInInheritedProviderUpdate!;
             return true;
           }());
         }
 
         assert(() {
-          delegate.debugCheckInvalidValueType?.call(_value);
+          delegate.debugCheckInvalidValueType?.call(_value as T);
           return true;
         }());
       }
     }
 
-    element._isNotifyDependentsEnabled = false;
-    _removeListener ??= delegate.startListening?.call(element, _value);
-    element._isNotifyDependentsEnabled = true;
+    element!._isNotifyDependentsEnabled = false;
+    _removeListener ??= delegate.startListening?.call(element!, _value as T);
+    element!._isNotifyDependentsEnabled = true;
     assert(delegate.startListening == null || _removeListener != null);
-    return _value;
+    return _value as T;
   }
 
   @override
@@ -697,7 +794,7 @@ class _CreateInheritedProviderState<T>
     super.dispose();
     _removeListener?.call();
     if (_didInitValue) {
-      delegate.dispose?.call(element, _value);
+      delegate.dispose?.call(element!, _value as T);
     }
   }
 
@@ -709,7 +806,7 @@ class _CreateInheritedProviderState<T>
         ..add(DiagnosticsProperty('value', value))
         ..add(
           FlagProperty(
-            null,
+            '',
             value: _removeListener != null,
             defaultValue: false,
             ifTrue: 'listening to value',
@@ -728,7 +825,7 @@ class _CreateInheritedProviderState<T>
   }
 
   @override
-  void build({bool isBuildFromExternalSources}) {
+  void build({required bool isBuildFromExternalSources}) {
     var shouldNotify = false;
     // Don't call `update` unless the build was triggered from `updated`/`didChangeDependencies`
     // otherwise `markNeedsNotifyDependents` will trigger unnecessary `update` calls
@@ -737,8 +834,8 @@ class _CreateInheritedProviderState<T>
         delegate.update != null) {
       final previousValue = _value;
 
-      bool _debugPreviousIsInInheritedProviderCreate;
-      bool _debugPreviousIsInInheritedProviderUpdate;
+      bool? _debugPreviousIsInInheritedProviderCreate;
+      bool? _debugPreviousIsInInheritedProviderUpdate;
       assert(() {
         _debugPreviousIsInInheritedProviderCreate =
             debugIsInInheritedProviderCreate;
@@ -752,38 +849,41 @@ class _CreateInheritedProviderState<T>
           debugIsInInheritedProviderUpdate = true;
           return true;
         }());
-        _value = delegate.update(element, _value);
+        _value = delegate.update!(element!, _value as T);
       } finally {
         assert(() {
           debugIsInInheritedProviderCreate =
-              _debugPreviousIsInInheritedProviderCreate;
+              _debugPreviousIsInInheritedProviderCreate!;
           debugIsInInheritedProviderUpdate =
-              _debugPreviousIsInInheritedProviderUpdate;
+              _debugPreviousIsInInheritedProviderUpdate!;
           return true;
         }());
       }
 
       if (delegate._updateShouldNotify != null) {
-        shouldNotify = delegate._updateShouldNotify(previousValue, _value);
+        shouldNotify = delegate._updateShouldNotify!(
+          previousValue as T,
+          _value as T,
+        );
       } else {
         shouldNotify = _value != previousValue;
       }
 
       if (shouldNotify) {
         assert(() {
-          delegate.debugCheckInvalidValueType?.call(_value);
+          delegate.debugCheckInvalidValueType?.call(_value as T);
           return true;
         }());
         if (_removeListener != null) {
-          _removeListener();
+          _removeListener!();
           _removeListener = null;
         }
-        _previousWidget?.dispose?.call(element, previousValue);
+        _previousWidget?.dispose?.call(element!, previousValue as T);
       }
     }
 
     if (shouldNotify) {
-      element._shouldNotifyDependents = true;
+      element!._shouldNotifyDependents = true;
     }
     _previousWidget = delegate;
     return super.build(isBuildFromExternalSources: isBuildFromExternalSources);
@@ -795,14 +895,14 @@ class _CreateInheritedProviderState<T>
 
 class _ValueInheritedProvider<T> extends _Delegate<T> {
   _ValueInheritedProvider({
-    @required this.value,
-    UpdateShouldNotify<T> updateShouldNotify,
+    required this.value,
+    UpdateShouldNotify<T>? updateShouldNotify,
     this.startListening,
   }) : _updateShouldNotify = updateShouldNotify;
 
   final T value;
-  final UpdateShouldNotify<T> _updateShouldNotify;
-  final StartListening<T> startListening;
+  final UpdateShouldNotify<T>? _updateShouldNotify;
+  final StartListening<T>? startListening;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -818,13 +918,13 @@ class _ValueInheritedProvider<T> extends _Delegate<T> {
 
 class _ValueInheritedProviderState<T>
     extends _DelegateState<T, _ValueInheritedProvider<T>> {
-  VoidCallback _removeListener;
+  VoidCallback? _removeListener;
 
   @override
   T get value {
-    element._isNotifyDependentsEnabled = false;
-    _removeListener ??= delegate.startListening?.call(element, delegate.value);
-    element._isNotifyDependentsEnabled = true;
+    element!._isNotifyDependentsEnabled = false;
+    _removeListener ??= delegate.startListening?.call(element!, delegate.value);
+    element!._isNotifyDependentsEnabled = true;
     assert(delegate.startListening == null || _removeListener != null);
     return delegate.value;
   }
@@ -833,7 +933,7 @@ class _ValueInheritedProviderState<T>
   bool willUpdateDelegate(_ValueInheritedProvider<T> newDelegate) {
     bool shouldNotify;
     if (delegate._updateShouldNotify != null) {
-      shouldNotify = delegate._updateShouldNotify(
+      shouldNotify = delegate._updateShouldNotify!(
         delegate.value,
         newDelegate.value,
       );
@@ -842,7 +942,7 @@ class _ValueInheritedProviderState<T>
     }
 
     if (shouldNotify && _removeListener != null) {
-      _removeListener();
+      _removeListener!();
       _removeListener = null;
     }
     return shouldNotify;
@@ -859,7 +959,7 @@ class _ValueInheritedProviderState<T>
     super.debugFillProperties(properties);
     properties.add(
       FlagProperty(
-        null,
+        '',
         value: _removeListener != null,
         defaultValue: false,
         ifTrue: 'listening to value',

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: deprecated_member_use_from_same_package, lines_longer_than_80_chars, require_trailing_commas, unnecessary_cast
 
 part of 'dependency.dart';
 
@@ -8,57 +8,65 @@ part of 'dependency.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-SdkDependency _$SdkDependencyFromJson(Map json) {
-  return $checkedNew('SdkDependency', json, () {
-    $checkKeys(json,
-        requiredKeys: const ['sdk'], disallowNullValues: const ['sdk']);
-    final val = SdkDependency(
-      $checkedConvert(json, 'sdk', (v) => v as String),
-      version: $checkedConvert(
-          json, 'version', (v) => _constraintFromString(v as String)),
+SdkDependency _$SdkDependencyFromJson(Map json) => $checkedCreate(
+      'SdkDependency',
+      json,
+      ($checkedConvert) {
+        final val = SdkDependency(
+          $checkedConvert('sdk', (v) => v as String),
+          version: $checkedConvert(
+              'version', (v) => _constraintFromString(v as String?)),
+        );
+        return val;
+      },
     );
-    return val;
-  });
-}
 
-GitDependency _$GitDependencyFromJson(Map json) {
-  return $checkedNew('GitDependency', json, () {
-    $checkKeys(json,
-        requiredKeys: const ['url'], disallowNullValues: const ['url']);
-    final val = GitDependency(
-      $checkedConvert(json, 'url', (v) => parseGitUri(v as String)),
-      $checkedConvert(json, 'ref', (v) => v as String),
-      $checkedConvert(json, 'path', (v) => v as String),
+GitDependency _$GitDependencyFromJson(Map json) => $checkedCreate(
+      'GitDependency',
+      json,
+      ($checkedConvert) {
+        final val = GitDependency(
+          $checkedConvert('url', (v) => parseGitUri(v as String)),
+          ref: $checkedConvert('ref', (v) => v as String?),
+          path: $checkedConvert('path', (v) => v as String?),
+        );
+        return val;
+      },
     );
-    return val;
-  });
-}
 
-HostedDependency _$HostedDependencyFromJson(Map json) {
-  return $checkedNew('HostedDependency', json, () {
-    $checkKeys(json,
-        allowedKeys: const ['version', 'hosted'],
-        disallowNullValues: const ['hosted']);
-    final val = HostedDependency(
-      version: $checkedConvert(
-          json, 'version', (v) => _constraintFromString(v as String)),
-      hosted: $checkedConvert(
-          json, 'hosted', (v) => v == null ? null : HostedDetails.fromJson(v)),
+HostedDependency _$HostedDependencyFromJson(Map json) => $checkedCreate(
+      'HostedDependency',
+      json,
+      ($checkedConvert) {
+        $checkKeys(
+          json,
+          allowedKeys: const ['version', 'hosted'],
+          disallowNullValues: const ['hosted'],
+        );
+        final val = HostedDependency(
+          version: $checkedConvert(
+              'version', (v) => _constraintFromString(v as String?)),
+          hosted: $checkedConvert('hosted',
+              (v) => v == null ? null : HostedDetails.fromJson(v as Object)),
+        );
+        return val;
+      },
     );
-    return val;
-  });
-}
 
-HostedDetails _$HostedDetailsFromJson(Map json) {
-  return $checkedNew('HostedDetails', json, () {
-    $checkKeys(json,
-        allowedKeys: const ['name', 'url'],
-        requiredKeys: const ['name'],
-        disallowNullValues: const ['name', 'url']);
-    final val = HostedDetails(
-      $checkedConvert(json, 'name', (v) => v as String),
-      $checkedConvert(json, 'url', (v) => parseGitUri(v as String)),
+HostedDetails _$HostedDetailsFromJson(Map json) => $checkedCreate(
+      'HostedDetails',
+      json,
+      ($checkedConvert) {
+        $checkKeys(
+          json,
+          allowedKeys: const ['name', 'url'],
+          disallowNullValues: const ['url'],
+        );
+        final val = HostedDetails(
+          $checkedConvert('name', (v) => v as String?),
+          $checkedConvert('url', (v) => parseGitUriOrNull(v as String?)),
+        );
+        return val;
+      },
+      fieldKeyMap: const {'declaredName': 'name'},
     );
-    return val;
-  });
-}

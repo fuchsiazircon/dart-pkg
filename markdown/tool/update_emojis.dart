@@ -1,24 +1,28 @@
+// Copyright (c) 2017, the Dart project authors.  Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-// TODO(srawlins): Switch to https://github.com/muan/unicode-emoji-json. This
-// is definitely a breaking change; the emoji names are not necessarily the
-// same.
-final _emojisJsonRawUrl =
+// update_github_emojis.dart now generates the emoji list using the GitHub API
+// to retrieve the emoji list.  It uses this emoji source as a source to keep
+// binary compatibility with the Unicode sequences for each emoji found here.
+const _emojisJsonRawUrl =
     'https://raw.githubusercontent.com/muan/emojilib/v2.4.0/emojis.json';
-final _emojisFilePath = 'lib/src/emojis.dart';
+const _emojisFilePath = 'lib/src/legacy_emojis.dart';
 
 Future<void> main() async {
-  var client = HttpClient();
-  var request = await client.getUrl(Uri.parse(_emojisJsonRawUrl));
-  var response = await request.close();
-  var json = jsonDecode(
+  final client = HttpClient();
+  final request = await client.getUrl(Uri.parse(_emojisJsonRawUrl));
+  final response = await request.close();
+  final json = jsonDecode(
           await response.cast<List<int>>().transform(utf8.decoder).join(''))
       .map((String alias, dynamic info) =>
           MapEntry(alias, info.cast<String, dynamic>()))
       .cast<String, Map<String, dynamic>>();
-  var emojisContent = StringBuffer('''
+  final emojisContent = StringBuffer('''
 // GENERATED FILE. DO NOT EDIT.
 //
 // This file was generated from emojilib's emoji data file:
@@ -28,18 +32,23 @@ Future<void> main() async {
 ''');
   emojisContent.writeln('const emojis = <String, String>{');
   var emojiCount = 0;
-  var ignored = <String>[];
-  json.forEach((String alias, Map<String, dynamic> info) {
+  final ignored = <String>[];
+  // Dump in sorted order now to facilitate comparison with new GitHub emoji.
+  final sortedKeys = json.keys.toList()..sort();
+  for (final String alias in sortedKeys) {
+    final info = json[alias] as Map<String, dynamic>;
     if (info['char'] != null) {
       emojisContent.writeln("  '$alias': '${info['char']}',");
       emojiCount++;
     } else {
       ignored.add(alias);
     }
-  });
+  }
   emojisContent.writeln('};');
   File(_emojisFilePath).writeAsStringSync(emojisContent.toString());
-  print('Wrote data to $_emojisFilePath for $emojiCount emojis, '
+  print('WARNING: This updates only the LEGACY emoji - to update the active\n'
+      'emoji recognized by the markdown package, execute `update_github_emojis.dart`.\n');
+  print('Wrote data to $_emojisFilePath for $emojiCount emoji, '
       'ignoring ${ignored.length}: ${ignored.join(', ')}.');
   exit(0);
 }

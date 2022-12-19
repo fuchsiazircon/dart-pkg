@@ -39,6 +39,16 @@ class HintCode extends AnalyzerErrorCode {
   );
 
   ///  Parameters:
+  ///  0: the return type as derived by the type of the [Future].
+  static const HintCode BODY_MIGHT_COMPLETE_NORMALLY_CATCH_ERROR = HintCode(
+    'BODY_MIGHT_COMPLETE_NORMALLY_CATCH_ERROR',
+    "This 'onError' handler must return a value assignable to '{0}', but ends "
+        "without returning a value.",
+    correctionMessage: "Try adding a return statement.",
+    hasPublishedDocs: true,
+  );
+
+  ///  Parameters:
   ///  0: the name of the declared return type
   static const HintCode BODY_MIGHT_COMPLETE_NORMALLY_NULLABLE = HintCode(
     'BODY_MIGHT_COMPLETE_NORMALLY_NULLABLE',
@@ -57,11 +67,24 @@ class HintCode extends AnalyzerErrorCode {
     correctionMessage: "Replace the '.' with a '?.' in the invocation.",
   );
 
+  ///  Parameters:
+  ///  0: the name of the unassigned variable
+  static const HintCode CAST_FROM_NULLABLE_ALWAYS_FAILS = HintCode(
+    'CAST_FROM_NULLABLE_ALWAYS_FAILS',
+    "This cast will always throw an exception because the nullable local "
+        "variable '{0}' is not assigned.",
+    correctionMessage:
+        "Try giving it an initializer expression, or ensure that it's assigned "
+        "on every execution path.",
+    hasPublishedDocs: true,
+  );
+
   ///  No parameters.
   static const HintCode CAST_FROM_NULL_ALWAYS_FAILS = HintCode(
     'CAST_FROM_NULL_ALWAYS_FAILS',
-    "This cast will always throw an exception because the expression will "
-        "always evaluate to 'null'.",
+    "This cast always throws an exception because the expression always "
+        "evaluates to 'null'.",
+    hasPublishedDocs: true,
   );
 
   ///  Dead code is code that is never reached, this can happen for instance if a
@@ -108,12 +131,22 @@ class HintCode extends AnalyzerErrorCode {
     hasPublishedDocs: true,
   );
 
+  ///  No parameters.
+  static const HintCode DEPRECATED_COLON_FOR_DEFAULT_VALUE = HintCode(
+    'DEPRECATED_COLON_FOR_DEFAULT_VALUE',
+    "Using a colon as a separator before a default value is deprecated and "
+        "will not be supported in language version 3.0 and later.",
+    correctionMessage: "Try replacing the colon with an equal sign.",
+    hasPublishedDocs: true,
+  );
+
   ///  Parameters:
   ///  0: the name of the element
   static const HintCode DEPRECATED_EXPORT_USE = HintCode(
     'DEPRECATED_EXPORT_USE',
-    "The ability to import '{0}' indirectly has been deprecated.",
+    "The ability to import '{0}' indirectly is deprecated.",
     correctionMessage: "Try importing '{0}' directly.",
+    hasPublishedDocs: true,
   );
 
   ///  No parameters.
@@ -160,7 +193,7 @@ class HintCode extends AnalyzerErrorCode {
   static const HintCode DEPRECATED_MEMBER_USE_FROM_SAME_PACKAGE_WITH_MESSAGE =
       HintCode(
     'DEPRECATED_MEMBER_USE_FROM_SAME_PACKAGE',
-    "'{0}' is deprecated and shouldn't be used. {1}.",
+    "'{0}' is deprecated and shouldn't be used. {1}",
     correctionMessage:
         "Try replacing the use of the deprecated member with the replacement.",
     hasPublishedDocs: true,
@@ -172,7 +205,7 @@ class HintCode extends AnalyzerErrorCode {
   ///  1: message details
   static const HintCode DEPRECATED_MEMBER_USE_WITH_MESSAGE = HintCode(
     'DEPRECATED_MEMBER_USE',
-    "'{0}' is deprecated and shouldn't be used. {1}.",
+    "'{0}' is deprecated and shouldn't be used. {1}",
     correctionMessage:
         "Try replacing the use of the deprecated member with the replacement.",
     hasPublishedDocs: true,
@@ -212,6 +245,7 @@ class HintCode extends AnalyzerErrorCode {
     'DUPLICATE_EXPORT',
     "Duplicate export.",
     correctionMessage: "Try removing all but one export of the library.",
+    hasPublishedDocs: true,
   );
 
   ///  No parameters.
@@ -735,6 +769,7 @@ class HintCode extends AnalyzerErrorCode {
     'MISSING_OVERRIDE_OF_MUST_BE_OVERRIDDEN',
     "Missing concrete override implementation of '{0}'.",
     correctionMessage: "Try overriding the missing member.",
+    hasPublishedDocs: true,
     uniqueName: 'MISSING_OVERRIDE_OF_MUST_BE_OVERRIDDEN_ONE',
   );
 
@@ -747,6 +782,7 @@ class HintCode extends AnalyzerErrorCode {
     'MISSING_OVERRIDE_OF_MUST_BE_OVERRIDDEN',
     "Missing concrete override implementation of '{0}', '{1}', and {2} more.",
     correctionMessage: "Try overriding the missing members.",
+    hasPublishedDocs: true,
     uniqueName: 'MISSING_OVERRIDE_OF_MUST_BE_OVERRIDDEN_THREE_PLUS',
   );
 
@@ -757,6 +793,7 @@ class HintCode extends AnalyzerErrorCode {
     'MISSING_OVERRIDE_OF_MUST_BE_OVERRIDDEN',
     "Missing concrete override implementation of '{0}' and '{1}'.",
     correctionMessage: "Try overriding the missing members.",
+    hasPublishedDocs: true,
     uniqueName: 'MISSING_OVERRIDE_OF_MUST_BE_OVERRIDDEN_TWO',
   );
 

@@ -355,7 +355,7 @@ class FunctionElementLinkedData extends ElementLinkedData<FunctionElementImpl> {
   }
 }
 
-/// Not a [ElementLinkedData], just a bundle with data.
+/// Not an [ElementLinkedData], just a bundle with data.
 class LibraryAugmentationElementLinkedData {
   final int offset;
   ApplyConstantOffsets? applyConstantOffsets;
@@ -403,7 +403,6 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
   void _read(element, reader) {
     _readLibraryOrAugmentation(element, reader);
     for (final part in element.parts) {
-      part as PartElementImpl;
       part.metadata = reader._readAnnotationList(
         unitElement: unitElement,
       );
@@ -423,7 +422,6 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
     );
 
     for (var import in element.libraryImports) {
-      import as LibraryImportElementImpl;
       import.metadata = reader._readAnnotationList(
         unitElement: unitElement,
       );
@@ -434,7 +432,6 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
     }
 
     for (var export in element.libraryExports) {
-      export as LibraryExportElementImpl;
       export.metadata = reader._readAnnotationList(
         unitElement: unitElement,
       );
@@ -445,7 +442,6 @@ class LibraryElementLinkedData extends ElementLinkedData<LibraryElementImpl> {
     }
 
     for (var import in element.augmentationImports) {
-      import as AugmentationImportElementImpl;
       import.metadata = reader._readAnnotationList(
         // TODO(scheglov) Here and for parts, unit is not valid. Test and fix.
         unitElement: unitElement,
@@ -630,7 +626,7 @@ class LibraryReader {
     Reference reference,
   ) {
     var accessors = <PropertyAccessorElementImpl>[];
-    var fields = <FieldElement>[];
+    var fields = <FieldElementImpl>[];
     _readFields(unitElement, element, reference, accessors, fields);
     _readPropertyAccessors(
         unitElement, element, reference, accessors, fields, '@field');
@@ -782,8 +778,8 @@ class LibraryReader {
 
     element.typeParameters = _readTypeParameters();
 
-    var accessors = <PropertyAccessorElement>[];
-    var fields = <FieldElement>[];
+    var accessors = <PropertyAccessorElementImpl>[];
+    var fields = <FieldElementImpl>[];
 
     _readFields(unitElement, element, reference, accessors, fields);
     _readPropertyAccessors(
@@ -868,8 +864,8 @@ class LibraryReader {
 
     element.typeParameters = _readTypeParameters();
 
-    var accessors = <PropertyAccessorElement>[];
-    var fields = <FieldElement>[];
+    var accessors = <PropertyAccessorElementImpl>[];
+    var fields = <FieldElementImpl>[];
     _readPropertyAccessors(
         unitElement, element, reference, accessors, fields, '@field');
     _readFields(unitElement, element, reference, accessors, fields);
@@ -1127,8 +1123,8 @@ class LibraryReader {
 
     element.typeParameters = _readTypeParameters();
 
-    var fields = <FieldElement>[];
-    var accessors = <PropertyAccessorElement>[];
+    var fields = <FieldElementImpl>[];
+    var accessors = <PropertyAccessorElementImpl>[];
     _readFields(unitElement, element, reference, accessors, fields);
     _readPropertyAccessors(
         unitElement, element, reference, accessors, fields, '@field');
@@ -1233,7 +1229,7 @@ class LibraryReader {
     });
   }
 
-  PartElement _readPartElement({
+  PartElementImpl _readPartElement({
     required LibraryElementImpl libraryElement,
   }) {
     final uri = _readDirectiveUri(

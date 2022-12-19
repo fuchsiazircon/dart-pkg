@@ -2,31 +2,36 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:yaml/yaml.dart';
 
 part 'dependency.g.dart';
 
-Map<String, Dependency> parseDeps(Map source) =>
+Map<String, Dependency> parseDeps(Map? source) =>
     source?.map((k, v) {
       final key = k as String;
-      Dependency value;
+      Dependency? value;
       try {
-        value = _fromJson(v);
+        value = _fromJson(v, k);
       } on CheckedFromJsonException catch (e) {
         if (e.map is! YamlMap) {
           // This is likely a "synthetic" map created from a String value
           // Use `source` to throw this exception with an actual YamlMap and
           // extract the associated error information.
-          throw CheckedFromJsonException(source, key, e.className, e.message);
+          throw CheckedFromJsonException(source, key, e.className!, e.message);
         }
         rethrow;
       }
 
       if (value == null) {
         throw CheckedFromJsonException(
-            source, key, 'Pubspec', 'Not a valid dependency value.');
+          source,
+          key,
+          'Pubspec',
+          'Not a valid dependency value.',
+        );
       }
       return MapEntry(key, value);
     }) ??
@@ -35,7 +40,7 @@ Map<String, Dependency> parseDeps(Map source) =>
 const _sourceKeys = ['sdk', 'git', 'path', 'hosted'];
 
 /// Returns `null` if the data could not be parsed.
-Dependency _fromJson(dynamic data) {
+Dependency? _fromJson(Object? data, String name) {
   if (data is String || data == null) {
     return _$HostedDependencyFromJson({'version': data});
   }
@@ -47,17 +52,24 @@ Dependency _fromJson(dynamic data) {
     if (data.isEmpty || (matchedKeys.isEmpty && data.containsKey('version'))) {
       return _$HostedDependencyFromJson(data);
     } else {
-      final firstUnrecognizedKey = matchedKeys
-          .firstWhere((k) => !_sourceKeys.contains(k), orElse: () => null);
+      final firstUnrecognizedKey =
+          matchedKeys.firstWhereOrNull((k) => !_sourceKeys.contains(k));
 
       return $checkedNew<Dependency>('Dependency', data, () {
         if (firstUnrecognizedKey != null) {
           throw UnrecognizedKeysException(
-              [firstUnrecognizedKey], data, _sourceKeys);
+            [firstUnrecognizedKey],
+            data,
+            _sourceKeys,
+          );
         }
         if (matchedKeys.length > 1) {
-          throw CheckedFromJsonException(data, matchedKeys[1], 'Dependency',
-              'A dependency may only have one source.');
+          throw CheckedFromJsonException(
+            data,
+            matchedKeys[1],
+            'Dependency',
+            'A dependency may only have one source.',
+          );
         }
 
         final key = matchedKeys.single;
@@ -70,7 +82,9 @@ Dependency _fromJson(dynamic data) {
           case 'sdk':
             return _$SdkDependencyFromJson(data);
           case 'hosted':
-            return _$HostedDependencyFromJson(data);
+            final hosted = _$HostedDependencyFromJson(data);
+            hosted.hosted?._nameOfPackage = name;
+            return hosted;
         }
         throw StateError('There is a bug in pubspec_parse.');
       });
@@ -92,12 +106,13 @@ abstract class Dependency {
 
 @JsonSerializable()
 class SdkDependency extends Dependency {
-  @JsonKey(nullable: false, disallowNullValue: true, required: true)
   final String sdk;
   @JsonKey(fromJson: _constraintFromString)
   final VersionConstraint version;
 
-  SdkDependency(this.sdk, {this.version}) : super._();
+  SdkDependency(this.sdk, {VersionConstraint? version})
+      : version = version ?? VersionConstraint.any,
+        super._();
 
   @override
   String get _info => sdk;
@@ -105,14 +120,14 @@ class SdkDependency extends Dependency {
 
 @JsonSerializable()
 class GitDependency extends Dependency {
-  @JsonKey(fromJson: parseGitUri, required: true, disallowNullValue: true)
+  @JsonKey(fromJson: parseGitUri)
   final Uri url;
-  final String ref;
-  final String path;
+  final String? ref;
+  final String? path;
 
-  GitDependency(this.url, this.ref, this.path) : super._();
+  GitDependency(this.url, {this.ref, this.path}) : super._();
 
-  factory GitDependency.fromData(Object data) {
+  factory GitDependency.fromData(Object? data) {
     if (data is String) {
       data = {'url': data};
     }
@@ -128,12 +143,14 @@ class GitDependency extends Dependency {
   String get _info => 'url@$url';
 }
 
-Uri parseGitUri(String value) =>
-    value == null ? null : _tryParseScpUri(value) ?? Uri.parse(value);
+Uri? parseGitUriOrNull(String? value) =>
+    value == null ? null : parseGitUri(value);
+
+Uri parseGitUri(String value) => _tryParseScpUri(value) ?? Uri.parse(value);
 
 /// Supports URIs like `[user@]host.xz:path/to/repo.git/`
 /// See https://git-scm.com/docs/git-clone#_git_urls_a_id_urls_a
-Uri _tryParseScpUri(String value) {
+Uri? _tryParseScpUri(String value) {
   final colonIndex = value.indexOf(':');
 
   if (colonIndex < 0) {
@@ -167,7 +184,7 @@ class PathDependency extends Dependency {
 
   PathDependency(this.path) : super._();
 
-  factory PathDependency.fromData(Object data) {
+  factory PathDependency.fromData(Object? data) {
     if (data is String) {
       return PathDependency(data);
     }
@@ -184,9 +201,9 @@ class HostedDependency extends Dependency {
   final VersionConstraint version;
 
   @JsonKey(disallowNullValue: true)
-  final HostedDetails hosted;
+  final HostedDetails? hosted;
 
-  HostedDependency({VersionConstraint version, this.hosted})
+  HostedDependency({VersionConstraint? version, this.hosted})
       : version = version ?? VersionConstraint.any,
         super._();
 
@@ -196,17 +213,30 @@ class HostedDependency extends Dependency {
 
 @JsonSerializable(disallowUnrecognizedKeys: true)
 class HostedDetails {
-  @JsonKey(required: true, disallowNullValue: true)
-  final String name;
+  /// The name of the target dependency as declared in a `hosted` block.
+  ///
+  /// This may be null if no explicit name is present, for instance because the
+  /// hosted dependency was declared as a string (`hosted: pub.example.org`).
+  @JsonKey(name: 'name')
+  final String? declaredName;
 
-  @JsonKey(fromJson: parseGitUri, disallowNullValue: true)
-  final Uri url;
+  @JsonKey(fromJson: parseGitUriOrNull, disallowNullValue: true)
+  final Uri? url;
 
-  HostedDetails(this.name, this.url);
+  @JsonKey(ignore: true)
+  String? _nameOfPackage;
+
+  /// The name of this package on the package repository.
+  ///
+  /// If this hosted block has a [declaredName], that one will be used.
+  /// Otherwise, the name will be inferred from the surrounding package name.
+  String get name => declaredName ?? _nameOfPackage!;
+
+  HostedDetails(this.declaredName, this.url);
 
   factory HostedDetails.fromJson(Object data) {
     if (data is String) {
-      data = {'name': data};
+      data = {'url': data};
     }
 
     if (data is Map) {
@@ -217,5 +247,5 @@ class HostedDetails {
   }
 }
 
-VersionConstraint _constraintFromString(String input) =>
-    input == null ? null : VersionConstraint.parse(input);
+VersionConstraint _constraintFromString(String? input) =>
+    input == null ? VersionConstraint.any : VersionConstraint.parse(input);

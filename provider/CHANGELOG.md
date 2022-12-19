@@ -1,3 +1,203 @@
+# 6.0.5
+
+- Fix broken links on pub.dev
+
+# 6.0.4
+
+Fix typos and broken links in the documentation
+
+# 6.0.3
+
+- fix late initialization error when using `debugPrintRebuildDirtyWidgets`
+- slightly reduced the binary size of release mode applications using provider
+- Fix typos in the error message of ProviderNotFoundException
+- improve performances for reading providers (thanks to @jiahaog)
+
+# 6.0.2
+
+Added error details for provider that threw during the creation (thanks to @jmewes)
+
+# 6.0.1
+
+Removed the assert that prevented from using `ChangeNotifierProvider`
+with notifiers that already had listeners.
+
+# 6.0.0
+
+- **Breaking**: It is no longer possible to define providers where their
+  only difference is the nullability of the exposed value:
+
+  ```dart
+  MultiProvider(
+    providers: [
+      Provider<Model>(...),
+      Provider<Model?>(...)
+    ]
+  )
+  ```
+
+  Before, when defining those providers, doing `context.watch<Model>`
+  vs `context.watch<Model?>` would point to a different provider.
+  Now, both will always point to the deepest provider (in this example `Provider<Model?>`).
+
+  That fixes issues where a common developer mistake is to define a provider
+  as `Model?` but try to read it as `Model`. Previously, that would give a `ProviderNotFoundException`.
+  Now, this will correctly resolve the value.
+
+  That also helps large codebase migrate to null-safety progressively, as
+  they would temporarily contain both null-safe and unsound code. Previously,
+  unsound code would be unable to read a provider defined as `Provider<Model?>`,
+  as `Model?` is not a valid syntax. With this change, this is now feasible.
+
+- It is now possible to read a provider without throwing a `ProviderNotFoundException`
+  if the provider is optional.
+
+  To do so, when calling `context.watch`/`context.read`, make the generic type
+  nullable. Such that instead of:
+
+  ```dart
+  context.watch<Model>()
+  ```
+
+  which will throw a `ProviderNotFoundException` if no matching providers are found,
+  do:
+
+  ```dart
+  context.watch<Model?>()
+  ```
+
+  which will try to obtain a matching provider. But if none are found,
+  `null` will be returned instead of throwing.
+
+# 6.0.0-dev
+
+- **Breaking**: It is no longer possible to define providers where their
+  only difference is the nullability of the exposed value:
+
+  ```dart
+  MultiProvider(
+    providers: [
+      Provider<Model>(...),
+      Provider<Model?>(...)
+    ]
+  )
+  ```
+
+  Before, when defining those providers, doing `context.watch<Model>`
+  vs `context.watch<Model?>` would point to a different provider.
+  Now, both will always point to the deepest provider (in this example `Provider<Model?>`).
+
+  That fixes issues where a common developer mistake is to define a provider
+  as `Model?` but try to read it as `Model`. Previously, that would give a `ProviderNotFoundException`.
+  Now, this will correctly resolve the value.
+
+  That also helps large codebase migrate to null-safety progressively, as
+  they would temporarily contain both null-safe and unsound code. Previously,
+  unsound code would be unable to read a provider defined as `Provider<Model?>`,
+  as `Model?` is not a valid syntax. With this change, this is now feasible.
+
+- It is now possible to read a provider without throwing a `ProviderNotFoundException`
+  if the provider is optional.
+
+  To do so, when calling `context.watch`/`context.read`, make the generic type
+  nullable. Such that instead of:
+
+  ```dart
+  context.watch<Model>()
+  ```
+
+  which will throw a `ProviderNotFoundException` if no matching providers are found,
+  do:
+
+  ```dart
+  context.watch<Model?>()
+  ```
+
+  which will try to obtain a matching provider. But if none are found,
+  `null` will be returned instead of throwing.
+
+# 5.0.0
+
+- Stable, null-safe release.
+- pre-release of the mechanism for state-inspection using the Flutter devtool
+- Updated oudated doc in `StreamProvider`
+
+# 5.0.0-nullsafety.5
+
+Fixed an issue where providers with an `update` parameter in sound null-safety mode could throw null exceptions.
+
+# 5.0.0-nullsafety.4
+
+- Upgraded `nested` dependency to 1.0.0 and `collection` to 1.15.0
+
+# 5.0.0-nullsafety.3
+
+- Improved the error message of `ProviderNotFoundException` to mention hot-reload. (#595)
+- Removed the asserts that prevented `ChangeNotifier`s in `ChangeNotifierProvider()`
+  to have listeners (#596)
+- Removed the opinionated asserts in `context.watch`/`context.read`
+  that prevented them to be used inside specific conditions (#585)
+
+# 5.0.0-nullsafety.2
+
+- Improved the error message when an exception is thrown inside `create` of a provider`
+
+# 5.0.0-nullsafety.1
+
+- Reintroduced `ValueListenableProvider.value` (the default constructor is still removed).
+
+# 5.0.0-nullsafety.0
+
+Migrated Provider to non-nullable types:
+
+- `initialData` for both `FutureProvider` and `StreamProvider` is now required.
+
+  To migrate, what used to be:
+
+  ```dart
+  FutureProvider<int>(
+    create: (context) => Future.value(42),
+    child: MyApp(),
+  )
+
+  Widget build(BuildContext context) {
+    final value = context.watch<int>();
+    return Text('$value');
+  }
+  ```
+
+  is now:
+
+  ```dart
+  FutureProvider<int?>(
+    initialValue: null,
+    create: (context) => Future.value(42),
+    child: MyApp(),
+  )
+
+  Widget build(BuildContext context) {
+    // be sure to specify the ? in watch<int?>
+    final value = context.watch<int?>();
+    return Text('$value');
+  }
+  ```
+
+- `ValueListenableProvider` is removed
+
+  To migrate, you can instead use `Provider` combined with `ValueListenableBuilder`:
+
+  ```dart
+  ValueListenableBuilder<int>(
+    valueListenable: myValueListenable,
+    builder: (context, value, _) {
+      return Provider<int>.value(
+        value: value,
+        child: MyApp(),
+      );
+    }
+  )
+  ```
+
 # 4.3.3
 
 - Improved the error message of `ProviderNotFoundException` to mention hot-reload. (#595)

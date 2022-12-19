@@ -55,7 +55,7 @@ void rangeList() {
 void sparseBoolList() {
   // Really big size
   final length = 2 * 1024 * 1024 * 1024;
-  final list = SparseBoolList(length: length);
+  final list = SparseBoolList.fixed(length);
   var groupCount = 0;
   var offset = 0;
   print('SparseBoolList: ${_format(length)} length.');
@@ -80,6 +80,7 @@ void sparseBoolList() {
   sw.reset();
   sw.start();
   for (var i = 0; i < length; i += 100) {
+    // ignore: unused_local_variable
     final x = list[i];
     accessed++;
   }
@@ -113,6 +114,7 @@ void sparseList() {
   sw.start();
   final length = list.length;
   for (var i = 0; i < length; i++) {
+    // ignore: unused_local_variable
     final x = list[i];
   }
 

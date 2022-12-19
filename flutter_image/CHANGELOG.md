@@ -1,4 +1,35 @@
-# Changelog
+## 4.1.4
+
+* Ignores lint warnings from new changes in Flutter master.
+* Suppresses more deprecation warnings for changes to Flutter master.
+* Removes duplicate test from test script.
+* Fixes lint warnings.
+
+## 4.1.3
+
+* Suppresses deprecation warnings.
+
+## 4.1.2
+
+* Migrates from `ui.hash*` to `Object.hash*`.
+
+## 4.1.1
+
+* Updates package description.
+* Updates for non-nullable bindings.
+
+## 4.1.0
+
+- Added custom header support.
+
+## 4.0.1
+
+- Moved source to flutter/packages
+
+## 4.0.0
+
+- Migrates to null safety
+- **Breaking change**: `NetworkImageWithRetry.load` now throws a `FetchFailure` if the fetched image data is zero bytes.
 
 ## 3.0.0
 

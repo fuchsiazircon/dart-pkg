@@ -383,7 +383,7 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   static const CompileTimeErrorCode
       CLASS_INSTANTIATION_ACCESS_TO_UNKNOWN_MEMBER = CompileTimeErrorCode(
     'CLASS_INSTANTIATION_ACCESS_TO_MEMBER',
-    "The class '{0} doesn't have a constructor named '{1}.",
+    "The class '{0}' doesn't have a constructor named '{1}'.",
     correctionMessage:
         "Try invoking a different constructor, or defining a constructor named "
         "'{1}'.",
@@ -618,6 +618,14 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     correctionMessage: "Try renaming either the type variable or the mixin.",
     hasPublishedDocs: true,
     uniqueName: 'CONFLICTING_TYPE_VARIABLE_AND_MIXIN',
+  );
+
+  ///  No parameters.
+  static const CompileTimeErrorCode
+      CONSTANT_PATTERN_WITH_NON_CONSTANT_EXPRESSION = CompileTimeErrorCode(
+    'CONSTANT_PATTERN_WITH_NON_CONSTANT_EXPRESSION',
+    "The expression of a constant pattern must be a valid constant.",
+    correctionMessage: "Try making the expression a valid constant.",
   );
 
   ///  16.12.2 Const: It is a compile-time error if evaluation of a constant
@@ -1171,6 +1179,15 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   );
 
   ///  Parameters:
+  ///  0: the name of the field
+  static const CompileTimeErrorCode DUPLICATE_RECORD_PATTERN_FIELD =
+      CompileTimeErrorCode(
+    'DUPLICATE_RECORD_PATTERN_FIELD',
+    "The field '{0}' is already matched in this pattern.",
+    correctionMessage: "Try removing the duplicate field.",
+  );
+
+  ///  Parameters:
   ///  0: the name of the variable
   static const CompileTimeErrorCode DUPLICATE_VARIABLE_PATTERN =
       CompileTimeErrorCode(
@@ -1274,6 +1291,15 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     "Set literals require one type argument or none, but {0} were found.",
     correctionMessage: "Try adjusting the number of type arguments.",
     hasPublishedDocs: true,
+  );
+
+  ///  Parameters:
+  ///  0: the number of provided type arguments
+  static const CompileTimeErrorCode EXPECTED_TWO_MAP_PATTERN_TYPE_ARGUMENTS =
+      CompileTimeErrorCode(
+    'EXPECTED_TWO_MAP_PATTERN_TYPE_ARGUMENTS',
+    "Map patterns require two type arguments or none, but {0} found.",
+    correctionMessage: "Try adjusting the number of type arguments.",
   );
 
   ///  Parameters:
@@ -2327,8 +2353,8 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   static const CompileTimeErrorCode INVALID_FIELD_NAME_POSITIONAL =
       CompileTimeErrorCode(
     'INVALID_FIELD_NAME',
-    "Record field names can't be a dollar sign followed by an integer when "
-        "the\ninteger is the index of a positional field.",
+    "Record field names can't be a dollar sign followed by an integer when the "
+        "integer is the index of a positional field.",
     correctionMessage: "Try using a different name for the field.",
     uniqueName: 'INVALID_FIELD_NAME_POSITIONAL',
   );
@@ -2732,9 +2758,9 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     uniqueName: 'MISSING_DEFAULT_VALUE_FOR_PARAMETER_WITH_ANNOTATION',
   );
 
-  static const CompileTimeErrorCode MISSING_EXTRACTOR_PATTERN_GETTER_NAME =
+  static const CompileTimeErrorCode MISSING_OBJECT_PATTERN_GETTER_NAME =
       CompileTimeErrorCode(
-    'MISSING_EXTRACTOR_PATTERN_GETTER_NAME',
+    'MISSING_OBJECT_PATTERN_GETTER_NAME',
     "The getter name is not specified explicitly, and the pattern is not a "
         "variable.",
     correctionMessage:
@@ -3360,6 +3386,18 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
   );
 
   ///  Parameters:
+  ///  0: the name of the variable pattern
+  static const CompileTimeErrorCode NOT_CONSISTENT_VARIABLE_PATTERN =
+      CompileTimeErrorCode(
+    'NOT_CONSISTENT_VARIABLE_PATTERN',
+    "Variable pattern '{0}' has a different type or finality in this branch of "
+        "the logical-or pattern.",
+    correctionMessage:
+        "Try declaring the variable pattern with the same type and finality in "
+        "both branches.",
+  );
+
+  ///  Parameters:
   ///  0: the expected number of required arguments
   ///  1: the actual number of positional arguments given
   ///  2: name of the function or method
@@ -3579,6 +3617,16 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     "The class 'Object' can't extend any other class.",
   );
 
+  ///  No parameters.
+  static const CompileTimeErrorCode OBSOLETE_COLON_FOR_DEFAULT_VALUE =
+      CompileTimeErrorCode(
+    'OBSOLETE_COLON_FOR_DEFAULT_VALUE',
+    "Using a colon as a separator before a default value is no longer "
+        "supported.",
+    correctionMessage: "Try replacing the colon with an equal sign.",
+    hasPublishedDocs: true,
+  );
+
   ///  Parameters:
   ///  0: the name of the interface that is implemented more than once
   static const CompileTimeErrorCode ON_REPEATED = CompileTimeErrorCode(
@@ -3631,6 +3679,19 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
         "Try changing the part-of directive to a URI, or try including a "
         "different part.",
     hasPublishedDocs: true,
+  );
+
+  ///  Parameters:
+  ///  0: the matched type
+  ///  1: the required type
+  static const CompileTimeErrorCode
+      PATTERN_TYPE_MISMATCH_IN_IRREFUTABLE_CONTEXT = CompileTimeErrorCode(
+    'PATTERN_TYPE_MISMATCH_IN_IRREFUTABLE_CONTEXT',
+    "The matched value of type '{0}' isn't assignable to the required type "
+        "'{1}'.",
+    correctionMessage:
+        "Try changing the required type of the pattern, or the matched value "
+        "type.",
   );
 
   ///  No parameters.
@@ -3951,6 +4012,15 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     hasPublishedDocs: true,
   );
 
+  static const CompileTimeErrorCode REFUTABLE_PATTERN_IN_IRREFUTABLE_CONTEXT =
+      CompileTimeErrorCode(
+    'REFUTABLE_PATTERN_IN_IRREFUTABLE_CONTEXT',
+    "Refutable patterns can't be used in an irrefutable context.",
+    correctionMessage:
+        "Try using an if-case, a 'switch' statement, or a 'switch' expression "
+        "instead.",
+  );
+
   static const CompileTimeErrorCode
       RELATIONAL_PATTERN_OPERATOR_RETURN_TYPE_NOT_ASSIGNABLE_TO_BOOL =
       CompileTimeErrorCode(
@@ -3959,6 +4029,13 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
         "assignable to 'bool'.",
     correctionMessage:
         "Try updating the operator declaration to return 'bool'.",
+  );
+
+  static const CompileTimeErrorCode
+      REST_ELEMENT_WITH_SUBPATTERN_IN_MAP_PATTERN = CompileTimeErrorCode(
+    'REST_ELEMENT_WITH_SUBPATTERN_IN_MAP_PATTERN',
+    "A rest element in a map pattern can't have a subpattern.",
+    correctionMessage: "Try removing the subpattern.",
   );
 
   ///  No parameters.
@@ -4856,6 +4933,14 @@ class CompileTimeErrorCode extends AnalyzerErrorCode {
     "A member named 'values' can't be declared in an enum.",
     correctionMessage: "Try using a different name.",
     hasPublishedDocs: true,
+  );
+
+  static const CompileTimeErrorCode
+      VARIABLE_PATTERN_KEYWORD_IN_DECLARATION_CONTEXT = CompileTimeErrorCode(
+    'VARIABLE_PATTERN_KEYWORD_IN_DECLARATION_CONTEXT',
+    "Variable patterns in declaration context can't specify 'var' or 'final' "
+        "keyword.",
+    correctionMessage: "Try removing the keyword.",
   );
 
   ///  Parameters:

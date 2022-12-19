@@ -1,7 +1,7 @@
-[English](https://github.com/rrousselGit/provider/blob/master/README.md) | [Português](https://github.com/rrousselGit/provider/blob/master/resources/translations/pt_br/README.md) | [简体中文](https://github.com/rrousselGit/provider/blob/master/resources/translations/zh-CN/README.md) | [Español](https://github.com/rrousselGit/provider/blob/master/resources/translations/es_MX/README.md)
+[English](https://github.com/rrousselGit/provider/blob/master/README.md) | [French](https://github.com/rrousselGit/provider/blob/master/resources/translations/fr_FR/README.md) | [Português](https://github.com/rrousselGit/provider/blob/master/resources/translations/pt_br/README.md) | [简体中文](https://github.com/rrousselGit/provider/blob/master/resources/translations/zh-CN/README.md) | [Español](https://github.com/rrousselGit/provider/blob/master/resources/translations/es_MX/README.md) | [한국어](https://github.com/rrousselGit/provider/blob/master/resources/translations/ko-KR/README.md) | [বাংলা](https://github.com/rrousselGit/provider/blob/master/resources/translations/bn_BD/README.md) | [日本語](https://github.com/rrousselGit/provider/blob/master/resources/translations/ja_JP/README.md)
 
 <a href="https://github.com/rrousselGit/provider/actions"><img src="https://github.com/rrousselGit/provider/workflows/Build/badge.svg" alt="Build Status"></a>
-[![codecov](https://codecov.io/gh/rrousselGit/provider/branch/master/graph/badge.svg)](https://codecov.io/gh/rrousselGit/provider) [![Gitter](https://badges.gitter.im/flutter_provider/community.svg)](https://gitter.im/flutter_provider/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
+[![codecov](https://codecov.io/gh/rrousselGit/provider/branch/master/graph/badge.svg)](https://codecov.io/gh/rrousselGit/provider) <a href="https://discord.gg/Bbumvej"><img src="https://img.shields.io/discord/765557403865186374.svg?logo=discord&color=blue" alt="Discord"></a>
 
 [<img src="https://raw.githubusercontent.com/rrousselGit/provider/master/resources/flutter_favorite.png" width="200" />](https://flutter.dev/docs/development/packages-and-plugins/favorites)
 
@@ -12,64 +12,69 @@ By using `provider` instead of manually writing [InheritedWidget], you get:
 
 - simplified allocation/disposal of resources
 - lazy-loading
-- a largely reduced boilerplate over making a new class every time
-- devtools friendly
+- a vastly reduced boilerplate over making a new class every time
+- devtool friendly – using Provider, the state of your application will be visible in the Flutter devtool
 - a common way to consume these [InheritedWidget]s (See [Provider.of]/[Consumer]/[Selector])
 - increased scalability for classes with a listening mechanism that grows exponentially
-  in complexity (such as [ChangeNotifier], which is O(N²) for dispatching notifications).
+  in complexity (such as [ChangeNotifier], which is O(N) for dispatching notifications).
 
-To read more about `provider`, see its [documentation](https://pub.dev/documentation/provider/latest/provider/provider-library.html).
+To read more about a `provider`, see its [documentation](https://pub.dev/documentation/provider/latest/provider/provider-library.html).
 
 See also:
 
-- [the official Flutter state management documentation](https://flutter.dev/docs/development/data-and-backend/state-mgmt/simple), which showcase how to use `provider` + [ChangeNotifier]
+- [The official Flutter state management documentation](https://flutter.dev/docs/development/data-and-backend/state-mgmt/simple), which showcases how to use `provider` + [ChangeNotifier]
 - [flutter architecture sample](https://github.com/brianegan/flutter_architecture_samples/tree/master/change_notifier_provider), which contains an implementation of that app using `provider` + [ChangeNotifier]
-- [flutter_bloc](https://github.com/felangel/bloc) and [Mobx](https://github.com/mobxjs/mobx.dart), which use `provider` in their architecture
+- [flutter_bloc](https://github.com/felangel/bloc) and [Mobx](https://github.com/mobxjs/mobx.dart), which uses a `provider` in their architecture
 
-## Migration from v3.x.0 to v4.0.0
+## Migration from 4.x.x to 5.0.0-nullsafety
 
-- The parameters `builder` and `initialBuilder` of providers are removed.
+- `initialData` for both `FutureProvider` and `StreamProvider` is now required.
 
-  - `initialBuilder` should be replaced by `create`.
-  - `builder` of "proxy" providers should be replaced by `update`
-  - `builder` of classical providers should be replaced by `create`.
-
-- The new `create`/`update` callbacks are lazy-loaded, which means they are called
-  the first time the value is read instead of the first time the provider is created.
-
-  If this is undesired, you can disable lazy-loading by passing `lazy: false` to
-  the provider of your choice:
+  To migrate, what used to be:
 
   ```dart
-  FutureProvider(
-    create: (_) async => doSomeHttpRequest(),
-    lazy: false,
-    child: ...
+  FutureProvider<int>(
+    create: (context) => Future.value(42),
+    child: MyApp(),
   )
+
+  Widget build(BuildContext context) {
+    final value = context.watch<int>();
+    return Text('$value');
+  }
   ```
 
-- `ProviderNotFoundError` is renamed to `ProviderNotFoundException`.
-
-- The `SingleChildCloneableWidget` interface is removed and replaced by a new kind
-  of widget `SingleChildWidget`.
-
-  See [this issue](https://github.com/rrousselGit/provider/issues/237) for details
-  on how to migrate.
-
-- [Selector] now deeply compares the previous and new values if they are collections.
-
-  If this is undesired, you can revert to the old behavior by passing a `shouldRebuild`
-  parameter to [Selector]:
+  is now:
 
   ```dart
-  Selector<Selected, Consumed>(
-    shouldRebuild: (previous, next) => previous == next,
-    builder: ...,
+  FutureProvider<int?>(
+    initialValue: null,
+    create: (context) => Future.value(42),
+    child: MyApp(),
   )
+
+  Widget build(BuildContext context) {
+    // be sure to specify the ? in watch<int?>
+    final value = context.watch<int?>();
+    return Text('$value');
+  }
   ```
 
-- `DelegateWidget` and its family is removed. Instead, for custom providers,
-  directly subclass [InheritedProvider] or an existing provider.
+- `ValueListenableProvider` is removed
+
+  To migrate, you can instead use `Provider` combined with `ValueListenableBuilder`:
+
+  ```dart
+  ValueListenableBuilder<int>(
+    valueListenable: myValueListenable,
+    builder: (context, value, _) {
+      return Provider<int>.value(
+        value: value,
+        child: MyApp(),
+      );
+    }
+  )
+  ```
 
 ## Usage
 
@@ -77,15 +82,14 @@ See also:
 
 #### Exposing a new object instance
 
-Providers allow to not only expose a value, but also create/listen/dispose it.
+Providers allow you to not only expose a value, but also create, listen, and dispose of it.
 
 To expose a newly created object, use the default constructor of a provider.
 Do _not_ use the `.value` constructor if you want to **create** an object, or you
-may otherwise have undesired side-effects.
+may otherwise have undesired side effects.
 
-See [this stackoverflow answer](https://stackoverflow.com/questions/52249578/how-to-deal-with-unwanted-widget-build)
-which explains in further details why using the `.value` constructor to
-create values is undesired.
+See [this StackOverflow answer](https://stackoverflow.com/questions/52249578/how-to-deal-with-unwanted-widget-build)
+which explains why using the `.value` constructor to create values is undesired.
 
 - **DO** create a new object inside `create`.
 
@@ -105,10 +109,9 @@ ChangeNotifierProvider.value(
 )
 ```
 
-- **DON'T** create your object from variables that can change over
-  the time.
+- **DON'T** create your object from variables that can change over time.
 
-  In such a situation, your object would never be updated when the
+  In such a situation, your object would never update when the
   value changes.
 
 ```dart
@@ -137,8 +140,7 @@ ProxyProvider0(
 When using the `create`/`update` callback of a provider, it is worth noting that this callback
 is called lazily by default.
 
-What this means is, until the value is requested at least once, the `create`/`update`
-callbacks won't be called.
+This means that until the value is requested at least once, the `create`/`update` callbacks won't be called.
 
 This behavior can be disabled if you want to pre-compute some logic, using the `lazy` parameter:
 
@@ -151,10 +153,9 @@ MyProvider(
 
 #### Reusing an existing object instance:
 
-If you already have an object instance and want to expose it,
-you should use the `.value` constructor of a provider.
+If you already have an object instance and want to expose it, it would be best to use the `.value` constructor of a provider.
 
-Failing to do so may call the `dispose` method of your object when it is still in use.
+Failing to do so may call your object `dispose` method when it is still in use.
 
 - **DO** use `ChangeNotifierProvider.value` to provide an existing
   [ChangeNotifier].
@@ -187,21 +188,21 @@ The easiest way to read a value is by using the extension methods on [BuildConte
 - `context.read<T>()`, which returns `T` without listening to it
 - `context.select<T, R>(R cb(T value))`, which allows a widget to listen to only a small part of `T`.
 
-Or to use the static method `Provider.of<T>(context)`, which will behave similarly to `watch` and when you pass `false`
-to the `listen` parameter like `Provider.of<T>(context,listen: false)` it will behave similar to `read`.
+One can also use the static method `Provider.of<T>(context)`, which will behave similarly
+to `watch`. When the `listen` parameter is set to `false` (as in `Provider.of<T>(context, listen: false)`), then
+it will behave similarly to `read`.
 
-It's worth noting that `context.read<T>()` won't make widget rebuild when the value changes and cannot be
-called inside `StatelessWidget.build`/`State.build`. On the other hand, it can be freely called outside of these methods.
+It's worth noting that `context.read<T>()` won't make a widget rebuild when the value
+changes and it cannot be called inside `StatelessWidget.build`/`State.build`.
+On the other hand, it can be freely called outside of these methods.
 
 These methods will look up in the widget tree starting from the widget associated
-with the `BuildContext` passed, and will return the nearest variable of type
-`T` found (or throw if nothing is found).
+with the `BuildContext` passed and will return the nearest variable of type `T`
+found (or throw if nothing is found).
 
-It's worth noting that this operation is O(1). It doesn't involve actually walking
-in the widget tree.
+This operation is O(1). It doesn't involve walking in the widget tree.
 
-Combined with the first example of [exposing a value](#exposing-a-value), this
-widget will read the exposed `String` and render "Hello World."
+Combined with the first example of [exposing a value](#exposing-a-value), this widget will read the exposed `String` and render "Hello World."
 
 ```dart
 class Home extends StatelessWidget {
@@ -220,9 +221,33 @@ Alternatively, instead of using these methods, we can use [Consumer] and [Select
 These can be useful for performance optimizations or when it is difficult to
 obtain a `BuildContext` descendant of the provider.
 
-See the [FAQ](https://github.com/rrousselGit/provider#my-widget-rebuilds-too-often-what-can-i-do) or the documentation of [Consumer](https://pub.dev/documentation/provider/latest/provider/Consumer-class.html)
+See the [FAQ](https://github.com/rrousselGit/provider#my-widget-rebuilds-too-often-what-can-i-do)
+or the documentation of [Consumer](https://pub.dev/documentation/provider/latest/provider/Consumer-class.html)
 and [Selector](https://pub.dev/documentation/provider/latest/provider/Selector-class.html)
 for more information.
+
+### Optionally depending on a provider
+
+Sometimes, we may want to support cases where a provider does not exist. An
+example would be for reusable widgets that could be used in various locations,
+including outside of a provider.
+
+To do so, when calling `context.watch`/`context.read`, make the generic type
+nullable. Such that instead of:
+
+```dart
+context.watch<Model>()
+```
+
+which will throw a `ProviderNotFoundException` if no matching providers
+are found, do:
+
+```dart
+context.watch<Model?>()
+```
+
+which will try to obtain a matching provider. But if none are found,
+`null` will be returned instead of throwing.
 
 ### MultiProvider
 
@@ -262,14 +287,11 @@ the appearance of the code.
 
 Since the 3.0.0, there is a new kind of provider: `ProxyProvider`.
 
-`ProxyProvider` is a provider that combines multiple values from other providers
-into a new object, and sends the result to `Provider`.
+`ProxyProvider` is a provider that combines multiple values from other providers into a new object and sends the result to `Provider`.
 
-That new object will then be updated whenever one of the providers it depends on
-updates.
+That new object will then be updated whenever one of the provider we depend on gets updated.
 
-The following example uses `ProxyProvider` to build translations based on a
-counter coming from another provider.
+The following example uses `ProxyProvider` to build translations based on a counter coming from another provider.
 
 ```dart
 Widget build(BuildContext context) {
@@ -328,10 +350,9 @@ By default, the devtool relies on `toString`, which defaults to "Instance of MyC
 
 To have something more useful, you have two solutions:
 
-- use the [Diagnosticable](https://api.flutter.dev/flutter/foundation/Diagnosticable-class.html) API from Flutter.
+- use the [Diagnosticable](https://api.flutter.dev/flutter/foundation/Diagnosticable-mixin.html) API from Flutter.
 
-  For most cases, that will be done my using [DiagnosticableTreeMixin]
-  on your objects, followed by a custom implementation of [debugFillProperties](https://api.flutter.dev/flutter/foundation/DiagnosticableTreeMixin/debugFillProperties.html).
+  For most cases, I will use [DiagnosticableTreeMixin] on your objects, followed by a custom implementation of [debugFillProperties](https://api.flutter.dev/flutter/foundation/DiagnosticableTreeMixin/debugFillProperties.html).
 
   ```dart
   class MyClass with DiagnosticableTreeMixin {
@@ -351,10 +372,10 @@ To have something more useful, you have two solutions:
   }
   ```
 
-- override `toString`.
+- Override `toString`.
 
   If you cannot use [DiagnosticableTreeMixin] (like if your class is in a package
-  that does not depend on Flutter), then you can simply override `toString`.
+  that does not depend on Flutter), then you can override `toString`.
 
   This is easier than using [DiagnosticableTreeMixin] but is less powerful:
   You will not be able to expand/collapse the details of your object.
@@ -396,7 +417,7 @@ you can do:
 Value value;
 
 Widget build(BuildContext context) {
-  final value = context.watch<Foo>.value;
+  final value = context.watch<Foo>().value;
   if (value != this.value) {
     this.value = value;
     print(value);
@@ -406,7 +427,7 @@ Widget build(BuildContext context) {
 
 which will print `value` whenever it changes (and only when it changes).
 
-Alternatively you can do:
+Alternatively, you can do:
 
 ```dart
 initState() {
@@ -430,19 +451,17 @@ class Example extends ChangeNotifier implements ReassembleHandler {
 }
 ```
 
-Then used normally with `provider`:
+Then used typically with `provider`:
 
 ```dart
 ChangeNotifierProvider(create: (_) => Example()),
 ```
 
-#### I use [ChangeNotifier] and I have an exception when I update it, what happens?
+#### I use [ChangeNotifier], and I have an exception when I update it. What happens?
 
-This likely happens because you are modifying the [ChangeNotifier] from one of
-its descendants _while the widget tree is building_.
+This likely happens because you are modifying the [ChangeNotifier] from one of its descendants _while the widget tree is building_.
 
-A typical situation where this happens is when starting an http request, where
-the future is stored inside the notifier:
+A typical situation where this happens is when starting an http request, where the future is stored inside the notifier:
 
 ```dart
 initState() {
@@ -451,11 +470,9 @@ initState() {
 }
 ```
 
-This is not allowed, because the modification is immediate.
+This is not allowed because the state update is synchronous.
 
-Which means that some widgets may build _before_ the mutation, while other
-widgets will build _after_ the mutation.
-This could cause inconsistencies in your UI and is therefore not allowed.
+This means that some widgets may build _before_ the mutation happens (getting an old value), while other widgets will build _after_ the mutation is complete (getting a new value). This could cause inconsistencies in your UI and is therefore not allowed.
 
 Instead, you should perform that mutation in a place that would affect the
 entire tree equally:
@@ -479,7 +496,7 @@ entire tree equally:
   initState() {
     super.initState();
     Future.microtask(() =>
-      context.read<MyNotifier>(context).fetchSomething(someValue);
+      context.read<MyNotifier>().fetchSomething(someValue);
     );
   }
   ```
@@ -543,24 +560,23 @@ return FloatingActionButton(
 
 Alternatively, you can create your own provider.
 
-#### Can I make my own Provider?
+#### Can I make my Provider?
 
 Yes. `provider` exposes all the small components that make a fully-fledged provider.
 
 This includes:
 
-- `SingleChildStatelessWidget`, to make any widget works with `MultiProvider`.  
+- `SingleChildStatelessWidget`, to make any widget works with `MultiProvider`.
   This interface is exposed as part of `package:provider/single_child_widget`
 
 - [InheritedProvider], the generic `InheritedWidget` obtained when doing `context.watch`.
 
-Here's an example of a custom provider to use `ValueNotifier` as state:
+Here's an example of a custom provider to use `ValueNotifier` as the state:
 https://gist.github.com/rrousselGit/4910f3125e41600df3c2577e26967c91
 
-#### My widget rebuilds too often, what can I do?
+#### My widget rebuilds too often. What can I do?
 
-Instead of `context.watch`, you can use `context.select` to listen only to a
-specific set of properties on the obtained object.
+Instead of `context.watch`, you can use `context.select` to listen only to the specific set of properties on the obtained object.
 
 For example, while you can write:
 
@@ -582,12 +598,9 @@ Widget build(BuildContext context) {
 }
 ```
 
-This way, the widget won't unnecessarily rebuild if something other than `name`
-changes.
+This way, the widget won't unnecessarily rebuild if something other than `name` changes.
 
-Similarly, you can use [Consumer]/[Selector].
-Their optional `child` argument allows to rebuild only a very specific part of
-the widget tree:
+Similarly, you can use [Consumer]/[Selector]. Their optional `child` argument allows rebuilding only a particular part of the widget tree:
 
 ```dart
 Foo(
@@ -605,10 +618,9 @@ unnecessarily rebuild.
 
 #### Can I obtain two different providers using the same type?
 
-No. While you can have multiple providers sharing the same type, a widget will
-be able to obtain only one of them: the closest ancestor.
+No. While you can have multiple providers sharing the same type, a widget will be able to obtain only one of them: the closest ancestor.
 
-Instead, you must explicitly give both providers a different type.
+Instead, it would help if you explicitly gave both providers a different type.
 
 Instead of:
 
@@ -675,6 +687,58 @@ The complete list of all the objects available is [here](https://pub.dev/documen
 | [ValueListenableProvider](https://pub.dartlang.org/documentation/provider/latest/provider/ValueListenableProvider-class.html) | Listen to a ValueListenable and only expose `ValueListenable.value`.                                                                                                   |
 | [StreamProvider](https://pub.dartlang.org/documentation/provider/latest/provider/StreamProvider-class.html)                   | Listen to a Stream and expose the latest value emitted.                                                                                                                |
 | [FutureProvider](https://pub.dartlang.org/documentation/provider/latest/provider/FutureProvider-class.html)                   | Takes a `Future` and updates dependents when the future completes.                                                                                                     |
+
+### My application throws a StackOverflowError because I have too many providers, what can I do?
+
+If you have a very large number of providers (150+), it is possible that some devices will throw a `StackOverflowError` because you end-up building too many widgets at once.
+
+In this situation, you have a few solutions:
+
+- If your application has a splash-screen, try mounting your providers over time instead of all at once.
+
+  You could do:
+
+  ```dart
+  MultiProvider(
+    providers: [
+      if (step1) ...[
+        <lots of providers>,
+      ],
+      if (step2) ...[
+        <some more providers>
+      ]
+    ],
+  )
+  ```
+
+  where during your splash screen animation, you would do:
+
+  ```dart
+  bool step1 = false;
+  bool step2 = false;
+  @override
+  initState() {
+    super.initState();
+    Future(() {
+      setState(() => step1 = true);
+      Future(() {
+        setState(() => step2 = true);
+      });
+    });
+  }
+  ```
+
+- Consider opting out of using `MultiProvider`.
+  `MultiProvider` works by adding a widget between every providers. Not using `MultiProvider` can
+  increase the limit before a `StackOverflowError` is reached.
+
+## Sponsors
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/rrousselGit/freezed/master/sponsorkit/sponsors.svg">
+    <img src='https://raw.githubusercontent.com/rrousselGit/freezed/master/sponsorkit/sponsors.svg'/>
+  </a>
+</p>
 
 [provider.of]: https://pub.dev/documentation/provider/latest/provider/Provider/of.html
 [selector]: https://pub.dev/documentation/provider/latest/provider/Selector-class.html

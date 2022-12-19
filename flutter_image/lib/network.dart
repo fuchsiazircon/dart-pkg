@@ -1,6 +1,6 @@
-// Copyright 2017, the Flutter project authors.  Please see the AUTHORS file
-// for details. All rights reserved. Use of this source code is governed by a
-// BSD-style license that can be found in the LICENSE file.
+// Copyright 2013 The Flutter Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
 
 /// Utilities for loading images from the network.
 ///
@@ -12,6 +12,8 @@ library network;
 import 'dart:async';
 import 'dart:io' as io;
 import 'dart:math' as math;
+// TODO(a14n): remove this import once Flutter 3.1 or later reaches stable (including flutter/flutter#104231)
+// ignore: unnecessary_import
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -27,12 +29,12 @@ import 'package:flutter/widgets.dart';
 @immutable
 class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
   /// Creates an object that fetches the image at the given [url].
-  ///
-  /// The arguments must not be null.
-  const NetworkImageWithRetry(this.url, { this.scale = 1.0, this.fetchStrategy = defaultFetchStrategy })
-      : assert(url != null),
-        assert(scale != null),
-        assert(fetchStrategy != null);
+  const NetworkImageWithRetry(
+    this.url, {
+    this.scale = 1.0,
+    this.fetchStrategy = defaultFetchStrategy,
+    this.headers,
+  });
 
   /// The HTTP client used to download images.
   static final io.HttpClient _client = io.HttpClient();
@@ -52,15 +54,41 @@ class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
   /// fetch attempts failed.
   final FetchStrategy fetchStrategy;
 
+  /// HTTP Headers applied to the request.
+  ///
+  /// Keys from this map will be used as header field names and the
+  /// values will be used as header values. A list of header names can
+  /// be found at https://datatracker.ietf.org/doc/html/rfc7231#section-8.3
+  ///
+  /// If the value is a DateTime, an HTTP date format will be applied.
+  /// If the value is an Iterable, each element will be added separately.
+  /// For all other types the default Object.toString method will be used.
+  ///
+  /// Header names are converted to lower-case. If two header names are
+  /// the same when converted to lower-case, they are considered to be
+  /// the same header, with one set of values.
+  ///
+  /// For example, to add an authorization header to the request:
+  ///
+  /// final NetworkImageWithRetry subject = NetworkImageWithRetry(
+  ///   Uri.parse('https://www.flutter.com/top_secret.png'),
+  ///   headers: <String, Object>{
+  ///     'Authorization': base64Encode(utf8.encode('user:password'))
+  ///   },
+  /// );
+  final Map<String, Object>? headers;
+
   /// Used by [defaultFetchStrategy].
   ///
   /// This indirection is necessary because [defaultFetchStrategy] is used as
   /// the default constructor argument value, which requires that it be a const
   /// expression.
-  static final FetchStrategy _defaultFetchStrategyFunction = const FetchStrategyBuilder().build();
+  static final FetchStrategy _defaultFetchStrategyFunction =
+      const FetchStrategyBuilder().build();
 
   /// The [FetchStrategy] that [NetworkImageWithRetry] uses by default.
-  static Future<FetchInstructions> defaultFetchStrategy(Uri uri, FetchFailure failure) {
+  static Future<FetchInstructions> defaultFetchStrategy(
+      Uri uri, FetchFailure? failure) {
     return _defaultFetchStrategyFunction(uri, failure);
   }
 
@@ -70,38 +98,43 @@ class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
   }
 
   @override
+  // TODO(cyanglaz): migrate to use the new APIs
+  // https://github.com/flutter/flutter/issues/105336
+  // ignore: deprecated_member_use
   ImageStreamCompleter load(NetworkImageWithRetry key, DecoderCallback decode) {
-    return OneFrameImageStreamCompleter(
-        _loadWithRetry(key, decode),
+    return OneFrameImageStreamCompleter(_loadWithRetry(key, decode),
         informationCollector: () sync* {
-          yield ErrorDescription('Image provider: $this');
-          yield ErrorDescription('Image key: $key');
-        }
-    );
+      yield ErrorDescription('Image provider: $this');
+      yield ErrorDescription('Image key: $key');
+    });
   }
 
-  void _debugCheckInstructions(FetchInstructions instructions) {
+  void _debugCheckInstructions(FetchInstructions? instructions) {
     assert(() {
       if (instructions == null) {
         if (fetchStrategy == defaultFetchStrategy) {
           throw StateError(
-            'The default FetchStrategy returned null FetchInstructions. This\n'
-            'is likely a bug in $runtimeType. Please file a bug at\n'
-            'https://github.com/flutter/flutter/issues.'
-          );
+              'The default FetchStrategy returned null FetchInstructions. This\n'
+              'is likely a bug in $runtimeType. Please file a bug at\n'
+              'https://github.com/flutter/flutter/issues.');
         } else {
           throw StateError(
-            'The custom FetchStrategy used to fetch $url returned null\n'
-            'FetchInstructions. FetchInstructions must never be null, but\n'
-            'instead instruct to either make another fetch attempt or give up.'
-          );
+              'The custom FetchStrategy used to fetch $url returned null\n'
+              'FetchInstructions. FetchInstructions must never be null, but\n'
+              'instead instruct to either make another fetch attempt or give up.');
         }
       }
       return true;
     }());
   }
 
-  Future<ImageInfo> _loadWithRetry(NetworkImageWithRetry key, DecoderCallback decode) async {
+  Future<ImageInfo> _loadWithRetry(
+      // TODO(cyanglaz): migrate to use the new APIs
+      // https://github.com/flutter/flutter/issues/105336
+      // ignore: deprecated_member_use
+      NetworkImageWithRetry key,
+      // ignore: deprecated_member_use
+      DecoderCallback decode) async {
     assert(key == this);
 
     final Stopwatch stopwatch = Stopwatch()..start();
@@ -109,16 +142,24 @@ class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
     FetchInstructions instructions = await fetchStrategy(resolved, null);
     _debugCheckInstructions(instructions);
     int attemptCount = 0;
-    FetchFailure lastFailure;
+    FetchFailure? lastFailure;
 
     while (!instructions.shouldGiveUp) {
       attemptCount += 1;
-      io.HttpClientRequest request;
+      io.HttpClientRequest? request;
       try {
-        request = await _client.getUrl(instructions.uri).timeout(instructions.timeout);
-        final io.HttpClientResponse response = await request.close().timeout(instructions.timeout);
+        request = await _client
+            .getUrl(instructions.uri)
+            .timeout(instructions.timeout);
 
-        if (response == null || response.statusCode != 200) {
+        headers?.forEach((String key, Object value) {
+          request?.headers.add(key, value);
+        });
+
+        final io.HttpClientResponse response =
+            await request.close().timeout(instructions.timeout);
+
+        if (response.statusCode != 200) {
           throw FetchFailure._(
             totalDuration: stopwatch.elapsed,
             attemptCount: attemptCount,
@@ -126,21 +167,25 @@ class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
           );
         }
 
-        final _Uint8ListBuilder builder = await response.fold(
-          _Uint8ListBuilder(),
+        final _Uint8ListBuilder builder = await response
+            .fold(
+              _Uint8ListBuilder(),
               (_Uint8ListBuilder buffer, List<int> bytes) => buffer..add(bytes),
-        ).timeout(instructions.timeout);
+            )
+            .timeout(instructions.timeout);
 
         final Uint8List bytes = builder.data;
 
-        if (bytes.lengthInBytes == 0)
-          return null;
+        if (bytes.lengthInBytes == 0) {
+          throw FetchFailure._(
+            totalDuration: stopwatch.elapsed,
+            attemptCount: attemptCount,
+            httpStatusCode: response.statusCode,
+          );
+        }
 
         final ui.Codec codec = await decode(bytes);
         final ui.Image image = (await codec.getNextFrame()).image;
-        if (image == null)
-          return null;
-
         return ImageInfo(
           image: image,
           scale: key.scale,
@@ -159,31 +204,36 @@ class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
       }
     }
 
-    if (instructions.alternativeImage != null)
-      return instructions.alternativeImage;
+    if (instructions.alternativeImage != null) {
+      return instructions.alternativeImage!;
+    }
 
     assert(lastFailure != null);
 
-    FlutterError.onError(FlutterErrorDetails(
-      exception: lastFailure,
-      library: 'package:flutter_image',
-      context: ErrorDescription('$runtimeType failed to load ${instructions.uri}'),
-    ));
+    if (FlutterError.onError != null) {
+      FlutterError.onError!(FlutterErrorDetails(
+        exception: lastFailure!,
+        library: 'package:flutter_image',
+        context:
+            ErrorDescription('$runtimeType failed to load ${instructions.uri}'),
+      ));
+    }
 
-    return null;
+    throw lastFailure!;
   }
 
   @override
   bool operator ==(dynamic other) {
-    if (other.runtimeType != runtimeType)
+    if (other.runtimeType != runtimeType) {
       return false;
-    final NetworkImageWithRetry typedOther = other;
-    return url == typedOther.url
-        && scale == typedOther.scale;
+    }
+    return other is NetworkImageWithRetry &&
+        url == other.url &&
+        scale == other.scale;
   }
 
   @override
-  int get hashCode => hashValues(url, scale);
+  int get hashCode => Object.hash(url, scale);
 
   @override
   String toString() => '$runtimeType("$url", scale: $scale)';
@@ -207,26 +257,26 @@ class NetworkImageWithRetry extends ImageProvider<NetworkImageWithRetry> {
 /// [NetworkImageWithRetry] to try again.
 ///
 /// See [NetworkImageWithRetry.defaultFetchStrategy] for an example.
-typedef FetchStrategy = Future<FetchInstructions> Function(Uri uri, FetchFailure failure);
+typedef FetchStrategy = Future<FetchInstructions> Function(
+    Uri uri, FetchFailure? failure);
 
 /// Instructions [NetworkImageWithRetry] uses to fetch the image.
 @immutable
 class FetchInstructions {
   /// Instructs [NetworkImageWithRetry] to give up trying to download the image.
   const FetchInstructions.giveUp({
-    @required this.uri,
+    required this.uri,
     this.alternativeImage,
-  })
-      : shouldGiveUp = true,
-        timeout = null;
+  })  : shouldGiveUp = true,
+        timeout = Duration.zero;
 
   /// Instructs [NetworkImageWithRetry] to attempt to download the image from
   /// the given [uri] and [timeout] if it takes too long.
   const FetchInstructions.attempt({
-    @required this.uri,
-    @required this.timeout,
-  }) : shouldGiveUp = false,
-       alternativeImage = null;
+    required this.uri,
+    required this.timeout,
+  })  : shouldGiveUp = false,
+        alternativeImage = null;
 
   /// Instructs to give up trying.
   ///
@@ -241,16 +291,16 @@ class FetchInstructions {
   final Uri uri;
 
   /// Instructs to give up and use this image instead.
-  final Future<ImageInfo> alternativeImage;
+  final Future<ImageInfo>? alternativeImage;
 
   @override
   String toString() {
     return '$runtimeType(\n'
-      '  shouldGiveUp: $shouldGiveUp\n'
-      '  timeout: $timeout\n'
-      '  uri: $uri\n'
-      '  alternativeImage?: ${alternativeImage != null ? 'yes' : 'no'}\n'
-      ')';
+        '  shouldGiveUp: $shouldGiveUp\n'
+        '  timeout: $timeout\n'
+        '  uri: $uri\n'
+        '  alternativeImage?: ${alternativeImage != null ? 'yes' : 'no'}\n'
+        ')';
   }
 }
 
@@ -258,12 +308,11 @@ class FetchInstructions {
 @immutable
 class FetchFailure implements Exception {
   const FetchFailure._({
-    @required this.totalDuration,
-    @required this.attemptCount,
+    required this.totalDuration,
+    required this.attemptCount,
     this.httpStatusCode,
     this.originalException,
-  }) : assert(totalDuration != null),
-       assert(attemptCount > 0);
+  }) : assert(attemptCount > 0);
 
   /// The total amount of time it has taken so far to download the image.
   final Duration totalDuration;
@@ -276,7 +325,7 @@ class FetchFailure implements Exception {
   final int attemptCount;
 
   /// HTTP status code, such as 500.
-  final int httpStatusCode;
+  final int? httpStatusCode;
 
   /// The exception that caused the fetch failure.
   final dynamic originalException;
@@ -294,7 +343,7 @@ class FetchFailure implements Exception {
 
 /// An indefinitely growing builder of a [Uint8List].
 class _Uint8ListBuilder {
-  static const int _kInitialSize = 100000;  // 100KB-ish
+  static const int _kInitialSize = 100000; // 100KB-ish
 
   int _usedLength = 0;
   Uint8List _buffer = Uint8List(_kInitialSize);
@@ -344,20 +393,16 @@ class FetchStrategyBuilder {
     this.maxAttempts = 5,
     this.initialPauseBetweenRetries = const Duration(seconds: 1),
     this.exponentialBackoffMultiplier = 2,
-    this.transientHttpStatusCodePredicate = defaultTransientHttpStatusCodePredicate,
-  }) : assert(timeout != null),
-       assert(totalFetchTimeout != null),
-       assert(maxAttempts != null),
-       assert(initialPauseBetweenRetries != null),
-       assert(exponentialBackoffMultiplier != null),
-       assert(transientHttpStatusCodePredicate != null);
+    this.transientHttpStatusCodePredicate =
+        defaultTransientHttpStatusCodePredicate,
+  });
 
   /// A list of HTTP status codes that can generally be retried.
   ///
   /// You may want to use a different list depending on the needs of your
   /// application.
   static const List<int> defaultTransientHttpStatusCodes = <int>[
-    0,   // Network error
+    0, // Network error
     408, // Request timeout
     500, // Internal server error
     502, // Bad gateway
@@ -395,7 +440,7 @@ class FetchStrategyBuilder {
   /// Builds a [FetchStrategy] that operates using the properties of this
   /// builder.
   FetchStrategy build() {
-    return (Uri uri, FetchFailure failure) async {
+    return (Uri uri, FetchFailure? failure) async {
       if (failure == null) {
         // First attempt. Just load.
         return FetchInstructions.attempt(
@@ -404,18 +449,21 @@ class FetchStrategyBuilder {
         );
       }
 
-      final bool isRetriableFailure = transientHttpStatusCodePredicate(failure.httpStatusCode) ||
+      final bool isRetriableFailure = (failure.httpStatusCode != null &&
+              transientHttpStatusCodePredicate(failure.httpStatusCode!)) ||
           failure.originalException is io.SocketException;
 
       // If cannot retry, give up.
-      if (!isRetriableFailure ||  // retrying will not help
-          failure.totalDuration > totalFetchTimeout ||  // taking too long
-          failure.attemptCount > maxAttempts) {  // too many attempts
+      if (!isRetriableFailure || // retrying will not help
+          failure.totalDuration > totalFetchTimeout || // taking too long
+          failure.attemptCount > maxAttempts) {
+        // too many attempts
         return FetchInstructions.giveUp(uri: uri);
       }
 
       // Exponential back-off.
-      final Duration pauseBetweenRetries = initialPauseBetweenRetries * math.pow(exponentialBackoffMultiplier, failure.attemptCount - 1);
+      final Duration pauseBetweenRetries = initialPauseBetweenRetries *
+          math.pow(exponentialBackoffMultiplier, failure.attemptCount - 1);
       await Future<void>.delayed(pauseBetweenRetries);
 
       // Retry.

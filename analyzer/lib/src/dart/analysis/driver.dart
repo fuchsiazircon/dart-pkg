@@ -85,7 +85,7 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 /// TODO(scheglov) Clean up the list of implicitly analyzed files.
 class AnalysisDriver implements AnalysisDriverGeneric {
   /// The version of data format, should be incremented on every format change.
-  static const int DATA_VERSION = 243;
+  static const int DATA_VERSION = 251;
 
   /// The number of exception contexts allowed to write. Once this field is
   /// zero, we stop writing any new exception contexts in this process.
@@ -167,7 +167,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// The mapping from the files for which analysis was requested using
   /// [getResolvedLibrary] to the [Completer]s to report the result.
   final _requestedLibraries =
-      <LibraryFileKind, List<Completer<ResolvedLibraryResult>>>{};
+      <LibraryFileKind, List<Completer<SomeResolvedLibraryResult>>>{};
 
   /// The queue of requests for completion.
   final List<_ResolveForCompletionRequest> _resolveForCompletionRequests = [];
@@ -247,10 +247,12 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// retaining the testing data.  Otherwise `null`.
   final TestingData? testingData;
 
+  bool _disposed = false;
+
   /// Create a new instance of [AnalysisDriver].
   ///
   /// The given [SourceFactory] is cloned to ensure that it does not contain a
-  /// reference to a [AnalysisContext] in which it could have been used.
+  /// reference to an [AnalysisContext] in which it could have been used.
   AnalysisDriver({
     required AnalysisDriverScheduler scheduler,
     required PerformanceLog logger,
@@ -487,6 +489,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// were previously accessed are considered to be known and affected).
   Future<List<String>> applyPendingFileChanges() {
     if (_pendingFileChanges.isNotEmpty) {
+      if (_disposed) throw DisposedAnalysisContextResult();
       var completer = Completer<List<String>>();
       _pendingFileChangesCompleters.add(completer);
       return completer.future;
@@ -591,7 +594,43 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   @override
   Future<void> dispose2() async {
     final completer = Completer<void>();
+    _disposed = true;
     _disposeRequests.add(completer);
+
+    // Complete all waiting completers.
+    for (var completerList in _requestedLibraries.values) {
+      for (var completer in completerList) {
+        completer.complete(DisposedAnalysisContextResult());
+      }
+    }
+    _requestedLibraries.clear();
+
+    for (var completerList in _requestedFiles.values) {
+      for (var completer in completerList) {
+        completer.complete(DisposedAnalysisContextResult());
+      }
+    }
+    _requestedFiles.clear();
+
+    for (var completerList in _unitElementRequestedFiles.values) {
+      for (var completer in completerList) {
+        completer.complete(DisposedAnalysisContextResult());
+      }
+    }
+    _unitElementRequestedFiles.clear();
+
+    for (var completerList in _errorsRequestedFiles.values) {
+      for (var completer in completerList) {
+        completer.complete(DisposedAnalysisContextResult());
+      }
+    }
+    _errorsRequestedFiles.clear();
+
+    for (var completer in _pendingFileChangesCompleters) {
+      completer.completeError(DisposedAnalysisContextResult());
+    }
+    _pendingFileChangesCompleters.clear();
+
     _scheduler.notify(this);
     return completer.future;
   }
@@ -628,10 +667,14 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       );
     }
 
+    if (_disposed) {
+      return Future.value(
+        DisposedAnalysisContextResult(),
+      );
+    }
+
     var completer = Completer<SomeErrorsResult>();
-    _errorsRequestedFiles
-        .putIfAbsent(path, () => <Completer<SomeErrorsResult>>[])
-        .add(completer);
+    _errorsRequestedFiles.putIfAbsent(path, () => []).add(completer);
     _scheduler.notify(this);
     return completer.future;
   }
@@ -688,9 +731,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       return Future.value();
     }
     var completer = Completer<AnalysisDriverUnitIndex?>();
-    _indexRequestedFiles
-        .putIfAbsent(path, () => <Completer<AnalysisDriverUnitIndex?>>[])
-        .add(completer);
+    _indexRequestedFiles.putIfAbsent(path, () => []).add(completer);
     _scheduler.notify(this);
     return completer.future;
   }
@@ -819,13 +860,17 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       return NotPathOfUriResult();
     }
 
+    if (_disposed) {
+      return Future.value(
+        DisposedAnalysisContextResult(),
+      );
+    }
+
     final file = _fsState.getFileForPath(path);
     final kind = file.kind;
     if (kind is LibraryFileKind) {
-      final completer = Completer<ResolvedLibraryResult>();
-      _requestedLibraries
-          .putIfAbsent(kind, () => <Completer<ResolvedLibraryResult>>[])
-          .add(completer);
+      final completer = Completer<SomeResolvedLibraryResult>();
+      _requestedLibraries.putIfAbsent(kind, () => []).add(completer);
       _scheduler.notify(this);
       return completer.future;
     } else if (kind is AugmentationFileKind) {
@@ -904,11 +949,15 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       }
     }
 
+    if (_disposed) {
+      return Future.value(
+        DisposedAnalysisContextResult(),
+      );
+    }
+
     // Schedule analysis.
     var completer = Completer<SomeResolvedUnitResult>();
-    _requestedFiles
-        .putIfAbsent(path, () => <Completer<SomeResolvedUnitResult>>[])
-        .add(completer);
+    _requestedFiles.putIfAbsent(path, () => []).add(completer);
     _scheduler.notify(this);
     return completer.future;
   }
@@ -928,10 +977,14 @@ class AnalysisDriver implements AnalysisDriverGeneric {
       );
     }
 
+    if (_disposed) {
+      return Future.value(
+        DisposedAnalysisContextResult(),
+      );
+    }
+
     var completer = Completer<SomeUnitElementResult>();
-    _unitElementRequestedFiles
-        .putIfAbsent(path, () => <Completer<SomeUnitElementResult>>[])
-        .add(completer);
+    _unitElementRequestedFiles.putIfAbsent(path, () => []).add(completer);
     _scheduler.notify(this);
     return completer.future;
   }

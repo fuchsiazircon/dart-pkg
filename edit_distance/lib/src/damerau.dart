@@ -21,7 +21,7 @@ class Damerau implements StringDistance {
   int distance(String s1, String s2) {
     int inf = s1.length + s2.length;
 
-    Map<int, int> da = new Map<int, int>();
+    Map<int, int> da = <int, int>{};
 
     for (var d = 0; d < s1.length; d++) {
       if (!da.containsKey(s1.codeUnitAt(d))) {
@@ -35,9 +35,9 @@ class Damerau implements StringDistance {
       }
     }
 
-    List<List<int>> h = new List<List<int>>(s1.length + 2)
-        .map((_) => new List<int>.filled(s2.length + 2, 0))
-        .toList();
+    List<List<int>> h = List<List<int>>.generate(s1.length + 2,
+        (_) => List<int>.filled(s2.length + 2, 0, growable: false),
+        growable: false);
 
     for (var i = 0; i <= s1.length; i++) {
       h[i + 1][0] = inf;
@@ -53,7 +53,7 @@ class Damerau implements StringDistance {
       int db = 0;
 
       for (var j = 1; j <= s2.length; j++) {
-        int i1 = da[s2.codeUnitAt(j - 1)];
+        int i1 = da[s2.codeUnitAt(j - 1)]!;
         int j1 = db;
 
         int cost = 1;

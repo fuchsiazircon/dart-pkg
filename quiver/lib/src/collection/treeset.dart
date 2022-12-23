@@ -1,4 +1,4 @@
-// Copyright 2014 Google Inc. All Rights Reserved.
+// Copyright 2013 Google Inc. All Rights Reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -40,22 +40,22 @@ abstract class TreeSet<V> extends IterableBase<V> implements Set<V> {
   @override
   bool get isNotEmpty => length != 0;
 
-  /// Returns an [BidirectionalIterator] that iterates over this tree.
+  /// Returns a [TreeIterator] that iterates over this tree.
   @override
-  BidirectionalIterator<V> get iterator;
+  TreeIterator<V> get iterator;
 
-  /// Returns an [BidirectionalIterator] that iterates over this tree, in
+  /// Returns a [TreeIterator] that iterates over this tree, in
   /// reverse.
-  BidirectionalIterator<V> get reverseIterator;
+  TreeIterator<V> get reverseIterator;
 
-  /// Returns an [BidirectionalIterator] that starts at [anchor].  By default,
+  /// Returns a [TreeIterator] that starts at [anchor].  By default,
   /// the iterator includes the anchor with the first movement; set [inclusive]
   /// to false if you want to exclude the anchor. Set [reversed] to true to
   /// change the direction of of moveNext and movePrevious.
   ///
   /// Note: This iterator allows you to walk the entire set. It does not
   /// present a subview.
-  BidirectionalIterator<V> fromIterator(V anchor,
+  TreeIterator<V> fromIterator(V anchor,
       {bool reversed = false, bool inclusive = true});
 
   /// Search the tree for the matching [object] or the [nearestOption]
@@ -71,12 +71,15 @@ abstract class TreeSet<V> extends IterableBase<V> implements Set<V> {
 /// Controls the results for [TreeSet.searchNearest]()
 enum TreeSearch {
   /// If result not found, always chose the smaller element
+  // ignore: constant_identifier_names
   LESS_THAN,
 
   /// If result not found, chose the nearest based on comparison
+  // ignore: constant_identifier_names
   NEAREST,
 
   /// If result not found, always chose the greater element
+  // ignore: constant_identifier_names
   GREATER_THAN
 }
 
@@ -619,7 +622,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
 
   /// See [Set.retainWhere]
   @override
-  void retainWhere(bool test(V element)) {
+  void retainWhere(bool Function(V element) test) {
     List<V> chosen = [];
     for (final target in this) {
       if (test(target)) {
@@ -632,7 +635,7 @@ class AvlTreeSet<V> extends TreeSet<V> {
 
   /// See [Set.removeWhere]
   @override
-  void removeWhere(bool test(V element)) {
+  void removeWhere(bool Function(V element) test) {
     List<V> damned = [];
     for (final target in this) {
       if (test(target)) {
@@ -739,18 +742,17 @@ class AvlTreeSet<V> extends TreeSet<V> {
 
   /// See [IterableBase.iterator]
   @override
-  BidirectionalIterator<V> get iterator => _AvlTreeIterator._(this);
+  TreeIterator<V> get iterator => TreeIterator._(this);
 
   /// See [TreeSet.reverseIterator]
   @override
-  BidirectionalIterator<V> get reverseIterator =>
-      _AvlTreeIterator._(this, reversed: true);
+  TreeIterator<V> get reverseIterator => TreeIterator._(this, reversed: true);
 
   /// See [TreeSet.fromIterator]
   @override
-  BidirectionalIterator<V> fromIterator(V anchor,
+  TreeIterator<V> fromIterator(V anchor,
           {bool reversed = false, bool inclusive = true}) =>
-      _AvlTreeIterator<V>._(this,
+      TreeIterator<V>._(this,
           anchorObject: anchor, reversed: reversed, inclusive: inclusive);
 
   /// See [IterableBase.contains]
@@ -884,71 +886,70 @@ AvlNode<V>? debugGetNode<V>(AvlTreeSet<V> treeset, V object) {
   return treeset._getNode(object);
 }
 
-typedef _IteratorMove = bool Function();
-
 /// This iterator either starts at the beginning or end (see [TreeSet.iterator]
 /// and [TreeSet.reverseIterator]) or from an anchor point in the set (see
 /// [TreeSet.fromIterator]). When using fromIterator, the initial anchor point
 /// is included in the first movement (either [moveNext] or [movePrevious]) but
 /// can optionally be excluded in the constructor.
-class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
-  _AvlTreeIterator._(this.tree,
-      {this.reversed = false, this.inclusive = true, this.anchorObject})
-      : _modCountGuard = tree._modCount {
-    if (anchorObject == null || tree.isEmpty) {
+class TreeIterator<V> implements Iterator<V> {
+  TreeIterator._(this.tree,
+      {this.reversed = false, this.inclusive = true, V? anchorObject})
+      : _anchorObject = anchorObject,
+        _modCountGuard = tree._modCount {
+    final anchor = _anchorObject;
+
+    if (anchor == null || tree.isEmpty) {
       // If the anchor is far left or right, we're just a normal iterator.
-      state = reversed ? RIGHT : LEFT;
+      _state = reversed ? _right : _left;
       _moveNext = reversed ? _movePreviousNormal : _moveNextNormal;
       _movePrevious = reversed ? _moveNextNormal : _movePreviousNormal;
       return;
     }
 
-    state = WALK;
+    _state = _walk;
     // Else we've got an anchor we have to worry about initializing from.
     // This isn't known till the caller actually performs a previous/next.
     _moveNext = () {
-      _current = tree._searchNearest(anchorObject,
+      _current = tree._searchNearest(anchor,
           option: reversed ? TreeSearch.LESS_THAN : TreeSearch.GREATER_THAN);
       _moveNext = reversed ? _movePreviousNormal : _moveNextNormal;
       _movePrevious = reversed ? _moveNextNormal : _movePreviousNormal;
       if (_current == null) {
-        state = reversed ? LEFT : RIGHT;
-      } else if (tree.comparator(_current!.object, anchorObject!) == 0 &&
-          !inclusive) {
+        _state = reversed ? _left : _right;
+      } else if (tree.comparator(_current!.object, anchor) == 0 && !inclusive) {
         _moveNext();
       }
-      return state == WALK;
+      return _state == _walk;
     };
 
     _movePrevious = () {
-      _current = tree._searchNearest(anchorObject,
+      _current = tree._searchNearest(anchor,
           option: reversed ? TreeSearch.GREATER_THAN : TreeSearch.LESS_THAN);
       _moveNext = reversed ? _movePreviousNormal : _moveNextNormal;
       _movePrevious = reversed ? _moveNextNormal : _movePreviousNormal;
       if (_current == null) {
-        state = reversed ? RIGHT : LEFT;
-      } else if (tree.comparator(_current!.object, anchorObject!) == 0 &&
-          !inclusive) {
+        _state = reversed ? _right : _left;
+      } else if (tree.comparator(_current!.object, anchor) == 0 && !inclusive) {
         _movePrevious();
       }
-      return state == WALK;
+      return _state == _walk;
     };
   }
 
-  static const LEFT = -1;
-  static const WALK = 0;
-  static const RIGHT = 1;
+  static const _left = -1;
+  static const _walk = 0;
+  static const _right = 1;
 
   final bool reversed;
   final AvlTreeSet<V> tree;
   final int _modCountGuard;
-  final V? anchorObject;
+  final V? _anchorObject;
   final bool inclusive;
 
-  late _IteratorMove _moveNext;
-  late _IteratorMove _movePrevious;
+  late bool Function() _moveNext;
+  late bool Function() _movePrevious;
 
-  late int state;
+  late int _state;
   _TreeNode<V>? _current;
 
   @override
@@ -957,7 +958,7 @@ class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
     // to avoid a hard breaking change, we return "null as V" in that case so
     // that if strong checking is not enabled or V is nullable, the existing
     // behavior is preserved.
-    if (state == WALK && _current != null) {
+    if (_state == _walk && _current != null) {
       return _current?.object as V;
     }
     return null as V;
@@ -966,26 +967,25 @@ class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
   @override
   bool moveNext() => _moveNext();
 
-  @override
   bool movePrevious() => _movePrevious();
 
   bool _moveNextNormal() {
     if (_modCountGuard != tree._modCount) {
       throw ConcurrentModificationError(tree);
     }
-    if (state == RIGHT || tree.isEmpty) return false;
-    switch (state) {
-      case LEFT:
+    if (_state == _right || tree.isEmpty) return false;
+    switch (_state) {
+      case _left:
         _current = tree._root!.minimumNode;
-        state = WALK;
+        _state = _walk;
         return true;
-      case WALK:
+      case _walk:
       default:
         _current = _current!.successor;
         if (_current == null) {
-          state = RIGHT;
+          _state = _right;
         }
-        return state == WALK;
+        return _state == _walk;
     }
   }
 
@@ -993,26 +993,26 @@ class _AvlTreeIterator<V> implements BidirectionalIterator<V> {
     if (_modCountGuard != tree._modCount) {
       throw ConcurrentModificationError(tree);
     }
-    if (state == LEFT || tree.isEmpty) return false;
-    switch (state) {
-      case RIGHT:
+    if (_state == _left || tree.isEmpty) return false;
+    switch (_state) {
+      case _right:
         _current = tree._root!.maximumNode;
-        state = WALK;
+        _state = _walk;
         return true;
-      case WALK:
+      case _walk:
       default:
         _current = _current!.predecessor;
         if (_current == null) {
-          state = LEFT;
+          _state = _left;
         }
-        return state == WALK;
+        return _state == _walk;
     }
   }
 }
 
 /// Private class used to track element insertions in the [TreeSet].
 class AvlNode<V> extends _TreeNode<V> {
-  AvlNode({required V object}) : super(object: object);
+  AvlNode({required super.object});
 
   AvlNode<V>? _left;
   AvlNode<V>? _right;

@@ -1,4 +1,4 @@
-// Copyright 2014 Google Inc. All Rights Reserved.
+// Copyright 2013 Google Inc. All Rights Reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -135,7 +135,7 @@ class StreamBuffer<T> implements StreamConsumer<List<T>> {
     _sub?.cancel();
     _currentStream = stream;
 
-    final streamDone = Completer<Null>();
+    final streamDone = Completer<void>();
     _sub = stream.listen((items) {
       _chunks.addAll(items);
       _counter += items.length;

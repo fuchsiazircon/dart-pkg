@@ -1,4 +1,4 @@
-// Copyright 2014 Google Inc. All Rights Reserved.
+// Copyright 2013 Google Inc. All Rights Reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -41,8 +41,8 @@ import 'package:quiver/time.dart';
 ///
 /// Example anchored in the future (now = 2014-05-05 20:06:00.123)
 ///
-///     new IsochronousStream.periodic(aMillisecond * 100,
-///         anchorMs: DateTime.parse("2014-05-05 21:07:00"))
+///     new Metronome.periodic(aMillisecond * 100,
+///             anchor: DateTime.parse("2014-05-05 21:07:00"))
 ///         .listen(print);
 ///
 ///     2014-05-04 20:06:00.223
@@ -85,8 +85,8 @@ class Metronome extends Stream<DateTime> {
   bool get isBroadcast => true;
 
   @override
-  StreamSubscription<DateTime> listen(void onData(DateTime event)?,
-          {Function? onError, void onDone()?, bool? cancelOnError}) =>
+  StreamSubscription<DateTime> listen(void Function(DateTime event)? onData,
+          {Function? onError, void Function()? onDone, bool? cancelOnError}) =>
       _controller.stream.listen(onData,
           onError: onError, onDone: onDone, cancelOnError: cancelOnError);
 

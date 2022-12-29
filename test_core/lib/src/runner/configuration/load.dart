@@ -362,7 +362,7 @@ class _ConfigurationLoader {
 
     return Configuration.localRunner(
         pubServePort: pubServePort,
-        patterns: patterns,
+        globalPatterns: patterns,
         testSelections: {
           for (var path in paths) path: const {TestSelection()}
         },

@@ -18,6 +18,7 @@ import 'specs/mixin.dart';
 import 'specs/reference.dart';
 import 'specs/type_function.dart';
 import 'specs/type_reference.dart';
+import 'specs/typedef.dart';
 import 'visitors.dart';
 
 /// Helper method improving on [StringSink.writeAll].
@@ -70,7 +71,9 @@ class DartEmitter extends Object
 
   /// Creates a new instance of [DartEmitter].
   ///
-  /// May specify an [Allocator] to use for symbols, otherwise uses a no-op.
+  /// May specify an [Allocator] to use for references and imports,
+  /// otherwise uses [Allocator.none] which never prefixes references and will
+  /// not automatically emit import directives.
   DartEmitter(
       {this.allocator = Allocator.none,
       this.orderDirectives = false,
@@ -395,6 +398,26 @@ class DartEmitter extends Object
   @override
   StringSink visitLibrary(Library spec, [StringSink? output]) {
     output ??= StringBuffer();
+
+    if (spec.comments.isNotEmpty) {
+      spec.comments.map((line) => '// $line').forEach(output.writeln);
+      output.writeln();
+    }
+
+    if (spec.ignoreForFile.isNotEmpty) {
+      final ignores = spec.ignoreForFile.toList()..sort();
+      final lines = ['// ignore_for_file: ${ignores.first}'];
+      for (var ignore in ignores.skip(1)) {
+        if (lines.last.length + 2 + ignore.length > 80) {
+          lines.add('// ignore_for_file: $ignore');
+        } else {
+          lines[lines.length - 1] = '${lines.last}, $ignore';
+        }
+      }
+      lines.forEach(output.writeln);
+      output.writeln();
+    }
+
     // Process the body first in order to prime the allocators.
     final body = StringBuffer();
     for (final spec in spec.body) {
@@ -509,6 +532,19 @@ class DartEmitter extends Object
     if (_useNullSafetySyntax && (spec.isNullable ?? false)) {
       out.write('?');
     }
+    return out;
+  }
+
+  @override
+  StringSink visitTypeDef(TypeDef spec, [StringSink? output]) {
+    final out = output ??= StringBuffer();
+    spec.docs.forEach(out.writeln);
+    for (var a in spec.annotations) {
+      visitAnnotation(a, out);
+    }
+    out.write('typedef ${spec.name} = ');
+    spec.definition.accept(this, out);
+    out.writeln(';');
     return out;
   }
 

@@ -314,7 +314,6 @@ class _Parser {
         shardIndex: shardIndex,
         totalShards: totalShards,
         timeout: _parseOption('timeout', (value) => Timeout.parse(value)),
-        patterns: patterns,
         globalPatterns: patterns,
         runtimes: platform,
         runSkipped: _ifParsed('run-skipped'),

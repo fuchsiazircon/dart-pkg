@@ -69,7 +69,7 @@
       "rootUri": "./characters/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "checked_yaml",
       "packageUri": "lib/",
       "rootUri": "./checked_yaml/"

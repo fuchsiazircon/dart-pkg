@@ -53,10 +53,7 @@ class SuiteConfiguration {
       dart2jsArgs: null,
       testSelections: const {},
       precompiledPath: null,
-      patterns: null,
       runtimes: null,
-      includeTags: null,
-      excludeTags: null,
       tags: null,
       onPlatform: null,
       metadata: null,
@@ -96,13 +93,6 @@ class SuiteConfiguration {
   /// suite's arguments will be used.
   final List<String> dart2jsArgs;
 
-  /// The patterns to match against test names to decide which to run.
-  ///
-  /// All patterns must match in order for a test to be run.
-  ///
-  /// If empty, all tests should be run.
-  final Set<Pattern> patterns;
-
   /// The selections for which tests to run in a suite.
   ///
   /// If empty, no tests have been selected for this suite.
@@ -119,18 +109,6 @@ class SuiteConfiguration {
       ? const ['vm']
       : List.unmodifiable(_runtimes!.map((runtime) => runtime.name));
   final List<RuntimeSelection>? _runtimes;
-
-  /// Only run tests whose tags match this selector.
-  ///
-  /// When [merge]d, this is intersected with the other configuration's included
-  /// tags.
-  final BooleanSelector includeTags;
-
-  /// Do not run tests whose tags match this selector.
-  ///
-  /// When [merge]d, this is unioned with the other configuration's
-  /// excluded tags.
-  final BooleanSelector excludeTags;
 
   /// Configuration for particular tags.
   ///
@@ -158,8 +136,6 @@ class SuiteConfiguration {
 
   /// The set of tags that have been declared in any way in this configuration.
   late final Set<String> knownTags = UnmodifiableSetView({
-    ...includeTags.variables,
-    ...excludeTags.variables,
     ..._metadata.tags,
     for (var selector in tags.keys) ...selector.variables,
     for (var configuration in tags.values) ...configuration.knownTags,
@@ -177,10 +153,7 @@ class SuiteConfiguration {
       required bool? runSkipped,
       required Iterable<String>? dart2jsArgs,
       required String? precompiledPath,
-      required Iterable<Pattern>? patterns,
       required Iterable<RuntimeSelection>? runtimes,
-      required BooleanSelector? includeTags,
-      required BooleanSelector? excludeTags,
       required Map<BooleanSelector, SuiteConfiguration>? tags,
       required Map<PlatformSelector, SuiteConfiguration>? onPlatform,
       required bool? ignoreTimeouts,
@@ -202,10 +175,7 @@ class SuiteConfiguration {
         dart2jsArgs: dart2jsArgs,
         testSelections: const {},
         precompiledPath: precompiledPath,
-        patterns: patterns,
         runtimes: runtimes,
-        includeTags: includeTags,
-        excludeTags: excludeTags,
         tags: tags,
         onPlatform: onPlatform,
         ignoreTimeouts: ignoreTimeouts,
@@ -232,10 +202,7 @@ class SuiteConfiguration {
           bool? runSkipped,
           Iterable<String>? dart2jsArgs,
           String? precompiledPath,
-          Iterable<Pattern>? patterns,
           Iterable<RuntimeSelection>? runtimes,
-          BooleanSelector? includeTags,
-          BooleanSelector? excludeTags,
           Map<BooleanSelector, SuiteConfiguration>? tags,
           Map<PlatformSelector, SuiteConfiguration>? onPlatform,
           bool? ignoreTimeouts,
@@ -256,10 +223,7 @@ class SuiteConfiguration {
           runSkipped: runSkipped,
           dart2jsArgs: dart2jsArgs,
           precompiledPath: precompiledPath,
-          patterns: patterns,
           runtimes: runtimes,
-          includeTags: includeTags,
-          excludeTags: excludeTags,
           tags: tags,
           onPlatform: onPlatform,
           ignoreTimeouts: ignoreTimeouts,
@@ -296,10 +260,7 @@ class SuiteConfiguration {
     required Iterable<String>? dart2jsArgs,
     required this.testSelections,
     required this.precompiledPath,
-    required Iterable<Pattern>? patterns,
     required Iterable<RuntimeSelection>? runtimes,
-    required BooleanSelector? includeTags,
-    required BooleanSelector? excludeTags,
     required Map<BooleanSelector, SuiteConfiguration>? tags,
     required Map<PlatformSelector, SuiteConfiguration>? onPlatform,
     required Metadata? metadata,
@@ -309,10 +270,7 @@ class SuiteConfiguration {
         _jsTrace = jsTrace,
         _runSkipped = runSkipped,
         dart2jsArgs = _list(dart2jsArgs) ?? const [],
-        patterns = UnmodifiableSetView(patterns?.toSet() ?? {}), 
         _runtimes = _list(runtimes),
-        includeTags = includeTags ?? BooleanSelector.all,
-        excludeTags = excludeTags ?? BooleanSelector.none,
         tags = _map(tags),
         onPlatform = _map(onPlatform),
         _ignoreTimeouts = ignoreTimeouts,
@@ -334,10 +292,7 @@ class SuiteConfiguration {
         dart2jsArgs: null,
         testSelections: const {},
         precompiledPath: null,
-        patterns: null,
         runtimes: null,
-        includeTags: null,
-        excludeTags: null,
         ignoreTimeouts: null,
       );
 
@@ -378,10 +333,7 @@ class SuiteConfiguration {
         testSelections:
             testSelections.isEmpty ? other.testSelections : testSelections,
         precompiledPath: other.precompiledPath ?? precompiledPath,
-        patterns: patterns.union(other.patterns),
         runtimes: other._runtimes ?? _runtimes,
-        includeTags: includeTags.intersection(other.includeTags),
-        excludeTags: excludeTags.union(other.excludeTags),
         tags: _mergeConfigMaps(tags, other.tags),
         onPlatform: _mergeConfigMaps(onPlatform, other.onPlatform),
         ignoreTimeouts: other._ignoreTimeouts ?? _ignoreTimeouts,
@@ -400,10 +352,7 @@ class SuiteConfiguration {
       bool? runSkipped,
       Iterable<String>? dart2jsArgs,
       String? precompiledPath,
-      Iterable<Pattern>? patterns,
       Iterable<RuntimeSelection>? runtimes,
-      BooleanSelector? includeTags,
-      BooleanSelector? excludeTags,
       Map<BooleanSelector, SuiteConfiguration>? tags,
       Map<PlatformSelector, SuiteConfiguration>? onPlatform,
       bool? ignoreTimeouts,
@@ -427,10 +376,7 @@ class SuiteConfiguration {
         dart2jsArgs: dart2jsArgs?.toList() ?? this.dart2jsArgs,
         testSelections: testSelections,
         precompiledPath: precompiledPath ?? this.precompiledPath,
-        patterns: patterns ?? this.patterns,
         runtimes: runtimes ?? _runtimes,
-        includeTags: includeTags ?? this.includeTags,
-        excludeTags: excludeTags ?? this.excludeTags,
         tags: tags ?? this.tags,
         onPlatform: onPlatform ?? this.onPlatform,
         ignoreTimeouts: ignoreTimeouts ?? _ignoreTimeouts,
@@ -465,9 +411,6 @@ class SuiteConfiguration {
         dart2jsArgs: dart2jsArgs,
         precompiledPath: precompiledPath,
         runtimes: _runtimes,
-        patterns: patterns,
-        includeTags: includeTags,
-        excludeTags: excludeTags,
         tags: tags,
         onPlatform: onPlatform,
         ignoreTimeouts: _ignoreTimeouts,

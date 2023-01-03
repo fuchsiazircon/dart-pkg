@@ -1,13 +1,13 @@
 # See https://github.com/google/mono_repo.dart for details on this file
-dart:
-- beta # change this to 1.12.0 when it's released!
+sdk:
+- pubspec
 - dev
 
 stages:
 - analyzer_and_format:
   - group:
-    - dartfmt
-    - dartanalyzer: --fatal-infos .
+    - format
+    - analyze: --fatal-infos .
 
 - unit_test:
   - test

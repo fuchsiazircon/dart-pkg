@@ -148,6 +148,13 @@ class PngDecoder extends Decoder {
           // End of the image.
           _input.skip(4); // CRC
           break;
+        /*case 'eXif': // TODO: parse exif
+          {
+            final exifData = _input.readBytes(chunkSize);
+            final exif = ExifData.fromInputBuffer(exifData);
+            _input.skip(4); // CRC
+            break;
+          }*/
         case 'gAMA':
           if (chunkSize != 4) {
             throw ImageException('Invalid gAMA chunk');
@@ -185,7 +192,7 @@ class PngDecoder extends Decoder {
           _input.skip(4); // CRC
           break;
         case 'fdAT':
-          int sequenceNumber = _input.readUint32();
+          /*int sequenceNumber =*/ _input.readUint32();
           final frame = _info!.frames.last as InternalPngFrame;
           frame.fdat.add(inputPos);
           _input.skip(chunkSize - 4);

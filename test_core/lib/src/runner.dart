@@ -139,18 +139,18 @@ class Runner {
         if (_engine.passed.isEmpty &&
             _engine.failed.isEmpty &&
             _engine.skipped.isEmpty) {
-          if (_config.globalPatterns.isNotEmpty) {
-            var patterns = toSentence(_config.globalPatterns.map((pattern) =>
-                pattern is RegExp
+          if (_config.suiteDefaults.patterns.isNotEmpty) {
+            var patterns = toSentence(_config.suiteDefaults.patterns.map(
+                (pattern) => pattern is RegExp
                     ? 'regular expression "${pattern.pattern}"'
                     : '"$pattern"'));
             throw NoTestsFoundException('No tests match $patterns.');
-          } else if (_config.includeTags != BooleanSelector.all ||
-              _config.excludeTags != BooleanSelector.none) {
+          } else if (_config.suiteDefaults.includeTags != BooleanSelector.all ||
+              _config.suiteDefaults.excludeTags != BooleanSelector.none) {
             throw NoTestsFoundException(
                 'No tests match the requested tag selectors:\n'
-                '  include: "${_config.includeTags}"\n'
-                '  exclude: "${_config.excludeTags}"');
+                '  include: "${_config.suiteDefaults.includeTags}"\n'
+                '  exclude: "${_config.suiteDefaults.excludeTags}"');
           } else {
             throw NoTestsFoundException('No tests were found.');
           }
@@ -251,23 +251,29 @@ class Runner {
         _sinks.clear();
       });
 
-  /// Return a stream of [LoadSuite]s in [_config.testSelections].
+  /// Return a stream of [LoadSuite]s in [_config.paths].
   ///
   /// Only tests that match [_config.patterns] will be included in the
   /// suites once they're loaded.
   Stream<LoadSuite> _loadSuites() {
-    return StreamGroup.merge(_config.testSelections.entries.map((pathEntry) {
-      final testPath = pathEntry.key;
-      final testSelections = pathEntry.value;
-      final suiteConfig = _config.suiteDefaults.selectTests(testSelections);
-      if (Directory(testPath).existsSync()) {
-        return _loader.loadDir(testPath, suiteConfig);
-      } else if (File(testPath).existsSync()) {
-        return _loader.loadFile(testPath, suiteConfig);
+    return StreamGroup.merge(_config.paths.map((pathConfig) {
+      final suiteConfig = _config.suiteDefaults.change(
+        patterns: [
+          ..._config.suiteDefaults.patterns,
+          ...?pathConfig.testPatterns
+        ],
+        line: pathConfig.line,
+        col: pathConfig.col,
+      );
+
+      if (Directory(pathConfig.testPath).existsSync()) {
+        return _loader.loadDir(pathConfig.testPath, suiteConfig);
+      } else if (File(pathConfig.testPath).existsSync()) {
+        return _loader.loadFile(pathConfig.testPath, suiteConfig);
       } else {
         return Stream.fromIterable([
           LoadSuite.forLoadException(
-            LoadException(testPath, 'Does not exist.'),
+            LoadException(pathConfig.testPath, 'Does not exist.'),
             suiteConfig,
           ),
         ]);
@@ -277,34 +283,26 @@ class Runner {
         _warnForUnknownTags(suite);
 
         return _shardSuite(suite.filter((test) {
-          // Skip any tests that don't match all the global patterns.
-          if (!_config.globalPatterns
+          // Skip any tests that don't match all the given patterns.
+          if (!suite.config.patterns
               .every((pattern) => test.name.contains(pattern))) {
             return false;
           }
 
           // If the user provided tags, skip tests that don't match all of them.
-          if (!_config.includeTags.evaluate(test.metadata.tags.contains)) {
+          if (!suite.config.includeTags.evaluate(test.metadata.tags.contains)) {
             return false;
           }
 
           // Skip tests that do match any tags the user wants to exclude.
-          if (_config.excludeTags.evaluate(test.metadata.tags.contains)) {
+          if (suite.config.excludeTags.evaluate(test.metadata.tags.contains)) {
             return false;
           }
 
-          final testSelections = suite.config.testSelections;
-          assert(testSelections.isNotEmpty, 'Tests should have been selected');
-          return testSelections.any((selection) {
-            // Skip tests that don't match all the suite specific patterns.
-            if (!selection.testPatterns
-                .every((pattern) => test.name.contains(pattern))) {
-              return false;
-            }
-            // Skip tests that don't start on `line` or `col` if specified.
-            var line = selection.line;
-            var col = selection.col;
-            if (line == null && col == null) return true;
+          // Skip tests that don't start on `line` or `col` if specified.
+          var line = suite.config.line;
+          var col = suite.config.col;
+          if (line != null || col != null) {
             var trace = test.trace;
             if (trace == null) {
               throw StateError(
@@ -333,8 +331,12 @@ class Runner {
               return true;
             }
 
-            return trace.frames.any(matchLineAndCol);
-          });
+            if (!trace.frames.any(matchLineAndCol)) {
+              return false;
+            }
+          }
+
+          return true;
         }));
       });
     });

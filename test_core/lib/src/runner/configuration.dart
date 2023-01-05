@@ -27,10 +27,30 @@ import 'configuration/values.dart';
 import 'runtime_selection.dart';
 import 'suite.dart';
 
-export 'suite.dart' show TestSelection;
-
 /// The key used to look up [Configuration.current] in a zone.
 final _currentKey = Object();
+
+/// Encapsulates a file/directory path and filter options specific to this path.
+class PathConfiguration {
+  const PathConfiguration({
+    required this.testPath,
+    this.testPatterns,
+    this.line,
+    this.col,
+  });
+
+  /// The explicit path to a test suite.
+  final String testPath;
+
+  /// Name filters specific to [testPath].
+  final List<Pattern>? testPatterns;
+
+  /// Only run tests that originate from this line in the test suite.
+  final int? line;
+
+  /// Only run tests that originate from this column in the test suite.
+  final int? col;
+}
 
 /// A class that encapsulates the command-line configuration of the test runner.
 class Configuration {
@@ -126,16 +146,13 @@ class Configuration {
   Set<String> get foldTraceOnly => _foldTraceOnly ?? {};
   final Set<String>? _foldTraceOnly;
 
-  /// The paths from which to load tests, and the test cases to run.
-  Map<String, Set<TestSelection>> get testSelections =>
-      _testSelections ??
-      const {
-        'test': {TestSelection()}
-      };
-  final Map<String, Set<TestSelection>>? _testSelections;
+  /// The paths from which to load tests.
+  List<PathConfiguration> get paths =>
+      _paths ?? const [PathConfiguration(testPath: 'test')];
+  final List<PathConfiguration>? _paths;
 
   /// Whether the load paths were passed explicitly or the default was used.
-  bool get explicitPaths => _testSelections != null;
+  bool get explicitPaths => _paths != null;
 
   /// The glob matching the basename of tests to run.
   ///
@@ -153,23 +170,9 @@ class Configuration {
 
   /// The set of tags that have been declared in any way in this configuration.
   late final Set<String> knownTags = UnmodifiableSetView({
-    ...includeTags.variables,
-    ...excludeTags.variables,
     ...suiteDefaults.knownTags,
     for (var configuration in presets.values) ...configuration.knownTags
   });
-
-  /// Only run tests whose tags match this selector.
-  ///
-  /// When [merge]d, this is intersected with the other configuration's included
-  /// tags.
-  final BooleanSelector includeTags;
-
-  /// Do not run tests whose tags match this selector.
-  ///
-  /// When [merge]d, this is unioned with the other configuration's
-  /// excluded tags.
-  final BooleanSelector excludeTags;
 
   /// Configuration presets.
   ///
@@ -206,9 +209,6 @@ class Configuration {
 
   /// The default suite-level configuration.
   final SuiteConfiguration suiteDefaults;
-
-  /// The set of patterns to check test names against in all suites that run.
-  final Set<Pattern> globalPatterns;
 
   /// The seed used to generate randomness for test case shuffling.
   ///
@@ -269,7 +269,7 @@ class Configuration {
       required int? concurrency,
       required int? shardIndex,
       required int? totalShards,
-      required Map<String, Set<TestSelection>>? testSelections,
+      required Iterable<PathConfiguration>? paths,
       required Iterable<String>? foldTraceExcept,
       required Iterable<String>? foldTraceOnly,
       required Glob? filename,
@@ -289,7 +289,6 @@ class Configuration {
       required Iterable<String>? dart2jsArgs,
       required String? precompiledPath,
       required Iterable<Pattern>? patterns,
-      required Iterable<Pattern>? globalPatterns,
       required Iterable<RuntimeSelection>? runtimes,
       required BooleanSelector? includeTags,
       required BooleanSelector? excludeTags,
@@ -322,7 +321,7 @@ class Configuration {
         concurrency: concurrency,
         shardIndex: shardIndex,
         totalShards: totalShards,
-        testSelections: testSelections,
+        paths: paths,
         foldTraceExcept: foldTraceExcept,
         foldTraceOnly: foldTraceOnly,
         filename: filename,
@@ -333,9 +332,6 @@ class Configuration {
         noRetry: noRetry,
         useDataIsolateStrategy: useDataIsolateStrategy,
         testRandomizeOrderingSeed: testRandomizeOrderingSeed,
-        includeTags: includeTags,
-        excludeTags: excludeTags,
-        globalPatterns: globalPatterns,
         suiteDefaults: SuiteConfiguration(
             allowDuplicateTestNames: allowDuplicateTestNames,
             allowTestRandomization: allowTestRandomization,
@@ -349,6 +345,8 @@ class Configuration {
             excludeTags: excludeTags,
             tags: tags,
             onPlatform: onPlatform,
+            line: null, // Only configurable from the command line
+            col: null, // Only configurable from the command line
             ignoreTimeouts: ignoreTimeouts,
 
             // Test-level configuration
@@ -382,7 +380,7 @@ class Configuration {
           int? concurrency,
           int? shardIndex,
           int? totalShards,
-          Map<String, Set<TestSelection>>? testSelections,
+          Iterable<PathConfiguration>? paths,
           Iterable<String>? foldTraceExcept,
           Iterable<String>? foldTraceOnly,
           Glob? filename,
@@ -402,11 +400,6 @@ class Configuration {
           Iterable<String>? dart2jsArgs,
           String? precompiledPath,
           Iterable<Pattern>? patterns,
-          Iterable<Pattern>? globalPatterns,
-          Iterable<RuntimeSelection>? runtimes,
-          BooleanSelector? includeTags,
-          BooleanSelector? excludeTags,
-          Map<BooleanSelector, SuiteConfiguration>? tags,
           Map<PlatformSelector, SuiteConfiguration>? onPlatform,
           bool? ignoreTimeouts,
 
@@ -434,7 +427,7 @@ class Configuration {
           concurrency: concurrency,
           shardIndex: shardIndex,
           totalShards: totalShards,
-          testSelections: testSelections,
+          paths: paths,
           foldTraceExcept: foldTraceExcept,
           foldTraceOnly: foldTraceOnly,
           filename: filename,
@@ -452,15 +445,10 @@ class Configuration {
           dart2jsArgs: dart2jsArgs,
           precompiledPath: precompiledPath,
           patterns: patterns,
-          globalPatterns: globalPatterns,
           runtimes: runtimes,
           includeTags: includeTags,
           excludeTags: excludeTags,
           tags: tags,
-          onPlatform: onPlatform,
-          ignoreTimeouts: ignoreTimeouts,
-          timeout: timeout,
-          verboseTrace: verboseTrace,
           chainStackTraces: chainStackTraces,
           skip: skip,
           retry: retry,
@@ -503,7 +491,7 @@ class Configuration {
         concurrency: null,
         shardIndex: null,
         totalShards: null,
-        testSelections: null,
+        paths: null,
         filename: null,
         chosenPresets: null,
         presets: presets,
@@ -519,7 +507,6 @@ class Configuration {
         dart2jsArgs: null,
         precompiledPath: null,
         patterns: null,
-        globalPatterns: null,
         runtimes: null,
         includeTags: null,
         excludeTags: null,
@@ -528,10 +515,6 @@ class Configuration {
         skip: null,
         retry: null,
         skipReason: null,
-        testOn: null,
-        addTags: null,
-      );
-
   /// Suite level configuration that is not allowed in the global test
   /// config file.
   ///
@@ -569,7 +552,7 @@ class Configuration {
         concurrency: null,
         shardIndex: null,
         totalShards: null,
-        testSelections: null,
+        paths: null,
         foldTraceExcept: null,
         foldTraceOnly: null,
         filename: null,
@@ -585,11 +568,6 @@ class Configuration {
         dart2jsArgs: null,
         precompiledPath: null,
         patterns: null,
-        globalPatterns: null,
-        runtimes: null,
-        includeTags: null,
-        excludeTags: null,
-        tags: null,
         onPlatform: null,
         ignoreTimeouts: null,
         timeout: null,
@@ -634,7 +612,7 @@ class Configuration {
         pubServePort: null,
         shardIndex: null,
         totalShards: null,
-        testSelections: null,
+        paths: null,
         foldTraceExcept: null,
         foldTraceOnly: null,
         filename: null,
@@ -649,7 +627,6 @@ class Configuration {
         dart2jsArgs: null,
         precompiledPath: null,
         patterns: null,
-        globalPatterns: null,
         includeTags: null,
         excludeTags: null,
         tags: null,
@@ -673,7 +650,7 @@ class Configuration {
   factory Configuration.localRunner(
           {required int? pubServePort,
           required Iterable<Pattern>? patterns,
-          required Map<String, Set<TestSelection>>? testSelections,
+          required Iterable<PathConfiguration>? paths,
           required Glob? filename,
           required BooleanSelector? includeTags,
           required BooleanSelector? excludeTags,
@@ -681,13 +658,7 @@ class Configuration {
       Configuration(
           pubServePort: pubServePort,
           patterns: patterns,
-          globalPatterns: patterns,
-          testSelections: testSelections,
-          filename: filename,
-          includeTags: includeTags,
-          excludeTags: excludeTags,
-          defineRuntimes: defineRuntimes,
-          help: null,
+          paths: paths,
           customHtmlTemplatePath: null,
           version: null,
           pauseAfterLoad: null,
@@ -762,7 +733,7 @@ class Configuration {
       required int? concurrency,
       required this.shardIndex,
       required this.totalShards,
-      required Map<String, Set<TestSelection>>? testSelections,
+      required Iterable<PathConfiguration>? paths,
       required Iterable<String>? foldTraceExcept,
       required Iterable<String>? foldTraceOnly,
       required Glob? filename,
@@ -773,9 +744,6 @@ class Configuration {
       required bool? noRetry,
       required bool? useDataIsolateStrategy,
       required this.testRandomizeOrderingSeed,
-      required BooleanSelector? includeTags,
-      required BooleanSelector? excludeTags,
-      required Iterable<Pattern>? globalPatterns,
       required SuiteConfiguration? suiteDefaults})
       : _help = help,
         _version = version,
@@ -789,9 +757,7 @@ class Configuration {
             ? null
             : Uri.parse('http://localhost:$pubServePort'),
         _concurrency = concurrency,
-        _testSelections = testSelections == null || testSelections.isEmpty
-            ? null
-            : Map.unmodifiable(testSelections),
+        _paths = _list(paths),
         _foldTraceExcept = _set(foldTraceExcept),
         _foldTraceOnly = _set(foldTraceOnly),
         _filename = filename,
@@ -801,11 +767,6 @@ class Configuration {
         defineRuntimes = _map(defineRuntimes),
         _noRetry = noRetry,
         _useDataIsolateStrategy = useDataIsolateStrategy,
-        includeTags = includeTags ?? BooleanSelector.all,
-        excludeTags = excludeTags ?? BooleanSelector.none,
-        globalPatterns = globalPatterns == null
-            ? const {}
-            : UnmodifiableSetView(globalPatterns.toSet()),
         suiteDefaults = (() {
           var config = suiteDefaults ?? SuiteConfiguration.empty;
           if (pauseAfterLoad == true) {
@@ -834,7 +795,6 @@ class Configuration {
           SuiteConfiguration suiteConfig) =>
       Configuration._(
         suiteDefaults: suiteConfig,
-        globalPatterns: null,
         help: null,
         customHtmlTemplatePath: null,
         version: null,
@@ -849,7 +809,7 @@ class Configuration {
         concurrency: null,
         shardIndex: null,
         totalShards: null,
-        testSelections: null,
+        paths: null,
         foldTraceExcept: null,
         foldTraceOnly: null,
         filename: null,
@@ -860,9 +820,17 @@ class Configuration {
         noRetry: null,
         useDataIsolateStrategy: null,
         testRandomizeOrderingSeed: null,
-        includeTags: null,
-        excludeTags: null,
       );
+
+  /// Returns an unmodifiable copy of [input].
+  ///
+  /// If [input] is `null` or empty, this returns `null`.
+  static List<T>? _list<T>(Iterable<T>? input) {
+    if (input == null) return null;
+    var list = List<T>.unmodifiable(input);
+    if (list.isEmpty) return null;
+    return list;
+  }
 
   /// Returns a set from [input].
   ///
@@ -948,7 +916,7 @@ class Configuration {
         concurrency: other._concurrency ?? _concurrency,
         shardIndex: other.shardIndex ?? shardIndex,
         totalShards: other.totalShards ?? totalShards,
-        testSelections: other._testSelections ?? _testSelections,
+        paths: other._paths ?? _paths,
         foldTraceExcept: foldTraceExcept,
         foldTraceOnly: foldTraceOnly,
         filename: other._filename ?? _filename,
@@ -967,9 +935,6 @@ class Configuration {
             other._useDataIsolateStrategy ?? _useDataIsolateStrategy,
         testRandomizeOrderingSeed:
             other.testRandomizeOrderingSeed ?? testRandomizeOrderingSeed,
-        includeTags: includeTags.intersection(other.includeTags),
-        excludeTags: excludeTags.union(other.excludeTags),
-        globalPatterns: globalPatterns.union(other.globalPatterns),
         suiteDefaults: suiteDefaults.merge(other.suiteDefaults));
     result = result._resolvePresets();
 
@@ -998,7 +963,7 @@ class Configuration {
       int? concurrency,
       int? shardIndex,
       int? totalShards,
-      Map<String, Set<TestSelection>>? testSelections,
+      Iterable<PathConfiguration>? paths,
       Iterable<String>? exceptPackages,
       Iterable<String>? onlyPackages,
       Glob? filename,
@@ -1048,7 +1013,7 @@ class Configuration {
         concurrency: concurrency ?? _concurrency,
         shardIndex: shardIndex ?? this.shardIndex,
         totalShards: totalShards ?? this.totalShards,
-        testSelections: testSelections ?? _testSelections,
+        paths: paths ?? _paths,
         foldTraceExcept: exceptPackages ?? _foldTraceExcept,
         foldTraceOnly: onlyPackages ?? _foldTraceOnly,
         filename: filename ?? _filename,
@@ -1061,9 +1026,6 @@ class Configuration {
             useDataIsolateStrategy ?? _useDataIsolateStrategy,
         testRandomizeOrderingSeed:
             testRandomizeOrderingSeed ?? this.testRandomizeOrderingSeed,
-        includeTags: includeTags,
-        excludeTags: excludeTags,
-        globalPatterns: globalPatterns,
         suiteDefaults: suiteDefaults.change(
           allowDuplicateTestNames: allowDuplicateTestNames,
           jsTrace: jsTrace,
@@ -1071,9 +1033,9 @@ class Configuration {
           dart2jsArgs: dart2jsArgs,
           precompiledPath: precompiledPath,
           patterns: patterns,
+          runtimes: runtimes,
           includeTags: includeTags,
           excludeTags: excludeTags,
-          runtimes: runtimes,
           tags: tags,
           onPlatform: onPlatform,
           timeout: timeout,

@@ -21,7 +21,7 @@ void tryCompletion(
   @Deprecated('Useful for testing, but do not release with this set.')
       bool? logFile,
 }) {
-  if (logFile ?? false) {
+  if (logFile == true) {
     final logFile = File('_completion.log');
 
     void logLine(String content) {

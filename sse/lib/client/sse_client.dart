@@ -6,7 +6,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:html';
 
-import 'package:js/js.dart';
 import 'package:logging/logging.dart';
 import 'package:pool/pool.dart';
 import 'package:stream_channel/stream_channel.dart';
@@ -26,8 +25,6 @@ final _requestPool = Pool(1000);
 /// The client can send any JSON-encodable messages to the server by adding
 /// them to the [sink] and listen to messages from the server on the [stream].
 class SseClient extends StreamChannelMixin<String?> {
-  final String _clientId;
-
   final _incomingController = StreamController<String>();
 
   final _outgoingController = StreamController<String>();
@@ -45,14 +42,12 @@ class SseClient extends StreamChannelMixin<String?> {
   Timer? _errorTimer;
 
   /// [serverUrl] is the URL under which the server is listening for
-  /// incoming bi-directional SSE connections. [debugKey] is an optional key
-  /// that can be used to identify the SSE connection.
-  SseClient(String serverUrl, {String? debugKey})
-      : _clientId = debugKey == null
-            ? generateUuidV4()
-            : '$debugKey-${generateUuidV4()}' {
-    _serverUrl = '$serverUrl?sseClientId=$_clientId';
-    _eventSource = EventSource(_serverUrl, withCredentials: true);
+  /// incoming bi-directional SSE connections.
+  SseClient(String serverUrl) {
+    var clientId = generateUuidV4();
+    _eventSource =
+        EventSource('$serverUrl?sseClientId=$clientId', withCredentials: true);
+    _serverUrl = '$serverUrl?sseClientId=$clientId';
     _eventSource.onOpen.first.whenComplete(() {
       _onConnected.complete();
       _outgoingController.stream
@@ -69,7 +64,13 @@ class SseClient extends StreamChannelMixin<String?> {
         // By default the SSE client uses keep-alive.
         // Allow for a retry to connect before giving up.
         _errorTimer = Timer(const Duration(seconds: 5), () {
-          _closeWithError(error);
+          _incomingController.addError(error);
+          close();
+          if (!_onConnected.isCompleted) {
+            // This call must happen after the call to close() which checks
+            // whether the completer was completed earlier.
+            _onConnected.completeError(error);
+          }
         });
       }
     });
@@ -102,22 +103,12 @@ class SseClient extends StreamChannelMixin<String?> {
     _outgoingController.close();
   }
 
-  void _closeWithError(Object error) {
-    _incomingController.addError(error);
-    close();
-    if (!_onConnected.isCompleted) {
-      // This call must happen after the call to close() which checks
-      // whether the completer was completed earlier.
-      _onConnected.completeError(error);
-    }
-  }
-
   void _onIncomingControlMessage(Event message) {
     var data = (message as MessageEvent).data;
     if (data == 'close') {
       close();
     } else {
-      throw UnsupportedError('[$_clientId] Illegal Control Message "$data"');
+      throw UnsupportedError('Illegal Control Message "$data"');
     }
   }
 
@@ -137,40 +128,17 @@ class SseClient extends StreamChannelMixin<String?> {
       try {
         encodedMessage = jsonEncode(message);
       } on JsonUnsupportedObjectError catch (e) {
-        _logger.warning('[$_clientId] Unable to encode outgoing message: $e');
+        _logger.warning('Unable to encode outgoing message: $e');
       } on ArgumentError catch (e) {
-        _logger.warning('[$_clientId] Invalid argument: $e');
+        _logger.warning('Invalid argument: $e');
       }
       try {
-        final url = '$_serverUrl&messageId=${++_lastMessageId}';
-        await _fetch(
-            url,
-            _FetchOptions(
-                method: 'POST', body: encodedMessage, credentials: 'include'));
-      } catch (error) {
-        final augmentedError =
-            '[$_clientId] SSE client failed to send $message:\n $error';
-        _logger.severe(augmentedError);
-        _closeWithError(augmentedError);
+        await HttpRequest.request('$_serverUrl&messageId=${++_lastMessageId}',
+            method: 'POST', sendData: encodedMessage, withCredentials: true);
+      } catch (e) {
+        _logger.severe('Failed to send $message:\n $e');
+        close();
       }
     });
   }
-}
-
-// Custom implementation of Fetch API until Dart supports GET vs. POST,
-// credentials, etc. See https://github.com/dart-lang/http/issues/595.
-@JS('fetch')
-external Object _nativeJsFetch(String resourceUrl, _FetchOptions options);
-
-Future<dynamic> _fetch(String resourceUrl, _FetchOptions options) =>
-    promiseToFuture(_nativeJsFetch(resourceUrl, options));
-
-@JS()
-@anonymous
-class _FetchOptions {
-  external factory _FetchOptions({
-    required String method, // e.g., 'GET', 'POST'
-    required String credentials, // e.g., 'omit', 'same-origin', 'include'
-    required String? body,
-  });
 }

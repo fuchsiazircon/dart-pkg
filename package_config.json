@@ -99,7 +99,7 @@
       "rootUri": "./collection/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.12",
       "name": "completion",
       "packageUri": "lib/",
       "rootUri": "./completion/"
@@ -181,6 +181,12 @@
       "name": "file",
       "packageUri": "lib/",
       "rootUri": "./file/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "file_testing",
+      "packageUri": "lib/",
+      "rootUri": "./file_testing/"
     },
     {
       "languageVersion": "2.12",
@@ -525,7 +531,7 @@
       "rootUri": "./source_span/"
     },
     {
-      "languageVersion": "2.16",
+      "languageVersion": "2.15",
       "name": "sse",
       "packageUri": "lib/",
       "rootUri": "./sse/"

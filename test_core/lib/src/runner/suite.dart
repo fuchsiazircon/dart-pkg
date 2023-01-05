@@ -15,28 +15,6 @@ import 'package:test_api/src/backend/suite_platform.dart'; // ignore: implementa
 
 import 'runtime_selection.dart';
 
-/// A filter on tests cases to run within a test suite.
-///
-/// The tests that match a test selection should match all available criteria. A
-/// suite run may include multiple test selections, and a test should run if it
-/// matches any test selection.
-///
-/// An empty [TestSelection()] will run all tests in the suite.
-class TestSelection {
-  /// The patterns to check against test case names.
-  ///
-  /// Only run tests which match all the patterns.
-  final Set<Pattern> testPatterns;
-
-  /// Only run tests that originate from this line in the test suite.
-  final int? line;
-
-  /// Only run tests that originate from this column in the test suite.
-  final int? col;
-
-  const TestSelection({this.testPatterns = const {}, this.line, this.col});
-}
-
 /// Suite-level configuration.
 ///
 /// This tracks configuration that can differ from suite to suite.
@@ -51,7 +29,6 @@ class SuiteConfiguration {
       jsTrace: null,
       runSkipped: null,
       dart2jsArgs: null,
-      testSelections: const {},
       precompiledPath: null,
       patterns: null,
       runtimes: null,
@@ -60,6 +37,8 @@ class SuiteConfiguration {
       tags: null,
       onPlatform: null,
       metadata: null,
+      line: null,
+      col: null,
       ignoreTimeouts: null);
 
   /// Whether or not duplicate test (or group) names are allowed within the same
@@ -97,6 +76,8 @@ class SuiteConfiguration {
   final List<String> dart2jsArgs;
 
   /// The patterns to match against test names to decide which to run.
+<<<<<<< PATCH SET (3bfe64 [roll] Update third-party dart packages.)
+=======
   ///
   /// All patterns must match in order for a test to be run.
   ///
@@ -104,15 +85,12 @@ class SuiteConfiguration {
   final Set<Pattern> patterns;
 
   /// The selections for which tests to run in a suite.
+>>>>>>> BASE      (16b891 [roll] Update third-party dart packages & make test_core bac)
   ///
-  /// If empty, no tests have been selected for this suite.
-  /// Tests must be selected once for a suite before the suite can run.
-  /// When merging suite configurations, only one, or neither, should have tests
-  /// already selected.
+  /// All patterns must match in order for a test to be run.
   ///
-  /// A test should run within a suite if it matches any selection in
-  /// [testSelections].
-  final Set<TestSelection> testSelections;
+  /// If empty, all tests should be run.
+  final Set<Pattern> patterns;
 
   /// The set of runtimes on which to run tests.
   List<String> get runtimes => _runtimes == null
@@ -166,6 +144,12 @@ class SuiteConfiguration {
     for (var configuration in onPlatform.values) ...configuration.knownTags,
   });
 
+  /// Only run tests that originate from this line in a test file.
+  final int? line;
+
+  /// Only run tests that original from this column in a test file.
+  final int? col;
+
   /// Whether or not timeouts should be ignored.
   final bool? _ignoreTimeouts;
   bool get ignoreTimeouts => _ignoreTimeouts ?? false;
@@ -183,6 +167,8 @@ class SuiteConfiguration {
       required BooleanSelector? excludeTags,
       required Map<BooleanSelector, SuiteConfiguration>? tags,
       required Map<PlatformSelector, SuiteConfiguration>? onPlatform,
+      required int? line,
+      required int? col,
       required bool? ignoreTimeouts,
 
       // Test-level configuration
@@ -200,7 +186,6 @@ class SuiteConfiguration {
         jsTrace: jsTrace,
         runSkipped: runSkipped,
         dart2jsArgs: dart2jsArgs,
-        testSelections: const {},
         precompiledPath: precompiledPath,
         patterns: patterns,
         runtimes: runtimes,
@@ -208,6 +193,8 @@ class SuiteConfiguration {
         excludeTags: excludeTags,
         tags: tags,
         onPlatform: onPlatform,
+        line: line,
+        col: col,
         ignoreTimeouts: ignoreTimeouts,
         metadata: Metadata(
             timeout: timeout,
@@ -238,6 +225,8 @@ class SuiteConfiguration {
           BooleanSelector? excludeTags,
           Map<BooleanSelector, SuiteConfiguration>? tags,
           Map<PlatformSelector, SuiteConfiguration>? onPlatform,
+          int? line,
+          int? col,
           bool? ignoreTimeouts,
 
           // Test-level configuration
@@ -262,6 +251,8 @@ class SuiteConfiguration {
           excludeTags: excludeTags,
           tags: tags,
           onPlatform: onPlatform,
+          line: line,
+          col: col,
           ignoreTimeouts: ignoreTimeouts,
           timeout: timeout,
           verboseTrace: verboseTrace,
@@ -294,7 +285,6 @@ class SuiteConfiguration {
     required bool? jsTrace,
     required bool? runSkipped,
     required Iterable<String>? dart2jsArgs,
-    required this.testSelections,
     required this.precompiledPath,
     required Iterable<Pattern>? patterns,
     required Iterable<RuntimeSelection>? runtimes,
@@ -303,13 +293,19 @@ class SuiteConfiguration {
     required Map<BooleanSelector, SuiteConfiguration>? tags,
     required Map<PlatformSelector, SuiteConfiguration>? onPlatform,
     required Metadata? metadata,
+    required this.line,
+    required this.col,
     required bool? ignoreTimeouts,
   })  : _allowDuplicateTestNames = allowDuplicateTestNames,
         _allowTestRandomization = allowTestRandomization,
         _jsTrace = jsTrace,
         _runSkipped = runSkipped,
         dart2jsArgs = _list(dart2jsArgs) ?? const [],
+<<<<<<< PATCH SET (3bfe64 [roll] Update third-party dart packages.)
+        patterns = UnmodifiableSetView(patterns?.toSet() ?? {}),
+=======
         patterns = UnmodifiableSetView(patterns?.toSet() ?? {}), 
+>>>>>>> BASE      (16b891 [roll] Update third-party dart packages & make test_core bac)
         _runtimes = _list(runtimes),
         includeTags = includeTags ?? BooleanSelector.all,
         excludeTags = excludeTags ?? BooleanSelector.none,
@@ -332,12 +328,16 @@ class SuiteConfiguration {
         jsTrace: null,
         runSkipped: null,
         dart2jsArgs: null,
-        testSelections: const {},
         precompiledPath: null,
         patterns: null,
         runtimes: null,
         includeTags: null,
         excludeTags: null,
+<<<<<<< PATCH SET (3bfe64 [roll] Update third-party dart packages.)
+        line: null,
+        col: null,
+=======
+>>>>>>> BASE      (16b891 [roll] Update third-party dart packages & make test_core bac)
         ignoreTimeouts: null,
       );
 
@@ -365,7 +365,6 @@ class SuiteConfiguration {
   SuiteConfiguration merge(SuiteConfiguration other) {
     if (this == SuiteConfiguration.empty) return other;
     if (other == SuiteConfiguration.empty) return this;
-    assert(testSelections.isEmpty || other.testSelections.isEmpty);
 
     var config = SuiteConfiguration._(
         allowDuplicateTestNames:
@@ -375,8 +374,6 @@ class SuiteConfiguration {
         jsTrace: other._jsTrace ?? _jsTrace,
         runSkipped: other._runSkipped ?? _runSkipped,
         dart2jsArgs: dart2jsArgs.toList()..addAll(other.dart2jsArgs),
-        testSelections:
-            testSelections.isEmpty ? other.testSelections : testSelections,
         precompiledPath: other.precompiledPath ?? precompiledPath,
         patterns: patterns.union(other.patterns),
         runtimes: other._runtimes ?? _runtimes,
@@ -384,6 +381,8 @@ class SuiteConfiguration {
         excludeTags: excludeTags.union(other.excludeTags),
         tags: _mergeConfigMaps(tags, other.tags),
         onPlatform: _mergeConfigMaps(onPlatform, other.onPlatform),
+        line: other.line ?? line,
+        col: other.col ?? col,
         ignoreTimeouts: other._ignoreTimeouts ?? _ignoreTimeouts,
         metadata: metadata.merge(other.metadata));
     return config._resolveTags();
@@ -406,6 +405,8 @@ class SuiteConfiguration {
       BooleanSelector? excludeTags,
       Map<BooleanSelector, SuiteConfiguration>? tags,
       Map<PlatformSelector, SuiteConfiguration>? onPlatform,
+      int? line,
+      int? col,
       bool? ignoreTimeouts,
 
       // Test-level configuration
@@ -425,7 +426,6 @@ class SuiteConfiguration {
         jsTrace: jsTrace ?? _jsTrace,
         runSkipped: runSkipped ?? _runSkipped,
         dart2jsArgs: dart2jsArgs?.toList() ?? this.dart2jsArgs,
-        testSelections: testSelections,
         precompiledPath: precompiledPath ?? this.precompiledPath,
         patterns: patterns ?? this.patterns,
         runtimes: runtimes ?? _runtimes,
@@ -433,6 +433,8 @@ class SuiteConfiguration {
         excludeTags: excludeTags ?? this.excludeTags,
         tags: tags ?? this.tags,
         onPlatform: onPlatform ?? this.onPlatform,
+        line: line ?? this.line,
+        col: col ?? this.col,
         ignoreTimeouts: ignoreTimeouts ?? _ignoreTimeouts,
         metadata: _metadata.change(
             timeout: timeout,
@@ -446,6 +448,8 @@ class SuiteConfiguration {
     return config._resolveTags();
   }
 
+<<<<<<< PATCH SET (3bfe64 [roll] Update third-party dart packages.)
+=======
   /// Assign the selection of tests that should run for this suite.
   ///
   /// Test selections must be chosen only once per suite, once a
@@ -474,6 +478,7 @@ class SuiteConfiguration {
         metadata: _metadata);
   }
 
+>>>>>>> BASE      (16b891 [roll] Update third-party dart packages & make test_core bac)
   /// Throws a [FormatException] if this refers to any undefined runtimes.
   void validateRuntimes(List<Runtime> allRuntimes) {
     var validVariables =

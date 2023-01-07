@@ -167,6 +167,29 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitAssignedVariablePattern(
+    covariant AssignedVariablePatternImpl node,
+  ) {
+    var name = node.name.lexeme;
+    var element = _nameScope.lookup(name).getter;
+    node.element = element;
+
+    if (element == null) {
+      _errorReporter.reportErrorForToken(
+        CompileTimeErrorCode.UNDEFINED_IDENTIFIER,
+        node.name,
+        [name],
+      );
+    } else if (!(element is LocalVariableElement ||
+        element is ParameterElement)) {
+      _errorReporter.reportErrorForToken(
+        CompileTimeErrorCode.PATTERN_ASSIGNMENT_NOT_LOCAL_VARIABLE,
+        node.name,
+      );
+    }
+  }
+
+  @override
   void visitAugmentationImportDirective(AugmentationImportDirective node) {
     final element = node.element;
     if (element is AugmentationImportElementImpl) {
@@ -378,6 +401,42 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
     }
 
     _setCodeRange(element, node);
+  }
+
+  @override
+  void visitDeclaredVariablePattern(
+      covariant DeclaredVariablePatternImpl node) {
+    node.type?.accept(this);
+
+    final name = node.name.lexeme;
+    if (name != '_') {
+      var element = VariablePatternBindElementImpl(
+        node,
+        name,
+        node.name.offset,
+      );
+      _patternVariables.add(name, element);
+      _elementHolder.enclose(element);
+      _define(element);
+      element.hasImplicitType = node.type == null;
+      element.type = node.type?.type ?? _dynamicType;
+      node.declaredElement = element;
+
+      var patternContext = node.patternContext;
+      if (patternContext is PatternVariableDeclarationImpl) {
+        element.isFinal = patternContext.finalToken != null;
+        var keyword = node.keyword;
+        if (keyword != null) {
+          _errorReporter.reportErrorForToken(
+            CompileTimeErrorCode
+                .VARIABLE_PATTERN_KEYWORD_IN_DECLARATION_CONTEXT,
+            keyword,
+          );
+        }
+      } else {
+        element.isFinal = node.finalToken != null;
+      }
+    }
   }
 
   @override
@@ -842,7 +901,7 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
         // This is a case where the parser does not report an error, because the
         // parser thinks this could be an InstanceCreationExpression.
         _errorReporter.reportErrorForNode(
-            HintCode.SDK_VERSION_CONSTRUCTOR_TEAROFFS, node, []);
+            StaticWarningCode.SDK_VERSION_CONSTRUCTOR_TEAROFFS, node, []);
       }
       return newNode.accept(this);
     }
@@ -1265,41 +1324,6 @@ class ResolutionVisitor extends RecursiveAstVisitor<void> {
       var offset = (i == 0 ? node.parent! : variable).offset;
       var length = variable.end - offset;
       element.setCodeRange(offset, length);
-    }
-  }
-
-  @override
-  void visitVariablePattern(covariant VariablePatternImpl node) {
-    node.type?.accept(this);
-
-    final name = node.name.lexeme;
-    if (name != '_') {
-      var element = VariablePatternBindElementImpl(
-        node,
-        name,
-        node.name.offset,
-      );
-      _patternVariables.add(name, element);
-      _elementHolder.enclose(element);
-      _define(element);
-      element.hasImplicitType = node.type == null;
-      element.type = node.type?.type ?? _dynamicType;
-      node.declaredElement = element;
-
-      var patternContext = node.patternContext;
-      if (patternContext is PatternVariableDeclarationImpl) {
-        element.isFinal = patternContext.finalToken != null;
-        var keyword = node.keyword;
-        if (keyword != null) {
-          _errorReporter.reportErrorForToken(
-            CompileTimeErrorCode
-                .VARIABLE_PATTERN_KEYWORD_IN_DECLARATION_CONTEXT,
-            keyword,
-          );
-        }
-      } else {
-        element.isFinal = node.finalToken != null;
-      }
     }
   }
 

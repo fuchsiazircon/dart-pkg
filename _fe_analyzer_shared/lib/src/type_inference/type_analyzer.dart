@@ -231,11 +231,7 @@ mixin TypeAnalyzer<
       get errors;
 
   /// Returns the client's [FlowAnalysis] object.
-  ///
-  /// May be `null`, because the analyzer doesn't have a flow analysis object
-  /// in play when analyzing top level initializers (see
-  /// https://github.com/dart-lang/sdk/issues/49701).
-  FlowAnalysis<Node, Statement, Expression, Variable, Type>? get flow;
+  FlowAnalysis<Node, Statement, Expression, Variable, Type> get flow;
 
   /// Returns the type `int`.
   Type get intType;
@@ -243,28 +239,65 @@ mixin TypeAnalyzer<
   /// Returns the type `Object?`.
   Type get objectQuestionType;
 
+  /// The [Operations], used to access types, check subtyping, and query
+  /// variable types.
+  Operations<Variable, Type> get operations;
+
   /// Options affecting the behavior of [TypeAnalyzer].
   TypeAnalyzerOptions get options;
-
-  /// Returns the client's implementation of the [TypeOperations] class.
-  TypeOperations<Type> get typeOperations;
 
   /// Returns the unknown type context (`?`) used in type inference.
   Type get unknownType;
 
+  /// Analyzes a non-wildcard variable pattern appearing in an assignment
+  /// context.  [node] is the pattern itself, and [variable] is the variable
+  /// being referenced.
+  ///
+  /// See [dispatchPattern] for the meaning of [context].
+  ///
+  /// For wildcard patterns in an assignment context,
+  /// [analyzeDeclaredVariablePattern] should be used instead.
+  ///
+  /// Stack effect: none.
+  void analyzeAssignedVariablePattern(
+      MatchContext<Node, Expression, Pattern, Type, Variable> context,
+      Pattern node,
+      Variable variable) {
+    Type variableDeclaredType = operations.variableType(variable);
+    Node? irrefutableContext = context.irrefutableContext;
+    assert(irrefutableContext != null,
+        'Assigned variables must only appear in irrefutable pattern contexts');
+    Type matchedType = flow.getMatchedValueType();
+    if (irrefutableContext != null &&
+        !operations.isAssignableTo(matchedType, variableDeclaredType)) {
+      errors?.patternTypeMismatchInIrrefutableContext(
+          pattern: node,
+          context: irrefutableContext,
+          matchedType: matchedType,
+          requiredType: variableDeclaredType);
+    }
+    flow.write(node, variable, matchedType, context.getInitializer(node));
+  }
+
+  /// Computes the type schema for a variable pattern appearing in an assignment
+  /// context.  [variable] is the variable being referenced.
+  Type analyzeAssignedVariablePatternSchema(Variable variable) =>
+      flow.promotedType(variable) ?? operations.variableType(variable);
+
   /// Analyzes a cast pattern.  [innerPattern] is the sub-pattern] and [type] is
   /// the type to cast to.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (Pattern innerPattern).
   void analyzeCastPattern(
-      Type matchedType,
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
       Pattern innerPattern,
       Type type) {
-    dispatchPattern(type, context, innerPattern);
+    flow.pushSubpattern(type, isDistinctValue: false);
+    dispatchPattern(context, innerPattern);
     // Stack: (Pattern)
+    flow.popSubpattern();
   }
 
   /// Computes the type schema for a cast pattern.
@@ -276,11 +309,10 @@ mixin TypeAnalyzer<
   /// [expression] is the constant expression.  Depending on the client's
   /// representation, [node] and [expression] might or might not be identical.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (Expression).
   void analyzeConstantPattern(
-      Type matchedType,
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
       Node node,
       Expression expression) {
@@ -291,15 +323,17 @@ mixin TypeAnalyzer<
     if (irrefutableContext != null) {
       errors?.refutablePatternInIrrefutableContext(node, irrefutableContext);
     }
+    Type matchedType = flow.getMatchedValueType();
     Type staticType = analyzeExpression(expression, matchedType);
+    flow.constantPattern_end(expression);
     // Stack: (Expression)
     if (errors != null && !options.patternsEnabled) {
       Expression? switchScrutinee = context.getSwitchScrutinee(node);
       if (switchScrutinee != null) {
         bool nullSafetyEnabled = options.nullSafetyEnabled;
         bool matches = nullSafetyEnabled
-            ? typeOperations.isSubtypeOf(staticType, matchedType)
-            : typeOperations.isAssignableTo(staticType, matchedType);
+            ? operations.isSubtypeOf(staticType, matchedType)
+            : operations.isAssignableTo(staticType, matchedType);
         if (!matches) {
           errors.caseExpressionTypeMismatch(
               caseExpression: expression,
@@ -323,20 +357,80 @@ mixin TypeAnalyzer<
     return unknownType;
   }
 
+  /// Analyzes a variable pattern in a non-assignment context (or a wildcard
+  /// pattern).  [node] is the pattern itself, [variable] is the variable,
+  /// [declaredType] is the explicitly declared type (if present), and [isFinal]
+  /// indicates whether the variable is final.
+  ///
+  /// See [dispatchPattern] for the meaning of [context].
+  ///
+  /// If this is a wildcard pattern (it doesn't bind any variable), [variable]
+  /// should be `null`.
+  ///
+  /// Returns the static type of the variable (possibly inferred).
+  ///
+  /// Stack effect: none.
+  Type analyzeDeclaredVariablePattern(
+    MatchContext<Node, Expression, Pattern, Type, Variable> context,
+    Pattern node,
+    Variable? variable,
+    String? name,
+    Type? declaredType,
+  ) {
+    Type matchedType = flow.getMatchedValueType();
+    Type staticType =
+        declaredType ?? variableTypeFromInitializerType(matchedType);
+    Node? irrefutableContext = context.irrefutableContext;
+    if (irrefutableContext != null &&
+        !operations.isAssignableTo(matchedType, staticType)) {
+      errors?.patternTypeMismatchInIrrefutableContext(
+          pattern: node,
+          context: irrefutableContext,
+          matchedType: matchedType,
+          requiredType: staticType);
+    }
+    flow.declaredVariablePattern(
+        matchedType: matchedType, staticType: staticType);
+    bool isImplicitlyTyped = declaredType == null;
+    if (variable != null) {
+      if (name == null) {
+        throw new StateError(
+            'When the variable is not null, the name must also be not null');
+      }
+      flow.declare(variable, false);
+      setVariableType(variable, staticType);
+      // TODO(paulberry): are we handling _isFinal correctly?
+      flow.initialize(variable, matchedType, context.getInitializer(node),
+          isFinal: context.isFinal || isVariableFinal(variable),
+          isLate: context.isLate,
+          isImplicitlyTyped: isImplicitlyTyped);
+    }
+    return staticType;
+  }
+
+  /// Computes the type schema for a variable pattern in a non-assignment
+  /// context (or a wildcard pattern).  [declaredType] is the explicitly
+  /// declared type (if present).
+  ///
+  /// Stack effect: none.
+  Type analyzeDeclaredVariablePatternSchema(Type? declaredType) {
+    return declaredType ?? unknownType;
+  }
+
   /// Analyzes an expression.  [node] is the expression to analyze, and
   /// [context] is the type schema which should be used for type inference.
   ///
   /// Stack effect: pushes (Expression).
   Type analyzeExpression(Expression node, Type? context) {
     // Stack: ()
-    if (context == null || typeOperations.isDynamic(context)) {
+    if (context == null || operations.isDynamic(context)) {
       context = unknownType;
     }
     ExpressionTypeAnalysisResult<Type> result =
         dispatchExpression(node, context);
     // Stack: (Expression)
-    if (typeOperations.isNever(result.provisionalType)) {
-      flow?.handleExit();
+    if (operations.isNever(result.provisionalType)) {
+      flow.handleExit();
     }
     return result.resolveShorting();
   }
@@ -364,12 +458,12 @@ mixin TypeAnalyzer<
     required Object? context,
   }) {
     // Stack: ()
-    flow?.ifStatement_conditionBegin();
+    flow.ifCaseStatement_begin();
     Type initializerType = analyzeExpression(expression, unknownType);
+    flow.ifCaseStatement_afterExpression(expression, initializerType);
     // Stack: (Expression)
     // TODO(paulberry): rework handling of isFinal
     dispatchPattern(
-        initializerType,
         new MatchContext<Node, Expression, Pattern, Type, Variable>(
             isFinal: false, topPattern: pattern),
         pattern);
@@ -380,7 +474,7 @@ mixin TypeAnalyzer<
       handleNoGuard(node, 0);
     }
     // Stack: (Expression, Pattern, Guard)
-    flow?.ifStatement_thenBegin(null, node);
+    flow.ifCaseStatement_thenBegin(guard);
     _analyzeIfElementCommon(node, ifTrue, ifFalse, context);
   }
 
@@ -408,12 +502,12 @@ mixin TypeAnalyzer<
     Map<String, Variable> variables,
   ) {
     // Stack: ()
-    flow?.ifStatement_conditionBegin();
+    flow.ifCaseStatement_begin();
     Type initializerType = analyzeExpression(expression, unknownType);
+    flow.ifCaseStatement_afterExpression(expression, initializerType);
     // Stack: (Expression)
     // TODO(paulberry): rework handling of isFinal
     dispatchPattern(
-      initializerType,
       new MatchContext<Node, Expression, Pattern, Type, Variable>(
         isFinal: false,
         topPattern: pattern,
@@ -427,7 +521,7 @@ mixin TypeAnalyzer<
     );
 
     for (Variable variable in variables.values) {
-      flow?.declare(variable, true);
+      flow.declare(variable, true);
     }
 
     handle_ifCaseStatement_afterPattern(
@@ -441,7 +535,7 @@ mixin TypeAnalyzer<
       handleNoGuard(node, 0);
     }
     // Stack: (Expression, Pattern, Guard)
-    flow?.ifStatement_thenBegin(null, node);
+    flow.ifCaseStatement_thenBegin(guard);
     _analyzeIfCommon(node, ifTrue, ifFalse);
     return initializerType;
   }
@@ -465,11 +559,11 @@ mixin TypeAnalyzer<
     required Object? context,
   }) {
     // Stack: ()
-    flow?.ifStatement_conditionBegin();
+    flow.ifStatement_conditionBegin();
     analyzeExpression(condition, boolType);
     handle_ifElement_conditionEnd(node);
     // Stack: (Expression condition)
-    flow?.ifStatement_thenBegin(condition, node);
+    flow.ifStatement_thenBegin(condition, node);
     _analyzeIfElementCommon(node, ifTrue, ifFalse, context);
   }
 
@@ -486,11 +580,11 @@ mixin TypeAnalyzer<
   void analyzeIfStatement(Statement node, Expression condition,
       Statement ifTrue, Statement? ifFalse) {
     // Stack: ()
-    flow?.ifStatement_conditionBegin();
+    flow.ifStatement_conditionBegin();
     analyzeExpression(condition, boolType);
     handle_ifStatement_conditionEnd(node);
     // Stack: (Expression condition)
-    flow?.ifStatement_thenBegin(condition, node);
+    flow.ifStatement_thenBegin(condition, node);
     _analyzeIfCommon(node, ifTrue, ifFalse);
   }
 
@@ -498,8 +592,8 @@ mixin TypeAnalyzer<
   ///
   /// Stack effect: none.
   IntTypeAnalysisResult<Type> analyzeIntLiteral(Type context) {
-    bool convertToDouble = !typeOperations.isSubtypeOf(intType, context) &&
-        typeOperations.isSubtypeOf(doubleType, context);
+    bool convertToDouble = !operations.isSubtypeOf(intType, context) &&
+        operations.isSubtypeOf(doubleType, context);
     Type type = convertToDouble ? doubleType : intType;
     return new IntTypeAnalysisResult<Type>(
         type: type, convertedToDouble: convertToDouble);
@@ -509,23 +603,23 @@ mixin TypeAnalyzer<
   /// the list element type (if explicitly supplied), and [elements] is the
   /// list of subpatterns.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (n * Pattern) where n = elements.length.
   Type analyzeListPattern(
-      Type matchedType,
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
       Pattern node,
       {Type? elementType,
       required List<Node> elements}) {
     Type valueType;
+    Type matchedType = flow.getMatchedValueType();
     if (elementType != null) {
       valueType = elementType;
     } else {
-      Type? listElementType = typeOperations.matchListType(matchedType);
+      Type? listElementType = operations.matchListType(matchedType);
       if (listElementType != null) {
         valueType = listElementType;
-      } else if (typeOperations.isDynamic(matchedType)) {
+      } else if (operations.isDynamic(matchedType)) {
         valueType = dynamicType;
       } else {
         valueType = objectQuestionType;
@@ -536,18 +630,23 @@ mixin TypeAnalyzer<
       if (isRestPatternElement(element)) {
         Pattern? subPattern = getRestPatternElementPattern(element);
         if (subPattern != null) {
-          dispatchPattern(listType(valueType), context, subPattern);
+          Type subPatternMatchedType = listType(valueType);
+          flow.pushSubpattern(subPatternMatchedType, isDistinctValue: true);
+          dispatchPattern(context, subPattern);
+          flow.popSubpattern();
         }
         handleListPatternRestElement(node, element);
       } else {
-        dispatchPattern(valueType, context, element);
+        flow.pushSubpattern(valueType, isDistinctValue: true);
+        dispatchPattern(context, element);
+        flow.popSubpattern();
       }
     }
     // Stack: (n * Pattern) where n = elements.length
     Type requiredType = listType(valueType);
     Node? irrefutableContext = context.irrefutableContext;
     if (irrefutableContext != null &&
-        !typeOperations.isAssignableTo(matchedType, requiredType)) {
+        !operations.isAssignableTo(matchedType, requiredType)) {
       errors?.patternTypeMismatchInIrrefutableContext(
           pattern: node,
           context: irrefutableContext,
@@ -581,7 +680,7 @@ mixin TypeAnalyzer<
         Pattern? subPattern = getRestPatternElementPattern(element);
         if (subPattern != null) {
           Type subPatternType = dispatchPatternSchema(subPattern);
-          typeToAdd = typeOperations.matchIterableType(subPatternType);
+          typeToAdd = operations.matchIterableType(subPatternType);
         }
       } else {
         typeToAdd = dispatchPatternSchema(element);
@@ -590,7 +689,7 @@ mixin TypeAnalyzer<
         if (currentGLB == null) {
           currentGLB = typeToAdd;
         } else {
-          currentGLB = typeOperations.glb(currentGLB, typeToAdd);
+          currentGLB = operations.glb(currentGLB, typeToAdd);
         }
       }
     }
@@ -598,69 +697,80 @@ mixin TypeAnalyzer<
     return listType(currentGLB);
   }
 
-  /// Analyzes a logical-or or logical-and pattern.  [node] is the pattern
-  /// itself, and [lhs] and [rhs] are the left and right sides of the `|` or `&`
-  /// operator.  [isAnd] indicates whether [node] is a logical-or or a
-  /// logical-and.
+  /// Analyzes a logical-and pattern.  [node] is the pattern itself, and [lhs]
+  /// and [rhs] are the left and right sides of the `&&` operator.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (Pattern left, Pattern right)
-  void analyzeLogicalPattern(
-      Type matchedType,
+  void analyzeLogicalAndPattern(
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
       Pattern node,
       Node lhs,
-      Node rhs,
-      {required bool isAnd}) {
-    if (isAnd) {
-      // Stack: ()
-      dispatchPattern(matchedType, context, lhs);
-      // Stack: (Pattern left)
-      dispatchPattern(matchedType, context, rhs);
-      // Stack: (Pattern left, Pattern right)
-    } else {
-      Node? irrefutableContext = context.irrefutableContext;
-      if (irrefutableContext != null) {
-        errors?.refutablePatternInIrrefutableContext(node, irrefutableContext);
-        // Avoid cascading errors
-        context = context.makeRefutable();
-      }
-      // Stack: ()
-      dispatchPattern(matchedType, context, lhs);
-      // Stack: (Pattern left)
-      dispatchPattern(matchedType, context, rhs);
-      // Stack: (Pattern left, Pattern right)
-    }
+      Node rhs) {
+    // Stack: ()
+    dispatchPattern(context, lhs);
+    // Stack: (Pattern left)
+    dispatchPattern(context, rhs);
+    // Stack: (Pattern left, Pattern right)
   }
 
-  /// Computes the type schema for a logical-or or logical-and pattern.  [lhs]
-  /// and [rhs] are the left and right sides of the `|` or `&` operator.
-  /// [isAnd] indicates whether [node] is a logical-or or a logical-and.
+  /// Computes the type schema for a logical-and pattern.  [lhs] and [rhs] are
+  /// the left and right sides of the `&&` operator.
   ///
   /// Stack effect: none.
-  Type analyzeLogicalPatternSchema(Node lhs, Node rhs, {required bool isAnd}) {
-    if (isAnd) {
-      return typeOperations.glb(
-          dispatchPatternSchema(lhs), dispatchPatternSchema(rhs));
-    } else {
-      // Logical-or patterns are only allowed in refutable contexts, and
-      // refutable contexts don't propagate a type schema into the scrutinee.
-      // So this code path is only reachable if the user's code contains errors.
-      errors?.assertInErrorRecovery();
-      return unknownType;
+  Type analyzeLogicalAndPatternSchema(Node lhs, Node rhs) {
+    return operations.glb(
+        dispatchPatternSchema(lhs), dispatchPatternSchema(rhs));
+  }
+
+  /// Analyzes a logical-or pattern.  [node] is the pattern itself, and [lhs]
+  /// and [rhs] are the left and right sides of the `||` operator.
+  ///
+  /// See [dispatchPattern] for the meaning of [context].
+  ///
+  /// Stack effect: pushes (Pattern left, Pattern right)
+  void analyzeLogicalOrPattern(
+      MatchContext<Node, Expression, Pattern, Type, Variable> context,
+      Pattern node,
+      Node lhs,
+      Node rhs) {
+    Node? irrefutableContext = context.irrefutableContext;
+    if (irrefutableContext != null) {
+      errors?.refutablePatternInIrrefutableContext(node, irrefutableContext);
+      // Avoid cascading errors
+      context = context.makeRefutable();
     }
+    // Stack: ()
+    flow.logicalOrPattern_begin();
+    dispatchPattern(context, lhs);
+    // Stack: (Pattern left)
+    flow.logicalOrPattern_afterLhs();
+    dispatchPattern(context, rhs);
+    // Stack: (Pattern left, Pattern right)
+    flow.logicalOrPattern_end();
+  }
+
+  /// Computes the type schema for a logical-or pattern.  [lhs] and [rhs] are
+  /// the left and right sides of the `|` or `&` operator.
+  ///
+  /// Stack effect: none.
+  Type analyzeLogicalOrPatternSchema(Node lhs, Node rhs) {
+    // Logical-or patterns are only allowed in refutable contexts, and
+    // refutable contexts don't propagate a type schema into the scrutinee.
+    // So this code path is only reachable if the user's code contains errors.
+    errors?.assertInErrorRecovery();
+    return unknownType;
   }
 
   /// Analyzes a map pattern.  [node] is the pattern itself, [typeArguments]
   /// contain explicit type arguments (if specified), and [elements] is the
   /// list of subpatterns.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (n * MapPatternElement) where n = elements.length.
   Type analyzeMapPattern(
-    Type matchedType,
     MatchContext<Node, Expression, Pattern, Type, Variable> context,
     Pattern node, {
     required MapPatternTypeArguments<Type>? typeArguments,
@@ -669,17 +779,18 @@ mixin TypeAnalyzer<
     Type keyType;
     Type valueType;
     Type keyContext;
+    Type matchedType = flow.getMatchedValueType();
     if (typeArguments != null) {
       keyType = typeArguments.keyType;
       valueType = typeArguments.valueType;
       keyContext = keyType;
     } else {
-      typeArguments = typeOperations.matchMapType(matchedType);
+      typeArguments = operations.matchMapType(matchedType);
       if (typeArguments != null) {
         keyType = typeArguments.keyType;
         valueType = typeArguments.valueType;
         keyContext = keyType;
-      } else if (typeOperations.isDynamic(matchedType)) {
+      } else if (operations.isDynamic(matchedType)) {
         keyType = dynamicType;
         valueType = dynamicType;
         keyContext = unknownType;
@@ -694,14 +805,18 @@ mixin TypeAnalyzer<
       MapPatternEntry<Expression, Pattern>? entry = getMapPatternEntry(element);
       if (entry != null) {
         analyzeExpression(entry.key, keyContext);
-        dispatchPattern(valueType, context, entry.value);
+        flow.pushSubpattern(valueType, isDistinctValue: true);
+        dispatchPattern(context, entry.value);
         handleMapPatternEntry(node, element);
+        flow.popSubpattern();
       } else {
         assert(isRestPatternElement(element));
         Pattern? subPattern = getRestPatternElementPattern(element);
         if (subPattern != null) {
           errors?.restPatternWithSubPatternInMap(node, element);
-          dispatchPattern(dynamicType, context, subPattern);
+          flow.pushSubpattern(dynamicType, isDistinctValue: true);
+          dispatchPattern(context, subPattern);
+          flow.popSubpattern();
         }
         handleMapPatternRestElement(node, element);
       }
@@ -713,7 +828,7 @@ mixin TypeAnalyzer<
     );
     Node? irrefutableContext = context.irrefutableContext;
     if (irrefutableContext != null &&
-        !typeOperations.isAssignableTo(matchedType, requiredType)) {
+        !operations.isAssignableTo(matchedType, requiredType)) {
       errors?.patternTypeMismatchInIrrefutableContext(
         pattern: node,
         context: irrefutableContext,
@@ -748,7 +863,7 @@ mixin TypeAnalyzer<
         if (valueType == null) {
           valueType = entryValueType;
         } else {
-          valueType = typeOperations.glb(valueType, entryValueType);
+          valueType = operations.glb(valueType, entryValueType);
         }
       }
     }
@@ -762,25 +877,27 @@ mixin TypeAnalyzer<
   /// itself, [innerPattern] is the sub-pattern, and [isAssert] indicates
   /// whether this is a null-check or a null-assert pattern.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (Pattern innerPattern).
   void analyzeNullCheckOrAssertPattern(
-      Type matchedType,
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
       Node node,
       Pattern innerPattern,
       {required bool isAssert}) {
     // Stack: ()
-    Type innerMatchedType = typeOperations.promoteToNonNull(matchedType);
+    Type matchedType = flow.getMatchedValueType();
+    Type innerMatchedType = operations.promoteToNonNull(matchedType);
     Node? irrefutableContext = context.irrefutableContext;
     if (irrefutableContext != null && !isAssert) {
       errors?.refutablePatternInIrrefutableContext(node, irrefutableContext);
       // Avoid cascading errors
       context = context.makeRefutable();
     }
-    dispatchPattern(innerMatchedType, context, innerPattern);
+    flow.pushSubpattern(innerMatchedType, isDistinctValue: false);
+    dispatchPattern(context, innerPattern);
     // Stack: (Pattern)
+    flow.popSubpattern();
   }
 
   /// Computes the type schema for a null-check or null-assert pattern.
@@ -791,7 +908,7 @@ mixin TypeAnalyzer<
   Type analyzeNullCheckOrAssertPatternSchema(Pattern innerPattern,
       {required bool isAssert}) {
     if (isAssert) {
-      return typeOperations.makeNullable(dispatchPatternSchema(innerPattern));
+      return operations.makeNullable(dispatchPatternSchema(innerPattern));
     } else {
       // Null-check patterns are only allowed in refutable contexts, and
       // refutable contexts don't propagate a type schema into the scrutinee.
@@ -806,17 +923,17 @@ mixin TypeAnalyzer<
   /// irrefutable contexts, but can be `null` in refutable contexts, then
   /// [downwardInferObjectPatternRequiredType] is invoked to infer the type.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (n * Pattern) where n = fields.length.
   Type analyzeObjectPattern(
-    Type matchedType,
     MatchContext<Node, Expression, Pattern, Type, Variable> context,
     Pattern node, {
     required List<RecordPatternField<Node, Pattern>> fields,
   }) {
     _reportDuplicateRecordPatternFields(fields);
 
+    Type matchedType = flow.getMatchedValueType();
     Type requiredType = downwardInferObjectPatternRequiredType(
       matchedType: matchedType,
       pattern: node,
@@ -825,14 +942,14 @@ mixin TypeAnalyzer<
     // If the required type is `dynamic` or `Never`, then every getter is
     // treated as having the same type.
     Type? overridePropertyGetType;
-    if (typeOperations.isDynamic(requiredType) ||
-        typeOperations.isNever(requiredType)) {
+    if (operations.isDynamic(requiredType) ||
+        operations.isNever(requiredType)) {
       overridePropertyGetType = requiredType;
     }
 
     Node? irrefutableContext = context.irrefutableContext;
     if (irrefutableContext != null &&
-        !typeOperations.isAssignableTo(matchedType, requiredType)) {
+        !operations.isAssignableTo(matchedType, requiredType)) {
       errors?.patternTypeMismatchInIrrefutableContext(
         pattern: node,
         context: irrefutableContext,
@@ -848,7 +965,9 @@ mixin TypeAnalyzer<
             receiverType: requiredType,
             field: field,
           );
-      dispatchPattern(propertyType, context, field.pattern);
+      flow.pushSubpattern(propertyType, isDistinctValue: true);
+      dispatchPattern(context, field.pattern);
+      flow.popSubpattern();
     }
     // Stack: (n * Pattern) where n = fields.length
 
@@ -861,6 +980,32 @@ mixin TypeAnalyzer<
   /// Stack effect: none.
   Type analyzeObjectPatternSchema(Type type) {
     return type;
+  }
+
+  /// Analyzes a patternAssignment expression of the form `pattern = rhs`.
+  ///
+  /// [node] should be the AST node for the entire expression, [pattern] for
+  /// the pattern, and [rhs] for the right hand side.
+  ///
+  /// Stack effect: pushes (Expression, Pattern).
+  ExpressionTypeAnalysisResult<Type> analyzePatternAssignment(
+      Expression node, Pattern pattern, Expression rhs) {
+    // Stack: ()
+    Type rhsType = analyzeExpression(rhs, dispatchPatternSchema(pattern));
+    // Stack: (Expression)
+    flow.patternAssignment_afterRhs(rhs, rhsType);
+    dispatchPattern(
+      new MatchContext<Node, Expression, Pattern, Type, Variable>(
+        isFinal: false,
+        initializer: rhs,
+        irrefutableContext: node,
+        topPattern: pattern,
+      ),
+      pattern,
+    );
+    flow.patternAssignment_end();
+    // Stack: (Expression, Pattern)
+    return new SimpleTypeAnalysisResult<Type>(type: rhsType);
   }
 
   /// Analyzes a patternVariableDeclaration statement of the form
@@ -884,16 +1029,17 @@ mixin TypeAnalyzer<
       errors?.patternDoesNotAllowLate(pattern);
     }
     if (isLate) {
-      flow?.lateInitializer_begin(node);
+      flow.lateInitializer_begin(node);
     }
     Type initializerType =
         analyzeExpression(initializer, dispatchPatternSchema(pattern));
     // Stack: (Expression)
     if (isLate) {
-      flow?.lateInitializer_end();
+      flow.lateInitializer_end();
     }
+    flow.patternVariableDeclaration_afterInitializer(
+        initializer, initializerType);
     dispatchPattern(
-      initializerType,
       new MatchContext<Node, Expression, Pattern, Type, Variable>(
         isFinal: isFinal,
         isLate: isLate,
@@ -903,17 +1049,17 @@ mixin TypeAnalyzer<
       ),
       pattern,
     );
+    flow.patternVariableDeclaration_end();
     // Stack: (Expression, Pattern)
   }
 
   /// Analyzes a record pattern.  [node] is the pattern itself, and [fields]
   /// is the list of subpatterns.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (n * Pattern) where n = fields.length.
   Type analyzeRecordPattern(
-    Type matchedType,
     MatchContext<Node, Expression, Pattern, Type, Variable> context,
     Pattern node, {
     required List<RecordPatternField<Node, Pattern>> fields,
@@ -922,7 +1068,9 @@ mixin TypeAnalyzer<
       RecordPatternField<Node, Pattern> field,
       Type matchedType,
     ) {
-      dispatchPattern(matchedType, context, field.pattern);
+      flow.pushSubpattern(matchedType, isDistinctValue: true);
+      dispatchPattern(context, field.pattern);
+      flow.popSubpattern();
     }
 
     void dispatchFields(Type matchedType) {
@@ -955,6 +1103,7 @@ mixin TypeAnalyzer<
     );
 
     // Stack: ()
+    Type matchedType = flow.getMatchedValueType();
     RecordType<Type>? matchedRecordType = asRecordType(matchedType);
     if (matchedRecordType != null) {
       List<Type>? fieldTypes = _matchRecordTypeShape(fields, matchedRecordType);
@@ -966,7 +1115,7 @@ mixin TypeAnalyzer<
       } else {
         dispatchFields(objectQuestionType);
       }
-    } else if (typeOperations.isDynamic(matchedType)) {
+    } else if (operations.isDynamic(matchedType)) {
       dispatchFields(dynamicType);
     } else {
       dispatchFields(objectQuestionType);
@@ -975,7 +1124,7 @@ mixin TypeAnalyzer<
 
     Node? irrefutableContext = context.irrefutableContext;
     if (irrefutableContext != null &&
-        !typeOperations.isAssignableTo(matchedType, requiredType)) {
+        !operations.isAssignableTo(matchedType, requiredType)) {
       errors?.patternTypeMismatchInIrrefutableContext(
         pattern: node,
         context: irrefutableContext,
@@ -1006,18 +1155,19 @@ mixin TypeAnalyzer<
     return recordType(positional: positional, named: named);
   }
 
-  /// Analyzes a relational pattern.  [node] is the pattern itself, [operator]
-  /// is the resolution of the used relational operator, and [operand] is a
-  /// constant expression.
+  /// Analyzes a relational pattern.  [node] is the pattern itself, and
+  /// [operand] is a constant expression that will be passed to the relational
+  /// operator.
   ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
+  /// This method will invoke [resolveRelationalPatternOperator] to obtain
+  /// information about the operator.
+  ///
+  /// See [dispatchPattern] for the meaning of [context].
   ///
   /// Stack effect: pushes (Expression).
   void analyzeRelationalPattern(
-      Type matchedType,
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
-      Node node,
-      RelationalOperatorResolution<Type>? operator,
+      Pattern node,
       Expression operand) {
     // Stack: ()
     TypeAnalyzerErrors<Node, Node, Expression, Variable, Type, Pattern>?
@@ -1026,22 +1176,24 @@ mixin TypeAnalyzer<
     if (irrefutableContext != null) {
       errors?.refutablePatternInIrrefutableContext(node, irrefutableContext);
     }
+    Type matchedValueType = flow.getMatchedValueType();
+    RelationalOperatorResolution<Type>? operator =
+        resolveRelationalPatternOperator(node, matchedValueType);
     Type operandContext = operator?.parameterType ?? unknownType;
     Type operandType = analyzeExpression(operand, operandContext);
     // Stack: (Expression)
     if (errors != null && operator != null) {
       Type argumentType = operator.isEquality
-          ? typeOperations.promoteToNonNull(operandType)
+          ? operations.promoteToNonNull(operandType)
           : operandType;
-      if (!typeOperations.isAssignableTo(
-          argumentType, operator.parameterType)) {
+      if (!operations.isAssignableTo(argumentType, operator.parameterType)) {
         errors.argumentTypeNotAssignable(
           argument: operand,
           argumentType: argumentType,
           parameterType: operator.parameterType,
         );
       }
-      if (!typeOperations.isAssignableTo(operator.returnType, boolType)) {
+      if (!operations.isAssignableTo(operator.returnType, boolType)) {
         errors.relationalPatternOperatorReturnTypeNotAssignableToBool(
           node: node,
           returnType: operator.returnType,
@@ -1071,17 +1223,18 @@ mixin TypeAnalyzer<
     Type expressionType = analyzeExpression(scrutinee, unknownType);
     // Stack: (Expression)
     handleSwitchScrutinee(expressionType);
-    flow?.switchStatement_expressionEnd(null);
+    flow.switchStatement_expressionEnd(null, scrutinee, expressionType);
     Type? lubType;
     for (int i = 0; i < numCases; i++) {
       // Stack: (Expression, i * ExpressionCase)
       SwitchExpressionMemberInfo<Node, Expression, Variable> memberInfo =
           getSwitchExpressionMemberInfo(node, i);
-      flow?.switchStatement_beginCase();
+      flow.switchStatement_beginAlternatives();
+      flow.switchStatement_beginAlternative();
       Node? pattern = memberInfo.head.pattern;
+      Expression? guard;
       if (pattern != null) {
         dispatchPattern(
-          expressionType,
           new MatchContext<Node, Expression, Pattern, Type, Variable>(
             isFinal: false,
             switchScrutinee: scrutinee,
@@ -1089,13 +1242,16 @@ mixin TypeAnalyzer<
           ),
           pattern,
         );
+        _finishJoinedVariables(
+          memberInfo.head.variables,
+          reportErrors: true,
+        );
         // Stack: (Expression, i * ExpressionCase, Pattern)
-        Expression? guard = memberInfo.head.guard;
+        guard = memberInfo.head.guard;
         bool hasGuard = guard != null;
         if (hasGuard) {
           _checkGuardType(guard, analyzeExpression(guard, boolType));
           // Stack: (Expression, i * ExpressionCase, Pattern, Expression)
-          flow?.switchStatement_afterGuard(guard);
         } else {
           handleNoGuard(node, i);
           // Stack: (Expression, i * ExpressionCase, Pattern, Expression)
@@ -1104,19 +1260,22 @@ mixin TypeAnalyzer<
       } else {
         handleDefault(node, i);
       }
+      flow.switchStatement_endAlternative(guard);
+      flow.switchStatement_endAlternatives(null, hasLabels: false);
       // Stack: (Expression, i * ExpressionCase, CaseHead)
       Type type = analyzeExpression(memberInfo.expression, context);
+      flow.switchStatement_afterCase();
       // Stack: (Expression, i * ExpressionCase, CaseHead, Expression)
       if (lubType == null) {
         lubType = type;
       } else {
-        lubType = typeOperations.lub(lubType, type);
+        lubType = operations.lub(lubType, type);
       }
       finishExpressionCase(node, i);
       // Stack: (Expression, (i + 1) * ExpressionCase)
     }
     // Stack: (Expression, numCases * ExpressionCase)
-    flow?.switchStatement_end(true);
+    flow.switchStatement_end(true);
     return new SimpleTypeAnalysisResult<Type>(type: lubType!);
   }
 
@@ -1130,13 +1289,12 @@ mixin TypeAnalyzer<
     Type scrutineeType = analyzeExpression(scrutinee, unknownType);
     // Stack: (Expression)
     handleSwitchScrutinee(scrutineeType);
-    flow?.switchStatement_expressionEnd(node);
+    flow.switchStatement_expressionEnd(node, scrutinee, scrutineeType);
     bool hasDefault = false;
     bool lastCaseTerminates = true;
     for (int caseIndex = 0; caseIndex < numCases; caseIndex++) {
       // Stack: (Expression, numExecutionPaths * StatementCase)
-      flow?.switchStatement_beginCase();
-      flow?.switchStatement_beginAlternatives();
+      flow.switchStatement_beginAlternatives();
       // Stack: (Expression, numExecutionPaths * StatementCase,
       //         numHeads * CaseHead)
       SwitchStatementMemberInfo<Node, Statement, Expression, Variable>
@@ -1147,9 +1305,10 @@ mixin TypeAnalyzer<
         CaseHeadOrDefaultInfo<Node, Expression, Variable> head =
             heads[headIndex];
         Node? pattern = head.pattern;
+        flow.switchStatement_beginAlternative();
+        Expression? guard;
         if (pattern != null) {
           dispatchPattern(
-            scrutineeType,
             new MatchContext<Node, Expression, Pattern, Type, Variable>(
               isFinal: false,
               switchScrutinee: scrutinee,
@@ -1163,12 +1322,11 @@ mixin TypeAnalyzer<
           );
           // Stack: (Expression, numExecutionPaths * StatementCase,
           //         numHeads * CaseHead, Pattern),
-          Expression? guard = head.guard;
+          guard = head.guard;
           if (guard != null) {
             _checkGuardType(guard, analyzeExpression(guard, boolType));
             // Stack: (Expression, numExecutionPaths * StatementCase,
             //         numHeads * CaseHead, Pattern, Expression),
-            flow?.switchStatement_afterGuard(guard);
           } else {
             handleNoGuard(node, caseIndex);
           }
@@ -1179,11 +1337,11 @@ mixin TypeAnalyzer<
         }
         // Stack: (Expression, numExecutionPaths * StatementCase,
         //         numHeads * CaseHead),
-        flow?.switchStatement_endAlternative();
+        flow.switchStatement_endAlternative(guard);
       }
       // Stack: (Expression, numExecutionPaths * StatementCase,
       //         numHeads * CaseHead)
-      flow?.switchStatement_endAlternatives(node,
+      flow.switchStatement_endAlternatives(node,
           hasLabels: memberInfo.hasLabels);
       Map<String, Variable> variables = memberInfo.variables;
       _finishJoinedVariables(variables, reportErrors: false);
@@ -1192,7 +1350,7 @@ mixin TypeAnalyzer<
       // If there are joined variables, declare them.
       if (heads.length > 1 || memberInfo.hasLabels) {
         for (Variable variable in variables.values) {
-          flow?.declare(variable, true);
+          flow.declare(variable, true);
         }
       }
       for (Statement statement in memberInfo.body) {
@@ -1200,24 +1358,37 @@ mixin TypeAnalyzer<
       }
       // Stack: (Expression, numExecutionPaths * StatementCase, CaseHeads,
       //         n * Statement), where n = body.length
-      lastCaseTerminates = flow == null || !flow!.isReachable;
+      lastCaseTerminates = !flow.isReachable;
       if (caseIndex < numCases - 1 &&
           options.nullSafetyEnabled &&
           !options.patternsEnabled &&
           !lastCaseTerminates) {
         errors?.switchCaseCompletesNormally(node, caseIndex, 1);
       }
+      flow.switchStatement_afterCase();
       handleMergedStatementCase(node,
           caseIndex: caseIndex, isTerminating: lastCaseTerminates);
       // Stack: (Expression, (numExecutionPaths + 1) * StatementCase)
     }
     // Stack: (Expression, numExecutionPaths * StatementCase)
-    bool isExhaustive = hasDefault || isSwitchExhaustive(node, scrutineeType);
-    flow?.switchStatement_end(isExhaustive);
+    bool isExhaustive;
+    bool requiresExhaustivenessValidation;
+    if (hasDefault) {
+      isExhaustive = true;
+      requiresExhaustivenessValidation = false;
+    } else if (options.patternsEnabled) {
+      requiresExhaustivenessValidation =
+          isExhaustive = isAlwaysExhaustiveType(scrutineeType);
+    } else {
+      isExhaustive = isLegacySwitchExhaustive(node, scrutineeType);
+      requiresExhaustivenessValidation = false;
+    }
+    flow.switchStatement_end(isExhaustive);
     return new SwitchStatementTypeAnalysisResult<Type>(
       hasDefault: hasDefault,
       isExhaustive: isExhaustive,
       lastCaseTerminates: lastCaseTerminates,
+      requiresExhaustivenessValidation: requiresExhaustivenessValidation,
       scrutineeType: scrutineeType,
     );
   }
@@ -1237,65 +1408,10 @@ mixin TypeAnalyzer<
       Node node, Variable variable, Type? declaredType,
       {required bool isFinal, required bool isLate}) {
     Type inferredType = declaredType ?? dynamicType;
-    flow?.declare(variable, false);
+    flow.declare(variable, false);
     setVariableType(variable, inferredType);
     return inferredType;
   }
-
-  /// Analyzes a variable pattern.  [node] is the pattern itself, [variable] is
-  /// the variable, [declaredType] is the explicitly declared type (if present),
-  /// and [isFinal] indicates whether the variable is final.
-  ///
-  /// See [dispatchPattern] for the meanings of [matchedType] and [context].
-  ///
-  /// If this is a wildcard pattern (it doesn't bind any variable), [variable]
-  /// should be `null`.
-  ///
-  /// Returns the static type of the variable (possibly inferred).
-  ///
-  /// Stack effect: none.
-  Type analyzeVariablePattern(
-    Type matchedType,
-    MatchContext<Node, Expression, Pattern, Type, Variable> context,
-    Pattern node,
-    Variable? variable,
-    String? name,
-    Type? declaredType,
-  ) {
-    Type staticType =
-        declaredType ?? variableTypeFromInitializerType(matchedType);
-    Node? irrefutableContext = context.irrefutableContext;
-    if (irrefutableContext != null &&
-        !typeOperations.isAssignableTo(matchedType, staticType)) {
-      errors?.patternTypeMismatchInIrrefutableContext(
-          pattern: node,
-          context: irrefutableContext,
-          matchedType: matchedType,
-          requiredType: staticType);
-    }
-    bool isImplicitlyTyped = declaredType == null;
-    if (variable != null) {
-      if (name == null) {
-        throw new StateError(
-            'When the variable is not null, the name must also be not null');
-      }
-      flow?.declare(variable, false);
-      setVariableType(variable, staticType);
-      // TODO(paulberry): are we handling _isFinal correctly?
-      flow?.initialize(variable, matchedType, context.getInitializer(node),
-          isFinal: context.isFinal || isVariableFinal(variable),
-          isLate: context.isLate,
-          isImplicitlyTyped: isImplicitlyTyped);
-    }
-    return staticType;
-  }
-
-  /// Computes the type schema for a variable pattern.  [declaredType] is the
-  /// explicitly declared type (if present).
-  ///
-  /// Stack effect: none.
-  Type analyzeVariablePatternSchema(Type? declaredType) =>
-      declaredType ?? unknownType;
 
   /// If [type] is a record type, returns it.
   RecordType<Type>? asRecordType(Type type);
@@ -1322,18 +1438,12 @@ mixin TypeAnalyzer<
 
   /// Calls the appropriate `analyze` method according to the form of [pattern].
   ///
-  /// [matchedType] is the type of the thing being matched (for a variable
-  /// declaration, this is the type of the initializer or substructure thereof;
-  /// for a switch statement this is the type of the scrutinee or substructure
-  /// thereof).
-  ///
   /// [context] keeps track of other contextual information pertinent to the
   /// matching of the [pattern], such as the context of the top-level pattern,
   /// and the information accumulated while matching previous patterns.
   ///
   /// Stack effect: pushes (Pattern).
   void dispatchPattern(
-      Type matchedType,
       MatchContext<Node, Expression, Pattern, Type, Variable> context,
       Node pattern);
 
@@ -1529,15 +1639,20 @@ mixin TypeAnalyzer<
   /// Stack effect: none.
   void handleSwitchScrutinee(Type type);
 
-  /// Returns whether [node] is a rest element in a list or map pattern.
-  bool isRestPatternElement(Node node);
+  /// Queries whether [type] is an "always-exhaustive" type (as defined in the
+  /// patterns spec).  Exhaustive types are types for which the switch statement
+  /// is required to be exhaustive when patterns support is enabled.
+  bool isAlwaysExhaustiveType(Type type);
 
   /// Queries whether the switch statement or expression represented by [node]
   /// was exhaustive.  [expressionType] is the static type of the scrutinee.
   ///
   /// Will only be called if the switch statement or expression lacks a
-  /// `default` clause.
-  bool isSwitchExhaustive(Node node, Type expressionType);
+  /// `default` clause, and patterns support is disabled.
+  bool isLegacySwitchExhaustive(Node node, Type expressionType);
+
+  /// Returns whether [node] is a rest element in a list or map pattern.
+  bool isRestPatternElement(Node node);
 
   /// Returns whether [node] is final.
   bool isVariableFinal(Variable node);
@@ -1566,6 +1681,15 @@ mixin TypeAnalyzer<
     required RecordPatternField<Node, Pattern> field,
   });
 
+  /// Resolves the relational operator for [node] assuming that the value being
+  /// matched has static type [matchedValueType].
+  ///
+  /// If no operator is found, `null` should be returned.  (This could happen
+  /// either because the code is invalid, or because [matchedValueType] is
+  /// `dynamic`).
+  RelationalOperatorResolution<Type>? resolveRelationalPatternOperator(
+      Pattern node, Type matchedValueType);
+
   /// Records that type inference has assigned a [type] to a [variable].  This
   /// is called once per variable, regardless of whether the variable's type is
   /// explicit or inferred.
@@ -1586,11 +1710,11 @@ mixin TypeAnalyzer<
     // Stack: (Statement ifTrue)
     if (ifFalse == null) {
       handleNoStatement(node);
-      flow?.ifStatement_end(false);
+      flow.ifStatement_end(false);
     } else {
-      flow?.ifStatement_elseBegin();
+      flow.ifStatement_elseBegin();
       dispatchStatement(ifFalse);
-      flow?.ifStatement_end(true);
+      flow.ifStatement_end(true);
       handle_ifStatement_elseEnd(node, ifFalse);
     }
     // Stack: (Statement ifTrue, Statement ifFalse)
@@ -1609,11 +1733,11 @@ mixin TypeAnalyzer<
     // Stack: (CollectionElement ifTrue)
     if (ifFalse == null) {
       handleNoCollectionElement(node);
-      flow?.ifStatement_end(false);
+      flow.ifStatement_end(false);
     } else {
-      flow?.ifStatement_elseBegin();
+      flow.ifStatement_elseBegin();
       dispatchCollectionElement(ifFalse, context);
-      flow?.ifStatement_end(true);
+      flow.ifStatement_end(true);
       handle_ifElement_elseEnd(node, ifFalse);
     }
     // Stack: (CollectionElement ifTrue, CollectionElement ifFalse)
@@ -1624,7 +1748,7 @@ mixin TypeAnalyzer<
     // TODO(paulberry): spec says the type must be `bool` or `dynamic`.  This
     // logic permits `T extends bool`, `T promoted to bool`, or `Never`.  What
     // do we want?
-    if (!typeOperations.isAssignableTo(type, boolType)) {
+    if (!operations.isAssignableTo(type, boolType)) {
       errors?.nonBooleanCondition(expression);
     }
   }
@@ -1747,9 +1871,9 @@ mixin TypeAnalyzer<
   }
 
   bool _structurallyEqualAfterNormTypes(Type type1, Type type2) {
-    Type norm1 = typeOperations.normalize(type1);
-    Type norm2 = typeOperations.normalize(type2);
-    return typeOperations.areStructurallyEqual(norm1, norm2);
+    Type norm1 = operations.normalize(type1);
+    Type norm2 = operations.normalize(type2);
+    return operations.areStructurallyEqual(norm1, norm2);
   }
 }
 

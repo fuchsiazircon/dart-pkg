@@ -53,6 +53,17 @@ class FindNode {
     return nodes.single;
   }
 
+  /// Returns the [PatternAssignment], there must be only one.
+  PatternAssignment get singlePatternAssignment {
+    var nodes = <PatternAssignment>[];
+    unit.accept(
+      FunctionAstVisitor(
+        patternAssignment: nodes.add,
+      ),
+    );
+    return nodes.single;
+  }
+
   /// Returns the [PatternVariableDeclaration], there must be only one.
   PatternVariableDeclaration get singlePatternVariableDeclaration {
     var nodes = <PatternVariableDeclaration>[];
@@ -98,6 +109,10 @@ class FindNode {
 
   AssertStatement assertStatement(String search) {
     return _node(search, (n) => n is AssertStatement);
+  }
+
+  AssignedVariablePattern assignedVariablePattern(String search) {
+    return _node(search, (n) => n is AssignedVariablePattern);
   }
 
   AssignmentExpression assignment(String search) {
@@ -214,6 +229,10 @@ class FindNode {
 
   DeclaredIdentifier declaredIdentifier(String search) {
     return _node(search, (n) => n is DeclaredIdentifier);
+  }
+
+  DeclaredVariablePattern declaredVariablePattern(String search) {
+    return _node(search, (n) => n is DeclaredVariablePattern);
   }
 
   DefaultFormalParameter defaultParameter(String search) {
@@ -730,10 +749,6 @@ class FindNode {
 
   VariableDeclarationStatement variableDeclarationStatement(String search) {
     return _node(search, (n) => n is VariableDeclarationStatement);
-  }
-
-  VariablePattern variablePattern(String search) {
-    return _node(search, (n) => n is VariablePattern);
   }
 
   WhenClause whenClause(String search) {

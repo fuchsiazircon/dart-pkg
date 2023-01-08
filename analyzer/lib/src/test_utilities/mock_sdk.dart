@@ -274,8 +274,6 @@ const deprecated = const Deprecated("next release");
 
 const override = const _Override();
 
-const proxy = const _Proxy();
-
 external bool identical(Object? a, Object? b);
 
 void print(Object? object) {}
@@ -318,8 +316,8 @@ class DateTime extends Object {
 }
 
 class Deprecated extends Object {
-  final String expires;
-  const Deprecated(this.expires);
+  final String message;
+  const Deprecated(this.message);
 }
 
 class pragma {
@@ -454,7 +452,6 @@ abstract class Iterator<E> {
 }
 
 class List<E> implements Iterable<E> {
-  external factory List([int? length]);
   external factory List.filled(int length, E fill, {bool growable = false});
   external factory List.empty({bool growable = false});
   external factory List.from(Iterable elements, {bool growable = true});
@@ -667,10 +664,6 @@ class Uri {
 
 class _Override {
   const _Override();
-}
-
-class _Proxy {
-  const _Proxy();
 }
 
 @Since("2.15")

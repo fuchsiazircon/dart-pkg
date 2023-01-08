@@ -1,3 +1,15 @@
+## 0.5.5
+
+- Fixed issue introduced by 0.5.4.
+
+## 0.5.4
+
+- Relaxed requirement for spaces before non-symbolic stack trace line.
+
+## 0.5.3
+
+- Exported more ELF utilities for use in Dart tests.
+
 ## 0.5.2
 
 - Adjusted logic for finding the DWARF MachO file in a dSYM.

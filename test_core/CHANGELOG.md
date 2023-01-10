@@ -1,3 +1,12 @@
+# 0.4.21
+
+* Move `includeTags` and `excludeTags` from `SuiteConfiguration` to
+  `Configuration`.
+* Merge command lines args repeating the same test path to run the suite one
+  time with all the test cases across the different arguments.
+* Fix VM tests which run after some test has changed the working directory.
+  There are still issues with browser tests after changing directory.
+
 # 0.4.20
 
 * Fix an issue with the github reporter where tests that fail asynchronously

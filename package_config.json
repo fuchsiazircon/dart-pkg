@@ -537,6 +537,12 @@
       "rootUri": "./stack_trace/"
     },
     {
+      "languageVersion": "2.17",
+      "name": "standard_message_codec",
+      "packageUri": "lib/",
+      "rootUri": "./standard_message_codec/"
+    },
+    {
       "languageVersion": "2.14",
       "name": "stream_channel",
       "packageUri": "lib/",

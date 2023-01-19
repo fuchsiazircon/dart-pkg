@@ -291,7 +291,7 @@
       "rootUri": "./js/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.18",
       "name": "json_annotation",
       "packageUri": "lib/",
       "rootUri": "./json_annotation/"

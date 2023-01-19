@@ -339,7 +339,7 @@
       "rootUri": "./meta/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "mime",
       "packageUri": "lib/",
       "rootUri": "./mime/"

@@ -1,6 +1,6 @@
-# Built Values for Dart
-[![Build Status](https://travis-ci.org/google/built_value.dart.svg?branch=master)](https://travis-ci.org/google/built_value.dart)
-## Introduction
+[![Build](https://github.com/google/built_value.dart/actions/workflows/build.yaml/badge.svg)](https://github.com/google/built_value.dart/actions/workflows/build.yaml)
+
+## Built Values for Dart - Introduction
 
 Built Value provides:
 

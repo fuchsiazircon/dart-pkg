@@ -27,6 +27,7 @@ import 'devtools/handler.dart';
 import 'expression_evaluator.dart';
 import 'isolate_manager.dart';
 import 'package_uri_converter.dart';
+import 'rpc_error_codes.dart';
 import 'stream_manager.dart';
 
 @visibleForTesting
@@ -390,16 +391,6 @@ class DartDevelopmentServiceImpl implements DartDevelopmentService {
 
   @visibleForTesting
   Uri? toDevTools(Uri? uri) {
-    // The DevTools URI is a bit strange as the query parameters appear after
-    // the fragment. There's no nice way to encode the query parameters
-    // properly, so we create another Uri just to grab the formatted query.
-    // The result will need to have '/?' prepended when being used as the
-    // fragment to get the correct format.
-    final query = Uri(
-      queryParameters: {
-        'uri': wsUri.toString(),
-      },
-    ).query;
     return Uri(
       scheme: 'http',
       host: uri!.host,
@@ -409,9 +400,8 @@ class DartDevelopmentServiceImpl implements DartDevelopmentService {
           (e) => e.isNotEmpty,
         ),
         'devtools',
-        '',
       ],
-      fragment: '/?$query',
+      query: 'uri=$wsUri',
     );
   }
 
@@ -493,4 +483,19 @@ class DartDevelopmentServiceImpl implements DartDevelopmentService {
   late json_rpc.Peer vmServiceClient;
   late WebSocketChannel _vmServiceSocket;
   late HttpServer _server;
+}
+
+extension PeerExtension on json_rpc.Peer {
+  Future<dynamic> sendRequestAndIgnoreMethodNotFound(
+    String method, [
+    dynamic parameters,
+  ]) async {
+    try {
+      await sendRequest(method, parameters);
+    } on json_rpc.RpcException catch (e) {
+      if (e.code != RpcErrorCodes.kMethodNotFound) {
+        rethrow;
+      }
+    }
+  }
 }

@@ -12,14 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-library webdriver.support.firefox_profile;
-
 import 'dart:collection';
 import 'dart:convert' show LineSplitter, base64;
 import 'dart:io' as io;
 
-import 'package:archive/archive.dart' show Archive, ArchiveFile, ZipEncoder;
 import 'package:path/path.dart' as path;
+
+import '../src/common/zip.dart';
 
 /// Unmodifiable defaults for 'prefs.js' and 'user.js'.
 final List<PrefsOption> lockedPrefs = <PrefsOption>[
@@ -222,37 +221,30 @@ class FirefoxProfile {
   /// It can be uses like
   /// `var desired = Capabilities.firefox..addAll(firefoxProfile.toJson()}`
   Map<String, dynamic> toJson() {
-    var archive = Archive();
-    if (profileDirectory != null) {
-      profileDirectory!.listSync(recursive: true).forEach((f) {
-        ArchiveFile archiveFile;
-        final name = path.relative(f.path, from: profileDirectory!.path);
-        if (f is io.Directory) {
-          archiveFile = ArchiveFile('$name/', 0, <int>[]);
-        } else if (f is io.File) {
-          if (name == 'prefs.js' || name == 'user.js') {
-            return;
-          }
-          archiveFile =
-              ArchiveFile(name, f.statSync().size, (f).readAsBytesSync());
-        } else {
-          throw 'Invalid file type for file "${f.path}" '
-              '(${io.FileSystemEntity.typeSync(f.path)}).';
+    final archive = Archive();
+    final dir = profileDirectory;
+
+    if (dir != null) {
+      final files = dir.listSync(recursive: true).whereType<io.File>();
+
+      for (var file in files) {
+        final name = path.relative(file.path, from: dir.path);
+        if (name == 'prefs.js' || name == 'user.js') {
+          continue;
         }
-        archive.addFile(archiveFile);
-      });
+        archive.addFile(ArchiveFile(name, file.readAsBytesSync()));
+      }
     }
+
     final prefsJsContent =
         prefs.map((option) => option.asPrefString).join('\n').codeUnits;
-    archive.addFile(
-        ArchiveFile('prefs.js', prefsJsContent.length, prefsJsContent));
+    archive.addFile(ArchiveFile('prefs.js', prefsJsContent));
 
     final userJsContent =
         userPrefs.map((option) => option.asPrefString).join('\n').codeUnits;
-    archive
-        .addFile(ArchiveFile('user.js', userJsContent.length, userJsContent));
+    archive.addFile(ArchiveFile('user.js', userJsContent));
 
-    final zipData = ZipEncoder().encode(archive)!;
+    final zipData = ZipEncoder.encode(archive);
     return {'firefox_profile': base64.encode(zipData)};
   }
 }
@@ -294,7 +286,7 @@ abstract class PrefsOption<T> {
     if (valueString.startsWith('"') && valueString.endsWith('"')) {
       final value = valueString
           .substring(1, valueString.length - 1)
-          .replaceAll(r'\"', r'"')
+          .replaceAll(r'\"', '"')
           .replaceAll(r'\\', r'\');
       return StringOption(name, value) as PrefsOption<T>;
     }
@@ -304,7 +296,7 @@ abstract class PrefsOption<T> {
       return BooleanOption(name, false) as PrefsOption<T>;
     }
     try {
-      var value = int.parse(valueString);
+      final value = int.parse(valueString);
       return IntegerOption(name, value) as PrefsOption<T>;
     } catch (_) {}
     return InvalidOption('Not a valid prefs option: "$prefs".')
@@ -340,7 +332,7 @@ class InvalidOption extends PrefsOption<String> {
 
 /// A boolean preferences option with name and value.
 class BooleanOption extends PrefsOption<bool> {
-  BooleanOption(String name, bool value) : super._(name, value);
+  BooleanOption(super.name, bool super.value) : super._();
 
   @override
   String get _valueAsPrefString => value.toString();
@@ -348,7 +340,7 @@ class BooleanOption extends PrefsOption<bool> {
 
 /// An integer preferences option with name and value.
 class IntegerOption extends PrefsOption<int> {
-  IntegerOption(String name, int value) : super._(name, value);
+  IntegerOption(super.name, int super.value) : super._();
 
   @override
   String get _valueAsPrefString => value.toString();
@@ -357,7 +349,7 @@ class IntegerOption extends PrefsOption<int> {
 /// A String preferences option with name and value.
 /// [_valueAsPrefString] escapes `"` as `\"` and `\` as `\\`.
 class StringOption extends PrefsOption<String> {
-  StringOption(String name, String value) : super._(name, value);
+  StringOption(super.name, String super.value) : super._();
 
   static String _escape(String value) =>
       value.replaceAll(r'\', r'\\').replaceAll('"', r'\"');

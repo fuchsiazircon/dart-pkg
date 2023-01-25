@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+library webdriver.support.async;
+
 import 'dart:async' show Completer, FutureOr;
 
 import 'package:matcher/matcher.dart' as m;
@@ -23,7 +25,7 @@ const defaultTimeout = Duration(seconds: 5);
 const clock = Clock();
 
 Future<T> waitFor<T>(FutureOr<T> Function() condition,
-        {Object? matcher,
+        {matcher,
         Duration timeout = defaultTimeout,
         Duration interval = defaultInterval}) =>
     clock.waitFor<T>(condition,
@@ -48,14 +50,14 @@ class Clock {
   /// rethrown. If [condition] doesn't throw then an [expect] exception is
   /// thrown.
   Future<T> waitFor<T>(FutureOr<T> Function() condition,
-      {Object? matcher,
+      {matcher,
       Duration timeout = defaultTimeout,
       Duration interval = defaultInterval}) async {
-    final mMatcher = matcher == null ? null : m.wrapMatcher(matcher);
-    final endTime = now.add(timeout);
+    var mMatcher = matcher == null ? null : m.wrapMatcher(matcher);
+    var endTime = now.add(timeout);
     while (true) {
       try {
-        final value = await condition();
+        var value = await condition();
         if (mMatcher != null) {
           _matcherExpect(value, mMatcher);
         }
@@ -71,12 +73,12 @@ class Clock {
   }
 }
 
-void _matcherExpect(Object? value, m.Matcher matcher) {
-  final matchState = {};
+void _matcherExpect(value, m.Matcher matcher) {
+  var matchState = {};
   if (matcher.matches(value, matchState)) {
     return;
   }
-  final desc = m.StringDescription()
+  var desc = m.StringDescription()
     ..add('Expected: ')
     ..addDescriptionOf(matcher)
     ..add('\n')
@@ -84,7 +86,7 @@ void _matcherExpect(Object? value, m.Matcher matcher) {
     ..addDescriptionOf(value)
     ..add('\n');
 
-  final mismatchDescription = m.StringDescription();
+  var mismatchDescription = m.StringDescription();
   matcher.describeMismatch(value, mismatchDescription, matchState, true);
   if (mismatchDescription.length > 0) {
     desc.add('   Which: $mismatchDescription\n');

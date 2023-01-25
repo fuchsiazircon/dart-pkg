@@ -137,10 +137,9 @@ class Listener implements UnescapeErrorListener {
       Token begin,
       Token? abstractToken,
       Token? macroToken,
-      Token? inlineToken,
+      Token? viewToken,
       Token? sealedToken,
       Token? augmentToken,
-      Token? mixinToken,
       Token name) {}
 
   /// Handle an extends clause in a class declaration. Substructures:
@@ -783,10 +782,9 @@ class Listener implements UnescapeErrorListener {
       Token begin,
       Token? abstractToken,
       Token? macroToken,
-      Token? inlineToken,
+      Token? viewToken,
       Token? sealedToken,
       Token? augmentToken,
-      Token? mixinToken,
       Token name) {}
 
   /// Handle a named mixin application with clause (e.g. "A with B, C").
@@ -1435,12 +1433,7 @@ class Listener implements UnescapeErrorListener {
   /// Called after the parser has consumed a variable pattern, consisting of an
   /// optional `var` or `final` keyword, an optional type annotation, and a
   /// variable name identifier.
-  ///
-  /// The flag [inAssignmentPattern] indicates whether this variable pattern is
-  /// part of a `patternAssignment` (and hence should refer to a previously
-  /// declared variable rather than declaring a fresh one).
-  void handleVariablePattern(Token? keyword, Token variable,
-      {required bool inAssignmentPattern}) {
+  void handleVariablePattern(Token? keyword, Token variable) {
     logEvent('VariablePattern');
   }
 
@@ -1898,11 +1891,6 @@ class Listener implements UnescapeErrorListener {
     logEvent("ParenthesizedCondition");
   }
 
-  /// Starts a pattern guard, the expression that follows the 'when' keyword
-  void beginPatternGuard(Token when) {
-    logEvent("PatternGuard");
-  }
-
   /// Starts a parenthesized expression or a record literal. Will be ended with
   /// either [endParenthesizedExpression] or [endRecordLiteral].
   void beginParenthesizedExpressionOrRecordLiteral(Token token) {}
@@ -1916,11 +1904,6 @@ class Listener implements UnescapeErrorListener {
   /// `(`, a comma-separated sequence of patternFields, and a `)`.
   void handleRecordPattern(Token token, int count) {
     logEvent("RecordPattern");
-  }
-
-  /// End a pattern guard, the expression that follows the 'when' keyword
-  void endPatternGuard(Token token) {
-    logEvent("PatternGuard");
   }
 
   /// End a parenthesized expression.

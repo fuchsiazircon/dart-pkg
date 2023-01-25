@@ -102,7 +102,7 @@ class Window {
   int get hashCode => id.hashCode + _client.hashCode;
 
   @override
-  bool operator ==(Object other) =>
+  bool operator ==(other) =>
       other is Window &&
       other._client == _client &&
       other._handler == _handler &&

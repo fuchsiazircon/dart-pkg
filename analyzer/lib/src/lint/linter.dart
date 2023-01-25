@@ -39,14 +39,12 @@ import 'package:analyzer/src/lint/io.dart';
 import 'package:analyzer/src/lint/linter_visitor.dart' show NodeLintRegistry;
 import 'package:analyzer/src/lint/pub.dart';
 import 'package:analyzer/src/lint/registry.dart';
-import 'package:analyzer/src/lint/state.dart';
 import 'package:analyzer/src/services/lint.dart' show Linter;
 import 'package:analyzer/src/workspace/workspace.dart';
 import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
 
 export 'package:analyzer/src/lint/linter_visitor.dart' show NodeLintRegistry;
-export 'package:analyzer/src/lint/state.dart' show dart3, State;
 
 typedef Printer = void Function(String msg);
 
@@ -615,6 +613,9 @@ abstract class LintRule extends Linter implements Comparable<LintRule> {
   /// Lint group (for example, 'style').
   final Group group;
 
+  /// Lint maturity (stable|experimental).
+  final Maturity maturity;
+
   /// Lint name.
   @override
   final String name;
@@ -633,32 +634,21 @@ abstract class LintRule extends Linter implements Comparable<LintRule> {
   /// constitute AnalysisErrorInfos.
   final List<AnalysisErrorInfo> _locationInfo = <AnalysisErrorInfo>[];
 
-  final State state;
-
   LintRule({
     required this.name,
     required this.group,
     required this.description,
     required this.details,
-    @Deprecated("Use 'state' instead.") Maturity? maturity,
-    State? state,
+    this.maturity = Maturity.stable,
     this.documentation,
     this.hasDocumentation = false,
-  }) : state = state ?? _toState(maturity);
+  });
 
   /// A list of incompatible rule ids.
   List<String> get incompatibleRules => const [];
 
   @override
   LintCode get lintCode => _LintCode(name, description);
-
-  /// Lint maturity (stable|deprecated|experimental).
-  @Deprecated("Use 'state' instead.")
-  Maturity get maturity {
-    if (state.isDeprecated) return Maturity.deprecated;
-    if (state.isExperimental) return Maturity.experimental;
-    return Maturity.stable;
-  }
 
   @override
   int compareTo(LintRule other) {
@@ -727,12 +717,6 @@ abstract class LintRule extends Linter implements Comparable<LintRule> {
 
     // Then do the reporting
     reporter.reportError(error);
-  }
-
-  static State _toState(Maturity? maturity) {
-    if (maturity == Maturity.deprecated) return State.deprecated();
-    if (maturity == Maturity.experimental) return State.experimental();
-    return State.stable();
   }
 }
 

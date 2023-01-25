@@ -143,14 +143,11 @@ class AstBuilder extends StackListener {
   /// `true` if unnamed-library behavior is enabled
   final bool enableUnnamedLibraries;
 
-  /// `true` if inline-class is enabled
-  final bool enableInlineClass;
+  /// `true` if views are enabled
+  final bool enableViews;
 
   /// `true` if sealed-class is enabled
   final bool enableSealedClass;
-
-  /// `true` if class-modifiers is enabled
-  final bool enableClassModifiers;
 
   final FeatureSet _featureSet;
 
@@ -176,9 +173,8 @@ class AstBuilder extends StackListener {
         enableRecords = _featureSet.isEnabled(Feature.records),
         enableUnnamedLibraries =
             _featureSet.isEnabled(Feature.unnamedLibraries),
-        enableInlineClass = _featureSet.isEnabled(Feature.inline_class),
+        enableViews = _featureSet.isEnabled(Feature.views),
         enableSealedClass = _featureSet.isEnabled(Feature.sealed_class),
-        enableClassModifiers = _featureSet.isEnabled(Feature.class_modifiers),
         uri = uri ?? fileUri;
 
   @override
@@ -224,10 +220,9 @@ class AstBuilder extends StackListener {
       Token begin,
       Token? abstractToken,
       Token? macroToken,
-      Token? inlineToken,
+      Token? viewToken,
       Token? sealedToken,
       Token? augmentToken,
-      Token? mixinToken,
       Token name) {
     assert(_classLikeBuilder == null);
     push(_Modifiers()..abstractKeyword = abstractToken);
@@ -241,14 +236,14 @@ class AstBuilder extends StackListener {
         macroToken = null;
       }
     }
-    if (!enableInlineClass) {
-      if (inlineToken != null) {
+    if (!enableViews) {
+      if (viewToken != null) {
         _reportFeatureNotEnabled(
-          feature: ExperimentalFeatures.inline_class,
-          startToken: inlineToken,
+          feature: ExperimentalFeatures.views,
+          startToken: viewToken,
         );
-        // Pretend that 'inline' didn't occur while this feature is incomplete.
-        inlineToken = null;
+        // Pretend that 'view' didn't occur while this feature is incomplete.
+        viewToken = null;
       }
     }
     if (!enableSealedClass) {
@@ -261,21 +256,10 @@ class AstBuilder extends StackListener {
         sealedToken = null;
       }
     }
-    if (!enableClassModifiers) {
-      if (mixinToken != null) {
-        _reportFeatureNotEnabled(
-          feature: ExperimentalFeatures.class_modifiers,
-          startToken: mixinToken,
-        );
-        // Pretend that 'mixin' didn't occur while this feature is incomplete.
-        mixinToken = null;
-      }
-    }
     push(macroToken ?? NullValue.Token);
-    push(inlineToken ?? NullValue.Token);
+    push(viewToken ?? NullValue.Token);
     push(sealedToken ?? NullValue.Token);
     push(augmentToken ?? NullValue.Token);
-    push(mixinToken ?? NullValue.Token);
   }
 
   @override
@@ -418,10 +402,9 @@ class AstBuilder extends StackListener {
       Token begin,
       Token? abstractToken,
       Token? macroToken,
-      Token? inlineToken,
+      Token? viewToken,
       Token? sealedToken,
       Token? augmentToken,
-      Token? mixinToken,
       Token name) {
     push(_Modifiers()..abstractKeyword = abstractToken);
     if (!enableMacros) {
@@ -434,14 +417,14 @@ class AstBuilder extends StackListener {
         macroToken = null;
       }
     }
-    if (!enableInlineClass) {
-      if (inlineToken != null) {
+    if (!enableViews) {
+      if (viewToken != null) {
         _reportFeatureNotEnabled(
-          feature: ExperimentalFeatures.inline_class,
-          startToken: inlineToken,
+          feature: ExperimentalFeatures.views,
+          startToken: viewToken,
         );
-        // Pretend that 'inline' didn't occur while this feature is incomplete.
-        inlineToken = null;
+        // Pretend that 'view' didn't occur while this feature is incomplete.
+        viewToken = null;
       }
     }
     if (!enableSealedClass) {
@@ -454,26 +437,10 @@ class AstBuilder extends StackListener {
         sealedToken = null;
       }
     }
-    if (!enableClassModifiers) {
-      if (mixinToken != null) {
-        _reportFeatureNotEnabled(
-          feature: ExperimentalFeatures.class_modifiers,
-          startToken: mixinToken,
-        );
-        // Pretend that 'mixin' didn't occur while this feature is incomplete.
-        mixinToken = null;
-      }
-    }
     push(macroToken ?? NullValue.Token);
-    push(inlineToken ?? NullValue.Token);
+    push(viewToken ?? NullValue.Token);
     push(sealedToken ?? NullValue.Token);
     push(augmentToken ?? NullValue.Token);
-    push(mixinToken ?? NullValue.Token);
-  }
-
-  @override
-  void beginPatternGuard(Token when) {
-    debugEvent("PatternGuard");
   }
 
   @override
@@ -680,10 +647,9 @@ class AstBuilder extends StackListener {
       metadata: null,
       abstractKeyword: null,
       macroKeyword: null,
-      inlineKeyword: null,
+      viewKeyword: null,
       sealedKeyword: null,
       augmentKeyword: null,
-      mixinKeyword: null,
       classKeyword: Token(Keyword.CLASS, 0),
       name: StringToken(TokenType.STRING, className, -1),
       typeParameters: null,
@@ -2678,10 +2644,9 @@ class AstBuilder extends StackListener {
           typeArguments: null,
           question: null);
     }
-    var mixinKeyword = pop(NullValue.Token) as Token?;
     var augmentKeyword = pop(NullValue.Token) as Token?;
     var sealedKeyword = pop(NullValue.Token) as Token?;
-    var inlineKeyword = pop(NullValue.Token) as Token?;
+    var viewKeyword = pop(NullValue.Token) as Token?;
     var macroKeyword = pop(NullValue.Token) as Token?;
     var modifiers = pop() as _Modifiers?;
     var typeParameters = pop() as TypeParameterListImpl?;
@@ -2699,10 +2664,9 @@ class AstBuilder extends StackListener {
         equals: equalsToken,
         abstractKeyword: abstractKeyword,
         macroKeyword: macroKeyword,
-        inlineKeyword: inlineKeyword,
+        viewKeyword: viewKeyword,
         sealedKeyword: sealedKeyword,
         augmentKeyword: augmentKeyword,
-        mixinKeyword: mixinKeyword,
         superclass: superclass,
         withClause: withClause,
         implementsClause: implementsClause,
@@ -2798,18 +2762,6 @@ class AstBuilder extends StackListener {
         uri: uri,
         libraryName: name,
         semicolon: semicolon,
-      ),
-    );
-  }
-
-  @override
-  void endPatternGuard(Token when) {
-    debugEvent("PatternGuard");
-    var expression = pop() as ExpressionImpl;
-    push(
-      WhenClauseImpl(
-        whenKeyword: when,
-        expression: expression,
       ),
     );
   }
@@ -3675,10 +3627,9 @@ class AstBuilder extends StackListener {
         pop(NullValue.IdentifierList) as ImplementsClauseImpl?;
     var withClause = pop(NullValue.WithClause) as WithClauseImpl?;
     var extendsClause = pop(NullValue.ExtendsClause) as ExtendsClauseImpl?;
-    var mixinKeyword = pop(NullValue.Token) as Token?;
     var augmentKeyword = pop(NullValue.Token) as Token?;
     var sealedKeyword = pop(NullValue.Token) as Token?;
-    var inlineKeyword = pop(NullValue.Token) as Token?;
+    var viewKeyword = pop(NullValue.Token) as Token?;
     var macroKeyword = pop(NullValue.Token) as Token?;
     var modifiers = pop() as _Modifiers?;
     var typeParameters = pop() as TypeParameterListImpl?;
@@ -3693,10 +3644,9 @@ class AstBuilder extends StackListener {
       metadata: metadata,
       abstractKeyword: abstractKeyword,
       macroKeyword: macroKeyword,
-      inlineKeyword: inlineKeyword,
+      viewKeyword: viewKeyword,
       sealedKeyword: sealedKeyword,
       augmentKeyword: augmentKeyword,
-      mixinKeyword: mixinKeyword,
       classKeyword: classKeyword,
       name: name.token,
       typeParameters: typeParameters,
@@ -4860,7 +4810,11 @@ class AstBuilder extends StackListener {
     ExpressionImpl condition;
     CaseClauseImpl? caseClause;
     if (case_ != null) {
-      var whenClause = when != null ? pop() as WhenClauseImpl : null;
+      WhenClauseImpl? whenClause;
+      if (when != null) {
+        var expression = pop() as ExpressionImpl;
+        whenClause = WhenClauseImpl(whenKeyword: when, expression: expression);
+      }
       var pattern = pop() as DartPatternImpl;
       caseClause = CaseClauseImpl(
         caseKeyword: case_,
@@ -5320,29 +5274,14 @@ class AstBuilder extends StackListener {
   }
 
   @override
-  void handleVariablePattern(Token? keyword, Token variable,
-      {required bool inAssignmentPattern}) {
+  void handleVariablePattern(Token? keyword, Token variable) {
     debugEvent('VariablePattern');
     if (!_featureSet.isEnabled(Feature.patterns)) {
       // TODO(paulberry): report the appropriate error
       throw UnimplementedError('Patterns not enabled');
     }
     var type = pop() as TypeAnnotationImpl?;
-    if (inAssignmentPattern) {
-      push(
-        AssignedVariablePatternImpl(
-          name: variable,
-        ),
-      );
-    } else {
-      push(
-        DeclaredVariablePatternImpl(
-          keyword: keyword,
-          type: type,
-          name: variable,
-        ),
-      );
-    }
+    push(VariablePatternImpl(keyword: keyword, type: type, name: variable));
   }
 
   @override
@@ -5590,10 +5529,9 @@ class AstBuilder extends StackListener {
 class _ClassDeclarationBuilder extends _ClassLikeDeclarationBuilder {
   final Token? abstractKeyword;
   final Token? macroKeyword;
-  final Token? inlineKeyword;
+  final Token? viewKeyword;
   final Token? sealedKeyword;
   final Token? augmentKeyword;
-  final Token? mixinKeyword;
   final Token classKeyword;
   final Token name;
   ExtendsClauseImpl? extendsClause;
@@ -5609,10 +5547,9 @@ class _ClassDeclarationBuilder extends _ClassLikeDeclarationBuilder {
     required super.rightBracket,
     required this.abstractKeyword,
     required this.macroKeyword,
-    required this.inlineKeyword,
+    required this.viewKeyword,
     required this.sealedKeyword,
     required this.augmentKeyword,
-    required this.mixinKeyword,
     required this.classKeyword,
     required this.name,
     required this.extendsClause,
@@ -5627,10 +5564,9 @@ class _ClassDeclarationBuilder extends _ClassLikeDeclarationBuilder {
       metadata: metadata,
       abstractKeyword: abstractKeyword,
       macroKeyword: macroKeyword,
-      inlineKeyword: inlineKeyword,
+      viewKeyword: viewKeyword,
       sealedKeyword: sealedKeyword,
       augmentKeyword: augmentKeyword,
-      mixinKeyword: mixinKeyword,
       classKeyword: classKeyword,
       name: name,
       typeParameters: typeParameters,

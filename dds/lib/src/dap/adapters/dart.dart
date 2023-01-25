@@ -102,10 +102,6 @@ class DartAttachRequestArguments extends DartCommonLaunchAttachRequestArguments
   /// Either this or [vmServiceUri] must be supplied.
   final String? vmServiceInfoFile;
 
-  /// A reader for protocol arguments that throws detailed exceptions if
-  /// arguments aren't of the correct type.
-  static final arg = DebugAdapterArgumentReader('attach');
-
   DartAttachRequestArguments({
     this.vmServiceUri,
     this.vmServiceInfoFile,
@@ -135,8 +131,8 @@ class DartAttachRequestArguments extends DartCommonLaunchAttachRequestArguments
         );
 
   DartAttachRequestArguments.fromMap(Map<String, Object?> obj)
-      : vmServiceUri = arg.read<String?>(obj, 'vmServiceUri'),
-        vmServiceInfoFile = arg.read<String?>(obj, 'vmServiceInfoFile'),
+      : vmServiceUri = obj['vmServiceUri'] as String?,
+        vmServiceInfoFile = obj['vmServiceInfoFile'] as String?,
         super.fromMap(obj);
 
   @override
@@ -153,10 +149,6 @@ class DartAttachRequestArguments extends DartCommonLaunchAttachRequestArguments
 /// A common base for [DartLaunchRequestArguments] and
 /// [DartAttachRequestArguments] for fields that are common to both.
 class DartCommonLaunchAttachRequestArguments extends RequestArguments {
-  /// A reader for protocol arguments that throws detailed exceptions if
-  /// arguments aren't of the correct type.
-  static final arg = DebugAdapterArgumentReader('launch/attach');
-
   /// Optional data from the previous, restarted session.
   /// The data is sent as the 'restart' attribute of the 'terminated' event.
   /// The client should leave the data intact.
@@ -234,22 +226,21 @@ class DartCommonLaunchAttachRequestArguments extends RequestArguments {
   });
 
   DartCommonLaunchAttachRequestArguments.fromMap(Map<String, Object?> obj)
-      : restart = arg.read<Object?>(obj, 'restart'),
-        name = arg.read<String?>(obj, 'name'),
-        cwd = arg.read<String?>(obj, 'cwd'),
-        env = arg.readOptionalMap<String, String>(obj, 'env'),
+      : restart = obj['restart'],
+        name = obj['name'] as String?,
+        cwd = obj['cwd'] as String?,
+        env = (obj['env'] as Map<String, Object?>?)?.cast<String, String>(),
         additionalProjectPaths =
-            arg.readOptionalList<String>(obj, 'additionalProjectPaths'),
-        debugSdkLibraries = arg.read<bool?>(obj, 'debugSdkLibraries'),
+            (obj['additionalProjectPaths'] as List?)?.cast<String>(),
+        debugSdkLibraries = obj['debugSdkLibraries'] as bool?,
         debugExternalPackageLibraries =
-            arg.read<bool?>(obj, 'debugExternalPackageLibraries'),
+            obj['debugExternalPackageLibraries'] as bool?,
         evaluateGettersInDebugViews =
-            arg.read<bool?>(obj, 'evaluateGettersInDebugViews'),
+            obj['evaluateGettersInDebugViews'] as bool?,
         evaluateToStringInDebugViews =
-            arg.read<bool?>(obj, 'evaluateToStringInDebugViews'),
-        sendLogsToClient = arg.read<bool?>(obj, 'sendLogsToClient'),
-        sendCustomProgressEvents =
-            arg.read<bool?>(obj, 'sendCustomProgressEvents');
+            obj['evaluateToStringInDebugViews'] as bool?,
+        sendLogsToClient = obj['sendLogsToClient'] as bool?,
+        sendCustomProgressEvents = obj['sendCustomProgressEvents'] as bool?;
 
   Map<String, Object?> toJson() => {
         if (restart != null) 'restart': restart,
@@ -341,7 +332,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
   ///
   /// Keys are the base file paths and the values are the base URIs. Neither
   /// value should contain trailing slashes.
-  final orgDartlangSdkMappings = <String, Uri>{};
+  final Map<String, Uri> orgDartlangSdkMappings = {};
 
   /// The DDS instance that was started and that [vmService] is connected to.
   ///
@@ -438,16 +429,6 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
   /// subsequent calls will chain their own sends onto this (and replace it) to
   /// preserve order.
   Future? _lastOutputEvent;
-
-  /// Capabilities of the DDS instance available in the connected VM Service.
-  ///
-  /// If the VM Service is not yet connected, does not have a DDS instance, or
-  /// the version has not been been fetched, all capabilities will be false.
-  _DdsCapabilities _ddsCapabilities = _DdsCapabilities.empty;
-
-  /// The ID of the custom VM Service stream that emits events intended for
-  /// tools/IDEs.
-  static final toolEventStreamId = 'ToolEvent';
 
   /// Removes any breakpoints or pause behaviour and resumes any paused
   /// isolates.
@@ -631,18 +612,6 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     final vmService = await _vmServiceConnectUri(uri.toString());
     logger?.call('Connected to debugger at $uri!');
 
-    // Fetch DDS capabilities.
-    final supportedProtocols = await vmService.getSupportedProtocols();
-    final ddsProtocol = supportedProtocols.protocols
-        ?.firstWhereOrNull((protocol) => protocol.protocolName == 'DDS');
-    if (ddsProtocol != null) {
-      _ddsCapabilities = _DdsCapabilities(
-        major: ddsProtocol.major ?? 0,
-        minor: ddsProtocol.minor ?? 0,
-      );
-    }
-    final supportsCustomStreams = _ddsCapabilities.supportsCustomStreams;
-
     // Send debugger URI to the client.
     sendDebuggerUris(uri);
 
@@ -659,12 +628,10 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
       vmService.onLoggingEvent.listen(wrap(handleLoggingEvent)),
       vmService.onExtensionEvent.listen(wrap(handleExtensionEvent)),
       vmService.onServiceEvent.listen(wrap(handleServiceEvent)),
-      if (supportsCustomStreams)
-        vmService.onEvent(toolEventStreamId).listen(wrap(handleToolEvent)),
-      if (_subscribeToOutputStreams) ...[
+      if (_subscribeToOutputStreams)
         vmService.onStdoutEvent.listen(wrap(_handleStdoutEvent)),
+      if (_subscribeToOutputStreams)
         vmService.onStderrEvent.listen(wrap(_handleStderrEvent)),
-      ],
     ]);
     await Future.wait([
       vmService.streamListen(vm.EventStreams.kIsolate),
@@ -672,11 +639,8 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
       vmService.streamListen(vm.EventStreams.kLogging),
       vmService.streamListen(vm.EventStreams.kExtension),
       vmService.streamListen(vm.EventStreams.kService),
-      if (supportsCustomStreams) vmService.streamListen(toolEventStreamId),
-      if (_subscribeToOutputStreams) ...[
-        vmService.streamListen(vm.EventStreams.kStdout),
-        vmService.streamListen(vm.EventStreams.kStderr),
-      ],
+      vmService.streamListen(vm.EventStreams.kStdout),
+      vmService.streamListen(vm.EventStreams.kStderr),
     ]);
 
     final vmInfo = await vmService.getVM();
@@ -1637,6 +1601,16 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     sendResponse(ThreadsResponseBody(threads: threads));
   }
 
+  /// Sets the package config file to use for `package: URI` resolution.
+  ///
+  /// It is no longer necessary to call this method as the package config file
+  /// is no longer used. URI lookups are done via the VM Service.
+  @Deprecated('No longer necessary, URI lookups are done via VM Service')
+  void usePackageConfigFile(File packageConfig) {
+    // TODO(dantup): Remove this method after Flutter DA is updated not to use
+    // it.
+  }
+
   /// [variablesRequest] is called by the client to request child variables for
   /// a given variables variablesReference.
   ///
@@ -1994,17 +1968,15 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
       allowTruncatedValue: false,
       includeQuotesAroundString: false,
     )
-        // Fetching strings from the server may throw if they have been
-        // collected since (for example if a Hot Restart occurs while
-        // we're running this) or if the app is terminating. Log the error and
-        // just return null so nothing is shown.
-        .then<String?>(
-      (s) => s,
-      onError: (Object e) {
-        logger?.call('$e');
-        return null;
-      },
-    );
+        // TODO: Fix this static error.
+        // ignore: body_might_complete_normally_catch_error
+        .catchError((e) {
+      // Fetching strings from the server may throw if they have been
+      // collected since (for example if a Hot Restart occurs while
+      // we're running this). Log the error and just return null so
+      // nothing is shown.
+      logger?.call('$e');
+    });
   }
 
   /// Handles a dart:developer log() event, sending output to the client.
@@ -2053,20 +2025,6 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
         this._sendServiceUnregistration(event.service!, event.method!);
         break;
     }
-  }
-
-  @protected
-  @mustCallSuper
-  Future<void> handleToolEvent(vm.Event event) async {
-    await debuggerInitialized;
-
-    sendEvent(
-      RawEventBody({
-        'kind': event.extensionKind,
-        'data': event.extensionData?.data,
-      }),
-      eventType: 'dart.toolEvent',
-    );
   }
 
   void _handleStderrEvent(vm.Event event) {
@@ -2255,10 +2213,6 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
 /// class.
 class DartLaunchRequestArguments extends DartCommonLaunchAttachRequestArguments
     implements LaunchRequestArguments {
-  /// A reader for protocol arguments that throws detailed exceptions if
-  /// arguments aren't of the correct type.
-  static final arg = DebugAdapterArgumentReader('launch');
-
   /// If noDebug is true the launch request should launch the program without
   /// enabling debugging.
   final bool? noDebug;
@@ -2350,16 +2304,15 @@ class DartLaunchRequestArguments extends DartCommonLaunchAttachRequestArguments
         );
 
   DartLaunchRequestArguments.fromMap(Map<String, Object?> obj)
-      : noDebug = arg.read<bool?>(obj, 'noDebug'),
-        program = arg.read<String>(obj, 'program'),
-        args = arg.readOptionalList<String>(obj, 'args'),
-        toolArgs = arg.readOptionalList<String>(obj, 'toolArgs'),
-        vmAdditionalArgs =
-            arg.readOptionalList<String>(obj, 'vmAdditionalArgs'),
-        vmServicePort = arg.read<int?>(obj, 'vmServicePort'),
-        console = arg.read<String?>(obj, 'console'),
-        customTool = arg.read<String?>(obj, 'customTool'),
-        customToolReplacesArgs = arg.read<int?>(obj, 'customToolReplacesArgs'),
+      : noDebug = obj['noDebug'] as bool?,
+        program = obj['program'] as String,
+        args = (obj['args'] as List?)?.cast<String>(),
+        toolArgs = (obj['toolArgs'] as List?)?.cast<String>(),
+        vmAdditionalArgs = (obj['vmAdditionalArgs'] as List?)?.cast<String>(),
+        vmServicePort = obj['vmServicePort'] as int?,
+        console = obj['console'] as String?,
+        customTool = obj['customTool'] as String?,
+        customToolReplacesArgs = obj['customToolReplacesArgs'] as int?,
         super.fromMap(obj);
 
   @override
@@ -2379,29 +2332,4 @@ class DartLaunchRequestArguments extends DartCommonLaunchAttachRequestArguments
 
   static DartLaunchRequestArguments fromJson(Map<String, Object?> obj) =>
       DartLaunchRequestArguments.fromMap(obj);
-}
-
-/// A helper for checking whether the available DDS instance has specific
-/// capabilities.
-class _DdsCapabilities {
-  final int major;
-  final int minor;
-
-  static const empty = _DdsCapabilities(major: 0, minor: 0);
-
-  const _DdsCapabilities({required this.major, required this.minor});
-
-  /// Whether the DDS instance supports custom streams via `dart:developer`'s
-  /// `postEvent`.
-  bool get supportsCustomStreams => _isAtLeast(major: 1, minor: 4);
-
-  bool _isAtLeast({required major, required minor}) {
-    if (this.major > major) {
-      return true;
-    } else if (this.major == major && this.minor >= minor) {
-      return true;
-    } else {
-      return false;
-    }
-  }
 }

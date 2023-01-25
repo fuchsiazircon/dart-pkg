@@ -1,44 +1,47 @@
-# https://dart.dev/guides/language/analysis-options
 include: package:lints/recommended.yaml
 
 analyzer:
-  language:
-    strict-casts: true
+  strong-mode:
+    implicit-casts: false
 
 linter:
   rules:
-    - always_declare_return_types
-    - avoid_bool_literals_in_conditional_expressions
-    - avoid_classes_with_only_static_members
-    - avoid_private_typedef_functions
-    - avoid_redundant_argument_values
-    - avoid_returning_null_for_future
-    - avoid_returning_this
+    - avoid_empty_else
+    - avoid_init_to_null
+    - avoid_null_checks_in_equality_operators
     - avoid_unused_constructor_parameters
-    - avoid_void_async
+    - await_only_futures
+    - camel_case_types
     - cancel_subscriptions
+    - constant_identifier_names
+    - control_flow_in_finally
     - directives_ordering
-    - literal_only_boolean_expressions
-    - missing_whitespace_between_adjacent_strings
-    - no_adjacent_strings_in_list
-    - omit_local_variable_types
+    - empty_catches
+    - empty_constructor_bodies
+    - empty_statements
+    - hash_and_equals
+    - implementation_imports
+    - iterable_contains_unrelated_type
+    - library_names
+    - library_prefixes
+    - list_remove_unrelated_type
+    - non_constant_identifier_names
+    - overridden_fields
     - package_api_docs
-    - prefer_asserts_in_initializer_lists
-    - prefer_const_constructors
-    - prefer_const_declarations
+    - package_names
+    - package_prefixed_library_names
+    - prefer_equal_for_default_values
     - prefer_expression_function_bodies
-    - prefer_final_locals
+    - prefer_final_fields
+    - prefer_generic_function_type_aliases
+    - prefer_is_not_empty
     - prefer_relative_imports
-    - prefer_single_quotes
-    - sort_pub_dependencies
+    - slash_for_doc_comments
     - test_types_in_equals
     - throw_in_finally
-    - type_annotate_public_apis
-    - unawaited_futures
-    - unnecessary_lambdas
-    - unnecessary_parenthesis
-    - unnecessary_statements
-    - use_if_null_to_convert_nulls_to_bools
-    - use_raw_strings
-    - use_string_buffers
-    - use_super_parameters
+    - type_init_formals
+    - unnecessary_brace_in_string_interps
+    - unnecessary_const
+    - unnecessary_new
+    - unrelated_type_equality_checks
+    - valid_regexps

@@ -657,61 +657,6 @@ class AssertStatementImpl extends StatementImpl implements AssertStatement {
   }
 }
 
-/// A variable pattern in [PatternAssignment].
-///
-///    variablePattern ::= identifier
-@experimental
-class AssignedVariablePatternImpl extends DartPatternImpl
-    implements AssignedVariablePattern {
-  @override
-  Element? element;
-
-  @override
-  final Token name;
-
-  AssignedVariablePatternImpl({
-    required this.name,
-  });
-
-  @override
-  Token get beginToken => name;
-
-  @override
-  Token get endToken => name;
-
-  @override
-  ChildEntities get _childEntities =>
-      super._childEntities..addToken('name', name);
-
-  @override
-  E? accept<E>(AstVisitor<E> visitor) {
-    return visitor.visitAssignedVariablePattern(this);
-  }
-
-  @override
-  DartType computePatternSchema(ResolverVisitor resolverVisitor) {
-    final element = this.element;
-    if (element is PromotableElement) {
-      return resolverVisitor.analyzeAssignedVariablePatternSchema(element);
-    }
-    return resolverVisitor.unknownType;
-  }
-
-  @override
-  void resolvePattern(
-    ResolverVisitor resolverVisitor,
-    SharedMatchContext context,
-  ) {
-    resolverVisitor.resolveAssignedVariablePattern(
-      node: this,
-      context: context,
-    );
-  }
-
-  @override
-  void visitChildren(AstVisitor visitor) {}
-}
-
 /// An assignment expression.
 ///
 ///    assignmentExpression ::=
@@ -1176,29 +1121,24 @@ class BinaryPatternImpl extends DartPatternImpl implements BinaryPattern {
 
   @override
   DartType computePatternSchema(ResolverVisitor resolverVisitor) {
-    if (operator.type == TokenType.AMPERSAND_AMPERSAND) {
-      return resolverVisitor.analyzeLogicalAndPatternSchema(
-          leftOperand, rightOperand);
-    } else {
-      return resolverVisitor.analyzeLogicalOrPatternSchema(
-          leftOperand, rightOperand);
-    }
+    return resolverVisitor.analyzeLogicalPatternSchema(
+      leftOperand,
+      rightOperand,
+      isAnd: operator.type == TokenType.AMPERSAND ||
+          operator.type == TokenType.AMPERSAND_AMPERSAND,
+    );
   }
 
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    assert(operator.type == TokenType.AMPERSAND_AMPERSAND ||
-        operator.type == TokenType.BAR_BAR);
-    if (operator.type == TokenType.AMPERSAND_AMPERSAND) {
-      resolverVisitor.analyzeLogicalAndPattern(
-          context, this, leftOperand, rightOperand);
-    } else {
-      resolverVisitor.analyzeLogicalOrPattern(
-          context, this, leftOperand, rightOperand);
-    }
+    assert(operator.type == TokenType.AMPERSAND_AMPERSAND || operator.type == TokenType.BAR_BAR);
+    resolverVisitor.analyzeLogicalPattern(
+        matchedType, context, this, leftOperand, rightOperand,
+        isAnd: operator.type == TokenType.AMPERSAND_AMPERSAND);
   }
 
   @override
@@ -1601,9 +1541,6 @@ class CastPatternImpl extends DartPatternImpl implements CastPattern {
   Token get endToken => type.endToken;
 
   @override
-  DeclaredVariablePatternImpl? get variablePattern => pattern.variablePattern;
-
-  @override
   ChildEntities get _childEntities => super._childEntities
     ..addNode('pattern', pattern)
     ..addToken('asToken', asToken)
@@ -1620,10 +1557,12 @@ class CastPatternImpl extends DartPatternImpl implements CastPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
     type.accept(resolverVisitor);
-    resolverVisitor.analyzeCastPattern(context, pattern, type.typeOrThrow);
+    resolverVisitor.analyzeCastPattern(
+        matchedType, context, pattern, type.typeOrThrow);
   }
 
   @override
@@ -1894,13 +1833,10 @@ class ChildEntity {
 /// The declaration of a class.
 ///
 ///    classDeclaration ::=
-///        classModifiers? 'class' [SimpleIdentifier] [TypeParameterList]?
+///        'abstract'? 'class' [SimpleIdentifier] [TypeParameterList]?
 ///        ([ExtendsClause] [WithClause]?)?
 ///        [ImplementsClause]?
 ///        '{' [ClassMember]* '}'
-///
-///    classModifiers ::= 'sealed' | 'abstract'
-///
 class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
     implements ClassDeclaration {
   /// The 'abstract' keyword, or `null` if the keyword was absent.
@@ -1910,18 +1846,14 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
   /// The 'macro' keyword, or `null` if the keyword was absent.
   final Token? macroKeyword;
 
-  /// The 'inline' keyword, or `null` if the keyword was absent.
-  final Token? inlineKeyword;
+  /// The 'view' keyword, or `null` if the keyword was absent.
+  final Token? viewKeyword;
 
   /// The 'sealed' keyword, or `null` if the keyword was absent.
-  @override
   final Token? sealedKeyword;
 
   /// The 'augment' keyword, or `null` if the keyword was absent.
   final Token? augmentKeyword;
-
-  /// The 'mixin' keyword, or `null` if the keyword was absent.
-  final Token? mixinKeyword;
 
   /// The token representing the 'class' keyword.
   @override
@@ -1974,10 +1906,9 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
     required super.metadata,
     required this.abstractKeyword,
     required this.macroKeyword,
-    required this.inlineKeyword,
+    required this.viewKeyword,
     required this.sealedKeyword,
     required this.augmentKeyword,
-    required this.mixinKeyword,
     required this.classKeyword,
     required super.name,
     required TypeParameterListImpl? typeParameters,
@@ -2019,10 +1950,9 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
   Token get firstTokenAfterCommentAndMetadata {
     return abstractKeyword ??
         macroKeyword ??
-        inlineKeyword ??
+        viewKeyword ??
         sealedKeyword ??
         augmentKeyword ??
-        mixinKeyword ??
         classKeyword;
   }
 
@@ -2061,10 +1991,9 @@ class ClassDeclarationImpl extends NamedCompilationUnitMemberImpl
   ChildEntities get _childEntities => super._childEntities
     ..addToken('abstractKeyword', abstractKeyword)
     ..addToken('macroKeyword', macroKeyword)
-    ..addToken('inlineKeyword', inlineKeyword)
+    ..addToken('viewKeyword', viewKeyword)
     ..addToken('sealedKeyword', sealedKeyword)
     ..addToken('augmentKeyword', augmentKeyword)
-    ..addToken('mixinKeyword', mixinKeyword)
     ..addToken('classKeyword', classKeyword)
     ..addToken('name', name)
     ..addNode('typeParameters', typeParameters)
@@ -2128,22 +2057,17 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
   /// macro class.
   final Token? macroKeyword;
 
-  /// The token for the 'inline' keyword, or `null` if this is not defining an
-  /// inline class.
-  final Token? inlineKeyword;
+  /// The token for the 'view' keyword, or `null` if this is not defining a
+  /// view class.
+  final Token? viewKeyword;
 
   /// The token for the 'sealed' keyword, or `null` if this is not defining a
   /// sealed class.
-  @override
   final Token? sealedKeyword;
 
   /// The token for the 'augment' keyword, or `null` if this is not defining an
   /// augmentation class.
   final Token? augmentKeyword;
-
-  /// The token for the 'mixin' keyword, or `null` if this is not defining a
-  /// mixin class.
-  final Token? mixinKeyword;
 
   /// The name of the superclass of the class being declared.
   NamedTypeImpl _superclass;
@@ -2173,10 +2097,9 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
     required this.equals,
     required this.abstractKeyword,
     required this.macroKeyword,
-    required this.inlineKeyword,
+    required this.viewKeyword,
     required this.sealedKeyword,
     required this.augmentKeyword,
-    required this.mixinKeyword,
     required NamedTypeImpl superclass,
     required WithClauseImpl withClause,
     required ImplementsClauseImpl? implementsClause,
@@ -2199,10 +2122,9 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
   Token get firstTokenAfterCommentAndMetadata {
     return abstractKeyword ??
         macroKeyword ??
-        inlineKeyword ??
+        viewKeyword ??
         sealedKeyword ??
         augmentKeyword ??
-        mixinKeyword ??
         typedefKeyword;
   }
 
@@ -2241,11 +2163,10 @@ class ClassTypeAliasImpl extends TypeAliasImpl implements ClassTypeAlias {
     ..addNode('typeParameters', typeParameters)
     ..addToken('equals', equals)
     ..addToken('abstractKeyword', abstractKeyword)
-    ..addToken('inlineKeyword', inlineKeyword)
+    ..addToken('viewKeyword', viewKeyword)
     ..addToken('macroKeyword', macroKeyword)
     ..addToken('sealedKeyword', sealedKeyword)
     ..addToken('augmentKeyword', augmentKeyword)
-    ..addToken('mixinKeyword', mixinKeyword)
     ..addNode('superclass', superclass)
     ..addNode('withClause', withClause)
     ..addNode('implementsClause', implementsClause)
@@ -2833,10 +2754,9 @@ class ConfigurationImpl extends AstNodeImpl implements Configuration {
 /// This class is used as a marker of constant context for initializers
 /// of constant fields and top-level variables read from summaries.
 class ConstantContextForExpressionImpl extends AstNodeImpl {
-  final Element variable;
   final ExpressionImpl expression;
 
-  ConstantContextForExpressionImpl(this.variable, this.expression) {
+  ConstantContextForExpressionImpl(this.expression) {
     _becomeParentOf(expression);
   }
 
@@ -2899,9 +2819,11 @@ class ConstantPatternImpl extends DartPatternImpl implements ConstantPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    resolverVisitor.analyzeConstantPattern(context, this, expression);
+    resolverVisitor.analyzeConstantPattern(
+        matchedType, context, this, expression);
     expression = resolverVisitor.popRewrite()!;
   }
 
@@ -3430,9 +3352,7 @@ class ContinueStatementImpl extends StatementImpl implements ContinueStatement {
 /// A pattern.
 ///
 ///    pattern ::=
-///        [AssignedVariablePattern]
-///      | [BinaryPattern]
-///      | [DeclaredVariablePattern]
+///        [BinaryPattern]
 ///      | [CastPattern]
 ///      | [ConstantPattern]
 ///      | [ListPattern]
@@ -3442,6 +3362,7 @@ class ContinueStatementImpl extends StatementImpl implements ContinueStatement {
 ///      | [PostfixPattern]
 ///      | [RecordPattern]
 ///      | [RelationalPattern]
+///      | [VariablePattern]
 @experimental
 abstract class DartPatternImpl extends AstNodeImpl
     implements DartPattern, ListPatternElementImpl {
@@ -3456,12 +3377,13 @@ abstract class DartPatternImpl extends AstNodeImpl
   DartPattern get unParenthesized => this;
 
   /// The variable pattern, itself, or wrapped in a unary pattern.
-  DeclaredVariablePatternImpl? get variablePattern => null;
+  VariablePatternImpl? get variablePattern => null;
 
   DartType computePatternSchema(ResolverVisitor resolverVisitor);
 
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   );
 }
@@ -3569,103 +3491,6 @@ class DeclaredSimpleIdentifier extends SimpleIdentifierImpl {
 
   @override
   bool inDeclarationContext() => true;
-}
-
-/// A variable pattern.
-///
-///    variablePattern ::=
-///        ( 'var' | 'final' | 'final'? [TypeAnnotation])? [Identifier]
-@experimental
-class DeclaredVariablePatternImpl extends DartPatternImpl
-    implements DeclaredVariablePattern {
-  @override
-  VariablePatternBindElementImpl? declaredElement;
-
-  @override
-  final Token? keyword;
-
-  @override
-  final Token name;
-
-  @override
-  final TypeAnnotationImpl? type;
-
-  DeclaredVariablePatternImpl({
-    required this.name,
-    required this.keyword,
-    required this.type,
-  }) {
-    _becomeParentOf(type);
-  }
-
-  @override
-  Token get beginToken => type?.beginToken ?? name;
-
-  @override
-  Token get endToken => name;
-
-  /// If [keyword] is `final`, returns it.
-  Token? get finalToken {
-    final keyword = this.keyword;
-    if (keyword != null && keyword.keyword == Keyword.FINAL) {
-      return keyword;
-    }
-    return null;
-  }
-
-  /// Returns the context for this pattern.
-  /// * Declaration context: [PatternVariableDeclarationImpl]
-  /// * Assignment context: [PatternAssignmentImpl]
-  /// * Matching context: [GuardedPatternImpl]
-  AstNodeImpl? get patternContext {
-    for (DartPatternImpl current = this;;) {
-      final parent = current.parent;
-      if (parent is PatternVariableDeclarationImpl) {
-        return parent;
-      } else if (parent is PatternAssignmentImpl) {
-        return parent;
-      } else if (parent is GuardedPatternImpl) {
-        return parent;
-      } else if (parent is DartPatternImpl) {
-        current = parent;
-      } else {
-        return null;
-      }
-    }
-  }
-
-  @override
-  DeclaredVariablePatternImpl? get variablePattern => this;
-
-  @override
-  ChildEntities get _childEntities => super._childEntities
-    ..addToken('keyword', keyword)
-    ..addNode('type', type)
-    ..addToken('name', name);
-
-  @override
-  E? accept<E>(AstVisitor<E> visitor) =>
-      visitor.visitDeclaredVariablePattern(this);
-
-  @override
-  DartType computePatternSchema(ResolverVisitor resolverVisitor) {
-    return resolverVisitor
-        .analyzeDeclaredVariablePatternSchema(type?.typeOrThrow);
-  }
-
-  @override
-  void resolvePattern(
-    ResolverVisitor resolverVisitor,
-    SharedMatchContext context,
-  ) {
-    resolverVisitor.analyzeDeclaredVariablePattern(context, this,
-        declaredElement, declaredElement?.name, type?.typeOrThrow);
-  }
-
-  @override
-  void visitChildren(AstVisitor visitor) {
-    type?.accept(visitor);
-  }
 }
 
 /// A formal parameter with a default value. There are two kinds of parameters
@@ -8335,9 +8160,14 @@ class ListPatternImpl extends DartPatternImpl implements ListPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    resolverVisitor.listPatternResolver.resolve(node: this, context: context);
+    resolverVisitor.listPatternResolver.resolve(
+      node: this,
+      matchedType: matchedType,
+      context: context,
+    );
   }
 
   @override
@@ -8571,9 +8401,14 @@ class MapPatternImpl extends DartPatternImpl implements MapPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    resolverVisitor.resolveMapPattern(node: this, context: context);
+    resolverVisitor.resolveMapPattern(
+      node: this,
+      matchedType: matchedType,
+      context: context,
+    );
   }
 
   @override
@@ -8926,7 +8761,7 @@ class MethodInvocationImpl extends InvocationExpressionImpl
 /// The declaration of a mixin.
 ///
 ///    mixinDeclaration ::=
-///        'sealed'? metadata? 'mixin' [SimpleIdentifier] [TypeParameterList]?
+///        metadata? 'mixin' [SimpleIdentifier] [TypeParameterList]?
 ///        [RequiresClause]? [ImplementsClause]? '{' [ClassMember]* '}'
 class MixinDeclarationImpl extends NamedCompilationUnitMemberImpl
     implements MixinDeclaration {
@@ -8934,7 +8769,6 @@ class MixinDeclarationImpl extends NamedCompilationUnitMemberImpl
   final Token? augmentKeyword;
 
   /// Return the 'sealed' keyword, or `null` if the keyword was absent.
-  @override
   final Token? sealedKeyword;
 
   @override
@@ -9716,9 +9550,11 @@ class ObjectPatternImpl extends DartPatternImpl implements ObjectPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
     resolverVisitor.analyzeObjectPattern(
+      matchedType,
       context,
       this,
       fields: resolverVisitor.buildSharedRecordPatternFields(fields),
@@ -9890,7 +9726,7 @@ class ParenthesizedPatternImpl extends DartPatternImpl
   }
 
   @override
-  DeclaredVariablePatternImpl? get variablePattern => pattern.variablePattern;
+  VariablePatternImpl? get variablePattern => pattern.variablePattern;
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -9910,9 +9746,10 @@ class ParenthesizedPatternImpl extends DartPatternImpl
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    resolverVisitor.dispatchPattern(context, pattern);
+    resolverVisitor.dispatchPattern(matchedType, context, pattern);
   }
 
   @override
@@ -10064,7 +9901,8 @@ class PatternAssignmentImpl extends ExpressionImpl
   @override
   final Token equals;
 
-  ExpressionImpl _expression;
+  @override
+  final ExpressionImpl expression;
 
   @override
   final DartPatternImpl pattern;
@@ -10072,10 +9910,10 @@ class PatternAssignmentImpl extends ExpressionImpl
   PatternAssignmentImpl({
     required this.pattern,
     required this.equals,
-    required ExpressionImpl expression,
-  }) : _expression = expression {
+    required this.expression,
+  }) {
     _becomeParentOf(pattern);
-    _becomeParentOf(_expression);
+    _becomeParentOf(expression);
   }
 
   @override
@@ -10083,13 +9921,6 @@ class PatternAssignmentImpl extends ExpressionImpl
 
   @override
   Token get endToken => expression.endToken;
-
-  @override
-  ExpressionImpl get expression => _expression;
-
-  set expression(ExpressionImpl expression) {
-    _expression = _becomeParentOf(expression);
-  }
 
   @override
   // TODO(brianwilkerson) Create a new precedence constant for pattern
@@ -10107,7 +9938,8 @@ class PatternAssignmentImpl extends ExpressionImpl
 
   @override
   void resolveExpression(ResolverVisitor resolver, DartType? contextType) {
-    resolver.visitPatternAssignment(this);
+    // TODO(brianwilkerson) implement resolveExpression
+    throw UnimplementedError();
   }
 
   @override
@@ -10339,7 +10171,7 @@ class PostfixPatternImpl extends DartPatternImpl implements PostfixPattern {
   Token get endToken => operator;
 
   @override
-  DeclaredVariablePatternImpl? get variablePattern => operand.variablePattern;
+  VariablePatternImpl? get variablePattern => operand.variablePattern;
 
   @override
   ChildEntities get _childEntities => super._childEntities
@@ -10360,9 +10192,11 @@ class PostfixPatternImpl extends DartPatternImpl implements PostfixPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    resolverVisitor.analyzeNullCheckOrAssertPattern(context, this, operand,
+    resolverVisitor.analyzeNullCheckOrAssertPattern(
+        matchedType, context, this, operand,
         isAssert: operator.type == TokenType.BANG);
   }
 
@@ -10859,9 +10693,11 @@ class RecordPatternImpl extends DartPatternImpl implements RecordPattern {
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
     resolverVisitor.analyzeRecordPattern(
+      matchedType,
       context,
       this,
       fields: resolverVisitor.buildSharedRecordPatternFields(fields),
@@ -11178,9 +11014,16 @@ class RelationalPatternImpl extends DartPatternImpl
   @override
   void resolvePattern(
     ResolverVisitor resolverVisitor,
+    DartType matchedType,
     SharedMatchContext context,
   ) {
-    resolverVisitor.analyzeRelationalPattern(context, this, operand);
+    resolverVisitor.analyzeRelationalPattern(
+      matchedType,
+      context,
+      this,
+      resolverVisitor.resolveRelationalPatternOperator(this, matchedType),
+      operand,
+    );
     resolverVisitor.popRewrite();
   }
 
@@ -13842,6 +13685,101 @@ class VariableDeclarationStatementImpl extends StatementImpl
   @override
   void visitChildren(AstVisitor visitor) {
     _variableList.accept(visitor);
+  }
+}
+
+/// A variable pattern.
+///
+///    variablePattern ::=
+///        ( 'var' | 'final' | [TypeAnnotation])? [Identifier]
+@experimental
+class VariablePatternImpl extends DartPatternImpl implements VariablePattern {
+  @override
+  VariablePatternBindElementImpl? declaredElement;
+
+  @override
+  final Token? keyword;
+
+  @override
+  final Token name;
+
+  @override
+  final TypeAnnotationImpl? type;
+
+  VariablePatternImpl({
+    required this.name,
+    required this.keyword,
+    required this.type,
+  }) {
+    _becomeParentOf(type);
+  }
+
+  @override
+  Token get beginToken => type?.beginToken ?? name;
+
+  @override
+  Token get endToken => name;
+
+  /// If [keyword] is `final`, returns it.
+  Token? get finalToken {
+    final keyword = this.keyword;
+    if (keyword != null && keyword.keyword == Keyword.FINAL) {
+      return keyword;
+    }
+    return null;
+  }
+
+  /// Returns the context for this pattern.
+  /// * Declaration context: [PatternVariableDeclarationImpl]
+  /// * Assignment context: [PatternAssignmentImpl]
+  /// * Matching context: [GuardedPatternImpl]
+  AstNodeImpl? get patternContext {
+    for (DartPatternImpl current = this;;) {
+      final parent = current.parent;
+      if (parent is PatternVariableDeclarationImpl) {
+        return parent;
+      } else if (parent is PatternAssignmentImpl) {
+        return parent;
+      } else if (parent is GuardedPatternImpl) {
+        return parent;
+      } else if (parent is DartPatternImpl) {
+        current = parent;
+      } else {
+        return null;
+      }
+    }
+  }
+
+  @override
+  VariablePatternImpl? get variablePattern => this;
+
+  @override
+  ChildEntities get _childEntities => super._childEntities
+    ..addToken('keyword', keyword)
+    ..addNode('type', type)
+    ..addToken('name', name);
+
+  @override
+  E? accept<E>(AstVisitor<E> visitor) => visitor.visitVariablePattern(this);
+
+  @override
+  DartType computePatternSchema(ResolverVisitor resolverVisitor) {
+    return resolverVisitor.analyzeVariablePatternSchema(type?.typeOrThrow);
+  }
+
+  @override
+  void resolvePattern(
+    ResolverVisitor resolverVisitor,
+    DartType matchedType,
+    SharedMatchContext context,
+  ) {
+    resolverVisitor.analyzeVariablePattern(matchedType, context, this,
+        declaredElement, declaredElement?.name, type?.typeOrThrow);
+  }
+
+  @override
+  void visitChildren(AstVisitor visitor) {
+    type?.accept(visitor);
   }
 }
 

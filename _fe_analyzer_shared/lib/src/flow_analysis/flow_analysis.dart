@@ -178,22 +178,12 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// [conditionalExpression] should be the entire conditional expression.
   void conditional_thenBegin(Expression condition, Node conditionalExpression);
 
-  void constantPattern_end(Expression expression);
-
   /// Register a declaration of the [variable] in the current state.
   /// Should also be called for function parameters.
   ///
   /// A local variable is [initialized] if its declaration has an initializer.
   /// A function parameter is always initialized, so [initialized] is `true`.
   void declare(Variable variable, bool initialized);
-
-  /// Call this method after visiting a variable pattern in a non-assignment
-  /// context (or a wildcard pattern).
-  ///
-  /// [matchedType] should be the static type of the value being matched.
-  /// [staticType] should be the static type of the variable pattern itself.
-  void declaredVariablePattern(
-      {required Type matchedType, required Type staticType});
 
   /// Call this method before visiting the body of a "do-while" statement.
   /// [doStatement] should be the same node that was passed to
@@ -331,12 +321,6 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// local function.
   void functionExpression_end();
 
-  /// Gets the matched value type that should be used to type check the pattern
-  /// currently being analyzed.
-  ///
-  /// May only be called in the context of a pattern.
-  Type getMatchedValueType();
-
   /// Call this method when visiting a break statement.  [target] should be the
   /// statement targeted by the break.
   void handleBreak(Statement target);
@@ -350,45 +334,6 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   ///
   /// Should also be called if a subexpression's type is Never.
   void handleExit();
-
-  /// Call this method after visiting the scrutinee expression of an if-case
-  /// statement.
-  ///
-  /// [scrutinee] is the scrutinee expression, and [scrutineeType] is its static
-  /// type.
-  void ifCaseStatement_afterExpression(
-      Expression scrutinee, Type scrutineeType);
-
-  /// Call this method before visiting an if-case statement.
-  ///
-  /// The order of visiting an if-case statement with no "else" part should be:
-  /// - Call [ifCaseStatement_begin]
-  /// - Visit the expression
-  /// - Call [ifCaseStatement_afterExpression]
-  /// - Visit the pattern
-  /// - Visit the guard (if any)
-  /// - Call [ifCaseStatement_thenBegin]
-  /// - Visit the "then" statement
-  /// - Call [ifStatement_end], passing `false` for `hasElse`.
-  ///
-  /// The order of visiting an if-case statement with an "else" part should be:
-  /// - Call [ifCaseStatement_begin]
-  /// - Visit the expression
-  /// - Call [ifCaseStatement_afterExpression]
-  /// - Visit the pattern
-  /// - Visit the guard (if any)
-  /// - Call [ifCaseStatement_thenBegin]
-  /// - Visit the "then" statement
-  /// - Call [ifStatement_elseBegin]
-  /// - Visit the "else" statement
-  /// - Call [ifStatement_end], passing `true` for `hasElse`.
-  void ifCaseStatement_begin();
-
-  /// Call this method after visiting pattern and guard parts of an if-case
-  /// statement.
-  ///
-  /// [guard] should be the guard expression (if present); otherwise `null`.
-  void ifCaseStatement_thenBegin(Expression? guard);
 
   /// Call this method after visiting the RHS of an if-null expression ("??")
   /// or if-null assignment ("??=").
@@ -502,16 +447,6 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// the subexpression whose logical value is being negated.
   void logicalNot_end(Expression notExpression, Expression operand);
 
-  /// Call this method after visiting the left hand side of a logical-or (`||`)
-  /// pattern.
-  void logicalOrPattern_afterLhs();
-
-  /// Call this method before visiting a logical-or (`||`) pattern.
-  void logicalOrPattern_begin();
-
-  /// Call this method after visiting a logical-or (`||`) pattern.
-  void logicalOrPattern_end();
-
   /// Call this method just after visiting a non-null assertion (`x!`)
   /// expression.
   void nonNullAssert_end(Expression operand);
@@ -545,31 +480,6 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// object to represent a parenthesized expression and its contents.
   void parenthesizedExpression(
       Expression outerExpression, Expression innerExpression);
-
-  /// Call this method just after visiting the right hand side of a pattern
-  /// assignment expression, and before visiting the pattern.
-  ///
-  /// [rhs] is the right hand side expression, and [rhsType] is its static type.
-  void patternAssignment_afterRhs(Expression rhs, Type rhsType);
-
-  /// Call this method after visiting a pattern assignment expression.
-  void patternAssignment_end();
-
-  /// Call this method just after visiting the initializer of a pattern variable
-  /// declaration, and before visiting the pattern.
-  ///
-  /// [initializer] is the declaration's initializer expression, and
-  /// [initializerType] is its static type.
-  void patternVariableDeclaration_afterInitializer(
-      Expression initializer, Type initializerType);
-
-  /// Call this method after visiting the pattern of a pattern variable
-  /// declaration.
-  void patternVariableDeclaration_end();
-
-  /// Call this method after visiting a pattern's subpattern, to restore the
-  /// state that was saved by [pushSubpattern].
-  void popSubpattern();
 
   /// Retrieves the type that a property named [propertyName] is promoted to, if
   /// the property is currently promoted.  Otherwise returns `null`.
@@ -622,38 +532,26 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   Type? propertyGet(Expression? wholeExpression, Expression target,
       String propertyName, Object? propertyMember, Type staticType);
 
-  /// Call this method just before analyzing a subpattern of a pattern.
-  ///
-  /// [matchedType] is the type that should be used to type check the
-  /// subpattern.
-  ///
-  /// If [isDistinctValue] is `true`, that indicates that the subpattern will be
-  /// matched against a different value than the outer pattern (this happens,
-  /// for example, when examining the subpatterns of a list, map, or object
-  /// pattern).  If [isDistinctValue] is `false`, that indicates that the
-  /// subpattern will be matched against the same value as the outer pattern
-  /// (and thus, promotions should transfer between the subpattern and the outer
-  /// pattern).
-  void pushSubpattern(Type matchedType, {required bool isDistinctValue});
-
   /// Retrieves the SSA node associated with [variable], or `null` if [variable]
   /// is not associated with an SSA node because it is write captured.  For
   /// testing only.
   @visibleForTesting
   SsaNode<Type>? ssaNodeForTesting(Variable variable);
 
-  /// Call this method just after visiting a `case` or `default` body.  See
+  /// Call this method just after visiting a guard part of a case clause.  See
   /// [switchStatement_expressionEnd] for details.
-  void switchStatement_afterCase();
+  ///
+  /// [when] should be the expression following the `when` keyword.
+  void switchStatement_afterGuard(Expression when);
 
-  /// Call this method just before visiting a `case` or `default` clause.  See
-  /// [switchStatement_expressionEnd] for details.
-  void switchStatement_beginAlternative();
-
-  /// Call this method just before visiting a sequence of one or more `case` or
+  /// Call this method just before visiting a sequence of two or more `case` or
   /// `default` clauses that share a body.  See [switchStatement_expressionEnd]
-  /// for details.
+  /// for details.`
   void switchStatement_beginAlternatives();
+
+  /// Call this method just before visiting one of the cases in the body of a
+  /// switch statement.  See [switchStatement_expressionEnd] for details.
+  void switchStatement_beginCase();
 
   /// Call this method just after visiting the body of a switch statement.  See
   /// [switchStatement_expressionEnd] for details.
@@ -663,13 +561,12 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// were listed in cases.
   void switchStatement_end(bool isExhaustive);
 
-  /// Call this method just after visiting a `case` or `default` clause.  See
+  /// Call this method just after visiting a `case` or `default` clause, if it
+  /// shares a body with at least one other `case` or `default` clause.  See
   /// [switchStatement_expressionEnd] for details.`
-  ///
-  /// [guard] should be the expression following the `when` keyword, if present.
-  void switchStatement_endAlternative(Expression? guard);
+  void switchStatement_endAlternative();
 
-  /// Call this method just after visiting a sequence of one or more `case` or
+  /// Call this method just after visiting a sequence of two or more `case` or
   /// `default` clauses that share a body.  See [switchStatement_expressionEnd]
   /// for details.`
   ///
@@ -677,7 +574,7 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// [AssignedVariables.endNode] for the switch statement.
   ///
   /// [hasLabels] indicates whether the case has any labels.
-  void switchStatement_endAlternatives(Statement? node,
+  void switchStatement_endAlternatives(Statement node,
       {required bool hasLabels});
 
   /// Call this method just after visiting the expression part of a switch
@@ -688,21 +585,20 @@ abstract class FlowAnalysis<Node extends Object, Statement extends Node,
   /// - Visit the switch expression.
   /// - Call [switchStatement_expressionEnd].
   /// - For each case body:
-  ///   - Call [switchStatement_beginAlternatives].
+  ///   - Call [switchStatement_beginCase].
+  ///   - If there is more than one `case` or `default` clause associated with
+  ///     this case body, call [switchStatement_beginAlternatives].  (Also safe
+  ///     to call if there is just one `case` or `default` clause).
   ///   - For each `case` or `default` clause associated with this case body:
-  ///     - Call [switchStatement_beginAlternative].
-  ///     - If a pattern is present, visit it.
-  ///     - If a guard is present, visit it.
-  ///     - Call [switchStatement_endAlternative].
-  ///   - Call [switchStatement_endAlternatives].
+  ///     - If a `when` clause is present, visit it and then call
+  ///       [switchStatement_afterGuard].
+  ///     - If [switchStatement_beginAlternatives] was called, call
+  ///       [switchStatement_endAlternative].
+  ///   - If [switchStatement_beginAlternatives] was called, call
+  ///     [switchStatement_endAlternatives].
   ///   - Visit the case body.
-  ///   - Call [switchStatement_afterCase].
   /// - Call [switchStatement_end].
-  ///
-  /// [scrutinee] should be the expression appearing in parentheses after the
-  /// `switch` keyword, and [scrutineeType] should be its static type.
-  void switchStatement_expressionEnd(
-      Statement? switchStatement, Expression scrutinee, Type scrutineeType);
+  void switchStatement_expressionEnd(Statement? switchStatement);
 
   /// Call this method just after visiting the expression `this` (or the
   /// pseudo-expression `super`, in the case of the analyzer, which represents
@@ -997,25 +893,9 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void constantPattern_end(Expression expression) {
-    _wrap('constantPattern_end($expression)',
-        () => _wrapped.constantPattern_end(expression));
-  }
-
-  @override
   void declare(Variable variable, bool initialized) {
     _wrap('declare($variable, $initialized)',
         () => _wrapped.declare(variable, initialized));
-  }
-
-  @override
-  void declaredVariablePattern(
-      {required Type matchedType, required Type staticType}) {
-    _wrap(
-        'declaredVariablePattern(matchedType: $matchedType, '
-        'staticType: $staticType)',
-        () => _wrapped.declaredVariablePattern(
-            matchedType: matchedType, staticType: staticType));
   }
 
   @override
@@ -1120,12 +1000,6 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  Type getMatchedValueType() {
-    return _wrap('getMatchedValueType()', () => _wrapped.getMatchedValueType(),
-        isQuery: true);
-  }
-
-  @override
   void handleBreak(Statement target) {
     _wrap('handleBreak($target)', () => _wrapped.handleBreak(target));
   }
@@ -1138,26 +1012,6 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   @override
   void handleExit() {
     _wrap('handleExit()', () => _wrapped.handleExit());
-  }
-
-  @override
-  void ifCaseStatement_afterExpression(
-      Expression scrutinee, Type scrutineeType) {
-    _wrap(
-        'ifCaseStatement_afterExpression($scrutinee, $scrutineeType)',
-        () =>
-            _wrapped.ifCaseStatement_afterExpression(scrutinee, scrutineeType));
-  }
-
-  @override
-  void ifCaseStatement_begin() {
-    _wrap('ifCaseStatement_begin()', () => _wrapped.ifCaseStatement_begin());
-  }
-
-  @override
-  void ifCaseStatement_thenBegin(Expression? guard) {
-    _wrap('ifCaseStatement_thenBegin($guard)',
-        () => _wrapped.ifCaseStatement_thenBegin(guard));
   }
 
   @override
@@ -1290,22 +1144,6 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void logicalOrPattern_afterLhs() {
-    _wrap('logicalOrPattern_afterLhs()',
-        () => _wrapped.logicalOrPattern_afterLhs());
-  }
-
-  @override
-  void logicalOrPattern_begin() {
-    _wrap('logicalOrPattern_begin()', () => _wrapped.logicalOrPattern_begin());
-  }
-
-  @override
-  void logicalOrPattern_end() {
-    _wrap('logicalOrPattern_end()', () => _wrapped.logicalOrPattern_end());
-  }
-
-  @override
   void nonNullAssert_end(Expression operand) {
     return _wrap('nonNullAssert_end($operand)',
         () => _wrapped.nonNullAssert_end(operand));
@@ -1334,38 +1172,6 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
         'parenthesizedExpression($outerExpression, $innerExpression)',
         () =>
             _wrapped.parenthesizedExpression(outerExpression, innerExpression));
-  }
-
-  @override
-  void patternAssignment_afterRhs(Expression rhs, Type rhsType) {
-    _wrap('patternAssignment_afterRhs($rhs, $rhsType)',
-        () => _wrapped.patternAssignment_afterRhs(rhs, rhsType));
-  }
-
-  @override
-  void patternAssignment_end() {
-    _wrap('patternAssignment_end()', () => _wrapped.patternAssignment_end());
-  }
-
-  @override
-  void patternVariableDeclaration_afterInitializer(
-      Expression initializer, Type initializerType) {
-    _wrap(
-        'patternVariableDeclaration_afterInitializer($initializer, '
-        '$initializerType)',
-        () => _wrapped.patternVariableDeclaration_afterInitializer(
-            initializer, initializerType));
-  }
-
-  @override
-  void patternVariableDeclaration_end() {
-    _wrap('patternVariableDeclaration_end()',
-        () => _wrapped.patternVariableDeclaration_end());
-  }
-
-  @override
-  void popSubpattern() {
-    _wrap('popSubpattern()', () => _wrapped.popSubpattern());
   }
 
   @override
@@ -1399,14 +1205,6 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void pushSubpattern(Type matchedType, {required bool isDistinctValue}) {
-    _wrap(
-        'pushSubpattern($matchedType, isDistinctValue: $isDistinctValue)',
-        () => _wrapped.pushSubpattern(matchedType,
-            isDistinctValue: isDistinctValue));
-  }
-
-  @override
   SsaNode<Type>? ssaNodeForTesting(Variable variable) {
     return _wrap('ssaNodeForTesting($variable)',
         () => _wrapped.ssaNodeForTesting(variable),
@@ -1414,15 +1212,9 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void switchStatement_afterCase() {
-    _wrap('switchStatement_afterCase()',
-        () => _wrapped.switchStatement_afterCase());
-  }
-
-  @override
-  void switchStatement_beginAlternative() {
-    _wrap('switchStatement_beginAlternative()',
-        () => _wrapped.switchStatement_beginAlternative());
+  void switchStatement_afterGuard(Expression when) {
+    _wrap('switchStatement_afterGuard($when)',
+        () => _wrapped.switchStatement_afterGuard(when));
   }
 
   @override
@@ -1432,19 +1224,25 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
+  void switchStatement_beginCase() {
+    _wrap('switchStatement_beginCase()',
+        () => _wrapped.switchStatement_beginCase());
+  }
+
+  @override
   void switchStatement_end(bool isExhaustive) {
     _wrap('switchStatement_end($isExhaustive)',
         () => _wrapped.switchStatement_end(isExhaustive));
   }
 
   @override
-  void switchStatement_endAlternative(Expression? guard) {
-    _wrap('switchStatement_endAlternative($guard)',
-        () => _wrapped.switchStatement_endAlternative(guard));
+  void switchStatement_endAlternative() {
+    _wrap('switchStatement_endAlternative()',
+        () => _wrapped.switchStatement_endAlternative());
   }
 
   @override
-  void switchStatement_endAlternatives(Statement? node,
+  void switchStatement_endAlternatives(Statement node,
       {required bool hasLabels}) {
     _wrap(
         'switchStatement_endAlternatives($node, hasLabels: $hasLabels)',
@@ -1453,13 +1251,9 @@ class FlowAnalysisDebug<Node extends Object, Statement extends Node,
   }
 
   @override
-  void switchStatement_expressionEnd(
-      Statement? switchStatement, Expression scrutinee, Type scrutineeType) {
-    _wrap(
-        'switchStatement_expressionEnd($switchStatement, $scrutinee, '
-        '$scrutineeType)',
-        () => _wrapped.switchStatement_expressionEnd(
-            switchStatement, scrutinee, scrutineeType));
+  void switchStatement_expressionEnd(Statement? switchStatement) {
+    _wrap('switchStatement_expressionEnd($switchStatement)',
+        () => _wrapped.switchStatement_expressionEnd(switchStatement));
   }
 
   @override
@@ -3261,11 +3055,8 @@ class _AssertContext<Type extends Object> extends _SimpleContext<Type> {
   _AssertContext(super.previous);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['conditionInfo'] = _conditionInfo;
-
-  @override
-  String get _debugType => '_AssertContext';
+  String toString() =>
+      '_AssertContext(previous: $_previous, conditionInfo: $_conditionInfo)';
 }
 
 /// [_FlowContext] representing a language construct that branches on a boolean
@@ -3278,11 +3069,7 @@ class _BranchContext<Type extends Object> extends _FlowContext {
   _BranchContext(this._branchModel);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['branchModel'] = _branchModel;
-
-  @override
-  String get _debugType => '_BranchContext';
+  String toString() => '_BranchContext(branchModel: $_branchModel)';
 }
 
 /// [_FlowContext] representing a language construct that can be targeted by
@@ -3305,13 +3092,8 @@ class _BranchTargetContext<Type extends Object> extends _FlowContext {
   _BranchTargetContext(this._checkpoint);
 
   @override
-  Map<String, Object?> get _debugFields => super._debugFields
-    ..['breakModel'] = _breakModel
-    ..['continueModel'] = _continueModel
-    ..['checkpoint'] = _checkpoint;
-
-  @override
-  String get _debugType => '_BranchTargetContext';
+  String toString() => '_BranchTargetContext(breakModel: $_breakModel, '
+      'continueModel: $_continueModel, checkpoint: $_checkpoint)';
 }
 
 /// [_FlowContext] representing a conditional expression.
@@ -3323,11 +3105,8 @@ class _ConditionalContext<Type extends Object> extends _BranchContext<Type> {
   _ConditionalContext(super._branchModel);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['thenInfo'] = _thenInfo;
-
-  @override
-  String get _debugType => '_ConditionalContext';
+  String toString() => '_ConditionalContext(branchModel: $_branchModel, '
+      'thenInfo: $_thenInfo)';
 }
 
 /// Data structure representing the result of demoting a variable from one type
@@ -3363,41 +3142,6 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   final Map<Statement, _BranchTargetContext<Type>> _statementToContext = {};
 
   FlowModel<Type> _current = new FlowModel<Type>(Reachability.initial);
-
-  /// If a pattern is being analyzed, flow model representing all code paths
-  /// accumulated so far in which the pattern fails to match.  Otherwise `null`.
-  FlowModel<Type>? _unmatched;
-
-  /// If a pattern is being analyzed, and the scrutinee is something that might
-  /// be type promoted as a consequence of the pattern match, reference to the
-  /// scrutinee.  Otherwise `null`.
-  ReferenceWithType<Type>? _scrutineeReference;
-
-  /// If a pattern is being analyzed, and the scrutinee is something that might
-  /// be type promoted as a consequence of the pattern match, [SsaNode]
-  /// reflecting the state of the pattern match at the time that
-  /// [_scrutineeReference] was captured.  Otherwise `null`.
-  ///
-  /// This is necessary to detect situations where the scrutinee is modified
-  /// after the beginning of a switch statement and before choosing the case to
-  /// execute (e.g. in a guard clause), and therefore further pattern matches
-  /// should not promote the scrutinee (since they are acting on a cached value
-  /// that no longer matches the scrutinee expression).  For example:
-  ///
-  ///     switch (v) {
-  ///       case int _: // promotes `v` to `int`
-  ///         break;
-  ///       case _ when f(v = ...): // reassigns `v`
-  ///         break;
-  ///       case String _: // does not promote `v` to `String`
-  ///         break;
-  ///     }
-  SsaNode<Type>? _scrutineeSsaNode;
-
-  /// If a pattern is being analyzed, the static type of the scrutinee
-  /// expression, otherwise`null`.  This determines the initial matched value
-  /// type.
-  Type? _scrutineeType;
 
   /// The most recently visited expression for which an [ExpressionInfo] object
   /// exists, or `null` if no expression has been visited that has a
@@ -3524,51 +3268,9 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   }
 
   @override
-  void constantPattern_end(Expression expression) {
-    // As a temporary measure, just assume the pattern might or might not match.
-    // This avoids some bogus "unreachable code" warnings in analyzer tests.
-    // TODO(paulberry): replace this with an implementation that does similar
-    // promotion to `==` operations.
-    _unmatched = _join(_unmatched!, _current);
-  }
-
-  @override
   void declare(Variable variable, bool initialized) {
     _current = _current.declare(
         promotionKeyStore.keyForVariable(variable), initialized);
-  }
-
-  @override
-  void declaredVariablePattern(
-      {required Type matchedType, required Type staticType}) {
-    _PatternContext<Type> context = _stack.last as _PatternContext<Type>;
-    ReferenceWithType<Type> matchedValueReference =
-        context._matchedValueReference;
-    bool coversMatchedType =
-        typeOperations.isSubtypeOf(matchedType, staticType);
-    // Promote the synthetic cache variable the pattern is being matched
-    // against.
-    ExpressionInfo<Type> promotionInfo = _current.tryPromoteForTypeCheck(
-        this, matchedValueReference, staticType);
-    FlowModel<Type> ifTrue = promotionInfo.ifTrue;
-    FlowModel<Type> ifFalse = promotionInfo.ifFalse;
-    ReferenceWithType<Type>? scrutineeReference = _scrutineeReference;
-    // If there's a scrutinee, and its value is known to be the same as that of
-    // the synthetic cache variable, promote it too.
-    if (scrutineeReference != null &&
-        _current.infoFor(matchedValueReference.promotionKey).ssaNode ==
-            _scrutineeSsaNode) {
-      ifTrue = ifTrue
-          .tryPromoteForTypeCheck(this, scrutineeReference, staticType)
-          .ifTrue;
-      ifFalse = ifFalse
-          .tryPromoteForTypeCheck(this, scrutineeReference, staticType)
-          .ifFalse;
-    }
-    _current = ifTrue;
-    if (!coversMatchedType) {
-      _unmatched = _join(_unmatched!, ifFalse);
-    }
   }
 
   @override
@@ -3653,10 +3355,6 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   void finish() {
     assert(_stack.isEmpty);
     assert(_current.reachable.parent == null);
-    assert(_unmatched == null);
-    assert(_scrutineeReference == null);
-    assert(_scrutineeSsaNode == null);
-    assert(_scrutineeType == null);
   }
 
   @override
@@ -3746,16 +3444,6 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   }
 
   @override
-  Type getMatchedValueType() {
-    _PatternContext<Type> context = _stack.last as _PatternContext<Type>;
-    return _current
-            .infoFor(context._matchedValueReference.promotionKey)
-            .promotedTypes
-            ?.last ??
-        context._matchedValueType;
-  }
-
-  @override
   void handleBreak(Statement target) {
     _BranchTargetContext<Type>? context = _statementToContext[target];
     if (context != null) {
@@ -3778,35 +3466,6 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   @override
   void handleExit() {
     _current = _current.setUnreachable();
-  }
-
-  @override
-  void ifCaseStatement_afterExpression(
-      Expression scrutinee, Type scrutineeType) {
-    // If S0 is the statement `if (E0 case P when E1) S1 else S2`, then:
-    // - before(P) = after(E0),
-    // - before(E1) = matched(P).
-    // Note that we don't need to take any action to handle
-    // `before(E1) = matched(P)`, because we store both the "matched" state for
-    // patterns and the "before" state for expressions in `_current`.
-    _pushScrutinee(_getExpressionReference(scrutinee), scrutineeType);
-    _pushPattern();
-  }
-
-  @override
-  void ifCaseStatement_begin() {
-    // If S0 is the statement `if (E0 case P when E1) S1 else S2`, then:
-    // - before(E0) = split(before(S0)).
-    _current = _current.split();
-  }
-
-  @override
-  void ifCaseStatement_thenBegin(Expression? guard) {
-    // If S0 is the statement `if (E0 case P when E1) S1 else S2`, then:
-    // - before(S1) = true(E1).
-    FlowModel<Type> branchModel = _popPattern(guard);
-    _popScrutinee();
-    _stack.add(new _IfContext(branchModel));
   }
 
   @override
@@ -4026,44 +3685,6 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   }
 
   @override
-  void logicalOrPattern_afterLhs() {
-    _OrPatternContext<Type> context = _stack.last as _OrPatternContext<Type>;
-    // The current flow state represents the state if the left hand side
-    // matched.  Save this so that we can later join it with the state if the
-    // right hand side matched.
-    context._lhsMatched = _current;
-    // An attempt to match the right hand side will only be made if the left
-    // hand side failed to match, so set the current flow state to the
-    // "unmatched" flow state from the left hand side.
-    _current = _unmatched!;
-    // And reset `_unmatched` to the value it had prior to visiting the left
-    // hand side, so that if the right hand side fails to match, the failure
-    // will be accumulated into it.
-    _unmatched = context._previousUnmatched;
-  }
-
-  @override
-  void logicalOrPattern_begin() {
-    _PatternContext<Type> context = _stack.last as _PatternContext<Type>;
-    // Save the pieces of the current flow state that will be needed later.
-    _stack.add(new _OrPatternContext<Type>(context._matchedValueReference,
-        context._matchedValueType, _unmatched!));
-    // Initialize `_unmatched` to a fresh unreachable flow state, so that after
-    // we visit the left hand side, `_unmatched` will represent the flow state
-    // if the left hand side failed to match.
-    _unmatched = _current.setUnreachable();
-  }
-
-  @override
-  void logicalOrPattern_end() {
-    _OrPatternContext<Type> context =
-        _stack.removeLast() as _OrPatternContext<Type>;
-    // If either the left hand side or the right hand side matched, the
-    // logical-or pattern is considered to have matched.
-    _current = _join(context._lhsMatched, _current);
-  }
-
-  @override
   void nonNullAssert_end(Expression operand) {
     ReferenceWithType<Type>? operandReference =
         _getExpressionReference(operand);
@@ -4105,37 +3726,6 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   }
 
   @override
-  void patternAssignment_afterRhs(Expression rhs, Type rhsType) {
-    _pushScrutinee(_getExpressionReference(rhs), rhsType);
-    _pushPattern();
-  }
-
-  @override
-  void patternAssignment_end() {
-    _popPattern(null);
-    _popScrutinee();
-  }
-
-  @override
-  void patternVariableDeclaration_afterInitializer(
-      Expression initializer, Type initializerType) {
-    _pushScrutinee(_getExpressionReference(initializer), initializerType);
-    _pushPattern();
-  }
-
-  @override
-  void patternVariableDeclaration_end() {
-    _popPattern(null);
-    _popScrutinee();
-  }
-
-  @override
-  void popSubpattern() {
-    _FlowContext context = _stack.removeLast();
-    assert(context is _PatternContext<Type>);
-  }
-
-  @override
   Type? promotedPropertyType(Expression? target, String propertyName,
       Object? propertyMember, Type staticType) {
     return _handleProperty(
@@ -4158,39 +3748,30 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   }
 
   @override
-  void pushSubpattern(Type matchedType, {required bool isDistinctValue}) {
-    _PatternContext<Type> context = _stack.last as _PatternContext<Type>;
-    assert(_unmatched != null);
-    _stack.add(new _PatternContext<Type>(
-        isDistinctValue
-            ? _makeTemporaryReference(new SsaNode<Type>(null), matchedType)
-            : context._matchedValueReference,
-        matchedType));
-  }
-
-  @override
   SsaNode<Type>? ssaNodeForTesting(Variable variable) => _current
       .variableInfo[promotionKeyStore.keyForVariable(variable)]?.ssaNode;
 
   @override
-  void switchStatement_afterCase() {
-    _SwitchStatementContext<Type> context =
-        _stack.last as _SwitchStatementContext<Type>;
-    context._breakModel = _join(context._breakModel, _current);
-  }
-
-  @override
-  void switchStatement_beginAlternative() {
-    assert(_stack.last is _SwitchAlternativesContext<Type>);
-    _pushPattern();
+  void switchStatement_afterGuard(Expression when) {
+    ExpressionInfo<Type>? expressionInfo = _getExpressionInfo(when);
+    if (expressionInfo != null) {
+      _current = expressionInfo.ifTrue;
+    }
   }
 
   @override
   void switchStatement_beginAlternatives() {
-    _SwitchStatementContext<Type> context =
-        _stack.last as _SwitchStatementContext<Type>;
-    _current = context._previous.split();
-    _stack.add(new _SwitchAlternativesContext<Type>(_current));
+    _current = _current.split();
+    _SwitchAlternativesContext<Type> context =
+        new _SwitchAlternativesContext<Type>(_current);
+    _stack.add(context);
+  }
+
+  @override
+  void switchStatement_beginCase() {
+    _SimpleStatementContext<Type> context =
+        _stack.last as _SimpleStatementContext<Type>;
+    _current = context._previous;
   }
 
   @override
@@ -4199,29 +3780,18 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
         _stack.removeLast() as _SimpleStatementContext<Type>;
     FlowModel<Type>? breakState = context._breakModel;
 
-    // If there is an implicit fall-through default, join it to any breaks.
+    // It is allowed to "fall off" the end of a switch statement, so join the
+    // current state to any breaks that were found previously.
+    breakState = _join(breakState, _current);
+
+    // And, if there is an implicit fall-through default, join it to any breaks.
     if (!isExhaustive) breakState = _join(breakState, context._previous);
 
-    // If there were no breaks (neither implicit nor explicit), then
-    // `breakState` will be `null`.  This means this is an empty switch
-    // statement and the type of the scrutinee is an exhaustive type.  This
-    // could happen, for instance, if the scrutinee type is an abstract sealed
-    // class that has no subclasses.  It makes the most sense to treat the code
-    // after the switch as unreachable, because that's the normal behavior of a
-    // switch over an exhaustive type with no `break`s.  It is sound to do so
-    // because the type is uninhabited, therefore the body of the switch
-    // statement itself will never be reached.
-    breakState ??= context._previous.setUnreachable();
-
     _current = breakState.unsplit();
-    _popScrutinee();
   }
 
   @override
-  void switchStatement_endAlternative(Expression? guard) {
-    // TODO(paulberry): make use of `unmatched`
-    // ignore: unused_local_variable
-    FlowModel<Type> unmatched = _popPattern(guard);
+  void switchStatement_endAlternative() {
     _SwitchAlternativesContext<Type> context =
         _stack.last as _SwitchAlternativesContext<Type>;
     context._combinedModel = _join(context._combinedModel, _current);
@@ -4244,18 +3814,13 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
           (alternativesContext._combinedModel ?? alternativesContext._previous)
               .unsplit();
     }
-    // TODO(paulberry): consider doing a split here if unreachable, and a join
-    // later, so that one case matching everything won't prevent promotion in
-    // cases that follow
   }
 
   @override
-  void switchStatement_expressionEnd(
-      Statement? switchStatement, Expression scrutinee, Type scrutineeType) {
-    _pushScrutinee(_getExpressionReference(scrutinee), scrutineeType);
+  void switchStatement_expressionEnd(Statement? switchStatement) {
     _current = _current.split();
-    _SwitchStatementContext<Type> context = new _SwitchStatementContext<Type>(
-        _current.reachable.parent!, _current, scrutineeType);
+    _SimpleStatementContext<Type> context =
+        new _SimpleStatementContext<Type>(_current.reachable.parent!, _current);
     _stack.add(context);
     if (switchStatement != null) {
       _statementToContext[switchStatement] = context;
@@ -4335,7 +3900,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
     _TryFinallyContext<Type> context =
         _stack.removeLast() as _TryFinallyContext<Type>;
     _current = context._afterBodyAndCatches!
-        .attachFinally(operations, context._beforeFinally!, _current);
+        .attachFinally(operations, context._beforeFinally, _current);
   }
 
   @override
@@ -4578,70 +4143,8 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
   FlowModel<Type> _join(FlowModel<Type>? first, FlowModel<Type>? second) =>
       FlowModel.join(operations, first, second, _current._emptyVariableMap);
 
-  /// Creates a [ReferenceWithType] representing a temporary variable that
-  /// doesn't correspond to any variable in the user's source code.  This is
-  /// used by flow analysis to model the synthetic variables used during pattern
-  /// matching to cache the values that the pattern, and its subpattterns, are
-  /// being matched against.
-  ReferenceWithType<Type> _makeTemporaryReference(
-      SsaNode<Type>? ssaNode, Type matchedType) {
-    int promotionKey = promotionKeyStore.makeTemporaryKey();
-    _current = _current._updateVariableInfo(
-        promotionKey,
-        new VariableModel(
-            promotedTypes: null,
-            tested: const [],
-            assigned: true,
-            unassigned: false,
-            ssaNode: ssaNode));
-    return new ReferenceWithType<Type>(promotionKey, matchedType,
-        isPromotable: true, isThisOrSuper: false);
-  }
-
   FlowModel<Type> _merge(FlowModel<Type> first, FlowModel<Type>? second) =>
       FlowModel.merge(operations, first, second, _current._emptyVariableMap);
-
-  FlowModel<Type> _popPattern(Expression? guard) {
-    _FlowContext context = _stack.removeLast();
-    assert(context is _TopPatternContext<Type>);
-    FlowModel<Type> unmatched = _unmatched!;
-    _unmatched = null;
-    if (guard != null) {
-      ExpressionInfo<Type> guardInfo = _expressionEnd(guard);
-      _current = guardInfo.ifTrue;
-      unmatched = _join(unmatched, guardInfo.ifFalse);
-    }
-    return unmatched;
-  }
-
-  void _popScrutinee() {
-    _ScrutineeContext<Type> context =
-        _stack.removeLast() as _ScrutineeContext<Type>;
-    _scrutineeReference = context.previousScrutineeReference;
-    _scrutineeSsaNode = context.previousScrutineeSsaNode;
-    _scrutineeType = context.previousScrutineeType;
-  }
-
-  void _pushPattern() {
-    assert(_unmatched == null);
-    _unmatched = _current.setUnreachable();
-    _stack.add(new _TopPatternContext<Type>(
-        _makeTemporaryReference(_scrutineeSsaNode, _scrutineeType!),
-        _scrutineeType!));
-  }
-
-  void _pushScrutinee(
-      ReferenceWithType<Type>? scrutineeReference, Type scrutineeType) {
-    _stack.add(new _ScrutineeContext<Type>(
-        previousScrutineeReference: _scrutineeReference,
-        previousScrutineeSsaNode: _scrutineeSsaNode,
-        previousScrutineeType: _scrutineeType));
-    _scrutineeReference = scrutineeReference;
-    _scrutineeSsaNode = scrutineeReference == null
-        ? new SsaNode<Type>(null)
-        : _current.infoFor(scrutineeReference.promotionKey).ssaNode;
-    _scrutineeType = scrutineeType;
-  }
 
   /// Associates [expression], which should be the most recently visited
   /// expression, with the given [expressionInfo] object, and updates the
@@ -4675,43 +4178,7 @@ class _FlowAnalysisImpl<Node extends Object, Statement extends Node,
 
 /// Base class for objects representing constructs in the Dart programming
 /// language for which flow analysis information needs to be tracked.
-abstract class _FlowContext {
-  _FlowContext() {
-    assert(() {
-      // Check that `_debugType` has been overridden in a way that reflects the
-      // class name.  Note that this assumes the behavior of `runtimeType` in
-      // the VM, but that's ok, because this code is only active when asserts
-      // are enabled, and we only run unit tests on the VM.
-      String expectedDebugType = runtimeType.toString();
-      int lessThanIndex = expectedDebugType.indexOf('<');
-      if (lessThanIndex > 0) {
-        expectedDebugType = expectedDebugType.substring(0, lessThanIndex);
-      }
-      assert(_debugType == expectedDebugType,
-          'Expected a debug type of $expectedDebugType, got $_debugType');
-      return true;
-    }());
-  }
-
-  /// Returns a freshly allocated map whose keys are the names of fields in the
-  /// class, and whose values are the values of those fields.
-  ///
-  /// This is used by [toString] to print out information for debugging.
-  Map<String, Object?> get _debugFields => {};
-
-  /// Returns a string representation of the class name.  This is used by
-  /// [toString] to print out information for debugging.
-  String get _debugType;
-
-  @override
-  String toString() {
-    List<String> fields = [
-      for (MapEntry<String, Object?> entry in _debugFields.entries)
-        if (entry.value != null) '${entry.key}: ${entry.value}'
-    ];
-    return '$_debugType(${fields.join(', ')})';
-  }
-}
+abstract class _FlowContext {}
 
 /// [_FlowContext] representing a function expression.
 class _FunctionExpressionContext<Type extends Object>
@@ -4719,7 +4186,7 @@ class _FunctionExpressionContext<Type extends Object>
   _FunctionExpressionContext(super.previous);
 
   @override
-  String get _debugType => '_FunctionExpressionContext';
+  String toString() => '_FunctionExpressionContext(previous: $_previous)';
 }
 
 /// [_FlowContext] representing an `if` statement.
@@ -4731,11 +4198,8 @@ class _IfContext<Type extends Object> extends _BranchContext<Type> {
   _IfContext(super._branchModel);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['afterThen'] = _afterThen;
-
-  @override
-  String get _debugType => '_IfContext';
+  String toString() =>
+      '_IfContext(branchModel: $_branchModel, afterThen: $_afterThen)';
 }
 
 /// [_FlowContext] representing an "if-null" (`??`) expression.
@@ -4747,11 +4211,7 @@ class _IfNullExpressionContext<Type extends Object> extends _FlowContext {
   _IfNullExpressionContext(this._shortcutState);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['shortcutState'] = _shortcutState;
-
-  @override
-  String get _debugType => '_IfNullExpressionContext';
+  String toString() => '_IfNullExpressionContext($_shortcutState)';
 }
 
 /// Contextual information tracked by legacy type promotion about a binary "and"
@@ -4833,10 +4293,6 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
 
   final PromotionKeyStore<Variable> _promotionKeyStore;
 
-  /// Stack of types of scrutinee expressions of switch statements enclosing the
-  /// point currently being analyzed.
-  final List<Type> _switchStatementTypeStack = [];
-
   _LegacyTypePromotion(this._operations, this._assignedVariables)
       : _promotionKeyStore = _assignedVariables.promotionKeyStore;
 
@@ -4879,14 +4335,7 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
   }
 
   @override
-  void constantPattern_end(Expression expression) {}
-
-  @override
   void declare(Variable variable, bool initialized) {}
-
-  @override
-  void declaredVariablePattern(
-      {required Type matchedType, required Type staticType}) {}
 
   @override
   void doStatement_bodyBegin(Statement doStatement) {}
@@ -4915,7 +4364,6 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
   @override
   void finish() {
     assert(_contextStack.isEmpty, 'Unexpected stack: $_contextStack');
-    assert(_switchStatementTypeStack.isEmpty);
   }
 
   @override
@@ -4950,15 +4398,6 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
   void functionExpression_end() {}
 
   @override
-  Type getMatchedValueType() {
-    // Patterns are not permitted in pre-null-safe code, however switch cases
-    // are treated as constant patterns by the shared analysis logic, so we need
-    // to support this method.  The "matched value type" is simply the static
-    // type of the innermost enclosing switch statement's scrutinee.
-    return _switchStatementTypeStack.last;
-  }
-
-  @override
   void handleBreak(Statement target) {}
 
   @override
@@ -4966,16 +4405,6 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
 
   @override
   void handleExit() {}
-
-  @override
-  void ifCaseStatement_afterExpression(
-      Expression scrutinee, Type scrutineeType) {}
-
-  @override
-  void ifCaseStatement_begin() {}
-
-  @override
-  void ifCaseStatement_thenBegin(Expression? guard) {}
 
   @override
   void ifNullExpression_end() {}
@@ -5150,15 +4579,6 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
   void logicalNot_end(Expression notExpression, Expression operand) {}
 
   @override
-  void logicalOrPattern_afterLhs() {}
-
-  @override
-  void logicalOrPattern_begin() {}
-
-  @override
-  void logicalOrPattern_end() {}
-
-  @override
   void nonNullAssert_end(Expression operand) {}
 
   @override
@@ -5177,22 +4597,6 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
   }
 
   @override
-  void patternAssignment_afterRhs(Expression rhs, Type rhsType) {}
-
-  @override
-  void patternAssignment_end() {}
-
-  @override
-  void patternVariableDeclaration_afterInitializer(
-      Expression initializer, Type initializerType) {}
-
-  @override
-  void patternVariableDeclaration_end() {}
-
-  @override
-  void popSubpattern() {}
-
-  @override
   Type? promotedPropertyType(Expression? target, String propertyName,
           Object? propertyMember, Type staticType) =>
       null;
@@ -5209,39 +4613,31 @@ class _LegacyTypePromotion<Node extends Object, Statement extends Node,
       null;
 
   @override
-  void pushSubpattern(Type matchedType, {required bool isDistinctValue}) {}
-
-  @override
   SsaNode<Type>? ssaNodeForTesting(Variable variable) {
     throw new StateError('ssaNodeForTesting requires null-aware flow analysis');
   }
 
   @override
-  void switchStatement_afterCase() {}
-
-  @override
-  void switchStatement_beginAlternative() {}
+  void switchStatement_afterGuard(Expression when) {}
 
   @override
   void switchStatement_beginAlternatives() {}
 
   @override
-  void switchStatement_end(bool isExhaustive) {
-    _switchStatementTypeStack.removeLast();
-  }
+  void switchStatement_beginCase() {}
 
   @override
-  void switchStatement_endAlternative(Expression? guard) {}
+  void switchStatement_end(bool isExhaustive) {}
 
   @override
-  void switchStatement_endAlternatives(Statement? node,
+  void switchStatement_endAlternative() {}
+
+  @override
+  void switchStatement_endAlternatives(Statement node,
       {required bool hasLabels}) {}
 
   @override
-  void switchStatement_expressionEnd(
-      Statement? switchStatement, Expression scrutinee, Type scrutineeType) {
-    _switchStatementTypeStack.add(scrutineeType);
-  }
+  void switchStatement_expressionEnd(Statement? switchStatement) {}
 
   @override
   void thisOrSuper(Expression expression, Type staticType) {}
@@ -5404,7 +4800,7 @@ class _NullAwareAccessContext<Type extends Object>
   _NullAwareAccessContext(super.previous);
 
   @override
-  String get _debugType => '_NullAwareAccessContext';
+  String toString() => '_NullAwareAccessContext(previous: $_previous)';
 }
 
 /// [ExpressionInfo] representing a `null` literal.
@@ -5434,56 +4830,13 @@ class _NullInfo<Type extends Object> implements ExpressionInfo<Type> {
       null;
 }
 
-/// [_FlowContext] representing a logical-or pattern.
-class _OrPatternContext<Type extends Object> extends _PatternContext<Type> {
-  /// The value of [_FlowAnalysisImpl._unmatched] prior to entering the
-  /// logical-or pattern.
-  final FlowModel<Type> _previousUnmatched;
-
-  /// If the left hand side of the logical-or pattern has already been
-  /// traversed, the value of [_FlowAnalysisImpl._current] after traversing it.
-  /// This represents the flow state under the assumption that the left hand
-  /// side matched.
-  FlowModel<Type>? _lhsMatched;
-
-  _OrPatternContext(super.matchedValueReference, super.matchedValueType,
-      this._previousUnmatched);
-
-  @override
-  Map<String, Object?> get _debugFields => super._debugFields
-    ..['previousUnmatched'] = _previousUnmatched
-    ..['lhsMatched'] = _lhsMatched;
-
-  @override
-  String get _debugType => '_OrPatternContext';
-}
-
-/// [_FlowContext] representing a pattern.
-class _PatternContext<Type extends Object> extends _FlowContext {
-  /// Reference for the value being matched.
-  final ReferenceWithType<Type> _matchedValueReference;
-
-  /// The matched value type that should be used to type analyze the pattern.
-  final Type _matchedValueType;
-
-  _PatternContext(this._matchedValueReference, this._matchedValueType);
-
-  @override
-  Map<String, Object?> get _debugFields => super._debugFields
-    ..['matchedValueReference'] = _matchedValueReference
-    ..['matchedValueType'] = _matchedValueType;
-
-  @override
-  String get _debugType => '_PatternContext';
-}
-
 /// [ReferenceWithType] object representing a property get.
 class _PropertyReferenceWithType<Type extends Object>
     extends ReferenceWithType<Type> {
   /// The name of the property.
   final String propertyName;
 
-  /// The field or property being accessed.  This matches a `propertyMember`
+  /// /// The field or property being accessed.  This matches a `propertyMember`
   /// value that was passed to either [FlowAnalysis.propertyGet] or
   /// [FlowAnalysis.thisOrSuperPropertyGet].
   final Object? propertyMember;
@@ -5499,30 +4852,6 @@ class _PropertyReferenceWithType<Type extends Object>
       '$promotionKey, $type)';
 }
 
-/// [_FlowContext] representing a construct that can contain one or more
-/// patterns, and thus has a scrutinee (for example a `switch` statement).
-class _ScrutineeContext<Type extends Object> extends _FlowContext {
-  final ReferenceWithType<Type>? previousScrutineeReference;
-
-  final SsaNode<Type>? previousScrutineeSsaNode;
-
-  final Type? previousScrutineeType;
-
-  _ScrutineeContext(
-      {required this.previousScrutineeReference,
-      required this.previousScrutineeSsaNode,
-      required this.previousScrutineeType});
-
-  @override
-  Map<String, Object?> get _debugFields => super._debugFields
-    ..['previousScrutineeReference'] = previousScrutineeReference
-    ..['previousScrutineeSsaNode'] = previousScrutineeSsaNode
-    ..['previousScrutineeType'] = previousScrutineeType;
-
-  @override
-  String get _debugType => '_ScrutineeContext';
-}
-
 /// [_FlowContext] representing a language construct for which flow analysis
 /// must store a flow model state to be retrieved later, such as a `try`
 /// statement, function expression, or "if-null" (`??`) expression.
@@ -5533,10 +4862,6 @@ abstract class _SimpleContext<Type extends Object> extends _FlowContext {
   final FlowModel<Type> _previous;
 
   _SimpleContext(this._previous);
-
-  @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['previous'] = _previous;
 }
 
 /// [_FlowContext] representing a language construct that can be targeted by
@@ -5553,11 +4878,9 @@ class _SimpleStatementContext<Type extends Object>
   _SimpleStatementContext(super.checkpoint, this._previous);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['previous'] = _previous;
-
-  @override
-  String get _debugType => '_SimpleStatementContext';
+  String toString() => '_SimpleStatementContext(breakModel: $_breakModel, '
+      'continueModel: $_continueModel, previous: $_previous, '
+      'checkpoint: $_checkpoint)';
 }
 
 class _SwitchAlternativesContext<Type extends Object> extends _FlowContext {
@@ -5566,39 +4889,6 @@ class _SwitchAlternativesContext<Type extends Object> extends _FlowContext {
   FlowModel<Type>? _combinedModel;
 
   _SwitchAlternativesContext(this._previous);
-
-  @override
-  Map<String, Object?> get _debugFields => super._debugFields
-    ..['previous'] = _previous
-    ..['combinedModel'] = _combinedModel;
-
-  @override
-  String get _debugType => '_SwitchAlternativesContext';
-}
-
-/// [_FlowContext] representing a switch statement.
-class _SwitchStatementContext<Type extends Object>
-    extends _SimpleStatementContext<Type> {
-  /// The static type of the value being matched.
-  final Type _scrutineeType;
-
-  _SwitchStatementContext(
-      super.checkpoint, super._previous, this._scrutineeType);
-
-  @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['scrutineeType'] = _scrutineeType;
-
-  @override
-  String get _debugType => '_SwitchStatementContext';
-}
-
-/// [_FlowContext] representing the top level of a pattern syntax tree.
-class _TopPatternContext<Type extends Object> extends _PatternContext<Type> {
-  _TopPatternContext(super._matchedValueReference, super.matchedValueType);
-
-  @override
-  String get _debugType => '_TopPatternContext';
 }
 
 /// Specialization of [ExpressionInfo] for the case where the information we
@@ -5642,27 +4932,17 @@ class _TryContext<Type extends Object> extends _SimpleContext<Type> {
   _TryContext(super.previous);
 
   @override
-  Map<String, Object?> get _debugFields => super._debugFields
-    ..['beforeCatch'] = _beforeCatch
-    ..['afterBodyAndCatches'] = '_afterBodyAndCatches';
-
-  @override
-  String get _debugType => '_TryContext';
+  String toString() =>
+      '_TryContext(previous: $_previous, beforeCatch: $_beforeCatch, '
+      'afterBodyAndCatches: $_afterBodyAndCatches)';
 }
 
 class _TryFinallyContext<Type extends Object> extends _TryContext<Type> {
   /// The flow model representing program state at the top of the `finally`
   /// block.
-  FlowModel<Type>? _beforeFinally;
+  late final FlowModel<Type> _beforeFinally;
 
   _TryFinallyContext(super.previous);
-
-  @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['beforeFinally'] = _beforeFinally;
-
-  @override
-  String get _debugType => '_TryFinallyContext';
 }
 
 /// [_FlowContext] representing a `while` loop (or a C-style `for` loop, which
@@ -5674,9 +4954,7 @@ class _WhileContext<Type extends Object> extends _BranchTargetContext<Type> {
   _WhileContext(super.checkpoint, this._conditionInfo);
 
   @override
-  Map<String, Object?> get _debugFields =>
-      super._debugFields..['conditionInfo'] = _conditionInfo;
-
-  @override
-  String get _debugType => '_WhileContext';
+  String toString() => '_WhileContext(breakModel: $_breakModel, '
+      'continueModel: $_continueModel, conditionInfo: $_conditionInfo, '
+      'checkpoint: $_checkpoint)';
 }

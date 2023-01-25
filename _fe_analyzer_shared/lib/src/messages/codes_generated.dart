@@ -2219,6 +2219,16 @@ const MessageCode messageDeclaredMemberConflictsWithOverriddenMembersCause =
         problemMessage: r"""This is one of the overridden members.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Code<Null> codeDefaultListConstructorError =
+    messageDefaultListConstructorError;
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode messageDefaultListConstructorError = const MessageCode(
+    "DefaultListConstructorError",
+    problemMessage: r"""Can't use the default List constructor.""",
+    correctionMessage: r"""Try using List.filled instead.""");
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Template<Message Function(String name)>
     templateDefaultValueInRedirectingFactoryConstructor =
     const Template<Message Function(String name)>(
@@ -9382,7 +9392,7 @@ const Template<Message Function(String string2)>
     templateNullSafetyDisabledInvalidLanguageVersion =
     const Template<Message Function(String string2)>(
         problemMessageTemplate:
-            r"""This requires null safety, which requires language version of #string2 or higher.""",
+            r"""This requires the null safety language feature, which requires language version of #string2 or higher.""",
         withArguments: _withArgumentsNullSafetyDisabledInvalidLanguageVersion);
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -9397,7 +9407,7 @@ Message _withArgumentsNullSafetyDisabledInvalidLanguageVersion(String string2) {
   if (string2.isEmpty) throw 'No string provided';
   return new Message(codeNullSafetyDisabledInvalidLanguageVersion,
       problemMessage:
-          """This requires null safety, which requires language version of ${string2} or higher.""",
+          """This requires the null safety language feature, which requires language version of ${string2} or higher.""",
       arguments: {'string2': string2});
 }
 
@@ -9417,7 +9427,8 @@ const Template<
         String
             string)> templateNullSafetyOptOutExplicit = const Template<
         Message Function(String string)>(
-    problemMessageTemplate: r"""Null safety is disabled for this library.""",
+    problemMessageTemplate:
+        r"""Null safety features are disabled for this library.""",
     correctionMessageTemplate:
         r"""Try removing the `@dart=` annotation or setting the language version to #string or higher.""",
     withArguments: _withArgumentsNullSafetyOptOutExplicit);
@@ -9432,7 +9443,7 @@ const Code<Message Function(String string)> codeNullSafetyOptOutExplicit =
 Message _withArgumentsNullSafetyOptOutExplicit(String string) {
   if (string.isEmpty) throw 'No string provided';
   return new Message(codeNullSafetyOptOutExplicit,
-      problemMessage: """Null safety is disabled for this library.""",
+      problemMessage: """Null safety features are disabled for this library.""",
       correctionMessage:
           """Try removing the `@dart=` annotation or setting the language version to ${string} or higher.""",
       arguments: {'string': string});
@@ -9444,7 +9455,8 @@ const Template<
         String
             string)> templateNullSafetyOptOutImplicit = const Template<
         Message Function(String string)>(
-    problemMessageTemplate: r"""Null safety is disabled for this library.""",
+    problemMessageTemplate:
+        r"""Null safety features are disabled for this library.""",
     correctionMessageTemplate:
         r"""Try removing the package language version or setting the language version to #string or higher.""",
     withArguments: _withArgumentsNullSafetyOptOutImplicit);
@@ -9459,7 +9471,7 @@ const Code<Message Function(String string)> codeNullSafetyOptOutImplicit =
 Message _withArgumentsNullSafetyOptOutImplicit(String string) {
   if (string.isEmpty) throw 'No string provided';
   return new Message(codeNullSafetyOptOutImplicit,
-      problemMessage: """Null safety is disabled for this library.""",
+      problemMessage: """Null safety features are disabled for this library.""",
       correctionMessage:
           """Try removing the package language version or setting the language version to ${string} or higher.""",
       arguments: {'string': string});
@@ -10694,8 +10706,8 @@ const Template<
 const Code<Message Function(String name)>
     codeSealedClassSubtypeOutsideOfLibrary =
     const Code<Message Function(String name)>(
-        "SealedClassSubtypeOutsideOfLibrary",
-        analyzerCodes: <String>["SEALED_CLASS_SUBTYPE_OUTSIDE_OF_LIBRARY"]);
+  "SealedClassSubtypeOutsideOfLibrary",
+);
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 Message _withArgumentsSealedClassSubtypeOutsideOfLibrary(String name) {
@@ -10721,8 +10733,8 @@ const Template<
 const Code<Message Function(String name)>
     codeSealedMixinSubtypeOutsideOfLibrary =
     const Code<Message Function(String name)>(
-        "SealedMixinSubtypeOutsideOfLibrary",
-        analyzerCodes: <String>["SEALED_MIXIN_SUBTYPE_OUTSIDE_OF_LIBRARY"]);
+  "SealedMixinSubtypeOutsideOfLibrary",
+);
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 Message _withArgumentsSealedMixinSubtypeOutsideOfLibrary(String name) {
@@ -10995,19 +11007,23 @@ const Code<Null> codeStrongModeNNBDButOptOut = messageStrongModeNNBDButOptOut;
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode messageStrongModeNNBDButOptOut = const MessageCode(
     "StrongModeNNBDButOptOut",
-    problemMessage: r"""Library doesn't support null safety.""");
+    problemMessage:
+        r"""A library can't opt out of null safety by default, when using sound null safety.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const Template<Message Function(List<String> _names)>
-    templateStrongModeNNBDPackageOptOut =
-    const Template<Message Function(List<String> _names)>(
-        problemMessageTemplate:
-            r"""The following dependencies don't support null safety:
+const Template<
+    Message Function(
+        List<String>
+            _names)> templateStrongModeNNBDPackageOptOut = const Template<
+        Message Function(List<String> _names)>(
+    problemMessageTemplate:
+        r"""Cannot run with sound null safety, because the following dependencies
+don't support null safety:
 
 #names
 
 For solutions, see https://dart.dev/go/unsound-null-safety""",
-        withArguments: _withArgumentsStrongModeNNBDPackageOptOut);
+    withArguments: _withArgumentsStrongModeNNBDPackageOptOut);
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Message Function(List<String> _names)>
@@ -11021,7 +11037,9 @@ Message _withArgumentsStrongModeNNBDPackageOptOut(List<String> _names) {
   if (_names.isEmpty) throw 'No names provided';
   String names = itemizeNames(_names);
   return new Message(codeStrongModeNNBDPackageOptOut,
-      problemMessage: """The following dependencies don't support null safety:
+      problemMessage:
+          """Cannot run with sound null safety, because the following dependencies
+don't support null safety:
 
 ${names}
 
@@ -11316,14 +11334,6 @@ const MessageCode messageSwitchCaseFallThrough = const MessageCode(
     "SwitchCaseFallThrough",
     analyzerCodes: <String>["CASE_BLOCK_NOT_TERMINATED"],
     problemMessage: r"""Switch case may fall through to the next case.""");
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const Code<Null> codeSwitchExpressionEmpty = messageSwitchExpressionEmpty;
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode messageSwitchExpressionEmpty = const MessageCode(
-    "SwitchExpressionEmpty",
-    problemMessage: r"""Switch expressions must contain at least one case.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Null> codeSwitchExpressionNotAssignableCause =
@@ -12091,17 +12101,6 @@ Message _withArgumentsUnspecified(String string) {
   return new Message(codeUnspecified,
       problemMessage: """${string}""", arguments: {'string': string});
 }
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const Code<Null> codeUnspecifiedGetterNameInObjectPattern =
-    messageUnspecifiedGetterNameInObjectPattern;
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode messageUnspecifiedGetterNameInObjectPattern = const MessageCode(
-    "UnspecifiedGetterNameInObjectPattern",
-    analyzerCodes: <String>["MISSING_OBJECT_PATTERN_GETTER_NAME"],
-    problemMessage:
-        r"""The getter name is not specified explicitly, and the pattern is not a variable. Try specifying the getter name explicitly, or using a variable pattern.""");
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Code<Null> codeUnsupportedDartExt = messageUnsupportedDartExt;

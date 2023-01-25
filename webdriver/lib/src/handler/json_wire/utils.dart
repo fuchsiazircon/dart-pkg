@@ -8,7 +8,7 @@ import '../../common/web_element.dart';
 /// Source: https://github.com/SeleniumHQ/selenium/wiki/JsonWireProtocol
 const String jsonWireElementStr = 'ELEMENT';
 
-Object? parseJsonWireResponse(WebDriverResponse response,
+dynamic parseJsonWireResponse(WebDriverResponse response,
     {bool valueOnly = true}) {
   final statusCode = response.statusCode!;
   Map<String, dynamic> responseBody;
@@ -103,7 +103,7 @@ String elementPrefix(String? elementId) =>
 /// Deserializes json object returned by WebDriver server.
 ///
 /// Mainly it handles the element object rebuild.
-Object? deserialize(Object? result, dynamic Function(String) createElement) {
+dynamic deserialize(result, dynamic Function(String) createElement) {
   if (result is Map) {
     if (result.containsKey(jsonWireElementStr)) {
       return createElement(result[jsonWireElementStr] as String);
@@ -121,19 +121,22 @@ Object? deserialize(Object? result, dynamic Function(String) createElement) {
   }
 }
 
-Object? serialize(dynamic obj) {
+dynamic serialize(dynamic obj) {
   if (obj is WebElement) {
     return {jsonWireElementStr: obj.id};
   }
 
   if (obj is Map) {
-    return <String, dynamic>{
-      for (var item in obj.entries) item.key as String: serialize(item.value),
-    };
+    final newResult = <String, dynamic>{};
+    for (final item in obj.entries) {
+      newResult[item.key as String] = serialize(item.value);
+    }
+
+    return newResult;
   }
 
   if (obj is List) {
-    return [for (var item in obj) serialize(item)];
+    return obj.map(serialize).toList();
   }
 
   return obj;

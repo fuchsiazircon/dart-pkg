@@ -14,8 +14,9 @@ class AsyncIoRequestClient extends AsyncRequestClient {
 
   final Lock _lock = Lock();
 
-  AsyncIoRequestClient(super.prefix, {Map<String, String> headers = const {}})
-      : _headers = headers;
+  AsyncIoRequestClient(Uri prefix, {Map<String, String> headers = const {}})
+      : _headers = headers,
+        super(prefix);
 
   @override
   Future<WebDriverResponse> sendRaw(WebDriverRequest request) async {

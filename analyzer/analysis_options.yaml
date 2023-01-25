@@ -38,7 +38,8 @@ linter:
     - always_use_package_imports
     - avoid_dynamic_calls
     - avoid_unused_constructor_parameters
-    - collection_methods_unrelated_type
+    # Enable after linter 1.31 is released.
+    #- collection_methods_unrelated_type
     - enable_null_safety
     - implicit_call_tearoffs
     - library_annotations

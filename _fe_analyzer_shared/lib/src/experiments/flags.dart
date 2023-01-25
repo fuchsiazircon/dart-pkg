@@ -9,13 +9,6 @@
 
 /// Enum for experimental flags shared between the CFE and the analyzer.
 enum ExperimentalFlag {
-  classModifiers(
-      name: 'class-modifiers',
-      isEnabledByDefault: false,
-      isExpired: false,
-      experimentEnabledVersion: const Version(3, 0),
-      experimentReleasedVersion: const Version(3, 0)),
-
   constFunctions(
       name: 'const-functions',
       isEnabledByDefault: false,
@@ -75,19 +68,12 @@ enum ExperimentalFlag {
   inferenceUpdate1(
       name: 'inference-update-1',
       isEnabledByDefault: true,
-      isExpired: true,
+      isExpired: false,
       experimentEnabledVersion: const Version(2, 18),
       experimentReleasedVersion: const Version(2, 18)),
 
   inferenceUpdate2(
       name: 'inference-update-2',
-      isEnabledByDefault: false,
-      isExpired: false,
-      experimentEnabledVersion: const Version(3, 0),
-      experimentReleasedVersion: const Version(3, 0)),
-
-  inlineClass(
-      name: 'inline-class',
       isEnabledByDefault: false,
       isExpired: false,
       experimentEnabledVersion: const Version(3, 0),
@@ -193,6 +179,13 @@ enum ExperimentalFlag {
 
   variance(
       name: 'variance',
+      isEnabledByDefault: false,
+      isExpired: false,
+      experimentEnabledVersion: const Version(3, 0),
+      experimentReleasedVersion: const Version(3, 0)),
+
+  views(
+      name: 'views',
       isEnabledByDefault: false,
       isExpired: false,
       experimentEnabledVersion: const Version(3, 0),

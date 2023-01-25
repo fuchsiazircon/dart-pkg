@@ -71,13 +71,12 @@ class ForwardingListener implements Listener {
       Token begin,
       Token? abstractToken,
       Token? macroToken,
-      Token? inlineToken,
+      Token? viewToken,
       Token? sealedToken,
       Token? augmentToken,
-      Token? mixinToken,
       Token name) {
-    listener?.beginClassDeclaration(begin, abstractToken, macroToken,
-        inlineToken, sealedToken, augmentToken, mixinToken, name);
+    listener?.beginClassDeclaration(begin, abstractToken, macroToken, viewToken,
+        sealedToken, augmentToken, name);
   }
 
   @override
@@ -402,13 +401,12 @@ class ForwardingListener implements Listener {
       Token begin,
       Token? abstractToken,
       Token? macroToken,
-      Token? inlineToken,
+      Token? viewToken,
       Token? sealedToken,
       Token? augmentToken,
-      Token? mixinToken,
       Token name) {
     listener?.beginNamedMixinApplication(begin, abstractToken, macroToken,
-        inlineToken, sealedToken, augmentToken, mixinToken, name);
+        viewToken, sealedToken, augmentToken, name);
   }
 
   @override
@@ -1780,10 +1778,8 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void handleVariablePattern(Token? keyword, Token variable,
-      {required bool inAssignmentPattern}) {
-    listener?.handleVariablePattern(keyword, variable,
-        inAssignmentPattern: inAssignmentPattern);
+  void handleVariablePattern(Token? keyword, Token variable) {
+    listener?.handleVariablePattern(keyword, variable);
   }
 
   @override
@@ -1827,11 +1823,6 @@ class ForwardingListener implements Listener {
   }
 
   @override
-  void beginPatternGuard(Token when) {
-    listener?.beginPatternGuard(when);
-  }
-
-  @override
   void beginParenthesizedExpressionOrRecordLiteral(Token token) {
     listener?.beginParenthesizedExpressionOrRecordLiteral(token);
   }
@@ -1844,11 +1835,6 @@ class ForwardingListener implements Listener {
   @override
   void handleRecordPattern(Token token, int count) {
     listener?.handleRecordPattern(token, count);
-  }
-
-  @override
-  void endPatternGuard(Token token) {
-    listener?.endPatternGuard(token);
   }
 
   @override

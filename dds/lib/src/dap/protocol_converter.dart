@@ -592,9 +592,7 @@ class ProtocolConverter {
             f.json?['_kind'] == 'GetterFunction' &&
             !(f.isStatic ?? false) &&
             !(f.isConst ?? false));
-        getterNames.addAll(instanceFields
-            .map((f) => f.name!)
-            .where((name) => !name.startsWith('_')));
+        getterNames.addAll(instanceFields.map((f) => f.name!));
       }
 
       classRef = classResponse.superClass;

@@ -64,7 +64,7 @@ class JsonWireElementHandler extends ElementHandler {
 
   @override
   Point<int> parseLocationResponse(WebDriverResponse response) {
-    final point = parseJsonWireResponse(response) as Map;
+    final point = parseJsonWireResponse(response);
     return Point((point['x'] as num).toInt(), (point['y'] as num).toInt());
   }
 
@@ -74,7 +74,7 @@ class JsonWireElementHandler extends ElementHandler {
 
   @override
   Rectangle<int> parseSizeResponse(WebDriverResponse response) {
-    final size = parseJsonWireResponse(response) as Map;
+    final size = parseJsonWireResponse(response);
     return Rectangle<int>(
       0,
       0,

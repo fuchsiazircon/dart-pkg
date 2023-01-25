@@ -118,6 +118,8 @@ void applyToAnalysisOptions(AnalysisOptionsImpl options, YamlMap optionMap) {
 /// `analyzer` analysis options constants.
 class AnalyzerOptions {
   static const String analyzer = 'analyzer';
+  static const String enableSuperMixins = 'enableSuperMixins';
+  static const String enablePreviewDart2 = 'enablePreviewDart2';
 
   static const String cannotIgnore = 'cannot-ignore';
   static const String codeStyle = 'code-style';
@@ -311,12 +313,12 @@ class CodeStyleOptionsValidator extends OptionsValidator {
           format.span,
           [AnalyzerOptions.format]);
     } else if (format is YamlScalar) {
-      var formatValue = toBool(format.valueOrThrow);
+      var formatValue = toBool(format.value);
       if (formatValue == null) {
         reporter.reportErrorForSpan(
             AnalysisOptionsWarningCode.UNSUPPORTED_VALUE, format.span, [
           AnalyzerOptions.format,
-          format.valueOrThrow,
+          format.value,
           AnalyzerOptions.trueOrFalseProposal
         ]);
       }
@@ -414,10 +416,9 @@ class ErrorBuilder {
   void reportError(ErrorReporter reporter, String scopeName, YamlNode node) {
     if (proposal.isNotEmpty) {
       reporter.reportErrorForSpan(
-          code, node.span, [scopeName, node.valueOrThrow, proposal]);
+          code, node.span, [scopeName, node.value, proposal]);
     } else {
-      reporter
-          .reportErrorForSpan(code, node.span, [scopeName, node.valueOrThrow]);
+      reporter.reportErrorForSpan(code, node.span, [scopeName, node.value]);
     }
   }
 }
@@ -505,7 +506,15 @@ class LanguageOptionValidator extends OptionsValidator {
           bool validKey = false;
           if (k is YamlScalar) {
             key = k.value?.toString();
-            if (!AnalyzerOptions.languageOptions.contains(key)) {
+            if (AnalyzerOptions.enablePreviewDart2 == key) {
+              reporter.reportErrorForSpan(
+                  AnalysisOptionsHintCode.PREVIEW_DART_2_SETTING_DEPRECATED,
+                  k.span);
+            } else if (AnalyzerOptions.enableSuperMixins == key) {
+              reporter.reportErrorForSpan(
+                  AnalysisOptionsHintCode.SUPER_MIXINS_SETTING_DEPRECATED,
+                  k.span);
+            } else if (!AnalyzerOptions.languageOptions.contains(key)) {
               _builder.reportError(reporter, AnalyzerOptions.language, k);
             } else {
               // If we have a valid key, go on and check the value.
@@ -520,7 +529,7 @@ class LanguageOptionValidator extends OptionsValidator {
               reporter.reportErrorForSpan(
                   AnalysisOptionsWarningCode.UNSUPPORTED_VALUE,
                   v.span,
-                  [key!, v.valueOrThrow, AnalyzerOptions.trueOrFalseProposal]);
+                  [key!, v.value, AnalyzerOptions.trueOrFalseProposal]);
             }
           }
         });
@@ -573,11 +582,9 @@ class OptionalChecksValueValidator extends OptionsValidator {
               value = toLowerCase(v.value);
               if (!AnalyzerOptions.trueOrFalse.contains(value)) {
                 reporter.reportErrorForSpan(
-                    AnalysisOptionsWarningCode.UNSUPPORTED_VALUE, v.span, [
-                  key!,
-                  v.valueOrThrow,
-                  AnalyzerOptions.trueOrFalseProposal
-                ]);
+                    AnalysisOptionsWarningCode.UNSUPPORTED_VALUE,
+                    v.span,
+                    [key!, v.value, AnalyzerOptions.trueOrFalseProposal]);
               }
             }
           }
@@ -628,77 +635,52 @@ class StrongModeOptionValueValidator extends OptionsValidator {
   void validate(ErrorReporter reporter, YamlMap options) {
     var analyzer = options.valueAt(AnalyzerOptions.analyzer);
     if (analyzer is YamlMap) {
-      var strongModeNode = analyzer.valueAt(AnalyzerOptions.strongMode);
-      if (strongModeNode is YamlScalar) {
-        return _validateStrongModeAsScalar(reporter, strongModeNode);
-      } else if (strongModeNode is YamlMap) {
-        return _validateStrongModeAsMap(reporter, strongModeNode);
-      } else if (strongModeNode != null) {
-        reporter.reportErrorForSpan(
-            AnalysisOptionsWarningCode.INVALID_SECTION_FORMAT,
-            strongModeNode.span,
-            [AnalyzerOptions.strongMode]);
-      }
-    }
-  }
-
-  void _validateStrongModeAsMap(
-      ErrorReporter reporter, YamlMap strongModeNode) {
-    strongModeNode.nodes.forEach((k, v) {
-      if (k is YamlScalar) {
-        var key = k.value?.toString();
-        if (!AnalyzerOptions.strongModeOptions.contains(key)) {
-          _builder.reportError(reporter, AnalyzerOptions.strongMode, k);
-        } else if (key == AnalyzerOptions.declarationCasts) {
+      var v = analyzer.valueAt(AnalyzerOptions.strongMode);
+      if (v is YamlScalar) {
+        var value = toLowerCase(v.value);
+        if (!AnalyzerOptions.trueOrFalse.contains(value)) {
           reporter.reportErrorForSpan(
-              AnalysisOptionsWarningCode.ANALYSIS_OPTION_DEPRECATED,
-              k.span,
-              [AnalyzerOptions.declarationCasts]);
-        } else if (key == AnalyzerOptions.implicitCasts) {
+              AnalysisOptionsWarningCode.UNSUPPORTED_VALUE, v.span, [
+            AnalyzerOptions.strongMode,
+            v.value,
+            AnalyzerOptions.trueOrFalseProposal
+          ]);
+        } else if (value == 'false') {
           reporter.reportErrorForSpan(
-              AnalysisOptionsWarningCode
-                  .ANALYSIS_OPTION_DEPRECATED_WITH_REPLACEMENT,
-              k.span,
-              [AnalyzerOptions.implicitCasts, 'strict-casts']);
-        } else if (key == AnalyzerOptions.implicitDynamic) {
+              AnalysisOptionsWarningCode.SPEC_MODE_REMOVED, v.span);
+        } else if (value == 'true') {
           reporter.reportErrorForSpan(
-              AnalysisOptionsWarningCode
-                  .ANALYSIS_OPTION_DEPRECATED_WITH_REPLACEMENT,
-              k.span,
-              [AnalyzerOptions.implicitDynamic, 'strict-raw-types']);
-        } else {
-          // The key is valid.
-          if (v is YamlScalar) {
-            var value = toLowerCase(v.value);
+              AnalysisOptionsHintCode.STRONG_MODE_SETTING_DEPRECATED, v.span);
+        }
+      } else if (v is YamlMap) {
+        v.nodes.forEach((k, v) {
+          String? key, value;
+          bool validKey = false;
+          if (k is YamlScalar) {
+            key = k.value?.toString();
+            if (!AnalyzerOptions.strongModeOptions.contains(key)) {
+              _builder.reportError(reporter, AnalyzerOptions.strongMode, k);
+            } else if (key != AnalyzerOptions.declarationCasts) {
+              // If we have a valid key, go on and check the value.
+              validKey = true;
+            }
+          }
+          if (validKey && v is YamlScalar) {
+            value = toLowerCase(v.value);
             if (!AnalyzerOptions.trueOrFalse.contains(value)) {
               reporter.reportErrorForSpan(
                   AnalysisOptionsWarningCode.UNSUPPORTED_VALUE,
                   v.span,
-                  [key!, v.valueOrThrow, AnalyzerOptions.trueOrFalseProposal]);
+                  [key!, v.value, AnalyzerOptions.trueOrFalseProposal]);
             }
           }
-        }
+        });
+      } else if (v != null) {
+        reporter.reportErrorForSpan(
+            AnalysisOptionsWarningCode.INVALID_SECTION_FORMAT,
+            v.span,
+            [AnalyzerOptions.enableExperiment]);
       }
-    });
-  }
-
-  void _validateStrongModeAsScalar(
-      ErrorReporter reporter, YamlScalar strongModeNode) {
-    var stringValue = toLowerCase(strongModeNode.value);
-    if (!AnalyzerOptions.trueOrFalse.contains(stringValue)) {
-      reporter.reportErrorForSpan(
-          AnalysisOptionsWarningCode.UNSUPPORTED_VALUE, strongModeNode.span, [
-        AnalyzerOptions.strongMode,
-        strongModeNode.value,
-        AnalyzerOptions.trueOrFalseProposal
-      ]);
-    } else if (stringValue == 'false') {
-      reporter.reportErrorForSpan(
-          AnalysisOptionsWarningCode.SPEC_MODE_REMOVED, strongModeNode.span);
-    } else if (stringValue == 'true') {
-      reporter.reportErrorForSpan(
-          AnalysisOptionsHintCode.STRONG_MODE_SETTING_DEPRECATED,
-          strongModeNode.span);
     }
   }
 }
@@ -732,8 +714,8 @@ class TopLevelOptionValidator extends OptionsValidator {
       node.nodes.forEach((k, v) {
         if (k is YamlScalar) {
           if (!supportedOptions.contains(k.value)) {
-            reporter.reportErrorForSpan(_warningCode, k.span,
-                [pluginName, k.valueOrThrow, _valueProposal]);
+            reporter.reportErrorForSpan(
+                _warningCode, k.span, [pluginName, k.value, _valueProposal]);
           }
         }
         //TODO(pq): consider an error if the node is not a Scalar.
@@ -806,7 +788,7 @@ class _OptionsProcessor {
           }
         }
       } else if (names is YamlMap) {
-        for (var key in names.nodes.keys.cast<YamlNode?>()) {
+        for (var key in names.nodes.keys) {
           var pluginName = _toString(key);
           if (pluginName != null) {
             pluginNames.add(pluginName);
@@ -860,7 +842,7 @@ class _OptionsProcessor {
       configs.nodes.forEach((key, value) {
         if (key is YamlScalar && value is YamlScalar) {
           var feature = key.value?.toString();
-          _applyLanguageOption(options, feature, value.valueOrThrow);
+          _applyLanguageOption(options, feature, value.value);
         }
       });
     }
@@ -870,8 +852,7 @@ class _OptionsProcessor {
     if (config is YamlMap) {
       config.nodes.forEach((k, v) {
         if (k is YamlScalar && v is YamlScalar) {
-          _applyOptionalChecksOption(
-              options, k.value?.toString(), v.valueOrThrow);
+          _applyOptionalChecksOption(options, k.value?.toString(), v.value);
         }
       });
     }
@@ -917,7 +898,7 @@ class _OptionsProcessor {
     if (config is YamlMap) {
       config.nodes.forEach((k, v) {
         if (k is YamlScalar && v is YamlScalar) {
-          _applyStrongModeOption(options, k.value?.toString(), v.valueOrThrow);
+          _applyStrongModeOption(options, k.value?.toString(), v.value);
         }
       });
     }

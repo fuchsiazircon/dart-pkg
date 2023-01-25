@@ -21,7 +21,7 @@ class JsonWireKeyboardHandler extends KeyboardHandler {
   }
 
   String _createChord(Iterable<String> chord) {
-    final chordString = StringBuffer();
+    var chordString = StringBuffer();
     for (var s in chord) {
       chordString.write(s);
     }

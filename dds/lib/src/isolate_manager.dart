@@ -242,7 +242,7 @@ class IsolateManager {
           }
         }
         if (dds.cachedUserTags.isNotEmpty) {
-          await dds.vmServiceClient.sendRequestAndIgnoreMethodNotFound(
+          await dds.vmServiceClient.sendRequest(
             'streamCpuSamplesWithUserTag',
             {
               'userTags': dds.cachedUserTags,

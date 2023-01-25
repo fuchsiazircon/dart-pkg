@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c15b2bc7_77f155df",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5310
+      },
+      "writtenOn": "2023-01-25T22:37:53Z",
+      "side": 1,
+      "message": "Thank you for doing this, LGTM provided all the tryjobs pass",
+      "revId": "eb0146dceba010b4ab1a13284de14cf2c946ef22",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}

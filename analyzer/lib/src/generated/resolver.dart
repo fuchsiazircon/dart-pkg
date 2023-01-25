@@ -14,6 +14,7 @@ import 'package:_fe_analyzer_shared/src/type_inference/type_analyzer.dart'
     as shared;
 import 'package:_fe_analyzer_shared/src/type_inference/type_operations.dart'
     as shared;
+import 'package:_fe_analyzer_shared/src/type_inference/type_operations.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
@@ -160,10 +161,12 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   /// The element for the library containing the compilation unit being visited.
   final LibraryElementImpl definingLibrary;
 
-  /// If the resolver visitor is visiting a switch statement and patterns
-  /// support is disabled, the tracker that determines whether the switch is
-  /// exhaustive.
-  SwitchExhaustiveness? legacySwitchExhaustiveness;
+  /// If the resolver visitor is visiting a switch statement, the tracker that
+  /// determines whether the switch is exhaustive.
+  ///
+  /// TODO(paulberry): move exhaustiveness computation into the shared
+  /// [TypeAnalyzer].
+  SwitchExhaustiveness? switchExhaustiveness;
 
   @override
   final TypeAnalyzerOptions options;
@@ -458,8 +461,8 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   ExecutableElement? get enclosingFunction => _enclosingFunction;
 
   @override
-  FlowAnalysis<AstNode, Statement, Expression, PromotableElement, DartType>
-      get flow => flowAnalysis.flow!;
+  FlowAnalysis<AstNode, Statement, Expression, PromotableElement, DartType>?
+      get flow => flowAnalysis.flow;
 
   @override
   DartType get intType => throw UnimplementedError('TODO(paulberry)');
@@ -484,10 +487,6 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   @override
   DartType get objectQuestionType => typeSystem.objectQuestion;
 
-  @override
-  Operations<PromotableElement, DartType> get operations =>
-      flowAnalysis.typeOperations;
-
   /// Gets the current depth of the [_rewriteStack].  This may be used in
   /// assertions to verify that pushes and pops are properly balanced.
   int get rewriteStackDepth => _rewriteStack.length;
@@ -501,6 +500,9 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   DartType? get thisType {
     return _thisType;
   }
+
+  @override
+  TypeOperations<DartType> get typeOperations => flowAnalysis.typeOperations;
 
   @override
   DartType get unknownType => UnknownInferredType.instance;
@@ -789,15 +791,16 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  void dispatchPattern(SharedMatchContext context, AstNode node) {
+  void dispatchPattern(
+      DartType matchedType, SharedMatchContext context, AstNode node) {
     if (node is DartPatternImpl) {
-      node.resolvePattern(this, context);
+      node.resolvePattern(this, matchedType, context);
     } else {
       // This can occur inside conventional switch statements, since
       // [SwitchCase] points directly to an [Expression] rather than to a
       // [ConstantPattern].  So we mimic what
       // [ConstantPatternImpl.resolvePattern] would do.
-      analyzeConstantPattern(context, node, node as Expression);
+      analyzeConstantPattern(matchedType, context, node, node as Expression);
       // Stack: (Expression)
       popRewrite();
       // Stack: ()
@@ -873,7 +876,6 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     variable.isConsistent &= isConsistent;
     variable.isFinal = isFinal;
     variable.type = type;
-    flow.declare(variable, true);
   }
 
   @override
@@ -1049,15 +1051,14 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     popRewrite(); // "when" expression
     // Stack: ()
     if (node is SwitchStatementImpl) {
-      legacySwitchExhaustiveness
-          ?.visitSwitchMember(node.memberGroups[caseIndex]);
+      switchExhaustiveness!.visitSwitchMember(node.memberGroups[caseIndex]);
     }
     // TODO(scheglov) Exhaustiveness for SwitchExpressions?
   }
 
   @override
   void handleDefault(covariant SwitchStatementImpl node, int caseIndex) {
-    legacySwitchExhaustiveness?.visitSwitchMember(node.memberGroups[caseIndex]);
+    switchExhaustiveness!.visitSwitchMember(node.memberGroups[caseIndex]);
   }
 
   @override
@@ -1104,9 +1105,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   @override
   void handleSwitchScrutinee(DartType type) {
-    if (!options.patternsEnabled) {
-      legacySwitchExhaustiveness = SwitchExhaustiveness(type);
-    }
+    switchExhaustiveness = SwitchExhaustiveness(type);
   }
 
   /// If generic function instantiation should be performed on `expression`,
@@ -1166,35 +1165,13 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  bool isAlwaysExhaustiveType(DartType type) {
-    if (type is InterfaceType) {
-      if (type.isDartCoreBool) return true;
-      if (type.isDartCoreNull) return true;
-      var element = type.element;
-      if (element is EnumElement) return true;
-      // TODO(paulberry): return `true` if `element` is a sealed class
-      if (type.isDartAsyncFutureOr) {
-        return isAlwaysExhaustiveType(type.typeArguments[0]);
-      }
-      return false;
-    } else if (type is RecordType) {
-      for (var field in type.fields) {
-        if (!isAlwaysExhaustiveType(field.type)) return false;
-      }
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  @override
-  bool isLegacySwitchExhaustive(AstNode node, DartType expressionType) =>
-      legacySwitchExhaustiveness!.isExhaustive;
-
-  @override
   bool isRestPatternElement(AstNode node) {
     return node is RestPatternElementImpl;
   }
+
+  @override
+  bool isSwitchExhaustive(AstNode node, DartType expressionType) =>
+      switchExhaustiveness!.isExhaustive;
 
   @override
   bool isVariableFinal(PromotableElement element) {
@@ -1202,7 +1179,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  bool isVariablePattern(AstNode pattern) => pattern is DeclaredVariablePattern;
+  bool isVariablePattern(AstNode pattern) => pattern is VariablePattern;
 
   @override
   DartType listType(DartType elementType) {
@@ -1357,38 +1334,6 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     NodeReplacer.replace(oldNode, newNode, parent: parent);
   }
 
-  void resolveAssignedVariablePattern({
-    required AssignedVariablePatternImpl node,
-    required SharedMatchContext context,
-  }) {
-    final element = node.element;
-    if (element is! PromotableElement) {
-      return;
-    }
-
-    if (element.isFinal) {
-      final flow = this.flow;
-      if (element.isLate) {
-        if (flow.isAssigned(element)) {
-          errorReporter.reportErrorForToken(
-            CompileTimeErrorCode.LATE_FINAL_LOCAL_ALREADY_ASSIGNED,
-            node.name,
-          );
-        }
-      } else {
-        if (!flow.isUnassigned(element)) {
-          errorReporter.reportErrorForToken(
-            CompileTimeErrorCode.ASSIGNMENT_TO_FINAL_LOCAL,
-            node.name,
-            [node.name.lexeme],
-          );
-        }
-      }
-    }
-
-    analyzeAssignedVariablePattern(context, node, element);
-  }
-
   /// Resolve LHS [node] of an assignment, an explicit [AssignmentExpression],
   /// or implicit [PrefixExpression] or [PostfixExpression].
   PropertyElementResolverResult resolveForWrite({
@@ -1472,6 +1417,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   void resolveMapPattern({
     required MapPatternImpl node,
+    required DartType matchedType,
     required SharedMatchContext context,
   }) {
     shared.MapPatternTypeArguments<DartType>? typeArguments;
@@ -1495,6 +1441,7 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     }
 
     node.requiredType = analyzeMapPattern(
+      matchedType,
       context,
       node,
       typeArguments: typeArguments,
@@ -1558,7 +1505,6 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     return typeProvider.dynamicType;
   }
 
-  @override
   RelationalOperatorResolution<DartType>? resolveRelationalPatternOperator(
     covariant RelationalPatternImpl node,
     DartType matchedType,
@@ -1573,7 +1519,6 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
       name: methodName,
       propertyErrorEntity: node.operator,
       nameErrorEntity: node,
-      parentNode: node,
     );
 
     if (result.needsGetterError) {
@@ -1762,21 +1707,11 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   @override
   void visitAnnotation(covariant AnnotationImpl node) {
-    // Annotations can contain expressions, so we need flow analysis to be
-    // available to process those expressions.
-    var isTopLevel = flowAnalysis.flow == null;
-    if (isTopLevel) {
-      flowAnalysis.topLevelDeclaration_enter(node, null);
-    }
-    assert(flowAnalysis.flow != null);
     var whyNotPromotedList = <Map<DartType, NonPromotionReason> Function()>[];
     _annotationResolver.resolve(node, whyNotPromotedList);
     var arguments = node.arguments;
     if (arguments != null) {
       checkForArgumentTypesNotAssignableInList(arguments, whyNotPromotedList);
-    }
-    if (isTopLevel) {
-      flowAnalysis.topLevelDeclaration_exit();
     }
   }
 
@@ -2440,18 +2375,8 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
 
   @override
   void visitFormalParameterList(FormalParameterList node) {
-    // Formal parameter lists can contain default values, which in turn contain
-    // expressions, so we need flow analysis to be available to process those
-    // expressions.
-    var isTopLevel = flowAnalysis.flow == null;
-    if (isTopLevel) {
-      flowAnalysis.topLevelDeclaration_enter(node, null);
-    }
     checkUnreachableNode(node);
     node.visitChildren(this);
-    if (isTopLevel) {
-      flowAnalysis.topLevelDeclaration_exit();
-    }
   }
 
   @override
@@ -2966,15 +2891,6 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
   }
 
   @override
-  void visitPatternAssignment(covariant PatternAssignmentImpl node) {
-    checkUnreachableNode(node);
-    node.staticType =
-        analyzePatternAssignment(node, node.pattern, node.expression)
-            .resolveShorting();
-    popRewrite(); // expression
-  }
-
-  @override
   void visitPatternVariableDeclarationStatement(
       PatternVariableDeclarationStatement node) {
     checkUnreachableNode(node);
@@ -3266,12 +3182,12 @@ class ResolverVisitor extends ThrowingAstVisitor<void>
     // Stack: ()
     checkUnreachableNode(node);
 
-    var previousExhaustiveness = legacySwitchExhaustiveness;
+    var previousExhaustiveness = switchExhaustiveness;
     analyzeSwitchStatement(node, node.expression, node.memberGroups.length);
     // Stack: (Expression)
     popRewrite();
     // Stack: ()
-    legacySwitchExhaustiveness = previousExhaustiveness;
+    switchExhaustiveness = previousExhaustiveness;
   }
 
   @override

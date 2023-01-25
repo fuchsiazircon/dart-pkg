@@ -1,18 +1,3 @@
-# 0.4.22
-
-* Don't run `tearDown` until the test body and outstanding work is complete,
-  even if the test has already failed.
-* Update `vm_service` constraint to `>=6.0.0 <11.0.0`.
-
-# 0.4.21
-
-* Move `includeTags` and `excludeTags` from `SuiteConfiguration` to
-  `Configuration`.
-* Merge command lines args repeating the same test path to run the suite one
-  time with all the test cases across the different arguments.
-* Fix VM tests which run after some test has changed the working directory.
-  There are still issues with browser tests after changing directory.
-
 # 0.4.20
 
 * Fix an issue with the github reporter where tests that fail asynchronously

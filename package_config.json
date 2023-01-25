@@ -21,7 +21,7 @@
       "rootUri": "./archive/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.12",
       "name": "args",
       "packageUri": "lib/",
       "rootUri": "./args/"
@@ -99,7 +99,7 @@
       "rootUri": "./collection/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.12",
       "name": "completion",
       "packageUri": "lib/",
       "rootUri": "./completion/"
@@ -181,6 +181,12 @@
       "name": "file",
       "packageUri": "lib/",
       "rootUri": "./file/"
+    },
+    {
+      "languageVersion": "2.12",
+      "name": "file_testing",
+      "packageUri": "lib/",
+      "rootUri": "./file_testing/"
     },
     {
       "languageVersion": "2.12",
@@ -285,13 +291,13 @@
       "rootUri": "./io/"
     },
     {
-      "languageVersion": "2.19",
+      "languageVersion": "2.16",
       "name": "js",
       "packageUri": "lib/",
       "rootUri": "./js/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.17",
       "name": "json_annotation",
       "packageUri": "lib/",
       "rootUri": "./json_annotation/"
@@ -339,7 +345,7 @@
       "rootUri": "./meta/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.12",
       "name": "mime",
       "packageUri": "lib/",
       "rootUri": "./mime/"
@@ -525,7 +531,7 @@
       "rootUri": "./source_span/"
     },
     {
-      "languageVersion": "2.16",
+      "languageVersion": "2.15",
       "name": "sse",
       "packageUri": "lib/",
       "rootUri": "./sse/"
@@ -651,7 +657,7 @@
       "rootUri": "./web_socket_channel/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.14",
       "name": "webdriver",
       "packageUri": "lib/",
       "rootUri": "./webdriver/"

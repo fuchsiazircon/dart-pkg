@@ -36,11 +36,8 @@ class DependencyValidator extends BasePubspecValidator {
     for (var dependency in declaredDevDependencies.entries) {
       var packageName = dependency.key as YamlNode;
       if (declaredDependencies.containsKey(packageName)) {
-        reportErrorForNode(
-            reporter,
-            packageName,
-            PubspecWarningCode.UNNECESSARY_DEV_DEPENDENCY,
-            [packageName.valueOrThrow]);
+        reportErrorForNode(reporter, packageName,
+            PubspecWarningCode.UNNECESSARY_DEV_DEPENDENCY, [packageName.value]);
       }
       _validatePathEntries(reporter, dependency.value, false);
     }

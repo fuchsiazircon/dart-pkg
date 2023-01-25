@@ -26,15 +26,16 @@
 ///
 /// ```dart
 /// @JsonSerializable()
+/// @MyJsonConverter()
 /// class Example {
 ///   @MyJsonConverter()
 ///   final Value property;
 /// }
 /// ```
 ///
-/// Or finally, passed to the `@JsonSerializable` annotation:
+/// Or finally, passed to the annotation:
 ///
-/// ```dart
+///```dart
 /// @JsonSerializable(converters: [MyJsonConverter()])
 /// class Example {}
 /// ```

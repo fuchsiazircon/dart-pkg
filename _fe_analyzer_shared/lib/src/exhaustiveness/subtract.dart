@@ -12,13 +12,12 @@ import 'static_type.dart';
 List<StaticType> expandType(StaticType left, StaticType right) {
   // If [left] is nullable and right is null or non-nullable, then expand the
   // nullable type.
-  if (left is NullableStaticType &&
-      (right == StaticType.nullType || right is! NullableStaticType)) {
+  if (left.isNullable && (right == StaticType.nullType || !right.isNullable)) {
     return [...expandType(left.underlying, right), StaticType.nullType];
   }
 
   // If [right] is nullable, then expand using its underlying type.
-  if (right is NullableStaticType) {
+  if (right.isNullable) {
     return expandType(left, right.underlying);
   }
 

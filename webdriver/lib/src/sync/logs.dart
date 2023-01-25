@@ -40,6 +40,6 @@ class Logs {
   int get hashCode => _client.hashCode;
 
   @override
-  bool operator ==(Object other) =>
+  bool operator ==(other) =>
       other is Logs && _handler == other._handler && _client == other._client;
 }

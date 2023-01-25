@@ -94,13 +94,7 @@ class LoadSuite extends Suite implements RunnerSuite {
       invoker!.addOutstandingCallback();
 
       unawaited(() async {
-        RunnerSuite? suite;
-        try {
-          suite = await body();
-        } catch (_) {
-          invoker.removeOutstandingCallback();
-          rethrow;
-        }
+        var suite = await body();
         if (completer.isCompleted) {
           // If the load test has already been closed, close the suite it
           // generated.

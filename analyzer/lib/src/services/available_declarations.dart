@@ -30,56 +30,6 @@ import 'package:convert/convert.dart';
 import 'package:meta/meta.dart';
 import 'package:yaml/yaml.dart';
 
-const _elementKindClass = "ElementKind.CLASS";
-const _elementKindConstructor = "ElementKind.CONSTRUCTOR";
-const _elementKindConstructorConst = "ElementKind.CONSTRUCTOR+const";
-const _elementKindEnum = "ElementKind.ENUM";
-const _elementKindEnumConstant = "ElementKind.ENUM_CONSTANT";
-const _elementKindEnumConstantConst = "ElementKind.ENUM_CONSTANT+const";
-const _elementKindExtension = "ElementKind.EXTENSION";
-const _elementKindField = "ElementKind.FIELD";
-const _elementKindFieldConst = "ElementKind.FIELD+const";
-const _elementKindFunction = "ElementKind.FUNCTION";
-const _elementKindFunctionTypeAlias = "ElementKind.FUNCTION_TYPE_ALIAS";
-const _elementKindMethod = "ElementKind.METHOD";
-const _elementKindMixin = "ElementKind.MIXIN";
-const _elementKindTopLevelVariable = "ElementKind.TOP_LEVEL_VARIABLE";
-const _elementKindTopLevelVariableConst =
-    "ElementKind.TOP_LEVEL_VARIABLE+const";
-const _elementKindTypeAlias = "ElementKind.TYPE_ALIAS";
-const _hardcodedTags = {
-  _elementKindClass,
-  _elementKindConstructor,
-  _elementKindConstructorConst,
-  _elementKindEnum,
-  _elementKindEnumConstant,
-  _elementKindEnumConstantConst,
-  _elementKindExtension,
-  _elementKindField,
-  _elementKindFieldConst,
-  _elementKindFunction,
-  _elementKindFunctionTypeAlias,
-  _elementKindMethod,
-  _elementKindMixin,
-  _elementKindTopLevelVariable,
-  _elementKindTopLevelVariableConst,
-  _elementKindTypeAlias,
-  _tagBool,
-  _tagDouble,
-  _tagInt,
-  _tagString,
-  _tagList,
-  _tagMap,
-  _tagSet
-};
-const _tagBool = "dart:core::bool";
-const _tagDouble = "dart:core::double";
-const _tagInt = "dart:core::int";
-const _tagList = "dart:core::List";
-const _tagMap = "dart:core::Map";
-const _tagSet = "dart:core::Set";
-const _tagString = "dart:core::String";
-
 /// A top-level public declaration.
 class Declaration {
   final List<Declaration> children;
@@ -133,18 +83,15 @@ class Declaration {
     required this.locationStartColumn,
     required this.locationStartLine,
     required this.name,
-    required String? parameters,
+    required this.parameters,
     required this.parameterNames,
     required this.parameterTypes,
     required this.parent,
     required List<String> relevanceTagsInFile,
     required this.requiredParameterCount,
-    required String? returnType,
+    required this.returnType,
     required this.typeParameters,
-  })  : _relevanceTagsInFile = relevanceTagsInFile,
-        // De-duplicate the string "()".
-        parameters = parameters == "()" ? "()" : parameters,
-        returnType = _dedupReturnType(returnType);
+  }) : _relevanceTagsInFile = relevanceTagsInFile;
 
   Uri? get locationLibraryUri => _locationLibraryUri;
 
@@ -156,19 +103,6 @@ class Declaration {
   @override
   String toString() {
     return '($kind, $name)';
-  }
-
-  static String? _dedupReturnType(String? input) {
-    if (input == null) return input;
-    const knownReturnTypes = {
-      "",
-      "void",
-      "String",
-      "bool",
-      "int",
-      "Future<void>"
-    };
-    return knownReturnTypes.lookup(input) ?? input;
   }
 }
 
@@ -996,20 +930,20 @@ class RelevanceTags {
 
   static List<String>? _forExpression(Expression? expression) {
     if (expression is BooleanLiteral) {
-      return const [_tagBool];
+      return const ['dart:core::bool'];
     } else if (expression is DoubleLiteral) {
-      return const [_tagDouble];
+      return const ['dart:core::double'];
     } else if (expression is IntegerLiteral) {
-      return const [_tagInt];
+      return const ['dart:core::int'];
     } else if (expression is StringLiteral) {
-      return const [_tagString];
+      return const ['dart:core::String'];
     } else if (expression is ListLiteral) {
-      return const [_tagList];
+      return const ['dart:core::List'];
     } else if (expression is SetOrMapLiteral) {
       if (expression.isMap) {
-        return const [_tagMap];
+        return const ['dart:core::Map'];
       } else if (expression.isSet) {
-        return const [_tagSet];
+        return const ['dart:core::Set'];
       }
     }
 
@@ -1034,13 +968,6 @@ class _DeclarationStorage {
     var kind = kindFromIdl(d.kind);
 
     var relevanceTags = d.relevanceTags.toList();
-    for (int i = 0; i < relevanceTags.length; i++) {
-      var tag = relevanceTags[i];
-      var lookedUp = _hardcodedTags.lookup(tag);
-      if (lookedUp != null) {
-        relevanceTags[i] = lookedUp;
-      }
-    }
 
     var children = <Declaration>[];
     var declaration = Declaration(
@@ -1562,8 +1489,8 @@ class _File {
               parameterTypes: _getFormalParameterTypes(parameters),
               parent: parent,
               relevanceTags: [
-                _elementKindConstructor,
-                if (isConst) _elementKindConstructorConst
+                'ElementKind.CONSTRUCTOR',
+                if (isConst) 'ElementKind.CONSTRUCTOR+const'
               ],
               requiredParameterCount:
                   _getFormalParameterRequiredCount(parameters),
@@ -1587,8 +1514,8 @@ class _File {
                 name: field.name,
                 parent: parent,
                 relevanceTags: [
-                  _elementKindField,
-                  if (isConst) _elementKindFieldConst,
+                  'ElementKind.FIELD',
+                  if (isConst) 'ElementKind.FIELD+const',
                   ...?RelevanceTags._forExpression(field.initializer)
                 ],
                 returnType: _getTypeAnnotationString(classMember.fields.type),
@@ -1604,7 +1531,7 @@ class _File {
                 kind: DeclarationKind.GETTER,
                 name: classMember.name,
                 parent: parent,
-                relevanceTags: [_elementKindField],
+                relevanceTags: ['ElementKind.FIELD'],
                 returnType: _getTypeAnnotationString(classMember.returnType),
               );
             } else if (classMember.isSetter && parameters != null) {
@@ -1617,7 +1544,7 @@ class _File {
                 parameterNames: _getFormalParameterNames(parameters),
                 parameterTypes: _getFormalParameterTypes(parameters),
                 parent: parent,
-                relevanceTags: [_elementKindField],
+                relevanceTags: ['ElementKind.FIELD'],
                 requiredParameterCount:
                     _getFormalParameterRequiredCount(parameters),
               );
@@ -1634,7 +1561,7 @@ class _File {
                 parameterNames: _getFormalParameterNames(parameters),
                 parameterTypes: _getFormalParameterTypes(parameters),
                 parent: parent,
-                relevanceTags: [_elementKindMethod],
+                relevanceTags: ['ElementKind.METHOD'],
                 requiredParameterCount:
                     _getFormalParameterRequiredCount(parameters),
                 returnType: _getTypeAnnotationString(classMember.returnType),
@@ -1651,7 +1578,7 @@ class _File {
           isDeprecated: isDeprecated,
           kind: DeclarationKind.CLASS,
           name: node.name,
-          relevanceTags: [_elementKindClass],
+          relevanceTags: ['ElementKind.CLASS'],
         );
         if (classDeclaration == null) continue;
 
@@ -1683,7 +1610,7 @@ class _File {
             parameterNames: [],
             parameterTypes: [],
             parent: classDeclaration,
-            relevanceTagsInFile: [_elementKindConstructor],
+            relevanceTagsInFile: ['ElementKind.CONSTRUCTOR'],
             requiredParameterCount: 0,
             returnType: node.name.lexeme,
             typeParameters: null,
@@ -1694,14 +1621,14 @@ class _File {
           isDeprecated: isDeprecated,
           kind: DeclarationKind.CLASS_TYPE_ALIAS,
           name: node.name,
-          relevanceTags: [_elementKindClass],
+          relevanceTags: ['ElementKind.CLASS'],
         );
       } else if (node is EnumDeclaration) {
         var enumDeclaration = addDeclaration(
           isDeprecated: isDeprecated,
           kind: DeclarationKind.ENUM,
           name: node.name,
-          relevanceTags: [_elementKindEnum],
+          relevanceTags: ['ElementKind.ENUM'],
         );
         if (enumDeclaration == null) continue;
 
@@ -1714,8 +1641,8 @@ class _File {
             name: constant.name,
             parent: enumDeclaration,
             relevanceTags: [
-              _elementKindEnumConstant,
-              _elementKindEnumConstantConst
+              'ElementKind.ENUM_CONSTANT',
+              'ElementKind.ENUM_CONSTANT+const'
             ],
           );
         }
@@ -1726,7 +1653,7 @@ class _File {
             isDeprecated: isDeprecated,
             kind: DeclarationKind.EXTENSION,
             name: name,
-            relevanceTags: [_elementKindExtension],
+            relevanceTags: ['ElementKind.EXTENSION'],
           );
         }
         // TODO(brianwilkerson) Should we be creating declarations for the
@@ -1739,7 +1666,7 @@ class _File {
             isDeprecated: isDeprecated,
             kind: DeclarationKind.GETTER,
             name: node.name,
-            relevanceTags: [_elementKindFunction],
+            relevanceTags: ['ElementKind.FUNCTION'],
             returnType: _getTypeAnnotationString(node.returnType),
           );
         } else if (node.isSetter && parameters != null) {
@@ -1750,7 +1677,7 @@ class _File {
             parameters: parameters.toSource(),
             parameterNames: _getFormalParameterNames(parameters),
             parameterTypes: _getFormalParameterTypes(parameters),
-            relevanceTags: [_elementKindFunction],
+            relevanceTags: ['ElementKind.FUNCTION'],
             requiredParameterCount:
                 _getFormalParameterRequiredCount(parameters),
           );
@@ -1765,7 +1692,7 @@ class _File {
             parameters: parameters.toSource(),
             parameterNames: _getFormalParameterNames(parameters),
             parameterTypes: _getFormalParameterTypes(parameters),
-            relevanceTags: [_elementKindFunction],
+            relevanceTags: ['ElementKind.FUNCTION'],
             requiredParameterCount:
                 _getFormalParameterRequiredCount(parameters),
             returnType: _getTypeAnnotationString(node.returnType),
@@ -1784,7 +1711,7 @@ class _File {
             parameters: parameters.toSource(),
             parameterNames: _getFormalParameterNames(parameters),
             parameterTypes: _getFormalParameterTypes(parameters),
-            relevanceTags: [_elementKindFunctionTypeAlias],
+            relevanceTags: ['ElementKind.FUNCTION_TYPE_ALIAS'],
             requiredParameterCount:
                 _getFormalParameterRequiredCount(parameters),
             returnType: _getTypeAnnotationString(functionType.returnType),
@@ -1795,7 +1722,7 @@ class _File {
             isDeprecated: isDeprecated,
             kind: DeclarationKind.TYPE_ALIAS,
             name: node.name,
-            relevanceTags: [_elementKindTypeAlias],
+            relevanceTags: ['ElementKind.TYPE_ALIAS'],
           );
         }
       } else if (node is FunctionTypeAlias) {
@@ -1807,7 +1734,7 @@ class _File {
           parameters: parameters.toSource(),
           parameterNames: _getFormalParameterNames(parameters),
           parameterTypes: _getFormalParameterTypes(parameters),
-          relevanceTags: [_elementKindFunctionTypeAlias],
+          relevanceTags: ['ElementKind.FUNCTION_TYPE_ALIAS'],
           requiredParameterCount: _getFormalParameterRequiredCount(parameters),
           returnType: _getTypeAnnotationString(node.returnType),
           typeParameters: node.typeParameters?.toSource(),
@@ -1817,7 +1744,7 @@ class _File {
           isDeprecated: isDeprecated,
           kind: DeclarationKind.MIXIN,
           name: node.name,
-          relevanceTags: [_elementKindMixin],
+          relevanceTags: ['ElementKind.MIXIN'],
         );
         if (mixinDeclaration == null) continue;
         addClassMembers(mixinDeclaration, false, node.members);
@@ -1833,8 +1760,8 @@ class _File {
             kind: DeclarationKind.VARIABLE,
             name: variable.name,
             relevanceTags: [
-              _elementKindTopLevelVariable,
-              if (isConst) _elementKindTopLevelVariableConst,
+              'ElementKind.TOP_LEVEL_VARIABLE',
+              if (isConst) 'ElementKind.TOP_LEVEL_VARIABLE+const',
               ...?RelevanceTags._forExpression(variable.initializer)
             ],
             returnType: _getTypeAnnotationString(node.variables.type),

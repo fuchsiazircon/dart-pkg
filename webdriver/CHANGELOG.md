@@ -1,9 +1,3 @@
-## 3.0.2
-
-* Require Dart 2.18
-* "Officially" deprecate `core.dart` and `io.dart` libraries.
-* Remove the dependecy on `package:archive`.
-
 ## 3.0.1
 
 * Return Future with non-nullable generic from `waitFor`. The generic `T` may

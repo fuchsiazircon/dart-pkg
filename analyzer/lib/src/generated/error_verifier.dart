@@ -919,6 +919,7 @@ class ErrorVerifier extends RecursiveAstVisitor<void>
       } else {
         _checkForNewWithUndefinedConstructor(node, constructorName, namedType);
       }
+      _checkForListConstructor(node, type);
     }
     _checkForImplicitDynamicType(namedType);
     super.visitInstanceCreationExpression(node);
@@ -1404,8 +1405,6 @@ class ErrorVerifier extends RecursiveAstVisitor<void>
       _checkMixinsSuperClass(withClause);
       _checkForMixinWithConflictingPrivateMember(withClause, superclass);
       _checkForConflictingGenerics(node);
-      _checkForSealedSupertypeOutsideOfLibrary(
-          node, superclass, withClause, implementsClause);
       if (node is ClassDeclaration) {
         _checkForNoDefaultSuperConstructorImplicit(node);
       }
@@ -3168,6 +3167,18 @@ class ErrorVerifier extends RecursiveAstVisitor<void>
     );
   }
 
+  void _checkForListConstructor(
+      InstanceCreationExpression node, InterfaceType type) {
+    if (!_isNonNullableByDefault) return;
+
+    if (node.constructorName.name == null && type.isDartCoreList) {
+      errorReporter.reportErrorForNode(
+        CompileTimeErrorCode.DEFAULT_LIST_CONSTRUCTOR,
+        node.constructorName,
+      );
+    }
+  }
+
   /// Verify that the elements of the given list [literal] are subtypes of the
   /// list's static type.
   ///
@@ -4193,68 +4204,6 @@ class ErrorVerifier extends RecursiveAstVisitor<void>
         CompileTimeErrorCode.RETURN_IN_GENERATIVE_CONSTRUCTOR, body);
   }
 
-  /// Check that if a direct supertype of a node is sealed, then it must be in
-  /// the same library.
-  ///
-  /// See [CompileTimeErrorCode.SEALED_CLASS_SUBTYPE_OUTSIDE_OF_LIBRARY],
-  /// [CompileTimeErrorCode.SEALED_MIXIN_SUBTYPE_OUTSIDE_OF_LIBRARY].
-  void _checkForSealedSupertypeOutsideOfLibrary(
-      NamedCompilationUnitMember node,
-      NamedType? superclass,
-      WithClause? withClause,
-      ImplementsClause? implementsClause) {
-    void reportSealedClassOrMixinSubtypeOutsideOfLibraryError(
-        ClassOrMixinElementImpl superclass) {
-      if (superclass.isSealed && superclass.library != _currentLibrary) {
-        if (superclass is MixinElementImpl) {
-          errorReporter.reportErrorForNode(
-              CompileTimeErrorCode.SEALED_MIXIN_SUBTYPE_OUTSIDE_OF_LIBRARY,
-              node,
-              [superclass.name]);
-        } else {
-          errorReporter.reportErrorForNode(
-              CompileTimeErrorCode.SEALED_CLASS_SUBTYPE_OUTSIDE_OF_LIBRARY,
-              node,
-              [superclass.name]);
-        }
-      }
-    }
-
-    if (superclass != null) {
-      final superclassType = superclass.type;
-      if (superclassType is InterfaceType) {
-        final superclassElement = superclassType.element;
-        if (superclassElement is ClassElementImpl) {
-          reportSealedClassOrMixinSubtypeOutsideOfLibraryError(
-              superclassElement);
-        }
-      }
-    }
-    if (withClause != null) {
-      for (NamedType withMixin in withClause.mixinTypes) {
-        final withType = withMixin.type;
-        if (withType is InterfaceType) {
-          final withElement = withType.element;
-          if (withElement is ClassOrMixinElementImpl) {
-            reportSealedClassOrMixinSubtypeOutsideOfLibraryError(withElement);
-          }
-        }
-      }
-    }
-    if (implementsClause != null) {
-      for (NamedType interface in implementsClause.interfaces) {
-        final interfaceType = interface.type;
-        if (interfaceType is InterfaceType) {
-          final interfaceElement = interfaceType.element;
-          if (interfaceElement is ClassElementImpl) {
-            reportSealedClassOrMixinSubtypeOutsideOfLibraryError(
-                interfaceElement);
-          }
-        }
-      }
-    }
-  }
-
   /// Verify that the elements in the given set [literal] are subtypes of the
   /// set's static type.
   ///
@@ -5031,8 +4980,6 @@ class ErrorVerifier extends RecursiveAstVisitor<void>
         CompileTimeErrorCode.IMPLEMENTS_REPEATED,
       );
       _checkForConflictingGenerics(node);
-      _checkForSealedSupertypeOutsideOfLibrary(
-          node, null, null, implementsClause);
     }
   }
 

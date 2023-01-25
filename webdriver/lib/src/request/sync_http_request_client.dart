@@ -8,8 +8,9 @@ import '../common/request_client.dart';
 /// Sync request client using sync_http package.
 class SyncHttpRequestClient extends SyncRequestClient {
   final Map<String, String> _headers;
-  SyncHttpRequestClient(super.prefix, {Map<String, String> headers = const {}})
-      : _headers = headers;
+  SyncHttpRequestClient(Uri prefix, {Map<String, String> headers = const {}})
+      : _headers = headers,
+        super(prefix);
 
   @override
   WebDriverResponse sendRaw(WebDriverRequest request) {

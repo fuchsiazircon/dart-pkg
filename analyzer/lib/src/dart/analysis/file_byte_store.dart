@@ -284,7 +284,7 @@ class FileByteStoreValidator {
 
 class FuturePool {
   int _available;
-  List<Future Function()> waiting = [];
+  List waiting = [];
 
   FuturePool(this._available);
 

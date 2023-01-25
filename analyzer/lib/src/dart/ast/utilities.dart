@@ -152,12 +152,6 @@ class AstComparator implements AstVisitor<bool> {
   }
 
   @override
-  bool visitAssignedVariablePattern(AssignedVariablePattern node) {
-    var other = _other as DeclaredVariablePattern;
-    return isEqualTokens(node.name, other.name);
-  }
-
-  @override
   bool visitAssignmentExpression(AssignmentExpression node) {
     AssignmentExpression other = _other as AssignmentExpression;
     return isEqualNodes(node.leftHandSide, other.leftHandSide) &&
@@ -422,14 +416,6 @@ class AstComparator implements AstVisitor<bool> {
             node.documentationComment, other.documentationComment) &&
         _isEqualNodeLists(node.metadata, other.metadata) &&
         isEqualTokens(node.keyword, other.keyword) &&
-        isEqualNodes(node.type, other.type) &&
-        isEqualTokens(node.name, other.name);
-  }
-
-  @override
-  bool visitDeclaredVariablePattern(DeclaredVariablePattern node) {
-    var other = _other as DeclaredVariablePattern;
-    return isEqualTokens(node.keyword, other.keyword) &&
         isEqualNodes(node.type, other.type) &&
         isEqualTokens(node.name, other.name);
   }
@@ -1532,6 +1518,13 @@ class AstComparator implements AstVisitor<bool> {
   }
 
   @override
+  bool visitVariablePattern(VariablePattern node) {
+    var other = _other as VariablePattern;
+    return isEqualNodes(node.type, other.type) &&
+        isEqualTokens(node.name, other.name);
+  }
+
+  @override
   bool visitWhenClause(WhenClause node) {
     var other = _other as WhenClause;
     return isEqualTokens(node.whenKeyword, other.whenKeyword) &&
@@ -1602,6 +1595,30 @@ class AstComparator implements AstVisitor<bool> {
   static bool equalNodes(AstNode first, AstNode second) {
     AstComparator comparator = AstComparator();
     return comparator.isEqualNodes(first, second);
+  }
+}
+
+/// A recursive AST visitor that is used to run over [Expression]s to determine
+/// whether the expression is composed by at least one deferred
+/// [PrefixedIdentifier].
+///
+/// See [PrefixedIdentifier.isDeferred].
+class DeferredLibraryReferenceDetector extends RecursiveAstVisitor<void> {
+  /// A flag indicating whether an identifier from a deferred library has been
+  /// found.
+  bool _result = false;
+
+  /// Return `true` if the visitor found a [PrefixedIdentifier] that returned
+  /// `true` to the [PrefixedIdentifier.isDeferred] query.
+  bool get result => _result;
+
+  @override
+  void visitPrefixedIdentifier(PrefixedIdentifier node) {
+    if (!_result) {
+      if (node.isDeferred) {
+        _result = true;
+      }
+    }
   }
 }
 
@@ -3014,15 +3031,6 @@ class NodeReplacer extends ThrowingAstVisitor<bool> {
       return true;
     }
     return visitAnnotatedNode(node);
-  }
-
-  @override
-  bool visitPatternAssignment(covariant PatternAssignmentImpl node) {
-    if (identical(node.expression, _oldNode)) {
-      node.expression = _newNode as ExpressionImpl;
-      return true;
-    }
-    return visitNode(node);
   }
 
   @override

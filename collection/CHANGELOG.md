@@ -1,3 +1,8 @@
+## 1.17.1
+
+* Require Dart 2.18
+* Improve docs for `splitAfter` and `splitBefore`.
+
 ## 1.17.0
 
 * Add `Iterable.elementAtOrNull` and `List.elementAtOrNull` extension methods.

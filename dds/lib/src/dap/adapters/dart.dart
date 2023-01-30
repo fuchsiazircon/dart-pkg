@@ -1521,7 +1521,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
             : frames.length;
 
         // Find the first async marker, because some functionality only works
-        // up until the first async bounday (e.g. rewind) since we're showing
+        // up until the first async boundary (e.g. rewind) since we're showing
         // the user async frames which are out-of-sync with the real frames
         // past that point.
         final firstAsyncMarkerIndex = frames.indexWhere(
@@ -1768,7 +1768,7 @@ abstract class DartDebugAdapter<TL extends LaunchRequestArguments,
     return uri;
   }
 
-  /// Fixes up an Observatory [uri] to a WebSocket URI with a trailing /ws
+  /// Fixes up a VM Service [uri] to a WebSocket URI with a trailing /ws
   /// for connecting when not using DDS.
   ///
   /// DDS does its own cleaning up of the URI.

@@ -26,7 +26,7 @@ export 'snapshot_graph.dart'
         HeapSnapshotObjectNoData,
         HeapSnapshotObjectNullData;
 
-const String vmServiceVersion = '3.61.0';
+const String vmServiceVersion = '4.1.0';
 
 /// @optional
 const String optional = 'optional';
@@ -601,8 +601,7 @@ abstract class VmServiceInterface {
       String isolateId, String targetId, int limit);
 
   /// The `getInstances` RPC is used to retrieve a set of instances which are of
-  /// a specific class. This does not include instances of subclasses of the
-  /// given class.
+  /// a specific class.
   ///
   /// The order of the instances is undefined (i.e., not related to allocation
   /// order) and unstable (i.e., multiple invocations of this method against the
@@ -617,6 +616,13 @@ abstract class VmServiceInterface {
   ///
   /// `limit` is the maximum number of instances to be returned.
   ///
+  /// If `includeSubclasses` is true, instances of subclasses of the specified
+  /// class will be included in the set.
+  ///
+  /// If `includeImplementers` is true, instances of implementers of the
+  /// specified class will be included in the set. Note that subclasses of a
+  /// class are also considered implementers of that class.
+  ///
   /// If `isolateId` refers to an isolate which has exited, then the `Collected`
   /// [Sentinel] is returned.
   ///
@@ -625,7 +631,12 @@ abstract class VmServiceInterface {
   /// This method will throw a [SentinelException] in the case a [Sentinel] is
   /// returned.
   Future<InstanceSet> getInstances(
-      String isolateId, String objectId, int limit);
+    String isolateId,
+    String objectId,
+    int limit, {
+    bool? includeSubclasses,
+    bool? includeImplementers,
+  });
 
   /// The `getIsolate` RPC is used to lookup an `Isolate` object by its `id`.
   ///
@@ -709,7 +720,7 @@ abstract class VmServiceInterface {
   /// collected, then an [Obj] will be returned.
   ///
   /// The `offset` and `count` parameters are used to request subranges of
-  /// Instance objects with the kinds: String, List, Map, Uint8ClampedList,
+  /// Instance objects with the kinds: String, List, Map, Set, Uint8ClampedList,
   /// Uint8List, Uint16List, Uint32List, Uint64List, Int8List, Int16List,
   /// Int32List, Int64List, Flooat32List, Float64List, Inst32x3List,
   /// Float32x4List, and Float64x2List. These parameters are otherwise ignored.
@@ -937,10 +948,10 @@ abstract class VmServiceInterface {
   /// their resolved (or absolute) paths. For example, URIs passed to this RPC
   /// are mapped in the following ways:
   ///
-  /// - `dart:io` -&gt; `org-dartlang-sdk:///sdk/lib/io/io.dart`
-  /// - `package:test/test.dart` -&gt;
+  /// - `dart:io` -> `org-dartlang-sdk:///sdk/lib/io/io.dart`
+  /// - `package:test/test.dart` ->
   /// `file:///$PACKAGE_INSTALLATION_DIR/lib/test.dart`
-  /// - `file:///foo/bar/bazz.dart` -&gt; `file:///foo/bar/bazz.dart`
+  /// - `file:///foo/bar/bazz.dart` -> `file:///foo/bar/bazz.dart`
   ///
   /// If a URI is not known, the corresponding entry in the [UriList] response
   /// will be `null`.
@@ -956,10 +967,10 @@ abstract class VmServiceInterface {
   /// unresolved paths. For example, URIs passed to this RPC are mapped in the
   /// following ways:
   ///
-  /// - `org-dartlang-sdk:///sdk/lib/io/io.dart` -&gt; `dart:io`
-  /// - `file:///$PACKAGE_INSTALLATION_DIR/lib/test.dart` -&gt;
+  /// - `org-dartlang-sdk:///sdk/lib/io/io.dart` -> `dart:io`
+  /// - `file:///$PACKAGE_INSTALLATION_DIR/lib/test.dart` ->
   /// `package:test/test.dart`
-  /// - `file:///foo/bar/bazz.dart` -&gt; `file:///foo/bar/bazz.dart`
+  /// - `file:///foo/bar/bazz.dart` -> `file:///foo/bar/bazz.dart`
   ///
   /// If a URI is not known, the corresponding entry in the [UriList] response
   /// will be `null`.
@@ -1100,9 +1111,6 @@ abstract class VmServiceInterface {
   ///
   /// The `shouldPauseOnExit` parameter specify whether the target isolate
   /// should pause on exit.
-  ///
-  /// The `setExceptionPauseMode` RPC is used to control if an isolate pauses
-  /// when an exception is thrown.
   ///
   /// mode | meaning
   /// ---- | -------
@@ -1452,6 +1460,8 @@ class VmServerConnection {
             params!['isolateId'],
             params['objectId'],
             params['limit'],
+            includeSubclasses: params['includeSubclasses'],
+            includeImplementers: params['includeImplementers'],
           );
           break;
         case 'getIsolate':
@@ -1977,9 +1987,20 @@ class VmService implements VmServiceInterface {
 
   @override
   Future<InstanceSet> getInstances(
-          String isolateId, String objectId, int limit) =>
-      _call('getInstances',
-          {'isolateId': isolateId, 'objectId': objectId, 'limit': limit});
+    String isolateId,
+    String objectId,
+    int limit, {
+    bool? includeSubclasses,
+    bool? includeImplementers,
+  }) =>
+      _call('getInstances', {
+        'isolateId': isolateId,
+        'objectId': objectId,
+        'limit': limit,
+        if (includeSubclasses != null) 'includeSubclasses': includeSubclasses,
+        if (includeImplementers != null)
+          'includeImplementers': includeImplementers,
+      });
 
   @override
   Future<Isolate> getIsolate(String isolateId) =>
@@ -2691,6 +2712,10 @@ class InstanceKind {
   /// be PlainInstance.
   static const String kMap = 'Map';
 
+  /// An instance of the built-in VM Set implementation. User-defined Sets will
+  /// be PlainInstance.
+  static const String kSet = 'Set';
+
   /// Vector instance kinds.
   static const String kFloat32x4 = 'Float32x4';
   static const String kFloat64x2 = 'Float64x2';
@@ -2713,6 +2738,9 @@ class InstanceKind {
   static const String kFloat32x4List = 'Float32x4List';
   static const String kFloat64x2List = 'Float64x2List';
 
+  /// An instance of the Dart class Record.
+  static const String kRecord = 'Record';
+
   /// An instance of the Dart class StackTrace.
   static const String kStackTrace = 'StackTrace';
 
@@ -2729,6 +2757,9 @@ class InstanceKind {
   /// An instance of the Dart class WeakProperty.
   static const String kWeakProperty = 'WeakProperty';
 
+  /// An instance of the Dart class WeakReference.
+  static const String kWeakReference = 'WeakReference';
+
   /// An instance of the Dart class Type.
   static const String kType = 'Type';
 
@@ -2740,6 +2771,9 @@ class InstanceKind {
 
   /// An instance of the Dart class FunctionType.
   static const String kFunctionType = 'FunctionType';
+
+  /// An instance of the Dart class RecordType.
+  static const String kRecordType = 'RecordType';
 
   /// An instance of the Dart class BoundedType.
   static const String kBoundedType = 'BoundedType';
@@ -2900,18 +2934,29 @@ class BoundField {
   static BoundField? parse(Map<String, dynamic>? json) =>
       json == null ? null : BoundField._fromJson(json);
 
+  /// Provided for fields of instances that are NOT of the following instance
+  /// kinds:
+  ///  - Record
+  ///
+  /// Note: this property is deprecated and will be replaced by `name`.
   FieldRef? decl;
+
+  /// [name] can be one of [String] or [int].
+  dynamic name;
 
   /// [value] can be one of [InstanceRef] or [Sentinel].
   dynamic value;
 
   BoundField({
     this.decl,
+    this.name,
     this.value,
   });
 
   BoundField._fromJson(Map<String, dynamic> json) {
     decl = createServiceObject(json['decl'], const ['FieldRef']) as FieldRef?;
+    name =
+        createServiceObject(json['name'], const ['String', 'int']) as dynamic;
     value =
         createServiceObject(json['value'], const ['InstanceRef', 'Sentinel'])
             as dynamic;
@@ -2921,12 +2966,14 @@ class BoundField {
     final json = <String, dynamic>{};
     json.addAll({
       'decl': decl?.toJson(),
+      'name': name?.toJson(),
       'value': value?.toJson(),
     });
     return json;
   }
 
-  String toString() => '[BoundField decl: ${decl}, value: ${value}]';
+  String toString() =>
+      '[BoundField decl: ${decl}, name: ${name}, value: ${value}]';
 }
 
 /// A `BoundVariable` represents a local variable bound to a particular value in
@@ -2983,11 +3030,11 @@ class BoundVariable extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'value': value?.toJson(),
-      'declarationTokenPos': declarationTokenPos,
-      'scopeStartTokenPos': scopeStartTokenPos,
-      'scopeEndTokenPos': scopeEndTokenPos,
+      'declarationTokenPos': declarationTokenPos ?? -1,
+      'scopeStartTokenPos': scopeStartTokenPos ?? -1,
+      'scopeEndTokenPos': scopeEndTokenPos ?? -1,
     });
     return json;
   }
@@ -3055,9 +3102,9 @@ class Breakpoint extends Obj {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'breakpointNumber': breakpointNumber,
-      'enabled': enabled,
-      'resolved': resolved,
+      'breakpointNumber': breakpointNumber ?? -1,
+      'enabled': enabled ?? false,
+      'resolved': resolved ?? false,
       'location': location?.toJson(),
     });
     _setIfNotNull(
@@ -3126,7 +3173,7 @@ class ClassRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'library': library?.toJson(),
     });
     _setIfNotNull(json, 'location', location?.toJson());
@@ -3272,11 +3319,11 @@ class Class extends Obj implements ClassRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'library': library?.toJson(),
-      'abstract': isAbstract,
-      'const': isConst,
-      'traceAllocations': traceAllocations,
+      'abstract': isAbstract ?? false,
+      'const': isConst ?? false,
+      'traceAllocations': traceAllocations ?? false,
       'interfaces': interfaces?.map((f) => f.toJson()).toList(),
       'fields': fields?.map((f) => f.toJson()).toList(),
       'functions': functions?.map((f) => f.toJson()).toList(),
@@ -3346,10 +3393,10 @@ class ClassHeapStats extends Response {
     json['type'] = type;
     json.addAll({
       'class': classRef?.toJson(),
-      'accumulatedSize': accumulatedSize,
-      'bytesCurrent': bytesCurrent,
-      'instancesAccumulated': instancesAccumulated,
-      'instancesCurrent': instancesCurrent,
+      'accumulatedSize': accumulatedSize ?? -1,
+      'bytesCurrent': bytesCurrent ?? -1,
+      'instancesAccumulated': instancesAccumulated ?? -1,
+      'instancesCurrent': instancesCurrent ?? -1,
     });
     return json;
   }
@@ -3423,8 +3470,8 @@ class CodeRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
-      'kind': kind,
+      'name': name ?? '',
+      'kind': kind ?? '',
     });
     return json;
   }
@@ -3468,8 +3515,8 @@ class Code extends Obj implements CodeRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
-      'kind': kind,
+      'name': name ?? '',
+      'kind': kind ?? '',
     });
     return json;
   }
@@ -3507,7 +3554,7 @@ class ContextRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'length': length,
+      'length': length ?? -1,
     });
     return json;
   }
@@ -3562,7 +3609,7 @@ class Context extends Obj implements ContextRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'length': length,
+      'length': length ?? -1,
       'variables': variables?.map((f) => f.toJson()).toList(),
     });
     _setIfNotNull(json, 'parent', parent?.toJson());
@@ -3619,13 +3666,6 @@ class CpuSamples extends Response {
   /// The number of samples returned.
   int? sampleCount;
 
-  /// The timespan the set of returned samples covers, in microseconds
-  /// (deprecated).
-  ///
-  /// Note: this property is deprecated and will always return -1. Use
-  /// `timeExtentMicros` instead.
-  int? timeSpan;
-
   /// The start of the period of time in which the returned samples were
   /// collected.
   int? timeOriginMicros;
@@ -3649,7 +3689,6 @@ class CpuSamples extends Response {
     this.samplePeriod,
     this.maxStackDepth,
     this.sampleCount,
-    this.timeSpan,
     this.timeOriginMicros,
     this.timeExtentMicros,
     this.pid,
@@ -3661,7 +3700,6 @@ class CpuSamples extends Response {
     samplePeriod = json['samplePeriod'] ?? -1;
     maxStackDepth = json['maxStackDepth'] ?? -1;
     sampleCount = json['sampleCount'] ?? -1;
-    timeSpan = json['timeSpan'] ?? -1;
     timeOriginMicros = json['timeOriginMicros'] ?? -1;
     timeExtentMicros = json['timeExtentMicros'] ?? -1;
     pid = json['pid'] ?? -1;
@@ -3682,20 +3720,21 @@ class CpuSamples extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'samplePeriod': samplePeriod,
-      'maxStackDepth': maxStackDepth,
-      'sampleCount': sampleCount,
-      'timeSpan': timeSpan,
-      'timeOriginMicros': timeOriginMicros,
-      'timeExtentMicros': timeExtentMicros,
-      'pid': pid,
+      'samplePeriod': samplePeriod ?? -1,
+      'maxStackDepth': maxStackDepth ?? -1,
+      'sampleCount': sampleCount ?? -1,
+      'timeOriginMicros': timeOriginMicros ?? -1,
+      'timeExtentMicros': timeExtentMicros ?? -1,
+      'pid': pid ?? -1,
       'functions': functions?.map((f) => f.toJson()).toList(),
       'samples': samples?.map((f) => f.toJson()).toList(),
     });
     return json;
   }
 
-  String toString() => '[CpuSamples]';
+  String toString() => '[CpuSamples ' //
+      'samplePeriod: ${samplePeriod}, maxStackDepth: ${maxStackDepth}, ' //
+      'sampleCount: ${sampleCount}, timeOriginMicros: ${timeOriginMicros}, timeExtentMicros: ${timeExtentMicros}, pid: ${pid}, functions: ${functions}, samples: ${samples}]';
 }
 
 class CpuSamplesEvent {
@@ -3710,13 +3749,6 @@ class CpuSamplesEvent {
 
   /// The number of samples returned.
   int? sampleCount;
-
-  /// The timespan the set of returned samples covers, in microseconds
-  /// (deprecated).
-  ///
-  /// Note: this property is deprecated and will always return -1. Use
-  /// `timeExtentMicros` instead.
-  int? timeSpan;
 
   /// The start of the period of time in which the returned samples were
   /// collected.
@@ -3741,7 +3773,6 @@ class CpuSamplesEvent {
     this.samplePeriod,
     this.maxStackDepth,
     this.sampleCount,
-    this.timeSpan,
     this.timeOriginMicros,
     this.timeExtentMicros,
     this.pid,
@@ -3753,7 +3784,6 @@ class CpuSamplesEvent {
     samplePeriod = json['samplePeriod'] ?? -1;
     maxStackDepth = json['maxStackDepth'] ?? -1;
     sampleCount = json['sampleCount'] ?? -1;
-    timeSpan = json['timeSpan'] ?? -1;
     timeOriginMicros = json['timeOriginMicros'] ?? -1;
     timeExtentMicros = json['timeExtentMicros'] ?? -1;
     pid = json['pid'] ?? -1;
@@ -3768,20 +3798,21 @@ class CpuSamplesEvent {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'samplePeriod': samplePeriod,
-      'maxStackDepth': maxStackDepth,
-      'sampleCount': sampleCount,
-      'timeSpan': timeSpan,
-      'timeOriginMicros': timeOriginMicros,
-      'timeExtentMicros': timeExtentMicros,
-      'pid': pid,
+      'samplePeriod': samplePeriod ?? -1,
+      'maxStackDepth': maxStackDepth ?? -1,
+      'sampleCount': sampleCount ?? -1,
+      'timeOriginMicros': timeOriginMicros ?? -1,
+      'timeExtentMicros': timeExtentMicros ?? -1,
+      'pid': pid ?? -1,
       'functions': functions?.map((f) => f.toJson()).toList(),
       'samples': samples?.map((f) => f.toJson()).toList(),
     });
     return json;
   }
 
-  String toString() => '[CpuSamplesEvent]';
+  String toString() => '[CpuSamplesEvent ' //
+      'samplePeriod: ${samplePeriod}, maxStackDepth: ${maxStackDepth}, ' //
+      'sampleCount: ${sampleCount}, timeOriginMicros: ${timeOriginMicros}, timeExtentMicros: ${timeExtentMicros}, pid: ${pid}, functions: ${functions}, samples: ${samples}]';
 }
 
 /// See [getCpuSamples] and [CpuSamples].
@@ -3857,8 +3888,8 @@ class CpuSample {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'tid': tid,
-      'timestamp': timestamp,
+      'tid': tid ?? -1,
+      'timestamp': timestamp ?? -1,
       'stack': stack?.map((f) => f).toList(),
     });
     _setIfNotNull(json, 'vmTag', vmTag);
@@ -3905,8 +3936,8 @@ class ErrorRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'kind': kind,
-      'message': message,
+      'kind': kind ?? '',
+      'message': message ?? '',
     });
     return json;
   }
@@ -3968,8 +3999,8 @@ class Error extends Obj implements ErrorRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'kind': kind,
-      'message': message,
+      'kind': kind ?? '',
+      'message': message ?? '',
     });
     _setIfNotNull(json, 'exception', exception?.toJson());
     _setIfNotNull(json, 'stacktrace', stacktrace?.toJson());
@@ -4281,8 +4312,8 @@ class Event extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'kind': kind,
-      'timestamp': timestamp,
+      'kind': kind ?? '',
+      'timestamp': timestamp ?? -1,
     });
     _setIfNotNull(json, 'isolate', isolate?.toJson());
     _setIfNotNull(json, 'vm', vm?.toJson());
@@ -4390,12 +4421,12 @@ class FieldRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'owner': owner?.toJson(),
       'declaredType': declaredType?.toJson(),
-      'const': isConst,
-      'final': isFinal,
-      'static': isStatic,
+      'const': isConst ?? false,
+      'final': isFinal ?? false,
+      'static': isStatic ?? false,
     });
     _setIfNotNull(json, 'location', location?.toJson());
     return json;
@@ -4490,12 +4521,12 @@ class Field extends Obj implements FieldRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'owner': owner?.toJson(),
       'declaredType': declaredType?.toJson(),
-      'const': isConst,
-      'final': isFinal,
-      'static': isStatic,
+      'const': isConst ?? false,
+      'final': isFinal ?? false,
+      'static': isStatic ?? false,
     });
     _setIfNotNull(json, 'location', location?.toJson());
     _setIfNotNull(json, 'staticValue', staticValue?.toJson());
@@ -4548,9 +4579,9 @@ class Flag {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'name': name,
-      'comment': comment,
-      'modified': modified,
+      'name': name ?? '',
+      'comment': comment ?? '',
+      'modified': modified ?? false,
     });
     _setIfNotNull(json, 'valueAsString', valueAsString);
     return json;
@@ -4646,7 +4677,7 @@ class Frame extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'index': index,
+      'index': index ?? -1,
     });
     _setIfNotNull(json, 'function', function?.toJson());
     _setIfNotNull(json, 'code', code?.toJson());
@@ -4729,12 +4760,12 @@ class FuncRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'owner': owner?.toJson(),
-      'static': isStatic,
-      'const': isConst,
-      'implicit': implicit,
-      'abstract': isAbstract,
+      'static': isStatic ?? false,
+      'const': isConst ?? false,
+      'implicit': implicit ?? false,
+      'abstract': isAbstract ?? false,
     });
     _setIfNotNull(json, 'location', location?.toJson());
     return json;
@@ -4831,12 +4862,12 @@ class Func extends Obj implements FuncRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'owner': owner?.toJson(),
-      'static': isStatic,
-      'const': isConst,
-      'implicit': implicit,
-      'abstract': isAbstract,
+      'static': isStatic ?? false,
+      'const': isConst ?? false,
+      'implicit': implicit ?? false,
+      'abstract': isAbstract ?? false,
       'signature': signature?.toJson(),
     });
     _setIfNotNull(json, 'location', location?.toJson());
@@ -4898,6 +4929,7 @@ class InstanceRef extends ObjRef {
   ///  - String
   ///  - List
   ///  - Map
+  ///  - Set
   ///  - Uint8ClampedList
   ///  - Uint8List
   ///  - Uint16List
@@ -5074,8 +5106,8 @@ class InstanceRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'kind': kind,
-      'identityHashCode': identityHashCode,
+      'kind': kind ?? '',
+      'identityHashCode': identityHashCode ?? -1,
       'class': classRef?.toJson(),
     });
     _setIfNotNull(json, 'valueAsString', valueAsString);
@@ -5149,6 +5181,7 @@ class Instance extends Obj implements InstanceRef {
   ///  - String
   ///  - List
   ///  - Map
+  ///  - Set
   ///  - Uint8ClampedList
   ///  - Uint8List
   ///  - Uint16List
@@ -5173,6 +5206,7 @@ class Instance extends Obj implements InstanceRef {
   ///  - String
   ///  - List
   ///  - Map
+  ///  - Set
   ///  - Uint8ClampedList
   ///  - Uint8List
   ///  - Uint16List
@@ -5197,6 +5231,7 @@ class Instance extends Obj implements InstanceRef {
   ///  - String
   ///  - List
   ///  - Map
+  ///  - Set
   ///  - Uint8ClampedList
   ///  - Uint8List
   ///  - Uint16List
@@ -5260,10 +5295,11 @@ class Instance extends Obj implements InstanceRef {
   @optional
   List<BoundField>? fields;
 
-  /// The elements of a List instance.
+  /// The elements of a List or Set instance.
   ///
   /// Provided for instance kinds:
   ///  - List
+  ///  - Set
   @optional
   List<dynamic>? elements;
 
@@ -5301,7 +5337,7 @@ class Instance extends Obj implements InstanceRef {
   /// Provided for instance kinds:
   ///  - MirrorReference
   @optional
-  InstanceRef? mirrorReferent;
+  ObjRef? mirrorReferent;
 
   /// The pattern of a RegExp instance.
   ///
@@ -5343,14 +5379,21 @@ class Instance extends Obj implements InstanceRef {
   /// Provided for instance kinds:
   ///  - WeakProperty
   @optional
-  InstanceRef? propertyKey;
+  ObjRef? propertyKey;
 
   /// The key for a WeakProperty instance.
   ///
   /// Provided for instance kinds:
   ///  - WeakProperty
   @optional
-  InstanceRef? propertyValue;
+  ObjRef? propertyValue;
+
+  /// The target for a WeakReference instance.
+  ///
+  /// Provided for instance kinds:
+  ///  - WeakReference
+  @optional
+  ObjRef? target;
 
   /// The type arguments for this type.
   ///
@@ -5438,6 +5481,7 @@ class Instance extends Obj implements InstanceRef {
     this.isMultiLine,
     this.propertyKey,
     this.propertyValue,
+    this.target,
     this.typeArguments,
     this.parameterIndex,
     this.targetType,
@@ -5492,8 +5536,8 @@ class Instance extends Obj implements InstanceRef {
             _createSpecificObject(json['associations'], MapAssociation.parse));
     bytes = json['bytes'];
     mirrorReferent =
-        createServiceObject(json['mirrorReferent'], const ['InstanceRef'])
-            as InstanceRef?;
+        createServiceObject(json['mirrorReferent'], const ['ObjRef'])
+            as ObjRef?;
     pattern = createServiceObject(json['pattern'], const ['InstanceRef'])
         as InstanceRef?;
     closureFunction =
@@ -5505,11 +5549,10 @@ class Instance extends Obj implements InstanceRef {
     isCaseSensitive = json['isCaseSensitive'];
     isMultiLine = json['isMultiLine'];
     propertyKey =
-        createServiceObject(json['propertyKey'], const ['InstanceRef'])
-            as InstanceRef?;
+        createServiceObject(json['propertyKey'], const ['ObjRef']) as ObjRef?;
     propertyValue =
-        createServiceObject(json['propertyValue'], const ['InstanceRef'])
-            as InstanceRef?;
+        createServiceObject(json['propertyValue'], const ['ObjRef']) as ObjRef?;
+    target = createServiceObject(json['target'], const ['ObjRef']) as ObjRef?;
     typeArguments =
         createServiceObject(json['typeArguments'], const ['TypeArgumentsRef'])
             as TypeArgumentsRef?;
@@ -5533,8 +5576,8 @@ class Instance extends Obj implements InstanceRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'kind': kind,
-      'identityHashCode': identityHashCode,
+      'kind': kind ?? '',
+      'identityHashCode': identityHashCode ?? -1,
       'class': classRef?.toJson(),
     });
     _setIfNotNull(json, 'valueAsString', valueAsString);
@@ -5563,6 +5606,7 @@ class Instance extends Obj implements InstanceRef {
     _setIfNotNull(json, 'isMultiLine', isMultiLine);
     _setIfNotNull(json, 'propertyKey', propertyKey?.toJson());
     _setIfNotNull(json, 'propertyValue', propertyValue?.toJson());
+    _setIfNotNull(json, 'target', target?.toJson());
     _setIfNotNull(json, 'typeArguments', typeArguments?.toJson());
     _setIfNotNull(json, 'parameterIndex', parameterIndex);
     _setIfNotNull(json, 'targetType', targetType?.toJson());
@@ -5627,11 +5671,11 @@ class IsolateRef extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'id': id,
-      'number': number,
-      'name': name,
-      'isSystemIsolate': isSystemIsolate,
-      'isolateGroupId': isolateGroupId,
+      'id': id ?? '',
+      'number': number ?? '',
+      'name': name ?? '',
+      'isSystemIsolate': isSystemIsolate ?? false,
+      'isolateGroupId': isolateGroupId ?? '',
     });
     return json;
   }
@@ -5774,20 +5818,20 @@ class Isolate extends Response implements IsolateRef {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'id': id,
-      'number': number,
-      'name': name,
-      'isSystemIsolate': isSystemIsolate,
-      'isolateGroupId': isolateGroupId,
+      'id': id ?? '',
+      'number': number ?? '',
+      'name': name ?? '',
+      'isSystemIsolate': isSystemIsolate ?? false,
+      'isolateGroupId': isolateGroupId ?? '',
       'isolateFlags': isolateFlags?.map((f) => f.toJson()).toList(),
-      'startTime': startTime,
-      'runnable': runnable,
-      'livePorts': livePorts,
-      'pauseOnExit': pauseOnExit,
+      'startTime': startTime ?? -1,
+      'runnable': runnable ?? false,
+      'livePorts': livePorts ?? -1,
+      'pauseOnExit': pauseOnExit ?? false,
       'pauseEvent': pauseEvent?.toJson(),
       'libraries': libraries?.map((f) => f.toJson()).toList(),
       'breakpoints': breakpoints?.map((f) => f.toJson()).toList(),
-      'exceptionPauseMode': exceptionPauseMode,
+      'exceptionPauseMode': exceptionPauseMode ?? '',
     });
     _setIfNotNull(json, 'rootLib', rootLib?.toJson());
     _setIfNotNull(json, 'error', error?.toJson());
@@ -5826,8 +5870,8 @@ class IsolateFlag {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'name': name,
-      'valueAsString': valueAsString,
+      'name': name ?? '',
+      'valueAsString': valueAsString ?? '',
     });
     return json;
   }
@@ -5877,10 +5921,10 @@ class IsolateGroupRef extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'id': id,
-      'number': number,
-      'name': name,
-      'isSystemIsolateGroup': isSystemIsolateGroup,
+      'id': id ?? '',
+      'number': number ?? '',
+      'name': name ?? '',
+      'isSystemIsolateGroup': isSystemIsolateGroup ?? false,
     });
     return json;
   }
@@ -5941,10 +5985,10 @@ class IsolateGroup extends Response implements IsolateGroupRef {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'id': id,
-      'number': number,
-      'name': name,
-      'isSystemIsolateGroup': isSystemIsolateGroup,
+      'id': id ?? '',
+      'number': number ?? '',
+      'name': name ?? '',
+      'isSystemIsolateGroup': isSystemIsolateGroup ?? false,
       'isolates': isolates?.map((f) => f.toJson()).toList(),
     });
     return json;
@@ -6003,15 +6047,24 @@ class InboundReference {
   /// The object holding the inbound reference.
   ObjRef? source;
 
-  /// If source is a List, parentListIndex is the index of the inbound
-  /// reference.
+  /// If source is a List, parentListIndex is the index of the inbound reference
+  /// (deprecated).
+  ///
+  /// Note: this property is deprecated and will be replaced by `parentField`.
   @optional
   int? parentListIndex;
 
-  /// If source is a field of an object, parentField is the field containing the
-  /// inbound reference.
+  /// If `source` is a `List`, `parentField` is the index of the inbound
+  /// reference. If `source` is a record, `parentField` is the field name of the
+  /// inbound reference. If `source` is an instance of any other kind,
+  /// `parentField` is the field containing the inbound reference.
+  ///
+  /// Note: In v5.0 of the spec, `@Field` will no longer be a part of this
+  /// property's type, i.e. the type will become `string|int`.
+  ///
+  /// [parentField] can be one of [FieldRef], [String] or [int].
   @optional
-  FieldRef? parentField;
+  dynamic parentField;
 
   InboundReference({
     this.source,
@@ -6022,8 +6075,8 @@ class InboundReference {
   InboundReference._fromJson(Map<String, dynamic> json) {
     source = createServiceObject(json['source'], const ['ObjRef']) as ObjRef?;
     parentListIndex = json['parentListIndex'];
-    parentField = createServiceObject(json['parentField'], const ['FieldRef'])
-        as FieldRef?;
+    parentField = createServiceObject(
+        json['parentField'], const ['FieldRef', 'String', 'int']) as dynamic;
   }
 
   Map<String, dynamic> toJson() {
@@ -6070,7 +6123,7 @@ class InstanceSet extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'totalCount': totalCount,
+      'totalCount': totalCount ?? -1,
       'instances': instances?.map((f) => f.toJson()).toList(),
     });
     return json;
@@ -6112,8 +6165,8 @@ class LibraryRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
-      'uri': uri,
+      'name': name ?? '',
+      'uri': uri ?? '',
     });
     return json;
   }
@@ -6198,9 +6251,9 @@ class Library extends Obj implements LibraryRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
-      'uri': uri,
-      'debuggable': debuggable,
+      'name': name ?? '',
+      'uri': uri ?? '',
+      'debuggable': debuggable ?? false,
       'dependencies': dependencies?.map((f) => f.toJson()).toList(),
       'scripts': scripts?.map((f) => f.toJson()).toList(),
       'variables': variables?.map((f) => f.toJson()).toList(),
@@ -6264,9 +6317,9 @@ class LibraryDependency {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'isImport': isImport,
-      'isDeferred': isDeferred,
-      'prefix': prefix,
+      'isImport': isImport ?? false,
+      'isDeferred': isDeferred ?? false,
+      'prefix': prefix ?? '',
       'target': target?.toJson(),
     });
     _setIfNotNull(json, 'shows', shows?.map((f) => f).toList());
@@ -6346,9 +6399,9 @@ class LogRecord extends Response {
     json['type'] = type;
     json.addAll({
       'message': message?.toJson(),
-      'time': time,
-      'level': level,
-      'sequenceNumber': sequenceNumber,
+      'time': time ?? -1,
+      'level': level ?? -1,
+      'sequenceNumber': sequenceNumber ?? -1,
       'loggerName': loggerName?.toJson(),
       'zone': zone?.toJson(),
       'error': error?.toJson(),
@@ -6439,9 +6492,9 @@ class MemoryUsage extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'externalUsage': externalUsage,
-      'heapCapacity': heapCapacity,
-      'heapUsage': heapUsage,
+      'externalUsage': externalUsage ?? -1,
+      'heapCapacity': heapCapacity ?? -1,
+      'heapUsage': heapUsage ?? -1,
     });
     return json;
   }
@@ -6507,10 +6560,10 @@ class Message extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'index': index,
-      'name': name,
-      'messageObjectId': messageObjectId,
-      'size': size,
+      'index': index ?? -1,
+      'name': name ?? '',
+      'messageObjectId': messageObjectId ?? '',
+      'size': size ?? -1,
     });
     _setIfNotNull(json, 'handler', handler?.toJson());
     _setIfNotNull(json, 'location', location?.toJson());
@@ -6542,7 +6595,7 @@ class NativeFunction {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'name': name,
+      'name': name ?? '',
     });
     return json;
   }
@@ -6588,7 +6641,7 @@ class NullValRef extends InstanceRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'valueAsString': valueAsString,
+      'valueAsString': valueAsString ?? '',
     });
     return json;
   }
@@ -6640,7 +6693,7 @@ class NullVal extends Instance implements NullValRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'valueAsString': valueAsString,
+      'valueAsString': valueAsString ?? '',
     });
     return json;
   }
@@ -6687,7 +6740,7 @@ class ObjRef extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'id': id,
+      'id': id ?? '',
     });
     _setIfNotNull(json, 'fixedId', fixedId);
     return json;
@@ -6761,7 +6814,7 @@ class Obj extends Response implements ObjRef {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'id': id,
+      'id': id ?? '',
     });
     _setIfNotNull(json, 'fixedId', fixedId);
     _setIfNotNull(json, 'class', classRef?.toJson());
@@ -6817,7 +6870,7 @@ class Parameter {
     final json = <String, dynamic>{};
     json.addAll({
       'parameterType': parameterType?.toJson(),
-      'fixed': fixed,
+      'fixed': fixed ?? false,
     });
     _setIfNotNull(json, 'name', name);
     _setIfNotNull(json, 'required', required);
@@ -6907,10 +6960,10 @@ class ProfileFunction {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'kind': kind,
-      'inclusiveTicks': inclusiveTicks,
-      'exclusiveTicks': exclusiveTicks,
-      'resolvedUrl': resolvedUrl,
+      'kind': kind ?? '',
+      'inclusiveTicks': inclusiveTicks ?? -1,
+      'exclusiveTicks': exclusiveTicks ?? -1,
+      'resolvedUrl': resolvedUrl ?? '',
       'function': function?.toJson(),
     });
     return json;
@@ -6987,9 +7040,9 @@ class Protocol {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'protocolName': protocolName,
-      'major': major,
-      'minor': minor,
+      'protocolName': protocolName ?? '',
+      'major': major ?? -1,
+      'minor': minor ?? -1,
     });
     return json;
   }
@@ -7068,9 +7121,9 @@ class ProcessMemoryItem {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'name': name,
-      'description': description,
-      'size': size,
+      'name': name ?? '',
+      'description': description ?? '',
+      'size': size ?? -1,
       'children': children?.map((f) => f.toJson()).toList(),
     });
     return json;
@@ -7104,7 +7157,7 @@ class ReloadReport extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'success': success,
+      'success': success ?? false,
     });
     return json;
   }
@@ -7120,17 +7173,24 @@ class RetainingObject {
   /// An object that is part of a retaining path.
   ObjRef? value;
 
-  /// The offset of the retaining object in a containing list.
+  /// If `value` is a List, `parentListIndex` is the index where the previous
+  /// object on the retaining path is located (deprecated).
+  ///
+  /// Note: this property is deprecated and will be replaced by `parentField`.
   @optional
   int? parentListIndex;
 
-  /// The key mapping to the retaining object in a containing map.
+  /// If `value` is a Map, `parentMapKey` is the key mapping to the previous
+  /// object on the retaining path.
   @optional
   ObjRef? parentMapKey;
 
-  /// The name of the field containing the retaining object within an object.
+  /// If `value` is a non-List, non-Map object, `parentField` is the name of the
+  /// field containing the previous object on the retaining path.
+  ///
+  /// [parentField] can be one of [String] or [int].
   @optional
-  String? parentField;
+  dynamic parentField;
 
   RetainingObject({
     this.value,
@@ -7144,7 +7204,9 @@ class RetainingObject {
     parentListIndex = json['parentListIndex'];
     parentMapKey =
         createServiceObject(json['parentMapKey'], const ['ObjRef']) as ObjRef?;
-    parentField = json['parentField'];
+    parentField =
+        createServiceObject(json['parentField'], const ['String', 'int'])
+            as dynamic;
   }
 
   Map<String, dynamic> toJson() {
@@ -7154,7 +7216,7 @@ class RetainingObject {
     });
     _setIfNotNull(json, 'parentListIndex', parentListIndex);
     _setIfNotNull(json, 'parentMapKey', parentMapKey?.toJson());
-    _setIfNotNull(json, 'parentField', parentField);
+    _setIfNotNull(json, 'parentField', parentField?.toJson());
     return json;
   }
 
@@ -7200,8 +7262,8 @@ class RetainingPath extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'length': length,
-      'gcRootType': gcRootType,
+      'length': length ?? -1,
+      'gcRootType': gcRootType ?? '',
       'elements': elements?.map((f) => f.toJson()).toList(),
     });
     return json;
@@ -7270,8 +7332,8 @@ class Sentinel extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'kind': kind,
-      'valueAsString': valueAsString,
+      'kind': kind ?? '',
+      'valueAsString': valueAsString ?? '',
     });
     return json;
   }
@@ -7307,7 +7369,7 @@ class ScriptRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'uri': uri,
+      'uri': uri ?? '',
     });
     return json;
   }
@@ -7436,7 +7498,7 @@ class Script extends Obj implements ScriptRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'uri': uri,
+      'uri': uri ?? '',
       'library': library?.toJson(),
     });
     _setIfNotNull(json, 'lineOffset', lineOffset);
@@ -7538,7 +7600,7 @@ class SourceLocation extends Response {
     json['type'] = type;
     json.addAll({
       'script': script?.toJson(),
-      'tokenPos': tokenPos,
+      'tokenPos': tokenPos ?? -1,
     });
     _setIfNotNull(json, 'endTokenPos', endTokenPos);
     _setIfNotNull(json, 'line', line);
@@ -7714,10 +7776,10 @@ class SourceReportRange {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json.addAll({
-      'scriptIndex': scriptIndex,
-      'startPos': startPos,
-      'endPos': endPos,
-      'compiled': compiled,
+      'scriptIndex': scriptIndex ?? -1,
+      'startPos': startPos ?? -1,
+      'endPos': endPos ?? -1,
+      'compiled': compiled ?? false,
     });
     _setIfNotNull(json, 'error', error?.toJson());
     _setIfNotNull(json, 'coverage', coverage?.toJson());
@@ -7799,7 +7861,7 @@ class Stack extends Response {
     json.addAll({
       'frames': frames?.map((f) => f.toJson()).toList(),
       'messages': messages?.map((f) => f.toJson()).toList(),
-      'truncated': truncated,
+      'truncated': truncated ?? false,
     });
     _setIfNotNull(json, 'asyncCausalFrames',
         asyncCausalFrames?.map((f) => f.toJson()).toList());
@@ -7874,8 +7936,8 @@ class Timeline extends Response {
     json['type'] = type;
     json.addAll({
       'traceEvents': traceEvents?.map((f) => f.toJson()).toList(),
-      'timeOriginMicros': timeOriginMicros,
-      'timeExtentMicros': timeExtentMicros,
+      'timeOriginMicros': timeOriginMicros ?? -1,
+      'timeExtentMicros': timeExtentMicros ?? -1,
     });
     return json;
   }
@@ -7944,7 +8006,7 @@ class TimelineFlags extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'recorderName': recorderName,
+      'recorderName': recorderName ?? '',
       'availableStreams': availableStreams?.map((f) => f).toList(),
       'recordedStreams': recordedStreams?.map((f) => f).toList(),
     });
@@ -7979,7 +8041,7 @@ class Timestamp extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'timestamp': timestamp,
+      'timestamp': timestamp ?? -1,
     });
     return json;
   }
@@ -8015,7 +8077,7 @@ class TypeArgumentsRef extends ObjRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
     });
     return json;
   }
@@ -8065,7 +8127,7 @@ class TypeArguments extends Obj implements TypeArgumentsRef {
     final json = super.toJson();
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
       'types': types?.map((f) => f.toJson()).toList(),
     });
     return json;
@@ -8258,8 +8320,8 @@ class Version extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'major': major,
-      'minor': minor,
+      'major': major ?? -1,
+      'minor': minor ?? -1,
     });
     return json;
   }
@@ -8291,7 +8353,7 @@ class VMRef extends Response {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'name': name,
+      'name': name ?? '',
     });
     return json;
   }
@@ -8389,14 +8451,14 @@ class VM extends Response implements VMRef {
     final json = <String, dynamic>{};
     json['type'] = type;
     json.addAll({
-      'name': name,
-      'architectureBits': architectureBits,
-      'hostCPU': hostCPU,
-      'operatingSystem': operatingSystem,
-      'targetCPU': targetCPU,
-      'version': version,
-      'pid': pid,
-      'startTime': startTime,
+      'name': name ?? '',
+      'architectureBits': architectureBits ?? -1,
+      'hostCPU': hostCPU ?? '',
+      'operatingSystem': operatingSystem ?? '',
+      'targetCPU': targetCPU ?? '',
+      'version': version ?? '',
+      'pid': pid ?? -1,
+      'startTime': startTime ?? -1,
       'isolates': isolates?.map((f) => f.toJson()).toList(),
       'isolateGroups': isolateGroups?.map((f) => f.toJson()).toList(),
       'systemIsolates': systemIsolates?.map((f) => f.toJson()).toList(),

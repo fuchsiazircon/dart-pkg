@@ -1,3 +1,8 @@
+## 1.1.1
+
+* Add a check that throws if a logger name ends with '.'.
+* Require Dart 2.18
+
 ## 1.1.0
 
 * Add `Logger.attachedLoggers` which exposes all loggers created with the

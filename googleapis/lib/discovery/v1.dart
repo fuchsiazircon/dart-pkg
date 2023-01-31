@@ -1,38 +1,58 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.discovery.v1;
+/// API Discovery Service - v1
+///
+/// Provides information about other Google APIs, such as what APIs are
+/// available, the resource, and method details for each API.
+///
+/// For more information, see <https://developers.google.com/discovery/>
+///
+/// Create an instance of [DiscoveryApi] to access these resources:
+///
+/// - [ApisResource]
+library discovery.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
-
-const core.String USER_AGENT = 'dart-api-client discovery/v1';
 
 /// Provides information about other Google APIs, such as what APIs are
 /// available, the resource, and method details for each API.
 class DiscoveryApi {
   final commons.ApiRequester _requester;
 
-  ApisResourceApi get apis => new ApisResourceApi(_requester);
+  ApisResource get apis => ApisResource(_requester);
 
   DiscoveryApi(http.Client client,
-      {core.String rootUrl: "https://www.googleapis.com/",
-      core.String servicePath: "discovery/v1/"})
+      {core.String rootUrl = 'https://www.googleapis.com/',
+      core.String servicePath = 'discovery/v1/'})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class ApisResourceApi {
+class ApisResource {
   final commons.ApiRequester _requester;
 
-  ApisResourceApi(commons.ApiRequester client) : _requester = client;
+  ApisResource(commons.ApiRequester client) : _requester = client;
 
   /// Retrieve the description of a particular version of an api.
   ///
@@ -52,38 +72,28 @@ class ApisResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<RestDescription> getRest(core.String api, core.String version,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<RestDescription> getRest(
+    core.String api,
+    core.String version, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (api == null) {
-      throw new core.ArgumentError("Parameter api is required.");
-    }
-    if (version == null) {
-      throw new core.ArgumentError("Parameter version is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'apis/' +
-        commons.Escaper.ecapeVariable('$api') +
+    final url_ = 'apis/' +
+        commons.escapeVariable('$api') +
         '/' +
-        commons.Escaper.ecapeVariable('$version') +
+        commons.escapeVariable('$version') +
         '/rest';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new RestDescription.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return RestDescription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Retrieve the list of APIs supported at this endpoint.
@@ -104,1332 +114,1252 @@ class ApisResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<DirectoryList> list(
-      {core.String name, core.bool preferred, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<DirectoryList> list({
+    core.String? name,
+    core.bool? preferred,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (name != null) 'name': [name],
+      if (preferred != null) 'preferred': ['${preferred}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (name != null) {
-      _queryParams["name"] = [name];
-    }
-    if (preferred != null) {
-      _queryParams["preferred"] = ["${preferred}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'apis';
 
-    _url = 'apis';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new DirectoryList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return DirectoryList.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
 /// Links to 16x16 and 32x32 icons representing the API.
 class DirectoryListItemsIcons {
   /// The URL of the 16x16 icon.
-  core.String x16;
+  core.String? x16;
 
   /// The URL of the 32x32 icon.
-  core.String x32;
+  core.String? x32;
 
-  DirectoryListItemsIcons();
+  DirectoryListItemsIcons({
+    this.x16,
+    this.x32,
+  });
 
-  DirectoryListItemsIcons.fromJson(core.Map _json) {
-    if (_json.containsKey("x16")) {
-      x16 = _json["x16"];
-    }
-    if (_json.containsKey("x32")) {
-      x32 = _json["x32"];
-    }
-  }
+  DirectoryListItemsIcons.fromJson(core.Map json_)
+      : this(
+          x16: json_.containsKey('x16') ? json_['x16'] as core.String : null,
+          x32: json_.containsKey('x32') ? json_['x32'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (x16 != null) {
-      _json["x16"] = x16;
-    }
-    if (x32 != null) {
-      _json["x32"] = x32;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (x16 != null) 'x16': x16!,
+        if (x32 != null) 'x32': x32!,
+      };
 }
 
 class DirectoryListItems {
   /// The description of this API.
-  core.String description;
+  core.String? description;
 
   /// A link to the discovery document.
-  core.String discoveryLink;
+  core.String? discoveryLink;
 
   /// The URL for the discovery REST document.
-  core.String discoveryRestUrl;
+  core.String? discoveryRestUrl;
 
   /// A link to human readable documentation for the API.
-  core.String documentationLink;
+  core.String? documentationLink;
 
   /// Links to 16x16 and 32x32 icons representing the API.
-  DirectoryListItemsIcons icons;
+  DirectoryListItemsIcons? icons;
 
   /// The id of this API.
-  core.String id;
+  core.String? id;
 
   /// The kind for this response.
-  core.String kind;
+  core.String? kind;
 
   /// Labels for the status of this API, such as labs or deprecated.
-  core.List<core.String> labels;
+  core.List<core.String>? labels;
 
   /// The name of the API.
-  core.String name;
+  core.String? name;
 
   /// True if this version is the preferred version to use.
-  core.bool preferred;
+  core.bool? preferred;
 
   /// The title of this API.
-  core.String title;
+  core.String? title;
 
   /// The version of the API.
-  core.String version;
+  core.String? version;
 
-  DirectoryListItems();
+  DirectoryListItems({
+    this.description,
+    this.discoveryLink,
+    this.discoveryRestUrl,
+    this.documentationLink,
+    this.icons,
+    this.id,
+    this.kind,
+    this.labels,
+    this.name,
+    this.preferred,
+    this.title,
+    this.version,
+  });
 
-  DirectoryListItems.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("discoveryLink")) {
-      discoveryLink = _json["discoveryLink"];
-    }
-    if (_json.containsKey("discoveryRestUrl")) {
-      discoveryRestUrl = _json["discoveryRestUrl"];
-    }
-    if (_json.containsKey("documentationLink")) {
-      documentationLink = _json["documentationLink"];
-    }
-    if (_json.containsKey("icons")) {
-      icons = new DirectoryListItemsIcons.fromJson(_json["icons"]);
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("labels")) {
-      labels = (_json["labels"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("preferred")) {
-      preferred = _json["preferred"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("version")) {
-      version = _json["version"];
-    }
-  }
+  DirectoryListItems.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          discoveryLink: json_.containsKey('discoveryLink')
+              ? json_['discoveryLink'] as core.String
+              : null,
+          discoveryRestUrl: json_.containsKey('discoveryRestUrl')
+              ? json_['discoveryRestUrl'] as core.String
+              : null,
+          documentationLink: json_.containsKey('documentationLink')
+              ? json_['documentationLink'] as core.String
+              : null,
+          icons: json_.containsKey('icons')
+              ? DirectoryListItemsIcons.fromJson(
+                  json_['icons'] as core.Map<core.String, core.dynamic>)
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          labels: json_.containsKey('labels')
+              ? (json_['labels'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          preferred: json_.containsKey('preferred')
+              ? json_['preferred'] as core.bool
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (discoveryLink != null) {
-      _json["discoveryLink"] = discoveryLink;
-    }
-    if (discoveryRestUrl != null) {
-      _json["discoveryRestUrl"] = discoveryRestUrl;
-    }
-    if (documentationLink != null) {
-      _json["documentationLink"] = documentationLink;
-    }
-    if (icons != null) {
-      _json["icons"] = (icons).toJson();
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (labels != null) {
-      _json["labels"] = labels;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (preferred != null) {
-      _json["preferred"] = preferred;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (version != null) {
-      _json["version"] = version;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+        if (discoveryLink != null) 'discoveryLink': discoveryLink!,
+        if (discoveryRestUrl != null) 'discoveryRestUrl': discoveryRestUrl!,
+        if (documentationLink != null) 'documentationLink': documentationLink!,
+        if (icons != null) 'icons': icons!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (labels != null) 'labels': labels!,
+        if (name != null) 'name': name!,
+        if (preferred != null) 'preferred': preferred!,
+        if (title != null) 'title': title!,
+        if (version != null) 'version': version!,
+      };
 }
 
 class DirectoryList {
   /// Indicate the version of the Discovery API used to generate this doc.
-  core.String discoveryVersion;
+  core.String? discoveryVersion;
 
-  /// The individual directory entries. One entry per api/version pair.
-  core.List<DirectoryListItems> items;
+  /// The individual directory entries.
+  ///
+  /// One entry per api/version pair.
+  core.List<DirectoryListItems>? items;
 
   /// The kind for this response.
-  core.String kind;
+  core.String? kind;
 
-  DirectoryList();
+  DirectoryList({
+    this.discoveryVersion,
+    this.items,
+    this.kind,
+  });
 
-  DirectoryList.fromJson(core.Map _json) {
-    if (_json.containsKey("discoveryVersion")) {
-      discoveryVersion = _json["discoveryVersion"];
-    }
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<DirectoryListItems>(
-              (value) => new DirectoryListItems.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  DirectoryList.fromJson(core.Map json_)
+      : this(
+          discoveryVersion: json_.containsKey('discoveryVersion')
+              ? json_['discoveryVersion'] as core.String
+              : null,
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => DirectoryListItems.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (discoveryVersion != null) {
-      _json["discoveryVersion"] = discoveryVersion;
-    }
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (discoveryVersion != null) 'discoveryVersion': discoveryVersion!,
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 /// Additional information about this property.
 class JsonSchemaAnnotations {
   /// A list of methods for which this property is required on requests.
-  core.List<core.String> required;
+  core.List<core.String>? required;
 
-  JsonSchemaAnnotations();
+  JsonSchemaAnnotations({
+    this.required,
+  });
 
-  JsonSchemaAnnotations.fromJson(core.Map _json) {
-    if (_json.containsKey("required")) {
-      required = (_json["required"] as core.List).cast<core.String>();
-    }
-  }
+  JsonSchemaAnnotations.fromJson(core.Map json_)
+      : this(
+          required: json_.containsKey('required')
+              ? (json_['required'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (required != null) {
-      _json["required"] = required;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (required != null) 'required': required!,
+      };
 }
 
 class JsonSchemaVariantMap {
-  core.String P_ref;
-  core.String typeValue;
+  core.String? P_ref;
+  core.String? typeValue;
 
-  JsonSchemaVariantMap();
+  JsonSchemaVariantMap({
+    this.P_ref,
+    this.typeValue,
+  });
 
-  JsonSchemaVariantMap.fromJson(core.Map _json) {
-    if (_json.containsKey("\$ref")) {
-      P_ref = _json["\$ref"];
-    }
-    if (_json.containsKey("type_value")) {
-      typeValue = _json["type_value"];
-    }
-  }
+  JsonSchemaVariantMap.fromJson(core.Map json_)
+      : this(
+          P_ref:
+              json_.containsKey('\$ref') ? json_['\$ref'] as core.String : null,
+          typeValue: json_.containsKey('type_value')
+              ? json_['type_value'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (P_ref != null) {
-      _json["\$ref"] = P_ref;
-    }
-    if (typeValue != null) {
-      _json["type_value"] = typeValue;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (P_ref != null) '\$ref': P_ref!,
+        if (typeValue != null) 'type_value': typeValue!,
+      };
 }
 
 /// In a variant data type, the value of one property is used to determine how
-/// to interpret the entire entity. Its value must exist in a map of
-/// descriminant values to schema names.
+/// to interpret the entire entity.
+///
+/// Its value must exist in a map of descriminant values to schema names.
 class JsonSchemaVariant {
   /// The name of the type discriminant property.
-  core.String discriminant;
+  core.String? discriminant;
 
   /// The map of discriminant value to schema to use for parsing..
-  core.List<JsonSchemaVariantMap> map;
+  core.List<JsonSchemaVariantMap>? map;
 
-  JsonSchemaVariant();
+  JsonSchemaVariant({
+    this.discriminant,
+    this.map,
+  });
 
-  JsonSchemaVariant.fromJson(core.Map _json) {
-    if (_json.containsKey("discriminant")) {
-      discriminant = _json["discriminant"];
-    }
-    if (_json.containsKey("map")) {
-      map = (_json["map"] as core.List)
-          .map<JsonSchemaVariantMap>(
-              (value) => new JsonSchemaVariantMap.fromJson(value))
-          .toList();
-    }
-  }
+  JsonSchemaVariant.fromJson(core.Map json_)
+      : this(
+          discriminant: json_.containsKey('discriminant')
+              ? json_['discriminant'] as core.String
+              : null,
+          map: json_.containsKey('map')
+              ? (json_['map'] as core.List)
+                  .map((value) => JsonSchemaVariantMap.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (discriminant != null) {
-      _json["discriminant"] = discriminant;
-    }
-    if (map != null) {
-      _json["map"] = map.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (discriminant != null) 'discriminant': discriminant!,
+        if (map != null) 'map': map!,
+      };
 }
 
 class JsonSchema {
-  /// A reference to another schema. The value of this property is the "id" of
-  /// another schema.
-  core.String P_ref;
+  /// A reference to another schema.
+  ///
+  /// The value of this property is the "id" of another schema.
+  core.String? P_ref;
 
   /// If this is a schema for an object, this property is the schema for any
   /// additional properties with dynamic keys on this object.
-  JsonSchema additionalProperties;
+  JsonSchema? additionalProperties;
 
   /// Additional information about this property.
-  JsonSchemaAnnotations annotations;
+  JsonSchemaAnnotations? annotations;
 
   /// The default value of this property (if one exists).
-  core.String default_;
+  core.String? default_;
 
   /// A description of this object.
-  core.String description;
+  core.String? description;
 
   /// Values this parameter may take (if it is an enum).
-  core.List<core.String> enum_;
+  core.List<core.String>? enum_;
 
-  /// The descriptions for the enums. Each position maps to the corresponding
-  /// value in the "enum" array.
-  core.List<core.String> enumDescriptions;
+  /// The descriptions for the enums.
+  ///
+  /// Each position maps to the corresponding value in the "enum" array.
+  core.List<core.String>? enumDescriptions;
 
   /// An additional regular expression or key that helps constrain the value.
+  ///
   /// For more details see:
   /// http://tools.ietf.org/html/draft-zyp-json-schema-03#section-5.23
-  core.String format;
+  core.String? format;
 
   /// Unique identifier for this schema.
-  core.String id;
+  core.String? id;
 
   /// If this is a schema for an array, this property is the schema for each
   /// element in the array.
-  JsonSchema items;
+  JsonSchema? items;
 
   /// Whether this parameter goes in the query or the path for REST requests.
-  core.String location;
+  core.String? location;
 
   /// The maximum value of this parameter.
-  core.String maximum;
+  core.String? maximum;
 
   /// The minimum value of this parameter.
-  core.String minimum;
+  core.String? minimum;
 
-  /// The regular expression this parameter must conform to. Uses Java 6 regex
-  /// format:
+  /// The regular expression this parameter must conform to.
+  ///
+  /// Uses Java 6 regex format:
   /// http://docs.oracle.com/javase/6/docs/api/java/util/regex/Pattern.html
-  core.String pattern;
+  core.String? pattern;
 
   /// If this is a schema for an object, list the schema for each property of
   /// this object.
-  core.Map<core.String, JsonSchema> properties;
+  core.Map<core.String, JsonSchema>? properties;
 
-  /// The value is read-only, generated by the service. The value cannot be
-  /// modified by the client. If the value is included in a POST, PUT, or PATCH
-  /// request, it is ignored by the service.
-  core.bool readOnly;
+  /// The value is read-only, generated by the service.
+  ///
+  /// The value cannot be modified by the client. If the value is included in a
+  /// POST, PUT, or PATCH request, it is ignored by the service.
+  core.bool? readOnly;
 
   /// Whether this parameter may appear multiple times.
-  core.bool repeated;
+  core.bool? repeated;
 
   /// Whether the parameter is required.
-  core.bool required;
+  core.bool? required;
 
-  /// The value type for this schema. A list of values can be found here:
+  /// The value type for this schema.
+  ///
+  /// A list of values can be found here:
   /// http://tools.ietf.org/html/draft-zyp-json-schema-03#section-5.1
-  core.String type;
+  core.String? type;
 
   /// In a variant data type, the value of one property is used to determine how
-  /// to interpret the entire entity. Its value must exist in a map of
-  /// descriminant values to schema names.
-  JsonSchemaVariant variant;
+  /// to interpret the entire entity.
+  ///
+  /// Its value must exist in a map of descriminant values to schema names.
+  JsonSchemaVariant? variant;
 
-  JsonSchema();
+  JsonSchema({
+    this.P_ref,
+    this.additionalProperties,
+    this.annotations,
+    this.default_,
+    this.description,
+    this.enum_,
+    this.enumDescriptions,
+    this.format,
+    this.id,
+    this.items,
+    this.location,
+    this.maximum,
+    this.minimum,
+    this.pattern,
+    this.properties,
+    this.readOnly,
+    this.repeated,
+    this.required,
+    this.type,
+    this.variant,
+  });
 
-  JsonSchema.fromJson(core.Map _json) {
-    if (_json.containsKey("\$ref")) {
-      P_ref = _json["\$ref"];
-    }
-    if (_json.containsKey("additionalProperties")) {
-      additionalProperties =
-          new JsonSchema.fromJson(_json["additionalProperties"]);
-    }
-    if (_json.containsKey("annotations")) {
-      annotations = new JsonSchemaAnnotations.fromJson(_json["annotations"]);
-    }
-    if (_json.containsKey("default")) {
-      default_ = _json["default"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("enum")) {
-      enum_ = (_json["enum"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("enumDescriptions")) {
-      enumDescriptions =
-          (_json["enumDescriptions"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("format")) {
-      format = _json["format"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("items")) {
-      items = new JsonSchema.fromJson(_json["items"]);
-    }
-    if (_json.containsKey("location")) {
-      location = _json["location"];
-    }
-    if (_json.containsKey("maximum")) {
-      maximum = _json["maximum"];
-    }
-    if (_json.containsKey("minimum")) {
-      minimum = _json["minimum"];
-    }
-    if (_json.containsKey("pattern")) {
-      pattern = _json["pattern"];
-    }
-    if (_json.containsKey("properties")) {
-      properties = commons.mapMap<core.Map, JsonSchema>(
-          _json["properties"].cast<core.String, core.Map>(),
-          (core.Map item) => new JsonSchema.fromJson(item));
-    }
-    if (_json.containsKey("readOnly")) {
-      readOnly = _json["readOnly"];
-    }
-    if (_json.containsKey("repeated")) {
-      repeated = _json["repeated"];
-    }
-    if (_json.containsKey("required")) {
-      required = _json["required"];
-    }
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-    if (_json.containsKey("variant")) {
-      variant = new JsonSchemaVariant.fromJson(_json["variant"]);
-    }
-  }
+  JsonSchema.fromJson(core.Map json_)
+      : this(
+          P_ref:
+              json_.containsKey('\$ref') ? json_['\$ref'] as core.String : null,
+          additionalProperties: json_.containsKey('additionalProperties')
+              ? JsonSchema.fromJson(json_['additionalProperties']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          annotations: json_.containsKey('annotations')
+              ? JsonSchemaAnnotations.fromJson(
+                  json_['annotations'] as core.Map<core.String, core.dynamic>)
+              : null,
+          default_: json_.containsKey('default')
+              ? json_['default'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          enum_: json_.containsKey('enum')
+              ? (json_['enum'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          enumDescriptions: json_.containsKey('enumDescriptions')
+              ? (json_['enumDescriptions'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          format: json_.containsKey('format')
+              ? json_['format'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          items: json_.containsKey('items')
+              ? JsonSchema.fromJson(
+                  json_['items'] as core.Map<core.String, core.dynamic>)
+              : null,
+          location: json_.containsKey('location')
+              ? json_['location'] as core.String
+              : null,
+          maximum: json_.containsKey('maximum')
+              ? json_['maximum'] as core.String
+              : null,
+          minimum: json_.containsKey('minimum')
+              ? json_['minimum'] as core.String
+              : null,
+          pattern: json_.containsKey('pattern')
+              ? json_['pattern'] as core.String
+              : null,
+          properties: json_.containsKey('properties')
+              ? (json_['properties'] as core.Map<core.String, core.dynamic>)
+                  .map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    JsonSchema.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          readOnly: json_.containsKey('readOnly')
+              ? json_['readOnly'] as core.bool
+              : null,
+          repeated: json_.containsKey('repeated')
+              ? json_['repeated'] as core.bool
+              : null,
+          required: json_.containsKey('required')
+              ? json_['required'] as core.bool
+              : null,
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+          variant: json_.containsKey('variant')
+              ? JsonSchemaVariant.fromJson(
+                  json_['variant'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (P_ref != null) {
-      _json["\$ref"] = P_ref;
-    }
-    if (additionalProperties != null) {
-      _json["additionalProperties"] = (additionalProperties).toJson();
-    }
-    if (annotations != null) {
-      _json["annotations"] = (annotations).toJson();
-    }
-    if (default_ != null) {
-      _json["default"] = default_;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (enum_ != null) {
-      _json["enum"] = enum_;
-    }
-    if (enumDescriptions != null) {
-      _json["enumDescriptions"] = enumDescriptions;
-    }
-    if (format != null) {
-      _json["format"] = format;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (items != null) {
-      _json["items"] = (items).toJson();
-    }
-    if (location != null) {
-      _json["location"] = location;
-    }
-    if (maximum != null) {
-      _json["maximum"] = maximum;
-    }
-    if (minimum != null) {
-      _json["minimum"] = minimum;
-    }
-    if (pattern != null) {
-      _json["pattern"] = pattern;
-    }
-    if (properties != null) {
-      _json["properties"] =
-          commons.mapMap<JsonSchema, core.Map<core.String, core.Object>>(
-              properties, (JsonSchema item) => (item).toJson());
-    }
-    if (readOnly != null) {
-      _json["readOnly"] = readOnly;
-    }
-    if (repeated != null) {
-      _json["repeated"] = repeated;
-    }
-    if (required != null) {
-      _json["required"] = required;
-    }
-    if (type != null) {
-      _json["type"] = type;
-    }
-    if (variant != null) {
-      _json["variant"] = (variant).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (P_ref != null) '\$ref': P_ref!,
+        if (additionalProperties != null)
+          'additionalProperties': additionalProperties!,
+        if (annotations != null) 'annotations': annotations!,
+        if (default_ != null) 'default': default_!,
+        if (description != null) 'description': description!,
+        if (enum_ != null) 'enum': enum_!,
+        if (enumDescriptions != null) 'enumDescriptions': enumDescriptions!,
+        if (format != null) 'format': format!,
+        if (id != null) 'id': id!,
+        if (items != null) 'items': items!,
+        if (location != null) 'location': location!,
+        if (maximum != null) 'maximum': maximum!,
+        if (minimum != null) 'minimum': minimum!,
+        if (pattern != null) 'pattern': pattern!,
+        if (properties != null) 'properties': properties!,
+        if (readOnly != null) 'readOnly': readOnly!,
+        if (repeated != null) 'repeated': repeated!,
+        if (required != null) 'required': required!,
+        if (type != null) 'type': type!,
+        if (variant != null) 'variant': variant!,
+      };
 }
 
 /// The scope value.
 class RestDescriptionAuthOauth2ScopesValue {
   /// Description of scope.
-  core.String description;
+  core.String? description;
 
-  RestDescriptionAuthOauth2ScopesValue();
+  RestDescriptionAuthOauth2ScopesValue({
+    this.description,
+  });
 
-  RestDescriptionAuthOauth2ScopesValue.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-  }
+  RestDescriptionAuthOauth2ScopesValue.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+      };
 }
 
 /// OAuth 2.0 authentication information.
 class RestDescriptionAuthOauth2 {
   /// Available OAuth 2.0 scopes.
-  core.Map<core.String, RestDescriptionAuthOauth2ScopesValue> scopes;
+  core.Map<core.String, RestDescriptionAuthOauth2ScopesValue>? scopes;
 
-  RestDescriptionAuthOauth2();
+  RestDescriptionAuthOauth2({
+    this.scopes,
+  });
 
-  RestDescriptionAuthOauth2.fromJson(core.Map _json) {
-    if (_json.containsKey("scopes")) {
-      scopes = commons.mapMap<core.Map, RestDescriptionAuthOauth2ScopesValue>(
-          _json["scopes"].cast<core.String, core.Map>(),
-          (core.Map item) =>
-              new RestDescriptionAuthOauth2ScopesValue.fromJson(item));
-    }
-  }
+  RestDescriptionAuthOauth2.fromJson(core.Map json_)
+      : this(
+          scopes: json_.containsKey('scopes')
+              ? (json_['scopes'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RestDescriptionAuthOauth2ScopesValue.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (scopes != null) {
-      _json["scopes"] = commons.mapMap<RestDescriptionAuthOauth2ScopesValue,
-              core.Map<core.String, core.Object>>(scopes,
-          (RestDescriptionAuthOauth2ScopesValue item) => (item).toJson());
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (scopes != null) 'scopes': scopes!,
+      };
 }
 
 /// Authentication information.
 class RestDescriptionAuth {
   /// OAuth 2.0 authentication information.
-  RestDescriptionAuthOauth2 oauth2;
+  RestDescriptionAuthOauth2? oauth2;
 
-  RestDescriptionAuth();
+  RestDescriptionAuth({
+    this.oauth2,
+  });
 
-  RestDescriptionAuth.fromJson(core.Map _json) {
-    if (_json.containsKey("oauth2")) {
-      oauth2 = new RestDescriptionAuthOauth2.fromJson(_json["oauth2"]);
-    }
-  }
+  RestDescriptionAuth.fromJson(core.Map json_)
+      : this(
+          oauth2: json_.containsKey('oauth2')
+              ? RestDescriptionAuthOauth2.fromJson(
+                  json_['oauth2'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (oauth2 != null) {
-      _json["oauth2"] = (oauth2).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (oauth2 != null) 'oauth2': oauth2!,
+      };
 }
 
 /// Links to 16x16 and 32x32 icons representing the API.
 class RestDescriptionIcons {
   /// The URL of the 16x16 icon.
-  core.String x16;
+  core.String? x16;
 
   /// The URL of the 32x32 icon.
-  core.String x32;
+  core.String? x32;
 
-  RestDescriptionIcons();
+  RestDescriptionIcons({
+    this.x16,
+    this.x32,
+  });
 
-  RestDescriptionIcons.fromJson(core.Map _json) {
-    if (_json.containsKey("x16")) {
-      x16 = _json["x16"];
-    }
-    if (_json.containsKey("x32")) {
-      x32 = _json["x32"];
-    }
-  }
+  RestDescriptionIcons.fromJson(core.Map json_)
+      : this(
+          x16: json_.containsKey('x16') ? json_['x16'] as core.String : null,
+          x32: json_.containsKey('x32') ? json_['x32'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (x16 != null) {
-      _json["x16"] = x16;
-    }
-    if (x32 != null) {
-      _json["x32"] = x32;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (x16 != null) 'x16': x16!,
+        if (x32 != null) 'x32': x32!,
+      };
 }
 
 class RestDescription {
   /// Authentication information.
-  RestDescriptionAuth auth;
+  RestDescriptionAuth? auth;
 
-  /// [DEPRECATED] The base path for REST requests.
-  core.String basePath;
+  /// The base path for REST requests.
+  ///
+  /// Deprecated.
+  core.String? basePath;
 
-  /// [DEPRECATED] The base URL for REST requests.
-  core.String baseUrl;
+  /// The base URL for REST requests.
+  ///
+  /// Deprecated.
+  core.String? baseUrl;
 
   /// The path for REST batch requests.
-  core.String batchPath;
+  core.String? batchPath;
 
   /// Indicates how the API name should be capitalized and split into various
-  /// parts. Useful for generating pretty class names.
-  core.String canonicalName;
+  /// parts.
+  ///
+  /// Useful for generating pretty class names.
+  core.String? canonicalName;
 
   /// The description of this API.
-  core.String description;
+  core.String? description;
 
   /// Indicate the version of the Discovery API used to generate this doc.
-  core.String discoveryVersion;
+  core.String? discoveryVersion;
 
   /// A link to human readable documentation for the API.
-  core.String documentationLink;
+  core.String? documentationLink;
 
   /// The ETag for this response.
-  core.String etag;
+  core.String? etag;
 
   /// Enable exponential backoff for suitable methods in the generated clients.
-  core.bool exponentialBackoffDefault;
+  core.bool? exponentialBackoffDefault;
 
   /// A list of supported features for this API.
-  core.List<core.String> features;
+  core.List<core.String>? features;
 
   /// Links to 16x16 and 32x32 icons representing the API.
-  RestDescriptionIcons icons;
+  RestDescriptionIcons? icons;
 
   /// The ID of this API.
-  core.String id;
+  core.String? id;
 
   /// The kind for this response.
-  core.String kind;
+  core.String? kind;
 
   /// Labels for the status of this API, such as labs or deprecated.
-  core.List<core.String> labels;
+  core.List<core.String>? labels;
 
   /// API-level methods for this API.
-  core.Map<core.String, RestMethod> methods;
+  core.Map<core.String, RestMethod>? methods;
 
   /// The name of this API.
-  core.String name;
+  core.String? name;
 
-  /// The domain of the owner of this API. Together with the ownerName and a
-  /// packagePath values, this can be used to generate a library for this API
-  /// which would have a unique fully qualified name.
-  core.String ownerDomain;
+  /// The domain of the owner of this API.
+  ///
+  /// Together with the ownerName and a packagePath values, this can be used to
+  /// generate a library for this API which would have a unique fully qualified
+  /// name.
+  core.String? ownerDomain;
 
-  /// The name of the owner of this API. See ownerDomain.
-  core.String ownerName;
+  /// The name of the owner of this API.
+  ///
+  /// See ownerDomain.
+  core.String? ownerName;
 
-  /// The package of the owner of this API. See ownerDomain.
-  core.String packagePath;
+  /// The package of the owner of this API.
+  ///
+  /// See ownerDomain.
+  core.String? packagePath;
 
   /// Common parameters that apply across all apis.
-  core.Map<core.String, JsonSchema> parameters;
+  core.Map<core.String, JsonSchema>? parameters;
 
   /// The protocol described by this document.
-  core.String protocol;
+  core.String? protocol;
 
   /// The resources in this API.
-  core.Map<core.String, RestResource> resources;
+  core.Map<core.String, RestResource>? resources;
 
   /// The version of this API.
-  core.String revision;
+  core.String? revision;
 
   /// The root URL under which all API services live.
-  core.String rootUrl;
+  core.String? rootUrl;
 
   /// The schemas for this API.
-  core.Map<core.String, JsonSchema> schemas;
+  core.Map<core.String, JsonSchema>? schemas;
 
   /// The base path for all REST requests.
-  core.String servicePath;
+  core.String? servicePath;
 
   /// The title of this API.
-  core.String title;
+  core.String? title;
 
   /// The version of this API.
-  core.String version;
-  core.bool versionModule;
+  core.String? version;
+  core.bool? versionModule;
 
-  RestDescription();
+  RestDescription({
+    this.auth,
+    this.basePath,
+    this.baseUrl,
+    this.batchPath,
+    this.canonicalName,
+    this.description,
+    this.discoveryVersion,
+    this.documentationLink,
+    this.etag,
+    this.exponentialBackoffDefault,
+    this.features,
+    this.icons,
+    this.id,
+    this.kind,
+    this.labels,
+    this.methods,
+    this.name,
+    this.ownerDomain,
+    this.ownerName,
+    this.packagePath,
+    this.parameters,
+    this.protocol,
+    this.resources,
+    this.revision,
+    this.rootUrl,
+    this.schemas,
+    this.servicePath,
+    this.title,
+    this.version,
+    this.versionModule,
+  });
 
-  RestDescription.fromJson(core.Map _json) {
-    if (_json.containsKey("auth")) {
-      auth = new RestDescriptionAuth.fromJson(_json["auth"]);
-    }
-    if (_json.containsKey("basePath")) {
-      basePath = _json["basePath"];
-    }
-    if (_json.containsKey("baseUrl")) {
-      baseUrl = _json["baseUrl"];
-    }
-    if (_json.containsKey("batchPath")) {
-      batchPath = _json["batchPath"];
-    }
-    if (_json.containsKey("canonicalName")) {
-      canonicalName = _json["canonicalName"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("discoveryVersion")) {
-      discoveryVersion = _json["discoveryVersion"];
-    }
-    if (_json.containsKey("documentationLink")) {
-      documentationLink = _json["documentationLink"];
-    }
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("exponentialBackoffDefault")) {
-      exponentialBackoffDefault = _json["exponentialBackoffDefault"];
-    }
-    if (_json.containsKey("features")) {
-      features = (_json["features"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("icons")) {
-      icons = new RestDescriptionIcons.fromJson(_json["icons"]);
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("labels")) {
-      labels = (_json["labels"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("methods")) {
-      methods = commons.mapMap<core.Map, RestMethod>(
-          _json["methods"].cast<core.String, core.Map>(),
-          (core.Map item) => new RestMethod.fromJson(item));
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("ownerDomain")) {
-      ownerDomain = _json["ownerDomain"];
-    }
-    if (_json.containsKey("ownerName")) {
-      ownerName = _json["ownerName"];
-    }
-    if (_json.containsKey("packagePath")) {
-      packagePath = _json["packagePath"];
-    }
-    if (_json.containsKey("parameters")) {
-      parameters = commons.mapMap<core.Map, JsonSchema>(
-          _json["parameters"].cast<core.String, core.Map>(),
-          (core.Map item) => new JsonSchema.fromJson(item));
-    }
-    if (_json.containsKey("protocol")) {
-      protocol = _json["protocol"];
-    }
-    if (_json.containsKey("resources")) {
-      resources = commons.mapMap<core.Map, RestResource>(
-          _json["resources"].cast<core.String, core.Map>(),
-          (core.Map item) => new RestResource.fromJson(item));
-    }
-    if (_json.containsKey("revision")) {
-      revision = _json["revision"];
-    }
-    if (_json.containsKey("rootUrl")) {
-      rootUrl = _json["rootUrl"];
-    }
-    if (_json.containsKey("schemas")) {
-      schemas = commons.mapMap<core.Map, JsonSchema>(
-          _json["schemas"].cast<core.String, core.Map>(),
-          (core.Map item) => new JsonSchema.fromJson(item));
-    }
-    if (_json.containsKey("servicePath")) {
-      servicePath = _json["servicePath"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("version")) {
-      version = _json["version"];
-    }
-    if (_json.containsKey("version_module")) {
-      versionModule = _json["version_module"];
-    }
-  }
+  RestDescription.fromJson(core.Map json_)
+      : this(
+          auth: json_.containsKey('auth')
+              ? RestDescriptionAuth.fromJson(
+                  json_['auth'] as core.Map<core.String, core.dynamic>)
+              : null,
+          basePath: json_.containsKey('basePath')
+              ? json_['basePath'] as core.String
+              : null,
+          baseUrl: json_.containsKey('baseUrl')
+              ? json_['baseUrl'] as core.String
+              : null,
+          batchPath: json_.containsKey('batchPath')
+              ? json_['batchPath'] as core.String
+              : null,
+          canonicalName: json_.containsKey('canonicalName')
+              ? json_['canonicalName'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          discoveryVersion: json_.containsKey('discoveryVersion')
+              ? json_['discoveryVersion'] as core.String
+              : null,
+          documentationLink: json_.containsKey('documentationLink')
+              ? json_['documentationLink'] as core.String
+              : null,
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          exponentialBackoffDefault:
+              json_.containsKey('exponentialBackoffDefault')
+                  ? json_['exponentialBackoffDefault'] as core.bool
+                  : null,
+          features: json_.containsKey('features')
+              ? (json_['features'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          icons: json_.containsKey('icons')
+              ? RestDescriptionIcons.fromJson(
+                  json_['icons'] as core.Map<core.String, core.dynamic>)
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          labels: json_.containsKey('labels')
+              ? (json_['labels'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          methods: json_.containsKey('methods')
+              ? (json_['methods'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RestMethod.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          ownerDomain: json_.containsKey('ownerDomain')
+              ? json_['ownerDomain'] as core.String
+              : null,
+          ownerName: json_.containsKey('ownerName')
+              ? json_['ownerName'] as core.String
+              : null,
+          packagePath: json_.containsKey('packagePath')
+              ? json_['packagePath'] as core.String
+              : null,
+          parameters: json_.containsKey('parameters')
+              ? (json_['parameters'] as core.Map<core.String, core.dynamic>)
+                  .map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    JsonSchema.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          protocol: json_.containsKey('protocol')
+              ? json_['protocol'] as core.String
+              : null,
+          resources: json_.containsKey('resources')
+              ? (json_['resources'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RestResource.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          revision: json_.containsKey('revision')
+              ? json_['revision'] as core.String
+              : null,
+          rootUrl: json_.containsKey('rootUrl')
+              ? json_['rootUrl'] as core.String
+              : null,
+          schemas: json_.containsKey('schemas')
+              ? (json_['schemas'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    JsonSchema.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          servicePath: json_.containsKey('servicePath')
+              ? json_['servicePath'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+          versionModule: json_.containsKey('version_module')
+              ? json_['version_module'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (auth != null) {
-      _json["auth"] = (auth).toJson();
-    }
-    if (basePath != null) {
-      _json["basePath"] = basePath;
-    }
-    if (baseUrl != null) {
-      _json["baseUrl"] = baseUrl;
-    }
-    if (batchPath != null) {
-      _json["batchPath"] = batchPath;
-    }
-    if (canonicalName != null) {
-      _json["canonicalName"] = canonicalName;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (discoveryVersion != null) {
-      _json["discoveryVersion"] = discoveryVersion;
-    }
-    if (documentationLink != null) {
-      _json["documentationLink"] = documentationLink;
-    }
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (exponentialBackoffDefault != null) {
-      _json["exponentialBackoffDefault"] = exponentialBackoffDefault;
-    }
-    if (features != null) {
-      _json["features"] = features;
-    }
-    if (icons != null) {
-      _json["icons"] = (icons).toJson();
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (labels != null) {
-      _json["labels"] = labels;
-    }
-    if (methods != null) {
-      _json["methods"] =
-          commons.mapMap<RestMethod, core.Map<core.String, core.Object>>(
-              methods, (RestMethod item) => (item).toJson());
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (ownerDomain != null) {
-      _json["ownerDomain"] = ownerDomain;
-    }
-    if (ownerName != null) {
-      _json["ownerName"] = ownerName;
-    }
-    if (packagePath != null) {
-      _json["packagePath"] = packagePath;
-    }
-    if (parameters != null) {
-      _json["parameters"] =
-          commons.mapMap<JsonSchema, core.Map<core.String, core.Object>>(
-              parameters, (JsonSchema item) => (item).toJson());
-    }
-    if (protocol != null) {
-      _json["protocol"] = protocol;
-    }
-    if (resources != null) {
-      _json["resources"] =
-          commons.mapMap<RestResource, core.Map<core.String, core.Object>>(
-              resources, (RestResource item) => (item).toJson());
-    }
-    if (revision != null) {
-      _json["revision"] = revision;
-    }
-    if (rootUrl != null) {
-      _json["rootUrl"] = rootUrl;
-    }
-    if (schemas != null) {
-      _json["schemas"] =
-          commons.mapMap<JsonSchema, core.Map<core.String, core.Object>>(
-              schemas, (JsonSchema item) => (item).toJson());
-    }
-    if (servicePath != null) {
-      _json["servicePath"] = servicePath;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (version != null) {
-      _json["version"] = version;
-    }
-    if (versionModule != null) {
-      _json["version_module"] = versionModule;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (auth != null) 'auth': auth!,
+        if (basePath != null) 'basePath': basePath!,
+        if (baseUrl != null) 'baseUrl': baseUrl!,
+        if (batchPath != null) 'batchPath': batchPath!,
+        if (canonicalName != null) 'canonicalName': canonicalName!,
+        if (description != null) 'description': description!,
+        if (discoveryVersion != null) 'discoveryVersion': discoveryVersion!,
+        if (documentationLink != null) 'documentationLink': documentationLink!,
+        if (etag != null) 'etag': etag!,
+        if (exponentialBackoffDefault != null)
+          'exponentialBackoffDefault': exponentialBackoffDefault!,
+        if (features != null) 'features': features!,
+        if (icons != null) 'icons': icons!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (labels != null) 'labels': labels!,
+        if (methods != null) 'methods': methods!,
+        if (name != null) 'name': name!,
+        if (ownerDomain != null) 'ownerDomain': ownerDomain!,
+        if (ownerName != null) 'ownerName': ownerName!,
+        if (packagePath != null) 'packagePath': packagePath!,
+        if (parameters != null) 'parameters': parameters!,
+        if (protocol != null) 'protocol': protocol!,
+        if (resources != null) 'resources': resources!,
+        if (revision != null) 'revision': revision!,
+        if (rootUrl != null) 'rootUrl': rootUrl!,
+        if (schemas != null) 'schemas': schemas!,
+        if (servicePath != null) 'servicePath': servicePath!,
+        if (title != null) 'title': title!,
+        if (version != null) 'version': version!,
+        if (versionModule != null) 'version_module': versionModule!,
+      };
 }
 
 /// Supports the Resumable Media Upload protocol.
 class RestMethodMediaUploadProtocolsResumable {
   /// True if this endpoint supports uploading multipart media.
-  core.bool multipart;
+  core.bool? multipart;
 
-  /// The URI path to be used for upload. Should be used in conjunction with the
-  /// basePath property at the api-level.
-  core.String path;
+  /// The URI path to be used for upload.
+  ///
+  /// Should be used in conjunction with the basePath property at the api-level.
+  core.String? path;
 
-  RestMethodMediaUploadProtocolsResumable();
+  RestMethodMediaUploadProtocolsResumable({
+    this.multipart,
+    this.path,
+  });
 
-  RestMethodMediaUploadProtocolsResumable.fromJson(core.Map _json) {
-    if (_json.containsKey("multipart")) {
-      multipart = _json["multipart"];
-    }
-    if (_json.containsKey("path")) {
-      path = _json["path"];
-    }
-  }
+  RestMethodMediaUploadProtocolsResumable.fromJson(core.Map json_)
+      : this(
+          multipart: json_.containsKey('multipart')
+              ? json_['multipart'] as core.bool
+              : null,
+          path: json_.containsKey('path') ? json_['path'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (multipart != null) {
-      _json["multipart"] = multipart;
-    }
-    if (path != null) {
-      _json["path"] = path;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (multipart != null) 'multipart': multipart!,
+        if (path != null) 'path': path!,
+      };
 }
 
 /// Supports uploading as a single HTTP request.
 class RestMethodMediaUploadProtocolsSimple {
   /// True if this endpoint supports upload multipart media.
-  core.bool multipart;
+  core.bool? multipart;
 
-  /// The URI path to be used for upload. Should be used in conjunction with the
-  /// basePath property at the api-level.
-  core.String path;
+  /// The URI path to be used for upload.
+  ///
+  /// Should be used in conjunction with the basePath property at the api-level.
+  core.String? path;
 
-  RestMethodMediaUploadProtocolsSimple();
+  RestMethodMediaUploadProtocolsSimple({
+    this.multipart,
+    this.path,
+  });
 
-  RestMethodMediaUploadProtocolsSimple.fromJson(core.Map _json) {
-    if (_json.containsKey("multipart")) {
-      multipart = _json["multipart"];
-    }
-    if (_json.containsKey("path")) {
-      path = _json["path"];
-    }
-  }
+  RestMethodMediaUploadProtocolsSimple.fromJson(core.Map json_)
+      : this(
+          multipart: json_.containsKey('multipart')
+              ? json_['multipart'] as core.bool
+              : null,
+          path: json_.containsKey('path') ? json_['path'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (multipart != null) {
-      _json["multipart"] = multipart;
-    }
-    if (path != null) {
-      _json["path"] = path;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (multipart != null) 'multipart': multipart!,
+        if (path != null) 'path': path!,
+      };
 }
 
 /// Supported upload protocols.
 class RestMethodMediaUploadProtocols {
   /// Supports the Resumable Media Upload protocol.
-  RestMethodMediaUploadProtocolsResumable resumable;
+  RestMethodMediaUploadProtocolsResumable? resumable;
 
   /// Supports uploading as a single HTTP request.
-  RestMethodMediaUploadProtocolsSimple simple;
+  RestMethodMediaUploadProtocolsSimple? simple;
 
-  RestMethodMediaUploadProtocols();
+  RestMethodMediaUploadProtocols({
+    this.resumable,
+    this.simple,
+  });
 
-  RestMethodMediaUploadProtocols.fromJson(core.Map _json) {
-    if (_json.containsKey("resumable")) {
-      resumable = new RestMethodMediaUploadProtocolsResumable.fromJson(
-          _json["resumable"]);
-    }
-    if (_json.containsKey("simple")) {
-      simple =
-          new RestMethodMediaUploadProtocolsSimple.fromJson(_json["simple"]);
-    }
-  }
+  RestMethodMediaUploadProtocols.fromJson(core.Map json_)
+      : this(
+          resumable: json_.containsKey('resumable')
+              ? RestMethodMediaUploadProtocolsResumable.fromJson(
+                  json_['resumable'] as core.Map<core.String, core.dynamic>)
+              : null,
+          simple: json_.containsKey('simple')
+              ? RestMethodMediaUploadProtocolsSimple.fromJson(
+                  json_['simple'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (resumable != null) {
-      _json["resumable"] = (resumable).toJson();
-    }
-    if (simple != null) {
-      _json["simple"] = (simple).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (resumable != null) 'resumable': resumable!,
+        if (simple != null) 'simple': simple!,
+      };
 }
 
 /// Media upload parameters.
 class RestMethodMediaUpload {
   /// MIME Media Ranges for acceptable media uploads to this method.
-  core.List<core.String> accept;
+  core.List<core.String>? accept;
 
   /// Maximum size of a media upload, such as "1MB", "2GB" or "3TB".
-  core.String maxSize;
+  core.String? maxSize;
 
   /// Supported upload protocols.
-  RestMethodMediaUploadProtocols protocols;
+  RestMethodMediaUploadProtocols? protocols;
 
-  RestMethodMediaUpload();
+  RestMethodMediaUpload({
+    this.accept,
+    this.maxSize,
+    this.protocols,
+  });
 
-  RestMethodMediaUpload.fromJson(core.Map _json) {
-    if (_json.containsKey("accept")) {
-      accept = (_json["accept"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("maxSize")) {
-      maxSize = _json["maxSize"];
-    }
-    if (_json.containsKey("protocols")) {
-      protocols =
-          new RestMethodMediaUploadProtocols.fromJson(_json["protocols"]);
-    }
-  }
+  RestMethodMediaUpload.fromJson(core.Map json_)
+      : this(
+          accept: json_.containsKey('accept')
+              ? (json_['accept'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          maxSize: json_.containsKey('maxSize')
+              ? json_['maxSize'] as core.String
+              : null,
+          protocols: json_.containsKey('protocols')
+              ? RestMethodMediaUploadProtocols.fromJson(
+                  json_['protocols'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accept != null) {
-      _json["accept"] = accept;
-    }
-    if (maxSize != null) {
-      _json["maxSize"] = maxSize;
-    }
-    if (protocols != null) {
-      _json["protocols"] = (protocols).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accept != null) 'accept': accept!,
+        if (maxSize != null) 'maxSize': maxSize!,
+        if (protocols != null) 'protocols': protocols!,
+      };
 }
 
 /// The schema for the request.
 class RestMethodRequest {
   /// Schema ID for the request schema.
-  core.String P_ref;
+  core.String? P_ref;
 
   /// parameter name.
-  core.String parameterName;
+  core.String? parameterName;
 
-  RestMethodRequest();
+  RestMethodRequest({
+    this.P_ref,
+    this.parameterName,
+  });
 
-  RestMethodRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("\$ref")) {
-      P_ref = _json["\$ref"];
-    }
-    if (_json.containsKey("parameterName")) {
-      parameterName = _json["parameterName"];
-    }
-  }
+  RestMethodRequest.fromJson(core.Map json_)
+      : this(
+          P_ref:
+              json_.containsKey('\$ref') ? json_['\$ref'] as core.String : null,
+          parameterName: json_.containsKey('parameterName')
+              ? json_['parameterName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (P_ref != null) {
-      _json["\$ref"] = P_ref;
-    }
-    if (parameterName != null) {
-      _json["parameterName"] = parameterName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (P_ref != null) '\$ref': P_ref!,
+        if (parameterName != null) 'parameterName': parameterName!,
+      };
 }
 
 /// The schema for the response.
 class RestMethodResponse {
   /// Schema ID for the response schema.
-  core.String P_ref;
+  core.String? P_ref;
 
-  RestMethodResponse();
+  RestMethodResponse({
+    this.P_ref,
+  });
 
-  RestMethodResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("\$ref")) {
-      P_ref = _json["\$ref"];
-    }
-  }
+  RestMethodResponse.fromJson(core.Map json_)
+      : this(
+          P_ref:
+              json_.containsKey('\$ref') ? json_['\$ref'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (P_ref != null) {
-      _json["\$ref"] = P_ref;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (P_ref != null) '\$ref': P_ref!,
+      };
 }
 
 class RestMethod {
   /// Description of this method.
-  core.String description;
+  core.String? description;
 
-  /// Whether this method requires an ETag to be specified. The ETag is sent as
-  /// an HTTP If-Match or If-None-Match header.
-  core.bool etagRequired;
+  /// Whether this method requires an ETag to be specified.
+  ///
+  /// The ETag is sent as an HTTP If-Match or If-None-Match header.
+  core.bool? etagRequired;
+
+  /// The URI path of this REST method in (RFC 6570) format without level 2
+  /// features ({+var}).
+  ///
+  /// Supplementary to the path property.
+  core.String? flatPath;
 
   /// HTTP method used by this method.
-  core.String httpMethod;
+  core.String? httpMethod;
 
-  /// A unique ID for this method. This property can be used to match methods
-  /// between different versions of Discovery.
-  core.String id;
+  /// A unique ID for this method.
+  ///
+  /// This property can be used to match methods between different versions of
+  /// Discovery.
+  core.String? id;
 
   /// Media upload parameters.
-  RestMethodMediaUpload mediaUpload;
+  RestMethodMediaUpload? mediaUpload;
 
   /// Ordered list of required parameters, serves as a hint to clients on how to
-  /// structure their method signatures. The array is ordered such that the
-  /// "most-significant" parameter appears first.
-  core.List<core.String> parameterOrder;
+  /// structure their method signatures.
+  ///
+  /// The array is ordered such that the "most-significant" parameter appears
+  /// first.
+  core.List<core.String>? parameterOrder;
 
   /// Details for all parameters in this method.
-  core.Map<core.String, JsonSchema> parameters;
+  core.Map<core.String, JsonSchema>? parameters;
 
-  /// The URI path of this REST method. Should be used in conjunction with the
-  /// basePath property at the api-level.
-  core.String path;
+  /// The URI path of this REST method.
+  ///
+  /// Should be used in conjunction with the basePath property at the api-level.
+  core.String? path;
 
   /// The schema for the request.
-  RestMethodRequest request;
+  RestMethodRequest? request;
 
   /// The schema for the response.
-  RestMethodResponse response;
+  RestMethodResponse? response;
 
   /// OAuth 2.0 scopes applicable to this method.
-  core.List<core.String> scopes;
+  core.List<core.String>? scopes;
 
   /// Whether this method supports media downloads.
-  core.bool supportsMediaDownload;
+  core.bool? supportsMediaDownload;
 
   /// Whether this method supports media uploads.
-  core.bool supportsMediaUpload;
+  core.bool? supportsMediaUpload;
 
   /// Whether this method supports subscriptions.
-  core.bool supportsSubscription;
+  core.bool? supportsSubscription;
 
   /// Indicates that downloads from this method should use the download service
-  /// URL (i.e. "/download"). Only applies if the method supports media
-  /// download.
-  core.bool useMediaDownloadService;
+  /// URL (i.e. "/download").
+  ///
+  /// Only applies if the method supports media download.
+  core.bool? useMediaDownloadService;
 
-  RestMethod();
+  RestMethod({
+    this.description,
+    this.etagRequired,
+    this.flatPath,
+    this.httpMethod,
+    this.id,
+    this.mediaUpload,
+    this.parameterOrder,
+    this.parameters,
+    this.path,
+    this.request,
+    this.response,
+    this.scopes,
+    this.supportsMediaDownload,
+    this.supportsMediaUpload,
+    this.supportsSubscription,
+    this.useMediaDownloadService,
+  });
 
-  RestMethod.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("etagRequired")) {
-      etagRequired = _json["etagRequired"];
-    }
-    if (_json.containsKey("httpMethod")) {
-      httpMethod = _json["httpMethod"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("mediaUpload")) {
-      mediaUpload = new RestMethodMediaUpload.fromJson(_json["mediaUpload"]);
-    }
-    if (_json.containsKey("parameterOrder")) {
-      parameterOrder =
-          (_json["parameterOrder"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("parameters")) {
-      parameters = commons.mapMap<core.Map, JsonSchema>(
-          _json["parameters"].cast<core.String, core.Map>(),
-          (core.Map item) => new JsonSchema.fromJson(item));
-    }
-    if (_json.containsKey("path")) {
-      path = _json["path"];
-    }
-    if (_json.containsKey("request")) {
-      request = new RestMethodRequest.fromJson(_json["request"]);
-    }
-    if (_json.containsKey("response")) {
-      response = new RestMethodResponse.fromJson(_json["response"]);
-    }
-    if (_json.containsKey("scopes")) {
-      scopes = (_json["scopes"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("supportsMediaDownload")) {
-      supportsMediaDownload = _json["supportsMediaDownload"];
-    }
-    if (_json.containsKey("supportsMediaUpload")) {
-      supportsMediaUpload = _json["supportsMediaUpload"];
-    }
-    if (_json.containsKey("supportsSubscription")) {
-      supportsSubscription = _json["supportsSubscription"];
-    }
-    if (_json.containsKey("useMediaDownloadService")) {
-      useMediaDownloadService = _json["useMediaDownloadService"];
-    }
-  }
+  RestMethod.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          etagRequired: json_.containsKey('etagRequired')
+              ? json_['etagRequired'] as core.bool
+              : null,
+          flatPath: json_.containsKey('flatPath')
+              ? json_['flatPath'] as core.String
+              : null,
+          httpMethod: json_.containsKey('httpMethod')
+              ? json_['httpMethod'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          mediaUpload: json_.containsKey('mediaUpload')
+              ? RestMethodMediaUpload.fromJson(
+                  json_['mediaUpload'] as core.Map<core.String, core.dynamic>)
+              : null,
+          parameterOrder: json_.containsKey('parameterOrder')
+              ? (json_['parameterOrder'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          parameters: json_.containsKey('parameters')
+              ? (json_['parameters'] as core.Map<core.String, core.dynamic>)
+                  .map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    JsonSchema.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          path: json_.containsKey('path') ? json_['path'] as core.String : null,
+          request: json_.containsKey('request')
+              ? RestMethodRequest.fromJson(
+                  json_['request'] as core.Map<core.String, core.dynamic>)
+              : null,
+          response: json_.containsKey('response')
+              ? RestMethodResponse.fromJson(
+                  json_['response'] as core.Map<core.String, core.dynamic>)
+              : null,
+          scopes: json_.containsKey('scopes')
+              ? (json_['scopes'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          supportsMediaDownload: json_.containsKey('supportsMediaDownload')
+              ? json_['supportsMediaDownload'] as core.bool
+              : null,
+          supportsMediaUpload: json_.containsKey('supportsMediaUpload')
+              ? json_['supportsMediaUpload'] as core.bool
+              : null,
+          supportsSubscription: json_.containsKey('supportsSubscription')
+              ? json_['supportsSubscription'] as core.bool
+              : null,
+          useMediaDownloadService: json_.containsKey('useMediaDownloadService')
+              ? json_['useMediaDownloadService'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (etagRequired != null) {
-      _json["etagRequired"] = etagRequired;
-    }
-    if (httpMethod != null) {
-      _json["httpMethod"] = httpMethod;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (mediaUpload != null) {
-      _json["mediaUpload"] = (mediaUpload).toJson();
-    }
-    if (parameterOrder != null) {
-      _json["parameterOrder"] = parameterOrder;
-    }
-    if (parameters != null) {
-      _json["parameters"] =
-          commons.mapMap<JsonSchema, core.Map<core.String, core.Object>>(
-              parameters, (JsonSchema item) => (item).toJson());
-    }
-    if (path != null) {
-      _json["path"] = path;
-    }
-    if (request != null) {
-      _json["request"] = (request).toJson();
-    }
-    if (response != null) {
-      _json["response"] = (response).toJson();
-    }
-    if (scopes != null) {
-      _json["scopes"] = scopes;
-    }
-    if (supportsMediaDownload != null) {
-      _json["supportsMediaDownload"] = supportsMediaDownload;
-    }
-    if (supportsMediaUpload != null) {
-      _json["supportsMediaUpload"] = supportsMediaUpload;
-    }
-    if (supportsSubscription != null) {
-      _json["supportsSubscription"] = supportsSubscription;
-    }
-    if (useMediaDownloadService != null) {
-      _json["useMediaDownloadService"] = useMediaDownloadService;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+        if (etagRequired != null) 'etagRequired': etagRequired!,
+        if (flatPath != null) 'flatPath': flatPath!,
+        if (httpMethod != null) 'httpMethod': httpMethod!,
+        if (id != null) 'id': id!,
+        if (mediaUpload != null) 'mediaUpload': mediaUpload!,
+        if (parameterOrder != null) 'parameterOrder': parameterOrder!,
+        if (parameters != null) 'parameters': parameters!,
+        if (path != null) 'path': path!,
+        if (request != null) 'request': request!,
+        if (response != null) 'response': response!,
+        if (scopes != null) 'scopes': scopes!,
+        if (supportsMediaDownload != null)
+          'supportsMediaDownload': supportsMediaDownload!,
+        if (supportsMediaUpload != null)
+          'supportsMediaUpload': supportsMediaUpload!,
+        if (supportsSubscription != null)
+          'supportsSubscription': supportsSubscription!,
+        if (useMediaDownloadService != null)
+          'useMediaDownloadService': useMediaDownloadService!,
+      };
 }
 
 class RestResource {
   /// Methods on this resource.
-  core.Map<core.String, RestMethod> methods;
+  core.Map<core.String, RestMethod>? methods;
 
   /// Sub-resources on this resource.
-  core.Map<core.String, RestResource> resources;
+  core.Map<core.String, RestResource>? resources;
 
-  RestResource();
+  RestResource({
+    this.methods,
+    this.resources,
+  });
 
-  RestResource.fromJson(core.Map _json) {
-    if (_json.containsKey("methods")) {
-      methods = commons.mapMap<core.Map, RestMethod>(
-          _json["methods"].cast<core.String, core.Map>(),
-          (core.Map item) => new RestMethod.fromJson(item));
-    }
-    if (_json.containsKey("resources")) {
-      resources = commons.mapMap<core.Map, RestResource>(
-          _json["resources"].cast<core.String, core.Map>(),
-          (core.Map item) => new RestResource.fromJson(item));
-    }
-  }
+  RestResource.fromJson(core.Map json_)
+      : this(
+          methods: json_.containsKey('methods')
+              ? (json_['methods'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RestMethod.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          resources: json_.containsKey('resources')
+              ? (json_['resources'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RestResource.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (methods != null) {
-      _json["methods"] =
-          commons.mapMap<RestMethod, core.Map<core.String, core.Object>>(
-              methods, (RestMethod item) => (item).toJson());
-    }
-    if (resources != null) {
-      _json["resources"] =
-          commons.mapMap<RestResource, core.Map<core.String, core.Object>>(
-              resources, (RestResource item) => (item).toJson());
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (methods != null) 'methods': methods!,
+        if (resources != null) 'resources': resources!,
+      };
 }

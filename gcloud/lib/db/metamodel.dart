@@ -8,9 +8,10 @@ import '../db.dart' as db;
 
 @db.Kind(name: '__namespace__')
 class Namespace extends db.ExpandoModel {
+  // ignore: constant_identifier_names
   static const int EmptyNamespaceId = 1;
 
-  String get name {
+  String? get name {
     // The default namespace will be reported with id 1.
     if (id == Namespace.EmptyNamespaceId) return null;
     return id as String;

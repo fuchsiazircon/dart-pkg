@@ -1,61 +1,103 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.books.v1;
+/// Books API - v1
+///
+/// The Google Books API allows clients to access the Google Books repository.
+///
+/// For more information, see
+/// <https://code.google.com/apis/books/docs/v1/getting_started.html>
+///
+/// Create an instance of [BooksApi] to access these resources:
+///
+/// - [BookshelvesResource]
+///   - [BookshelvesVolumesResource]
+/// - [CloudloadingResource]
+/// - [DictionaryResource]
+/// - [FamilysharingResource]
+/// - [LayersResource]
+///   - [LayersAnnotationDataResource]
+///   - [LayersVolumeAnnotationsResource]
+/// - [MyconfigResource]
+/// - [MylibraryResource]
+///   - [MylibraryAnnotationsResource]
+///   - [MylibraryBookshelvesResource]
+///     - [MylibraryBookshelvesVolumesResource]
+///   - [MylibraryReadingpositionsResource]
+/// - [NotificationResource]
+/// - [OnboardingResource]
+/// - [PersonalizedstreamResource]
+/// - [PromoofferResource]
+/// - [SeriesResource]
+///   - [SeriesMembershipResource]
+/// - [VolumesResource]
+///   - [VolumesAssociatedResource]
+///   - [VolumesMybooksResource]
+///   - [VolumesRecommendedResource]
+///   - [VolumesUseruploadedResource]
+library books.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client books/v1';
-
-/// Searches for books and manages your Google Books library.
+/// The Google Books API allows clients to access the Google Books repository.
 class BooksApi {
   /// Manage your books
-  static const BooksScope = "https://www.googleapis.com/auth/books";
+  static const booksScope = 'https://www.googleapis.com/auth/books';
 
   final commons.ApiRequester _requester;
 
-  BookshelvesResourceApi get bookshelves =>
-      new BookshelvesResourceApi(_requester);
-  CloudloadingResourceApi get cloudloading =>
-      new CloudloadingResourceApi(_requester);
-  DictionaryResourceApi get dictionary => new DictionaryResourceApi(_requester);
-  FamilysharingResourceApi get familysharing =>
-      new FamilysharingResourceApi(_requester);
-  LayersResourceApi get layers => new LayersResourceApi(_requester);
-  MyconfigResourceApi get myconfig => new MyconfigResourceApi(_requester);
-  MylibraryResourceApi get mylibrary => new MylibraryResourceApi(_requester);
-  NotificationResourceApi get notification =>
-      new NotificationResourceApi(_requester);
-  OnboardingResourceApi get onboarding => new OnboardingResourceApi(_requester);
-  PersonalizedstreamResourceApi get personalizedstream =>
-      new PersonalizedstreamResourceApi(_requester);
-  PromoofferResourceApi get promooffer => new PromoofferResourceApi(_requester);
-  SeriesResourceApi get series => new SeriesResourceApi(_requester);
-  VolumesResourceApi get volumes => new VolumesResourceApi(_requester);
+  BookshelvesResource get bookshelves => BookshelvesResource(_requester);
+  CloudloadingResource get cloudloading => CloudloadingResource(_requester);
+  DictionaryResource get dictionary => DictionaryResource(_requester);
+  FamilysharingResource get familysharing => FamilysharingResource(_requester);
+  LayersResource get layers => LayersResource(_requester);
+  MyconfigResource get myconfig => MyconfigResource(_requester);
+  MylibraryResource get mylibrary => MylibraryResource(_requester);
+  NotificationResource get notification => NotificationResource(_requester);
+  OnboardingResource get onboarding => OnboardingResource(_requester);
+  PersonalizedstreamResource get personalizedstream =>
+      PersonalizedstreamResource(_requester);
+  PromoofferResource get promooffer => PromoofferResource(_requester);
+  SeriesResource get series => SeriesResource(_requester);
+  VolumesResource get volumes => VolumesResource(_requester);
 
   BooksApi(http.Client client,
-      {core.String rootUrl: "https://www.googleapis.com/",
-      core.String servicePath: "books/v1/"})
+      {core.String rootUrl = 'https://books.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class BookshelvesResourceApi {
+class BookshelvesResource {
   final commons.ApiRequester _requester;
 
-  BookshelvesVolumesResourceApi get volumes =>
-      new BookshelvesVolumesResourceApi(_requester);
+  BookshelvesVolumesResource get volumes =>
+      BookshelvesVolumesResource(_requester);
 
-  BookshelvesResourceApi(commons.ApiRequester client) : _requester = client;
+  BookshelvesResource(commons.ApiRequester client) : _requester = client;
 
   /// Retrieves metadata for a specific bookshelf for the specified user.
   ///
@@ -77,40 +119,28 @@ class BookshelvesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Bookshelf> get(core.String userId, core.String shelf,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Bookshelf> get(
+    core.String userId,
+    core.String shelf, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'users/' +
-        commons.Escaper.ecapeVariable('$userId') +
+    final url_ = 'books/v1/users/' +
+        commons.escapeVariable('$userId') +
         '/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf');
+        commons.escapeVariable('$shelf');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Bookshelf.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Bookshelf.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Retrieves a list of public bookshelves for the specified user.
@@ -131,42 +161,33 @@ class BookshelvesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Bookshelves> list(core.String userId,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Bookshelves> list(
+    core.String userId, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'books/v1/users/' + commons.escapeVariable('$userId') + '/bookshelves';
 
-    _url = 'users/' + commons.Escaper.ecapeVariable('$userId') + '/bookshelves';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Bookshelves.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Bookshelves.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class BookshelvesVolumesResourceApi {
+class BookshelvesVolumesResource {
   final commons.ApiRequester _requester;
 
-  BookshelvesVolumesResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  BookshelvesVolumesResource(commons.ApiRequester client) : _requester = client;
 
   /// Retrieves volumes in a specific bookshelf for the specified user.
   ///
@@ -195,62 +216,45 @@ class BookshelvesVolumesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(core.String userId, core.String shelf,
-      {core.int maxResults,
-      core.bool showPreorders,
-      core.String source,
-      core.int startIndex,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list(
+    core.String userId,
+    core.String shelf, {
+    core.int? maxResults,
+    core.bool? showPreorders,
+    core.String? source,
+    core.int? startIndex,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (showPreorders != null) 'showPreorders': ['${showPreorders}'],
+      if (source != null) 'source': [source],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (showPreorders != null) {
-      _queryParams["showPreorders"] = ["${showPreorders}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'users/' +
-        commons.Escaper.ecapeVariable('$userId') +
+    final url_ = 'books/v1/users/' +
+        commons.escapeVariable('$userId') +
         '/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf') +
+        commons.escapeVariable('$shelf') +
         '/volumes';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class CloudloadingResourceApi {
+class CloudloadingResource {
   final commons.ApiRequester _requester;
 
-  CloudloadingResourceApi(commons.ApiRequester client) : _requester = client;
+  CloudloadingResource(commons.ApiRequester client) : _requester = client;
 
+  /// Add a user-upload volume and triggers processing.
+  ///
   /// Request parameters:
   ///
   /// [driveDocumentId] - A drive document id. The upload_client_token must not
@@ -262,7 +266,7 @@ class CloudloadingResourceApi {
   /// [name] - The document name. It can be set only if the drive_document_id is
   /// set.
   ///
-  /// [uploadClientToken] - null
+  /// [uploadClientToken] - Scotty upload token.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -274,45 +278,30 @@ class CloudloadingResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<BooksCloudloadingResource> addBook(
-      {core.String driveDocumentId,
-      core.String mimeType,
-      core.String name,
-      core.String uploadClientToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<BooksCloudloadingResource> addBook({
+    core.String? driveDocumentId,
+    core.String? mimeType,
+    core.String? name,
+    core.String? uploadClientToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (driveDocumentId != null) 'drive_document_id': [driveDocumentId],
+      if (mimeType != null) 'mime_type': [mimeType],
+      if (name != null) 'name': [name],
+      if (uploadClientToken != null) 'upload_client_token': [uploadClientToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (driveDocumentId != null) {
-      _queryParams["drive_document_id"] = [driveDocumentId];
-    }
-    if (mimeType != null) {
-      _queryParams["mime_type"] = [mimeType];
-    }
-    if (name != null) {
-      _queryParams["name"] = [name];
-    }
-    if (uploadClientToken != null) {
-      _queryParams["upload_client_token"] = [uploadClientToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/cloudloading/addBook';
 
-    _url = 'cloudloading/addBook';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new BooksCloudloadingResource.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return BooksCloudloadingResource.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Remove the book and its contents
@@ -324,40 +313,34 @@ class CloudloadingResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future deleteBook(core.String volumeId, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> deleteBook(
+    core.String volumeId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'volumeId': [volumeId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/cloudloading/deleteBook';
 
-    _downloadOptions = null;
-
-    _url = 'cloudloading/deleteBook';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
+  /// Updates a user-upload volume.
+  ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
@@ -373,39 +356,31 @@ class CloudloadingResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<BooksCloudloadingResource> updateBook(
-      BooksCloudloadingResource request,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    BooksCloudloadingResource request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/cloudloading/updateBook';
 
-    _url = 'cloudloading/updateBook';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new BooksCloudloadingResource.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return BooksCloudloadingResource.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class DictionaryResourceApi {
+class DictionaryResource {
   final commons.ApiRequester _requester;
 
-  DictionaryResourceApi(commons.ApiRequester client) : _requester = client;
+  DictionaryResource(commons.ApiRequester client) : _requester = client;
 
   /// Returns a list of offline dictionary metadata available
   ///
@@ -423,39 +398,30 @@ class DictionaryResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Metadata> listOfflineMetadata(core.String cpksver,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Metadata> listOfflineMetadata(
+    core.String cpksver, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'cpksver': [cpksver],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (cpksver == null) {
-      throw new core.ArgumentError("Parameter cpksver is required.");
-    }
-    _queryParams["cpksver"] = [cpksver];
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/dictionary/listOfflineMetadata';
 
-    _url = 'dictionary/listOfflineMetadata';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Metadata.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Metadata.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class FamilysharingResourceApi {
+class FamilysharingResource {
   final commons.ApiRequester _requester;
 
-  FamilysharingResourceApi(commons.ApiRequester client) : _requester = client;
+  FamilysharingResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets information regarding the family that the user is part of.
   ///
@@ -473,35 +439,29 @@ class FamilysharingResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<FamilyInfo> getFamilyInfo(
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<FamilyInfo> getFamilyInfo({
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/familysharing/getFamilyInfo';
 
-    _url = 'familysharing/getFamilyInfo';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new FamilyInfo.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return FamilyInfo.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Initiates sharing of the content with the user's family. Empty response
-  /// indicates success.
+  /// Initiates sharing of the content with the user's family.
+  ///
+  /// Empty response indicates success.
   ///
   /// Request parameters:
   ///
@@ -514,51 +474,40 @@ class FamilysharingResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future share(
-      {core.String docId,
-      core.String source,
-      core.String volumeId,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> share({
+    core.String? docId,
+    core.String? source,
+    core.String? volumeId,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (docId != null) 'docId': [docId],
+      if (source != null) 'source': [source],
+      if (volumeId != null) 'volumeId': [volumeId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (docId != null) {
-      _queryParams["docId"] = [docId];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (volumeId != null) {
-      _queryParams["volumeId"] = [volumeId];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/familysharing/share';
 
-    _downloadOptions = null;
-
-    _url = 'familysharing/share';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Initiates revoking content that has already been shared with the user's
-  /// family. Empty response indicates success.
+  /// family.
+  ///
+  /// Empty response indicates success.
   ///
   /// Request parameters:
   ///
@@ -571,59 +520,46 @@ class FamilysharingResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future unshare(
-      {core.String docId,
-      core.String source,
-      core.String volumeId,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> unshare({
+    core.String? docId,
+    core.String? source,
+    core.String? volumeId,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (docId != null) 'docId': [docId],
+      if (source != null) 'source': [source],
+      if (volumeId != null) 'volumeId': [volumeId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (docId != null) {
-      _queryParams["docId"] = [docId];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (volumeId != null) {
-      _queryParams["volumeId"] = [volumeId];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/familysharing/unshare';
 
-    _downloadOptions = null;
-
-    _url = 'familysharing/unshare';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class LayersResourceApi {
+class LayersResource {
   final commons.ApiRequester _requester;
 
-  LayersAnnotationDataResourceApi get annotationData =>
-      new LayersAnnotationDataResourceApi(_requester);
-  LayersVolumeAnnotationsResourceApi get volumeAnnotations =>
-      new LayersVolumeAnnotationsResourceApi(_requester);
+  LayersAnnotationDataResource get annotationData =>
+      LayersAnnotationDataResource(_requester);
+  LayersVolumeAnnotationsResource get volumeAnnotations =>
+      LayersVolumeAnnotationsResource(_requester);
 
-  LayersResourceApi(commons.ApiRequester client) : _requester = client;
+  LayersResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets the layer summary for a volume.
   ///
@@ -647,43 +583,31 @@ class LayersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Layersummary> get(core.String volumeId, core.String summaryId,
-      {core.String contentVersion, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Layersummary> get(
+    core.String volumeId,
+    core.String summaryId, {
+    core.String? contentVersion,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (contentVersion != null) 'contentVersion': [contentVersion],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (summaryId == null) {
-      throw new core.ArgumentError("Parameter summaryId is required.");
-    }
-    if (contentVersion != null) {
-      _queryParams["contentVersion"] = [contentVersion];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'volumes/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
         '/layersummary/' +
-        commons.Escaper.ecapeVariable('$summaryId');
+        commons.escapeVariable('$summaryId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Layersummary.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Layersummary.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// List the layer summaries for a volume.
@@ -711,56 +635,40 @@ class LayersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Layersummaries> list(core.String volumeId,
-      {core.String contentVersion,
-      core.int maxResults,
-      core.String pageToken,
-      core.String source,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Layersummaries> list(
+    core.String volumeId, {
+    core.String? contentVersion,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (contentVersion != null) 'contentVersion': [contentVersion],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (contentVersion != null) {
-      _queryParams["contentVersion"] = [contentVersion];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'volumes/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
         '/layersummary';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Layersummaries.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Layersummaries.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class LayersAnnotationDataResourceApi {
+class LayersAnnotationDataResource {
   final commons.ApiRequester _requester;
 
-  LayersAnnotationDataResourceApi(commons.ApiRequester client)
+  LayersAnnotationDataResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Gets the annotation data.
@@ -795,78 +703,52 @@ class LayersAnnotationDataResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
-  /// Completes with a [Annotationdata].
+  /// Completes with a [DictionaryAnnotationdata].
   ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Annotationdata> get(core.String volumeId, core.String layerId,
-      core.String annotationDataId, core.String contentVersion,
-      {core.bool allowWebDefinitions,
-      core.int h,
-      core.String locale,
-      core.int scale,
-      core.String source,
-      core.int w,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<DictionaryAnnotationdata> get(
+    core.String volumeId,
+    core.String layerId,
+    core.String annotationDataId,
+    core.String contentVersion, {
+    core.bool? allowWebDefinitions,
+    core.int? h,
+    core.String? locale,
+    core.int? scale,
+    core.String? source,
+    core.int? w,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'contentVersion': [contentVersion],
+      if (allowWebDefinitions != null)
+        'allowWebDefinitions': ['${allowWebDefinitions}'],
+      if (h != null) 'h': ['${h}'],
+      if (locale != null) 'locale': [locale],
+      if (scale != null) 'scale': ['${scale}'],
+      if (source != null) 'source': [source],
+      if (w != null) 'w': ['${w}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (layerId == null) {
-      throw new core.ArgumentError("Parameter layerId is required.");
-    }
-    if (annotationDataId == null) {
-      throw new core.ArgumentError("Parameter annotationDataId is required.");
-    }
-    if (contentVersion == null) {
-      throw new core.ArgumentError("Parameter contentVersion is required.");
-    }
-    _queryParams["contentVersion"] = [contentVersion];
-    if (allowWebDefinitions != null) {
-      _queryParams["allowWebDefinitions"] = ["${allowWebDefinitions}"];
-    }
-    if (h != null) {
-      _queryParams["h"] = ["${h}"];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (scale != null) {
-      _queryParams["scale"] = ["${scale}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (w != null) {
-      _queryParams["w"] = ["${w}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'volumes/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
         '/layers/' +
-        commons.Escaper.ecapeVariable('$layerId') +
+        commons.escapeVariable('$layerId') +
         '/data/' +
-        commons.Escaper.ecapeVariable('$annotationDataId');
+        commons.escapeVariable('$annotationDataId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Annotationdata.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return DictionaryAnnotationdata.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets the annotation data for a volume and layer.
@@ -917,89 +799,56 @@ class LayersAnnotationDataResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Annotationsdata> list(
-      core.String volumeId, core.String layerId, core.String contentVersion,
-      {core.List<core.String> annotationDataId,
-      core.int h,
-      core.String locale,
-      core.int maxResults,
-      core.String pageToken,
-      core.int scale,
-      core.String source,
-      core.String updatedMax,
-      core.String updatedMin,
-      core.int w,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String volumeId,
+    core.String layerId,
+    core.String contentVersion, {
+    core.List<core.String>? annotationDataId,
+    core.int? h,
+    core.String? locale,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.int? scale,
+    core.String? source,
+    core.String? updatedMax,
+    core.String? updatedMin,
+    core.int? w,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'contentVersion': [contentVersion],
+      if (annotationDataId != null) 'annotationDataId': annotationDataId,
+      if (h != null) 'h': ['${h}'],
+      if (locale != null) 'locale': [locale],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (scale != null) 'scale': ['${scale}'],
+      if (source != null) 'source': [source],
+      if (updatedMax != null) 'updatedMax': [updatedMax],
+      if (updatedMin != null) 'updatedMin': [updatedMin],
+      if (w != null) 'w': ['${w}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (layerId == null) {
-      throw new core.ArgumentError("Parameter layerId is required.");
-    }
-    if (contentVersion == null) {
-      throw new core.ArgumentError("Parameter contentVersion is required.");
-    }
-    _queryParams["contentVersion"] = [contentVersion];
-    if (annotationDataId != null) {
-      _queryParams["annotationDataId"] = annotationDataId;
-    }
-    if (h != null) {
-      _queryParams["h"] = ["${h}"];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (scale != null) {
-      _queryParams["scale"] = ["${scale}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (updatedMax != null) {
-      _queryParams["updatedMax"] = [updatedMax];
-    }
-    if (updatedMin != null) {
-      _queryParams["updatedMin"] = [updatedMin];
-    }
-    if (w != null) {
-      _queryParams["w"] = ["${w}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'volumes/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
         '/layers/' +
-        commons.Escaper.ecapeVariable('$layerId') +
+        commons.escapeVariable('$layerId') +
         '/data';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Annotationsdata.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Annotationsdata.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class LayersVolumeAnnotationsResourceApi {
+class LayersVolumeAnnotationsResource {
   final commons.ApiRequester _requester;
 
-  LayersVolumeAnnotationsResourceApi(commons.ApiRequester client)
+  LayersVolumeAnnotationsResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Gets the volume annotation.
@@ -1028,48 +877,33 @@ class LayersVolumeAnnotationsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Volumeannotation> get(
-      core.String volumeId, core.String layerId, core.String annotationId,
-      {core.String locale, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String volumeId,
+    core.String layerId,
+    core.String annotationId, {
+    core.String? locale,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (locale != null) 'locale': [locale],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (layerId == null) {
-      throw new core.ArgumentError("Parameter layerId is required.");
-    }
-    if (annotationId == null) {
-      throw new core.ArgumentError("Parameter annotationId is required.");
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'volumes/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
         '/layers/' +
-        commons.Escaper.ecapeVariable('$layerId') +
+        commons.escapeVariable('$layerId') +
         '/annotations/' +
-        commons.Escaper.ecapeVariable('$annotationId');
+        commons.escapeVariable('$annotationId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumeannotation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumeannotation.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets the volume annotations for a volume and layer.
@@ -1123,100 +957,67 @@ class LayersVolumeAnnotationsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Volumeannotations> list(
-      core.String volumeId, core.String layerId, core.String contentVersion,
-      {core.String endOffset,
-      core.String endPosition,
-      core.String locale,
-      core.int maxResults,
-      core.String pageToken,
-      core.bool showDeleted,
-      core.String source,
-      core.String startOffset,
-      core.String startPosition,
-      core.String updatedMax,
-      core.String updatedMin,
-      core.String volumeAnnotationsVersion,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String volumeId,
+    core.String layerId,
+    core.String contentVersion, {
+    core.String? endOffset,
+    core.String? endPosition,
+    core.String? locale,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.bool? showDeleted,
+    core.String? source,
+    core.String? startOffset,
+    core.String? startPosition,
+    core.String? updatedMax,
+    core.String? updatedMin,
+    core.String? volumeAnnotationsVersion,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'contentVersion': [contentVersion],
+      if (endOffset != null) 'endOffset': [endOffset],
+      if (endPosition != null) 'endPosition': [endPosition],
+      if (locale != null) 'locale': [locale],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (showDeleted != null) 'showDeleted': ['${showDeleted}'],
+      if (source != null) 'source': [source],
+      if (startOffset != null) 'startOffset': [startOffset],
+      if (startPosition != null) 'startPosition': [startPosition],
+      if (updatedMax != null) 'updatedMax': [updatedMax],
+      if (updatedMin != null) 'updatedMin': [updatedMin],
+      if (volumeAnnotationsVersion != null)
+        'volumeAnnotationsVersion': [volumeAnnotationsVersion],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (layerId == null) {
-      throw new core.ArgumentError("Parameter layerId is required.");
-    }
-    if (contentVersion == null) {
-      throw new core.ArgumentError("Parameter contentVersion is required.");
-    }
-    _queryParams["contentVersion"] = [contentVersion];
-    if (endOffset != null) {
-      _queryParams["endOffset"] = [endOffset];
-    }
-    if (endPosition != null) {
-      _queryParams["endPosition"] = [endPosition];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (showDeleted != null) {
-      _queryParams["showDeleted"] = ["${showDeleted}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (startOffset != null) {
-      _queryParams["startOffset"] = [startOffset];
-    }
-    if (startPosition != null) {
-      _queryParams["startPosition"] = [startPosition];
-    }
-    if (updatedMax != null) {
-      _queryParams["updatedMax"] = [updatedMax];
-    }
-    if (updatedMin != null) {
-      _queryParams["updatedMin"] = [updatedMin];
-    }
-    if (volumeAnnotationsVersion != null) {
-      _queryParams["volumeAnnotationsVersion"] = [volumeAnnotationsVersion];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'volumes/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
         '/layers/' +
-        commons.Escaper.ecapeVariable('$layerId');
+        commons.escapeVariable('$layerId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumeannotations.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumeannotations.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MyconfigResourceApi {
+class MyconfigResource {
   final commons.ApiRequester _requester;
 
-  MyconfigResourceApi(commons.ApiRequester client) : _requester = client;
+  MyconfigResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets the current settings for the user.
   ///
   /// Request parameters:
+  ///
+  /// [country] - Unused. Added only to workaround TEX mandatory request
+  /// template requirement
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1228,36 +1029,33 @@ class MyconfigResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Usersettings> getUserSettings({core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Usersettings> getUserSettings({
+    core.String? country,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (country != null) 'country': [country],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/myconfig/getUserSettings';
 
-    _url = 'myconfig/getUserSettings';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Usersettings.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Usersettings.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Release downloaded content access restriction.
   ///
   /// Request parameters:
   ///
-  /// [volumeIds] - The volume(s) to release restrictions for.
-  ///
   /// [cpksver] - The device/version ID from which to release the restriction.
+  ///
+  /// [volumeIds] - The volume(s) to release restrictions for.
   ///
   /// [locale] - ISO-639-1, ISO-3166-1 codes for message localization, i.e.
   /// en_US.
@@ -1275,59 +1073,50 @@ class MyconfigResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<DownloadAccesses> releaseDownloadAccess(
-      core.List<core.String> volumeIds, core.String cpksver,
-      {core.String locale, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String cpksver,
+    core.List<core.String> volumeIds, {
+    core.String? locale,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    if (volumeIds.isEmpty) {
+      throw core.ArgumentError('Parameter volumeIds cannot be empty.');
+    }
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'cpksver': [cpksver],
+      'volumeIds': volumeIds,
+      if (locale != null) 'locale': [locale],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeIds == null || volumeIds.isEmpty) {
-      throw new core.ArgumentError("Parameter volumeIds is required.");
-    }
-    _queryParams["volumeIds"] = volumeIds;
-    if (cpksver == null) {
-      throw new core.ArgumentError("Parameter cpksver is required.");
-    }
-    _queryParams["cpksver"] = [cpksver];
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/myconfig/releaseDownloadAccess';
 
-    _url = 'myconfig/releaseDownloadAccess';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new DownloadAccesses.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return DownloadAccesses.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Request concurrent and download access restrictions.
   ///
   /// Request parameters:
   ///
+  /// [cpksver] - The device/version ID from which to request the restrictions.
+  ///
+  /// [nonce] - The client nonce value.
+  ///
   /// [source] - String to identify the originator of this request.
   ///
   /// [volumeId] - The volume to request concurrent/download restrictions for.
   ///
-  /// [nonce] - The client nonce value.
-  ///
-  /// [cpksver] - The device/version ID from which to request the restrictions.
-  ///
   /// [licenseTypes] - The type of access license to request. If not specified,
   /// the default is BOTH.
   /// Possible string values are:
+  /// - "LICENSE_TYPES_UNDEFINED"
   /// - "BOTH" : Both concurrent and download licenses.
   /// - "CONCURRENT" : Concurrent access license.
   /// - "DOWNLOAD" : Offline download access license.
@@ -1338,58 +1127,41 @@ class MyconfigResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
-  /// Completes with a [RequestAccess].
+  /// Completes with a [RequestAccessData].
   ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<RequestAccess> requestAccess(core.String source,
-      core.String volumeId, core.String nonce, core.String cpksver,
-      {core.String licenseTypes, core.String locale, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<RequestAccessData> requestAccess(
+    core.String cpksver,
+    core.String nonce,
+    core.String source,
+    core.String volumeId, {
+    core.String? licenseTypes,
+    core.String? locale,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'cpksver': [cpksver],
+      'nonce': [nonce],
+      'source': [source],
+      'volumeId': [volumeId],
+      if (licenseTypes != null) 'licenseTypes': [licenseTypes],
+      if (locale != null) 'locale': [locale],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (source == null) {
-      throw new core.ArgumentError("Parameter source is required.");
-    }
-    _queryParams["source"] = [source];
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if (nonce == null) {
-      throw new core.ArgumentError("Parameter nonce is required.");
-    }
-    _queryParams["nonce"] = [nonce];
-    if (cpksver == null) {
-      throw new core.ArgumentError("Parameter cpksver is required.");
-    }
-    _queryParams["cpksver"] = [cpksver];
-    if (licenseTypes != null) {
-      _queryParams["licenseTypes"] = [licenseTypes];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/myconfig/requestAccess';
 
-    _url = 'myconfig/requestAccess';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new RequestAccess.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return RequestAccessData.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Request downloaded content access for specified volumes on the My eBooks
@@ -1397,11 +1169,11 @@ class MyconfigResourceApi {
   ///
   /// Request parameters:
   ///
-  /// [source] - String to identify the originator of this request.
+  /// [cpksver] - The device/version ID from which to release the restriction.
   ///
   /// [nonce] - The client nonce value.
   ///
-  /// [cpksver] - The device/version ID from which to release the restriction.
+  /// [source] - String to identify the originator of this request.
   ///
   /// [features] - List of features supported by the client, i.e., 'RENTALS'
   ///
@@ -1427,65 +1199,44 @@ class MyconfigResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Volumes> syncVolumeLicenses(
-      core.String source, core.String nonce, core.String cpksver,
-      {core.List<core.String> features,
-      core.bool includeNonComicsSeries,
-      core.String locale,
-      core.bool showPreorders,
-      core.List<core.String> volumeIds,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String cpksver,
+    core.String nonce,
+    core.String source, {
+    core.List<core.String>? features,
+    core.bool? includeNonComicsSeries,
+    core.String? locale,
+    core.bool? showPreorders,
+    core.List<core.String>? volumeIds,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'cpksver': [cpksver],
+      'nonce': [nonce],
+      'source': [source],
+      if (features != null) 'features': features,
+      if (includeNonComicsSeries != null)
+        'includeNonComicsSeries': ['${includeNonComicsSeries}'],
+      if (locale != null) 'locale': [locale],
+      if (showPreorders != null) 'showPreorders': ['${showPreorders}'],
+      if (volumeIds != null) 'volumeIds': volumeIds,
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (source == null) {
-      throw new core.ArgumentError("Parameter source is required.");
-    }
-    _queryParams["source"] = [source];
-    if (nonce == null) {
-      throw new core.ArgumentError("Parameter nonce is required.");
-    }
-    _queryParams["nonce"] = [nonce];
-    if (cpksver == null) {
-      throw new core.ArgumentError("Parameter cpksver is required.");
-    }
-    _queryParams["cpksver"] = [cpksver];
-    if (features != null) {
-      _queryParams["features"] = features;
-    }
-    if (includeNonComicsSeries != null) {
-      _queryParams["includeNonComicsSeries"] = ["${includeNonComicsSeries}"];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (showPreorders != null) {
-      _queryParams["showPreorders"] = ["${showPreorders}"];
-    }
-    if (volumeIds != null) {
-      _queryParams["volumeIds"] = volumeIds;
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/myconfig/syncVolumeLicenses';
 
-    _url = 'myconfig/syncVolumeLicenses';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Sets the settings for the user. If a sub-object is specified, it will
-  /// overwrite the existing sub-object stored in the server. Unspecified
-  /// sub-objects will retain the existing value.
+  /// Sets the settings for the user.
+  ///
+  /// If a sub-object is specified, it will overwrite the existing sub-object
+  /// stored in the server. Unspecified sub-objects will retain the existing
+  /// value.
   ///
   /// [request] - The metadata request object.
   ///
@@ -1501,51 +1252,45 @@ class MyconfigResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Usersettings> updateUserSettings(Usersettings request,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Usersettings> updateUserSettings(
+    Usersettings request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/myconfig/updateUserSettings';
 
-    _url = 'myconfig/updateUserSettings';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Usersettings.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Usersettings.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MylibraryResourceApi {
+class MylibraryResource {
   final commons.ApiRequester _requester;
 
-  MylibraryAnnotationsResourceApi get annotations =>
-      new MylibraryAnnotationsResourceApi(_requester);
-  MylibraryBookshelvesResourceApi get bookshelves =>
-      new MylibraryBookshelvesResourceApi(_requester);
-  MylibraryReadingpositionsResourceApi get readingpositions =>
-      new MylibraryReadingpositionsResourceApi(_requester);
+  MylibraryAnnotationsResource get annotations =>
+      MylibraryAnnotationsResource(_requester);
+  MylibraryBookshelvesResource get bookshelves =>
+      MylibraryBookshelvesResource(_requester);
+  MylibraryReadingpositionsResource get readingpositions =>
+      MylibraryReadingpositionsResource(_requester);
 
-  MylibraryResourceApi(commons.ApiRequester client) : _requester = client;
+  MylibraryResource(commons.ApiRequester client) : _requester = client;
 }
 
-class MylibraryAnnotationsResourceApi {
+class MylibraryAnnotationsResource {
   final commons.ApiRequester _requester;
 
-  MylibraryAnnotationsResourceApi(commons.ApiRequester client)
+  MylibraryAnnotationsResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Deletes an annotation.
@@ -1559,42 +1304,32 @@ class MylibraryAnnotationsResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(core.String annotationId,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> delete(
+    core.String annotationId, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (annotationId == null) {
-      throw new core.ArgumentError("Parameter annotationId is required.");
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'books/v1/mylibrary/annotations/' +
+        commons.escapeVariable('$annotationId');
 
-    _downloadOptions = null;
-
-    _url = 'mylibrary/annotations/' +
-        commons.Escaper.ecapeVariable('$annotationId');
-
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Inserts a new annotation.
@@ -1622,49 +1357,34 @@ class MylibraryAnnotationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Annotation> insert(Annotation request,
-      {core.String annotationId,
-      core.String country,
-      core.bool showOnlySummaryInResponse,
-      core.String source,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Annotation> insert(
+    Annotation request, {
+    core.String? annotationId,
+    core.String? country,
+    core.bool? showOnlySummaryInResponse,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (annotationId != null) 'annotationId': [annotationId],
+      if (country != null) 'country': [country],
+      if (showOnlySummaryInResponse != null)
+        'showOnlySummaryInResponse': ['${showOnlySummaryInResponse}'],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (annotationId != null) {
-      _queryParams["annotationId"] = [annotationId];
-    }
-    if (country != null) {
-      _queryParams["country"] = [country];
-    }
-    if (showOnlySummaryInResponse != null) {
-      _queryParams["showOnlySummaryInResponse"] = [
-        "${showOnlySummaryInResponse}"
-      ];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/mylibrary/annotations';
 
-    _url = 'mylibrary/annotations';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Annotation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Annotation.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Retrieves a list of annotations, possibly filtered.
@@ -1705,68 +1425,42 @@ class MylibraryAnnotationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Annotations> list(
-      {core.String contentVersion,
-      core.String layerId,
-      core.List<core.String> layerIds,
-      core.int maxResults,
-      core.String pageToken,
-      core.bool showDeleted,
-      core.String source,
-      core.String updatedMax,
-      core.String updatedMin,
-      core.String volumeId,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Annotations> list({
+    core.String? contentVersion,
+    core.String? layerId,
+    core.List<core.String>? layerIds,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.bool? showDeleted,
+    core.String? source,
+    core.String? updatedMax,
+    core.String? updatedMin,
+    core.String? volumeId,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (contentVersion != null) 'contentVersion': [contentVersion],
+      if (layerId != null) 'layerId': [layerId],
+      if (layerIds != null) 'layerIds': layerIds,
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (showDeleted != null) 'showDeleted': ['${showDeleted}'],
+      if (source != null) 'source': [source],
+      if (updatedMax != null) 'updatedMax': [updatedMax],
+      if (updatedMin != null) 'updatedMin': [updatedMin],
+      if (volumeId != null) 'volumeId': [volumeId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (contentVersion != null) {
-      _queryParams["contentVersion"] = [contentVersion];
-    }
-    if (layerId != null) {
-      _queryParams["layerId"] = [layerId];
-    }
-    if (layerIds != null) {
-      _queryParams["layerIds"] = layerIds;
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (showDeleted != null) {
-      _queryParams["showDeleted"] = ["${showDeleted}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (updatedMax != null) {
-      _queryParams["updatedMax"] = [updatedMax];
-    }
-    if (updatedMin != null) {
-      _queryParams["updatedMin"] = [updatedMin];
-    }
-    if (volumeId != null) {
-      _queryParams["volumeId"] = [volumeId];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/mylibrary/annotations';
 
-    _url = 'mylibrary/annotations';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Annotations.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Annotations.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets the summary of specified layers.
@@ -1788,36 +1482,28 @@ class MylibraryAnnotationsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<AnnotationsSummary> summary(
-      core.List<core.String> layerIds, core.String volumeId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
-
-    if (layerIds == null || layerIds.isEmpty) {
-      throw new core.ArgumentError("Parameter layerIds is required.");
+    core.List<core.String> layerIds,
+    core.String volumeId, {
+    core.String? $fields,
+  }) async {
+    if (layerIds.isEmpty) {
+      throw core.ArgumentError('Parameter layerIds cannot be empty.');
     }
-    _queryParams["layerIds"] = layerIds;
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'layerIds': layerIds,
+      'volumeId': [volumeId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    _url = 'mylibrary/annotations/summary';
+    const url_ = 'books/v1/mylibrary/annotations/summary';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AnnotationsSummary.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return AnnotationsSummary.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Updates an existing annotation.
@@ -1840,48 +1526,39 @@ class MylibraryAnnotationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Annotation> update(Annotation request, core.String annotationId,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Annotation> update(
+    Annotation request,
+    core.String annotationId, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (annotationId == null) {
-      throw new core.ArgumentError("Parameter annotationId is required.");
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'books/v1/mylibrary/annotations/' +
+        commons.escapeVariable('$annotationId');
 
-    _url = 'mylibrary/annotations/' +
-        commons.Escaper.ecapeVariable('$annotationId');
-
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Annotation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Annotation.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MylibraryBookshelvesResourceApi {
+class MylibraryBookshelvesResource {
   final commons.ApiRequester _requester;
 
-  MylibraryBookshelvesVolumesResourceApi get volumes =>
-      new MylibraryBookshelvesVolumesResourceApi(_requester);
+  MylibraryBookshelvesVolumesResource get volumes =>
+      MylibraryBookshelvesVolumesResource(_requester);
 
-  MylibraryBookshelvesResourceApi(commons.ApiRequester client)
+  MylibraryBookshelvesResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Adds a volume to a bookshelf.
@@ -1894,6 +1571,7 @@ class MylibraryBookshelvesResourceApi {
   ///
   /// [reason] - The reason for which the book is added to the library.
   /// Possible string values are:
+  /// - "REASON_UNDEFINED"
   /// - "IOS_PREX" : Volumes added from the PREX flow on iOS.
   /// - "IOS_SEARCH" : Volumes added from the Search flow on iOS.
   /// - "ONBOARDING" : Volumes added from the Onboarding flow.
@@ -1903,50 +1581,37 @@ class MylibraryBookshelvesResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future addVolume(core.String shelf, core.String volumeId,
-      {core.String reason, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> addVolume(
+    core.String shelf,
+    core.String volumeId, {
+    core.String? reason,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'volumeId': [volumeId],
+      if (reason != null) 'reason': [reason],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if (reason != null) {
-      _queryParams["reason"] = [reason];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'mylibrary/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf') +
+    final url_ = 'books/v1/mylibrary/bookshelves/' +
+        commons.escapeVariable('$shelf') +
         '/addVolume';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Clears all volumes from a bookshelf.
@@ -1960,43 +1625,33 @@ class MylibraryBookshelvesResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future clearVolumes(core.String shelf,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> clearVolumes(
+    core.String shelf, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'mylibrary/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf') +
+    final url_ = 'books/v1/mylibrary/bookshelves/' +
+        commons.escapeVariable('$shelf') +
         '/clearVolumes';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Retrieves metadata for a specific bookshelf belonging to the authenticated
@@ -2018,34 +1673,25 @@ class MylibraryBookshelvesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Bookshelf> get(core.String shelf,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Bookshelf> get(
+    core.String shelf, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'books/v1/mylibrary/bookshelves/' + commons.escapeVariable('$shelf');
 
-    _url = 'mylibrary/bookshelves/' + commons.Escaper.ecapeVariable('$shelf');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Bookshelf.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Bookshelf.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Retrieves a list of bookshelves belonging to the authenticated user.
@@ -2064,30 +1710,24 @@ class MylibraryBookshelvesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Bookshelves> list({core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Bookshelves> list({
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/mylibrary/bookshelves';
 
-    _url = 'mylibrary/bookshelves';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Bookshelves.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Bookshelves.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Moves a volume within a bookshelf.
@@ -2107,52 +1747,37 @@ class MylibraryBookshelvesResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future moveVolume(
-      core.String shelf, core.String volumeId, core.int volumePosition,
-      {core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> moveVolume(
+    core.String shelf,
+    core.String volumeId,
+    core.int volumePosition, {
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'volumeId': [volumeId],
+      'volumePosition': ['${volumePosition}'],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if (volumePosition == null) {
-      throw new core.ArgumentError("Parameter volumePosition is required.");
-    }
-    _queryParams["volumePosition"] = ["${volumePosition}"];
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'mylibrary/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf') +
+    final url_ = 'books/v1/mylibrary/bookshelves/' +
+        commons.escapeVariable('$shelf') +
         '/moveVolume';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Removes a volume from a bookshelf.
@@ -2165,6 +1790,7 @@ class MylibraryBookshelvesResourceApi {
   ///
   /// [reason] - The reason for which the book is removed from the library.
   /// Possible string values are:
+  /// - "REASON_UNDEFINED"
   /// - "ONBOARDING" : Samples removed from the Onboarding flow.
   ///
   /// [source] - String to identify the originator of this request.
@@ -2172,57 +1798,44 @@ class MylibraryBookshelvesResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future removeVolume(core.String shelf, core.String volumeId,
-      {core.String reason, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> removeVolume(
+    core.String shelf,
+    core.String volumeId, {
+    core.String? reason,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'volumeId': [volumeId],
+      if (reason != null) 'reason': [reason],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if (reason != null) {
-      _queryParams["reason"] = [reason];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'mylibrary/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf') +
+    final url_ = 'books/v1/mylibrary/bookshelves/' +
+        commons.escapeVariable('$shelf') +
         '/removeVolume';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MylibraryBookshelvesVolumesResourceApi {
+class MylibraryBookshelvesVolumesResource {
   final commons.ApiRequester _requester;
 
-  MylibraryBookshelvesVolumesResourceApi(commons.ApiRequester client)
+  MylibraryBookshelvesVolumesResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Gets volume information for volumes on a bookshelf.
@@ -2237,8 +1850,9 @@ class MylibraryBookshelvesVolumesResourceApi {
   ///
   /// [projection] - Restrict information returned to a set of selected fields.
   /// Possible string values are:
-  /// - "full" : Includes all volume data.
-  /// - "lite" : Includes a subset of fields in volumeInfo and accessInfo.
+  /// - "PROJECTION_UNDEFINED"
+  /// - "FULL" : Includes all volume data.
+  /// - "LITE" : Includes a subset of fields in volumeInfo and accessInfo.
   ///
   /// [q] - Full-text search query string in this bookshelf.
   ///
@@ -2259,68 +1873,45 @@ class MylibraryBookshelvesVolumesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(core.String shelf,
-      {core.String country,
-      core.int maxResults,
-      core.String projection,
-      core.String q,
-      core.bool showPreorders,
-      core.String source,
-      core.int startIndex,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list(
+    core.String shelf, {
+    core.String? country,
+    core.int? maxResults,
+    core.String? projection,
+    core.String? q,
+    core.bool? showPreorders,
+    core.String? source,
+    core.int? startIndex,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (country != null) 'country': [country],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (projection != null) 'projection': [projection],
+      if (q != null) 'q': [q],
+      if (showPreorders != null) 'showPreorders': ['${showPreorders}'],
+      if (source != null) 'source': [source],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (shelf == null) {
-      throw new core.ArgumentError("Parameter shelf is required.");
-    }
-    if (country != null) {
-      _queryParams["country"] = [country];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (projection != null) {
-      _queryParams["projection"] = [projection];
-    }
-    if (q != null) {
-      _queryParams["q"] = [q];
-    }
-    if (showPreorders != null) {
-      _queryParams["showPreorders"] = ["${showPreorders}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'mylibrary/bookshelves/' +
-        commons.Escaper.ecapeVariable('$shelf') +
+    final url_ = 'books/v1/mylibrary/bookshelves/' +
+        commons.escapeVariable('$shelf') +
         '/volumes';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MylibraryReadingpositionsResourceApi {
+class MylibraryReadingpositionsResource {
   final commons.ApiRequester _requester;
 
-  MylibraryReadingpositionsResourceApi(commons.ApiRequester client)
+  MylibraryReadingpositionsResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Retrieves my reading position information for a volume.
@@ -2344,38 +1935,28 @@ class MylibraryReadingpositionsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ReadingPosition> get(core.String volumeId,
-      {core.String contentVersion, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ReadingPosition> get(
+    core.String volumeId, {
+    core.String? contentVersion,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (contentVersion != null) 'contentVersion': [contentVersion],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (contentVersion != null) {
-      _queryParams["contentVersion"] = [contentVersion];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'books/v1/mylibrary/readingpositions/' +
+        commons.escapeVariable('$volumeId');
 
-    _url = 'mylibrary/readingpositions/' +
-        commons.Escaper.ecapeVariable('$volumeId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ReadingPosition.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ReadingPosition.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Sets my reading position information for a volume.
@@ -2384,13 +1965,14 @@ class MylibraryReadingpositionsResourceApi {
   ///
   /// [volumeId] - ID of volume for which to update the reading position.
   ///
+  /// [position] - Position string for the new volume reading position.
+  ///
   /// [timestamp] - RFC 3339 UTC format timestamp associated with this reading
   /// position.
   ///
-  /// [position] - Position string for the new volume reading position.
-  ///
   /// [action] - Action that caused this reading position to be set.
   /// Possible string values are:
+  /// - "ACTION_UNDEFINED"
   /// - "bookmark" : User chose bookmark within volume.
   /// - "chapter" : User selected chapter from list.
   /// - "next-page" : Next page event.
@@ -2408,72 +1990,50 @@ class MylibraryReadingpositionsResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future setPosition(
-      core.String volumeId, core.String timestamp, core.String position,
-      {core.String action,
-      core.String contentVersion,
-      core.String deviceCookie,
-      core.String source,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> setPosition(
+    core.String volumeId,
+    core.String position,
+    core.String timestamp, {
+    core.String? action,
+    core.String? contentVersion,
+    core.String? deviceCookie,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'position': [position],
+      'timestamp': [timestamp],
+      if (action != null) 'action': [action],
+      if (contentVersion != null) 'contentVersion': [contentVersion],
+      if (deviceCookie != null) 'deviceCookie': [deviceCookie],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (timestamp == null) {
-      throw new core.ArgumentError("Parameter timestamp is required.");
-    }
-    _queryParams["timestamp"] = [timestamp];
-    if (position == null) {
-      throw new core.ArgumentError("Parameter position is required.");
-    }
-    _queryParams["position"] = [position];
-    if (action != null) {
-      _queryParams["action"] = [action];
-    }
-    if (contentVersion != null) {
-      _queryParams["contentVersion"] = [contentVersion];
-    }
-    if (deviceCookie != null) {
-      _queryParams["deviceCookie"] = [deviceCookie];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'mylibrary/readingpositions/' +
-        commons.Escaper.ecapeVariable('$volumeId') +
+    final url_ = 'books/v1/mylibrary/readingpositions/' +
+        commons.escapeVariable('$volumeId') +
         '/setPosition';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class NotificationResourceApi {
+class NotificationResource {
   final commons.ApiRequester _requester;
 
-  NotificationResourceApi(commons.ApiRequester client) : _requester = client;
+  NotificationResource(commons.ApiRequester client) : _requester = client;
 
   /// Returns notification details for a given notification id.
   ///
@@ -2496,45 +2056,35 @@ class NotificationResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Notification> get(core.String notificationId,
-      {core.String locale, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Notification> get(
+    core.String notificationId, {
+    core.String? locale,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'notification_id': [notificationId],
+      if (locale != null) 'locale': [locale],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (notificationId == null) {
-      throw new core.ArgumentError("Parameter notificationId is required.");
-    }
-    _queryParams["notification_id"] = [notificationId];
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/notification/get';
 
-    _url = 'notification/get';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Notification.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Notification.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class OnboardingResourceApi {
+class OnboardingResource {
   final commons.ApiRequester _requester;
 
-  OnboardingResourceApi(commons.ApiRequester client) : _requester = client;
+  OnboardingResource(commons.ApiRequester client) : _requester = client;
 
   /// List categories for onboarding experience.
   ///
@@ -2553,31 +2103,23 @@ class OnboardingResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Category> listCategories(
-      {core.String locale, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Category> listCategories({
+    core.String? locale,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (locale != null) 'locale': [locale],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/onboarding/listCategories';
 
-    _url = 'onboarding/listCategories';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Category.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Category.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// List available volumes under categories for onboarding experience.
@@ -2592,7 +2134,8 @@ class OnboardingResourceApi {
   /// [maxAllowedMaturityRating] - The maximum allowed maturity rating of
   /// returned volumes. Books with a higher maturity rating are filtered out.
   /// Possible string values are:
-  /// - "mature" : Show books which are rated mature or lower.
+  /// - "MAX_ALLOWED_MATURITY_RATING_UNDEFINED"
+  /// - "MATURE" : Show books which are rated mature or lower.
   /// - "not-mature" : Show books which are rated not mature.
   ///
   /// [pageSize] - Number of maximum results per page to be included in the
@@ -2610,56 +2153,39 @@ class OnboardingResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volume2> listCategoryVolumes(
-      {core.List<core.String> categoryId,
-      core.String locale,
-      core.String maxAllowedMaturityRating,
-      core.int pageSize,
-      core.String pageToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volume2> listCategoryVolumes({
+    core.List<core.String>? categoryId,
+    core.String? locale,
+    core.String? maxAllowedMaturityRating,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (categoryId != null) 'categoryId': categoryId,
+      if (locale != null) 'locale': [locale],
+      if (maxAllowedMaturityRating != null)
+        'maxAllowedMaturityRating': [maxAllowedMaturityRating],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (categoryId != null) {
-      _queryParams["categoryId"] = categoryId;
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxAllowedMaturityRating != null) {
-      _queryParams["maxAllowedMaturityRating"] = [maxAllowedMaturityRating];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/onboarding/listCategoryVolumes';
 
-    _url = 'onboarding/listCategoryVolumes';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volume2.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volume2.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PersonalizedstreamResourceApi {
+class PersonalizedstreamResource {
   final commons.ApiRequester _requester;
 
-  PersonalizedstreamResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  PersonalizedstreamResource(commons.ApiRequester client) : _requester = client;
 
   /// Returns a stream of personalized book clusters
   ///
@@ -2672,7 +2198,8 @@ class PersonalizedstreamResourceApi {
   /// returned recommendations. Books with a higher maturity rating are filtered
   /// out.
   /// Possible string values are:
-  /// - "mature" : Show books which are rated mature or lower.
+  /// - "MAX_ALLOWED_MATURITY_RATING_UNDEFINED"
+  /// - "MATURE" : Show books which are rated mature or lower.
   /// - "not-mature" : Show books which are rated not mature.
   ///
   /// [source] - String to identify the originator of this request.
@@ -2687,48 +2214,39 @@ class PersonalizedstreamResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Discoveryclusters> get(
-      {core.String locale,
-      core.String maxAllowedMaturityRating,
-      core.String source,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Discoveryclusters> get({
+    core.String? locale,
+    core.String? maxAllowedMaturityRating,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (locale != null) 'locale': [locale],
+      if (maxAllowedMaturityRating != null)
+        'maxAllowedMaturityRating': [maxAllowedMaturityRating],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxAllowedMaturityRating != null) {
-      _queryParams["maxAllowedMaturityRating"] = [maxAllowedMaturityRating];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/personalizedstream/get';
 
-    _url = 'personalizedstream/get';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Discoveryclusters.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Discoveryclusters.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PromoofferResourceApi {
+class PromoofferResource {
   final commons.ApiRequester _requester;
 
-  PromoofferResourceApi(commons.ApiRequester client) : _requester = client;
+  PromoofferResource(commons.ApiRequester client) : _requester = client;
 
+  /// Accepts the promo offer.
+  ///
   /// Request parameters:
   ///
   /// [androidId] - device android_id
@@ -2750,69 +2268,48 @@ class PromoofferResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future accept(
-      {core.String androidId,
-      core.String device,
-      core.String manufacturer,
-      core.String model,
-      core.String offerId,
-      core.String product,
-      core.String serial,
-      core.String volumeId,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> accept({
+    core.String? androidId,
+    core.String? device,
+    core.String? manufacturer,
+    core.String? model,
+    core.String? offerId,
+    core.String? product,
+    core.String? serial,
+    core.String? volumeId,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (androidId != null) 'androidId': [androidId],
+      if (device != null) 'device': [device],
+      if (manufacturer != null) 'manufacturer': [manufacturer],
+      if (model != null) 'model': [model],
+      if (offerId != null) 'offerId': [offerId],
+      if (product != null) 'product': [product],
+      if (serial != null) 'serial': [serial],
+      if (volumeId != null) 'volumeId': [volumeId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (androidId != null) {
-      _queryParams["androidId"] = [androidId];
-    }
-    if (device != null) {
-      _queryParams["device"] = [device];
-    }
-    if (manufacturer != null) {
-      _queryParams["manufacturer"] = [manufacturer];
-    }
-    if (model != null) {
-      _queryParams["model"] = [model];
-    }
-    if (offerId != null) {
-      _queryParams["offerId"] = [offerId];
-    }
-    if (product != null) {
-      _queryParams["product"] = [product];
-    }
-    if (serial != null) {
-      _queryParams["serial"] = [serial];
-    }
-    if (volumeId != null) {
-      _queryParams["volumeId"] = [volumeId];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/promooffer/accept';
 
-    _downloadOptions = null;
-
-    _url = 'promooffer/accept';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
+  /// Marks the promo offer as dismissed.
+  ///
   /// Request parameters:
   ///
   /// [androidId] - device android_id
@@ -2832,63 +2329,42 @@ class PromoofferResourceApi {
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
   ///
+  /// Completes with a [Empty].
+  ///
   /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
   /// error.
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future dismiss(
-      {core.String androidId,
-      core.String device,
-      core.String manufacturer,
-      core.String model,
-      core.String offerId,
-      core.String product,
-      core.String serial,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> dismiss({
+    core.String? androidId,
+    core.String? device,
+    core.String? manufacturer,
+    core.String? model,
+    core.String? offerId,
+    core.String? product,
+    core.String? serial,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (androidId != null) 'androidId': [androidId],
+      if (device != null) 'device': [device],
+      if (manufacturer != null) 'manufacturer': [manufacturer],
+      if (model != null) 'model': [model],
+      if (offerId != null) 'offerId': [offerId],
+      if (product != null) 'product': [product],
+      if (serial != null) 'serial': [serial],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (androidId != null) {
-      _queryParams["androidId"] = [androidId];
-    }
-    if (device != null) {
-      _queryParams["device"] = [device];
-    }
-    if (manufacturer != null) {
-      _queryParams["manufacturer"] = [manufacturer];
-    }
-    if (model != null) {
-      _queryParams["model"] = [model];
-    }
-    if (offerId != null) {
-      _queryParams["offerId"] = [offerId];
-    }
-    if (product != null) {
-      _queryParams["product"] = [product];
-    }
-    if (serial != null) {
-      _queryParams["serial"] = [serial];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/promooffer/dismiss';
 
-    _downloadOptions = null;
-
-    _url = 'promooffer/dismiss';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Returns a list of promo offers available to the user
@@ -2917,62 +2393,43 @@ class PromoofferResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Offers> get(
-      {core.String androidId,
-      core.String device,
-      core.String manufacturer,
-      core.String model,
-      core.String product,
-      core.String serial,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Offers> get({
+    core.String? androidId,
+    core.String? device,
+    core.String? manufacturer,
+    core.String? model,
+    core.String? product,
+    core.String? serial,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (androidId != null) 'androidId': [androidId],
+      if (device != null) 'device': [device],
+      if (manufacturer != null) 'manufacturer': [manufacturer],
+      if (model != null) 'model': [model],
+      if (product != null) 'product': [product],
+      if (serial != null) 'serial': [serial],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (androidId != null) {
-      _queryParams["androidId"] = [androidId];
-    }
-    if (device != null) {
-      _queryParams["device"] = [device];
-    }
-    if (manufacturer != null) {
-      _queryParams["manufacturer"] = [manufacturer];
-    }
-    if (model != null) {
-      _queryParams["model"] = [model];
-    }
-    if (product != null) {
-      _queryParams["product"] = [product];
-    }
-    if (serial != null) {
-      _queryParams["serial"] = [serial];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/promooffer/get';
 
-    _url = 'promooffer/get';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Offers.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Offers.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class SeriesResourceApi {
+class SeriesResource {
   final commons.ApiRequester _requester;
 
-  SeriesMembershipResourceApi get membership =>
-      new SeriesMembershipResourceApi(_requester);
+  SeriesMembershipResource get membership =>
+      SeriesMembershipResource(_requester);
 
-  SeriesResourceApi(commons.ApiRequester client) : _requester = client;
+  SeriesResource(commons.ApiRequester client) : _requester = client;
 
   /// Returns Series metadata for the given series ids.
   ///
@@ -2990,40 +2447,33 @@ class SeriesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Series> get(core.List<core.String> seriesId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
-
-    if (seriesId == null || seriesId.isEmpty) {
-      throw new core.ArgumentError("Parameter seriesId is required.");
+  async.Future<Series> get(
+    core.List<core.String> seriesId, {
+    core.String? $fields,
+  }) async {
+    if (seriesId.isEmpty) {
+      throw core.ArgumentError('Parameter seriesId cannot be empty.');
     }
-    _queryParams["series_id"] = seriesId;
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'series_id': seriesId,
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    _url = 'series/get';
+    const url_ = 'books/v1/series/get';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Series.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Series.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class SeriesMembershipResourceApi {
+class SeriesMembershipResource {
   final commons.ApiRequester _requester;
 
-  SeriesMembershipResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  SeriesMembershipResource(commons.ApiRequester client) : _requester = client;
 
   /// Returns Series membership data given the series id.
   ///
@@ -3046,54 +2496,43 @@ class SeriesMembershipResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Seriesmembership> get(core.String seriesId,
-      {core.int pageSize, core.String pageToken, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Seriesmembership> get(
+    core.String seriesId, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'series_id': [seriesId],
+      if (pageSize != null) 'page_size': ['${pageSize}'],
+      if (pageToken != null) 'page_token': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (seriesId == null) {
-      throw new core.ArgumentError("Parameter seriesId is required.");
-    }
-    _queryParams["series_id"] = [seriesId];
-    if (pageSize != null) {
-      _queryParams["page_size"] = ["${pageSize}"];
-    }
-    if (pageToken != null) {
-      _queryParams["page_token"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/series/membership/get';
 
-    _url = 'series/membership/get';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Seriesmembership.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Seriesmembership.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class VolumesResourceApi {
+class VolumesResource {
   final commons.ApiRequester _requester;
 
-  VolumesAssociatedResourceApi get associated =>
-      new VolumesAssociatedResourceApi(_requester);
-  VolumesMybooksResourceApi get mybooks =>
-      new VolumesMybooksResourceApi(_requester);
-  VolumesRecommendedResourceApi get recommended =>
-      new VolumesRecommendedResourceApi(_requester);
-  VolumesUseruploadedResourceApi get useruploaded =>
-      new VolumesUseruploadedResourceApi(_requester);
+  VolumesAssociatedResource get associated =>
+      VolumesAssociatedResource(_requester);
+  VolumesMybooksResource get mybooks => VolumesMybooksResource(_requester);
+  VolumesRecommendedResource get recommended =>
+      VolumesRecommendedResource(_requester);
+  VolumesUseruploadedResource get useruploaded =>
+      VolumesUseruploadedResource(_requester);
 
-  VolumesResourceApi(commons.ApiRequester client) : _requester = client;
+  VolumesResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets volume information for a single volume.
   ///
@@ -3110,10 +2549,11 @@ class VolumesResourceApi {
   ///
   /// [projection] - Restrict information returned to a set of selected fields.
   /// Possible string values are:
-  /// - "full" : Includes all volume data.
-  /// - "lite" : Includes a subset of fields in volumeInfo and accessInfo.
+  /// - "PROJECTION_UNDEFINED"
+  /// - "FULL" : Includes all volume data.
+  /// - "LITE" : Includes a subset of fields in volumeInfo and accessInfo.
   ///
-  /// [source] - String to identify the originator of this request.
+  /// [source] - string to identify the originator of this request.
   ///
   /// [userLibraryConsistentRead] - null
   ///
@@ -3127,57 +2567,36 @@ class VolumesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volume> get(core.String volumeId,
-      {core.String country,
-      core.bool includeNonComicsSeries,
-      core.String partner,
-      core.String projection,
-      core.String source,
-      core.bool userLibraryConsistentRead,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volume> get(
+    core.String volumeId, {
+    core.String? country,
+    core.bool? includeNonComicsSeries,
+    core.String? partner,
+    core.String? projection,
+    core.String? source,
+    core.bool? userLibraryConsistentRead,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (country != null) 'country': [country],
+      if (includeNonComicsSeries != null)
+        'includeNonComicsSeries': ['${includeNonComicsSeries}'],
+      if (partner != null) 'partner': [partner],
+      if (projection != null) 'projection': [projection],
+      if (source != null) 'source': [source],
+      if (userLibraryConsistentRead != null)
+        'user_library_consistent_read': ['${userLibraryConsistentRead}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (country != null) {
-      _queryParams["country"] = [country];
-    }
-    if (includeNonComicsSeries != null) {
-      _queryParams["includeNonComicsSeries"] = ["${includeNonComicsSeries}"];
-    }
-    if (partner != null) {
-      _queryParams["partner"] = [partner];
-    }
-    if (projection != null) {
-      _queryParams["projection"] = [projection];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (userLibraryConsistentRead != null) {
-      _queryParams["user_library_consistent_read"] = [
-        "${userLibraryConsistentRead}"
-      ];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'books/v1/volumes/' + commons.escapeVariable('$volumeId');
 
-    _url = 'volumes/' + commons.Escaper.ecapeVariable('$volumeId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volume.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volume.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Performs a book search.
@@ -3188,10 +2607,12 @@ class VolumesResourceApi {
   ///
   /// [download] - Restrict to volumes by download availability.
   /// Possible string values are:
-  /// - "epub" : All volumes with epub.
+  /// - "DOWNLOAD_UNDEFINED"
+  /// - "EPUB" : All volumes with epub.
   ///
   /// [filter] - Filter search results.
   /// Possible string values are:
+  /// - "FILTER_UNDEFINED"
   /// - "ebooks" : All Google eBooks.
   /// - "free-ebooks" : Google eBook with full volume text viewability.
   /// - "full" : Public can view entire volume text.
@@ -3202,6 +2623,7 @@ class VolumesResourceApi {
   ///
   /// [libraryRestrict] - Restrict search to this user's library.
   /// Possible string values are:
+  /// - "LIBRARY_RESTRICT_UNDEFINED"
   /// - "my-library" : Restrict to the user's library, any shelf.
   /// - "no-restrict" : Do not restrict based on user's library.
   ///
@@ -3209,7 +2631,8 @@ class VolumesResourceApi {
   /// returned recommendations. Books with a higher maturity rating are filtered
   /// out.
   /// Possible string values are:
-  /// - "mature" : Show books which are rated mature or lower.
+  /// - "MAX_ALLOWED_MATURITY_RATING_UNDEFINED"
+  /// - "MATURE" : Show books which are rated mature or lower.
   /// - "not-mature" : Show books which are rated not mature.
   ///
   /// [maxResults] - Maximum number of results to return.
@@ -3217,6 +2640,7 @@ class VolumesResourceApi {
   ///
   /// [orderBy] - Sort search results.
   /// Possible string values are:
+  /// - "ORDER_BY_UNDEFINED"
   /// - "newest" : Most recently published.
   /// - "relevance" : Relevance to search terms.
   ///
@@ -3224,14 +2648,16 @@ class VolumesResourceApi {
   ///
   /// [printType] - Restrict to books or magazines.
   /// Possible string values are:
-  /// - "all" : All volume content types.
-  /// - "books" : Just books.
-  /// - "magazines" : Just magazines.
+  /// - "PRINT_TYPE_UNDEFINED"
+  /// - "ALL" : All volume content types.
+  /// - "BOOKS" : Just books.
+  /// - "MAGAZINES" : Just magazines.
   ///
   /// [projection] - Restrict information returned to a set of selected fields.
   /// Possible string values are:
-  /// - "full" : Includes all volume data.
-  /// - "lite" : Includes a subset of fields in volumeInfo and accessInfo.
+  /// - "PROJECTION_UNDEFINED"
+  /// - "FULL" : Includes all volume data.
+  /// - "LITE" : Includes a subset of fields in volumeInfo and accessInfo.
   ///
   /// [showPreorders] - Set to true to show books available for preorder.
   /// Defaults to false.
@@ -3250,92 +2676,57 @@ class VolumesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(core.String q,
-      {core.String download,
-      core.String filter,
-      core.String langRestrict,
-      core.String libraryRestrict,
-      core.String maxAllowedMaturityRating,
-      core.int maxResults,
-      core.String orderBy,
-      core.String partner,
-      core.String printType,
-      core.String projection,
-      core.bool showPreorders,
-      core.String source,
-      core.int startIndex,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list(
+    core.String q, {
+    core.String? download,
+    core.String? filter,
+    core.String? langRestrict,
+    core.String? libraryRestrict,
+    core.String? maxAllowedMaturityRating,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? partner,
+    core.String? printType,
+    core.String? projection,
+    core.bool? showPreorders,
+    core.String? source,
+    core.int? startIndex,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'q': [q],
+      if (download != null) 'download': [download],
+      if (filter != null) 'filter': [filter],
+      if (langRestrict != null) 'langRestrict': [langRestrict],
+      if (libraryRestrict != null) 'libraryRestrict': [libraryRestrict],
+      if (maxAllowedMaturityRating != null)
+        'maxAllowedMaturityRating': [maxAllowedMaturityRating],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (partner != null) 'partner': [partner],
+      if (printType != null) 'printType': [printType],
+      if (projection != null) 'projection': [projection],
+      if (showPreorders != null) 'showPreorders': ['${showPreorders}'],
+      if (source != null) 'source': [source],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (q == null) {
-      throw new core.ArgumentError("Parameter q is required.");
-    }
-    _queryParams["q"] = [q];
-    if (download != null) {
-      _queryParams["download"] = [download];
-    }
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (langRestrict != null) {
-      _queryParams["langRestrict"] = [langRestrict];
-    }
-    if (libraryRestrict != null) {
-      _queryParams["libraryRestrict"] = [libraryRestrict];
-    }
-    if (maxAllowedMaturityRating != null) {
-      _queryParams["maxAllowedMaturityRating"] = [maxAllowedMaturityRating];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (partner != null) {
-      _queryParams["partner"] = [partner];
-    }
-    if (printType != null) {
-      _queryParams["printType"] = [printType];
-    }
-    if (projection != null) {
-      _queryParams["projection"] = [projection];
-    }
-    if (showPreorders != null) {
-      _queryParams["showPreorders"] = ["${showPreorders}"];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/volumes';
 
-    _url = 'volumes';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class VolumesAssociatedResourceApi {
+class VolumesAssociatedResource {
   final commons.ApiRequester _requester;
 
-  VolumesAssociatedResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  VolumesAssociatedResource(commons.ApiRequester client) : _requester = client;
 
   /// Return a list of associated books.
   ///
@@ -3345,6 +2736,7 @@ class VolumesAssociatedResourceApi {
   ///
   /// [association] - Association type.
   /// Possible string values are:
+  /// - "ASSOCIATION_UNDEFINED"
   /// - "end-of-sample" : Recommendations for display end-of-sample.
   /// - "end-of-volume" : Recommendations for display end-of-volume.
   /// - "related-for-play" : Related volumes for Play Store.
@@ -3356,7 +2748,8 @@ class VolumesAssociatedResourceApi {
   /// returned recommendations. Books with a higher maturity rating are filtered
   /// out.
   /// Possible string values are:
-  /// - "mature" : Show books which are rated mature or lower.
+  /// - "MAX_ALLOWED_MATURITY_RATING_UNDEFINED"
+  /// - "MATURE" : Show books which are rated mature or lower.
   /// - "not-mature" : Show books which are rated not mature.
   ///
   /// [source] - String to identify the originator of this request.
@@ -3371,55 +2764,40 @@ class VolumesAssociatedResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(core.String volumeId,
-      {core.String association,
-      core.String locale,
-      core.String maxAllowedMaturityRating,
-      core.String source,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list(
+    core.String volumeId, {
+    core.String? association,
+    core.String? locale,
+    core.String? maxAllowedMaturityRating,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (association != null) 'association': [association],
+      if (locale != null) 'locale': [locale],
+      if (maxAllowedMaturityRating != null)
+        'maxAllowedMaturityRating': [maxAllowedMaturityRating],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    if (association != null) {
-      _queryParams["association"] = [association];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxAllowedMaturityRating != null) {
-      _queryParams["maxAllowedMaturityRating"] = [maxAllowedMaturityRating];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'books/v1/volumes/' +
+        commons.escapeVariable('$volumeId') +
+        '/associated';
 
-    _url =
-        'volumes/' + commons.Escaper.ecapeVariable('$volumeId') + '/associated';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class VolumesMybooksResourceApi {
+class VolumesMybooksResource {
   final commons.ApiRequester _requester;
 
-  VolumesMybooksResourceApi(commons.ApiRequester client) : _requester = client;
+  VolumesMybooksResource(commons.ApiRequester client) : _requester = client;
 
   /// Return a list of books in My Library.
   ///
@@ -3453,64 +2831,42 @@ class VolumesMybooksResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(
-      {core.List<core.String> acquireMethod,
-      core.String country,
-      core.String locale,
-      core.int maxResults,
-      core.List<core.String> processingState,
-      core.String source,
-      core.int startIndex,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list({
+    core.List<core.String>? acquireMethod,
+    core.String? country,
+    core.String? locale,
+    core.int? maxResults,
+    core.List<core.String>? processingState,
+    core.String? source,
+    core.int? startIndex,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (acquireMethod != null) 'acquireMethod': acquireMethod,
+      if (country != null) 'country': [country],
+      if (locale != null) 'locale': [locale],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (processingState != null) 'processingState': processingState,
+      if (source != null) 'source': [source],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (acquireMethod != null) {
-      _queryParams["acquireMethod"] = acquireMethod;
-    }
-    if (country != null) {
-      _queryParams["country"] = [country];
-    }
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (processingState != null) {
-      _queryParams["processingState"] = processingState;
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/volumes/mybooks';
 
-    _url = 'volumes/mybooks';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class VolumesRecommendedResourceApi {
+class VolumesRecommendedResource {
   final commons.ApiRequester _requester;
 
-  VolumesRecommendedResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  VolumesRecommendedResource(commons.ApiRequester client) : _requester = client;
 
   /// Return a list of recommended books for the current user.
   ///
@@ -3523,7 +2879,8 @@ class VolumesRecommendedResourceApi {
   /// returned recommendations. Books with a higher maturity rating are filtered
   /// out.
   /// Possible string values are:
-  /// - "mature" : Show books which are rated mature or lower.
+  /// - "MAX_ALLOWED_MATURITY_RATING_UNDEFINED"
+  /// - "MATURE" : Show books which are rated mature or lower.
   /// - "not-mature" : Show books which are rated not mature.
   ///
   /// [source] - String to identify the originator of this request.
@@ -3538,40 +2895,28 @@ class VolumesRecommendedResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(
-      {core.String locale,
-      core.String maxAllowedMaturityRating,
-      core.String source,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list({
+    core.String? locale,
+    core.String? maxAllowedMaturityRating,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (locale != null) 'locale': [locale],
+      if (maxAllowedMaturityRating != null)
+        'maxAllowedMaturityRating': [maxAllowedMaturityRating],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxAllowedMaturityRating != null) {
-      _queryParams["maxAllowedMaturityRating"] = [maxAllowedMaturityRating];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/volumes/recommended';
 
-    _url = 'volumes/recommended';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Rate a recommended book for the current user.
@@ -3580,6 +2925,7 @@ class VolumesRecommendedResourceApi {
   ///
   /// [rating] - Rating to be given to the volume.
   /// Possible string values are:
+  /// - "RATING_UNDEFINED"
   /// - "HAVE_IT" : Rating indicating a dismissal due to ownership.
   /// - "NOT_INTERESTED" : Rating indicating a negative dismissal of a volume.
   ///
@@ -3601,50 +2947,36 @@ class VolumesRecommendedResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<BooksVolumesRecommendedRateResponse> rate(
-      core.String rating, core.String volumeId,
-      {core.String locale, core.String source, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String rating,
+    core.String volumeId, {
+    core.String? locale,
+    core.String? source,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'rating': [rating],
+      'volumeId': [volumeId],
+      if (locale != null) 'locale': [locale],
+      if (source != null) 'source': [source],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (rating == null) {
-      throw new core.ArgumentError("Parameter rating is required.");
-    }
-    _queryParams["rating"] = [rating];
-    if (volumeId == null) {
-      throw new core.ArgumentError("Parameter volumeId is required.");
-    }
-    _queryParams["volumeId"] = [volumeId];
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/volumes/recommended/rate';
 
-    _url = 'volumes/recommended/rate';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new BooksVolumesRecommendedRateResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return BooksVolumesRecommendedRateResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class VolumesUseruploadedResourceApi {
+class VolumesUseruploadedResource {
   final commons.ApiRequester _requester;
 
-  VolumesUseruploadedResourceApi(commons.ApiRequester client)
+  VolumesUseruploadedResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Return a list of books uploaded by the current user.
@@ -3677,5617 +3009,5403 @@ class VolumesUseruploadedResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Volumes> list(
-      {core.String locale,
-      core.int maxResults,
-      core.List<core.String> processingState,
-      core.String source,
-      core.int startIndex,
-      core.List<core.String> volumeId,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Volumes> list({
+    core.String? locale,
+    core.int? maxResults,
+    core.List<core.String>? processingState,
+    core.String? source,
+    core.int? startIndex,
+    core.List<core.String>? volumeId,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (locale != null) 'locale': [locale],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (processingState != null) 'processingState': processingState,
+      if (source != null) 'source': [source],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if (volumeId != null) 'volumeId': volumeId,
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (locale != null) {
-      _queryParams["locale"] = [locale];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (processingState != null) {
-      _queryParams["processingState"] = processingState;
-    }
-    if (source != null) {
-      _queryParams["source"] = [source];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if (volumeId != null) {
-      _queryParams["volumeId"] = volumeId;
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'books/v1/volumes/useruploaded';
 
-    _url = 'volumes/useruploaded';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Volumes.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Volumes.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
 /// Selection ranges sent from the client.
 class AnnotationClientVersionRanges {
   /// Range in CFI format for this annotation sent by client.
-  BooksAnnotationsRange cfiRange;
+  BooksAnnotationsRange? cfiRange;
 
   /// Content version the client sent in.
-  core.String contentVersion;
+  core.String? contentVersion;
 
   /// Range in GB image format for this annotation sent by client.
-  BooksAnnotationsRange gbImageRange;
+  BooksAnnotationsRange? gbImageRange;
 
   /// Range in GB text format for this annotation sent by client.
-  BooksAnnotationsRange gbTextRange;
+  BooksAnnotationsRange? gbTextRange;
 
   /// Range in image CFI format for this annotation sent by client.
-  BooksAnnotationsRange imageCfiRange;
+  BooksAnnotationsRange? imageCfiRange;
 
-  AnnotationClientVersionRanges();
+  AnnotationClientVersionRanges({
+    this.cfiRange,
+    this.contentVersion,
+    this.gbImageRange,
+    this.gbTextRange,
+    this.imageCfiRange,
+  });
 
-  AnnotationClientVersionRanges.fromJson(core.Map _json) {
-    if (_json.containsKey("cfiRange")) {
-      cfiRange = new BooksAnnotationsRange.fromJson(_json["cfiRange"]);
-    }
-    if (_json.containsKey("contentVersion")) {
-      contentVersion = _json["contentVersion"];
-    }
-    if (_json.containsKey("gbImageRange")) {
-      gbImageRange = new BooksAnnotationsRange.fromJson(_json["gbImageRange"]);
-    }
-    if (_json.containsKey("gbTextRange")) {
-      gbTextRange = new BooksAnnotationsRange.fromJson(_json["gbTextRange"]);
-    }
-    if (_json.containsKey("imageCfiRange")) {
-      imageCfiRange =
-          new BooksAnnotationsRange.fromJson(_json["imageCfiRange"]);
-    }
-  }
+  AnnotationClientVersionRanges.fromJson(core.Map json_)
+      : this(
+          cfiRange: json_.containsKey('cfiRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['cfiRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          contentVersion: json_.containsKey('contentVersion')
+              ? json_['contentVersion'] as core.String
+              : null,
+          gbImageRange: json_.containsKey('gbImageRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['gbImageRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          gbTextRange: json_.containsKey('gbTextRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['gbTextRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          imageCfiRange: json_.containsKey('imageCfiRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['imageCfiRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cfiRange != null) {
-      _json["cfiRange"] = (cfiRange).toJson();
-    }
-    if (contentVersion != null) {
-      _json["contentVersion"] = contentVersion;
-    }
-    if (gbImageRange != null) {
-      _json["gbImageRange"] = (gbImageRange).toJson();
-    }
-    if (gbTextRange != null) {
-      _json["gbTextRange"] = (gbTextRange).toJson();
-    }
-    if (imageCfiRange != null) {
-      _json["imageCfiRange"] = (imageCfiRange).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cfiRange != null) 'cfiRange': cfiRange!,
+        if (contentVersion != null) 'contentVersion': contentVersion!,
+        if (gbImageRange != null) 'gbImageRange': gbImageRange!,
+        if (gbTextRange != null) 'gbTextRange': gbTextRange!,
+        if (imageCfiRange != null) 'imageCfiRange': imageCfiRange!,
+      };
 }
 
 /// Selection ranges for the most recent content version.
 class AnnotationCurrentVersionRanges {
   /// Range in CFI format for this annotation for version above.
-  BooksAnnotationsRange cfiRange;
+  BooksAnnotationsRange? cfiRange;
 
   /// Content version applicable to ranges below.
-  core.String contentVersion;
+  core.String? contentVersion;
 
   /// Range in GB image format for this annotation for version above.
-  BooksAnnotationsRange gbImageRange;
+  BooksAnnotationsRange? gbImageRange;
 
   /// Range in GB text format for this annotation for version above.
-  BooksAnnotationsRange gbTextRange;
+  BooksAnnotationsRange? gbTextRange;
 
   /// Range in image CFI format for this annotation for version above.
-  BooksAnnotationsRange imageCfiRange;
+  BooksAnnotationsRange? imageCfiRange;
 
-  AnnotationCurrentVersionRanges();
+  AnnotationCurrentVersionRanges({
+    this.cfiRange,
+    this.contentVersion,
+    this.gbImageRange,
+    this.gbTextRange,
+    this.imageCfiRange,
+  });
 
-  AnnotationCurrentVersionRanges.fromJson(core.Map _json) {
-    if (_json.containsKey("cfiRange")) {
-      cfiRange = new BooksAnnotationsRange.fromJson(_json["cfiRange"]);
-    }
-    if (_json.containsKey("contentVersion")) {
-      contentVersion = _json["contentVersion"];
-    }
-    if (_json.containsKey("gbImageRange")) {
-      gbImageRange = new BooksAnnotationsRange.fromJson(_json["gbImageRange"]);
-    }
-    if (_json.containsKey("gbTextRange")) {
-      gbTextRange = new BooksAnnotationsRange.fromJson(_json["gbTextRange"]);
-    }
-    if (_json.containsKey("imageCfiRange")) {
-      imageCfiRange =
-          new BooksAnnotationsRange.fromJson(_json["imageCfiRange"]);
-    }
-  }
+  AnnotationCurrentVersionRanges.fromJson(core.Map json_)
+      : this(
+          cfiRange: json_.containsKey('cfiRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['cfiRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          contentVersion: json_.containsKey('contentVersion')
+              ? json_['contentVersion'] as core.String
+              : null,
+          gbImageRange: json_.containsKey('gbImageRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['gbImageRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          gbTextRange: json_.containsKey('gbTextRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['gbTextRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          imageCfiRange: json_.containsKey('imageCfiRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['imageCfiRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cfiRange != null) {
-      _json["cfiRange"] = (cfiRange).toJson();
-    }
-    if (contentVersion != null) {
-      _json["contentVersion"] = contentVersion;
-    }
-    if (gbImageRange != null) {
-      _json["gbImageRange"] = (gbImageRange).toJson();
-    }
-    if (gbTextRange != null) {
-      _json["gbTextRange"] = (gbTextRange).toJson();
-    }
-    if (imageCfiRange != null) {
-      _json["imageCfiRange"] = (imageCfiRange).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cfiRange != null) 'cfiRange': cfiRange!,
+        if (contentVersion != null) 'contentVersion': contentVersion!,
+        if (gbImageRange != null) 'gbImageRange': gbImageRange!,
+        if (gbTextRange != null) 'gbTextRange': gbTextRange!,
+        if (imageCfiRange != null) 'imageCfiRange': imageCfiRange!,
+      };
 }
 
 class AnnotationLayerSummary {
   /// Maximum allowed characters on this layer, especially for the "copy" layer.
-  core.int allowedCharacterCount;
+  core.int? allowedCharacterCount;
 
-  /// Type of limitation on this layer. "limited" or "unlimited" for the "copy"
-  /// layer.
-  core.String limitType;
+  /// Type of limitation on this layer.
+  ///
+  /// "limited" or "unlimited" for the "copy" layer.
+  core.String? limitType;
 
   /// Remaining allowed characters on this layer, especially for the "copy"
   /// layer.
-  core.int remainingCharacterCount;
+  core.int? remainingCharacterCount;
 
-  AnnotationLayerSummary();
+  AnnotationLayerSummary({
+    this.allowedCharacterCount,
+    this.limitType,
+    this.remainingCharacterCount,
+  });
 
-  AnnotationLayerSummary.fromJson(core.Map _json) {
-    if (_json.containsKey("allowedCharacterCount")) {
-      allowedCharacterCount = _json["allowedCharacterCount"];
-    }
-    if (_json.containsKey("limitType")) {
-      limitType = _json["limitType"];
-    }
-    if (_json.containsKey("remainingCharacterCount")) {
-      remainingCharacterCount = _json["remainingCharacterCount"];
-    }
-  }
+  AnnotationLayerSummary.fromJson(core.Map json_)
+      : this(
+          allowedCharacterCount: json_.containsKey('allowedCharacterCount')
+              ? json_['allowedCharacterCount'] as core.int
+              : null,
+          limitType: json_.containsKey('limitType')
+              ? json_['limitType'] as core.String
+              : null,
+          remainingCharacterCount: json_.containsKey('remainingCharacterCount')
+              ? json_['remainingCharacterCount'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (allowedCharacterCount != null) {
-      _json["allowedCharacterCount"] = allowedCharacterCount;
-    }
-    if (limitType != null) {
-      _json["limitType"] = limitType;
-    }
-    if (remainingCharacterCount != null) {
-      _json["remainingCharacterCount"] = remainingCharacterCount;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (allowedCharacterCount != null)
+          'allowedCharacterCount': allowedCharacterCount!,
+        if (limitType != null) 'limitType': limitType!,
+        if (remainingCharacterCount != null)
+          'remainingCharacterCount': remainingCharacterCount!,
+      };
 }
 
 class Annotation {
-  /// Anchor text after excerpt. For requests, if the user bookmarked a screen
-  /// that has no flowing text on it, then this field should be empty.
-  core.String afterSelectedText;
+  /// Anchor text after excerpt.
+  ///
+  /// For requests, if the user bookmarked a screen that has no flowing text on
+  /// it, then this field should be empty.
+  core.String? afterSelectedText;
 
-  /// Anchor text before excerpt. For requests, if the user bookmarked a screen
-  /// that has no flowing text on it, then this field should be empty.
-  core.String beforeSelectedText;
+  /// Anchor text before excerpt.
+  ///
+  /// For requests, if the user bookmarked a screen that has no flowing text on
+  /// it, then this field should be empty.
+  core.String? beforeSelectedText;
 
   /// Selection ranges sent from the client.
-  AnnotationClientVersionRanges clientVersionRanges;
+  AnnotationClientVersionRanges? clientVersionRanges;
 
   /// Timestamp for the created time of this annotation.
-  core.DateTime created;
+  core.String? created;
 
   /// Selection ranges for the most recent content version.
-  AnnotationCurrentVersionRanges currentVersionRanges;
+  AnnotationCurrentVersionRanges? currentVersionRanges;
 
   /// User-created data for this annotation.
-  core.String data;
+  core.String? data;
 
   /// Indicates that this annotation is deleted.
-  core.bool deleted;
+  core.bool? deleted;
 
   /// The highlight style for this annotation.
-  core.String highlightStyle;
+  core.String? highlightStyle;
 
   /// Id of this annotation, in the form of a GUID.
-  core.String id;
+  core.String? id;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// The layer this annotation is for.
-  core.String layerId;
-  AnnotationLayerSummary layerSummary;
+  core.String? layerId;
+  AnnotationLayerSummary? layerSummary;
 
   /// Pages that this annotation spans.
-  core.List<core.String> pageIds;
+  core.List<core.String>? pageIds;
 
   /// Excerpt from the volume.
-  core.String selectedText;
+  core.String? selectedText;
 
   /// URL to this resource.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// Timestamp for the last time this annotation was modified.
-  core.DateTime updated;
+  core.String? updated;
 
   /// The volume that this annotation belongs to.
-  core.String volumeId;
+  core.String? volumeId;
 
-  Annotation();
+  Annotation({
+    this.afterSelectedText,
+    this.beforeSelectedText,
+    this.clientVersionRanges,
+    this.created,
+    this.currentVersionRanges,
+    this.data,
+    this.deleted,
+    this.highlightStyle,
+    this.id,
+    this.kind,
+    this.layerId,
+    this.layerSummary,
+    this.pageIds,
+    this.selectedText,
+    this.selfLink,
+    this.updated,
+    this.volumeId,
+  });
 
-  Annotation.fromJson(core.Map _json) {
-    if (_json.containsKey("afterSelectedText")) {
-      afterSelectedText = _json["afterSelectedText"];
-    }
-    if (_json.containsKey("beforeSelectedText")) {
-      beforeSelectedText = _json["beforeSelectedText"];
-    }
-    if (_json.containsKey("clientVersionRanges")) {
-      clientVersionRanges = new AnnotationClientVersionRanges.fromJson(
-          _json["clientVersionRanges"]);
-    }
-    if (_json.containsKey("created")) {
-      created = core.DateTime.parse(_json["created"]);
-    }
-    if (_json.containsKey("currentVersionRanges")) {
-      currentVersionRanges = new AnnotationCurrentVersionRanges.fromJson(
-          _json["currentVersionRanges"]);
-    }
-    if (_json.containsKey("data")) {
-      data = _json["data"];
-    }
-    if (_json.containsKey("deleted")) {
-      deleted = _json["deleted"];
-    }
-    if (_json.containsKey("highlightStyle")) {
-      highlightStyle = _json["highlightStyle"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("layerId")) {
-      layerId = _json["layerId"];
-    }
-    if (_json.containsKey("layerSummary")) {
-      layerSummary = new AnnotationLayerSummary.fromJson(_json["layerSummary"]);
-    }
-    if (_json.containsKey("pageIds")) {
-      pageIds = (_json["pageIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("selectedText")) {
-      selectedText = _json["selectedText"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  Annotation.fromJson(core.Map json_)
+      : this(
+          afterSelectedText: json_.containsKey('afterSelectedText')
+              ? json_['afterSelectedText'] as core.String
+              : null,
+          beforeSelectedText: json_.containsKey('beforeSelectedText')
+              ? json_['beforeSelectedText'] as core.String
+              : null,
+          clientVersionRanges: json_.containsKey('clientVersionRanges')
+              ? AnnotationClientVersionRanges.fromJson(
+                  json_['clientVersionRanges']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          created: json_.containsKey('created')
+              ? json_['created'] as core.String
+              : null,
+          currentVersionRanges: json_.containsKey('currentVersionRanges')
+              ? AnnotationCurrentVersionRanges.fromJson(
+                  json_['currentVersionRanges']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          data: json_.containsKey('data') ? json_['data'] as core.String : null,
+          deleted: json_.containsKey('deleted')
+              ? json_['deleted'] as core.bool
+              : null,
+          highlightStyle: json_.containsKey('highlightStyle')
+              ? json_['highlightStyle'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          layerSummary: json_.containsKey('layerSummary')
+              ? AnnotationLayerSummary.fromJson(
+                  json_['layerSummary'] as core.Map<core.String, core.dynamic>)
+              : null,
+          pageIds: json_.containsKey('pageIds')
+              ? (json_['pageIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          selectedText: json_.containsKey('selectedText')
+              ? json_['selectedText'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (afterSelectedText != null) {
-      _json["afterSelectedText"] = afterSelectedText;
-    }
-    if (beforeSelectedText != null) {
-      _json["beforeSelectedText"] = beforeSelectedText;
-    }
-    if (clientVersionRanges != null) {
-      _json["clientVersionRanges"] = (clientVersionRanges).toJson();
-    }
-    if (created != null) {
-      _json["created"] = (created).toIso8601String();
-    }
-    if (currentVersionRanges != null) {
-      _json["currentVersionRanges"] = (currentVersionRanges).toJson();
-    }
-    if (data != null) {
-      _json["data"] = data;
-    }
-    if (deleted != null) {
-      _json["deleted"] = deleted;
-    }
-    if (highlightStyle != null) {
-      _json["highlightStyle"] = highlightStyle;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (layerId != null) {
-      _json["layerId"] = layerId;
-    }
-    if (layerSummary != null) {
-      _json["layerSummary"] = (layerSummary).toJson();
-    }
-    if (pageIds != null) {
-      _json["pageIds"] = pageIds;
-    }
-    if (selectedText != null) {
-      _json["selectedText"] = selectedText;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
-}
-
-class Annotationdata {
-  /// The type of annotation this data is for.
-  core.String annotationType;
-
-  ///
-  ///
-  /// The values for Object must be JSON objects. It can consist of `num`,
-  /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.Object data;
-
-  /// Base64 encoded data for this annotation data.
-  core.String encodedData;
-  core.List<core.int> get encodedDataAsBytes {
-    return convert.base64.decode(encodedData);
-  }
-
-  void set encodedDataAsBytes(core.List<core.int> _bytes) {
-    encodedData =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
-  }
-
-  /// Unique id for this annotation data.
-  core.String id;
-
-  /// Resource Type
-  core.String kind;
-
-  /// The Layer id for this data. *
-  core.String layerId;
-
-  /// URL for this resource. *
-  core.String selfLink;
-
-  /// Timestamp for the last time this data was updated. (RFC 3339 UTC date-time
-  /// format).
-  core.DateTime updated;
-
-  /// The volume id for this data. *
-  core.String volumeId;
-
-  Annotationdata();
-
-  Annotationdata.fromJson(core.Map _json) {
-    if (_json.containsKey("annotationType")) {
-      annotationType = _json["annotationType"];
-    }
-    if (_json.containsKey("data")) {
-      data = _json["data"];
-    }
-    if (_json.containsKey("encoded_data")) {
-      encodedData = _json["encoded_data"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("layerId")) {
-      layerId = _json["layerId"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationType != null) {
-      _json["annotationType"] = annotationType;
-    }
-    if (data != null) {
-      _json["data"] = data;
-    }
-    if (encodedData != null) {
-      _json["encoded_data"] = encodedData;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (layerId != null) {
-      _json["layerId"] = layerId;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (afterSelectedText != null) 'afterSelectedText': afterSelectedText!,
+        if (beforeSelectedText != null)
+          'beforeSelectedText': beforeSelectedText!,
+        if (clientVersionRanges != null)
+          'clientVersionRanges': clientVersionRanges!,
+        if (created != null) 'created': created!,
+        if (currentVersionRanges != null)
+          'currentVersionRanges': currentVersionRanges!,
+        if (data != null) 'data': data!,
+        if (deleted != null) 'deleted': deleted!,
+        if (highlightStyle != null) 'highlightStyle': highlightStyle!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (layerId != null) 'layerId': layerId!,
+        if (layerSummary != null) 'layerSummary': layerSummary!,
+        if (pageIds != null) 'pageIds': pageIds!,
+        if (selectedText != null) 'selectedText': selectedText!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (updated != null) 'updated': updated!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class Annotations {
   /// A list of annotations.
-  core.List<Annotation> items;
+  core.List<Annotation>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  /// Token to pass in for pagination for the next page. This will not be
-  /// present if this request does not have more results.
-  core.String nextPageToken;
+  /// Token to pass in for pagination for the next page.
+  ///
+  /// This will not be present if this request does not have more results.
+  core.String? nextPageToken;
 
-  /// Total number of annotations found. This may be greater than the number of
-  /// notes returned in this response if results have been paginated.
-  core.int totalItems;
+  /// Total number of annotations found.
+  ///
+  /// This may be greater than the number of notes returned in this response if
+  /// results have been paginated.
+  core.int? totalItems;
 
-  Annotations();
+  Annotations({
+    this.items,
+    this.kind,
+    this.nextPageToken,
+    this.totalItems,
+  });
 
-  Annotations.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Annotation>((value) => new Annotation.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  Annotations.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Annotation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 class AnnotationsSummaryLayers {
-  core.int allowedCharacterCount;
-  core.String layerId;
-  core.String limitType;
-  core.int remainingCharacterCount;
-  core.DateTime updated;
+  core.int? allowedCharacterCount;
+  core.String? layerId;
+  core.String? limitType;
+  core.int? remainingCharacterCount;
+  core.String? updated;
 
-  AnnotationsSummaryLayers();
+  AnnotationsSummaryLayers({
+    this.allowedCharacterCount,
+    this.layerId,
+    this.limitType,
+    this.remainingCharacterCount,
+    this.updated,
+  });
 
-  AnnotationsSummaryLayers.fromJson(core.Map _json) {
-    if (_json.containsKey("allowedCharacterCount")) {
-      allowedCharacterCount = _json["allowedCharacterCount"];
-    }
-    if (_json.containsKey("layerId")) {
-      layerId = _json["layerId"];
-    }
-    if (_json.containsKey("limitType")) {
-      limitType = _json["limitType"];
-    }
-    if (_json.containsKey("remainingCharacterCount")) {
-      remainingCharacterCount = _json["remainingCharacterCount"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-  }
+  AnnotationsSummaryLayers.fromJson(core.Map json_)
+      : this(
+          allowedCharacterCount: json_.containsKey('allowedCharacterCount')
+              ? json_['allowedCharacterCount'] as core.int
+              : null,
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          limitType: json_.containsKey('limitType')
+              ? json_['limitType'] as core.String
+              : null,
+          remainingCharacterCount: json_.containsKey('remainingCharacterCount')
+              ? json_['remainingCharacterCount'] as core.int
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (allowedCharacterCount != null) {
-      _json["allowedCharacterCount"] = allowedCharacterCount;
-    }
-    if (layerId != null) {
-      _json["layerId"] = layerId;
-    }
-    if (limitType != null) {
-      _json["limitType"] = limitType;
-    }
-    if (remainingCharacterCount != null) {
-      _json["remainingCharacterCount"] = remainingCharacterCount;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (allowedCharacterCount != null)
+          'allowedCharacterCount': allowedCharacterCount!,
+        if (layerId != null) 'layerId': layerId!,
+        if (limitType != null) 'limitType': limitType!,
+        if (remainingCharacterCount != null)
+          'remainingCharacterCount': remainingCharacterCount!,
+        if (updated != null) 'updated': updated!,
+      };
 }
 
 class AnnotationsSummary {
-  core.String kind;
-  core.List<AnnotationsSummaryLayers> layers;
+  core.String? kind;
+  core.List<AnnotationsSummaryLayers>? layers;
 
-  AnnotationsSummary();
+  AnnotationsSummary({
+    this.kind,
+    this.layers,
+  });
 
-  AnnotationsSummary.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("layers")) {
-      layers = (_json["layers"] as core.List)
-          .map<AnnotationsSummaryLayers>(
-              (value) => new AnnotationsSummaryLayers.fromJson(value))
-          .toList();
-    }
-  }
+  AnnotationsSummary.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layers: json_.containsKey('layers')
+              ? (json_['layers'] as core.List)
+                  .map((value) => AnnotationsSummaryLayers.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (layers != null) {
-      _json["layers"] = layers.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (layers != null) 'layers': layers!,
+      };
 }
 
 class Annotationsdata {
   /// A list of Annotation Data.
-  core.List<Annotationdata> items;
+  core.List<GeoAnnotationdata>? items;
 
   /// Resource type
-  core.String kind;
+  core.String? kind;
 
-  /// Token to pass in for pagination for the next page. This will not be
-  /// present if this request does not have more results.
-  core.String nextPageToken;
+  /// Token to pass in for pagination for the next page.
+  ///
+  /// This will not be present if this request does not have more results.
+  core.String? nextPageToken;
 
   /// The total number of volume annotations found.
-  core.int totalItems;
+  core.int? totalItems;
 
-  Annotationsdata();
+  Annotationsdata({
+    this.items,
+    this.kind,
+    this.nextPageToken,
+    this.totalItems,
+  });
 
-  Annotationsdata.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Annotationdata>((value) => new Annotationdata.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  Annotationsdata.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => GeoAnnotationdata.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 class BooksAnnotationsRange {
   /// The offset from the ending position.
-  core.String endOffset;
+  core.String? endOffset;
 
   /// The ending position for the range.
-  core.String endPosition;
+  core.String? endPosition;
 
   /// The offset from the starting position.
-  core.String startOffset;
+  core.String? startOffset;
 
   /// The starting position for the range.
-  core.String startPosition;
+  core.String? startPosition;
 
-  BooksAnnotationsRange();
+  BooksAnnotationsRange({
+    this.endOffset,
+    this.endPosition,
+    this.startOffset,
+    this.startPosition,
+  });
 
-  BooksAnnotationsRange.fromJson(core.Map _json) {
-    if (_json.containsKey("endOffset")) {
-      endOffset = _json["endOffset"];
-    }
-    if (_json.containsKey("endPosition")) {
-      endPosition = _json["endPosition"];
-    }
-    if (_json.containsKey("startOffset")) {
-      startOffset = _json["startOffset"];
-    }
-    if (_json.containsKey("startPosition")) {
-      startPosition = _json["startPosition"];
-    }
-  }
+  BooksAnnotationsRange.fromJson(core.Map json_)
+      : this(
+          endOffset: json_.containsKey('endOffset')
+              ? json_['endOffset'] as core.String
+              : null,
+          endPosition: json_.containsKey('endPosition')
+              ? json_['endPosition'] as core.String
+              : null,
+          startOffset: json_.containsKey('startOffset')
+              ? json_['startOffset'] as core.String
+              : null,
+          startPosition: json_.containsKey('startPosition')
+              ? json_['startPosition'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endOffset != null) {
-      _json["endOffset"] = endOffset;
-    }
-    if (endPosition != null) {
-      _json["endPosition"] = endPosition;
-    }
-    if (startOffset != null) {
-      _json["startOffset"] = startOffset;
-    }
-    if (startPosition != null) {
-      _json["startPosition"] = startPosition;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (endOffset != null) 'endOffset': endOffset!,
+        if (endPosition != null) 'endPosition': endPosition!,
+        if (startOffset != null) 'startOffset': startOffset!,
+        if (startPosition != null) 'startPosition': startPosition!,
+      };
 }
 
 class BooksCloudloadingResource {
-  core.String author;
-  core.String processingState;
-  core.String title;
-  core.String volumeId;
+  core.String? author;
+  core.String? processingState;
+  core.String? title;
+  core.String? volumeId;
 
-  BooksCloudloadingResource();
+  BooksCloudloadingResource({
+    this.author,
+    this.processingState,
+    this.title,
+    this.volumeId,
+  });
 
-  BooksCloudloadingResource.fromJson(core.Map _json) {
-    if (_json.containsKey("author")) {
-      author = _json["author"];
-    }
-    if (_json.containsKey("processingState")) {
-      processingState = _json["processingState"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  BooksCloudloadingResource.fromJson(core.Map json_)
+      : this(
+          author: json_.containsKey('author')
+              ? json_['author'] as core.String
+              : null,
+          processingState: json_.containsKey('processingState')
+              ? json_['processingState'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (author != null) {
-      _json["author"] = author;
-    }
-    if (processingState != null) {
-      _json["processingState"] = processingState;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (author != null) 'author': author!,
+        if (processingState != null) 'processingState': processingState!,
+        if (title != null) 'title': title!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class BooksVolumesRecommendedRateResponse {
-  core.String consistencyToken;
+  core.String? consistencyToken;
 
-  BooksVolumesRecommendedRateResponse();
+  BooksVolumesRecommendedRateResponse({
+    this.consistencyToken,
+  });
 
-  BooksVolumesRecommendedRateResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("consistency_token")) {
-      consistencyToken = _json["consistency_token"];
-    }
-  }
+  BooksVolumesRecommendedRateResponse.fromJson(core.Map json_)
+      : this(
+          consistencyToken: json_.containsKey('consistency_token')
+              ? json_['consistency_token'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (consistencyToken != null) {
-      _json["consistency_token"] = consistencyToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (consistencyToken != null) 'consistency_token': consistencyToken!,
+      };
 }
 
 class Bookshelf {
   /// Whether this bookshelf is PUBLIC or PRIVATE.
-  core.String access;
+  core.String? access;
 
   /// Created time for this bookshelf (formatted UTC timestamp with millisecond
   /// resolution).
-  core.DateTime created;
+  core.String? created;
 
   /// Description of this bookshelf.
-  core.String description;
+  core.String? description;
 
   /// Id of this bookshelf, only unique by user.
-  core.int id;
+  core.int? id;
 
   /// Resource type for bookshelf metadata.
-  core.String kind;
+  core.String? kind;
 
   /// URL to this resource.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// Title of this bookshelf.
-  core.String title;
+  core.String? title;
 
   /// Last modified time of this bookshelf (formatted UTC timestamp with
   /// millisecond resolution).
-  core.DateTime updated;
+  core.String? updated;
 
   /// Number of volumes in this bookshelf.
-  core.int volumeCount;
+  core.int? volumeCount;
 
   /// Last time a volume was added or removed from this bookshelf (formatted UTC
   /// timestamp with millisecond resolution).
-  core.DateTime volumesLastUpdated;
+  core.String? volumesLastUpdated;
 
-  Bookshelf();
+  Bookshelf({
+    this.access,
+    this.created,
+    this.description,
+    this.id,
+    this.kind,
+    this.selfLink,
+    this.title,
+    this.updated,
+    this.volumeCount,
+    this.volumesLastUpdated,
+  });
 
-  Bookshelf.fromJson(core.Map _json) {
-    if (_json.containsKey("access")) {
-      access = _json["access"];
-    }
-    if (_json.containsKey("created")) {
-      created = core.DateTime.parse(_json["created"]);
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("volumeCount")) {
-      volumeCount = _json["volumeCount"];
-    }
-    if (_json.containsKey("volumesLastUpdated")) {
-      volumesLastUpdated = core.DateTime.parse(_json["volumesLastUpdated"]);
-    }
-  }
+  Bookshelf.fromJson(core.Map json_)
+      : this(
+          access: json_.containsKey('access')
+              ? json_['access'] as core.String
+              : null,
+          created: json_.containsKey('created')
+              ? json_['created'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.int : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeCount: json_.containsKey('volumeCount')
+              ? json_['volumeCount'] as core.int
+              : null,
+          volumesLastUpdated: json_.containsKey('volumesLastUpdated')
+              ? json_['volumesLastUpdated'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (access != null) {
-      _json["access"] = access;
-    }
-    if (created != null) {
-      _json["created"] = (created).toIso8601String();
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (volumeCount != null) {
-      _json["volumeCount"] = volumeCount;
-    }
-    if (volumesLastUpdated != null) {
-      _json["volumesLastUpdated"] = (volumesLastUpdated).toIso8601String();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (access != null) 'access': access!,
+        if (created != null) 'created': created!,
+        if (description != null) 'description': description!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (title != null) 'title': title!,
+        if (updated != null) 'updated': updated!,
+        if (volumeCount != null) 'volumeCount': volumeCount!,
+        if (volumesLastUpdated != null)
+          'volumesLastUpdated': volumesLastUpdated!,
+      };
 }
 
 class Bookshelves {
   /// A list of bookshelves.
-  core.List<Bookshelf> items;
+  core.List<Bookshelf>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  Bookshelves();
+  Bookshelves({
+    this.items,
+    this.kind,
+  });
 
-  Bookshelves.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Bookshelf>((value) => new Bookshelf.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Bookshelves.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Bookshelf.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class CategoryItems {
-  core.String badgeUrl;
-  core.String categoryId;
-  core.String name;
+  core.String? badgeUrl;
+  core.String? categoryId;
+  core.String? name;
 
-  CategoryItems();
+  CategoryItems({
+    this.badgeUrl,
+    this.categoryId,
+    this.name,
+  });
 
-  CategoryItems.fromJson(core.Map _json) {
-    if (_json.containsKey("badgeUrl")) {
-      badgeUrl = _json["badgeUrl"];
-    }
-    if (_json.containsKey("categoryId")) {
-      categoryId = _json["categoryId"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-  }
+  CategoryItems.fromJson(core.Map json_)
+      : this(
+          badgeUrl: json_.containsKey('badgeUrl')
+              ? json_['badgeUrl'] as core.String
+              : null,
+          categoryId: json_.containsKey('categoryId')
+              ? json_['categoryId'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (badgeUrl != null) {
-      _json["badgeUrl"] = badgeUrl;
-    }
-    if (categoryId != null) {
-      _json["categoryId"] = categoryId;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (badgeUrl != null) 'badgeUrl': badgeUrl!,
+        if (categoryId != null) 'categoryId': categoryId!,
+        if (name != null) 'name': name!,
+      };
 }
 
 class Category {
   /// A list of onboarding categories.
-  core.List<CategoryItems> items;
+  core.List<CategoryItems>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  Category();
+  Category({
+    this.items,
+    this.kind,
+  });
 
-  Category.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<CategoryItems>((value) => new CategoryItems.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Category.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => CategoryItems.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class ConcurrentAccessRestriction {
   /// Whether access is granted for this (user, device, volume).
-  core.bool deviceAllowed;
+  core.bool? deviceAllowed;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// The maximum number of concurrent access licenses for this volume.
-  core.int maxConcurrentDevices;
+  core.int? maxConcurrentDevices;
 
   /// Error/warning message.
-  core.String message;
+  core.String? message;
 
-  /// Client nonce for verification. Download access and client-validation only.
-  core.String nonce;
+  /// Client nonce for verification.
+  ///
+  /// Download access and client-validation only.
+  core.String? nonce;
 
   /// Error/warning reason code.
-  core.String reasonCode;
+  core.String? reasonCode;
 
   /// Whether this volume has any concurrent access restrictions.
-  core.bool restricted;
+  core.bool? restricted;
 
   /// Response signature.
-  core.String signature;
+  core.String? signature;
 
-  /// Client app identifier for verification. Download access and
-  /// client-validation only.
-  core.String source;
+  /// Client app identifier for verification.
+  ///
+  /// Download access and client-validation only.
+  core.String? source;
 
   /// Time in seconds for license auto-expiration.
-  core.int timeWindowSeconds;
+  core.int? timeWindowSeconds;
 
   /// Identifies the volume for which this entry applies.
-  core.String volumeId;
+  core.String? volumeId;
 
-  ConcurrentAccessRestriction();
+  ConcurrentAccessRestriction({
+    this.deviceAllowed,
+    this.kind,
+    this.maxConcurrentDevices,
+    this.message,
+    this.nonce,
+    this.reasonCode,
+    this.restricted,
+    this.signature,
+    this.source,
+    this.timeWindowSeconds,
+    this.volumeId,
+  });
 
-  ConcurrentAccessRestriction.fromJson(core.Map _json) {
-    if (_json.containsKey("deviceAllowed")) {
-      deviceAllowed = _json["deviceAllowed"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("maxConcurrentDevices")) {
-      maxConcurrentDevices = _json["maxConcurrentDevices"];
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-    if (_json.containsKey("nonce")) {
-      nonce = _json["nonce"];
-    }
-    if (_json.containsKey("reasonCode")) {
-      reasonCode = _json["reasonCode"];
-    }
-    if (_json.containsKey("restricted")) {
-      restricted = _json["restricted"];
-    }
-    if (_json.containsKey("signature")) {
-      signature = _json["signature"];
-    }
-    if (_json.containsKey("source")) {
-      source = _json["source"];
-    }
-    if (_json.containsKey("timeWindowSeconds")) {
-      timeWindowSeconds = _json["timeWindowSeconds"];
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
+  ConcurrentAccessRestriction.fromJson(core.Map json_)
+      : this(
+          deviceAllowed: json_.containsKey('deviceAllowed')
+              ? json_['deviceAllowed'] as core.bool
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          maxConcurrentDevices: json_.containsKey('maxConcurrentDevices')
+              ? json_['maxConcurrentDevices'] as core.int
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+          nonce:
+              json_.containsKey('nonce') ? json_['nonce'] as core.String : null,
+          reasonCode: json_.containsKey('reasonCode')
+              ? json_['reasonCode'] as core.String
+              : null,
+          restricted: json_.containsKey('restricted')
+              ? json_['restricted'] as core.bool
+              : null,
+          signature: json_.containsKey('signature')
+              ? json_['signature'] as core.String
+              : null,
+          source: json_.containsKey('source')
+              ? json_['source'] as core.String
+              : null,
+          timeWindowSeconds: json_.containsKey('timeWindowSeconds')
+              ? json_['timeWindowSeconds'] as core.int
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceAllowed != null) 'deviceAllowed': deviceAllowed!,
+        if (kind != null) 'kind': kind!,
+        if (maxConcurrentDevices != null)
+          'maxConcurrentDevices': maxConcurrentDevices!,
+        if (message != null) 'message': message!,
+        if (nonce != null) 'nonce': nonce!,
+        if (reasonCode != null) 'reasonCode': reasonCode!,
+        if (restricted != null) 'restricted': restricted!,
+        if (signature != null) 'signature': signature!,
+        if (source != null) 'source': source!,
+        if (timeWindowSeconds != null) 'timeWindowSeconds': timeWindowSeconds!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
+}
+
+class DictionaryAnnotationdata {
+  /// The type of annotation this data is for.
+  core.String? annotationType;
+
+  /// JSON encoded data for this dictionary annotation data.
+  ///
+  /// Emitted with name 'data' in JSON output. Either this or geo_data will be
+  /// populated.
+  Dictlayerdata? data;
+
+  /// Base64 encoded data for this annotation data.
+  core.String? encodedData;
+  core.List<core.int> get encodedDataAsBytes =>
+      convert.base64.decode(encodedData!);
+
+  set encodedDataAsBytes(core.List<core.int> bytes_) {
+    encodedData =
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deviceAllowed != null) {
-      _json["deviceAllowed"] = deviceAllowed;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (maxConcurrentDevices != null) {
-      _json["maxConcurrentDevices"] = maxConcurrentDevices;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    if (nonce != null) {
-      _json["nonce"] = nonce;
-    }
-    if (reasonCode != null) {
-      _json["reasonCode"] = reasonCode;
-    }
-    if (restricted != null) {
-      _json["restricted"] = restricted;
-    }
-    if (signature != null) {
-      _json["signature"] = signature;
-    }
-    if (source != null) {
-      _json["source"] = source;
-    }
-    if (timeWindowSeconds != null) {
-      _json["timeWindowSeconds"] = timeWindowSeconds;
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  /// Unique id for this annotation data.
+  core.String? id;
+
+  /// Resource Type
+  core.String? kind;
+
+  /// The Layer id for this data.
+  ///
+  /// *
+  core.String? layerId;
+
+  /// URL for this resource.
+  ///
+  /// *
+  core.String? selfLink;
+
+  /// Timestamp for the last time this data was updated.
+  ///
+  /// (RFC 3339 UTC date-time format).
+  core.String? updated;
+
+  /// The volume id for this data.
+  ///
+  /// *
+  core.String? volumeId;
+
+  DictionaryAnnotationdata({
+    this.annotationType,
+    this.data,
+    this.encodedData,
+    this.id,
+    this.kind,
+    this.layerId,
+    this.selfLink,
+    this.updated,
+    this.volumeId,
+  });
+
+  DictionaryAnnotationdata.fromJson(core.Map json_)
+      : this(
+          annotationType: json_.containsKey('annotationType')
+              ? json_['annotationType'] as core.String
+              : null,
+          data: json_.containsKey('data')
+              ? Dictlayerdata.fromJson(
+                  json_['data'] as core.Map<core.String, core.dynamic>)
+              : null,
+          encodedData: json_.containsKey('encodedData')
+              ? json_['encodedData'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (annotationType != null) 'annotationType': annotationType!,
+        if (data != null) 'data': data!,
+        if (encodedData != null) 'encodedData': encodedData!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (layerId != null) 'layerId': layerId!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (updated != null) 'updated': updated!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class DictlayerdataCommon {
   /// The display title and localized canonical name to use when searching for
   /// this entity on Google search.
-  core.String title;
+  core.String? title;
 
-  DictlayerdataCommon();
+  DictlayerdataCommon({
+    this.title,
+  });
 
-  DictlayerdataCommon.fromJson(core.Map _json) {
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
+  DictlayerdataCommon.fromJson(core.Map json_)
+      : this(
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (title != null) 'title': title!,
+      };
 }
 
 /// The source, url and attribution for this dictionary data.
 class DictlayerdataDictSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictSource();
+  DictlayerdataDictSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictSource.fromJson(core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWordsDerivativesSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictWordsDerivativesSource();
+  DictlayerdataDictWordsDerivativesSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictWordsDerivativesSource.fromJson(core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictWordsDerivativesSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWordsDerivatives {
-  DictlayerdataDictWordsDerivativesSource source;
-  core.String text;
+  DictlayerdataDictWordsDerivativesSource? source;
+  core.String? text;
 
-  DictlayerdataDictWordsDerivatives();
+  DictlayerdataDictWordsDerivatives({
+    this.source,
+    this.text,
+  });
 
-  DictlayerdataDictWordsDerivatives.fromJson(core.Map _json) {
-    if (_json.containsKey("source")) {
-      source =
-          new DictlayerdataDictWordsDerivativesSource.fromJson(_json["source"]);
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  DictlayerdataDictWordsDerivatives.fromJson(core.Map json_)
+      : this(
+          source: json_.containsKey('source')
+              ? DictlayerdataDictWordsDerivativesSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (source != null) 'source': source!,
+        if (text != null) 'text': text!,
+      };
 }
 
 class DictlayerdataDictWordsExamplesSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictWordsExamplesSource();
+  DictlayerdataDictWordsExamplesSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictWordsExamplesSource.fromJson(core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictWordsExamplesSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWordsExamples {
-  DictlayerdataDictWordsExamplesSource source;
-  core.String text;
+  DictlayerdataDictWordsExamplesSource? source;
+  core.String? text;
 
-  DictlayerdataDictWordsExamples();
+  DictlayerdataDictWordsExamples({
+    this.source,
+    this.text,
+  });
 
-  DictlayerdataDictWordsExamples.fromJson(core.Map _json) {
-    if (_json.containsKey("source")) {
-      source =
-          new DictlayerdataDictWordsExamplesSource.fromJson(_json["source"]);
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  DictlayerdataDictWordsExamples.fromJson(core.Map json_)
+      : this(
+          source: json_.containsKey('source')
+              ? DictlayerdataDictWordsExamplesSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (source != null) 'source': source!,
+        if (text != null) 'text': text!,
+      };
 }
 
 class DictlayerdataDictWordsSensesConjugations {
-  core.String type;
-  core.String value;
+  core.String? type;
+  core.String? value;
 
-  DictlayerdataDictWordsSensesConjugations();
+  DictlayerdataDictWordsSensesConjugations({
+    this.type,
+    this.value,
+  });
 
-  DictlayerdataDictWordsSensesConjugations.fromJson(core.Map _json) {
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  DictlayerdataDictWordsSensesConjugations.fromJson(core.Map json_)
+      : this(
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (type != null) {
-      _json["type"] = type;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (type != null) 'type': type!,
+        if (value != null) 'value': value!,
+      };
 }
 
 class DictlayerdataDictWordsSensesDefinitionsExamplesSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictWordsSensesDefinitionsExamplesSource();
+  DictlayerdataDictWordsSensesDefinitionsExamplesSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictWordsSensesDefinitionsExamplesSource.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictWordsSensesDefinitionsExamplesSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWordsSensesDefinitionsExamples {
-  DictlayerdataDictWordsSensesDefinitionsExamplesSource source;
-  core.String text;
+  DictlayerdataDictWordsSensesDefinitionsExamplesSource? source;
+  core.String? text;
 
-  DictlayerdataDictWordsSensesDefinitionsExamples();
+  DictlayerdataDictWordsSensesDefinitionsExamples({
+    this.source,
+    this.text,
+  });
 
-  DictlayerdataDictWordsSensesDefinitionsExamples.fromJson(core.Map _json) {
-    if (_json.containsKey("source")) {
-      source =
-          new DictlayerdataDictWordsSensesDefinitionsExamplesSource.fromJson(
-              _json["source"]);
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  DictlayerdataDictWordsSensesDefinitionsExamples.fromJson(core.Map json_)
+      : this(
+          source: json_.containsKey('source')
+              ? DictlayerdataDictWordsSensesDefinitionsExamplesSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (source != null) 'source': source!,
+        if (text != null) 'text': text!,
+      };
 }
 
 class DictlayerdataDictWordsSensesDefinitions {
-  core.String definition;
-  core.List<DictlayerdataDictWordsSensesDefinitionsExamples> examples;
+  core.String? definition;
+  core.List<DictlayerdataDictWordsSensesDefinitionsExamples>? examples;
 
-  DictlayerdataDictWordsSensesDefinitions();
+  DictlayerdataDictWordsSensesDefinitions({
+    this.definition,
+    this.examples,
+  });
 
-  DictlayerdataDictWordsSensesDefinitions.fromJson(core.Map _json) {
-    if (_json.containsKey("definition")) {
-      definition = _json["definition"];
-    }
-    if (_json.containsKey("examples")) {
-      examples = (_json["examples"] as core.List)
-          .map<DictlayerdataDictWordsSensesDefinitionsExamples>((value) =>
-              new DictlayerdataDictWordsSensesDefinitionsExamples.fromJson(
-                  value))
-          .toList();
-    }
-  }
+  DictlayerdataDictWordsSensesDefinitions.fromJson(core.Map json_)
+      : this(
+          definition: json_.containsKey('definition')
+              ? json_['definition'] as core.String
+              : null,
+          examples: json_.containsKey('examples')
+              ? (json_['examples'] as core.List)
+                  .map((value) =>
+                      DictlayerdataDictWordsSensesDefinitionsExamples.fromJson(
+                          value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (definition != null) {
-      _json["definition"] = definition;
-    }
-    if (examples != null) {
-      _json["examples"] = examples.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (definition != null) 'definition': definition!,
+        if (examples != null) 'examples': examples!,
+      };
 }
 
 class DictlayerdataDictWordsSensesSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictWordsSensesSource();
+  DictlayerdataDictWordsSensesSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictWordsSensesSource.fromJson(core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictWordsSensesSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWordsSensesSynonymsSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictWordsSensesSynonymsSource();
+  DictlayerdataDictWordsSensesSynonymsSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictWordsSensesSynonymsSource.fromJson(core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictWordsSensesSynonymsSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWordsSensesSynonyms {
-  DictlayerdataDictWordsSensesSynonymsSource source;
-  core.String text;
+  DictlayerdataDictWordsSensesSynonymsSource? source;
+  core.String? text;
 
-  DictlayerdataDictWordsSensesSynonyms();
+  DictlayerdataDictWordsSensesSynonyms({
+    this.source,
+    this.text,
+  });
 
-  DictlayerdataDictWordsSensesSynonyms.fromJson(core.Map _json) {
-    if (_json.containsKey("source")) {
-      source = new DictlayerdataDictWordsSensesSynonymsSource.fromJson(
-          _json["source"]);
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  DictlayerdataDictWordsSensesSynonyms.fromJson(core.Map json_)
+      : this(
+          source: json_.containsKey('source')
+              ? DictlayerdataDictWordsSensesSynonymsSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (source != null) 'source': source!,
+        if (text != null) 'text': text!,
+      };
 }
 
 class DictlayerdataDictWordsSenses {
-  core.List<DictlayerdataDictWordsSensesConjugations> conjugations;
-  core.List<DictlayerdataDictWordsSensesDefinitions> definitions;
-  core.String partOfSpeech;
-  core.String pronunciation;
-  core.String pronunciationUrl;
-  DictlayerdataDictWordsSensesSource source;
-  core.String syllabification;
-  core.List<DictlayerdataDictWordsSensesSynonyms> synonyms;
+  core.List<DictlayerdataDictWordsSensesConjugations>? conjugations;
+  core.List<DictlayerdataDictWordsSensesDefinitions>? definitions;
+  core.String? partOfSpeech;
+  core.String? pronunciation;
+  core.String? pronunciationUrl;
+  DictlayerdataDictWordsSensesSource? source;
+  core.String? syllabification;
+  core.List<DictlayerdataDictWordsSensesSynonyms>? synonyms;
 
-  DictlayerdataDictWordsSenses();
+  DictlayerdataDictWordsSenses({
+    this.conjugations,
+    this.definitions,
+    this.partOfSpeech,
+    this.pronunciation,
+    this.pronunciationUrl,
+    this.source,
+    this.syllabification,
+    this.synonyms,
+  });
 
-  DictlayerdataDictWordsSenses.fromJson(core.Map _json) {
-    if (_json.containsKey("conjugations")) {
-      conjugations = (_json["conjugations"] as core.List)
-          .map<DictlayerdataDictWordsSensesConjugations>((value) =>
-              new DictlayerdataDictWordsSensesConjugations.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("definitions")) {
-      definitions = (_json["definitions"] as core.List)
-          .map<DictlayerdataDictWordsSensesDefinitions>((value) =>
-              new DictlayerdataDictWordsSensesDefinitions.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("partOfSpeech")) {
-      partOfSpeech = _json["partOfSpeech"];
-    }
-    if (_json.containsKey("pronunciation")) {
-      pronunciation = _json["pronunciation"];
-    }
-    if (_json.containsKey("pronunciationUrl")) {
-      pronunciationUrl = _json["pronunciationUrl"];
-    }
-    if (_json.containsKey("source")) {
-      source = new DictlayerdataDictWordsSensesSource.fromJson(_json["source"]);
-    }
-    if (_json.containsKey("syllabification")) {
-      syllabification = _json["syllabification"];
-    }
-    if (_json.containsKey("synonyms")) {
-      synonyms = (_json["synonyms"] as core.List)
-          .map<DictlayerdataDictWordsSensesSynonyms>((value) =>
-              new DictlayerdataDictWordsSensesSynonyms.fromJson(value))
-          .toList();
-    }
-  }
+  DictlayerdataDictWordsSenses.fromJson(core.Map json_)
+      : this(
+          conjugations: json_.containsKey('conjugations')
+              ? (json_['conjugations'] as core.List)
+                  .map((value) =>
+                      DictlayerdataDictWordsSensesConjugations.fromJson(
+                          value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          definitions: json_.containsKey('definitions')
+              ? (json_['definitions'] as core.List)
+                  .map((value) =>
+                      DictlayerdataDictWordsSensesDefinitions.fromJson(
+                          value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          partOfSpeech: json_.containsKey('partOfSpeech')
+              ? json_['partOfSpeech'] as core.String
+              : null,
+          pronunciation: json_.containsKey('pronunciation')
+              ? json_['pronunciation'] as core.String
+              : null,
+          pronunciationUrl: json_.containsKey('pronunciationUrl')
+              ? json_['pronunciationUrl'] as core.String
+              : null,
+          source: json_.containsKey('source')
+              ? DictlayerdataDictWordsSensesSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          syllabification: json_.containsKey('syllabification')
+              ? json_['syllabification'] as core.String
+              : null,
+          synonyms: json_.containsKey('synonyms')
+              ? (json_['synonyms'] as core.List)
+                  .map((value) => DictlayerdataDictWordsSensesSynonyms.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (conjugations != null) {
-      _json["conjugations"] =
-          conjugations.map((value) => (value).toJson()).toList();
-    }
-    if (definitions != null) {
-      _json["definitions"] =
-          definitions.map((value) => (value).toJson()).toList();
-    }
-    if (partOfSpeech != null) {
-      _json["partOfSpeech"] = partOfSpeech;
-    }
-    if (pronunciation != null) {
-      _json["pronunciation"] = pronunciation;
-    }
-    if (pronunciationUrl != null) {
-      _json["pronunciationUrl"] = pronunciationUrl;
-    }
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (syllabification != null) {
-      _json["syllabification"] = syllabification;
-    }
-    if (synonyms != null) {
-      _json["synonyms"] = synonyms.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (conjugations != null) 'conjugations': conjugations!,
+        if (definitions != null) 'definitions': definitions!,
+        if (partOfSpeech != null) 'partOfSpeech': partOfSpeech!,
+        if (pronunciation != null) 'pronunciation': pronunciation!,
+        if (pronunciationUrl != null) 'pronunciationUrl': pronunciationUrl!,
+        if (source != null) 'source': source!,
+        if (syllabification != null) 'syllabification': syllabification!,
+        if (synonyms != null) 'synonyms': synonyms!,
+      };
 }
 
 /// The words with different meanings but not related words, e.g. "go" (game)
 /// and "go" (verb).
 class DictlayerdataDictWordsSource {
-  core.String attribution;
-  core.String url;
+  core.String? attribution;
+  core.String? url;
 
-  DictlayerdataDictWordsSource();
+  DictlayerdataDictWordsSource({
+    this.attribution,
+    this.url,
+  });
 
-  DictlayerdataDictWordsSource.fromJson(core.Map _json) {
-    if (_json.containsKey("attribution")) {
-      attribution = _json["attribution"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  DictlayerdataDictWordsSource.fromJson(core.Map json_)
+      : this(
+          attribution: json_.containsKey('attribution')
+              ? json_['attribution'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribution != null) {
-      _json["attribution"] = attribution;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribution != null) 'attribution': attribution!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class DictlayerdataDictWords {
-  core.List<DictlayerdataDictWordsDerivatives> derivatives;
-  core.List<DictlayerdataDictWordsExamples> examples;
-  core.List<DictlayerdataDictWordsSenses> senses;
+  core.List<DictlayerdataDictWordsDerivatives>? derivatives;
+  core.List<DictlayerdataDictWordsExamples>? examples;
+  core.List<DictlayerdataDictWordsSenses>? senses;
 
   /// The words with different meanings but not related words, e.g. "go" (game)
   /// and "go" (verb).
-  DictlayerdataDictWordsSource source;
+  DictlayerdataDictWordsSource? source;
 
-  DictlayerdataDictWords();
+  DictlayerdataDictWords({
+    this.derivatives,
+    this.examples,
+    this.senses,
+    this.source,
+  });
 
-  DictlayerdataDictWords.fromJson(core.Map _json) {
-    if (_json.containsKey("derivatives")) {
-      derivatives = (_json["derivatives"] as core.List)
-          .map<DictlayerdataDictWordsDerivatives>(
-              (value) => new DictlayerdataDictWordsDerivatives.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("examples")) {
-      examples = (_json["examples"] as core.List)
-          .map<DictlayerdataDictWordsExamples>(
-              (value) => new DictlayerdataDictWordsExamples.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("senses")) {
-      senses = (_json["senses"] as core.List)
-          .map<DictlayerdataDictWordsSenses>(
-              (value) => new DictlayerdataDictWordsSenses.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("source")) {
-      source = new DictlayerdataDictWordsSource.fromJson(_json["source"]);
-    }
-  }
+  DictlayerdataDictWords.fromJson(core.Map json_)
+      : this(
+          derivatives: json_.containsKey('derivatives')
+              ? (json_['derivatives'] as core.List)
+                  .map((value) => DictlayerdataDictWordsDerivatives.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          examples: json_.containsKey('examples')
+              ? (json_['examples'] as core.List)
+                  .map((value) => DictlayerdataDictWordsExamples.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          senses: json_.containsKey('senses')
+              ? (json_['senses'] as core.List)
+                  .map((value) => DictlayerdataDictWordsSenses.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          source: json_.containsKey('source')
+              ? DictlayerdataDictWordsSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (derivatives != null) {
-      _json["derivatives"] =
-          derivatives.map((value) => (value).toJson()).toList();
-    }
-    if (examples != null) {
-      _json["examples"] = examples.map((value) => (value).toJson()).toList();
-    }
-    if (senses != null) {
-      _json["senses"] = senses.map((value) => (value).toJson()).toList();
-    }
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (derivatives != null) 'derivatives': derivatives!,
+        if (examples != null) 'examples': examples!,
+        if (senses != null) 'senses': senses!,
+        if (source != null) 'source': source!,
+      };
 }
 
 class DictlayerdataDict {
   /// The source, url and attribution for this dictionary data.
-  DictlayerdataDictSource source;
-  core.List<DictlayerdataDictWords> words;
+  DictlayerdataDictSource? source;
+  core.List<DictlayerdataDictWords>? words;
 
-  DictlayerdataDict();
+  DictlayerdataDict({
+    this.source,
+    this.words,
+  });
 
-  DictlayerdataDict.fromJson(core.Map _json) {
-    if (_json.containsKey("source")) {
-      source = new DictlayerdataDictSource.fromJson(_json["source"]);
-    }
-    if (_json.containsKey("words")) {
-      words = (_json["words"] as core.List)
-          .map<DictlayerdataDictWords>(
-              (value) => new DictlayerdataDictWords.fromJson(value))
-          .toList();
-    }
-  }
+  DictlayerdataDict.fromJson(core.Map json_)
+      : this(
+          source: json_.containsKey('source')
+              ? DictlayerdataDictSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          words: json_.containsKey('words')
+              ? (json_['words'] as core.List)
+                  .map((value) => DictlayerdataDictWords.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (words != null) {
-      _json["words"] = words.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (source != null) 'source': source!,
+        if (words != null) 'words': words!,
+      };
 }
 
 class Dictlayerdata {
-  DictlayerdataCommon common;
-  DictlayerdataDict dict;
-  core.String kind;
+  DictlayerdataCommon? common;
+  DictlayerdataDict? dict;
+  core.String? kind;
 
-  Dictlayerdata();
+  Dictlayerdata({
+    this.common,
+    this.dict,
+    this.kind,
+  });
 
-  Dictlayerdata.fromJson(core.Map _json) {
-    if (_json.containsKey("common")) {
-      common = new DictlayerdataCommon.fromJson(_json["common"]);
-    }
-    if (_json.containsKey("dict")) {
-      dict = new DictlayerdataDict.fromJson(_json["dict"]);
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Dictlayerdata.fromJson(core.Map json_)
+      : this(
+          common: json_.containsKey('common')
+              ? DictlayerdataCommon.fromJson(
+                  json_['common'] as core.Map<core.String, core.dynamic>)
+              : null,
+          dict: json_.containsKey('dict')
+              ? DictlayerdataDict.fromJson(
+                  json_['dict'] as core.Map<core.String, core.dynamic>)
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (common != null) {
-      _json["common"] = (common).toJson();
-    }
-    if (dict != null) {
-      _json["dict"] = (dict).toJson();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (common != null) 'common': common!,
+        if (dict != null) 'dict': dict!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class DiscoveryclustersClustersBannerWithContentContainer {
-  core.String fillColorArgb;
-  core.String imageUrl;
-  core.String maskColorArgb;
-  core.String moreButtonText;
-  core.String moreButtonUrl;
-  core.String textColorArgb;
+  core.String? fillColorArgb;
+  core.String? imageUrl;
+  core.String? maskColorArgb;
+  core.String? moreButtonText;
+  core.String? moreButtonUrl;
+  core.String? textColorArgb;
 
-  DiscoveryclustersClustersBannerWithContentContainer();
+  DiscoveryclustersClustersBannerWithContentContainer({
+    this.fillColorArgb,
+    this.imageUrl,
+    this.maskColorArgb,
+    this.moreButtonText,
+    this.moreButtonUrl,
+    this.textColorArgb,
+  });
 
-  DiscoveryclustersClustersBannerWithContentContainer.fromJson(core.Map _json) {
-    if (_json.containsKey("fillColorArgb")) {
-      fillColorArgb = _json["fillColorArgb"];
-    }
-    if (_json.containsKey("imageUrl")) {
-      imageUrl = _json["imageUrl"];
-    }
-    if (_json.containsKey("maskColorArgb")) {
-      maskColorArgb = _json["maskColorArgb"];
-    }
-    if (_json.containsKey("moreButtonText")) {
-      moreButtonText = _json["moreButtonText"];
-    }
-    if (_json.containsKey("moreButtonUrl")) {
-      moreButtonUrl = _json["moreButtonUrl"];
-    }
-    if (_json.containsKey("textColorArgb")) {
-      textColorArgb = _json["textColorArgb"];
-    }
-  }
+  DiscoveryclustersClustersBannerWithContentContainer.fromJson(core.Map json_)
+      : this(
+          fillColorArgb: json_.containsKey('fillColorArgb')
+              ? json_['fillColorArgb'] as core.String
+              : null,
+          imageUrl: json_.containsKey('imageUrl')
+              ? json_['imageUrl'] as core.String
+              : null,
+          maskColorArgb: json_.containsKey('maskColorArgb')
+              ? json_['maskColorArgb'] as core.String
+              : null,
+          moreButtonText: json_.containsKey('moreButtonText')
+              ? json_['moreButtonText'] as core.String
+              : null,
+          moreButtonUrl: json_.containsKey('moreButtonUrl')
+              ? json_['moreButtonUrl'] as core.String
+              : null,
+          textColorArgb: json_.containsKey('textColorArgb')
+              ? json_['textColorArgb'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (fillColorArgb != null) {
-      _json["fillColorArgb"] = fillColorArgb;
-    }
-    if (imageUrl != null) {
-      _json["imageUrl"] = imageUrl;
-    }
-    if (maskColorArgb != null) {
-      _json["maskColorArgb"] = maskColorArgb;
-    }
-    if (moreButtonText != null) {
-      _json["moreButtonText"] = moreButtonText;
-    }
-    if (moreButtonUrl != null) {
-      _json["moreButtonUrl"] = moreButtonUrl;
-    }
-    if (textColorArgb != null) {
-      _json["textColorArgb"] = textColorArgb;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (fillColorArgb != null) 'fillColorArgb': fillColorArgb!,
+        if (imageUrl != null) 'imageUrl': imageUrl!,
+        if (maskColorArgb != null) 'maskColorArgb': maskColorArgb!,
+        if (moreButtonText != null) 'moreButtonText': moreButtonText!,
+        if (moreButtonUrl != null) 'moreButtonUrl': moreButtonUrl!,
+        if (textColorArgb != null) 'textColorArgb': textColorArgb!,
+      };
 }
 
 class DiscoveryclustersClusters {
-  DiscoveryclustersClustersBannerWithContentContainer
+  DiscoveryclustersClustersBannerWithContentContainer?
       bannerWithContentContainer;
-  core.String subTitle;
-  core.String title;
-  core.int totalVolumes;
-  core.String uid;
-  core.List<Volume> volumes;
+  core.String? subTitle;
+  core.String? title;
+  core.int? totalVolumes;
+  core.String? uid;
+  core.List<Volume>? volumes;
 
-  DiscoveryclustersClusters();
+  DiscoveryclustersClusters({
+    this.bannerWithContentContainer,
+    this.subTitle,
+    this.title,
+    this.totalVolumes,
+    this.uid,
+    this.volumes,
+  });
 
-  DiscoveryclustersClusters.fromJson(core.Map _json) {
-    if (_json.containsKey("banner_with_content_container")) {
-      bannerWithContentContainer =
-          new DiscoveryclustersClustersBannerWithContentContainer.fromJson(
-              _json["banner_with_content_container"]);
-    }
-    if (_json.containsKey("subTitle")) {
-      subTitle = _json["subTitle"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("totalVolumes")) {
-      totalVolumes = _json["totalVolumes"];
-    }
-    if (_json.containsKey("uid")) {
-      uid = _json["uid"];
-    }
-    if (_json.containsKey("volumes")) {
-      volumes = (_json["volumes"] as core.List)
-          .map<Volume>((value) => new Volume.fromJson(value))
-          .toList();
-    }
-  }
+  DiscoveryclustersClusters.fromJson(core.Map json_)
+      : this(
+          bannerWithContentContainer: json_
+                  .containsKey('banner_with_content_container')
+              ? DiscoveryclustersClustersBannerWithContentContainer.fromJson(
+                  json_['banner_with_content_container']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          subTitle: json_.containsKey('subTitle')
+              ? json_['subTitle'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          totalVolumes: json_.containsKey('totalVolumes')
+              ? json_['totalVolumes'] as core.int
+              : null,
+          uid: json_.containsKey('uid') ? json_['uid'] as core.String : null,
+          volumes: json_.containsKey('volumes')
+              ? (json_['volumes'] as core.List)
+                  .map((value) => Volume.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bannerWithContentContainer != null) {
-      _json["banner_with_content_container"] =
-          (bannerWithContentContainer).toJson();
-    }
-    if (subTitle != null) {
-      _json["subTitle"] = subTitle;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (totalVolumes != null) {
-      _json["totalVolumes"] = totalVolumes;
-    }
-    if (uid != null) {
-      _json["uid"] = uid;
-    }
-    if (volumes != null) {
-      _json["volumes"] = volumes.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bannerWithContentContainer != null)
+          'banner_with_content_container': bannerWithContentContainer!,
+        if (subTitle != null) 'subTitle': subTitle!,
+        if (title != null) 'title': title!,
+        if (totalVolumes != null) 'totalVolumes': totalVolumes!,
+        if (uid != null) 'uid': uid!,
+        if (volumes != null) 'volumes': volumes!,
+      };
 }
 
 class Discoveryclusters {
-  core.List<DiscoveryclustersClusters> clusters;
+  core.List<DiscoveryclustersClusters>? clusters;
 
   /// Resorce type.
-  core.String kind;
-  core.int totalClusters;
+  core.String? kind;
+  core.int? totalClusters;
 
-  Discoveryclusters();
+  Discoveryclusters({
+    this.clusters,
+    this.kind,
+    this.totalClusters,
+  });
 
-  Discoveryclusters.fromJson(core.Map _json) {
-    if (_json.containsKey("clusters")) {
-      clusters = (_json["clusters"] as core.List)
-          .map<DiscoveryclustersClusters>(
-              (value) => new DiscoveryclustersClusters.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("totalClusters")) {
-      totalClusters = _json["totalClusters"];
-    }
-  }
+  Discoveryclusters.fromJson(core.Map json_)
+      : this(
+          clusters: json_.containsKey('clusters')
+              ? (json_['clusters'] as core.List)
+                  .map((value) => DiscoveryclustersClusters.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          totalClusters: json_.containsKey('totalClusters')
+              ? json_['totalClusters'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (clusters != null) {
-      _json["clusters"] = clusters.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (totalClusters != null) {
-      _json["totalClusters"] = totalClusters;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (clusters != null) 'clusters': clusters!,
+        if (kind != null) 'kind': kind!,
+        if (totalClusters != null) 'totalClusters': totalClusters!,
+      };
 }
 
 class DownloadAccessRestriction {
   /// If restricted, whether access is granted for this (user, device, volume).
-  core.bool deviceAllowed;
+  core.bool? deviceAllowed;
 
   /// If restricted, the number of content download licenses already acquired
   /// (including the requesting client, if licensed).
-  core.int downloadsAcquired;
+  core.int? downloadsAcquired;
 
   /// If deviceAllowed, whether access was just acquired with this request.
-  core.bool justAcquired;
+  core.bool? justAcquired;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// If restricted, the maximum number of content download licenses for this
   /// volume.
-  core.int maxDownloadDevices;
+  core.int? maxDownloadDevices;
 
   /// Error/warning message.
-  core.String message;
+  core.String? message;
 
-  /// Client nonce for verification. Download access and client-validation only.
-  core.String nonce;
+  /// Client nonce for verification.
+  ///
+  /// Download access and client-validation only.
+  core.String? nonce;
 
-  /// Error/warning reason code. Additional codes may be added in the future. 0
-  /// OK 100 ACCESS_DENIED_PUBLISHER_LIMIT 101 ACCESS_DENIED_LIMIT 200
+  /// Error/warning reason code.
+  ///
+  /// Additional codes may be added in the future. 0 OK 100
+  /// ACCESS_DENIED_PUBLISHER_LIMIT 101 ACCESS_DENIED_LIMIT 200
   /// WARNING_USED_LAST_ACCESS
-  core.String reasonCode;
+  core.String? reasonCode;
 
   /// Whether this volume has any download access restrictions.
-  core.bool restricted;
+  core.bool? restricted;
 
   /// Response signature.
-  core.String signature;
+  core.String? signature;
 
-  /// Client app identifier for verification. Download access and
-  /// client-validation only.
-  core.String source;
+  /// Client app identifier for verification.
+  ///
+  /// Download access and client-validation only.
+  core.String? source;
 
   /// Identifies the volume for which this entry applies.
-  core.String volumeId;
+  core.String? volumeId;
 
-  DownloadAccessRestriction();
+  DownloadAccessRestriction({
+    this.deviceAllowed,
+    this.downloadsAcquired,
+    this.justAcquired,
+    this.kind,
+    this.maxDownloadDevices,
+    this.message,
+    this.nonce,
+    this.reasonCode,
+    this.restricted,
+    this.signature,
+    this.source,
+    this.volumeId,
+  });
 
-  DownloadAccessRestriction.fromJson(core.Map _json) {
-    if (_json.containsKey("deviceAllowed")) {
-      deviceAllowed = _json["deviceAllowed"];
-    }
-    if (_json.containsKey("downloadsAcquired")) {
-      downloadsAcquired = _json["downloadsAcquired"];
-    }
-    if (_json.containsKey("justAcquired")) {
-      justAcquired = _json["justAcquired"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("maxDownloadDevices")) {
-      maxDownloadDevices = _json["maxDownloadDevices"];
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-    if (_json.containsKey("nonce")) {
-      nonce = _json["nonce"];
-    }
-    if (_json.containsKey("reasonCode")) {
-      reasonCode = _json["reasonCode"];
-    }
-    if (_json.containsKey("restricted")) {
-      restricted = _json["restricted"];
-    }
-    if (_json.containsKey("signature")) {
-      signature = _json["signature"];
-    }
-    if (_json.containsKey("source")) {
-      source = _json["source"];
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  DownloadAccessRestriction.fromJson(core.Map json_)
+      : this(
+          deviceAllowed: json_.containsKey('deviceAllowed')
+              ? json_['deviceAllowed'] as core.bool
+              : null,
+          downloadsAcquired: json_.containsKey('downloadsAcquired')
+              ? json_['downloadsAcquired'] as core.int
+              : null,
+          justAcquired: json_.containsKey('justAcquired')
+              ? json_['justAcquired'] as core.bool
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          maxDownloadDevices: json_.containsKey('maxDownloadDevices')
+              ? json_['maxDownloadDevices'] as core.int
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+          nonce:
+              json_.containsKey('nonce') ? json_['nonce'] as core.String : null,
+          reasonCode: json_.containsKey('reasonCode')
+              ? json_['reasonCode'] as core.String
+              : null,
+          restricted: json_.containsKey('restricted')
+              ? json_['restricted'] as core.bool
+              : null,
+          signature: json_.containsKey('signature')
+              ? json_['signature'] as core.String
+              : null,
+          source: json_.containsKey('source')
+              ? json_['source'] as core.String
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deviceAllowed != null) {
-      _json["deviceAllowed"] = deviceAllowed;
-    }
-    if (downloadsAcquired != null) {
-      _json["downloadsAcquired"] = downloadsAcquired;
-    }
-    if (justAcquired != null) {
-      _json["justAcquired"] = justAcquired;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (maxDownloadDevices != null) {
-      _json["maxDownloadDevices"] = maxDownloadDevices;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    if (nonce != null) {
-      _json["nonce"] = nonce;
-    }
-    if (reasonCode != null) {
-      _json["reasonCode"] = reasonCode;
-    }
-    if (restricted != null) {
-      _json["restricted"] = restricted;
-    }
-    if (signature != null) {
-      _json["signature"] = signature;
-    }
-    if (source != null) {
-      _json["source"] = source;
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceAllowed != null) 'deviceAllowed': deviceAllowed!,
+        if (downloadsAcquired != null) 'downloadsAcquired': downloadsAcquired!,
+        if (justAcquired != null) 'justAcquired': justAcquired!,
+        if (kind != null) 'kind': kind!,
+        if (maxDownloadDevices != null)
+          'maxDownloadDevices': maxDownloadDevices!,
+        if (message != null) 'message': message!,
+        if (nonce != null) 'nonce': nonce!,
+        if (reasonCode != null) 'reasonCode': reasonCode!,
+        if (restricted != null) 'restricted': restricted!,
+        if (signature != null) 'signature': signature!,
+        if (source != null) 'source': source!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class DownloadAccesses {
   /// A list of download access responses.
-  core.List<DownloadAccessRestriction> downloadAccessList;
+  core.List<DownloadAccessRestriction>? downloadAccessList;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  DownloadAccesses();
+  DownloadAccesses({
+    this.downloadAccessList,
+    this.kind,
+  });
 
-  DownloadAccesses.fromJson(core.Map _json) {
-    if (_json.containsKey("downloadAccessList")) {
-      downloadAccessList = (_json["downloadAccessList"] as core.List)
-          .map<DownloadAccessRestriction>(
-              (value) => new DownloadAccessRestriction.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  DownloadAccesses.fromJson(core.Map json_)
+      : this(
+          downloadAccessList: json_.containsKey('downloadAccessList')
+              ? (json_['downloadAccessList'] as core.List)
+                  .map((value) => DownloadAccessRestriction.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (downloadAccessList != null) {
-      _json["downloadAccessList"] =
-          downloadAccessList.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downloadAccessList != null)
+          'downloadAccessList': downloadAccessList!,
+        if (kind != null) 'kind': kind!,
+      };
 }
+
+/// A generic empty message that you can re-use to avoid defining duplicated
+/// empty messages in your APIs.
+///
+/// A typical example is to use it as the request or the response type of an API
+/// method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns
+/// (google.protobuf.Empty); }
+typedef Empty = $Empty;
 
 /// Family membership info of the user that made the request.
 class FamilyInfoMembership {
   /// Restrictions on user buying and acquiring content.
-  core.String acquirePermission;
+  core.String? acquirePermission;
 
   /// The age group of the user.
-  core.String ageGroup;
+  core.String? ageGroup;
 
   /// The maximum allowed maturity rating for the user.
-  core.String allowedMaturityRating;
-  core.bool isInFamily;
+  core.String? allowedMaturityRating;
+  core.bool? isInFamily;
 
   /// The role of the user in the family.
-  core.String role;
+  core.String? role;
 
-  FamilyInfoMembership();
+  FamilyInfoMembership({
+    this.acquirePermission,
+    this.ageGroup,
+    this.allowedMaturityRating,
+    this.isInFamily,
+    this.role,
+  });
 
-  FamilyInfoMembership.fromJson(core.Map _json) {
-    if (_json.containsKey("acquirePermission")) {
-      acquirePermission = _json["acquirePermission"];
-    }
-    if (_json.containsKey("ageGroup")) {
-      ageGroup = _json["ageGroup"];
-    }
-    if (_json.containsKey("allowedMaturityRating")) {
-      allowedMaturityRating = _json["allowedMaturityRating"];
-    }
-    if (_json.containsKey("isInFamily")) {
-      isInFamily = _json["isInFamily"];
-    }
-    if (_json.containsKey("role")) {
-      role = _json["role"];
-    }
-  }
+  FamilyInfoMembership.fromJson(core.Map json_)
+      : this(
+          acquirePermission: json_.containsKey('acquirePermission')
+              ? json_['acquirePermission'] as core.String
+              : null,
+          ageGroup: json_.containsKey('ageGroup')
+              ? json_['ageGroup'] as core.String
+              : null,
+          allowedMaturityRating: json_.containsKey('allowedMaturityRating')
+              ? json_['allowedMaturityRating'] as core.String
+              : null,
+          isInFamily: json_.containsKey('isInFamily')
+              ? json_['isInFamily'] as core.bool
+              : null,
+          role: json_.containsKey('role') ? json_['role'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (acquirePermission != null) {
-      _json["acquirePermission"] = acquirePermission;
-    }
-    if (ageGroup != null) {
-      _json["ageGroup"] = ageGroup;
-    }
-    if (allowedMaturityRating != null) {
-      _json["allowedMaturityRating"] = allowedMaturityRating;
-    }
-    if (isInFamily != null) {
-      _json["isInFamily"] = isInFamily;
-    }
-    if (role != null) {
-      _json["role"] = role;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acquirePermission != null) 'acquirePermission': acquirePermission!,
+        if (ageGroup != null) 'ageGroup': ageGroup!,
+        if (allowedMaturityRating != null)
+          'allowedMaturityRating': allowedMaturityRating!,
+        if (isInFamily != null) 'isInFamily': isInFamily!,
+        if (role != null) 'role': role!,
+      };
 }
 
 class FamilyInfo {
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// Family membership info of the user that made the request.
-  FamilyInfoMembership membership;
+  FamilyInfoMembership? membership;
 
-  FamilyInfo();
+  FamilyInfo({
+    this.kind,
+    this.membership,
+  });
 
-  FamilyInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("membership")) {
-      membership = new FamilyInfoMembership.fromJson(_json["membership"]);
-    }
+  FamilyInfo.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          membership: json_.containsKey('membership')
+              ? FamilyInfoMembership.fromJson(
+                  json_['membership'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (membership != null) 'membership': membership!,
+      };
+}
+
+class GeoAnnotationdata {
+  /// The type of annotation this data is for.
+  core.String? annotationType;
+
+  /// JSON encoded data for this geo annotation data.
+  ///
+  /// Emitted with name 'data' in JSON output. Either this or dict_data will be
+  /// populated.
+  Geolayerdata? data;
+
+  /// Base64 encoded data for this annotation data.
+  core.String? encodedData;
+  core.List<core.int> get encodedDataAsBytes =>
+      convert.base64.decode(encodedData!);
+
+  set encodedDataAsBytes(core.List<core.int> bytes_) {
+    encodedData =
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (membership != null) {
-      _json["membership"] = (membership).toJson();
-    }
-    return _json;
-  }
+  /// Unique id for this annotation data.
+  core.String? id;
+
+  /// Resource Type
+  core.String? kind;
+
+  /// The Layer id for this data.
+  ///
+  /// *
+  core.String? layerId;
+
+  /// URL for this resource.
+  ///
+  /// *
+  core.String? selfLink;
+
+  /// Timestamp for the last time this data was updated.
+  ///
+  /// (RFC 3339 UTC date-time format).
+  core.String? updated;
+
+  /// The volume id for this data.
+  ///
+  /// *
+  core.String? volumeId;
+
+  GeoAnnotationdata({
+    this.annotationType,
+    this.data,
+    this.encodedData,
+    this.id,
+    this.kind,
+    this.layerId,
+    this.selfLink,
+    this.updated,
+    this.volumeId,
+  });
+
+  GeoAnnotationdata.fromJson(core.Map json_)
+      : this(
+          annotationType: json_.containsKey('annotationType')
+              ? json_['annotationType'] as core.String
+              : null,
+          data: json_.containsKey('data')
+              ? Geolayerdata.fromJson(
+                  json_['data'] as core.Map<core.String, core.dynamic>)
+              : null,
+          encodedData: json_.containsKey('encodedData')
+              ? json_['encodedData'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (annotationType != null) 'annotationType': annotationType!,
+        if (data != null) 'data': data!,
+        if (encodedData != null) 'encodedData': encodedData!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (layerId != null) 'layerId': layerId!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (updated != null) 'updated': updated!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class GeolayerdataCommon {
   /// The language of the information url and description.
-  core.String lang;
+  core.String? lang;
 
   /// The URL for the preview image information.
-  core.String previewImageUrl;
+  core.String? previewImageUrl;
 
   /// The description for this location.
-  core.String snippet;
+  core.String? snippet;
 
-  /// The URL for information for this location. Ex: wikipedia link.
-  core.String snippetUrl;
+  /// The URL for information for this location.
+  ///
+  /// Ex: wikipedia link.
+  core.String? snippetUrl;
 
   /// The display title and localized canonical name to use when searching for
   /// this entity on Google search.
-  core.String title;
+  core.String? title;
 
-  GeolayerdataCommon();
+  GeolayerdataCommon({
+    this.lang,
+    this.previewImageUrl,
+    this.snippet,
+    this.snippetUrl,
+    this.title,
+  });
 
-  GeolayerdataCommon.fromJson(core.Map _json) {
-    if (_json.containsKey("lang")) {
-      lang = _json["lang"];
-    }
-    if (_json.containsKey("previewImageUrl")) {
-      previewImageUrl = _json["previewImageUrl"];
-    }
-    if (_json.containsKey("snippet")) {
-      snippet = _json["snippet"];
-    }
-    if (_json.containsKey("snippetUrl")) {
-      snippetUrl = _json["snippetUrl"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
+  GeolayerdataCommon.fromJson(core.Map json_)
+      : this(
+          lang: json_.containsKey('lang') ? json_['lang'] as core.String : null,
+          previewImageUrl: json_.containsKey('previewImageUrl')
+              ? json_['previewImageUrl'] as core.String
+              : null,
+          snippet: json_.containsKey('snippet')
+              ? json_['snippet'] as core.String
+              : null,
+          snippetUrl: json_.containsKey('snippetUrl')
+              ? json_['snippetUrl'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (lang != null) {
-      _json["lang"] = lang;
-    }
-    if (previewImageUrl != null) {
-      _json["previewImageUrl"] = previewImageUrl;
-    }
-    if (snippet != null) {
-      _json["snippet"] = snippet;
-    }
-    if (snippetUrl != null) {
-      _json["snippetUrl"] = snippetUrl;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
-}
-
-class GeolayerdataGeoBoundary {
-  core.int latitude;
-  core.int longitude;
-
-  GeolayerdataGeoBoundary();
-
-  GeolayerdataGeoBoundary.fromJson(core.Map _json) {
-    if (_json.containsKey("latitude")) {
-      latitude = _json["latitude"];
-    }
-    if (_json.containsKey("longitude")) {
-      longitude = _json["longitude"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (latitude != null) {
-      _json["latitude"] = latitude;
-    }
-    if (longitude != null) {
-      _json["longitude"] = longitude;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (lang != null) 'lang': lang!,
+        if (previewImageUrl != null) 'previewImageUrl': previewImageUrl!,
+        if (snippet != null) 'snippet': snippet!,
+        if (snippetUrl != null) 'snippetUrl': snippetUrl!,
+        if (title != null) 'title': title!,
+      };
 }
 
 class GeolayerdataGeoViewportHi {
-  core.double latitude;
-  core.double longitude;
+  core.double? latitude;
+  core.double? longitude;
 
-  GeolayerdataGeoViewportHi();
+  GeolayerdataGeoViewportHi({
+    this.latitude,
+    this.longitude,
+  });
 
-  GeolayerdataGeoViewportHi.fromJson(core.Map _json) {
-    if (_json.containsKey("latitude")) {
-      latitude = _json["latitude"].toDouble();
-    }
-    if (_json.containsKey("longitude")) {
-      longitude = _json["longitude"].toDouble();
-    }
-  }
+  GeolayerdataGeoViewportHi.fromJson(core.Map json_)
+      : this(
+          latitude: json_.containsKey('latitude')
+              ? (json_['latitude'] as core.num).toDouble()
+              : null,
+          longitude: json_.containsKey('longitude')
+              ? (json_['longitude'] as core.num).toDouble()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (latitude != null) {
-      _json["latitude"] = latitude;
-    }
-    if (longitude != null) {
-      _json["longitude"] = longitude;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (latitude != null) 'latitude': latitude!,
+        if (longitude != null) 'longitude': longitude!,
+      };
 }
 
 class GeolayerdataGeoViewportLo {
-  core.double latitude;
-  core.double longitude;
+  core.double? latitude;
+  core.double? longitude;
 
-  GeolayerdataGeoViewportLo();
+  GeolayerdataGeoViewportLo({
+    this.latitude,
+    this.longitude,
+  });
 
-  GeolayerdataGeoViewportLo.fromJson(core.Map _json) {
-    if (_json.containsKey("latitude")) {
-      latitude = _json["latitude"].toDouble();
-    }
-    if (_json.containsKey("longitude")) {
-      longitude = _json["longitude"].toDouble();
-    }
-  }
+  GeolayerdataGeoViewportLo.fromJson(core.Map json_)
+      : this(
+          latitude: json_.containsKey('latitude')
+              ? (json_['latitude'] as core.num).toDouble()
+              : null,
+          longitude: json_.containsKey('longitude')
+              ? (json_['longitude'] as core.num).toDouble()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (latitude != null) {
-      _json["latitude"] = latitude;
-    }
-    if (longitude != null) {
-      _json["longitude"] = longitude;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (latitude != null) 'latitude': latitude!,
+        if (longitude != null) 'longitude': longitude!,
+      };
 }
 
-/// The viewport for showing this location. This is a latitude, longitude
-/// rectangle.
+/// The viewport for showing this location.
+///
+/// This is a latitude, longitude rectangle.
 class GeolayerdataGeoViewport {
-  GeolayerdataGeoViewportHi hi;
-  GeolayerdataGeoViewportLo lo;
+  GeolayerdataGeoViewportHi? hi;
+  GeolayerdataGeoViewportLo? lo;
 
-  GeolayerdataGeoViewport();
+  GeolayerdataGeoViewport({
+    this.hi,
+    this.lo,
+  });
 
-  GeolayerdataGeoViewport.fromJson(core.Map _json) {
-    if (_json.containsKey("hi")) {
-      hi = new GeolayerdataGeoViewportHi.fromJson(_json["hi"]);
-    }
-    if (_json.containsKey("lo")) {
-      lo = new GeolayerdataGeoViewportLo.fromJson(_json["lo"]);
-    }
-  }
+  GeolayerdataGeoViewport.fromJson(core.Map json_)
+      : this(
+          hi: json_.containsKey('hi')
+              ? GeolayerdataGeoViewportHi.fromJson(
+                  json_['hi'] as core.Map<core.String, core.dynamic>)
+              : null,
+          lo: json_.containsKey('lo')
+              ? GeolayerdataGeoViewportLo.fromJson(
+                  json_['lo'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (hi != null) {
-      _json["hi"] = (hi).toJson();
-    }
-    if (lo != null) {
-      _json["lo"] = (lo).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (hi != null) 'hi': hi!,
+        if (lo != null) 'lo': lo!,
+      };
 }
 
 class GeolayerdataGeo {
   /// The boundary of the location as a set of loops containing pairs of
   /// latitude, longitude coordinates.
-  core.List<core.List<GeolayerdataGeoBoundary>> boundary;
+  core.List<core.String>? boundary;
 
-  /// The cache policy active for this data. EX: UNRESTRICTED, RESTRICTED, NEVER
-  core.String cachePolicy;
+  /// The cache policy active for this data.
+  ///
+  /// EX: UNRESTRICTED, RESTRICTED, NEVER
+  core.String? cachePolicy;
 
   /// The country code of the location.
-  core.String countryCode;
+  core.String? countryCode;
 
   /// The latitude of the location.
-  core.double latitude;
+  core.double? latitude;
 
   /// The longitude of the location.
-  core.double longitude;
+  core.double? longitude;
 
-  /// The type of map that should be used for this location. EX: HYBRID,
-  /// ROADMAP, SATELLITE, TERRAIN
-  core.String mapType;
+  /// The type of map that should be used for this location.
+  ///
+  /// EX: HYBRID, ROADMAP, SATELLITE, TERRAIN
+  core.String? mapType;
 
-  /// The viewport for showing this location. This is a latitude, longitude
-  /// rectangle.
-  GeolayerdataGeoViewport viewport;
+  /// The viewport for showing this location.
+  ///
+  /// This is a latitude, longitude rectangle.
+  GeolayerdataGeoViewport? viewport;
 
-  /// The Zoom level to use for the map. Zoom levels between 0 (the lowest zoom
-  /// level, in which the entire world can be seen on one map) to 21+ (down to
-  /// individual buildings). See:
-  /// https://developers.google.com/maps/documentation/staticmaps/#Zoomlevels
-  core.int zoom;
+  /// The Zoom level to use for the map.
+  ///
+  /// Zoom levels between 0 (the lowest zoom level, in which the entire world
+  /// can be seen on one map) to 21+ (down to individual buildings). See: https:
+  /// //developers.google.com/maps/documentation/staticmaps/#Zoomlevels
+  core.int? zoom;
 
-  GeolayerdataGeo();
+  GeolayerdataGeo({
+    this.boundary,
+    this.cachePolicy,
+    this.countryCode,
+    this.latitude,
+    this.longitude,
+    this.mapType,
+    this.viewport,
+    this.zoom,
+  });
 
-  GeolayerdataGeo.fromJson(core.Map _json) {
-    if (_json.containsKey("boundary")) {
-      boundary = (_json["boundary"] as core.List)
-          .map<core.List<GeolayerdataGeoBoundary>>((value) =>
-              (value as core.List)
-                  .map<GeolayerdataGeoBoundary>(
-                      (value) => new GeolayerdataGeoBoundary.fromJson(value))
-                  .toList())
-          .toList();
-    }
-    if (_json.containsKey("cachePolicy")) {
-      cachePolicy = _json["cachePolicy"];
-    }
-    if (_json.containsKey("countryCode")) {
-      countryCode = _json["countryCode"];
-    }
-    if (_json.containsKey("latitude")) {
-      latitude = _json["latitude"].toDouble();
-    }
-    if (_json.containsKey("longitude")) {
-      longitude = _json["longitude"].toDouble();
-    }
-    if (_json.containsKey("mapType")) {
-      mapType = _json["mapType"];
-    }
-    if (_json.containsKey("viewport")) {
-      viewport = new GeolayerdataGeoViewport.fromJson(_json["viewport"]);
-    }
-    if (_json.containsKey("zoom")) {
-      zoom = _json["zoom"];
-    }
-  }
+  GeolayerdataGeo.fromJson(core.Map json_)
+      : this(
+          boundary: json_.containsKey('boundary')
+              ? (json_['boundary'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          cachePolicy: json_.containsKey('cachePolicy')
+              ? json_['cachePolicy'] as core.String
+              : null,
+          countryCode: json_.containsKey('countryCode')
+              ? json_['countryCode'] as core.String
+              : null,
+          latitude: json_.containsKey('latitude')
+              ? (json_['latitude'] as core.num).toDouble()
+              : null,
+          longitude: json_.containsKey('longitude')
+              ? (json_['longitude'] as core.num).toDouble()
+              : null,
+          mapType: json_.containsKey('mapType')
+              ? json_['mapType'] as core.String
+              : null,
+          viewport: json_.containsKey('viewport')
+              ? GeolayerdataGeoViewport.fromJson(
+                  json_['viewport'] as core.Map<core.String, core.dynamic>)
+              : null,
+          zoom: json_.containsKey('zoom') ? json_['zoom'] as core.int : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (boundary != null) {
-      _json["boundary"] = boundary
-          .map((value) => value.map((value) => (value).toJson()).toList())
-          .toList();
-    }
-    if (cachePolicy != null) {
-      _json["cachePolicy"] = cachePolicy;
-    }
-    if (countryCode != null) {
-      _json["countryCode"] = countryCode;
-    }
-    if (latitude != null) {
-      _json["latitude"] = latitude;
-    }
-    if (longitude != null) {
-      _json["longitude"] = longitude;
-    }
-    if (mapType != null) {
-      _json["mapType"] = mapType;
-    }
-    if (viewport != null) {
-      _json["viewport"] = (viewport).toJson();
-    }
-    if (zoom != null) {
-      _json["zoom"] = zoom;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (boundary != null) 'boundary': boundary!,
+        if (cachePolicy != null) 'cachePolicy': cachePolicy!,
+        if (countryCode != null) 'countryCode': countryCode!,
+        if (latitude != null) 'latitude': latitude!,
+        if (longitude != null) 'longitude': longitude!,
+        if (mapType != null) 'mapType': mapType!,
+        if (viewport != null) 'viewport': viewport!,
+        if (zoom != null) 'zoom': zoom!,
+      };
 }
 
 class Geolayerdata {
-  GeolayerdataCommon common;
-  GeolayerdataGeo geo;
-  core.String kind;
+  GeolayerdataCommon? common;
+  GeolayerdataGeo? geo;
+  core.String? kind;
 
-  Geolayerdata();
+  Geolayerdata({
+    this.common,
+    this.geo,
+    this.kind,
+  });
 
-  Geolayerdata.fromJson(core.Map _json) {
-    if (_json.containsKey("common")) {
-      common = new GeolayerdataCommon.fromJson(_json["common"]);
-    }
-    if (_json.containsKey("geo")) {
-      geo = new GeolayerdataGeo.fromJson(_json["geo"]);
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Geolayerdata.fromJson(core.Map json_)
+      : this(
+          common: json_.containsKey('common')
+              ? GeolayerdataCommon.fromJson(
+                  json_['common'] as core.Map<core.String, core.dynamic>)
+              : null,
+          geo: json_.containsKey('geo')
+              ? GeolayerdataGeo.fromJson(
+                  json_['geo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (common != null) {
-      _json["common"] = (common).toJson();
-    }
-    if (geo != null) {
-      _json["geo"] = (geo).toJson();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (common != null) 'common': common!,
+        if (geo != null) 'geo': geo!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class Layersummaries {
   /// A list of layer summary items.
-  core.List<Layersummary> items;
+  core.List<Layersummary>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// The total number of layer summaries found.
-  core.int totalItems;
+  core.int? totalItems;
 
-  Layersummaries();
+  Layersummaries({
+    this.items,
+    this.kind,
+    this.totalItems,
+  });
 
-  Layersummaries.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Layersummary>((value) => new Layersummary.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  Layersummaries.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Layersummary.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 class Layersummary {
   /// The number of annotations for this layer.
-  core.int annotationCount;
+  core.int? annotationCount;
 
   /// The list of annotation types contained for this layer.
-  core.List<core.String> annotationTypes;
+  core.List<core.String>? annotationTypes;
 
   /// Link to get data for this annotation.
-  core.String annotationsDataLink;
+  core.String? annotationsDataLink;
 
   /// The link to get the annotations for this layer.
-  core.String annotationsLink;
+  core.String? annotationsLink;
 
   /// The content version this resource is for.
-  core.String contentVersion;
+  core.String? contentVersion;
 
   /// The number of data items for this layer.
-  core.int dataCount;
+  core.int? dataCount;
 
   /// Unique id of this layer summary.
-  core.String id;
+  core.String? id;
 
   /// Resource Type
-  core.String kind;
+  core.String? kind;
 
   /// The layer id for this summary.
-  core.String layerId;
+  core.String? layerId;
 
   /// URL to this resource.
-  core.String selfLink;
+  core.String? selfLink;
 
-  /// Timestamp for the last time an item in this layer was updated. (RFC 3339
-  /// UTC date-time format).
-  core.DateTime updated;
+  /// Timestamp for the last time an item in this layer was updated.
+  ///
+  /// (RFC 3339 UTC date-time format).
+  core.String? updated;
 
-  /// The current version of this layer's volume annotations. Note that this
-  /// version applies only to the data in the books.layers.volumeAnnotations.*
-  /// responses. The actual annotation data is versioned separately.
-  core.String volumeAnnotationsVersion;
+  /// The current version of this layer's volume annotations.
+  ///
+  /// Note that this version applies only to the data in the
+  /// books.layers.volumeAnnotations.* responses. The actual annotation data is
+  /// versioned separately.
+  core.String? volumeAnnotationsVersion;
 
   /// The volume id this resource is for.
-  core.String volumeId;
+  core.String? volumeId;
 
-  Layersummary();
+  Layersummary({
+    this.annotationCount,
+    this.annotationTypes,
+    this.annotationsDataLink,
+    this.annotationsLink,
+    this.contentVersion,
+    this.dataCount,
+    this.id,
+    this.kind,
+    this.layerId,
+    this.selfLink,
+    this.updated,
+    this.volumeAnnotationsVersion,
+    this.volumeId,
+  });
 
-  Layersummary.fromJson(core.Map _json) {
-    if (_json.containsKey("annotationCount")) {
-      annotationCount = _json["annotationCount"];
-    }
-    if (_json.containsKey("annotationTypes")) {
-      annotationTypes =
-          (_json["annotationTypes"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("annotationsDataLink")) {
-      annotationsDataLink = _json["annotationsDataLink"];
-    }
-    if (_json.containsKey("annotationsLink")) {
-      annotationsLink = _json["annotationsLink"];
-    }
-    if (_json.containsKey("contentVersion")) {
-      contentVersion = _json["contentVersion"];
-    }
-    if (_json.containsKey("dataCount")) {
-      dataCount = _json["dataCount"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("layerId")) {
-      layerId = _json["layerId"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("volumeAnnotationsVersion")) {
-      volumeAnnotationsVersion = _json["volumeAnnotationsVersion"];
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  Layersummary.fromJson(core.Map json_)
+      : this(
+          annotationCount: json_.containsKey('annotationCount')
+              ? json_['annotationCount'] as core.int
+              : null,
+          annotationTypes: json_.containsKey('annotationTypes')
+              ? (json_['annotationTypes'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          annotationsDataLink: json_.containsKey('annotationsDataLink')
+              ? json_['annotationsDataLink'] as core.String
+              : null,
+          annotationsLink: json_.containsKey('annotationsLink')
+              ? json_['annotationsLink'] as core.String
+              : null,
+          contentVersion: json_.containsKey('contentVersion')
+              ? json_['contentVersion'] as core.String
+              : null,
+          dataCount: json_.containsKey('dataCount')
+              ? json_['dataCount'] as core.int
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeAnnotationsVersion:
+              json_.containsKey('volumeAnnotationsVersion')
+                  ? json_['volumeAnnotationsVersion'] as core.String
+                  : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationCount != null) {
-      _json["annotationCount"] = annotationCount;
-    }
-    if (annotationTypes != null) {
-      _json["annotationTypes"] = annotationTypes;
-    }
-    if (annotationsDataLink != null) {
-      _json["annotationsDataLink"] = annotationsDataLink;
-    }
-    if (annotationsLink != null) {
-      _json["annotationsLink"] = annotationsLink;
-    }
-    if (contentVersion != null) {
-      _json["contentVersion"] = contentVersion;
-    }
-    if (dataCount != null) {
-      _json["dataCount"] = dataCount;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (layerId != null) {
-      _json["layerId"] = layerId;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (volumeAnnotationsVersion != null) {
-      _json["volumeAnnotationsVersion"] = volumeAnnotationsVersion;
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (annotationCount != null) 'annotationCount': annotationCount!,
+        if (annotationTypes != null) 'annotationTypes': annotationTypes!,
+        if (annotationsDataLink != null)
+          'annotationsDataLink': annotationsDataLink!,
+        if (annotationsLink != null) 'annotationsLink': annotationsLink!,
+        if (contentVersion != null) 'contentVersion': contentVersion!,
+        if (dataCount != null) 'dataCount': dataCount!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (layerId != null) 'layerId': layerId!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (updated != null) 'updated': updated!,
+        if (volumeAnnotationsVersion != null)
+          'volumeAnnotationsVersion': volumeAnnotationsVersion!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class MetadataItems {
-  core.String downloadUrl;
-  core.String encryptedKey;
-  core.String language;
-  core.String size;
-  core.String version;
+  core.String? downloadUrl;
+  core.String? encryptedKey;
+  core.String? language;
+  core.String? size;
+  core.String? version;
 
-  MetadataItems();
+  MetadataItems({
+    this.downloadUrl,
+    this.encryptedKey,
+    this.language,
+    this.size,
+    this.version,
+  });
 
-  MetadataItems.fromJson(core.Map _json) {
-    if (_json.containsKey("download_url")) {
-      downloadUrl = _json["download_url"];
-    }
-    if (_json.containsKey("encrypted_key")) {
-      encryptedKey = _json["encrypted_key"];
-    }
-    if (_json.containsKey("language")) {
-      language = _json["language"];
-    }
-    if (_json.containsKey("size")) {
-      size = _json["size"];
-    }
-    if (_json.containsKey("version")) {
-      version = _json["version"];
-    }
-  }
+  MetadataItems.fromJson(core.Map json_)
+      : this(
+          downloadUrl: json_.containsKey('download_url')
+              ? json_['download_url'] as core.String
+              : null,
+          encryptedKey: json_.containsKey('encrypted_key')
+              ? json_['encrypted_key'] as core.String
+              : null,
+          language: json_.containsKey('language')
+              ? json_['language'] as core.String
+              : null,
+          size: json_.containsKey('size') ? json_['size'] as core.String : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (downloadUrl != null) {
-      _json["download_url"] = downloadUrl;
-    }
-    if (encryptedKey != null) {
-      _json["encrypted_key"] = encryptedKey;
-    }
-    if (language != null) {
-      _json["language"] = language;
-    }
-    if (size != null) {
-      _json["size"] = size;
-    }
-    if (version != null) {
-      _json["version"] = version;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downloadUrl != null) 'download_url': downloadUrl!,
+        if (encryptedKey != null) 'encrypted_key': encryptedKey!,
+        if (language != null) 'language': language!,
+        if (size != null) 'size': size!,
+        if (version != null) 'version': version!,
+      };
 }
 
 class Metadata {
   /// A list of offline dictionary metadata.
-  core.List<MetadataItems> items;
+  core.List<MetadataItems>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  Metadata();
+  Metadata({
+    this.items,
+    this.kind,
+  });
 
-  Metadata.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<MetadataItems>((value) => new MetadataItems.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Metadata.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => MetadataItems.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class Notification {
-  core.String body;
+  core.String? body;
 
   /// The list of crm experiment ids.
-  core.List<core.String> crmExperimentIds;
-  core.String docId;
-  core.String docType;
-  core.bool dontShowNotification;
-  core.String iconUrl;
-  core.bool isDocumentMature;
+  core.List<core.String>? crmExperimentIds;
+  core.String? docId;
+  core.String? docType;
+  core.bool? dontShowNotification;
+  core.String? iconUrl;
+  core.bool? isDocumentMature;
 
   /// Resource type.
-  core.String kind;
-  core.String notificationGroup;
-  core.String notificationType;
-  core.String pcampaignId;
-  core.String reason;
-  core.bool showNotificationSettingsAction;
-  core.String targetUrl;
-  core.String title;
+  core.String? kind;
+  core.String? notificationGroup;
+  core.String? notificationType;
+  core.String? pcampaignId;
+  core.String? reason;
+  core.bool? showNotificationSettingsAction;
+  core.String? targetUrl;
+  core.String? timeToExpireMs;
+  core.String? title;
 
-  Notification();
+  Notification({
+    this.body,
+    this.crmExperimentIds,
+    this.docId,
+    this.docType,
+    this.dontShowNotification,
+    this.iconUrl,
+    this.isDocumentMature,
+    this.kind,
+    this.notificationGroup,
+    this.notificationType,
+    this.pcampaignId,
+    this.reason,
+    this.showNotificationSettingsAction,
+    this.targetUrl,
+    this.timeToExpireMs,
+    this.title,
+  });
 
-  Notification.fromJson(core.Map _json) {
-    if (_json.containsKey("body")) {
-      body = _json["body"];
-    }
-    if (_json.containsKey("crmExperimentIds")) {
-      crmExperimentIds =
-          (_json["crmExperimentIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("doc_id")) {
-      docId = _json["doc_id"];
-    }
-    if (_json.containsKey("doc_type")) {
-      docType = _json["doc_type"];
-    }
-    if (_json.containsKey("dont_show_notification")) {
-      dontShowNotification = _json["dont_show_notification"];
-    }
-    if (_json.containsKey("iconUrl")) {
-      iconUrl = _json["iconUrl"];
-    }
-    if (_json.containsKey("is_document_mature")) {
-      isDocumentMature = _json["is_document_mature"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("notificationGroup")) {
-      notificationGroup = _json["notificationGroup"];
-    }
-    if (_json.containsKey("notification_type")) {
-      notificationType = _json["notification_type"];
-    }
-    if (_json.containsKey("pcampaign_id")) {
-      pcampaignId = _json["pcampaign_id"];
-    }
-    if (_json.containsKey("reason")) {
-      reason = _json["reason"];
-    }
-    if (_json.containsKey("show_notification_settings_action")) {
-      showNotificationSettingsAction =
-          _json["show_notification_settings_action"];
-    }
-    if (_json.containsKey("targetUrl")) {
-      targetUrl = _json["targetUrl"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
+  Notification.fromJson(core.Map json_)
+      : this(
+          body: json_.containsKey('body') ? json_['body'] as core.String : null,
+          crmExperimentIds: json_.containsKey('crmExperimentIds')
+              ? (json_['crmExperimentIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          docId: json_.containsKey('doc_id')
+              ? json_['doc_id'] as core.String
+              : null,
+          docType: json_.containsKey('doc_type')
+              ? json_['doc_type'] as core.String
+              : null,
+          dontShowNotification: json_.containsKey('dont_show_notification')
+              ? json_['dont_show_notification'] as core.bool
+              : null,
+          iconUrl: json_.containsKey('iconUrl')
+              ? json_['iconUrl'] as core.String
+              : null,
+          isDocumentMature: json_.containsKey('is_document_mature')
+              ? json_['is_document_mature'] as core.bool
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          notificationGroup: json_.containsKey('notificationGroup')
+              ? json_['notificationGroup'] as core.String
+              : null,
+          notificationType: json_.containsKey('notification_type')
+              ? json_['notification_type'] as core.String
+              : null,
+          pcampaignId: json_.containsKey('pcampaign_id')
+              ? json_['pcampaign_id'] as core.String
+              : null,
+          reason: json_.containsKey('reason')
+              ? json_['reason'] as core.String
+              : null,
+          showNotificationSettingsAction:
+              json_.containsKey('show_notification_settings_action')
+                  ? json_['show_notification_settings_action'] as core.bool
+                  : null,
+          targetUrl: json_.containsKey('targetUrl')
+              ? json_['targetUrl'] as core.String
+              : null,
+          timeToExpireMs: json_.containsKey('timeToExpireMs')
+              ? json_['timeToExpireMs'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (body != null) {
-      _json["body"] = body;
-    }
-    if (crmExperimentIds != null) {
-      _json["crmExperimentIds"] = crmExperimentIds;
-    }
-    if (docId != null) {
-      _json["doc_id"] = docId;
-    }
-    if (docType != null) {
-      _json["doc_type"] = docType;
-    }
-    if (dontShowNotification != null) {
-      _json["dont_show_notification"] = dontShowNotification;
-    }
-    if (iconUrl != null) {
-      _json["iconUrl"] = iconUrl;
-    }
-    if (isDocumentMature != null) {
-      _json["is_document_mature"] = isDocumentMature;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (notificationGroup != null) {
-      _json["notificationGroup"] = notificationGroup;
-    }
-    if (notificationType != null) {
-      _json["notification_type"] = notificationType;
-    }
-    if (pcampaignId != null) {
-      _json["pcampaign_id"] = pcampaignId;
-    }
-    if (reason != null) {
-      _json["reason"] = reason;
-    }
-    if (showNotificationSettingsAction != null) {
-      _json["show_notification_settings_action"] =
-          showNotificationSettingsAction;
-    }
-    if (targetUrl != null) {
-      _json["targetUrl"] = targetUrl;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (body != null) 'body': body!,
+        if (crmExperimentIds != null) 'crmExperimentIds': crmExperimentIds!,
+        if (docId != null) 'doc_id': docId!,
+        if (docType != null) 'doc_type': docType!,
+        if (dontShowNotification != null)
+          'dont_show_notification': dontShowNotification!,
+        if (iconUrl != null) 'iconUrl': iconUrl!,
+        if (isDocumentMature != null) 'is_document_mature': isDocumentMature!,
+        if (kind != null) 'kind': kind!,
+        if (notificationGroup != null) 'notificationGroup': notificationGroup!,
+        if (notificationType != null) 'notification_type': notificationType!,
+        if (pcampaignId != null) 'pcampaign_id': pcampaignId!,
+        if (reason != null) 'reason': reason!,
+        if (showNotificationSettingsAction != null)
+          'show_notification_settings_action': showNotificationSettingsAction!,
+        if (targetUrl != null) 'targetUrl': targetUrl!,
+        if (timeToExpireMs != null) 'timeToExpireMs': timeToExpireMs!,
+        if (title != null) 'title': title!,
+      };
 }
 
 class OffersItemsItems {
-  core.String author;
-  core.String canonicalVolumeLink;
-  core.String coverUrl;
-  core.String description;
-  core.String title;
-  core.String volumeId;
+  core.String? author;
+  core.String? canonicalVolumeLink;
+  core.String? coverUrl;
+  core.String? description;
+  core.String? title;
+  core.String? volumeId;
 
-  OffersItemsItems();
+  OffersItemsItems({
+    this.author,
+    this.canonicalVolumeLink,
+    this.coverUrl,
+    this.description,
+    this.title,
+    this.volumeId,
+  });
 
-  OffersItemsItems.fromJson(core.Map _json) {
-    if (_json.containsKey("author")) {
-      author = _json["author"];
-    }
-    if (_json.containsKey("canonicalVolumeLink")) {
-      canonicalVolumeLink = _json["canonicalVolumeLink"];
-    }
-    if (_json.containsKey("coverUrl")) {
-      coverUrl = _json["coverUrl"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  OffersItemsItems.fromJson(core.Map json_)
+      : this(
+          author: json_.containsKey('author')
+              ? json_['author'] as core.String
+              : null,
+          canonicalVolumeLink: json_.containsKey('canonicalVolumeLink')
+              ? json_['canonicalVolumeLink'] as core.String
+              : null,
+          coverUrl: json_.containsKey('coverUrl')
+              ? json_['coverUrl'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (author != null) {
-      _json["author"] = author;
-    }
-    if (canonicalVolumeLink != null) {
-      _json["canonicalVolumeLink"] = canonicalVolumeLink;
-    }
-    if (coverUrl != null) {
-      _json["coverUrl"] = coverUrl;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (author != null) 'author': author!,
+        if (canonicalVolumeLink != null)
+          'canonicalVolumeLink': canonicalVolumeLink!,
+        if (coverUrl != null) 'coverUrl': coverUrl!,
+        if (description != null) 'description': description!,
+        if (title != null) 'title': title!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class OffersItems {
-  core.String artUrl;
-  core.String gservicesKey;
-  core.String id;
-  core.List<OffersItemsItems> items;
+  core.String? artUrl;
+  core.String? gservicesKey;
+  core.String? id;
+  core.List<OffersItemsItems>? items;
 
-  OffersItems();
+  OffersItems({
+    this.artUrl,
+    this.gservicesKey,
+    this.id,
+    this.items,
+  });
 
-  OffersItems.fromJson(core.Map _json) {
-    if (_json.containsKey("artUrl")) {
-      artUrl = _json["artUrl"];
-    }
-    if (_json.containsKey("gservicesKey")) {
-      gservicesKey = _json["gservicesKey"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<OffersItemsItems>(
-              (value) => new OffersItemsItems.fromJson(value))
-          .toList();
-    }
-  }
+  OffersItems.fromJson(core.Map json_)
+      : this(
+          artUrl: json_.containsKey('artUrl')
+              ? json_['artUrl'] as core.String
+              : null,
+          gservicesKey: json_.containsKey('gservicesKey')
+              ? json_['gservicesKey'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => OffersItemsItems.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (artUrl != null) {
-      _json["artUrl"] = artUrl;
-    }
-    if (gservicesKey != null) {
-      _json["gservicesKey"] = gservicesKey;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (artUrl != null) 'artUrl': artUrl!,
+        if (gservicesKey != null) 'gservicesKey': gservicesKey!,
+        if (id != null) 'id': id!,
+        if (items != null) 'items': items!,
+      };
 }
 
 class Offers {
   /// A list of offers.
-  core.List<OffersItems> items;
+  core.List<OffersItems>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  Offers();
+  Offers({
+    this.items,
+    this.kind,
+  });
 
-  Offers.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<OffersItems>((value) => new OffersItems.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Offers.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => OffersItems.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class ReadingPosition {
   /// Position in an EPUB as a CFI.
-  core.String epubCfiPosition;
+  core.String? epubCfiPosition;
 
   /// Position in a volume for image-based content.
-  core.String gbImagePosition;
+  core.String? gbImagePosition;
 
   /// Position in a volume for text-based content.
-  core.String gbTextPosition;
+  core.String? gbTextPosition;
 
   /// Resource type for a reading position.
-  core.String kind;
+  core.String? kind;
 
   /// Position in a PDF file.
-  core.String pdfPosition;
+  core.String? pdfPosition;
 
   /// Timestamp when this reading position was last updated (formatted UTC
   /// timestamp with millisecond resolution).
-  core.DateTime updated;
+  core.String? updated;
 
   /// Volume id associated with this reading position.
-  core.String volumeId;
+  core.String? volumeId;
 
-  ReadingPosition();
+  ReadingPosition({
+    this.epubCfiPosition,
+    this.gbImagePosition,
+    this.gbTextPosition,
+    this.kind,
+    this.pdfPosition,
+    this.updated,
+    this.volumeId,
+  });
 
-  ReadingPosition.fromJson(core.Map _json) {
-    if (_json.containsKey("epubCfiPosition")) {
-      epubCfiPosition = _json["epubCfiPosition"];
-    }
-    if (_json.containsKey("gbImagePosition")) {
-      gbImagePosition = _json["gbImagePosition"];
-    }
-    if (_json.containsKey("gbTextPosition")) {
-      gbTextPosition = _json["gbTextPosition"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("pdfPosition")) {
-      pdfPosition = _json["pdfPosition"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  ReadingPosition.fromJson(core.Map json_)
+      : this(
+          epubCfiPosition: json_.containsKey('epubCfiPosition')
+              ? json_['epubCfiPosition'] as core.String
+              : null,
+          gbImagePosition: json_.containsKey('gbImagePosition')
+              ? json_['gbImagePosition'] as core.String
+              : null,
+          gbTextPosition: json_.containsKey('gbTextPosition')
+              ? json_['gbTextPosition'] as core.String
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          pdfPosition: json_.containsKey('pdfPosition')
+              ? json_['pdfPosition'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (epubCfiPosition != null) {
-      _json["epubCfiPosition"] = epubCfiPosition;
-    }
-    if (gbImagePosition != null) {
-      _json["gbImagePosition"] = gbImagePosition;
-    }
-    if (gbTextPosition != null) {
-      _json["gbTextPosition"] = gbTextPosition;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (pdfPosition != null) {
-      _json["pdfPosition"] = pdfPosition;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (epubCfiPosition != null) 'epubCfiPosition': epubCfiPosition!,
+        if (gbImagePosition != null) 'gbImagePosition': gbImagePosition!,
+        if (gbTextPosition != null) 'gbTextPosition': gbTextPosition!,
+        if (kind != null) 'kind': kind!,
+        if (pdfPosition != null) 'pdfPosition': pdfPosition!,
+        if (updated != null) 'updated': updated!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
-class RequestAccess {
+class RequestAccessData {
   /// A concurrent access response.
-  ConcurrentAccessRestriction concurrentAccess;
+  ConcurrentAccessRestriction? concurrentAccess;
 
   /// A download access response.
-  DownloadAccessRestriction downloadAccess;
+  DownloadAccessRestriction? downloadAccess;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  RequestAccess();
+  RequestAccessData({
+    this.concurrentAccess,
+    this.downloadAccess,
+    this.kind,
+  });
 
-  RequestAccess.fromJson(core.Map _json) {
-    if (_json.containsKey("concurrentAccess")) {
-      concurrentAccess =
-          new ConcurrentAccessRestriction.fromJson(_json["concurrentAccess"]);
-    }
-    if (_json.containsKey("downloadAccess")) {
-      downloadAccess =
-          new DownloadAccessRestriction.fromJson(_json["downloadAccess"]);
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  RequestAccessData.fromJson(core.Map json_)
+      : this(
+          concurrentAccess: json_.containsKey('concurrentAccess')
+              ? ConcurrentAccessRestriction.fromJson(json_['concurrentAccess']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          downloadAccess: json_.containsKey('downloadAccess')
+              ? DownloadAccessRestriction.fromJson(json_['downloadAccess']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (concurrentAccess != null) {
-      _json["concurrentAccess"] = (concurrentAccess).toJson();
-    }
-    if (downloadAccess != null) {
-      _json["downloadAccess"] = (downloadAccess).toJson();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (concurrentAccess != null) 'concurrentAccess': concurrentAccess!,
+        if (downloadAccess != null) 'downloadAccess': downloadAccess!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 /// Author of this review.
 class ReviewAuthor {
   /// Name of this person.
-  core.String displayName;
+  core.String? displayName;
 
-  ReviewAuthor();
+  ReviewAuthor({
+    this.displayName,
+  });
 
-  ReviewAuthor.fromJson(core.Map _json) {
-    if (_json.containsKey("displayName")) {
-      displayName = _json["displayName"];
-    }
-  }
+  ReviewAuthor.fromJson(core.Map json_)
+      : this(
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (displayName != null) {
-      _json["displayName"] = displayName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (displayName != null) 'displayName': displayName!,
+      };
 }
 
 /// Information regarding the source of this review, when the review is not from
 /// a Google Books user.
 class ReviewSource {
   /// Name of the source.
-  core.String description;
+  core.String? description;
 
   /// Extra text about the source of the review.
-  core.String extraDescription;
+  core.String? extraDescription;
 
   /// URL of the source of the review.
-  core.String url;
+  core.String? url;
 
-  ReviewSource();
+  ReviewSource({
+    this.description,
+    this.extraDescription,
+    this.url,
+  });
 
-  ReviewSource.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("extraDescription")) {
-      extraDescription = _json["extraDescription"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  ReviewSource.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          extraDescription: json_.containsKey('extraDescription')
+              ? json_['extraDescription'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (extraDescription != null) {
-      _json["extraDescription"] = extraDescription;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+        if (extraDescription != null) 'extraDescription': extraDescription!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class Review {
   /// Author of this review.
-  ReviewAuthor author;
+  ReviewAuthor? author;
 
   /// Review text.
-  core.String content;
+  core.String? content;
 
   /// Date of this review.
-  core.String date;
+  core.String? date;
 
   /// URL for the full review text, for reviews gathered from the web.
-  core.String fullTextUrl;
+  core.String? fullTextUrl;
 
   /// Resource type for a review.
-  core.String kind;
+  core.String? kind;
 
-  /// Star rating for this review. Possible values are ONE, TWO, THREE, FOUR,
-  /// FIVE or NOT_RATED.
-  core.String rating;
+  /// Star rating for this review.
+  ///
+  /// Possible values are ONE, TWO, THREE, FOUR, FIVE or NOT_RATED.
+  core.String? rating;
 
   /// Information regarding the source of this review, when the review is not
   /// from a Google Books user.
-  ReviewSource source;
+  ReviewSource? source;
 
   /// Title for this review.
-  core.String title;
+  core.String? title;
 
-  /// Source type for this review. Possible values are EDITORIAL, WEB_USER or
-  /// GOOGLE_USER.
-  core.String type;
+  /// Source type for this review.
+  ///
+  /// Possible values are EDITORIAL, WEB_USER or GOOGLE_USER.
+  core.String? type;
 
   /// Volume that this review is for.
-  core.String volumeId;
+  core.String? volumeId;
 
-  Review();
+  Review({
+    this.author,
+    this.content,
+    this.date,
+    this.fullTextUrl,
+    this.kind,
+    this.rating,
+    this.source,
+    this.title,
+    this.type,
+    this.volumeId,
+  });
 
-  Review.fromJson(core.Map _json) {
-    if (_json.containsKey("author")) {
-      author = new ReviewAuthor.fromJson(_json["author"]);
-    }
-    if (_json.containsKey("content")) {
-      content = _json["content"];
-    }
-    if (_json.containsKey("date")) {
-      date = _json["date"];
-    }
-    if (_json.containsKey("fullTextUrl")) {
-      fullTextUrl = _json["fullTextUrl"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("rating")) {
-      rating = _json["rating"];
-    }
-    if (_json.containsKey("source")) {
-      source = new ReviewSource.fromJson(_json["source"]);
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  Review.fromJson(core.Map json_)
+      : this(
+          author: json_.containsKey('author')
+              ? ReviewAuthor.fromJson(
+                  json_['author'] as core.Map<core.String, core.dynamic>)
+              : null,
+          content: json_.containsKey('content')
+              ? json_['content'] as core.String
+              : null,
+          date: json_.containsKey('date') ? json_['date'] as core.String : null,
+          fullTextUrl: json_.containsKey('fullTextUrl')
+              ? json_['fullTextUrl'] as core.String
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          rating: json_.containsKey('rating')
+              ? json_['rating'] as core.String
+              : null,
+          source: json_.containsKey('source')
+              ? ReviewSource.fromJson(
+                  json_['source'] as core.Map<core.String, core.dynamic>)
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (author != null) {
-      _json["author"] = (author).toJson();
-    }
-    if (content != null) {
-      _json["content"] = content;
-    }
-    if (date != null) {
-      _json["date"] = date;
-    }
-    if (fullTextUrl != null) {
-      _json["fullTextUrl"] = fullTextUrl;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (rating != null) {
-      _json["rating"] = rating;
-    }
-    if (source != null) {
-      _json["source"] = (source).toJson();
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (type != null) {
-      _json["type"] = type;
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (author != null) 'author': author!,
+        if (content != null) 'content': content!,
+        if (date != null) 'date': date!,
+        if (fullTextUrl != null) 'fullTextUrl': fullTextUrl!,
+        if (kind != null) 'kind': kind!,
+        if (rating != null) 'rating': rating!,
+        if (source != null) 'source': source!,
+        if (title != null) 'title': title!,
+        if (type != null) 'type': type!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
+}
+
+class SeriesSeriesSeriesSubscriptionReleaseInfoCurrentReleaseInfo {
+  core.double? amountInMicros;
+  core.String? currencyCode;
+  core.String? releaseNumber;
+  core.String? releaseTime;
+
+  SeriesSeriesSeriesSubscriptionReleaseInfoCurrentReleaseInfo({
+    this.amountInMicros,
+    this.currencyCode,
+    this.releaseNumber,
+    this.releaseTime,
+  });
+
+  SeriesSeriesSeriesSubscriptionReleaseInfoCurrentReleaseInfo.fromJson(
+      core.Map json_)
+      : this(
+          amountInMicros: json_.containsKey('amountInMicros')
+              ? (json_['amountInMicros'] as core.num).toDouble()
+              : null,
+          currencyCode: json_.containsKey('currencyCode')
+              ? json_['currencyCode'] as core.String
+              : null,
+          releaseNumber: json_.containsKey('releaseNumber')
+              ? json_['releaseNumber'] as core.String
+              : null,
+          releaseTime: json_.containsKey('releaseTime')
+              ? json_['releaseTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amountInMicros != null) 'amountInMicros': amountInMicros!,
+        if (currencyCode != null) 'currencyCode': currencyCode!,
+        if (releaseNumber != null) 'releaseNumber': releaseNumber!,
+        if (releaseTime != null) 'releaseTime': releaseTime!,
+      };
+}
+
+class SeriesSeriesSeriesSubscriptionReleaseInfoNextReleaseInfo {
+  core.double? amountInMicros;
+  core.String? currencyCode;
+  core.String? releaseNumber;
+  core.String? releaseTime;
+
+  SeriesSeriesSeriesSubscriptionReleaseInfoNextReleaseInfo({
+    this.amountInMicros,
+    this.currencyCode,
+    this.releaseNumber,
+    this.releaseTime,
+  });
+
+  SeriesSeriesSeriesSubscriptionReleaseInfoNextReleaseInfo.fromJson(
+      core.Map json_)
+      : this(
+          amountInMicros: json_.containsKey('amountInMicros')
+              ? (json_['amountInMicros'] as core.num).toDouble()
+              : null,
+          currencyCode: json_.containsKey('currencyCode')
+              ? json_['currencyCode'] as core.String
+              : null,
+          releaseNumber: json_.containsKey('releaseNumber')
+              ? json_['releaseNumber'] as core.String
+              : null,
+          releaseTime: json_.containsKey('releaseTime')
+              ? json_['releaseTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amountInMicros != null) 'amountInMicros': amountInMicros!,
+        if (currencyCode != null) 'currencyCode': currencyCode!,
+        if (releaseNumber != null) 'releaseNumber': releaseNumber!,
+        if (releaseTime != null) 'releaseTime': releaseTime!,
+      };
+}
+
+class SeriesSeriesSeriesSubscriptionReleaseInfo {
+  core.String? cancelTime;
+  SeriesSeriesSeriesSubscriptionReleaseInfoCurrentReleaseInfo?
+      currentReleaseInfo;
+  SeriesSeriesSeriesSubscriptionReleaseInfoNextReleaseInfo? nextReleaseInfo;
+  core.String? seriesSubscriptionType;
+
+  SeriesSeriesSeriesSubscriptionReleaseInfo({
+    this.cancelTime,
+    this.currentReleaseInfo,
+    this.nextReleaseInfo,
+    this.seriesSubscriptionType,
+  });
+
+  SeriesSeriesSeriesSubscriptionReleaseInfo.fromJson(core.Map json_)
+      : this(
+          cancelTime: json_.containsKey('cancelTime')
+              ? json_['cancelTime'] as core.String
+              : null,
+          currentReleaseInfo: json_.containsKey('currentReleaseInfo')
+              ? SeriesSeriesSeriesSubscriptionReleaseInfoCurrentReleaseInfo
+                  .fromJson(json_['currentReleaseInfo']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          nextReleaseInfo: json_.containsKey('nextReleaseInfo')
+              ? SeriesSeriesSeriesSubscriptionReleaseInfoNextReleaseInfo
+                  .fromJson(json_['nextReleaseInfo']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          seriesSubscriptionType: json_.containsKey('seriesSubscriptionType')
+              ? json_['seriesSubscriptionType'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cancelTime != null) 'cancelTime': cancelTime!,
+        if (currentReleaseInfo != null)
+          'currentReleaseInfo': currentReleaseInfo!,
+        if (nextReleaseInfo != null) 'nextReleaseInfo': nextReleaseInfo!,
+        if (seriesSubscriptionType != null)
+          'seriesSubscriptionType': seriesSubscriptionType!,
+      };
 }
 
 class SeriesSeries {
-  core.String bannerImageUrl;
-  core.String imageUrl;
-  core.String seriesId;
-  core.String seriesType;
-  core.String title;
+  core.String? bannerImageUrl;
+  core.bool? eligibleForSubscription;
+  core.String? imageUrl;
+  core.bool? isComplete;
+  core.String? seriesFormatType;
+  core.String? seriesId;
+  SeriesSeriesSeriesSubscriptionReleaseInfo? seriesSubscriptionReleaseInfo;
+  core.String? seriesType;
+  core.String? subscriptionId;
+  core.String? title;
 
-  SeriesSeries();
+  SeriesSeries({
+    this.bannerImageUrl,
+    this.eligibleForSubscription,
+    this.imageUrl,
+    this.isComplete,
+    this.seriesFormatType,
+    this.seriesId,
+    this.seriesSubscriptionReleaseInfo,
+    this.seriesType,
+    this.subscriptionId,
+    this.title,
+  });
 
-  SeriesSeries.fromJson(core.Map _json) {
-    if (_json.containsKey("bannerImageUrl")) {
-      bannerImageUrl = _json["bannerImageUrl"];
-    }
-    if (_json.containsKey("imageUrl")) {
-      imageUrl = _json["imageUrl"];
-    }
-    if (_json.containsKey("seriesId")) {
-      seriesId = _json["seriesId"];
-    }
-    if (_json.containsKey("seriesType")) {
-      seriesType = _json["seriesType"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
+  SeriesSeries.fromJson(core.Map json_)
+      : this(
+          bannerImageUrl: json_.containsKey('bannerImageUrl')
+              ? json_['bannerImageUrl'] as core.String
+              : null,
+          eligibleForSubscription: json_.containsKey('eligibleForSubscription')
+              ? json_['eligibleForSubscription'] as core.bool
+              : null,
+          imageUrl: json_.containsKey('imageUrl')
+              ? json_['imageUrl'] as core.String
+              : null,
+          isComplete: json_.containsKey('isComplete')
+              ? json_['isComplete'] as core.bool
+              : null,
+          seriesFormatType: json_.containsKey('seriesFormatType')
+              ? json_['seriesFormatType'] as core.String
+              : null,
+          seriesId: json_.containsKey('seriesId')
+              ? json_['seriesId'] as core.String
+              : null,
+          seriesSubscriptionReleaseInfo:
+              json_.containsKey('seriesSubscriptionReleaseInfo')
+                  ? SeriesSeriesSeriesSubscriptionReleaseInfo.fromJson(
+                      json_['seriesSubscriptionReleaseInfo']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          seriesType: json_.containsKey('seriesType')
+              ? json_['seriesType'] as core.String
+              : null,
+          subscriptionId: json_.containsKey('subscriptionId')
+              ? json_['subscriptionId'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bannerImageUrl != null) {
-      _json["bannerImageUrl"] = bannerImageUrl;
-    }
-    if (imageUrl != null) {
-      _json["imageUrl"] = imageUrl;
-    }
-    if (seriesId != null) {
-      _json["seriesId"] = seriesId;
-    }
-    if (seriesType != null) {
-      _json["seriesType"] = seriesType;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bannerImageUrl != null) 'bannerImageUrl': bannerImageUrl!,
+        if (eligibleForSubscription != null)
+          'eligibleForSubscription': eligibleForSubscription!,
+        if (imageUrl != null) 'imageUrl': imageUrl!,
+        if (isComplete != null) 'isComplete': isComplete!,
+        if (seriesFormatType != null) 'seriesFormatType': seriesFormatType!,
+        if (seriesId != null) 'seriesId': seriesId!,
+        if (seriesSubscriptionReleaseInfo != null)
+          'seriesSubscriptionReleaseInfo': seriesSubscriptionReleaseInfo!,
+        if (seriesType != null) 'seriesType': seriesType!,
+        if (subscriptionId != null) 'subscriptionId': subscriptionId!,
+        if (title != null) 'title': title!,
+      };
 }
 
 class Series {
   /// Resource type.
-  core.String kind;
-  core.List<SeriesSeries> series;
+  core.String? kind;
+  core.List<SeriesSeries>? series;
 
-  Series();
+  Series({
+    this.kind,
+    this.series,
+  });
 
-  Series.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("series")) {
-      series = (_json["series"] as core.List)
-          .map<SeriesSeries>((value) => new SeriesSeries.fromJson(value))
-          .toList();
-    }
-  }
+  Series.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          series: json_.containsKey('series')
+              ? (json_['series'] as core.List)
+                  .map((value) => SeriesSeries.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (series != null) {
-      _json["series"] = series.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (series != null) 'series': series!,
+      };
 }
 
 class Seriesmembership {
   /// Resorce type.
-  core.String kind;
-  core.List<Volume> member;
-  core.String nextPageToken;
+  core.String? kind;
+  core.List<Volume>? member;
+  core.String? nextPageToken;
 
-  Seriesmembership();
+  Seriesmembership({
+    this.kind,
+    this.member,
+    this.nextPageToken,
+  });
 
-  Seriesmembership.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("member")) {
-      member = (_json["member"] as core.List)
-          .map<Volume>((value) => new Volume.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  Seriesmembership.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          member: json_.containsKey('member')
+              ? (json_['member'] as core.List)
+                  .map((value) => Volume.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (member != null) {
-      _json["member"] = member.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (member != null) 'member': member!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 /// User settings in sub-objects, each for different purposes.
 class UsersettingsNotesExport {
-  core.String folderName;
-  core.bool isEnabled;
+  core.String? folderName;
+  core.bool? isEnabled;
 
-  UsersettingsNotesExport();
+  UsersettingsNotesExport({
+    this.folderName,
+    this.isEnabled,
+  });
 
-  UsersettingsNotesExport.fromJson(core.Map _json) {
-    if (_json.containsKey("folderName")) {
-      folderName = _json["folderName"];
-    }
-    if (_json.containsKey("isEnabled")) {
-      isEnabled = _json["isEnabled"];
-    }
-  }
+  UsersettingsNotesExport.fromJson(core.Map json_)
+      : this(
+          folderName: json_.containsKey('folderName')
+              ? json_['folderName'] as core.String
+              : null,
+          isEnabled: json_.containsKey('isEnabled')
+              ? json_['isEnabled'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (folderName != null) {
-      _json["folderName"] = folderName;
-    }
-    if (isEnabled != null) {
-      _json["isEnabled"] = isEnabled;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (folderName != null) 'folderName': folderName!,
+        if (isEnabled != null) 'isEnabled': isEnabled!,
+      };
 }
 
 class UsersettingsNotificationMatchMyInterests {
-  core.String optedState;
+  core.String? optedState;
 
-  UsersettingsNotificationMatchMyInterests();
+  UsersettingsNotificationMatchMyInterests({
+    this.optedState,
+  });
 
-  UsersettingsNotificationMatchMyInterests.fromJson(core.Map _json) {
-    if (_json.containsKey("opted_state")) {
-      optedState = _json["opted_state"];
-    }
-  }
+  UsersettingsNotificationMatchMyInterests.fromJson(core.Map json_)
+      : this(
+          optedState: json_.containsKey('opted_state')
+              ? json_['opted_state'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (optedState != null) {
-      _json["opted_state"] = optedState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (optedState != null) 'opted_state': optedState!,
+      };
 }
 
 class UsersettingsNotificationMoreFromAuthors {
-  core.String optedState;
+  core.String? optedState;
 
-  UsersettingsNotificationMoreFromAuthors();
+  UsersettingsNotificationMoreFromAuthors({
+    this.optedState,
+  });
 
-  UsersettingsNotificationMoreFromAuthors.fromJson(core.Map _json) {
-    if (_json.containsKey("opted_state")) {
-      optedState = _json["opted_state"];
-    }
-  }
+  UsersettingsNotificationMoreFromAuthors.fromJson(core.Map json_)
+      : this(
+          optedState: json_.containsKey('opted_state')
+              ? json_['opted_state'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (optedState != null) {
-      _json["opted_state"] = optedState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (optedState != null) 'opted_state': optedState!,
+      };
 }
 
 class UsersettingsNotificationMoreFromSeries {
-  core.String optedState;
+  core.String? optedState;
 
-  UsersettingsNotificationMoreFromSeries();
+  UsersettingsNotificationMoreFromSeries({
+    this.optedState,
+  });
 
-  UsersettingsNotificationMoreFromSeries.fromJson(core.Map _json) {
-    if (_json.containsKey("opted_state")) {
-      optedState = _json["opted_state"];
-    }
-  }
+  UsersettingsNotificationMoreFromSeries.fromJson(core.Map json_)
+      : this(
+          optedState: json_.containsKey('opted_state')
+              ? json_['opted_state'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (optedState != null) {
-      _json["opted_state"] = optedState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (optedState != null) 'opted_state': optedState!,
+      };
 }
 
 class UsersettingsNotificationPriceDrop {
-  core.String optedState;
+  core.String? optedState;
 
-  UsersettingsNotificationPriceDrop();
+  UsersettingsNotificationPriceDrop({
+    this.optedState,
+  });
 
-  UsersettingsNotificationPriceDrop.fromJson(core.Map _json) {
-    if (_json.containsKey("opted_state")) {
-      optedState = _json["opted_state"];
-    }
-  }
+  UsersettingsNotificationPriceDrop.fromJson(core.Map json_)
+      : this(
+          optedState: json_.containsKey('opted_state')
+              ? json_['opted_state'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (optedState != null) {
-      _json["opted_state"] = optedState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (optedState != null) 'opted_state': optedState!,
+      };
 }
 
 class UsersettingsNotificationRewardExpirations {
-  core.String optedState;
+  core.String? optedState;
 
-  UsersettingsNotificationRewardExpirations();
+  UsersettingsNotificationRewardExpirations({
+    this.optedState,
+  });
 
-  UsersettingsNotificationRewardExpirations.fromJson(core.Map _json) {
-    if (_json.containsKey("opted_state")) {
-      optedState = _json["opted_state"];
-    }
-  }
+  UsersettingsNotificationRewardExpirations.fromJson(core.Map json_)
+      : this(
+          optedState: json_.containsKey('opted_state')
+              ? json_['opted_state'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (optedState != null) {
-      _json["opted_state"] = optedState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (optedState != null) 'opted_state': optedState!,
+      };
 }
 
 class UsersettingsNotification {
-  UsersettingsNotificationMatchMyInterests matchMyInterests;
-  UsersettingsNotificationMoreFromAuthors moreFromAuthors;
-  UsersettingsNotificationMoreFromSeries moreFromSeries;
-  UsersettingsNotificationPriceDrop priceDrop;
-  UsersettingsNotificationRewardExpirations rewardExpirations;
+  UsersettingsNotificationMatchMyInterests? matchMyInterests;
+  UsersettingsNotificationMoreFromAuthors? moreFromAuthors;
+  UsersettingsNotificationMoreFromSeries? moreFromSeries;
+  UsersettingsNotificationPriceDrop? priceDrop;
+  UsersettingsNotificationRewardExpirations? rewardExpirations;
 
-  UsersettingsNotification();
+  UsersettingsNotification({
+    this.matchMyInterests,
+    this.moreFromAuthors,
+    this.moreFromSeries,
+    this.priceDrop,
+    this.rewardExpirations,
+  });
 
-  UsersettingsNotification.fromJson(core.Map _json) {
-    if (_json.containsKey("matchMyInterests")) {
-      matchMyInterests = new UsersettingsNotificationMatchMyInterests.fromJson(
-          _json["matchMyInterests"]);
-    }
-    if (_json.containsKey("moreFromAuthors")) {
-      moreFromAuthors = new UsersettingsNotificationMoreFromAuthors.fromJson(
-          _json["moreFromAuthors"]);
-    }
-    if (_json.containsKey("moreFromSeries")) {
-      moreFromSeries = new UsersettingsNotificationMoreFromSeries.fromJson(
-          _json["moreFromSeries"]);
-    }
-    if (_json.containsKey("priceDrop")) {
-      priceDrop =
-          new UsersettingsNotificationPriceDrop.fromJson(_json["priceDrop"]);
-    }
-    if (_json.containsKey("rewardExpirations")) {
-      rewardExpirations =
-          new UsersettingsNotificationRewardExpirations.fromJson(
-              _json["rewardExpirations"]);
-    }
-  }
+  UsersettingsNotification.fromJson(core.Map json_)
+      : this(
+          matchMyInterests: json_.containsKey('matchMyInterests')
+              ? UsersettingsNotificationMatchMyInterests.fromJson(
+                  json_['matchMyInterests']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          moreFromAuthors: json_.containsKey('moreFromAuthors')
+              ? UsersettingsNotificationMoreFromAuthors.fromJson(
+                  json_['moreFromAuthors']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          moreFromSeries: json_.containsKey('moreFromSeries')
+              ? UsersettingsNotificationMoreFromSeries.fromJson(
+                  json_['moreFromSeries']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          priceDrop: json_.containsKey('priceDrop')
+              ? UsersettingsNotificationPriceDrop.fromJson(
+                  json_['priceDrop'] as core.Map<core.String, core.dynamic>)
+              : null,
+          rewardExpirations: json_.containsKey('rewardExpirations')
+              ? UsersettingsNotificationRewardExpirations.fromJson(
+                  json_['rewardExpirations']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (matchMyInterests != null) {
-      _json["matchMyInterests"] = (matchMyInterests).toJson();
-    }
-    if (moreFromAuthors != null) {
-      _json["moreFromAuthors"] = (moreFromAuthors).toJson();
-    }
-    if (moreFromSeries != null) {
-      _json["moreFromSeries"] = (moreFromSeries).toJson();
-    }
-    if (priceDrop != null) {
-      _json["priceDrop"] = (priceDrop).toJson();
-    }
-    if (rewardExpirations != null) {
-      _json["rewardExpirations"] = (rewardExpirations).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (matchMyInterests != null) 'matchMyInterests': matchMyInterests!,
+        if (moreFromAuthors != null) 'moreFromAuthors': moreFromAuthors!,
+        if (moreFromSeries != null) 'moreFromSeries': moreFromSeries!,
+        if (priceDrop != null) 'priceDrop': priceDrop!,
+        if (rewardExpirations != null) 'rewardExpirations': rewardExpirations!,
+      };
 }
 
 class Usersettings {
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// User settings in sub-objects, each for different purposes.
-  UsersettingsNotesExport notesExport;
-  UsersettingsNotification notification;
+  UsersettingsNotesExport? notesExport;
+  UsersettingsNotification? notification;
 
-  Usersettings();
+  Usersettings({
+    this.kind,
+    this.notesExport,
+    this.notification,
+  });
 
-  Usersettings.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("notesExport")) {
-      notesExport = new UsersettingsNotesExport.fromJson(_json["notesExport"]);
-    }
-    if (_json.containsKey("notification")) {
-      notification =
-          new UsersettingsNotification.fromJson(_json["notification"]);
-    }
-  }
+  Usersettings.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          notesExport: json_.containsKey('notesExport')
+              ? UsersettingsNotesExport.fromJson(
+                  json_['notesExport'] as core.Map<core.String, core.dynamic>)
+              : null,
+          notification: json_.containsKey('notification')
+              ? UsersettingsNotification.fromJson(
+                  json_['notification'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (notesExport != null) {
-      _json["notesExport"] = (notesExport).toJson();
-    }
-    if (notification != null) {
-      _json["notification"] = (notification).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (notesExport != null) 'notesExport': notesExport!,
+        if (notification != null) 'notification': notification!,
+      };
 }
 
-/// Information about epub content. (In LITE projection.)
+/// Information about epub content.
+///
+/// (In LITE projection.)
 class VolumeAccessInfoEpub {
-  /// URL to retrieve ACS token for epub download. (In LITE projection.)
-  core.String acsTokenLink;
+  /// URL to retrieve ACS token for epub download.
+  ///
+  /// (In LITE projection.)
+  core.String? acsTokenLink;
 
-  /// URL to download epub. (In LITE projection.)
-  core.String downloadLink;
+  /// URL to download epub.
+  ///
+  /// (In LITE projection.)
+  core.String? downloadLink;
 
   /// Is a flowing text epub available either as public domain or for purchase.
+  ///
   /// (In LITE projection.)
-  core.bool isAvailable;
+  core.bool? isAvailable;
 
-  VolumeAccessInfoEpub();
+  VolumeAccessInfoEpub({
+    this.acsTokenLink,
+    this.downloadLink,
+    this.isAvailable,
+  });
 
-  VolumeAccessInfoEpub.fromJson(core.Map _json) {
-    if (_json.containsKey("acsTokenLink")) {
-      acsTokenLink = _json["acsTokenLink"];
-    }
-    if (_json.containsKey("downloadLink")) {
-      downloadLink = _json["downloadLink"];
-    }
-    if (_json.containsKey("isAvailable")) {
-      isAvailable = _json["isAvailable"];
-    }
-  }
+  VolumeAccessInfoEpub.fromJson(core.Map json_)
+      : this(
+          acsTokenLink: json_.containsKey('acsTokenLink')
+              ? json_['acsTokenLink'] as core.String
+              : null,
+          downloadLink: json_.containsKey('downloadLink')
+              ? json_['downloadLink'] as core.String
+              : null,
+          isAvailable: json_.containsKey('isAvailable')
+              ? json_['isAvailable'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (acsTokenLink != null) {
-      _json["acsTokenLink"] = acsTokenLink;
-    }
-    if (downloadLink != null) {
-      _json["downloadLink"] = downloadLink;
-    }
-    if (isAvailable != null) {
-      _json["isAvailable"] = isAvailable;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acsTokenLink != null) 'acsTokenLink': acsTokenLink!,
+        if (downloadLink != null) 'downloadLink': downloadLink!,
+        if (isAvailable != null) 'isAvailable': isAvailable!,
+      };
 }
 
-/// Information about pdf content. (In LITE projection.)
+/// Information about pdf content.
+///
+/// (In LITE projection.)
 class VolumeAccessInfoPdf {
-  /// URL to retrieve ACS token for pdf download. (In LITE projection.)
-  core.String acsTokenLink;
+  /// URL to retrieve ACS token for pdf download.
+  ///
+  /// (In LITE projection.)
+  core.String? acsTokenLink;
 
-  /// URL to download pdf. (In LITE projection.)
-  core.String downloadLink;
+  /// URL to download pdf.
+  ///
+  /// (In LITE projection.)
+  core.String? downloadLink;
 
   /// Is a scanned image pdf available either as public domain or for purchase.
+  ///
   /// (In LITE projection.)
-  core.bool isAvailable;
+  core.bool? isAvailable;
 
-  VolumeAccessInfoPdf();
+  VolumeAccessInfoPdf({
+    this.acsTokenLink,
+    this.downloadLink,
+    this.isAvailable,
+  });
 
-  VolumeAccessInfoPdf.fromJson(core.Map _json) {
-    if (_json.containsKey("acsTokenLink")) {
-      acsTokenLink = _json["acsTokenLink"];
-    }
-    if (_json.containsKey("downloadLink")) {
-      downloadLink = _json["downloadLink"];
-    }
-    if (_json.containsKey("isAvailable")) {
-      isAvailable = _json["isAvailable"];
-    }
-  }
+  VolumeAccessInfoPdf.fromJson(core.Map json_)
+      : this(
+          acsTokenLink: json_.containsKey('acsTokenLink')
+              ? json_['acsTokenLink'] as core.String
+              : null,
+          downloadLink: json_.containsKey('downloadLink')
+              ? json_['downloadLink'] as core.String
+              : null,
+          isAvailable: json_.containsKey('isAvailable')
+              ? json_['isAvailable'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (acsTokenLink != null) {
-      _json["acsTokenLink"] = acsTokenLink;
-    }
-    if (downloadLink != null) {
-      _json["downloadLink"] = downloadLink;
-    }
-    if (isAvailable != null) {
-      _json["isAvailable"] = isAvailable;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acsTokenLink != null) 'acsTokenLink': acsTokenLink!,
+        if (downloadLink != null) 'downloadLink': downloadLink!,
+        if (isAvailable != null) 'isAvailable': isAvailable!,
+      };
 }
 
 /// Any information about a volume related to reading or obtaining that volume
-/// text. This information can depend on country (books may be public domain in
-/// one country but not in another, e.g.).
+/// text.
+///
+/// This information can depend on country (books may be public domain in one
+/// country but not in another, e.g.).
 class VolumeAccessInfo {
   /// Combines the access and viewability of this volume into a single status
-  /// field for this user. Values can be FULL_PURCHASED, FULL_PUBLIC_DOMAIN,
-  /// SAMPLE or NONE. (In LITE projection.)
-  core.String accessViewStatus;
+  /// field for this user.
+  ///
+  /// Values can be FULL_PURCHASED, FULL_PUBLIC_DOMAIN, SAMPLE or NONE. (In LITE
+  /// projection.)
+  core.String? accessViewStatus;
 
   /// The two-letter ISO_3166-1 country code for which this access information
-  /// is valid. (In LITE projection.)
-  core.String country;
+  /// is valid.
+  ///
+  /// (In LITE projection.)
+  core.String? country;
 
   /// Information about a volume's download license access restrictions.
-  DownloadAccessRestriction downloadAccess;
+  DownloadAccessRestriction? downloadAccess;
 
   /// URL to the Google Drive viewer if this volume is uploaded by the user by
   /// selecting the file from Google Drive.
-  core.String driveImportedContentLink;
+  core.String? driveImportedContentLink;
 
   /// Whether this volume can be embedded in a viewport using the Embedded
   /// Viewer API.
-  core.bool embeddable;
+  core.bool? embeddable;
 
-  /// Information about epub content. (In LITE projection.)
-  VolumeAccessInfoEpub epub;
+  /// Information about epub content.
+  ///
+  /// (In LITE projection.)
+  VolumeAccessInfoEpub? epub;
 
   /// Whether this volume requires that the client explicitly request offline
   /// download license rather than have it done automatically when loading the
   /// content, if the client supports it.
-  core.bool explicitOfflineLicenseManagement;
+  core.bool? explicitOfflineLicenseManagement;
 
-  /// Information about pdf content. (In LITE projection.)
-  VolumeAccessInfoPdf pdf;
+  /// Information about pdf content.
+  ///
+  /// (In LITE projection.)
+  VolumeAccessInfoPdf? pdf;
 
   /// Whether or not this book is public domain in the country listed above.
-  core.bool publicDomain;
+  core.bool? publicDomain;
 
   /// Whether quote sharing is allowed for this volume.
-  core.bool quoteSharingAllowed;
+  core.bool? quoteSharingAllowed;
 
-  /// Whether text-to-speech is permitted for this volume. Values can be
-  /// ALLOWED, ALLOWED_FOR_ACCESSIBILITY, or NOT_ALLOWED.
-  core.String textToSpeechPermission;
+  /// Whether text-to-speech is permitted for this volume.
+  ///
+  /// Values can be ALLOWED, ALLOWED_FOR_ACCESSIBILITY, or NOT_ALLOWED.
+  core.String? textToSpeechPermission;
 
   /// For ordered but not yet processed orders, we give a URL that can be used
   /// to go to the appropriate Google Wallet page.
-  core.String viewOrderUrl;
+  core.String? viewOrderUrl;
 
-  /// The read access of a volume. Possible values are PARTIAL, ALL_PAGES,
-  /// NO_PAGES or UNKNOWN. This value depends on the country listed above. A
-  /// value of PARTIAL means that the publisher has allowed some portion of the
-  /// volume to be viewed publicly, without purchase. This can apply to eBooks
-  /// as well as non-eBooks. Public domain books will always have a value of
-  /// ALL_PAGES.
-  core.String viewability;
+  /// The read access of a volume.
+  ///
+  /// Possible values are PARTIAL, ALL_PAGES, NO_PAGES or UNKNOWN. This value
+  /// depends on the country listed above. A value of PARTIAL means that the
+  /// publisher has allowed some portion of the volume to be viewed publicly,
+  /// without purchase. This can apply to eBooks as well as non-eBooks. Public
+  /// domain books will always have a value of ALL_PAGES.
+  core.String? viewability;
 
-  /// URL to read this volume on the Google Books site. Link will not allow
-  /// users to read non-viewable volumes.
-  core.String webReaderLink;
+  /// URL to read this volume on the Google Books site.
+  ///
+  /// Link will not allow users to read non-viewable volumes.
+  core.String? webReaderLink;
 
-  VolumeAccessInfo();
+  VolumeAccessInfo({
+    this.accessViewStatus,
+    this.country,
+    this.downloadAccess,
+    this.driveImportedContentLink,
+    this.embeddable,
+    this.epub,
+    this.explicitOfflineLicenseManagement,
+    this.pdf,
+    this.publicDomain,
+    this.quoteSharingAllowed,
+    this.textToSpeechPermission,
+    this.viewOrderUrl,
+    this.viewability,
+    this.webReaderLink,
+  });
 
-  VolumeAccessInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("accessViewStatus")) {
-      accessViewStatus = _json["accessViewStatus"];
-    }
-    if (_json.containsKey("country")) {
-      country = _json["country"];
-    }
-    if (_json.containsKey("downloadAccess")) {
-      downloadAccess =
-          new DownloadAccessRestriction.fromJson(_json["downloadAccess"]);
-    }
-    if (_json.containsKey("driveImportedContentLink")) {
-      driveImportedContentLink = _json["driveImportedContentLink"];
-    }
-    if (_json.containsKey("embeddable")) {
-      embeddable = _json["embeddable"];
-    }
-    if (_json.containsKey("epub")) {
-      epub = new VolumeAccessInfoEpub.fromJson(_json["epub"]);
-    }
-    if (_json.containsKey("explicitOfflineLicenseManagement")) {
-      explicitOfflineLicenseManagement =
-          _json["explicitOfflineLicenseManagement"];
-    }
-    if (_json.containsKey("pdf")) {
-      pdf = new VolumeAccessInfoPdf.fromJson(_json["pdf"]);
-    }
-    if (_json.containsKey("publicDomain")) {
-      publicDomain = _json["publicDomain"];
-    }
-    if (_json.containsKey("quoteSharingAllowed")) {
-      quoteSharingAllowed = _json["quoteSharingAllowed"];
-    }
-    if (_json.containsKey("textToSpeechPermission")) {
-      textToSpeechPermission = _json["textToSpeechPermission"];
-    }
-    if (_json.containsKey("viewOrderUrl")) {
-      viewOrderUrl = _json["viewOrderUrl"];
-    }
-    if (_json.containsKey("viewability")) {
-      viewability = _json["viewability"];
-    }
-    if (_json.containsKey("webReaderLink")) {
-      webReaderLink = _json["webReaderLink"];
-    }
-  }
+  VolumeAccessInfo.fromJson(core.Map json_)
+      : this(
+          accessViewStatus: json_.containsKey('accessViewStatus')
+              ? json_['accessViewStatus'] as core.String
+              : null,
+          country: json_.containsKey('country')
+              ? json_['country'] as core.String
+              : null,
+          downloadAccess: json_.containsKey('downloadAccess')
+              ? DownloadAccessRestriction.fromJson(json_['downloadAccess']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          driveImportedContentLink:
+              json_.containsKey('driveImportedContentLink')
+                  ? json_['driveImportedContentLink'] as core.String
+                  : null,
+          embeddable: json_.containsKey('embeddable')
+              ? json_['embeddable'] as core.bool
+              : null,
+          epub: json_.containsKey('epub')
+              ? VolumeAccessInfoEpub.fromJson(
+                  json_['epub'] as core.Map<core.String, core.dynamic>)
+              : null,
+          explicitOfflineLicenseManagement:
+              json_.containsKey('explicitOfflineLicenseManagement')
+                  ? json_['explicitOfflineLicenseManagement'] as core.bool
+                  : null,
+          pdf: json_.containsKey('pdf')
+              ? VolumeAccessInfoPdf.fromJson(
+                  json_['pdf'] as core.Map<core.String, core.dynamic>)
+              : null,
+          publicDomain: json_.containsKey('publicDomain')
+              ? json_['publicDomain'] as core.bool
+              : null,
+          quoteSharingAllowed: json_.containsKey('quoteSharingAllowed')
+              ? json_['quoteSharingAllowed'] as core.bool
+              : null,
+          textToSpeechPermission: json_.containsKey('textToSpeechPermission')
+              ? json_['textToSpeechPermission'] as core.String
+              : null,
+          viewOrderUrl: json_.containsKey('viewOrderUrl')
+              ? json_['viewOrderUrl'] as core.String
+              : null,
+          viewability: json_.containsKey('viewability')
+              ? json_['viewability'] as core.String
+              : null,
+          webReaderLink: json_.containsKey('webReaderLink')
+              ? json_['webReaderLink'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accessViewStatus != null) {
-      _json["accessViewStatus"] = accessViewStatus;
-    }
-    if (country != null) {
-      _json["country"] = country;
-    }
-    if (downloadAccess != null) {
-      _json["downloadAccess"] = (downloadAccess).toJson();
-    }
-    if (driveImportedContentLink != null) {
-      _json["driveImportedContentLink"] = driveImportedContentLink;
-    }
-    if (embeddable != null) {
-      _json["embeddable"] = embeddable;
-    }
-    if (epub != null) {
-      _json["epub"] = (epub).toJson();
-    }
-    if (explicitOfflineLicenseManagement != null) {
-      _json["explicitOfflineLicenseManagement"] =
-          explicitOfflineLicenseManagement;
-    }
-    if (pdf != null) {
-      _json["pdf"] = (pdf).toJson();
-    }
-    if (publicDomain != null) {
-      _json["publicDomain"] = publicDomain;
-    }
-    if (quoteSharingAllowed != null) {
-      _json["quoteSharingAllowed"] = quoteSharingAllowed;
-    }
-    if (textToSpeechPermission != null) {
-      _json["textToSpeechPermission"] = textToSpeechPermission;
-    }
-    if (viewOrderUrl != null) {
-      _json["viewOrderUrl"] = viewOrderUrl;
-    }
-    if (viewability != null) {
-      _json["viewability"] = viewability;
-    }
-    if (webReaderLink != null) {
-      _json["webReaderLink"] = webReaderLink;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accessViewStatus != null) 'accessViewStatus': accessViewStatus!,
+        if (country != null) 'country': country!,
+        if (downloadAccess != null) 'downloadAccess': downloadAccess!,
+        if (driveImportedContentLink != null)
+          'driveImportedContentLink': driveImportedContentLink!,
+        if (embeddable != null) 'embeddable': embeddable!,
+        if (epub != null) 'epub': epub!,
+        if (explicitOfflineLicenseManagement != null)
+          'explicitOfflineLicenseManagement': explicitOfflineLicenseManagement!,
+        if (pdf != null) 'pdf': pdf!,
+        if (publicDomain != null) 'publicDomain': publicDomain!,
+        if (quoteSharingAllowed != null)
+          'quoteSharingAllowed': quoteSharingAllowed!,
+        if (textToSpeechPermission != null)
+          'textToSpeechPermission': textToSpeechPermission!,
+        if (viewOrderUrl != null) 'viewOrderUrl': viewOrderUrl!,
+        if (viewability != null) 'viewability': viewability!,
+        if (webReaderLink != null) 'webReaderLink': webReaderLink!,
+      };
 }
 
 class VolumeLayerInfoLayers {
   /// The layer id of this layer (e.g. "geo").
-  core.String layerId;
+  core.String? layerId;
 
-  /// The current version of this layer's volume annotations. Note that this
-  /// version applies only to the data in the books.layers.volumeAnnotations.*
-  /// responses. The actual annotation data is versioned separately.
-  core.String volumeAnnotationsVersion;
+  /// The current version of this layer's volume annotations.
+  ///
+  /// Note that this version applies only to the data in the
+  /// books.layers.volumeAnnotations.* responses. The actual annotation data is
+  /// versioned separately.
+  core.String? volumeAnnotationsVersion;
 
-  VolumeLayerInfoLayers();
+  VolumeLayerInfoLayers({
+    this.layerId,
+    this.volumeAnnotationsVersion,
+  });
 
-  VolumeLayerInfoLayers.fromJson(core.Map _json) {
-    if (_json.containsKey("layerId")) {
-      layerId = _json["layerId"];
-    }
-    if (_json.containsKey("volumeAnnotationsVersion")) {
-      volumeAnnotationsVersion = _json["volumeAnnotationsVersion"];
-    }
-  }
+  VolumeLayerInfoLayers.fromJson(core.Map json_)
+      : this(
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          volumeAnnotationsVersion:
+              json_.containsKey('volumeAnnotationsVersion')
+                  ? json_['volumeAnnotationsVersion'] as core.String
+                  : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (layerId != null) {
-      _json["layerId"] = layerId;
-    }
-    if (volumeAnnotationsVersion != null) {
-      _json["volumeAnnotationsVersion"] = volumeAnnotationsVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (layerId != null) 'layerId': layerId!,
+        if (volumeAnnotationsVersion != null)
+          'volumeAnnotationsVersion': volumeAnnotationsVersion!,
+      };
 }
 
 /// What layers exist in this volume and high level information about them.
 class VolumeLayerInfo {
   /// A layer should appear here if and only if the layer exists for this book.
-  core.List<VolumeLayerInfoLayers> layers;
+  core.List<VolumeLayerInfoLayers>? layers;
 
-  VolumeLayerInfo();
+  VolumeLayerInfo({
+    this.layers,
+  });
 
-  VolumeLayerInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("layers")) {
-      layers = (_json["layers"] as core.List)
-          .map<VolumeLayerInfoLayers>(
-              (value) => new VolumeLayerInfoLayers.fromJson(value))
-          .toList();
-    }
-  }
+  VolumeLayerInfo.fromJson(core.Map json_)
+      : this(
+          layers: json_.containsKey('layers')
+              ? (json_['layers'] as core.List)
+                  .map((value) => VolumeLayerInfoLayers.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (layers != null) {
-      _json["layers"] = layers.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (layers != null) 'layers': layers!,
+      };
 }
 
 /// Recommendation related information for this volume.
 class VolumeRecommendedInfo {
   /// A text explaining why this volume is recommended.
-  core.String explanation;
+  core.String? explanation;
 
-  VolumeRecommendedInfo();
+  VolumeRecommendedInfo({
+    this.explanation,
+  });
 
-  VolumeRecommendedInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("explanation")) {
-      explanation = _json["explanation"];
-    }
-  }
+  VolumeRecommendedInfo.fromJson(core.Map json_)
+      : this(
+          explanation: json_.containsKey('explanation')
+              ? json_['explanation'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (explanation != null) {
-      _json["explanation"] = explanation;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (explanation != null) 'explanation': explanation!,
+      };
 }
 
-/// Suggested retail price. (In LITE projection.)
+/// Suggested retail price.
+///
+/// (In LITE projection.)
 class VolumeSaleInfoListPrice {
-  /// Amount in the currency listed below. (In LITE projection.)
-  core.double amount;
+  /// Amount in the currency listed below.
+  ///
+  /// (In LITE projection.)
+  core.double? amount;
 
-  /// An ISO 4217, three-letter currency code. (In LITE projection.)
-  core.String currencyCode;
+  /// An ISO 4217, three-letter currency code.
+  ///
+  /// (In LITE projection.)
+  core.String? currencyCode;
 
-  VolumeSaleInfoListPrice();
+  VolumeSaleInfoListPrice({
+    this.amount,
+    this.currencyCode,
+  });
 
-  VolumeSaleInfoListPrice.fromJson(core.Map _json) {
-    if (_json.containsKey("amount")) {
-      amount = _json["amount"].toDouble();
-    }
-    if (_json.containsKey("currencyCode")) {
-      currencyCode = _json["currencyCode"];
-    }
-  }
+  VolumeSaleInfoListPrice.fromJson(core.Map json_)
+      : this(
+          amount: json_.containsKey('amount')
+              ? (json_['amount'] as core.num).toDouble()
+              : null,
+          currencyCode: json_.containsKey('currencyCode')
+              ? json_['currencyCode'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (amount != null) {
-      _json["amount"] = amount;
-    }
-    if (currencyCode != null) {
-      _json["currencyCode"] = currencyCode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amount != null) 'amount': amount!,
+        if (currencyCode != null) 'currencyCode': currencyCode!,
+      };
 }
 
 /// Offer list (=undiscounted) price in Micros.
 class VolumeSaleInfoOffersListPrice {
-  core.double amountInMicros;
-  core.String currencyCode;
+  core.double? amountInMicros;
+  core.String? currencyCode;
 
-  VolumeSaleInfoOffersListPrice();
+  VolumeSaleInfoOffersListPrice({
+    this.amountInMicros,
+    this.currencyCode,
+  });
 
-  VolumeSaleInfoOffersListPrice.fromJson(core.Map _json) {
-    if (_json.containsKey("amountInMicros")) {
-      amountInMicros = _json["amountInMicros"].toDouble();
-    }
-    if (_json.containsKey("currencyCode")) {
-      currencyCode = _json["currencyCode"];
-    }
-  }
+  VolumeSaleInfoOffersListPrice.fromJson(core.Map json_)
+      : this(
+          amountInMicros: json_.containsKey('amountInMicros')
+              ? (json_['amountInMicros'] as core.num).toDouble()
+              : null,
+          currencyCode: json_.containsKey('currencyCode')
+              ? json_['currencyCode'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (amountInMicros != null) {
-      _json["amountInMicros"] = amountInMicros;
-    }
-    if (currencyCode != null) {
-      _json["currencyCode"] = currencyCode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amountInMicros != null) 'amountInMicros': amountInMicros!,
+        if (currencyCode != null) 'currencyCode': currencyCode!,
+      };
 }
 
 /// The rental duration (for rental offers only).
 class VolumeSaleInfoOffersRentalDuration {
-  core.double count;
-  core.String unit;
+  core.double? count;
+  core.String? unit;
 
-  VolumeSaleInfoOffersRentalDuration();
+  VolumeSaleInfoOffersRentalDuration({
+    this.count,
+    this.unit,
+  });
 
-  VolumeSaleInfoOffersRentalDuration.fromJson(core.Map _json) {
-    if (_json.containsKey("count")) {
-      count = _json["count"].toDouble();
-    }
-    if (_json.containsKey("unit")) {
-      unit = _json["unit"];
-    }
-  }
+  VolumeSaleInfoOffersRentalDuration.fromJson(core.Map json_)
+      : this(
+          count: json_.containsKey('count')
+              ? (json_['count'] as core.num).toDouble()
+              : null,
+          unit: json_.containsKey('unit') ? json_['unit'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (count != null) {
-      _json["count"] = count;
-    }
-    if (unit != null) {
-      _json["unit"] = unit;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (count != null) 'count': count!,
+        if (unit != null) 'unit': unit!,
+      };
 }
 
 /// Offer retail (=discounted) price in Micros
 class VolumeSaleInfoOffersRetailPrice {
-  core.double amountInMicros;
-  core.String currencyCode;
+  core.double? amountInMicros;
+  core.String? currencyCode;
 
-  VolumeSaleInfoOffersRetailPrice();
+  VolumeSaleInfoOffersRetailPrice({
+    this.amountInMicros,
+    this.currencyCode,
+  });
 
-  VolumeSaleInfoOffersRetailPrice.fromJson(core.Map _json) {
-    if (_json.containsKey("amountInMicros")) {
-      amountInMicros = _json["amountInMicros"].toDouble();
-    }
-    if (_json.containsKey("currencyCode")) {
-      currencyCode = _json["currencyCode"];
-    }
-  }
+  VolumeSaleInfoOffersRetailPrice.fromJson(core.Map json_)
+      : this(
+          amountInMicros: json_.containsKey('amountInMicros')
+              ? (json_['amountInMicros'] as core.num).toDouble()
+              : null,
+          currencyCode: json_.containsKey('currencyCode')
+              ? json_['currencyCode'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (amountInMicros != null) {
-      _json["amountInMicros"] = amountInMicros;
-    }
-    if (currencyCode != null) {
-      _json["currencyCode"] = currencyCode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amountInMicros != null) 'amountInMicros': amountInMicros!,
+        if (currencyCode != null) 'currencyCode': currencyCode!,
+      };
 }
 
 class VolumeSaleInfoOffers {
   /// The finsky offer type (e.g., PURCHASE=0 RENTAL=3)
-  core.int finskyOfferType;
+  core.int? finskyOfferType;
 
   /// Indicates whether the offer is giftable.
-  core.bool giftable;
+  core.bool? giftable;
 
   /// Offer list (=undiscounted) price in Micros.
-  VolumeSaleInfoOffersListPrice listPrice;
+  VolumeSaleInfoOffersListPrice? listPrice;
 
   /// The rental duration (for rental offers only).
-  VolumeSaleInfoOffersRentalDuration rentalDuration;
+  VolumeSaleInfoOffersRentalDuration? rentalDuration;
 
   /// Offer retail (=discounted) price in Micros
-  VolumeSaleInfoOffersRetailPrice retailPrice;
+  VolumeSaleInfoOffersRetailPrice? retailPrice;
 
-  VolumeSaleInfoOffers();
+  VolumeSaleInfoOffers({
+    this.finskyOfferType,
+    this.giftable,
+    this.listPrice,
+    this.rentalDuration,
+    this.retailPrice,
+  });
 
-  VolumeSaleInfoOffers.fromJson(core.Map _json) {
-    if (_json.containsKey("finskyOfferType")) {
-      finskyOfferType = _json["finskyOfferType"];
-    }
-    if (_json.containsKey("giftable")) {
-      giftable = _json["giftable"];
-    }
-    if (_json.containsKey("listPrice")) {
-      listPrice =
-          new VolumeSaleInfoOffersListPrice.fromJson(_json["listPrice"]);
-    }
-    if (_json.containsKey("rentalDuration")) {
-      rentalDuration = new VolumeSaleInfoOffersRentalDuration.fromJson(
-          _json["rentalDuration"]);
-    }
-    if (_json.containsKey("retailPrice")) {
-      retailPrice =
-          new VolumeSaleInfoOffersRetailPrice.fromJson(_json["retailPrice"]);
-    }
-  }
+  VolumeSaleInfoOffers.fromJson(core.Map json_)
+      : this(
+          finskyOfferType: json_.containsKey('finskyOfferType')
+              ? json_['finskyOfferType'] as core.int
+              : null,
+          giftable: json_.containsKey('giftable')
+              ? json_['giftable'] as core.bool
+              : null,
+          listPrice: json_.containsKey('listPrice')
+              ? VolumeSaleInfoOffersListPrice.fromJson(
+                  json_['listPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          rentalDuration: json_.containsKey('rentalDuration')
+              ? VolumeSaleInfoOffersRentalDuration.fromJson(
+                  json_['rentalDuration']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          retailPrice: json_.containsKey('retailPrice')
+              ? VolumeSaleInfoOffersRetailPrice.fromJson(
+                  json_['retailPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (finskyOfferType != null) {
-      _json["finskyOfferType"] = finskyOfferType;
-    }
-    if (giftable != null) {
-      _json["giftable"] = giftable;
-    }
-    if (listPrice != null) {
-      _json["listPrice"] = (listPrice).toJson();
-    }
-    if (rentalDuration != null) {
-      _json["rentalDuration"] = (rentalDuration).toJson();
-    }
-    if (retailPrice != null) {
-      _json["retailPrice"] = (retailPrice).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (finskyOfferType != null) 'finskyOfferType': finskyOfferType!,
+        if (giftable != null) 'giftable': giftable!,
+        if (listPrice != null) 'listPrice': listPrice!,
+        if (rentalDuration != null) 'rentalDuration': rentalDuration!,
+        if (retailPrice != null) 'retailPrice': retailPrice!,
+      };
 }
 
-/// The actual selling price of the book. This is the same as the suggested
-/// retail or list price unless there are offers or discounts on this volume.
-/// (In LITE projection.)
+/// The actual selling price of the book.
+///
+/// This is the same as the suggested retail or list price unless there are
+/// offers or discounts on this volume. (In LITE projection.)
 class VolumeSaleInfoRetailPrice {
-  /// Amount in the currency listed below. (In LITE projection.)
-  core.double amount;
+  /// Amount in the currency listed below.
+  ///
+  /// (In LITE projection.)
+  core.double? amount;
 
-  /// An ISO 4217, three-letter currency code. (In LITE projection.)
-  core.String currencyCode;
+  /// An ISO 4217, three-letter currency code.
+  ///
+  /// (In LITE projection.)
+  core.String? currencyCode;
 
-  VolumeSaleInfoRetailPrice();
+  VolumeSaleInfoRetailPrice({
+    this.amount,
+    this.currencyCode,
+  });
 
-  VolumeSaleInfoRetailPrice.fromJson(core.Map _json) {
-    if (_json.containsKey("amount")) {
-      amount = _json["amount"].toDouble();
-    }
-    if (_json.containsKey("currencyCode")) {
-      currencyCode = _json["currencyCode"];
-    }
-  }
+  VolumeSaleInfoRetailPrice.fromJson(core.Map json_)
+      : this(
+          amount: json_.containsKey('amount')
+              ? (json_['amount'] as core.num).toDouble()
+              : null,
+          currencyCode: json_.containsKey('currencyCode')
+              ? json_['currencyCode'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (amount != null) {
-      _json["amount"] = amount;
-    }
-    if (currencyCode != null) {
-      _json["currencyCode"] = currencyCode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amount != null) 'amount': amount!,
+        if (currencyCode != null) 'currencyCode': currencyCode!,
+      };
 }
 
 /// Any information about a volume related to the eBookstore and/or
-/// purchaseability. This information can depend on the country where the
-/// request originates from (i.e. books may not be for sale in certain
-/// countries).
+/// purchaseability.
+///
+/// This information can depend on the country where the request originates from
+/// (i.e. books may not be for sale in certain countries).
 class VolumeSaleInfo {
-  /// URL to purchase this volume on the Google Books site. (In LITE projection)
-  core.String buyLink;
+  /// URL to purchase this volume on the Google Books site.
+  ///
+  /// (In LITE projection)
+  core.String? buyLink;
 
   /// The two-letter ISO_3166-1 country code for which this sale information is
-  /// valid. (In LITE projection.)
-  core.String country;
+  /// valid.
+  ///
+  /// (In LITE projection.)
+  core.String? country;
 
   /// Whether or not this volume is an eBook (can be added to the My eBooks
   /// shelf).
-  core.bool isEbook;
+  core.bool? isEbook;
 
-  /// Suggested retail price. (In LITE projection.)
-  VolumeSaleInfoListPrice listPrice;
+  /// Suggested retail price.
+  ///
+  /// (In LITE projection.)
+  VolumeSaleInfoListPrice? listPrice;
 
   /// Offers available for this volume (sales and rentals).
-  core.List<VolumeSaleInfoOffers> offers;
+  core.List<VolumeSaleInfoOffers>? offers;
 
   /// The date on which this book is available for sale.
-  core.DateTime onSaleDate;
+  core.String? onSaleDate;
 
-  /// The actual selling price of the book. This is the same as the suggested
-  /// retail or list price unless there are offers or discounts on this volume.
-  /// (In LITE projection.)
-  VolumeSaleInfoRetailPrice retailPrice;
+  /// The actual selling price of the book.
+  ///
+  /// This is the same as the suggested retail or list price unless there are
+  /// offers or discounts on this volume. (In LITE projection.)
+  VolumeSaleInfoRetailPrice? retailPrice;
 
   /// Whether or not this book is available for sale or offered for free in the
-  /// Google eBookstore for the country listed above. Possible values are
-  /// FOR_SALE, FOR_RENTAL_ONLY, FOR_SALE_AND_RENTAL, FREE, NOT_FOR_SALE, or
-  /// FOR_PREORDER.
-  core.String saleability;
+  /// Google eBookstore for the country listed above.
+  ///
+  /// Possible values are FOR_SALE, FOR_RENTAL_ONLY, FOR_SALE_AND_RENTAL, FREE,
+  /// NOT_FOR_SALE, or FOR_PREORDER.
+  core.String? saleability;
 
-  VolumeSaleInfo();
+  VolumeSaleInfo({
+    this.buyLink,
+    this.country,
+    this.isEbook,
+    this.listPrice,
+    this.offers,
+    this.onSaleDate,
+    this.retailPrice,
+    this.saleability,
+  });
 
-  VolumeSaleInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("buyLink")) {
-      buyLink = _json["buyLink"];
-    }
-    if (_json.containsKey("country")) {
-      country = _json["country"];
-    }
-    if (_json.containsKey("isEbook")) {
-      isEbook = _json["isEbook"];
-    }
-    if (_json.containsKey("listPrice")) {
-      listPrice = new VolumeSaleInfoListPrice.fromJson(_json["listPrice"]);
-    }
-    if (_json.containsKey("offers")) {
-      offers = (_json["offers"] as core.List)
-          .map<VolumeSaleInfoOffers>(
-              (value) => new VolumeSaleInfoOffers.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("onSaleDate")) {
-      onSaleDate = core.DateTime.parse(_json["onSaleDate"]);
-    }
-    if (_json.containsKey("retailPrice")) {
-      retailPrice =
-          new VolumeSaleInfoRetailPrice.fromJson(_json["retailPrice"]);
-    }
-    if (_json.containsKey("saleability")) {
-      saleability = _json["saleability"];
-    }
-  }
+  VolumeSaleInfo.fromJson(core.Map json_)
+      : this(
+          buyLink: json_.containsKey('buyLink')
+              ? json_['buyLink'] as core.String
+              : null,
+          country: json_.containsKey('country')
+              ? json_['country'] as core.String
+              : null,
+          isEbook: json_.containsKey('isEbook')
+              ? json_['isEbook'] as core.bool
+              : null,
+          listPrice: json_.containsKey('listPrice')
+              ? VolumeSaleInfoListPrice.fromJson(
+                  json_['listPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          offers: json_.containsKey('offers')
+              ? (json_['offers'] as core.List)
+                  .map((value) => VolumeSaleInfoOffers.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          onSaleDate: json_.containsKey('onSaleDate')
+              ? json_['onSaleDate'] as core.String
+              : null,
+          retailPrice: json_.containsKey('retailPrice')
+              ? VolumeSaleInfoRetailPrice.fromJson(
+                  json_['retailPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          saleability: json_.containsKey('saleability')
+              ? json_['saleability'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (buyLink != null) {
-      _json["buyLink"] = buyLink;
-    }
-    if (country != null) {
-      _json["country"] = country;
-    }
-    if (isEbook != null) {
-      _json["isEbook"] = isEbook;
-    }
-    if (listPrice != null) {
-      _json["listPrice"] = (listPrice).toJson();
-    }
-    if (offers != null) {
-      _json["offers"] = offers.map((value) => (value).toJson()).toList();
-    }
-    if (onSaleDate != null) {
-      _json["onSaleDate"] = (onSaleDate).toIso8601String();
-    }
-    if (retailPrice != null) {
-      _json["retailPrice"] = (retailPrice).toJson();
-    }
-    if (saleability != null) {
-      _json["saleability"] = saleability;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (buyLink != null) 'buyLink': buyLink!,
+        if (country != null) 'country': country!,
+        if (isEbook != null) 'isEbook': isEbook!,
+        if (listPrice != null) 'listPrice': listPrice!,
+        if (offers != null) 'offers': offers!,
+        if (onSaleDate != null) 'onSaleDate': onSaleDate!,
+        if (retailPrice != null) 'retailPrice': retailPrice!,
+        if (saleability != null) 'saleability': saleability!,
+      };
 }
 
 /// Search result information related to this volume.
 class VolumeSearchInfo {
   /// A text snippet containing the search query.
-  core.String textSnippet;
+  core.String? textSnippet;
 
-  VolumeSearchInfo();
+  VolumeSearchInfo({
+    this.textSnippet,
+  });
 
-  VolumeSearchInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("textSnippet")) {
-      textSnippet = _json["textSnippet"];
-    }
-  }
+  VolumeSearchInfo.fromJson(core.Map json_)
+      : this(
+          textSnippet: json_.containsKey('textSnippet')
+              ? json_['textSnippet'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (textSnippet != null) {
-      _json["textSnippet"] = textSnippet;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (textSnippet != null) 'textSnippet': textSnippet!,
+      };
 }
 
 /// Copy/Paste accounting information.
 class VolumeUserInfoCopy {
-  core.int allowedCharacterCount;
-  core.String limitType;
-  core.int remainingCharacterCount;
-  core.DateTime updated;
+  core.int? allowedCharacterCount;
+  core.String? limitType;
+  core.int? remainingCharacterCount;
+  core.String? updated;
 
-  VolumeUserInfoCopy();
+  VolumeUserInfoCopy({
+    this.allowedCharacterCount,
+    this.limitType,
+    this.remainingCharacterCount,
+    this.updated,
+  });
 
-  VolumeUserInfoCopy.fromJson(core.Map _json) {
-    if (_json.containsKey("allowedCharacterCount")) {
-      allowedCharacterCount = _json["allowedCharacterCount"];
-    }
-    if (_json.containsKey("limitType")) {
-      limitType = _json["limitType"];
-    }
-    if (_json.containsKey("remainingCharacterCount")) {
-      remainingCharacterCount = _json["remainingCharacterCount"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-  }
+  VolumeUserInfoCopy.fromJson(core.Map json_)
+      : this(
+          allowedCharacterCount: json_.containsKey('allowedCharacterCount')
+              ? json_['allowedCharacterCount'] as core.int
+              : null,
+          limitType: json_.containsKey('limitType')
+              ? json_['limitType'] as core.String
+              : null,
+          remainingCharacterCount: json_.containsKey('remainingCharacterCount')
+              ? json_['remainingCharacterCount'] as core.int
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (allowedCharacterCount != null) {
-      _json["allowedCharacterCount"] = allowedCharacterCount;
-    }
-    if (limitType != null) {
-      _json["limitType"] = limitType;
-    }
-    if (remainingCharacterCount != null) {
-      _json["remainingCharacterCount"] = remainingCharacterCount;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (allowedCharacterCount != null)
+          'allowedCharacterCount': allowedCharacterCount!,
+        if (limitType != null) 'limitType': limitType!,
+        if (remainingCharacterCount != null)
+          'remainingCharacterCount': remainingCharacterCount!,
+        if (updated != null) 'updated': updated!,
+      };
 }
 
 /// Information on the ability to share with the family.
 class VolumeUserInfoFamilySharing {
   /// The role of the user in the family.
-  core.String familyRole;
+  core.String? familyRole;
 
-  /// Whether or not this volume can be shared with the family by the user. This
-  /// includes sharing eligibility of both the volume and the user. If the value
-  /// is true, the user can initiate a family sharing action.
-  core.bool isSharingAllowed;
+  /// Whether or not this volume can be shared with the family by the user.
+  ///
+  /// This includes sharing eligibility of both the volume and the user. If the
+  /// value is true, the user can initiate a family sharing action.
+  core.bool? isSharingAllowed;
 
   /// Whether or not sharing this volume is temporarily disabled due to issues
   /// with the Family Wallet.
-  core.bool isSharingDisabledByFop;
+  core.bool? isSharingDisabledByFop;
 
-  VolumeUserInfoFamilySharing();
+  VolumeUserInfoFamilySharing({
+    this.familyRole,
+    this.isSharingAllowed,
+    this.isSharingDisabledByFop,
+  });
 
-  VolumeUserInfoFamilySharing.fromJson(core.Map _json) {
-    if (_json.containsKey("familyRole")) {
-      familyRole = _json["familyRole"];
-    }
-    if (_json.containsKey("isSharingAllowed")) {
-      isSharingAllowed = _json["isSharingAllowed"];
-    }
-    if (_json.containsKey("isSharingDisabledByFop")) {
-      isSharingDisabledByFop = _json["isSharingDisabledByFop"];
-    }
-  }
+  VolumeUserInfoFamilySharing.fromJson(core.Map json_)
+      : this(
+          familyRole: json_.containsKey('familyRole')
+              ? json_['familyRole'] as core.String
+              : null,
+          isSharingAllowed: json_.containsKey('isSharingAllowed')
+              ? json_['isSharingAllowed'] as core.bool
+              : null,
+          isSharingDisabledByFop: json_.containsKey('isSharingDisabledByFop')
+              ? json_['isSharingDisabledByFop'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (familyRole != null) {
-      _json["familyRole"] = familyRole;
-    }
-    if (isSharingAllowed != null) {
-      _json["isSharingAllowed"] = isSharingAllowed;
-    }
-    if (isSharingDisabledByFop != null) {
-      _json["isSharingDisabledByFop"] = isSharingDisabledByFop;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (familyRole != null) 'familyRole': familyRole!,
+        if (isSharingAllowed != null) 'isSharingAllowed': isSharingAllowed!,
+        if (isSharingDisabledByFop != null)
+          'isSharingDisabledByFop': isSharingDisabledByFop!,
+      };
 }
 
 /// Period during this book is/was a valid rental.
 class VolumeUserInfoRentalPeriod {
-  core.String endUtcSec;
-  core.String startUtcSec;
+  core.String? endUtcSec;
+  core.String? startUtcSec;
 
-  VolumeUserInfoRentalPeriod();
+  VolumeUserInfoRentalPeriod({
+    this.endUtcSec,
+    this.startUtcSec,
+  });
 
-  VolumeUserInfoRentalPeriod.fromJson(core.Map _json) {
-    if (_json.containsKey("endUtcSec")) {
-      endUtcSec = _json["endUtcSec"];
-    }
-    if (_json.containsKey("startUtcSec")) {
-      startUtcSec = _json["startUtcSec"];
-    }
-  }
+  VolumeUserInfoRentalPeriod.fromJson(core.Map json_)
+      : this(
+          endUtcSec: json_.containsKey('endUtcSec')
+              ? json_['endUtcSec'] as core.String
+              : null,
+          startUtcSec: json_.containsKey('startUtcSec')
+              ? json_['startUtcSec'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endUtcSec != null) {
-      _json["endUtcSec"] = endUtcSec;
-    }
-    if (startUtcSec != null) {
-      _json["startUtcSec"] = startUtcSec;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (endUtcSec != null) 'endUtcSec': endUtcSec!,
+        if (startUtcSec != null) 'startUtcSec': startUtcSec!,
+      };
 }
 
 class VolumeUserInfoUserUploadedVolumeInfo {
-  core.String processingState;
+  core.String? processingState;
 
-  VolumeUserInfoUserUploadedVolumeInfo();
+  VolumeUserInfoUserUploadedVolumeInfo({
+    this.processingState,
+  });
 
-  VolumeUserInfoUserUploadedVolumeInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("processingState")) {
-      processingState = _json["processingState"];
-    }
-  }
+  VolumeUserInfoUserUploadedVolumeInfo.fromJson(core.Map json_)
+      : this(
+          processingState: json_.containsKey('processingState')
+              ? json_['processingState'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (processingState != null) {
-      _json["processingState"] = processingState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (processingState != null) 'processingState': processingState!,
+      };
 }
 
-/// User specific information related to this volume. (e.g. page this user last
-/// read or whether they purchased this book)
+/// User specific information related to this volume.
+///
+/// (e.g. page this user last read or whether they purchased this book)
 class VolumeUserInfo {
-  /// Timestamp when this volume was acquired by the user. (RFC 3339 UTC
-  /// date-time format) Acquiring includes purchase, user upload, receiving
-  /// family sharing, etc.
-  core.DateTime acquiredTime;
+  /// Timestamp when this volume was acquired by the user.
+  ///
+  /// (RFC 3339 UTC date-time format) Acquiring includes purchase, user upload,
+  /// receiving family sharing, etc.
+  core.String? acquiredTime;
 
   /// How this volume was acquired.
-  core.int acquisitionType;
+  core.int? acquisitionType;
 
   /// Copy/Paste accounting information.
-  VolumeUserInfoCopy copy;
+  VolumeUserInfoCopy? copy;
 
   /// Whether this volume is purchased, sample, pd download etc.
-  core.int entitlementType;
+  core.int? entitlementType;
 
   /// Information on the ability to share with the family.
-  VolumeUserInfoFamilySharing familySharing;
+  VolumeUserInfoFamilySharing? familySharing;
 
   /// Whether or not the user shared this volume with the family.
-  core.bool isFamilySharedFromUser;
+  core.bool? isFamilySharedFromUser;
 
   /// Whether or not the user received this volume through family sharing.
-  core.bool isFamilySharedToUser;
+  core.bool? isFamilySharedToUser;
 
   /// Deprecated: Replaced by familySharing.
-  core.bool isFamilySharingAllowed;
+  core.bool? isFamilySharingAllowed;
 
   /// Deprecated: Replaced by familySharing.
-  core.bool isFamilySharingDisabledByFop;
+  core.bool? isFamilySharingDisabledByFop;
 
   /// Whether or not this volume is currently in "my books."
-  core.bool isInMyBooks;
+  core.bool? isInMyBooks;
 
   /// Whether or not this volume was pre-ordered by the authenticated user
-  /// making the request. (In LITE projection.)
-  core.bool isPreordered;
+  /// making the request.
+  ///
+  /// (In LITE projection.)
+  core.bool? isPreordered;
 
   /// Whether or not this volume was purchased by the authenticated user making
-  /// the request. (In LITE projection.)
-  core.bool isPurchased;
+  /// the request.
+  ///
+  /// (In LITE projection.)
+  core.bool? isPurchased;
 
   /// Whether or not this volume was user uploaded.
-  core.bool isUploaded;
+  core.bool? isUploaded;
 
   /// The user's current reading position in the volume, if one is available.
+  ///
   /// (In LITE projection.)
-  ReadingPosition readingPosition;
+  ReadingPosition? readingPosition;
 
   /// Period during this book is/was a valid rental.
-  VolumeUserInfoRentalPeriod rentalPeriod;
+  VolumeUserInfoRentalPeriod? rentalPeriod;
 
   /// Whether this book is an active or an expired rental.
-  core.String rentalState;
+  core.String? rentalState;
 
   /// This user's review of this volume, if one exists.
-  Review review;
+  Review? review;
 
   /// Timestamp when this volume was last modified by a user action, such as a
-  /// reading position update, volume purchase or writing a review. (RFC 3339
-  /// UTC date-time format).
-  core.DateTime updated;
-  VolumeUserInfoUserUploadedVolumeInfo userUploadedVolumeInfo;
+  /// reading position update, volume purchase or writing a review.
+  ///
+  /// (RFC 3339 UTC date-time format).
+  core.String? updated;
+  VolumeUserInfoUserUploadedVolumeInfo? userUploadedVolumeInfo;
 
-  VolumeUserInfo();
+  VolumeUserInfo({
+    this.acquiredTime,
+    this.acquisitionType,
+    this.copy,
+    this.entitlementType,
+    this.familySharing,
+    this.isFamilySharedFromUser,
+    this.isFamilySharedToUser,
+    this.isFamilySharingAllowed,
+    this.isFamilySharingDisabledByFop,
+    this.isInMyBooks,
+    this.isPreordered,
+    this.isPurchased,
+    this.isUploaded,
+    this.readingPosition,
+    this.rentalPeriod,
+    this.rentalState,
+    this.review,
+    this.updated,
+    this.userUploadedVolumeInfo,
+  });
 
-  VolumeUserInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("acquiredTime")) {
-      acquiredTime = core.DateTime.parse(_json["acquiredTime"]);
-    }
-    if (_json.containsKey("acquisitionType")) {
-      acquisitionType = _json["acquisitionType"];
-    }
-    if (_json.containsKey("copy")) {
-      copy = new VolumeUserInfoCopy.fromJson(_json["copy"]);
-    }
-    if (_json.containsKey("entitlementType")) {
-      entitlementType = _json["entitlementType"];
-    }
-    if (_json.containsKey("familySharing")) {
-      familySharing =
-          new VolumeUserInfoFamilySharing.fromJson(_json["familySharing"]);
-    }
-    if (_json.containsKey("isFamilySharedFromUser")) {
-      isFamilySharedFromUser = _json["isFamilySharedFromUser"];
-    }
-    if (_json.containsKey("isFamilySharedToUser")) {
-      isFamilySharedToUser = _json["isFamilySharedToUser"];
-    }
-    if (_json.containsKey("isFamilySharingAllowed")) {
-      isFamilySharingAllowed = _json["isFamilySharingAllowed"];
-    }
-    if (_json.containsKey("isFamilySharingDisabledByFop")) {
-      isFamilySharingDisabledByFop = _json["isFamilySharingDisabledByFop"];
-    }
-    if (_json.containsKey("isInMyBooks")) {
-      isInMyBooks = _json["isInMyBooks"];
-    }
-    if (_json.containsKey("isPreordered")) {
-      isPreordered = _json["isPreordered"];
-    }
-    if (_json.containsKey("isPurchased")) {
-      isPurchased = _json["isPurchased"];
-    }
-    if (_json.containsKey("isUploaded")) {
-      isUploaded = _json["isUploaded"];
-    }
-    if (_json.containsKey("readingPosition")) {
-      readingPosition = new ReadingPosition.fromJson(_json["readingPosition"]);
-    }
-    if (_json.containsKey("rentalPeriod")) {
-      rentalPeriod =
-          new VolumeUserInfoRentalPeriod.fromJson(_json["rentalPeriod"]);
-    }
-    if (_json.containsKey("rentalState")) {
-      rentalState = _json["rentalState"];
-    }
-    if (_json.containsKey("review")) {
-      review = new Review.fromJson(_json["review"]);
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("userUploadedVolumeInfo")) {
-      userUploadedVolumeInfo =
-          new VolumeUserInfoUserUploadedVolumeInfo.fromJson(
-              _json["userUploadedVolumeInfo"]);
-    }
-  }
+  VolumeUserInfo.fromJson(core.Map json_)
+      : this(
+          acquiredTime: json_.containsKey('acquiredTime')
+              ? json_['acquiredTime'] as core.String
+              : null,
+          acquisitionType: json_.containsKey('acquisitionType')
+              ? json_['acquisitionType'] as core.int
+              : null,
+          copy: json_.containsKey('copy')
+              ? VolumeUserInfoCopy.fromJson(
+                  json_['copy'] as core.Map<core.String, core.dynamic>)
+              : null,
+          entitlementType: json_.containsKey('entitlementType')
+              ? json_['entitlementType'] as core.int
+              : null,
+          familySharing: json_.containsKey('familySharing')
+              ? VolumeUserInfoFamilySharing.fromJson(
+                  json_['familySharing'] as core.Map<core.String, core.dynamic>)
+              : null,
+          isFamilySharedFromUser: json_.containsKey('isFamilySharedFromUser')
+              ? json_['isFamilySharedFromUser'] as core.bool
+              : null,
+          isFamilySharedToUser: json_.containsKey('isFamilySharedToUser')
+              ? json_['isFamilySharedToUser'] as core.bool
+              : null,
+          isFamilySharingAllowed: json_.containsKey('isFamilySharingAllowed')
+              ? json_['isFamilySharingAllowed'] as core.bool
+              : null,
+          isFamilySharingDisabledByFop:
+              json_.containsKey('isFamilySharingDisabledByFop')
+                  ? json_['isFamilySharingDisabledByFop'] as core.bool
+                  : null,
+          isInMyBooks: json_.containsKey('isInMyBooks')
+              ? json_['isInMyBooks'] as core.bool
+              : null,
+          isPreordered: json_.containsKey('isPreordered')
+              ? json_['isPreordered'] as core.bool
+              : null,
+          isPurchased: json_.containsKey('isPurchased')
+              ? json_['isPurchased'] as core.bool
+              : null,
+          isUploaded: json_.containsKey('isUploaded')
+              ? json_['isUploaded'] as core.bool
+              : null,
+          readingPosition: json_.containsKey('readingPosition')
+              ? ReadingPosition.fromJson(json_['readingPosition']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          rentalPeriod: json_.containsKey('rentalPeriod')
+              ? VolumeUserInfoRentalPeriod.fromJson(
+                  json_['rentalPeriod'] as core.Map<core.String, core.dynamic>)
+              : null,
+          rentalState: json_.containsKey('rentalState')
+              ? json_['rentalState'] as core.String
+              : null,
+          review: json_.containsKey('review')
+              ? Review.fromJson(
+                  json_['review'] as core.Map<core.String, core.dynamic>)
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          userUploadedVolumeInfo: json_.containsKey('userUploadedVolumeInfo')
+              ? VolumeUserInfoUserUploadedVolumeInfo.fromJson(
+                  json_['userUploadedVolumeInfo']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (acquiredTime != null) {
-      _json["acquiredTime"] = (acquiredTime).toIso8601String();
-    }
-    if (acquisitionType != null) {
-      _json["acquisitionType"] = acquisitionType;
-    }
-    if (copy != null) {
-      _json["copy"] = (copy).toJson();
-    }
-    if (entitlementType != null) {
-      _json["entitlementType"] = entitlementType;
-    }
-    if (familySharing != null) {
-      _json["familySharing"] = (familySharing).toJson();
-    }
-    if (isFamilySharedFromUser != null) {
-      _json["isFamilySharedFromUser"] = isFamilySharedFromUser;
-    }
-    if (isFamilySharedToUser != null) {
-      _json["isFamilySharedToUser"] = isFamilySharedToUser;
-    }
-    if (isFamilySharingAllowed != null) {
-      _json["isFamilySharingAllowed"] = isFamilySharingAllowed;
-    }
-    if (isFamilySharingDisabledByFop != null) {
-      _json["isFamilySharingDisabledByFop"] = isFamilySharingDisabledByFop;
-    }
-    if (isInMyBooks != null) {
-      _json["isInMyBooks"] = isInMyBooks;
-    }
-    if (isPreordered != null) {
-      _json["isPreordered"] = isPreordered;
-    }
-    if (isPurchased != null) {
-      _json["isPurchased"] = isPurchased;
-    }
-    if (isUploaded != null) {
-      _json["isUploaded"] = isUploaded;
-    }
-    if (readingPosition != null) {
-      _json["readingPosition"] = (readingPosition).toJson();
-    }
-    if (rentalPeriod != null) {
-      _json["rentalPeriod"] = (rentalPeriod).toJson();
-    }
-    if (rentalState != null) {
-      _json["rentalState"] = rentalState;
-    }
-    if (review != null) {
-      _json["review"] = (review).toJson();
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (userUploadedVolumeInfo != null) {
-      _json["userUploadedVolumeInfo"] = (userUploadedVolumeInfo).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acquiredTime != null) 'acquiredTime': acquiredTime!,
+        if (acquisitionType != null) 'acquisitionType': acquisitionType!,
+        if (copy != null) 'copy': copy!,
+        if (entitlementType != null) 'entitlementType': entitlementType!,
+        if (familySharing != null) 'familySharing': familySharing!,
+        if (isFamilySharedFromUser != null)
+          'isFamilySharedFromUser': isFamilySharedFromUser!,
+        if (isFamilySharedToUser != null)
+          'isFamilySharedToUser': isFamilySharedToUser!,
+        if (isFamilySharingAllowed != null)
+          'isFamilySharingAllowed': isFamilySharingAllowed!,
+        if (isFamilySharingDisabledByFop != null)
+          'isFamilySharingDisabledByFop': isFamilySharingDisabledByFop!,
+        if (isInMyBooks != null) 'isInMyBooks': isInMyBooks!,
+        if (isPreordered != null) 'isPreordered': isPreordered!,
+        if (isPurchased != null) 'isPurchased': isPurchased!,
+        if (isUploaded != null) 'isUploaded': isUploaded!,
+        if (readingPosition != null) 'readingPosition': readingPosition!,
+        if (rentalPeriod != null) 'rentalPeriod': rentalPeriod!,
+        if (rentalState != null) 'rentalState': rentalState!,
+        if (review != null) 'review': review!,
+        if (updated != null) 'updated': updated!,
+        if (userUploadedVolumeInfo != null)
+          'userUploadedVolumeInfo': userUploadedVolumeInfo!,
+      };
 }
 
 /// Physical dimensions of this volume.
 class VolumeVolumeInfoDimensions {
   /// Height or length of this volume (in cm).
-  core.String height;
+  core.String? height;
 
   /// Thickness of this volume (in cm).
-  core.String thickness;
+  core.String? thickness;
 
   /// Width of this volume (in cm).
-  core.String width;
+  core.String? width;
 
-  VolumeVolumeInfoDimensions();
+  VolumeVolumeInfoDimensions({
+    this.height,
+    this.thickness,
+    this.width,
+  });
 
-  VolumeVolumeInfoDimensions.fromJson(core.Map _json) {
-    if (_json.containsKey("height")) {
-      height = _json["height"];
-    }
-    if (_json.containsKey("thickness")) {
-      thickness = _json["thickness"];
-    }
-    if (_json.containsKey("width")) {
-      width = _json["width"];
-    }
-  }
+  VolumeVolumeInfoDimensions.fromJson(core.Map json_)
+      : this(
+          height: json_.containsKey('height')
+              ? json_['height'] as core.String
+              : null,
+          thickness: json_.containsKey('thickness')
+              ? json_['thickness'] as core.String
+              : null,
+          width:
+              json_.containsKey('width') ? json_['width'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (height != null) {
-      _json["height"] = height;
-    }
-    if (thickness != null) {
-      _json["thickness"] = thickness;
-    }
-    if (width != null) {
-      _json["width"] = width;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (height != null) 'height': height!,
+        if (thickness != null) 'thickness': thickness!,
+        if (width != null) 'width': width!,
+      };
 }
 
-/// A list of image links for all the sizes that are available. (In LITE
-/// projection.)
+/// A list of image links for all the sizes that are available.
+///
+/// (In LITE projection.)
 class VolumeVolumeInfoImageLinks {
-  /// Image link for extra large size (width of ~1280 pixels). (In LITE
-  /// projection)
-  core.String extraLarge;
+  /// Image link for extra large size (width of ~1280 pixels).
+  ///
+  /// (In LITE projection)
+  core.String? extraLarge;
 
-  /// Image link for large size (width of ~800 pixels). (In LITE projection)
-  core.String large;
+  /// Image link for large size (width of ~800 pixels).
+  ///
+  /// (In LITE projection)
+  core.String? large;
 
-  /// Image link for medium size (width of ~575 pixels). (In LITE projection)
-  core.String medium;
+  /// Image link for medium size (width of ~575 pixels).
+  ///
+  /// (In LITE projection)
+  core.String? medium;
 
-  /// Image link for small size (width of ~300 pixels). (In LITE projection)
-  core.String small;
+  /// Image link for small size (width of ~300 pixels).
+  ///
+  /// (In LITE projection)
+  core.String? small;
 
-  /// Image link for small thumbnail size (width of ~80 pixels). (In LITE
-  /// projection)
-  core.String smallThumbnail;
+  /// Image link for small thumbnail size (width of ~80 pixels).
+  ///
+  /// (In LITE projection)
+  core.String? smallThumbnail;
 
-  /// Image link for thumbnail size (width of ~128 pixels). (In LITE projection)
-  core.String thumbnail;
+  /// Image link for thumbnail size (width of ~128 pixels).
+  ///
+  /// (In LITE projection)
+  core.String? thumbnail;
 
-  VolumeVolumeInfoImageLinks();
+  VolumeVolumeInfoImageLinks({
+    this.extraLarge,
+    this.large,
+    this.medium,
+    this.small,
+    this.smallThumbnail,
+    this.thumbnail,
+  });
 
-  VolumeVolumeInfoImageLinks.fromJson(core.Map _json) {
-    if (_json.containsKey("extraLarge")) {
-      extraLarge = _json["extraLarge"];
-    }
-    if (_json.containsKey("large")) {
-      large = _json["large"];
-    }
-    if (_json.containsKey("medium")) {
-      medium = _json["medium"];
-    }
-    if (_json.containsKey("small")) {
-      small = _json["small"];
-    }
-    if (_json.containsKey("smallThumbnail")) {
-      smallThumbnail = _json["smallThumbnail"];
-    }
-    if (_json.containsKey("thumbnail")) {
-      thumbnail = _json["thumbnail"];
-    }
-  }
+  VolumeVolumeInfoImageLinks.fromJson(core.Map json_)
+      : this(
+          extraLarge: json_.containsKey('extraLarge')
+              ? json_['extraLarge'] as core.String
+              : null,
+          large:
+              json_.containsKey('large') ? json_['large'] as core.String : null,
+          medium: json_.containsKey('medium')
+              ? json_['medium'] as core.String
+              : null,
+          small:
+              json_.containsKey('small') ? json_['small'] as core.String : null,
+          smallThumbnail: json_.containsKey('smallThumbnail')
+              ? json_['smallThumbnail'] as core.String
+              : null,
+          thumbnail: json_.containsKey('thumbnail')
+              ? json_['thumbnail'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (extraLarge != null) {
-      _json["extraLarge"] = extraLarge;
-    }
-    if (large != null) {
-      _json["large"] = large;
-    }
-    if (medium != null) {
-      _json["medium"] = medium;
-    }
-    if (small != null) {
-      _json["small"] = small;
-    }
-    if (smallThumbnail != null) {
-      _json["smallThumbnail"] = smallThumbnail;
-    }
-    if (thumbnail != null) {
-      _json["thumbnail"] = thumbnail;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (extraLarge != null) 'extraLarge': extraLarge!,
+        if (large != null) 'large': large!,
+        if (medium != null) 'medium': medium!,
+        if (small != null) 'small': small!,
+        if (smallThumbnail != null) 'smallThumbnail': smallThumbnail!,
+        if (thumbnail != null) 'thumbnail': thumbnail!,
+      };
 }
 
 class VolumeVolumeInfoIndustryIdentifiers {
   /// Industry specific volume identifier.
-  core.String identifier;
+  core.String? identifier;
 
-  /// Identifier type. Possible values are ISBN_10, ISBN_13, ISSN and OTHER.
-  core.String type;
+  /// Identifier type.
+  ///
+  /// Possible values are ISBN_10, ISBN_13, ISSN and OTHER.
+  core.String? type;
 
-  VolumeVolumeInfoIndustryIdentifiers();
+  VolumeVolumeInfoIndustryIdentifiers({
+    this.identifier,
+    this.type,
+  });
 
-  VolumeVolumeInfoIndustryIdentifiers.fromJson(core.Map _json) {
-    if (_json.containsKey("identifier")) {
-      identifier = _json["identifier"];
-    }
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-  }
+  VolumeVolumeInfoIndustryIdentifiers.fromJson(core.Map json_)
+      : this(
+          identifier: json_.containsKey('identifier')
+              ? json_['identifier'] as core.String
+              : null,
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (identifier != null) {
-      _json["identifier"] = identifier;
-    }
-    if (type != null) {
-      _json["type"] = type;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (identifier != null) 'identifier': identifier!,
+        if (type != null) 'type': type!,
+      };
 }
 
 /// A top-level summary of the panelization info in this volume.
 class VolumeVolumeInfoPanelizationSummary {
-  core.bool containsEpubBubbles;
-  core.bool containsImageBubbles;
-  core.String epubBubbleVersion;
-  core.String imageBubbleVersion;
+  core.bool? containsEpubBubbles;
+  core.bool? containsImageBubbles;
+  core.String? epubBubbleVersion;
+  core.String? imageBubbleVersion;
 
-  VolumeVolumeInfoPanelizationSummary();
+  VolumeVolumeInfoPanelizationSummary({
+    this.containsEpubBubbles,
+    this.containsImageBubbles,
+    this.epubBubbleVersion,
+    this.imageBubbleVersion,
+  });
 
-  VolumeVolumeInfoPanelizationSummary.fromJson(core.Map _json) {
-    if (_json.containsKey("containsEpubBubbles")) {
-      containsEpubBubbles = _json["containsEpubBubbles"];
-    }
-    if (_json.containsKey("containsImageBubbles")) {
-      containsImageBubbles = _json["containsImageBubbles"];
-    }
-    if (_json.containsKey("epubBubbleVersion")) {
-      epubBubbleVersion = _json["epubBubbleVersion"];
-    }
-    if (_json.containsKey("imageBubbleVersion")) {
-      imageBubbleVersion = _json["imageBubbleVersion"];
-    }
-  }
+  VolumeVolumeInfoPanelizationSummary.fromJson(core.Map json_)
+      : this(
+          containsEpubBubbles: json_.containsKey('containsEpubBubbles')
+              ? json_['containsEpubBubbles'] as core.bool
+              : null,
+          containsImageBubbles: json_.containsKey('containsImageBubbles')
+              ? json_['containsImageBubbles'] as core.bool
+              : null,
+          epubBubbleVersion: json_.containsKey('epubBubbleVersion')
+              ? json_['epubBubbleVersion'] as core.String
+              : null,
+          imageBubbleVersion: json_.containsKey('imageBubbleVersion')
+              ? json_['imageBubbleVersion'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (containsEpubBubbles != null) {
-      _json["containsEpubBubbles"] = containsEpubBubbles;
-    }
-    if (containsImageBubbles != null) {
-      _json["containsImageBubbles"] = containsImageBubbles;
-    }
-    if (epubBubbleVersion != null) {
-      _json["epubBubbleVersion"] = epubBubbleVersion;
-    }
-    if (imageBubbleVersion != null) {
-      _json["imageBubbleVersion"] = imageBubbleVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (containsEpubBubbles != null)
+          'containsEpubBubbles': containsEpubBubbles!,
+        if (containsImageBubbles != null)
+          'containsImageBubbles': containsImageBubbles!,
+        if (epubBubbleVersion != null) 'epubBubbleVersion': epubBubbleVersion!,
+        if (imageBubbleVersion != null)
+          'imageBubbleVersion': imageBubbleVersion!,
+      };
+}
+
+/// The reading modes available for this volume.
+class VolumeVolumeInfoReadingModes {
+  core.bool? image;
+  core.bool? text;
+
+  VolumeVolumeInfoReadingModes({
+    this.image,
+    this.text,
+  });
+
+  VolumeVolumeInfoReadingModes.fromJson(core.Map json_)
+      : this(
+          image:
+              json_.containsKey('image') ? json_['image'] as core.bool : null,
+          text: json_.containsKey('text') ? json_['text'] as core.bool : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (image != null) 'image': image!,
+        if (text != null) 'text': text!,
+      };
 }
 
 /// General volume information.
 class VolumeVolumeInfo {
   /// Whether anonymous logging should be allowed.
-  core.bool allowAnonLogging;
+  core.bool? allowAnonLogging;
 
-  /// The names of the authors and/or editors for this volume. (In LITE
-  /// projection)
-  core.List<core.String> authors;
+  /// The names of the authors and/or editors for this volume.
+  ///
+  /// (In LITE projection)
+  core.List<core.String>? authors;
 
-  /// The mean review rating for this volume. (min = 1.0, max = 5.0)
-  core.double averageRating;
+  /// The mean review rating for this volume.
+  ///
+  /// (min = 1.0, max = 5.0)
+  core.double? averageRating;
 
-  /// Canonical URL for a volume. (In LITE projection.)
-  core.String canonicalVolumeLink;
+  /// Canonical URL for a volume.
+  ///
+  /// (In LITE projection.)
+  core.String? canonicalVolumeLink;
 
   /// A list of subject categories, such as "Fiction", "Suspense", etc.
-  core.List<core.String> categories;
+  core.List<core.String>? categories;
 
-  /// An identifier for the version of the volume content (text & images). (In
-  /// LITE projection)
-  core.String contentVersion;
+  /// Whether the volume has comics content.
+  core.bool? comicsContent;
 
-  /// A synopsis of the volume. The text of the description is formatted in HTML
-  /// and includes simple formatting elements, such as b, i, and br tags. (In
-  /// LITE projection.)
-  core.String description;
+  /// An identifier for the version of the volume content (text & images).
+  ///
+  /// (In LITE projection)
+  core.String? contentVersion;
+
+  /// A synopsis of the volume.
+  ///
+  /// The text of the description is formatted in HTML and includes simple
+  /// formatting elements, such as b, i, and br tags. (In LITE projection.)
+  core.String? description;
 
   /// Physical dimensions of this volume.
-  VolumeVolumeInfoDimensions dimensions;
+  VolumeVolumeInfoDimensions? dimensions;
 
-  /// A list of image links for all the sizes that are available. (In LITE
-  /// projection.)
-  VolumeVolumeInfoImageLinks imageLinks;
+  /// A list of image links for all the sizes that are available.
+  ///
+  /// (In LITE projection.)
+  VolumeVolumeInfoImageLinks? imageLinks;
 
   /// Industry standard identifiers for this volume.
-  core.List<VolumeVolumeInfoIndustryIdentifiers> industryIdentifiers;
+  core.List<VolumeVolumeInfoIndustryIdentifiers>? industryIdentifiers;
 
-  /// URL to view information about this volume on the Google Books site. (In
-  /// LITE projection)
-  core.String infoLink;
+  /// URL to view information about this volume on the Google Books site.
+  ///
+  /// (In LITE projection)
+  core.String? infoLink;
 
-  /// Best language for this volume (based on content). It is the two-letter ISO
-  /// 639-1 code such as 'fr', 'en', etc.
-  core.String language;
+  /// Best language for this volume (based on content).
+  ///
+  /// It is the two-letter ISO 639-1 code such as 'fr', 'en', etc.
+  core.String? language;
 
-  /// The main category to which this volume belongs. It will be the category
-  /// from the categories list returned below that has the highest weight.
-  core.String mainCategory;
-  core.String maturityRating;
+  /// The main category to which this volume belongs.
+  ///
+  /// It will be the category from the categories list returned below that has
+  /// the highest weight.
+  core.String? mainCategory;
+  core.String? maturityRating;
 
   /// Total number of pages as per publisher metadata.
-  core.int pageCount;
+  core.int? pageCount;
 
   /// A top-level summary of the panelization info in this volume.
-  VolumeVolumeInfoPanelizationSummary panelizationSummary;
+  VolumeVolumeInfoPanelizationSummary? panelizationSummary;
 
   /// URL to preview this volume on the Google Books site.
-  core.String previewLink;
+  core.String? previewLink;
 
-  /// Type of publication of this volume. Possible values are BOOK or MAGAZINE.
-  core.String printType;
+  /// Type of publication of this volume.
+  ///
+  /// Possible values are BOOK or MAGAZINE.
+  core.String? printType;
 
   /// Total number of printed pages in generated pdf representation.
-  core.int printedPageCount;
+  core.int? printedPageCount;
 
-  /// Date of publication. (In LITE projection.)
-  core.String publishedDate;
+  /// Date of publication.
+  ///
+  /// (In LITE projection.)
+  core.String? publishedDate;
 
-  /// Publisher of this volume. (In LITE projection.)
-  core.String publisher;
+  /// Publisher of this volume.
+  ///
+  /// (In LITE projection.)
+  core.String? publisher;
 
   /// The number of review ratings for this volume.
-  core.int ratingsCount;
+  core.int? ratingsCount;
 
   /// The reading modes available for this volume.
-  ///
-  /// The values for Object must be JSON objects. It can consist of `num`,
-  /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.Object readingModes;
+  VolumeVolumeInfoReadingModes? readingModes;
 
   /// Total number of sample pages as per publisher metadata.
-  core.int samplePageCount;
-  Volumeseriesinfo seriesInfo;
+  core.int? samplePageCount;
+  Volumeseriesinfo? seriesInfo;
 
-  /// Volume subtitle. (In LITE projection.)
-  core.String subtitle;
+  /// Volume subtitle.
+  ///
+  /// (In LITE projection.)
+  core.String? subtitle;
 
-  /// Volume title. (In LITE projection.)
-  core.String title;
+  /// Volume title.
+  ///
+  /// (In LITE projection.)
+  core.String? title;
 
-  VolumeVolumeInfo();
+  VolumeVolumeInfo({
+    this.allowAnonLogging,
+    this.authors,
+    this.averageRating,
+    this.canonicalVolumeLink,
+    this.categories,
+    this.comicsContent,
+    this.contentVersion,
+    this.description,
+    this.dimensions,
+    this.imageLinks,
+    this.industryIdentifiers,
+    this.infoLink,
+    this.language,
+    this.mainCategory,
+    this.maturityRating,
+    this.pageCount,
+    this.panelizationSummary,
+    this.previewLink,
+    this.printType,
+    this.printedPageCount,
+    this.publishedDate,
+    this.publisher,
+    this.ratingsCount,
+    this.readingModes,
+    this.samplePageCount,
+    this.seriesInfo,
+    this.subtitle,
+    this.title,
+  });
 
-  VolumeVolumeInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("allowAnonLogging")) {
-      allowAnonLogging = _json["allowAnonLogging"];
-    }
-    if (_json.containsKey("authors")) {
-      authors = (_json["authors"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("averageRating")) {
-      averageRating = _json["averageRating"].toDouble();
-    }
-    if (_json.containsKey("canonicalVolumeLink")) {
-      canonicalVolumeLink = _json["canonicalVolumeLink"];
-    }
-    if (_json.containsKey("categories")) {
-      categories = (_json["categories"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("contentVersion")) {
-      contentVersion = _json["contentVersion"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("dimensions")) {
-      dimensions = new VolumeVolumeInfoDimensions.fromJson(_json["dimensions"]);
-    }
-    if (_json.containsKey("imageLinks")) {
-      imageLinks = new VolumeVolumeInfoImageLinks.fromJson(_json["imageLinks"]);
-    }
-    if (_json.containsKey("industryIdentifiers")) {
-      industryIdentifiers = (_json["industryIdentifiers"] as core.List)
-          .map<VolumeVolumeInfoIndustryIdentifiers>((value) =>
-              new VolumeVolumeInfoIndustryIdentifiers.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("infoLink")) {
-      infoLink = _json["infoLink"];
-    }
-    if (_json.containsKey("language")) {
-      language = _json["language"];
-    }
-    if (_json.containsKey("mainCategory")) {
-      mainCategory = _json["mainCategory"];
-    }
-    if (_json.containsKey("maturityRating")) {
-      maturityRating = _json["maturityRating"];
-    }
-    if (_json.containsKey("pageCount")) {
-      pageCount = _json["pageCount"];
-    }
-    if (_json.containsKey("panelizationSummary")) {
-      panelizationSummary = new VolumeVolumeInfoPanelizationSummary.fromJson(
-          _json["panelizationSummary"]);
-    }
-    if (_json.containsKey("previewLink")) {
-      previewLink = _json["previewLink"];
-    }
-    if (_json.containsKey("printType")) {
-      printType = _json["printType"];
-    }
-    if (_json.containsKey("printedPageCount")) {
-      printedPageCount = _json["printedPageCount"];
-    }
-    if (_json.containsKey("publishedDate")) {
-      publishedDate = _json["publishedDate"];
-    }
-    if (_json.containsKey("publisher")) {
-      publisher = _json["publisher"];
-    }
-    if (_json.containsKey("ratingsCount")) {
-      ratingsCount = _json["ratingsCount"];
-    }
-    if (_json.containsKey("readingModes")) {
-      readingModes = _json["readingModes"];
-    }
-    if (_json.containsKey("samplePageCount")) {
-      samplePageCount = _json["samplePageCount"];
-    }
-    if (_json.containsKey("seriesInfo")) {
-      seriesInfo = new Volumeseriesinfo.fromJson(_json["seriesInfo"]);
-    }
-    if (_json.containsKey("subtitle")) {
-      subtitle = _json["subtitle"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
+  VolumeVolumeInfo.fromJson(core.Map json_)
+      : this(
+          allowAnonLogging: json_.containsKey('allowAnonLogging')
+              ? json_['allowAnonLogging'] as core.bool
+              : null,
+          authors: json_.containsKey('authors')
+              ? (json_['authors'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          averageRating: json_.containsKey('averageRating')
+              ? (json_['averageRating'] as core.num).toDouble()
+              : null,
+          canonicalVolumeLink: json_.containsKey('canonicalVolumeLink')
+              ? json_['canonicalVolumeLink'] as core.String
+              : null,
+          categories: json_.containsKey('categories')
+              ? (json_['categories'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          comicsContent: json_.containsKey('comicsContent')
+              ? json_['comicsContent'] as core.bool
+              : null,
+          contentVersion: json_.containsKey('contentVersion')
+              ? json_['contentVersion'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          dimensions: json_.containsKey('dimensions')
+              ? VolumeVolumeInfoDimensions.fromJson(
+                  json_['dimensions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          imageLinks: json_.containsKey('imageLinks')
+              ? VolumeVolumeInfoImageLinks.fromJson(
+                  json_['imageLinks'] as core.Map<core.String, core.dynamic>)
+              : null,
+          industryIdentifiers: json_.containsKey('industryIdentifiers')
+              ? (json_['industryIdentifiers'] as core.List)
+                  .map((value) => VolumeVolumeInfoIndustryIdentifiers.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          infoLink: json_.containsKey('infoLink')
+              ? json_['infoLink'] as core.String
+              : null,
+          language: json_.containsKey('language')
+              ? json_['language'] as core.String
+              : null,
+          mainCategory: json_.containsKey('mainCategory')
+              ? json_['mainCategory'] as core.String
+              : null,
+          maturityRating: json_.containsKey('maturityRating')
+              ? json_['maturityRating'] as core.String
+              : null,
+          pageCount: json_.containsKey('pageCount')
+              ? json_['pageCount'] as core.int
+              : null,
+          panelizationSummary: json_.containsKey('panelizationSummary')
+              ? VolumeVolumeInfoPanelizationSummary.fromJson(
+                  json_['panelizationSummary']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          previewLink: json_.containsKey('previewLink')
+              ? json_['previewLink'] as core.String
+              : null,
+          printType: json_.containsKey('printType')
+              ? json_['printType'] as core.String
+              : null,
+          printedPageCount: json_.containsKey('printedPageCount')
+              ? json_['printedPageCount'] as core.int
+              : null,
+          publishedDate: json_.containsKey('publishedDate')
+              ? json_['publishedDate'] as core.String
+              : null,
+          publisher: json_.containsKey('publisher')
+              ? json_['publisher'] as core.String
+              : null,
+          ratingsCount: json_.containsKey('ratingsCount')
+              ? json_['ratingsCount'] as core.int
+              : null,
+          readingModes: json_.containsKey('readingModes')
+              ? VolumeVolumeInfoReadingModes.fromJson(
+                  json_['readingModes'] as core.Map<core.String, core.dynamic>)
+              : null,
+          samplePageCount: json_.containsKey('samplePageCount')
+              ? json_['samplePageCount'] as core.int
+              : null,
+          seriesInfo: json_.containsKey('seriesInfo')
+              ? Volumeseriesinfo.fromJson(
+                  json_['seriesInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          subtitle: json_.containsKey('subtitle')
+              ? json_['subtitle'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (allowAnonLogging != null) {
-      _json["allowAnonLogging"] = allowAnonLogging;
-    }
-    if (authors != null) {
-      _json["authors"] = authors;
-    }
-    if (averageRating != null) {
-      _json["averageRating"] = averageRating;
-    }
-    if (canonicalVolumeLink != null) {
-      _json["canonicalVolumeLink"] = canonicalVolumeLink;
-    }
-    if (categories != null) {
-      _json["categories"] = categories;
-    }
-    if (contentVersion != null) {
-      _json["contentVersion"] = contentVersion;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (dimensions != null) {
-      _json["dimensions"] = (dimensions).toJson();
-    }
-    if (imageLinks != null) {
-      _json["imageLinks"] = (imageLinks).toJson();
-    }
-    if (industryIdentifiers != null) {
-      _json["industryIdentifiers"] =
-          industryIdentifiers.map((value) => (value).toJson()).toList();
-    }
-    if (infoLink != null) {
-      _json["infoLink"] = infoLink;
-    }
-    if (language != null) {
-      _json["language"] = language;
-    }
-    if (mainCategory != null) {
-      _json["mainCategory"] = mainCategory;
-    }
-    if (maturityRating != null) {
-      _json["maturityRating"] = maturityRating;
-    }
-    if (pageCount != null) {
-      _json["pageCount"] = pageCount;
-    }
-    if (panelizationSummary != null) {
-      _json["panelizationSummary"] = (panelizationSummary).toJson();
-    }
-    if (previewLink != null) {
-      _json["previewLink"] = previewLink;
-    }
-    if (printType != null) {
-      _json["printType"] = printType;
-    }
-    if (printedPageCount != null) {
-      _json["printedPageCount"] = printedPageCount;
-    }
-    if (publishedDate != null) {
-      _json["publishedDate"] = publishedDate;
-    }
-    if (publisher != null) {
-      _json["publisher"] = publisher;
-    }
-    if (ratingsCount != null) {
-      _json["ratingsCount"] = ratingsCount;
-    }
-    if (readingModes != null) {
-      _json["readingModes"] = readingModes;
-    }
-    if (samplePageCount != null) {
-      _json["samplePageCount"] = samplePageCount;
-    }
-    if (seriesInfo != null) {
-      _json["seriesInfo"] = (seriesInfo).toJson();
-    }
-    if (subtitle != null) {
-      _json["subtitle"] = subtitle;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (allowAnonLogging != null) 'allowAnonLogging': allowAnonLogging!,
+        if (authors != null) 'authors': authors!,
+        if (averageRating != null) 'averageRating': averageRating!,
+        if (canonicalVolumeLink != null)
+          'canonicalVolumeLink': canonicalVolumeLink!,
+        if (categories != null) 'categories': categories!,
+        if (comicsContent != null) 'comicsContent': comicsContent!,
+        if (contentVersion != null) 'contentVersion': contentVersion!,
+        if (description != null) 'description': description!,
+        if (dimensions != null) 'dimensions': dimensions!,
+        if (imageLinks != null) 'imageLinks': imageLinks!,
+        if (industryIdentifiers != null)
+          'industryIdentifiers': industryIdentifiers!,
+        if (infoLink != null) 'infoLink': infoLink!,
+        if (language != null) 'language': language!,
+        if (mainCategory != null) 'mainCategory': mainCategory!,
+        if (maturityRating != null) 'maturityRating': maturityRating!,
+        if (pageCount != null) 'pageCount': pageCount!,
+        if (panelizationSummary != null)
+          'panelizationSummary': panelizationSummary!,
+        if (previewLink != null) 'previewLink': previewLink!,
+        if (printType != null) 'printType': printType!,
+        if (printedPageCount != null) 'printedPageCount': printedPageCount!,
+        if (publishedDate != null) 'publishedDate': publishedDate!,
+        if (publisher != null) 'publisher': publisher!,
+        if (ratingsCount != null) 'ratingsCount': ratingsCount!,
+        if (readingModes != null) 'readingModes': readingModes!,
+        if (samplePageCount != null) 'samplePageCount': samplePageCount!,
+        if (seriesInfo != null) 'seriesInfo': seriesInfo!,
+        if (subtitle != null) 'subtitle': subtitle!,
+        if (title != null) 'title': title!,
+      };
 }
 
 class Volume {
   /// Any information about a volume related to reading or obtaining that volume
-  /// text. This information can depend on country (books may be public domain
-  /// in one country but not in another, e.g.).
-  VolumeAccessInfo accessInfo;
+  /// text.
+  ///
+  /// This information can depend on country (books may be public domain in one
+  /// country but not in another, e.g.).
+  VolumeAccessInfo? accessInfo;
 
-  /// Opaque identifier for a specific version of a volume resource. (In LITE
-  /// projection)
-  core.String etag;
+  /// Opaque identifier for a specific version of a volume resource.
+  ///
+  /// (In LITE projection)
+  core.String? etag;
 
-  /// Unique identifier for a volume. (In LITE projection.)
-  core.String id;
+  /// Unique identifier for a volume.
+  ///
+  /// (In LITE projection.)
+  core.String? id;
 
-  /// Resource type for a volume. (In LITE projection.)
-  core.String kind;
+  /// Resource type for a volume.
+  ///
+  /// (In LITE projection.)
+  core.String? kind;
 
   /// What layers exist in this volume and high level information about them.
-  VolumeLayerInfo layerInfo;
+  VolumeLayerInfo? layerInfo;
 
   /// Recommendation related information for this volume.
-  VolumeRecommendedInfo recommendedInfo;
+  VolumeRecommendedInfo? recommendedInfo;
 
   /// Any information about a volume related to the eBookstore and/or
-  /// purchaseability. This information can depend on the country where the
-  /// request originates from (i.e. books may not be for sale in certain
-  /// countries).
-  VolumeSaleInfo saleInfo;
+  /// purchaseability.
+  ///
+  /// This information can depend on the country where the request originates
+  /// from (i.e. books may not be for sale in certain countries).
+  VolumeSaleInfo? saleInfo;
 
   /// Search result information related to this volume.
-  VolumeSearchInfo searchInfo;
+  VolumeSearchInfo? searchInfo;
 
-  /// URL to this resource. (In LITE projection.)
-  core.String selfLink;
+  /// URL to this resource.
+  ///
+  /// (In LITE projection.)
+  core.String? selfLink;
 
-  /// User specific information related to this volume. (e.g. page this user
-  /// last read or whether they purchased this book)
-  VolumeUserInfo userInfo;
+  /// User specific information related to this volume.
+  ///
+  /// (e.g. page this user last read or whether they purchased this book)
+  VolumeUserInfo? userInfo;
 
   /// General volume information.
-  VolumeVolumeInfo volumeInfo;
+  VolumeVolumeInfo? volumeInfo;
 
-  Volume();
+  Volume({
+    this.accessInfo,
+    this.etag,
+    this.id,
+    this.kind,
+    this.layerInfo,
+    this.recommendedInfo,
+    this.saleInfo,
+    this.searchInfo,
+    this.selfLink,
+    this.userInfo,
+    this.volumeInfo,
+  });
 
-  Volume.fromJson(core.Map _json) {
-    if (_json.containsKey("accessInfo")) {
-      accessInfo = new VolumeAccessInfo.fromJson(_json["accessInfo"]);
-    }
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("layerInfo")) {
-      layerInfo = new VolumeLayerInfo.fromJson(_json["layerInfo"]);
-    }
-    if (_json.containsKey("recommendedInfo")) {
-      recommendedInfo =
-          new VolumeRecommendedInfo.fromJson(_json["recommendedInfo"]);
-    }
-    if (_json.containsKey("saleInfo")) {
-      saleInfo = new VolumeSaleInfo.fromJson(_json["saleInfo"]);
-    }
-    if (_json.containsKey("searchInfo")) {
-      searchInfo = new VolumeSearchInfo.fromJson(_json["searchInfo"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("userInfo")) {
-      userInfo = new VolumeUserInfo.fromJson(_json["userInfo"]);
-    }
-    if (_json.containsKey("volumeInfo")) {
-      volumeInfo = new VolumeVolumeInfo.fromJson(_json["volumeInfo"]);
-    }
-  }
+  Volume.fromJson(core.Map json_)
+      : this(
+          accessInfo: json_.containsKey('accessInfo')
+              ? VolumeAccessInfo.fromJson(
+                  json_['accessInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layerInfo: json_.containsKey('layerInfo')
+              ? VolumeLayerInfo.fromJson(
+                  json_['layerInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          recommendedInfo: json_.containsKey('recommendedInfo')
+              ? VolumeRecommendedInfo.fromJson(json_['recommendedInfo']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          saleInfo: json_.containsKey('saleInfo')
+              ? VolumeSaleInfo.fromJson(
+                  json_['saleInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          searchInfo: json_.containsKey('searchInfo')
+              ? VolumeSearchInfo.fromJson(
+                  json_['searchInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          userInfo: json_.containsKey('userInfo')
+              ? VolumeUserInfo.fromJson(
+                  json_['userInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          volumeInfo: json_.containsKey('volumeInfo')
+              ? VolumeVolumeInfo.fromJson(
+                  json_['volumeInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accessInfo != null) {
-      _json["accessInfo"] = (accessInfo).toJson();
-    }
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (layerInfo != null) {
-      _json["layerInfo"] = (layerInfo).toJson();
-    }
-    if (recommendedInfo != null) {
-      _json["recommendedInfo"] = (recommendedInfo).toJson();
-    }
-    if (saleInfo != null) {
-      _json["saleInfo"] = (saleInfo).toJson();
-    }
-    if (searchInfo != null) {
-      _json["searchInfo"] = (searchInfo).toJson();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (userInfo != null) {
-      _json["userInfo"] = (userInfo).toJson();
-    }
-    if (volumeInfo != null) {
-      _json["volumeInfo"] = (volumeInfo).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accessInfo != null) 'accessInfo': accessInfo!,
+        if (etag != null) 'etag': etag!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (layerInfo != null) 'layerInfo': layerInfo!,
+        if (recommendedInfo != null) 'recommendedInfo': recommendedInfo!,
+        if (saleInfo != null) 'saleInfo': saleInfo!,
+        if (searchInfo != null) 'searchInfo': searchInfo!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (userInfo != null) 'userInfo': userInfo!,
+        if (volumeInfo != null) 'volumeInfo': volumeInfo!,
+      };
 }
 
 class Volume2 {
   /// A list of volumes.
-  core.List<Volume> items;
+  core.List<Volume>? items;
 
   /// Resource type.
-  core.String kind;
-  core.String nextPageToken;
+  core.String? kind;
+  core.String? nextPageToken;
 
-  Volume2();
+  Volume2({
+    this.items,
+    this.kind,
+    this.nextPageToken,
+  });
 
-  Volume2.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Volume>((value) => new Volume.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  Volume2.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Volume.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 /// The content ranges to identify the selected text.
 class VolumeannotationContentRanges {
   /// Range in CFI format for this annotation for version above.
-  BooksAnnotationsRange cfiRange;
+  BooksAnnotationsRange? cfiRange;
 
   /// Content version applicable to ranges below.
-  core.String contentVersion;
+  core.String? contentVersion;
 
   /// Range in GB image format for this annotation for version above.
-  BooksAnnotationsRange gbImageRange;
+  BooksAnnotationsRange? gbImageRange;
 
   /// Range in GB text format for this annotation for version above.
-  BooksAnnotationsRange gbTextRange;
+  BooksAnnotationsRange? gbTextRange;
 
-  VolumeannotationContentRanges();
+  VolumeannotationContentRanges({
+    this.cfiRange,
+    this.contentVersion,
+    this.gbImageRange,
+    this.gbTextRange,
+  });
 
-  VolumeannotationContentRanges.fromJson(core.Map _json) {
-    if (_json.containsKey("cfiRange")) {
-      cfiRange = new BooksAnnotationsRange.fromJson(_json["cfiRange"]);
-    }
-    if (_json.containsKey("contentVersion")) {
-      contentVersion = _json["contentVersion"];
-    }
-    if (_json.containsKey("gbImageRange")) {
-      gbImageRange = new BooksAnnotationsRange.fromJson(_json["gbImageRange"]);
-    }
-    if (_json.containsKey("gbTextRange")) {
-      gbTextRange = new BooksAnnotationsRange.fromJson(_json["gbTextRange"]);
-    }
-  }
+  VolumeannotationContentRanges.fromJson(core.Map json_)
+      : this(
+          cfiRange: json_.containsKey('cfiRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['cfiRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          contentVersion: json_.containsKey('contentVersion')
+              ? json_['contentVersion'] as core.String
+              : null,
+          gbImageRange: json_.containsKey('gbImageRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['gbImageRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          gbTextRange: json_.containsKey('gbTextRange')
+              ? BooksAnnotationsRange.fromJson(
+                  json_['gbTextRange'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cfiRange != null) {
-      _json["cfiRange"] = (cfiRange).toJson();
-    }
-    if (contentVersion != null) {
-      _json["contentVersion"] = contentVersion;
-    }
-    if (gbImageRange != null) {
-      _json["gbImageRange"] = (gbImageRange).toJson();
-    }
-    if (gbTextRange != null) {
-      _json["gbTextRange"] = (gbTextRange).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cfiRange != null) 'cfiRange': cfiRange!,
+        if (contentVersion != null) 'contentVersion': contentVersion!,
+        if (gbImageRange != null) 'gbImageRange': gbImageRange!,
+        if (gbTextRange != null) 'gbTextRange': gbTextRange!,
+      };
 }
 
 class Volumeannotation {
   /// The annotation data id for this volume annotation.
-  core.String annotationDataId;
+  core.String? annotationDataId;
 
   /// Link to get data for this annotation.
-  core.String annotationDataLink;
+  core.String? annotationDataLink;
 
   /// The type of annotation this is.
-  core.String annotationType;
+  core.String? annotationType;
 
   /// The content ranges to identify the selected text.
-  VolumeannotationContentRanges contentRanges;
+  VolumeannotationContentRanges? contentRanges;
 
   /// Data for this annotation.
-  core.String data;
+  core.String? data;
 
   /// Indicates that this annotation is deleted.
-  core.bool deleted;
+  core.bool? deleted;
 
   /// Unique id of this volume annotation.
-  core.String id;
+  core.String? id;
 
   /// Resource Type
-  core.String kind;
+  core.String? kind;
 
   /// The Layer this annotation is for.
-  core.String layerId;
+  core.String? layerId;
 
   /// Pages the annotation spans.
-  core.List<core.String> pageIds;
+  core.List<core.String>? pageIds;
 
   /// Excerpt from the volume.
-  core.String selectedText;
+  core.String? selectedText;
 
   /// URL to this resource.
-  core.String selfLink;
+  core.String? selfLink;
 
-  /// Timestamp for the last time this anntoation was updated. (RFC 3339 UTC
-  /// date-time format).
-  core.DateTime updated;
+  /// Timestamp for the last time this anntoation was updated.
+  ///
+  /// (RFC 3339 UTC date-time format).
+  core.String? updated;
 
   /// The Volume this annotation is for.
-  core.String volumeId;
+  core.String? volumeId;
 
-  Volumeannotation();
+  Volumeannotation({
+    this.annotationDataId,
+    this.annotationDataLink,
+    this.annotationType,
+    this.contentRanges,
+    this.data,
+    this.deleted,
+    this.id,
+    this.kind,
+    this.layerId,
+    this.pageIds,
+    this.selectedText,
+    this.selfLink,
+    this.updated,
+    this.volumeId,
+  });
 
-  Volumeannotation.fromJson(core.Map _json) {
-    if (_json.containsKey("annotationDataId")) {
-      annotationDataId = _json["annotationDataId"];
-    }
-    if (_json.containsKey("annotationDataLink")) {
-      annotationDataLink = _json["annotationDataLink"];
-    }
-    if (_json.containsKey("annotationType")) {
-      annotationType = _json["annotationType"];
-    }
-    if (_json.containsKey("contentRanges")) {
-      contentRanges =
-          new VolumeannotationContentRanges.fromJson(_json["contentRanges"]);
-    }
-    if (_json.containsKey("data")) {
-      data = _json["data"];
-    }
-    if (_json.containsKey("deleted")) {
-      deleted = _json["deleted"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("layerId")) {
-      layerId = _json["layerId"];
-    }
-    if (_json.containsKey("pageIds")) {
-      pageIds = (_json["pageIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("selectedText")) {
-      selectedText = _json["selectedText"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("volumeId")) {
-      volumeId = _json["volumeId"];
-    }
-  }
+  Volumeannotation.fromJson(core.Map json_)
+      : this(
+          annotationDataId: json_.containsKey('annotationDataId')
+              ? json_['annotationDataId'] as core.String
+              : null,
+          annotationDataLink: json_.containsKey('annotationDataLink')
+              ? json_['annotationDataLink'] as core.String
+              : null,
+          annotationType: json_.containsKey('annotationType')
+              ? json_['annotationType'] as core.String
+              : null,
+          contentRanges: json_.containsKey('contentRanges')
+              ? VolumeannotationContentRanges.fromJson(
+                  json_['contentRanges'] as core.Map<core.String, core.dynamic>)
+              : null,
+          data: json_.containsKey('data') ? json_['data'] as core.String : null,
+          deleted: json_.containsKey('deleted')
+              ? json_['deleted'] as core.bool
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          layerId: json_.containsKey('layerId')
+              ? json_['layerId'] as core.String
+              : null,
+          pageIds: json_.containsKey('pageIds')
+              ? (json_['pageIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          selectedText: json_.containsKey('selectedText')
+              ? json_['selectedText'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          volumeId: json_.containsKey('volumeId')
+              ? json_['volumeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationDataId != null) {
-      _json["annotationDataId"] = annotationDataId;
-    }
-    if (annotationDataLink != null) {
-      _json["annotationDataLink"] = annotationDataLink;
-    }
-    if (annotationType != null) {
-      _json["annotationType"] = annotationType;
-    }
-    if (contentRanges != null) {
-      _json["contentRanges"] = (contentRanges).toJson();
-    }
-    if (data != null) {
-      _json["data"] = data;
-    }
-    if (deleted != null) {
-      _json["deleted"] = deleted;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (layerId != null) {
-      _json["layerId"] = layerId;
-    }
-    if (pageIds != null) {
-      _json["pageIds"] = pageIds;
-    }
-    if (selectedText != null) {
-      _json["selectedText"] = selectedText;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (volumeId != null) {
-      _json["volumeId"] = volumeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (annotationDataId != null) 'annotationDataId': annotationDataId!,
+        if (annotationDataLink != null)
+          'annotationDataLink': annotationDataLink!,
+        if (annotationType != null) 'annotationType': annotationType!,
+        if (contentRanges != null) 'contentRanges': contentRanges!,
+        if (data != null) 'data': data!,
+        if (deleted != null) 'deleted': deleted!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (layerId != null) 'layerId': layerId!,
+        if (pageIds != null) 'pageIds': pageIds!,
+        if (selectedText != null) 'selectedText': selectedText!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (updated != null) 'updated': updated!,
+        if (volumeId != null) 'volumeId': volumeId!,
+      };
 }
 
 class Volumeannotations {
   /// A list of volume annotations.
-  core.List<Volumeannotation> items;
+  core.List<Volumeannotation>? items;
 
   /// Resource type
-  core.String kind;
+  core.String? kind;
 
-  /// Token to pass in for pagination for the next page. This will not be
-  /// present if this request does not have more results.
-  core.String nextPageToken;
+  /// Token to pass in for pagination for the next page.
+  ///
+  /// This will not be present if this request does not have more results.
+  core.String? nextPageToken;
 
   /// The total number of volume annotations found.
-  core.int totalItems;
+  core.int? totalItems;
 
   /// The version string for all of the volume annotations in this layer (not
-  /// just the ones in this response). Note: the version string doesn't apply to
-  /// the annotation data, just the information in this response (e.g. the
-  /// location of annotations in the book).
-  core.String version;
+  /// just the ones in this response).
+  ///
+  /// Note: the version string doesn't apply to the annotation data, just the
+  /// information in this response (e.g. the location of annotations in the
+  /// book).
+  core.String? version;
 
-  Volumeannotations();
+  Volumeannotations({
+    this.items,
+    this.kind,
+    this.nextPageToken,
+    this.totalItems,
+    this.version,
+  });
 
-  Volumeannotations.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Volumeannotation>(
-              (value) => new Volumeannotation.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-    if (_json.containsKey("version")) {
-      version = _json["version"];
-    }
-  }
+  Volumeannotations.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Volumeannotation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    if (version != null) {
-      _json["version"] = version;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (totalItems != null) 'totalItems': totalItems!,
+        if (version != null) 'version': version!,
+      };
 }
 
 class Volumes {
   /// A list of volumes.
-  core.List<Volume> items;
+  core.List<Volume>? items;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
-  /// Total number of volumes found. This might be greater than the number of
-  /// volumes returned in this response if results have been paginated.
-  core.int totalItems;
+  /// Total number of volumes found.
+  ///
+  /// This might be greater than the number of volumes returned in this response
+  /// if results have been paginated.
+  core.int? totalItems;
 
-  Volumes();
+  Volumes({
+    this.items,
+    this.kind,
+    this.totalItems,
+  });
 
-  Volumes.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Volume>((value) => new Volume.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  Volumes.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Volume.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 class VolumeseriesinfoVolumeSeriesIssue {
-  core.String issueDisplayNumber;
-  core.int issueOrderNumber;
+  core.String? issueDisplayNumber;
+  core.int? issueOrderNumber;
 
-  VolumeseriesinfoVolumeSeriesIssue();
+  VolumeseriesinfoVolumeSeriesIssue({
+    this.issueDisplayNumber,
+    this.issueOrderNumber,
+  });
 
-  VolumeseriesinfoVolumeSeriesIssue.fromJson(core.Map _json) {
-    if (_json.containsKey("issueDisplayNumber")) {
-      issueDisplayNumber = _json["issueDisplayNumber"];
-    }
-    if (_json.containsKey("issueOrderNumber")) {
-      issueOrderNumber = _json["issueOrderNumber"];
-    }
-  }
+  VolumeseriesinfoVolumeSeriesIssue.fromJson(core.Map json_)
+      : this(
+          issueDisplayNumber: json_.containsKey('issueDisplayNumber')
+              ? json_['issueDisplayNumber'] as core.String
+              : null,
+          issueOrderNumber: json_.containsKey('issueOrderNumber')
+              ? json_['issueOrderNumber'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (issueDisplayNumber != null) {
-      _json["issueDisplayNumber"] = issueDisplayNumber;
-    }
-    if (issueOrderNumber != null) {
-      _json["issueOrderNumber"] = issueOrderNumber;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (issueDisplayNumber != null)
+          'issueDisplayNumber': issueDisplayNumber!,
+        if (issueOrderNumber != null) 'issueOrderNumber': issueOrderNumber!,
+      };
 }
 
 class VolumeseriesinfoVolumeSeries {
-  /// List of issues. Applicable only for Collection Edition and Omnibus.
-  core.List<VolumeseriesinfoVolumeSeriesIssue> issue;
+  /// List of issues.
+  ///
+  /// Applicable only for Collection Edition and Omnibus.
+  core.List<VolumeseriesinfoVolumeSeriesIssue>? issue;
 
   /// The book order number in the series.
-  core.int orderNumber;
+  core.int? orderNumber;
 
-  /// The book type in the context of series. Examples - Single Issue,
-  /// Collection Edition, etc.
-  core.String seriesBookType;
+  /// The book type in the context of series.
+  ///
+  /// Examples - Single Issue, Collection Edition, etc.
+  core.String? seriesBookType;
 
   /// The series id.
-  core.String seriesId;
+  core.String? seriesId;
 
-  VolumeseriesinfoVolumeSeries();
+  VolumeseriesinfoVolumeSeries({
+    this.issue,
+    this.orderNumber,
+    this.seriesBookType,
+    this.seriesId,
+  });
 
-  VolumeseriesinfoVolumeSeries.fromJson(core.Map _json) {
-    if (_json.containsKey("issue")) {
-      issue = (_json["issue"] as core.List)
-          .map<VolumeseriesinfoVolumeSeriesIssue>(
-              (value) => new VolumeseriesinfoVolumeSeriesIssue.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("orderNumber")) {
-      orderNumber = _json["orderNumber"];
-    }
-    if (_json.containsKey("seriesBookType")) {
-      seriesBookType = _json["seriesBookType"];
-    }
-    if (_json.containsKey("seriesId")) {
-      seriesId = _json["seriesId"];
-    }
-  }
+  VolumeseriesinfoVolumeSeries.fromJson(core.Map json_)
+      : this(
+          issue: json_.containsKey('issue')
+              ? (json_['issue'] as core.List)
+                  .map((value) => VolumeseriesinfoVolumeSeriesIssue.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          orderNumber: json_.containsKey('orderNumber')
+              ? json_['orderNumber'] as core.int
+              : null,
+          seriesBookType: json_.containsKey('seriesBookType')
+              ? json_['seriesBookType'] as core.String
+              : null,
+          seriesId: json_.containsKey('seriesId')
+              ? json_['seriesId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (issue != null) {
-      _json["issue"] = issue.map((value) => (value).toJson()).toList();
-    }
-    if (orderNumber != null) {
-      _json["orderNumber"] = orderNumber;
-    }
-    if (seriesBookType != null) {
-      _json["seriesBookType"] = seriesBookType;
-    }
-    if (seriesId != null) {
-      _json["seriesId"] = seriesId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (issue != null) 'issue': issue!,
+        if (orderNumber != null) 'orderNumber': orderNumber!,
+        if (seriesBookType != null) 'seriesBookType': seriesBookType!,
+        if (seriesId != null) 'seriesId': seriesId!,
+      };
 }
 
 class Volumeseriesinfo {
-  /// The display number string. This should be used only for display purposes
-  /// and the actual sequence should be inferred from the below orderNumber.
-  core.String bookDisplayNumber;
+  /// The display number string.
+  ///
+  /// This should be used only for display purposes and the actual sequence
+  /// should be inferred from the below orderNumber.
+  core.String? bookDisplayNumber;
 
   /// Resource type.
-  core.String kind;
+  core.String? kind;
 
   /// Short book title in the context of the series.
-  core.String shortSeriesBookTitle;
-  core.List<VolumeseriesinfoVolumeSeries> volumeSeries;
+  core.String? shortSeriesBookTitle;
+  core.List<VolumeseriesinfoVolumeSeries>? volumeSeries;
 
-  Volumeseriesinfo();
+  Volumeseriesinfo({
+    this.bookDisplayNumber,
+    this.kind,
+    this.shortSeriesBookTitle,
+    this.volumeSeries,
+  });
 
-  Volumeseriesinfo.fromJson(core.Map _json) {
-    if (_json.containsKey("bookDisplayNumber")) {
-      bookDisplayNumber = _json["bookDisplayNumber"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("shortSeriesBookTitle")) {
-      shortSeriesBookTitle = _json["shortSeriesBookTitle"];
-    }
-    if (_json.containsKey("volumeSeries")) {
-      volumeSeries = (_json["volumeSeries"] as core.List)
-          .map<VolumeseriesinfoVolumeSeries>(
-              (value) => new VolumeseriesinfoVolumeSeries.fromJson(value))
-          .toList();
-    }
-  }
+  Volumeseriesinfo.fromJson(core.Map json_)
+      : this(
+          bookDisplayNumber: json_.containsKey('bookDisplayNumber')
+              ? json_['bookDisplayNumber'] as core.String
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          shortSeriesBookTitle: json_.containsKey('shortSeriesBookTitle')
+              ? json_['shortSeriesBookTitle'] as core.String
+              : null,
+          volumeSeries: json_.containsKey('volumeSeries')
+              ? (json_['volumeSeries'] as core.List)
+                  .map((value) => VolumeseriesinfoVolumeSeries.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bookDisplayNumber != null) {
-      _json["bookDisplayNumber"] = bookDisplayNumber;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (shortSeriesBookTitle != null) {
-      _json["shortSeriesBookTitle"] = shortSeriesBookTitle;
-    }
-    if (volumeSeries != null) {
-      _json["volumeSeries"] =
-          volumeSeries.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bookDisplayNumber != null) 'bookDisplayNumber': bookDisplayNumber!,
+        if (kind != null) 'kind': kind!,
+        if (shortSeriesBookTitle != null)
+          'shortSeriesBookTitle': shortSeriesBookTitle!,
+        if (volumeSeries != null) 'volumeSeries': volumeSeries!,
+      };
 }

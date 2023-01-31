@@ -1,15 +1,68 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.androidpublisher.v3;
+/// Google Play Android Developer API - v3
+///
+/// Lets Android application developers access their Google Play accounts.
+///
+/// For more information, see <https://developers.google.com/android-publisher>
+///
+/// Create an instance of [AndroidPublisherApi] to access these resources:
+///
+/// - [ApplicationsResource]
+///   - [ApplicationsDeviceTierConfigsResource]
+/// - [EditsResource]
+///   - [EditsApksResource]
+///   - [EditsBundlesResource]
+///   - [EditsCountryavailabilityResource]
+///   - [EditsDeobfuscationfilesResource]
+///   - [EditsDetailsResource]
+///   - [EditsExpansionfilesResource]
+///   - [EditsImagesResource]
+///   - [EditsListingsResource]
+///   - [EditsTestersResource]
+///   - [EditsTracksResource]
+/// - [GeneratedapksResource]
+/// - [GrantsResource]
+/// - [InappproductsResource]
+/// - [InternalappsharingartifactsResource]
+/// - [MonetizationResource]
+///   - [MonetizationSubscriptionsResource]
+///     - [MonetizationSubscriptionsBasePlansResource]
+///       - [MonetizationSubscriptionsBasePlansOffersResource]
+/// - [OrdersResource]
+/// - [PurchasesResource]
+///   - [PurchasesProductsResource]
+///   - [PurchasesSubscriptionsResource]
+///   - [PurchasesSubscriptionsv2Resource]
+///   - [PurchasesVoidedpurchasesResource]
+/// - [ReviewsResource]
+/// - [SystemapksResource]
+///   - [SystemapksVariantsResource]
+/// - [UsersResource]
+library androidpublisher.v3;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
+
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
 
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show
@@ -22,59 +75,222 @@ export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
         PartialDownloadOptions,
         ByteRange;
 
-const core.String USER_AGENT = 'dart-api-client androidpublisher/v3';
-
 /// Lets Android application developers access their Google Play accounts.
-class AndroidpublisherApi {
+class AndroidPublisherApi {
   /// View and manage your Google Play Developer account
-  static const AndroidpublisherScope =
-      "https://www.googleapis.com/auth/androidpublisher";
+  static const androidpublisherScope =
+      'https://www.googleapis.com/auth/androidpublisher';
 
   final commons.ApiRequester _requester;
 
-  EditsResourceApi get edits => new EditsResourceApi(_requester);
-  InappproductsResourceApi get inappproducts =>
-      new InappproductsResourceApi(_requester);
-  OrdersResourceApi get orders => new OrdersResourceApi(_requester);
-  PurchasesResourceApi get purchases => new PurchasesResourceApi(_requester);
-  ReviewsResourceApi get reviews => new ReviewsResourceApi(_requester);
+  ApplicationsResource get applications => ApplicationsResource(_requester);
+  EditsResource get edits => EditsResource(_requester);
+  GeneratedapksResource get generatedapks => GeneratedapksResource(_requester);
+  GrantsResource get grants => GrantsResource(_requester);
+  InappproductsResource get inappproducts => InappproductsResource(_requester);
+  InternalappsharingartifactsResource get internalappsharingartifacts =>
+      InternalappsharingartifactsResource(_requester);
+  MonetizationResource get monetization => MonetizationResource(_requester);
+  OrdersResource get orders => OrdersResource(_requester);
+  PurchasesResource get purchases => PurchasesResource(_requester);
+  ReviewsResource get reviews => ReviewsResource(_requester);
+  SystemapksResource get systemapks => SystemapksResource(_requester);
+  UsersResource get users => UsersResource(_requester);
 
-  AndroidpublisherApi(http.Client client,
-      {core.String rootUrl: "https://www.googleapis.com/",
-      core.String servicePath: "androidpublisher/v3/applications/"})
+  AndroidPublisherApi(http.Client client,
+      {core.String rootUrl = 'https://androidpublisher.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class EditsResourceApi {
+class ApplicationsResource {
   final commons.ApiRequester _requester;
 
-  EditsApksResourceApi get apks => new EditsApksResourceApi(_requester);
-  EditsBundlesResourceApi get bundles =>
-      new EditsBundlesResourceApi(_requester);
-  EditsDeobfuscationfilesResourceApi get deobfuscationfiles =>
-      new EditsDeobfuscationfilesResourceApi(_requester);
-  EditsDetailsResourceApi get details =>
-      new EditsDetailsResourceApi(_requester);
-  EditsExpansionfilesResourceApi get expansionfiles =>
-      new EditsExpansionfilesResourceApi(_requester);
-  EditsImagesResourceApi get images => new EditsImagesResourceApi(_requester);
-  EditsListingsResourceApi get listings =>
-      new EditsListingsResourceApi(_requester);
-  EditsTestersResourceApi get testers =>
-      new EditsTestersResourceApi(_requester);
-  EditsTracksResourceApi get tracks => new EditsTracksResourceApi(_requester);
+  ApplicationsDeviceTierConfigsResource get deviceTierConfigs =>
+      ApplicationsDeviceTierConfigsResource(_requester);
 
-  EditsResourceApi(commons.ApiRequester client) : _requester = client;
+  ApplicationsResource(commons.ApiRequester client) : _requester = client;
+}
 
-  /// Commits/applies the changes made in this edit back to the app.
+class ApplicationsDeviceTierConfigsResource {
+  final commons.ApiRequester _requester;
+
+  ApplicationsDeviceTierConfigsResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Creates a new device tier config for an app.
+  ///
+  /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [allowUnknownDevices] - Whether the service should accept device IDs that
+  /// are unknown to Play's device catalog.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [DeviceTierConfig].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<DeviceTierConfig> create(
+    DeviceTierConfig request,
+    core.String packageName, {
+    core.bool? allowUnknownDevices,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (allowUnknownDevices != null)
+        'allowUnknownDevices': ['${allowUnknownDevices}'],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/deviceTierConfigs';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return DeviceTierConfig.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Returns a particular device tier config.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [deviceTierConfigId] - Required. Id of an existing device tier config.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [DeviceTierConfig].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<DeviceTierConfig> get(
+    core.String packageName,
+    core.String deviceTierConfigId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/deviceTierConfigs/' +
+        commons.escapeVariable('$deviceTierConfigId');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return DeviceTierConfig.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Returns created device tier configs, ordered by descending creation time.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [pageSize] - The maximum number of device tier configs to return. The
+  /// service may return fewer than this value. If unspecified, at most 10
+  /// device tier configs will be returned. The maximum value for this field is
+  /// 100; values above 100 will be coerced to 100. Device tier configs will be
+  /// ordered by descending creation time.
+  ///
+  /// [pageToken] - A page token, received from a previous
+  /// `ListDeviceTierConfigs` call. Provide this to retrieve the subsequent
+  /// page.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListDeviceTierConfigsResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListDeviceTierConfigsResponse> list(
+    core.String packageName, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/deviceTierConfigs';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListDeviceTierConfigsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class EditsResource {
+  final commons.ApiRequester _requester;
+
+  EditsApksResource get apks => EditsApksResource(_requester);
+  EditsBundlesResource get bundles => EditsBundlesResource(_requester);
+  EditsCountryavailabilityResource get countryavailability =>
+      EditsCountryavailabilityResource(_requester);
+  EditsDeobfuscationfilesResource get deobfuscationfiles =>
+      EditsDeobfuscationfilesResource(_requester);
+  EditsDetailsResource get details => EditsDetailsResource(_requester);
+  EditsExpansionfilesResource get expansionfiles =>
+      EditsExpansionfilesResource(_requester);
+  EditsImagesResource get images => EditsImagesResource(_requester);
+  EditsListingsResource get listings => EditsListingsResource(_requester);
+  EditsTestersResource get testers => EditsTestersResource(_requester);
+  EditsTracksResource get tracks => EditsTracksResource(_requester);
+
+  EditsResource(commons.ApiRequester client) : _requester = client;
+
+  /// Commits an app edit.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [editId] - Identifier of the edit.
+  ///
+  /// [changesNotSentForReview] - Indicates that the changes in this edit will
+  /// not be reviewed until they are explicitly sent for review from the Google
+  /// Play Console UI. These changes will be added to any other changes that are
+  /// not yet sent for review.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -86,49 +302,39 @@ class EditsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<AppEdit> commit(core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<AppEdit> commit(
+    core.String packageName,
+    core.String editId, {
+    core.bool? changesNotSentForReview,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (changesNotSentForReview != null)
+        'changesNotSentForReview': ['${changesNotSentForReview}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         ':commit';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppEdit.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return AppEdit.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Deletes an edit for an app. Creating a new edit will automatically delete
-  /// any of your previous edits so this method need only be called if you want
-  /// to preemptively abandon an edit.
+  /// Deletes an app edit.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -138,49 +344,35 @@ class EditsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId');
+        commons.escapeVariable('$editId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Returns information about the edit specified. Calls will fail if the edit
-  /// is no long active (e.g. has been deleted, superseded or expired).
+  /// Gets an app edit.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -192,46 +384,35 @@ class EditsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<AppEdit> get(core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<AppEdit> get(
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId');
+        commons.escapeVariable('$editId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppEdit.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return AppEdit.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Creates a new edit for an app, populated with the app's current state.
+  /// Creates a new edit for an app.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -243,45 +424,36 @@ class EditsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<AppEdit> insert(AppEdit request, core.String packageName,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<AppEdit> insert(
+    AppEdit request,
+    core.String packageName, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/edits';
 
-    _url = commons.Escaper.ecapeVariable('$packageName') + '/edits';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppEdit.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return AppEdit.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Checks that the edit can be successfully committed. The edit's changes are
-  /// not applied to the live app.
+  /// Validates an app edit.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -293,58 +465,48 @@ class EditsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<AppEdit> validate(core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<AppEdit> validate(
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         ':validate';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppEdit.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return AppEdit.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsApksResourceApi {
+class EditsApksResource {
   final commons.ApiRequester _requester;
 
-  EditsApksResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsApksResource(commons.ApiRequester client) : _requester = client;
 
   /// Creates a new APK without uploading the APK itself to Google Play, instead
-  /// hosting the APK at a specified URL. This function is only available to
-  /// enterprises using Google Play for Work whose application is configured to
-  /// restrict distribution to the enterprise domain.
+  /// hosting the APK at a specified URL.
+  ///
+  /// This function is only available to organizations using Managed Play whose
+  /// application is configured to restrict distribution to the organizations.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -357,51 +519,39 @@ class EditsApksResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ApksAddExternallyHostedResponse> addexternallyhosted(
-      ApksAddExternallyHostedRequest request,
-      core.String packageName,
-      core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    ApksAddExternallyHostedRequest request,
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/apks/externallyHosted';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new ApksAddExternallyHostedResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return ApksAddExternallyHostedResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
+  /// Lists all current APKs of the app and edit.
+  ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -414,45 +564,36 @@ class EditsApksResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ApksListResponse> list(
-      core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/apks';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ApksListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ApksListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
+  /// Uploads an APK and adds to the current edit.
+  ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -470,70 +611,61 @@ class EditsApksResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Apk> upload(core.String packageName, core.String editId,
-      {core.String $fields,
-      commons.UploadOptions uploadOptions: commons.UploadOptions.Default,
-      commons.Media uploadMedia}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Apk> upload(
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _uploadMedia = uploadMedia;
-    _uploadOptions = uploadOptions;
-
-    if (_uploadMedia == null) {
-      _url = commons.Escaper.ecapeVariable('$packageName') +
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks';
-    } else if (_uploadOptions is commons.ResumableUploadOptions) {
-      _url = '/resumable/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ = '/resumable/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks';
     } else {
-      _url = '/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+      url_ = '/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks';
     }
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Apk.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return Apk.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsBundlesResourceApi {
+class EditsBundlesResource {
   final commons.ApiRequester _requester;
 
-  EditsBundlesResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsBundlesResource(commons.ApiRequester client) : _requester = client;
 
+  /// Lists all current Android App Bundles of the app and edit.
+  ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -546,51 +678,50 @@ class EditsBundlesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<BundlesListResponse> list(
-      core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/bundles';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new BundlesListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return BundlesListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Uploads a new Android App Bundle to this edit. If you are using the Google
-  /// API client libraries, please increase the timeout of the http request
-  /// before calling this endpoint (a timeout of 2 minutes is recommended). See:
-  /// https://developers.google.com/api-client-library/java/google-api-java-client/errors
+  /// Uploads a new Android App Bundle to this edit.
+  ///
+  /// If you are using the Google API client libraries, please increase the
+  /// timeout of the http request before calling this endpoint (a timeout of 2
+  /// minutes is recommended). See
+  /// [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors)
   /// for an example in java.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
+  ///
+  /// [ackBundleInstallationWarning] - Must be set to true if the app bundle
+  /// installation may trigger a warning on user devices (for example, if
+  /// installation size may be over a threshold, typically 100 MB).
+  ///
+  /// [deviceTierConfigId] - Device tier config (DTC) to be used for generating
+  /// deliverables (APKs). Contains id of the DTC or "LATEST" for last uploaded
+  /// DTC.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -608,81 +739,131 @@ class EditsBundlesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Bundle> upload(core.String packageName, core.String editId,
-      {core.String $fields,
-      commons.UploadOptions uploadOptions: commons.UploadOptions.Default,
-      commons.Media uploadMedia}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Bundle> upload(
+    core.String packageName,
+    core.String editId, {
+    core.bool? ackBundleInstallationWarning,
+    core.String? deviceTierConfigId,
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (ackBundleInstallationWarning != null)
+        'ackBundleInstallationWarning': ['${ackBundleInstallationWarning}'],
+      if (deviceTierConfigId != null)
+        'deviceTierConfigId': [deviceTierConfigId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _uploadMedia = uploadMedia;
-    _uploadOptions = uploadOptions;
-
-    if (_uploadMedia == null) {
-      _url = commons.Escaper.ecapeVariable('$packageName') +
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/bundles';
-    } else if (_uploadOptions is commons.ResumableUploadOptions) {
-      _url = '/resumable/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ = '/resumable/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/bundles';
     } else {
-      _url = '/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+      url_ = '/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/bundles';
     }
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Bundle.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return Bundle.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsDeobfuscationfilesResourceApi {
+class EditsCountryavailabilityResource {
   final commons.ApiRequester _requester;
 
-  EditsDeobfuscationfilesResourceApi(commons.ApiRequester client)
+  EditsCountryavailabilityResource(commons.ApiRequester client)
       : _requester = client;
 
-  /// Uploads the deobfuscation file of the specified APK. If a deobfuscation
-  /// file already exists, it will be replaced.
+  /// Gets country availability.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier of the Android app for which the
-  /// deobfuscatiuon files are being uploaded; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
+  ///
+  /// [editId] - Identifier of the edit.
+  ///
+  /// [track] - The track to read from.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [TrackCountryAvailability].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<TrackCountryAvailability> get(
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/edits/' +
+        commons.escapeVariable('$editId') +
+        '/countryAvailability/' +
+        commons.escapeVariable('$track');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return TrackCountryAvailability.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class EditsDeobfuscationfilesResource {
+  final commons.ApiRequester _requester;
+
+  EditsDeobfuscationfilesResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Uploads a new deobfuscation file and attaches to the specified APK.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Unique identifier for the Android app.
   ///
   /// [editId] - Unique identifier for this edit.
   ///
-  /// [apkVersionCode] - The version code of the APK whose deobfuscation file is
+  /// [apkVersionCode] - The version code of the APK whose Deobfuscation File is
   /// being uploaded.
   ///
-  /// [deobfuscationFileType] - null
+  /// [deobfuscationFileType] - The type of the deobfuscation file.
   /// Possible string values are:
-  /// - "proguard"
+  /// - "deobfuscationFileTypeUnspecified" : Unspecified deobfuscation file
+  /// type.
+  /// - "proguard" : Proguard deobfuscation file type.
+  /// - "nativeCode" : Native debugging symbols file type.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -701,93 +882,72 @@ class EditsDeobfuscationfilesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<DeobfuscationFilesUploadResponse> upload(
-      core.String packageName,
-      core.String editId,
-      core.int apkVersionCode,
-      core.String deobfuscationFileType,
-      {core.String $fields,
-      commons.UploadOptions uploadOptions: commons.UploadOptions.Default,
-      commons.Media uploadMedia}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId,
+    core.int apkVersionCode,
+    core.String deobfuscationFileType, {
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (apkVersionCode == null) {
-      throw new core.ArgumentError("Parameter apkVersionCode is required.");
-    }
-    if (deobfuscationFileType == null) {
-      throw new core.ArgumentError(
-          "Parameter deobfuscationFileType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _uploadMedia = uploadMedia;
-    _uploadOptions = uploadOptions;
-
-    if (_uploadMedia == null) {
-      _url = commons.Escaper.ecapeVariable('$packageName') +
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks/' +
-          commons.Escaper.ecapeVariable('$apkVersionCode') +
+          commons.escapeVariable('$apkVersionCode') +
           '/deobfuscationFiles/' +
-          commons.Escaper.ecapeVariable('$deobfuscationFileType');
-    } else if (_uploadOptions is commons.ResumableUploadOptions) {
-      _url = '/resumable/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+          commons.escapeVariable('$deobfuscationFileType');
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ = '/resumable/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks/' +
-          commons.Escaper.ecapeVariable('$apkVersionCode') +
+          commons.escapeVariable('$apkVersionCode') +
           '/deobfuscationFiles/' +
-          commons.Escaper.ecapeVariable('$deobfuscationFileType');
+          commons.escapeVariable('$deobfuscationFileType');
     } else {
-      _url = '/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+      url_ = '/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks/' +
-          commons.Escaper.ecapeVariable('$apkVersionCode') +
+          commons.escapeVariable('$apkVersionCode') +
           '/deobfuscationFiles/' +
-          commons.Escaper.ecapeVariable('$deobfuscationFileType');
+          commons.escapeVariable('$deobfuscationFileType');
     }
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new DeobfuscationFilesUploadResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return DeobfuscationFilesUploadResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsDetailsResourceApi {
+class EditsDetailsResource {
   final commons.ApiRequester _requester;
 
-  EditsDetailsResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsDetailsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Fetches app details for this edit. This includes the default language and
-  /// developer support contact information.
+  /// Gets details of an app.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -799,49 +959,39 @@ class EditsDetailsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<AppDetails> get(core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<AppDetails> get(
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/details';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppDetails.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return AppDetails.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates app details for this edit. This method supports patch semantics.
+  /// Patches details of an app.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -854,52 +1004,41 @@ class EditsDetailsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<AppDetails> patch(
-      AppDetails request, core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    AppDetails request,
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/details';
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppDetails.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return AppDetails.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates app details for this edit.
+  /// Updates details of an app.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -912,65 +1051,56 @@ class EditsDetailsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<AppDetails> update(
-      AppDetails request, core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    AppDetails request,
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/details';
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AppDetails.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return AppDetails.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsExpansionfilesResourceApi {
+class EditsExpansionfilesResource {
   final commons.ApiRequester _requester;
 
-  EditsExpansionfilesResourceApi(commons.ApiRequester client)
+  EditsExpansionfilesResource(commons.ApiRequester client)
       : _requester = client;
 
-  /// Fetches the Expansion File configuration for the APK specified.
+  /// Fetches the expansion file configuration for the specified APK.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [apkVersionCode] - The version code of the APK whose Expansion File
+  /// [apkVersionCode] - The version code of the APK whose expansion file
   /// configuration is being read or modified.
   ///
-  /// [expansionFileType] - null
+  /// [expansionFileType] - The file type of the file configuration which is
+  /// being read or modified.
   /// Possible string values are:
-  /// - "main"
-  /// - "patch"
+  /// - "expansionFileTypeUnspecified" : Unspecified expansion file type.
+  /// - "main" : Main expansion file.
+  /// - "patch" : Patch expansion file.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -982,69 +1112,57 @@ class EditsExpansionfilesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ExpansionFile> get(core.String packageName, core.String editId,
-      core.int apkVersionCode, core.String expansionFileType,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ExpansionFile> get(
+    core.String packageName,
+    core.String editId,
+    core.int apkVersionCode,
+    core.String expansionFileType, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (apkVersionCode == null) {
-      throw new core.ArgumentError("Parameter apkVersionCode is required.");
-    }
-    if (expansionFileType == null) {
-      throw new core.ArgumentError("Parameter expansionFileType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/apks/' +
-        commons.Escaper.ecapeVariable('$apkVersionCode') +
+        commons.escapeVariable('$apkVersionCode') +
         '/expansionFiles/' +
-        commons.Escaper.ecapeVariable('$expansionFileType');
+        commons.escapeVariable('$expansionFileType');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ExpansionFile.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ExpansionFile.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the APK's Expansion File configuration to reference another APK's
-  /// Expansion Files. To add a new Expansion File use the Upload method. This
-  /// method supports patch semantics.
+  /// Patches the APK's expansion file configuration to reference another APK's
+  /// expansion file.
+  ///
+  /// To add a new expansion file use the Upload method.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [apkVersionCode] - The version code of the APK whose Expansion File
+  /// [apkVersionCode] - The version code of the APK whose expansion file
   /// configuration is being read or modified.
   ///
-  /// [expansionFileType] - null
+  /// [expansionFileType] - The file type of the expansion file configuration
+  /// which is being updated.
   /// Possible string values are:
-  /// - "main"
-  /// - "patch"
+  /// - "expansionFileTypeUnspecified" : Unspecified expansion file type.
+  /// - "main" : Main expansion file.
+  /// - "patch" : Patch expansion file.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1057,74 +1175,59 @@ class EditsExpansionfilesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ExpansionFile> patch(
-      ExpansionFile request,
-      core.String packageName,
-      core.String editId,
-      core.int apkVersionCode,
-      core.String expansionFileType,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    ExpansionFile request,
+    core.String packageName,
+    core.String editId,
+    core.int apkVersionCode,
+    core.String expansionFileType, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (apkVersionCode == null) {
-      throw new core.ArgumentError("Parameter apkVersionCode is required.");
-    }
-    if (expansionFileType == null) {
-      throw new core.ArgumentError("Parameter expansionFileType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/apks/' +
-        commons.Escaper.ecapeVariable('$apkVersionCode') +
+        commons.escapeVariable('$apkVersionCode') +
         '/expansionFiles/' +
-        commons.Escaper.ecapeVariable('$expansionFileType');
+        commons.escapeVariable('$expansionFileType');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ExpansionFile.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return ExpansionFile.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the APK's Expansion File configuration to reference another APK's
-  /// Expansion Files. To add a new Expansion File use the Upload method.
+  /// Updates the APK's expansion file configuration to reference another APK's
+  /// expansion file.
+  ///
+  /// To add a new expansion file use the Upload method.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [apkVersionCode] - The version code of the APK whose Expansion File
+  /// [apkVersionCode] - The version code of the APK whose expansion file
   /// configuration is being read or modified.
   ///
-  /// [expansionFileType] - null
+  /// [expansionFileType] - The file type of the file configuration which is
+  /// being read or modified.
   /// Possible string values are:
-  /// - "main"
-  /// - "patch"
+  /// - "expansionFileTypeUnspecified" : Unspecified expansion file type.
+  /// - "main" : Main expansion file.
+  /// - "patch" : Patch expansion file.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1137,71 +1240,54 @@ class EditsExpansionfilesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ExpansionFile> update(
-      ExpansionFile request,
-      core.String packageName,
-      core.String editId,
-      core.int apkVersionCode,
-      core.String expansionFileType,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    ExpansionFile request,
+    core.String packageName,
+    core.String editId,
+    core.int apkVersionCode,
+    core.String expansionFileType, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (apkVersionCode == null) {
-      throw new core.ArgumentError("Parameter apkVersionCode is required.");
-    }
-    if (expansionFileType == null) {
-      throw new core.ArgumentError("Parameter expansionFileType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/apks/' +
-        commons.Escaper.ecapeVariable('$apkVersionCode') +
+        commons.escapeVariable('$apkVersionCode') +
         '/expansionFiles/' +
-        commons.Escaper.ecapeVariable('$expansionFileType');
+        commons.escapeVariable('$expansionFileType');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ExpansionFile.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return ExpansionFile.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Uploads and attaches a new Expansion File to the APK specified.
+  /// Uploads a new expansion file and attaches to the specified APK.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [apkVersionCode] - The version code of the APK whose Expansion File
+  /// [apkVersionCode] - The version code of the APK whose expansion file
   /// configuration is being read or modified.
   ///
-  /// [expansionFileType] - null
+  /// [expansionFileType] - The file type of the expansion file configuration
+  /// which is being updated.
   /// Possible string values are:
-  /// - "main"
-  /// - "patch"
+  /// - "expansionFileTypeUnspecified" : Unspecified expansion file type.
+  /// - "main" : Main expansion file.
+  /// - "patch" : Patch expansion file.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1220,107 +1306,87 @@ class EditsExpansionfilesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ExpansionFilesUploadResponse> upload(
-      core.String packageName,
-      core.String editId,
-      core.int apkVersionCode,
-      core.String expansionFileType,
-      {core.String $fields,
-      commons.UploadOptions uploadOptions: commons.UploadOptions.Default,
-      commons.Media uploadMedia}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId,
+    core.int apkVersionCode,
+    core.String expansionFileType, {
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (apkVersionCode == null) {
-      throw new core.ArgumentError("Parameter apkVersionCode is required.");
-    }
-    if (expansionFileType == null) {
-      throw new core.ArgumentError("Parameter expansionFileType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _uploadMedia = uploadMedia;
-    _uploadOptions = uploadOptions;
-
-    if (_uploadMedia == null) {
-      _url = commons.Escaper.ecapeVariable('$packageName') +
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks/' +
-          commons.Escaper.ecapeVariable('$apkVersionCode') +
+          commons.escapeVariable('$apkVersionCode') +
           '/expansionFiles/' +
-          commons.Escaper.ecapeVariable('$expansionFileType');
-    } else if (_uploadOptions is commons.ResumableUploadOptions) {
-      _url = '/resumable/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+          commons.escapeVariable('$expansionFileType');
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ = '/resumable/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks/' +
-          commons.Escaper.ecapeVariable('$apkVersionCode') +
+          commons.escapeVariable('$apkVersionCode') +
           '/expansionFiles/' +
-          commons.Escaper.ecapeVariable('$expansionFileType');
+          commons.escapeVariable('$expansionFileType');
     } else {
-      _url = '/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+      url_ = '/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/apks/' +
-          commons.Escaper.ecapeVariable('$apkVersionCode') +
+          commons.escapeVariable('$apkVersionCode') +
           '/expansionFiles/' +
-          commons.Escaper.ecapeVariable('$expansionFileType');
+          commons.escapeVariable('$expansionFileType');
     }
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new ExpansionFilesUploadResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return ExpansionFilesUploadResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsImagesResourceApi {
+class EditsImagesResource {
   final commons.ApiRequester _requester;
 
-  EditsImagesResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsImagesResource(commons.ApiRequester client) : _requester = client;
 
   /// Deletes the image (specified by id) from the edit.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing whose images are to read or modified. For example, to select
-  /// Austrian German, pass "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German).
   ///
-  /// [imageType] - null
+  /// [imageType] - Type of the Image.
   /// Possible string values are:
-  /// - "featureGraphic"
-  /// - "icon"
-  /// - "phoneScreenshots"
-  /// - "promoGraphic"
-  /// - "sevenInchScreenshots"
-  /// - "tenInchScreenshots"
-  /// - "tvBanner"
-  /// - "tvScreenshots"
-  /// - "wearScreenshots"
+  /// - "appImageTypeUnspecified" : Unspecified type. Do not use.
+  /// - "phoneScreenshots" : Phone screenshot.
+  /// - "sevenInchScreenshots" : Seven inch screenshot.
+  /// - "tenInchScreenshots" : Ten inch screenshot.
+  /// - "tvScreenshots" : TV screenshot.
+  /// - "wearScreenshots" : Wear screenshot.
+  /// - "icon" : Icon.
+  /// - "featureGraphic" : Feature graphic.
+  /// - "tvBanner" : TV banner.
   ///
   /// [imageId] - Unique identifier an image within the set of images attached
   /// to this edit.
@@ -1333,80 +1399,63 @@ class EditsImagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(core.String packageName, core.String editId,
-      core.String language, core.String imageType, core.String imageId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String packageName,
+    core.String editId,
+    core.String language,
+    core.String imageType,
+    core.String imageId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if (imageType == null) {
-      throw new core.ArgumentError("Parameter imageType is required.");
-    }
-    if (imageId == null) {
-      throw new core.ArgumentError("Parameter imageId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language') +
+        commons.escapeVariable('$language') +
         '/' +
-        commons.Escaper.ecapeVariable('$imageType') +
+        commons.escapeVariable('$imageType') +
         '/' +
-        commons.Escaper.ecapeVariable('$imageId');
+        commons.escapeVariable('$imageId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
   /// Deletes all images for the specified language and image type.
   ///
+  /// Returns an empty response if no images are found.
+  ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing whose images are to read or modified. For example, to select
-  /// Austrian German, pass "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German). Providing a language that is not
+  /// supported by the App is a no-op.
   ///
-  /// [imageType] - null
+  /// [imageType] - Type of the Image. Providing an image type that refers to no
+  /// images is a no-op.
   /// Possible string values are:
-  /// - "featureGraphic"
-  /// - "icon"
-  /// - "phoneScreenshots"
-  /// - "promoGraphic"
-  /// - "sevenInchScreenshots"
-  /// - "tenInchScreenshots"
-  /// - "tvBanner"
-  /// - "tvScreenshots"
-  /// - "wearScreenshots"
+  /// - "appImageTypeUnspecified" : Unspecified type. Do not use.
+  /// - "phoneScreenshots" : Phone screenshot.
+  /// - "sevenInchScreenshots" : Seven inch screenshot.
+  /// - "tenInchScreenshots" : Ten inch screenshot.
+  /// - "tvScreenshots" : TV screenshot.
+  /// - "wearScreenshots" : Wear screenshot.
+  /// - "icon" : Icon.
+  /// - "featureGraphic" : Feature graphic.
+  /// - "tvBanner" : TV banner.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1418,73 +1467,61 @@ class EditsImagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ImagesDeleteAllResponse> deleteall(core.String packageName,
-      core.String editId, core.String language, core.String imageType,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ImagesDeleteAllResponse> deleteall(
+    core.String packageName,
+    core.String editId,
+    core.String language,
+    core.String imageType, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if (imageType == null) {
-      throw new core.ArgumentError("Parameter imageType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language') +
+        commons.escapeVariable('$language') +
         '/' +
-        commons.Escaper.ecapeVariable('$imageType');
+        commons.escapeVariable('$imageType');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ImagesDeleteAllResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return ImagesDeleteAllResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists all images for the specified language and image type.
+  /// Lists all images.
+  ///
+  /// The response may be empty.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing whose images are to read or modified. For example, to select
-  /// Austrian German, pass "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German). There must be a store listing for
+  /// the specified language.
   ///
-  /// [imageType] - null
+  /// [imageType] - Type of the Image. Providing an image type that refers to no
+  /// images will return an empty response.
   /// Possible string values are:
-  /// - "featureGraphic"
-  /// - "icon"
-  /// - "phoneScreenshots"
-  /// - "promoGraphic"
-  /// - "sevenInchScreenshots"
-  /// - "tenInchScreenshots"
-  /// - "tvBanner"
-  /// - "tvScreenshots"
-  /// - "wearScreenshots"
+  /// - "appImageTypeUnspecified" : Unspecified type. Do not use.
+  /// - "phoneScreenshots" : Phone screenshot.
+  /// - "sevenInchScreenshots" : Seven inch screenshot.
+  /// - "tenInchScreenshots" : Ten inch screenshot.
+  /// - "tvScreenshots" : TV screenshot.
+  /// - "wearScreenshots" : Wear screenshot.
+  /// - "icon" : Icon.
+  /// - "featureGraphic" : Feature graphic.
+  /// - "tvBanner" : TV banner.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1496,74 +1533,59 @@ class EditsImagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ImagesListResponse> list(core.String packageName,
-      core.String editId, core.String language, core.String imageType,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ImagesListResponse> list(
+    core.String packageName,
+    core.String editId,
+    core.String language,
+    core.String imageType, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if (imageType == null) {
-      throw new core.ArgumentError("Parameter imageType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language') +
+        commons.escapeVariable('$language') +
         '/' +
-        commons.Escaper.ecapeVariable('$imageType');
+        commons.escapeVariable('$imageType');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ImagesListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ImagesListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Uploads a new image and adds it to the list of images for the specified
-  /// language and image type.
+  /// Uploads an image of the specified language and image type, and adds to the
+  /// edit.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing whose images are to read or modified. For example, to select
-  /// Austrian German, pass "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German). Providing a language that is not
+  /// supported by the App is a no-op.
   ///
-  /// [imageType] - null
+  /// [imageType] - Type of the Image.
   /// Possible string values are:
-  /// - "featureGraphic"
-  /// - "icon"
-  /// - "phoneScreenshots"
-  /// - "promoGraphic"
-  /// - "sevenInchScreenshots"
-  /// - "tenInchScreenshots"
-  /// - "tvBanner"
-  /// - "tvScreenshots"
-  /// - "wearScreenshots"
+  /// - "appImageTypeUnspecified" : Unspecified type. Do not use.
+  /// - "phoneScreenshots" : Phone screenshot.
+  /// - "sevenInchScreenshots" : Seven inch screenshot.
+  /// - "tenInchScreenshots" : Ten inch screenshot.
+  /// - "tvScreenshots" : TV screenshot.
+  /// - "wearScreenshots" : Wear screenshot.
+  /// - "icon" : Icon.
+  /// - "featureGraphic" : Feature graphic.
+  /// - "tvBanner" : TV banner.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1581,92 +1603,76 @@ class EditsImagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ImagesUploadResponse> upload(core.String packageName,
-      core.String editId, core.String language, core.String imageType,
-      {core.String $fields,
-      commons.UploadOptions uploadOptions: commons.UploadOptions.Default,
-      commons.Media uploadMedia}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ImagesUploadResponse> upload(
+    core.String packageName,
+    core.String editId,
+    core.String language,
+    core.String imageType, {
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if (imageType == null) {
-      throw new core.ArgumentError("Parameter imageType is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _uploadMedia = uploadMedia;
-    _uploadOptions = uploadOptions;
-
-    if (_uploadMedia == null) {
-      _url = commons.Escaper.ecapeVariable('$packageName') +
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/listings/' +
-          commons.Escaper.ecapeVariable('$language') +
+          commons.escapeVariable('$language') +
           '/' +
-          commons.Escaper.ecapeVariable('$imageType');
-    } else if (_uploadOptions is commons.ResumableUploadOptions) {
-      _url = '/resumable/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+          commons.escapeVariable('$imageType');
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ = '/resumable/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/listings/' +
-          commons.Escaper.ecapeVariable('$language') +
+          commons.escapeVariable('$language') +
           '/' +
-          commons.Escaper.ecapeVariable('$imageType');
+          commons.escapeVariable('$imageType');
     } else {
-      _url = '/upload/androidpublisher/v3/applications/' +
-          commons.Escaper.ecapeVariable('$packageName') +
+      url_ = '/upload/androidpublisher/v3/applications/' +
+          commons.escapeVariable('$packageName') +
           '/edits/' +
-          commons.Escaper.ecapeVariable('$editId') +
+          commons.escapeVariable('$editId') +
           '/listings/' +
-          commons.Escaper.ecapeVariable('$language') +
+          commons.escapeVariable('$language') +
           '/' +
-          commons.Escaper.ecapeVariable('$imageType');
+          commons.escapeVariable('$imageType');
     }
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ImagesUploadResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return ImagesUploadResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsListingsResourceApi {
+class EditsListingsResource {
   final commons.ApiRequester _requester;
 
-  EditsListingsResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsListingsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Deletes the specified localized store listing from an edit.
+  /// Deletes a localized store listing.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing to read or modify. For example, to select Austrian German, pass
-  /// "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1676,54 +1682,38 @@ class EditsListingsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(
-      core.String packageName, core.String editId, core.String language,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String packageName,
+    core.String editId,
+    core.String language, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language');
+        commons.escapeVariable('$language');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Deletes all localized listings from an edit.
+  /// Deletes all store listings.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1733,53 +1723,39 @@ class EditsListingsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future deleteall(core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> deleteall(
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings';
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Fetches information about a localized store listing.
+  /// Gets a localized store listing.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing to read or modify. For example, to select Austrian German, pass
-  /// "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1792,51 +1768,37 @@ class EditsListingsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Listing> get(
-      core.String packageName, core.String editId, core.String language,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId,
+    core.String language, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language');
+        commons.escapeVariable('$language');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Listing.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Listing.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Returns all of the localized store listings attached to this edit.
+  /// Lists all localized store listings.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1849,54 +1811,41 @@ class EditsListingsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ListingsListResponse> list(
-      core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListingsListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListingsListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Creates or updates a localized store listing. This method supports patch
-  /// semantics.
+  /// Patches a localized store listing.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing to read or modify. For example, to select Austrian German, pass
-  /// "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1908,45 +1857,32 @@ class EditsListingsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Listing> patch(Listing request, core.String packageName,
-      core.String editId, core.String language,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Listing> patch(
+    Listing request,
+    core.String packageName,
+    core.String editId,
+    core.String language, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language');
+        commons.escapeVariable('$language');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Listing.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Listing.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Creates or updates a localized store listing.
@@ -1955,14 +1891,12 @@ class EditsListingsResourceApi {
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [language] - The language code (a BCP-47 language tag) of the localized
-  /// listing to read or modify. For example, to select Austrian German, pass
-  /// "de-AT".
+  /// [language] - Language localization code (a BCP-47 language tag; for
+  /// example, "de-AT" for Austrian German).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1974,63 +1908,51 @@ class EditsListingsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Listing> update(Listing request, core.String packageName,
-      core.String editId, core.String language,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Listing> update(
+    Listing request,
+    core.String packageName,
+    core.String editId,
+    core.String language, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (language == null) {
-      throw new core.ArgumentError("Parameter language is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/listings/' +
-        commons.Escaper.ecapeVariable('$language');
+        commons.escapeVariable('$language');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Listing.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Listing.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsTestersResourceApi {
+class EditsTestersResource {
   final commons.ApiRequester _requester;
 
-  EditsTestersResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsTestersResource(commons.ApiRequester client) : _requester = client;
 
+  /// Gets testers.
+  ///
+  /// Note: Testers resource does not support email lists.
+  ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [track] - The track to read or modify. Acceptable values are: "alpha",
-  /// "beta", "production", "rollout" or "internal".
-  /// Value must have pattern "(alpha|beta|production|rollout|internal)".
+  /// [track] - The track to read from.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2043,55 +1965,43 @@ class EditsTestersResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Testers> get(
-      core.String packageName, core.String editId, core.String track,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (track == null) {
-      throw new core.ArgumentError("Parameter track is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/testers/' +
-        commons.Escaper.ecapeVariable('$track');
+        commons.escapeVariable('$track');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Testers.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Testers.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
+  /// Patches testers.
+  ///
+  /// Note: Testers resource does not support email lists.
+  ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [track] - The track to read or modify. Acceptable values are: "alpha",
-  /// "beta", "production", "rollout" or "internal".
-  /// Value must have pattern "(alpha|beta|production|rollout|internal)".
+  /// [track] - The track to update.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2103,59 +2013,47 @@ class EditsTestersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Testers> patch(Testers request, core.String packageName,
-      core.String editId, core.String track,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Testers> patch(
+    Testers request,
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (track == null) {
-      throw new core.ArgumentError("Parameter track is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/testers/' +
-        commons.Escaper.ecapeVariable('$track');
+        commons.escapeVariable('$track');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Testers.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Testers.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
+  /// Updates testers.
+  ///
+  /// Note: Testers resource does not support email lists.
+  ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [track] - The track to read or modify. Acceptable values are: "alpha",
-  /// "beta", "production", "rollout" or "internal".
-  /// Value must have pattern "(alpha|beta|production|rollout|internal)".
+  /// [track] - The track to update.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2167,64 +2065,49 @@ class EditsTestersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Testers> update(Testers request, core.String packageName,
-      core.String editId, core.String track,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Testers> update(
+    Testers request,
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (track == null) {
-      throw new core.ArgumentError("Parameter track is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/testers/' +
-        commons.Escaper.ecapeVariable('$track');
+        commons.escapeVariable('$track');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Testers.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Testers.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class EditsTracksResourceApi {
+class EditsTracksResource {
   final commons.ApiRequester _requester;
 
-  EditsTracksResourceApi(commons.ApiRequester client) : _requester = client;
+  EditsTracksResource(commons.ApiRequester client) : _requester = client;
 
-  /// Fetches the track configuration for the specified track type. Includes the
-  /// APK version codes that are in this track.
+  /// Gets a track.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [track] - The track to read or modify.
+  /// [track] - Identifier of the track.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2237,51 +2120,37 @@ class EditsTracksResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Track> get(
-      core.String packageName, core.String editId, core.String track,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (track == null) {
-      throw new core.ArgumentError("Parameter track is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/tracks/' +
-        commons.Escaper.ecapeVariable('$track');
+        commons.escapeVariable('$track');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Track.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Track.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists all the track configurations for this edit.
+  /// Lists all tracks.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2294,53 +2163,40 @@ class EditsTracksResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<TracksListResponse> list(
-      core.String packageName, core.String editId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String editId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/tracks';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new TracksListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return TracksListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the track configuration for the specified track type. When halted,
-  /// the rollout track cannot be updated without adding new APKs, and adding
-  /// new APKs will cause it to resume. This method supports patch semantics.
+  /// Patches a track.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [track] - The track to read or modify.
+  /// [track] - Identifier of the track.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2352,61 +2208,45 @@ class EditsTracksResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Track> patch(Track request, core.String packageName,
-      core.String editId, core.String track,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Track> patch(
+    Track request,
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (track == null) {
-      throw new core.ArgumentError("Parameter track is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/tracks/' +
-        commons.Escaper.ecapeVariable('$track');
+        commons.escapeVariable('$track');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Track.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Track.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the track configuration for the specified track type. When halted,
-  /// the rollout track cannot be updated without adding new APKs, and adding
-  /// new APKs will cause it to resume.
+  /// Updates a track.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app that is being
-  /// updated; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [editId] - Unique identifier for this edit.
+  /// [editId] - Identifier of the edit.
   ///
-  /// [track] - The track to read or modify.
+  /// [track] - Identifier of the track.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2418,59 +2258,279 @@ class EditsTracksResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Track> update(Track request, core.String packageName,
-      core.String editId, core.String track,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Track> update(
+    Track request,
+    core.String packageName,
+    core.String editId,
+    core.String track, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (editId == null) {
-      throw new core.ArgumentError("Parameter editId is required.");
-    }
-    if (track == null) {
-      throw new core.ArgumentError("Parameter track is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/edits/' +
-        commons.Escaper.ecapeVariable('$editId') +
+        commons.escapeVariable('$editId') +
         '/tracks/' +
-        commons.Escaper.ecapeVariable('$track');
+        commons.escapeVariable('$track');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Track.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Track.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class InappproductsResourceApi {
+class GeneratedapksResource {
   final commons.ApiRequester _requester;
 
-  InappproductsResourceApi(commons.ApiRequester client) : _requester = client;
+  GeneratedapksResource(commons.ApiRequester client) : _requester = client;
 
-  /// Delete an in-app product for an app.
+  /// Downloads a single signed APK generated from an app bundle.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app with the in-app
-  /// product; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
+  ///
+  /// [versionCode] - Version code of the app bundle.
+  ///
+  /// [downloadId] - Download ID, which uniquely identifies the APK to download.
+  /// Can be obtained from the response of `generatedapks.list` method.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// [downloadOptions] - Options for downloading. A download can be either a
+  /// Metadata (default) or Media download. Partial Media downloads are possible
+  /// as well.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<commons.Media?> download(
+    core.String packageName,
+    core.int versionCode,
+    core.String downloadId, {
+    core.String? $fields,
+    commons.DownloadOptions downloadOptions = commons.DownloadOptions.metadata,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/generatedApks/' +
+        commons.escapeVariable('$versionCode') +
+        '/downloads/' +
+        commons.escapeVariable('$downloadId') +
+        ':download';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+      downloadOptions: downloadOptions,
+    );
+    if (downloadOptions.isMetadataDownload) {
+      return null;
+    } else {
+      return response_ as commons.Media;
+    }
+  }
+
+  /// Returns download metadata for all APKs that were generated from a given
+  /// app bundle.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [versionCode] - Version code of the app bundle.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [GeneratedApksListResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<GeneratedApksListResponse> list(
+    core.String packageName,
+    core.int versionCode, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/generatedApks/' +
+        commons.escapeVariable('$versionCode');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return GeneratedApksListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class GrantsResource {
+  final commons.ApiRequester _requester;
+
+  GrantsResource(commons.ApiRequester client) : _requester = client;
+
+  /// Grant access for a user to the given package.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [parent] - Required. The user which needs permission. Format:
+  /// developers/{developer}/users/{user}
+  /// Value must have pattern `^developers/\[^/\]+/users/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Grant].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Grant> create(
+    Grant request,
+    core.String parent, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ =
+        'androidpublisher/v3/' + core.Uri.encodeFull('$parent') + '/grants';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Grant.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Removes all access for the user to the given package or developer account.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - Required. The name of the grant to delete. Format:
+  /// developers/{developer}/users/{email}/grants/{package_name}
+  /// Value must have pattern
+  /// `^developers/\[^/\]+/users/\[^/\]+/grants/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> delete(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/' + core.Uri.encodeFull('$name');
+
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
+
+  /// Updates access for the user to the given package.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - Required. Resource name for this grant, following the pattern
+  /// "developers/{developer}/users/{email}/grants/{package_name}". If this
+  /// grant is for a draft app, the app ID will be used in this resource name
+  /// instead of the package name.
+  /// Value must have pattern
+  /// `^developers/\[^/\]+/users/\[^/\]+/grants/\[^/\]+$`.
+  ///
+  /// [updateMask] - Optional. The list of fields to be updated.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Grant].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Grant> patch(
+    Grant request,
+    core.String name, {
+    core.String? updateMask,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (updateMask != null) 'updateMask': [updateMask],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Grant.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class InappproductsResource {
+  final commons.ApiRequester _requester;
+
+  InappproductsResource(commons.ApiRequester client) : _requester = client;
+
+  /// Deletes an in-app product (i.e. a managed product or a subscriptions).
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
   ///
   /// [sku] - Unique identifier for the in-app product.
   ///
@@ -2482,45 +2542,33 @@ class InappproductsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(core.String packageName, core.String sku,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String packageName,
+    core.String sku, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (sku == null) {
-      throw new core.ArgumentError("Parameter sku is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/inappproducts/' +
-        commons.Escaper.ecapeVariable('$sku');
+        commons.escapeVariable('$sku');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Returns information about the in-app product specified.
+  /// Gets an in-app product, which can be a managed product or a subscription.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - null
+  /// [packageName] - Package name of the app.
   ///
   /// [sku] - Unique identifier for the in-app product.
   ///
@@ -2534,46 +2582,36 @@ class InappproductsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<InAppProduct> get(core.String packageName, core.String sku,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<InAppProduct> get(
+    core.String packageName,
+    core.String sku, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (sku == null) {
-      throw new core.ArgumentError("Parameter sku is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/inappproducts/' +
-        commons.Escaper.ecapeVariable('$sku');
+        commons.escapeVariable('$sku');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new InAppProduct.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return InAppProduct.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Creates a new in-app product for an app.
+  /// Creates an in-app product (i.e. a managed product or a subscriptions).
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app; for example,
-  /// "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
   /// [autoConvertMissingPrices] - If true the prices for all regions targeted
   /// by the parent app that don't have a price specified for this in-app
@@ -2591,54 +2629,50 @@ class InappproductsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<InAppProduct> insert(
-      InAppProduct request, core.String packageName,
-      {core.bool autoConvertMissingPrices, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    InAppProduct request,
+    core.String packageName, {
+    core.bool? autoConvertMissingPrices,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (autoConvertMissingPrices != null)
+        'autoConvertMissingPrices': ['${autoConvertMissingPrices}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (autoConvertMissingPrices != null) {
-      _queryParams["autoConvertMissingPrices"] = [
-        "${autoConvertMissingPrices}"
-      ];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/inappproducts';
 
-    _url = commons.Escaper.ecapeVariable('$packageName') + '/inappproducts';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new InAppProduct.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return InAppProduct.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// List all the in-app products for an Android app, both subscriptions and
-  /// managed in-app products..
+  /// Lists all in-app products - both managed products and subscriptions.
+  ///
+  /// If an app has a large number of in-app products, the response may be
+  /// paginated. In this case the response field `tokenPagination.nextPageToken`
+  /// will be set and the caller should provide its value as a `token` request
+  /// parameter to retrieve the next page.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app with in-app
-  /// products; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [maxResults] - null
+  /// [maxResults] - Deprecated and ignored. The page size is determined by the
+  /// server.
   ///
-  /// [startIndex] - null
+  /// [startIndex] - Deprecated and ignored. Set the `token` parameter to
+  /// rertieve the next page.
   ///
-  /// [token] - null
+  /// [token] - Pagination token. If empty, list starts at the first product.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2650,55 +2684,40 @@ class InappproductsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<InappproductsListResponse> list(core.String packageName,
-      {core.int maxResults,
-      core.int startIndex,
-      core.String token,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<InappproductsListResponse> list(
+    core.String packageName, {
+    core.int? maxResults,
+    core.int? startIndex,
+    core.String? token,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if (token != null) 'token': [token],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if (token != null) {
-      _queryParams["token"] = [token];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/inappproducts';
 
-    _url = commons.Escaper.ecapeVariable('$packageName') + '/inappproducts';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new InappproductsListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return InappproductsListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the details of an in-app product. This method supports patch
-  /// semantics.
+  /// Patches an in-app product (i.e. a managed product or a subscriptions).
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app with the in-app
-  /// product; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
   /// [sku] - Unique identifier for the in-app product.
   ///
@@ -2718,56 +2737,46 @@ class InappproductsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<InAppProduct> patch(
-      InAppProduct request, core.String packageName, core.String sku,
-      {core.bool autoConvertMissingPrices, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    InAppProduct request,
+    core.String packageName,
+    core.String sku, {
+    core.bool? autoConvertMissingPrices,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (autoConvertMissingPrices != null)
+        'autoConvertMissingPrices': ['${autoConvertMissingPrices}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (sku == null) {
-      throw new core.ArgumentError("Parameter sku is required.");
-    }
-    if (autoConvertMissingPrices != null) {
-      _queryParams["autoConvertMissingPrices"] = [
-        "${autoConvertMissingPrices}"
-      ];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/inappproducts/' +
-        commons.Escaper.ecapeVariable('$sku');
+        commons.escapeVariable('$sku');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new InAppProduct.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return InAppProduct.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the details of an in-app product.
+  /// Updates an in-app product (i.e. a managed product or a subscriptions).
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app with the in-app
-  /// product; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
   /// [sku] - Unique identifier for the in-app product.
+  ///
+  /// [allowMissing] - If set to true, and the in-app product with the given
+  /// package_name and sku doesn't exist, the in-app product will be created.
   ///
   /// [autoConvertMissingPrices] - If true the prices for all regions targeted
   /// by the parent app that don't have a price specified for this in-app
@@ -2785,53 +2794,1239 @@ class InappproductsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<InAppProduct> update(
-      InAppProduct request, core.String packageName, core.String sku,
-      {core.bool autoConvertMissingPrices, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    InAppProduct request,
+    core.String packageName,
+    core.String sku, {
+    core.bool? allowMissing,
+    core.bool? autoConvertMissingPrices,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (allowMissing != null) 'allowMissing': ['${allowMissing}'],
+      if (autoConvertMissingPrices != null)
+        'autoConvertMissingPrices': ['${autoConvertMissingPrices}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (sku == null) {
-      throw new core.ArgumentError("Parameter sku is required.");
-    }
-    if (autoConvertMissingPrices != null) {
-      _queryParams["autoConvertMissingPrices"] = [
-        "${autoConvertMissingPrices}"
-      ];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/inappproducts/' +
-        commons.Escaper.ecapeVariable('$sku');
+        commons.escapeVariable('$sku');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new InAppProduct.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return InAppProduct.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class OrdersResourceApi {
+class InternalappsharingartifactsResource {
   final commons.ApiRequester _requester;
 
-  OrdersResourceApi(commons.ApiRequester client) : _requester = client;
+  InternalappsharingartifactsResource(commons.ApiRequester client)
+      : _requester = client;
 
-  /// Refund a user's subscription or in-app purchase order.
+  /// Uploads an APK to internal app sharing.
+  ///
+  /// If you are using the Google API client libraries, please increase the
+  /// timeout of the http request before calling this endpoint (a timeout of 2
+  /// minutes is recommended). See
+  /// [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors)
+  /// for an example in java.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// [uploadMedia] - The media to upload.
+  ///
+  /// [uploadOptions] - Options for the media upload. Streaming Media without
+  /// the length being known ahead of time is only supported via resumable
+  /// uploads.
+  ///
+  /// Completes with a [InternalAppSharingArtifact].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<InternalAppSharingArtifact> uploadapk(
+    core.String packageName, {
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/internalappsharing/' +
+          commons.escapeVariable('$packageName') +
+          '/artifacts/apk';
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ =
+          '/resumable/upload/androidpublisher/v3/applications/internalappsharing/' +
+              commons.escapeVariable('$packageName') +
+              '/artifacts/apk';
+    } else {
+      url_ = '/upload/androidpublisher/v3/applications/internalappsharing/' +
+          commons.escapeVariable('$packageName') +
+          '/artifacts/apk';
+    }
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return InternalAppSharingArtifact.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Uploads an app bundle to internal app sharing.
+  ///
+  /// If you are using the Google API client libraries, please increase the
+  /// timeout of the http request before calling this endpoint (a timeout of 2
+  /// minutes is recommended). See
+  /// [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors)
+  /// for an example in java.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// [uploadMedia] - The media to upload.
+  ///
+  /// [uploadOptions] - Options for the media upload. Streaming Media without
+  /// the length being known ahead of time is only supported via resumable
+  /// uploads.
+  ///
+  /// Completes with a [InternalAppSharingArtifact].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<InternalAppSharingArtifact> uploadbundle(
+    core.String packageName, {
+    core.String? $fields,
+    commons.UploadOptions uploadOptions = commons.UploadOptions.defaultOptions,
+    commons.Media? uploadMedia,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    core.String url_;
+    if (uploadMedia == null) {
+      url_ = 'androidpublisher/v3/applications/internalappsharing/' +
+          commons.escapeVariable('$packageName') +
+          '/artifacts/bundle';
+    } else if (uploadOptions is commons.ResumableUploadOptions) {
+      url_ =
+          '/resumable/upload/androidpublisher/v3/applications/internalappsharing/' +
+              commons.escapeVariable('$packageName') +
+              '/artifacts/bundle';
+    } else {
+      url_ = '/upload/androidpublisher/v3/applications/internalappsharing/' +
+          commons.escapeVariable('$packageName') +
+          '/artifacts/bundle';
+    }
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      uploadMedia: uploadMedia,
+      uploadOptions: uploadOptions,
+    );
+    return InternalAppSharingArtifact.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class MonetizationResource {
+  final commons.ApiRequester _requester;
+
+  MonetizationSubscriptionsResource get subscriptions =>
+      MonetizationSubscriptionsResource(_requester);
+
+  MonetizationResource(commons.ApiRequester client) : _requester = client;
+
+  /// Calculates the region prices, using today's exchange rate and
+  /// country-specific pricing patterns, based on the price in the request for a
+  /// set of regions.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The app package name.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ConvertRegionPricesResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ConvertRegionPricesResponse> convertRegionPrices(
+    ConvertRegionPricesRequest request,
+    core.String packageName, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/pricing:convertRegionPrices';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return ConvertRegionPricesResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class MonetizationSubscriptionsResource {
+  final commons.ApiRequester _requester;
+
+  MonetizationSubscriptionsBasePlansResource get basePlans =>
+      MonetizationSubscriptionsBasePlansResource(_requester);
+
+  MonetizationSubscriptionsResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Archives a subscription.
+  ///
+  /// Can only be done if at least one base plan was active in the past, and no
+  /// base plan is available for new or existing subscribers currently. This
+  /// action is irreversible, and the subscription ID will remain reserved.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the app of the
+  /// subscription to delete.
+  ///
+  /// [productId] - Required. The unique product ID of the subscription to
+  /// delete.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Subscription].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Subscription> archive(
+    ArchiveSubscriptionRequest request,
+    core.String packageName,
+    core.String productId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        ':archive';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Subscription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Creates a new subscription.
+  ///
+  /// Newly added base plans will remain in draft state until activated.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) for which the
+  /// subscription should be created. Must be equal to the package_name field on
+  /// the Subscription resource.
+  ///
+  /// [productId] - Required. The ID to use for the subscription. For the
+  /// requirements on this format, see the documentation of the product_id field
+  /// on the Subscription resource.
+  ///
+  /// [regionsVersion_version] - Required. A string representing version of the
+  /// available regions being used for the specified resource. The current
+  /// version is 2022/01.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Subscription].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Subscription> create(
+    Subscription request,
+    core.String packageName, {
+    core.String? productId,
+    core.String? regionsVersion_version,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (productId != null) 'productId': [productId],
+      if (regionsVersion_version != null)
+        'regionsVersion.version': [regionsVersion_version],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Subscription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes a subscription.
+  ///
+  /// A subscription can only be deleted if it has never had a base plan
+  /// published.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the app of the
+  /// subscription to delete.
+  ///
+  /// [productId] - Required. The unique product ID of the subscription to
+  /// delete.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> delete(
+    core.String packageName,
+    core.String productId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId');
+
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
+
+  /// Reads a single subscription.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the
+  /// subscription to get.
+  ///
+  /// [productId] - Required. The unique product ID of the subscription to get.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Subscription].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Subscription> get(
+    core.String packageName,
+    core.String productId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Subscription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Lists all subscriptions under a given app.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) for which the
+  /// subscriptions should be read.
+  ///
+  /// [pageSize] - The maximum number of subscriptions to return. The service
+  /// may return fewer than this value. If unspecified, at most 50 subscriptions
+  /// will be returned. The maximum value is 1000; values above 1000 will be
+  /// coerced to 1000.
+  ///
+  /// [pageToken] - A page token, received from a previous `ListSubscriptions`
+  /// call. Provide this to retrieve the subsequent page. When paginating, all
+  /// other parameters provided to `ListSubscriptions` must match the call that
+  /// provided the page token.
+  ///
+  /// [showArchived] - Whether archived subscriptions should be included in the
+  /// response. Defaults to false.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListSubscriptionsResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListSubscriptionsResponse> list(
+    core.String packageName, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.bool? showArchived,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (showArchived != null) 'showArchived': ['${showArchived}'],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListSubscriptionsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Updates an existing subscription.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Immutable. Package name of the parent app.
+  ///
+  /// [productId] - Immutable. Unique product ID of the product. Unique within
+  /// the parent app. Product IDs must be composed of lower-case letters (a-z),
+  /// numbers (0-9), underscores (_) and dots (.). It must start with a
+  /// lower-case letter or number, and be between 1 and 40 (inclusive)
+  /// characters in length.
+  ///
+  /// [regionsVersion_version] - Required. A string representing version of the
+  /// available regions being used for the specified resource. The current
+  /// version is 2022/01.
+  ///
+  /// [updateMask] - Required. The list of fields to be updated.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Subscription].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Subscription> patch(
+    Subscription request,
+    core.String packageName,
+    core.String productId, {
+    core.String? regionsVersion_version,
+    core.String? updateMask,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (regionsVersion_version != null)
+        'regionsVersion.version': [regionsVersion_version],
+      if (updateMask != null) 'updateMask': [updateMask],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId');
+
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Subscription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class MonetizationSubscriptionsBasePlansResource {
+  final commons.ApiRequester _requester;
+
+  MonetizationSubscriptionsBasePlansOffersResource get offers =>
+      MonetizationSubscriptionsBasePlansOffersResource(_requester);
+
+  MonetizationSubscriptionsBasePlansResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Activates a base plan.
+  ///
+  /// Once activated, base plans will be available to new subscribers.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the base plan
+  /// to activate.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the base plan to
+  /// activate.
+  ///
+  /// [basePlanId] - Required. The unique base plan ID of the base plan to
+  /// activate.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Subscription].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Subscription> activate(
+    ActivateBasePlanRequest request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        ':activate';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Subscription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deactivates a base plan.
+  ///
+  /// Once deactivated, the base plan will become unavailable to new
+  /// subscribers, but existing subscribers will maintain their subscription
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the base plan
+  /// to deactivate.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the base plan to
+  /// deactivate.
+  ///
+  /// [basePlanId] - Required. The unique base plan ID of the base plan to
+  /// deactivate.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Subscription].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Subscription> deactivate(
+    DeactivateBasePlanRequest request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        ':deactivate';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Subscription.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes a base plan.
+  ///
+  /// Can only be done for draft base plans. This action is irreversible.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the base plan
+  /// to delete.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the base plan to
+  /// delete.
+  ///
+  /// [basePlanId] - Required. The unique offer ID of the base plan to delete.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> delete(
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId');
+
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
+
+  /// Migrates subscribers who are receiving an historical subscription price to
+  /// the currently-offered price for the specified region.
+  ///
+  /// Requests will cause price change notifications to be sent to users who are
+  /// currently receiving an historical price older than the supplied timestamp.
+  /// Subscribers who do not agree to the new price will have their subscription
+  /// ended at the next renewal.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. Package name of the parent app. Must be equal to
+  /// the package_name field on the Subscription resource.
+  ///
+  /// [productId] - Required. The ID of the subscription to update. Must be
+  /// equal to the product_id field on the Subscription resource.
+  ///
+  /// [basePlanId] - Required. The unique base plan ID of the base plan to
+  /// update prices on.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [MigrateBasePlanPricesResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<MigrateBasePlanPricesResponse> migratePrices(
+    MigrateBasePlanPricesRequest request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        ':migratePrices';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return MigrateBasePlanPricesResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class MonetizationSubscriptionsBasePlansOffersResource {
+  final commons.ApiRequester _requester;
+
+  MonetizationSubscriptionsBasePlansOffersResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Activates a subscription offer.
+  ///
+  /// Once activated, subscription offers will be available to new subscribers.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the offer to
+  /// activate.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the offer to
+  /// activate.
+  ///
+  /// [basePlanId] - Required. The parent base plan (ID) of the offer to
+  /// activate.
+  ///
+  /// [offerId] - Required. The unique offer ID of the offer to activate.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SubscriptionOffer].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SubscriptionOffer> activate(
+    ActivateSubscriptionOfferRequest request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId,
+    core.String offerId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers/' +
+        commons.escapeVariable('$offerId') +
+        ':activate';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return SubscriptionOffer.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Creates a new subscription offer.
+  ///
+  /// Only auto-renewing base plans can have subscription offers. The offer
+  /// state will be DRAFT until it is activated.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) for which the
+  /// offer should be created. Must be equal to the package_name field on the
+  /// Subscription resource.
+  ///
+  /// [productId] - Required. The parent subscription (ID) for which the offer
+  /// should be created. Must be equal to the product_id field on the
+  /// SubscriptionOffer resource.
+  ///
+  /// [basePlanId] - Required. The parent base plan (ID) for which the offer
+  /// should be created. Must be equal to the base_plan_id field on the
+  /// SubscriptionOffer resource.
+  ///
+  /// [offerId] - Required. The ID to use for the offer. For the requirements on
+  /// this format, see the documentation of the offer_id field on the
+  /// SubscriptionOffer resource.
+  ///
+  /// [regionsVersion_version] - Required. A string representing version of the
+  /// available regions being used for the specified resource. The current
+  /// version is 2022/01.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SubscriptionOffer].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SubscriptionOffer> create(
+    SubscriptionOffer request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId, {
+    core.String? offerId,
+    core.String? regionsVersion_version,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (offerId != null) 'offerId': [offerId],
+      if (regionsVersion_version != null)
+        'regionsVersion.version': [regionsVersion_version],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return SubscriptionOffer.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deactivates a subscription offer.
+  ///
+  /// Once deactivated, existing subscribers will maintain their subscription,
+  /// but the offer will become unavailable to new subscribers.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the offer to
+  /// deactivate.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the offer to
+  /// deactivate.
+  ///
+  /// [basePlanId] - Required. The parent base plan (ID) of the offer to
+  /// deactivate.
+  ///
+  /// [offerId] - Required. The unique offer ID of the offer to deactivate.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SubscriptionOffer].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SubscriptionOffer> deactivate(
+    DeactivateSubscriptionOfferRequest request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId,
+    core.String offerId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers/' +
+        commons.escapeVariable('$offerId') +
+        ':deactivate';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return SubscriptionOffer.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes a subscription offer.
+  ///
+  /// Can only be done for draft offers. This action is irreversible.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the offer to
+  /// delete.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the offer to
+  /// delete.
+  ///
+  /// [basePlanId] - Required. The parent base plan (ID) of the offer to delete.
+  ///
+  /// [offerId] - Required. The unique offer ID of the offer to delete.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> delete(
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId,
+    core.String offerId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers/' +
+        commons.escapeVariable('$offerId');
+
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
+
+  /// Reads a single offer
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) of the offer to
+  /// get.
+  ///
+  /// [productId] - Required. The parent subscription (ID) of the offer to get.
+  ///
+  /// [basePlanId] - Required. The parent base plan (ID) of the offer to get.
+  ///
+  /// [offerId] - Required. The unique offer ID of the offer to get.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SubscriptionOffer].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SubscriptionOffer> get(
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId,
+    core.String offerId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers/' +
+        commons.escapeVariable('$offerId');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return SubscriptionOffer.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Lists all offers under a given subscription.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. The parent app (package name) for which the
+  /// subscriptions should be read.
+  ///
+  /// [productId] - Required. The parent subscription (ID) for which the offers
+  /// should be read.
+  ///
+  /// [basePlanId] - Required. The parent base plan (ID) for which the offers
+  /// should be read. May be specified as '-' to read all offers under a
+  /// subscription.
+  ///
+  /// [pageSize] - The maximum number of subscriptions to return. The service
+  /// may return fewer than this value. If unspecified, at most 50 subscriptions
+  /// will be returned. The maximum value is 1000; values above 1000 will be
+  /// coerced to 1000.
+  ///
+  /// [pageToken] - A page token, received from a previous
+  /// `ListSubscriptionsOffers` call. Provide this to retrieve the subsequent
+  /// page. When paginating, all other parameters provided to
+  /// `ListSubscriptionOffers` must match the call that provided the page token.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListSubscriptionOffersResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListSubscriptionOffersResponse> list(
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListSubscriptionOffersResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Updates an existing subscription offer.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Required. Immutable. The package name of the app the
+  /// parent subscription belongs to.
+  ///
+  /// [productId] - Required. Immutable. The ID of the parent subscription this
+  /// offer belongs to.
+  ///
+  /// [basePlanId] - Required. Immutable. The ID of the base plan to which this
+  /// offer is an extension.
+  ///
+  /// [offerId] - Required. Immutable. Unique ID of this subscription offer.
+  /// Must be unique within the base plan.
+  ///
+  /// [regionsVersion_version] - Required. A string representing version of the
+  /// available regions being used for the specified resource. The current
+  /// version is 2022/01.
+  ///
+  /// [updateMask] - Required. The list of fields to be updated.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SubscriptionOffer].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SubscriptionOffer> patch(
+    SubscriptionOffer request,
+    core.String packageName,
+    core.String productId,
+    core.String basePlanId,
+    core.String offerId, {
+    core.String? regionsVersion_version,
+    core.String? updateMask,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (regionsVersion_version != null)
+        'regionsVersion.version': [regionsVersion_version],
+      if (updateMask != null) 'updateMask': [updateMask],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/subscriptions/' +
+        commons.escapeVariable('$productId') +
+        '/basePlans/' +
+        commons.escapeVariable('$basePlanId') +
+        '/offers/' +
+        commons.escapeVariable('$offerId');
+
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return SubscriptionOffer.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class OrdersResource {
+  final commons.ApiRequester _requester;
+
+  OrdersResource(commons.ApiRequester client) : _requester = client;
+
+  /// Refunds a user's subscription or in-app purchase order.
+  ///
+  /// Orders older than 1 year cannot be refunded.
   ///
   /// Request parameters:
   ///
@@ -2845,7 +4040,7 @@ class OrdersResourceApi {
   /// the subscription or in-app item will be terminated immediately. If the
   /// item is a recurring subscription, all future payments will also be
   /// terminated. Consumed in-app items need to be handled by developer's app.
-  /// (optional)
+  /// (optional).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2855,63 +4050,103 @@ class OrdersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future refund(core.String packageName, core.String orderId,
-      {core.bool revoke, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> refund(
+    core.String packageName,
+    core.String orderId, {
+    core.bool? revoke,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (revoke != null) 'revoke': ['${revoke}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (orderId == null) {
-      throw new core.ArgumentError("Parameter orderId is required.");
-    }
-    if (revoke != null) {
-      _queryParams["revoke"] = ["${revoke}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/orders/' +
-        commons.Escaper.ecapeVariable('$orderId') +
+        commons.escapeVariable('$orderId') +
         ':refund';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 }
 
-class PurchasesResourceApi {
+class PurchasesResource {
   final commons.ApiRequester _requester;
 
-  PurchasesProductsResourceApi get products =>
-      new PurchasesProductsResourceApi(_requester);
-  PurchasesSubscriptionsResourceApi get subscriptions =>
-      new PurchasesSubscriptionsResourceApi(_requester);
-  PurchasesVoidedpurchasesResourceApi get voidedpurchases =>
-      new PurchasesVoidedpurchasesResourceApi(_requester);
+  PurchasesProductsResource get products =>
+      PurchasesProductsResource(_requester);
+  PurchasesSubscriptionsResource get subscriptions =>
+      PurchasesSubscriptionsResource(_requester);
+  PurchasesSubscriptionsv2Resource get subscriptionsv2 =>
+      PurchasesSubscriptionsv2Resource(_requester);
+  PurchasesVoidedpurchasesResource get voidedpurchases =>
+      PurchasesVoidedpurchasesResource(_requester);
 
-  PurchasesResourceApi(commons.ApiRequester client) : _requester = client;
+  PurchasesResource(commons.ApiRequester client) : _requester = client;
 }
 
-class PurchasesProductsResourceApi {
+class PurchasesProductsResource {
   final commons.ApiRequester _requester;
 
-  PurchasesProductsResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  PurchasesProductsResource(commons.ApiRequester client) : _requester = client;
+
+  /// Acknowledges a purchase of an inapp item.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - The package name of the application the inapp product was
+  /// sold in (for example, 'com.some.thing').
+  ///
+  /// [productId] - The inapp product SKU (for example,
+  /// 'com.some.thing.inapp1').
+  ///
+  /// [token] - The token provided to the user's device when the inapp product
+  /// was purchased.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> acknowledge(
+    ProductPurchasesAcknowledgeRequest request,
+    core.String packageName,
+    core.String productId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/purchases/products/' +
+        commons.escapeVariable('$productId') +
+        '/tokens/' +
+        commons.escapeVariable('$token') +
+        ':acknowledge';
+
+    await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
 
   /// Checks the purchase and consumption status of an inapp item.
   ///
@@ -2937,52 +4172,41 @@ class PurchasesProductsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ProductPurchase> get(
-      core.String packageName, core.String productId, core.String token,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String productId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (productId == null) {
-      throw new core.ArgumentError("Parameter productId is required.");
-    }
-    if (token == null) {
-      throw new core.ArgumentError("Parameter token is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/products/' +
-        commons.Escaper.ecapeVariable('$productId') +
+        commons.escapeVariable('$productId') +
         '/tokens/' +
-        commons.Escaper.ecapeVariable('$token');
+        commons.escapeVariable('$token');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ProductPurchase.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ProductPurchase.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PurchasesSubscriptionsResourceApi {
+class PurchasesSubscriptionsResource {
   final commons.ApiRequester _requester;
 
-  PurchasesSubscriptionsResourceApi(commons.ApiRequester client)
+  PurchasesSubscriptionsResource(commons.ApiRequester client)
       : _requester = client;
 
-  /// Cancels a user's subscription purchase. The subscription remains valid
-  /// until its expiration time.
+  /// Acknowledges a subscription purchase.
+  ///
+  /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
@@ -3003,45 +4227,82 @@ class PurchasesSubscriptionsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future cancel(
-      core.String packageName, core.String subscriptionId, core.String token,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> acknowledge(
+    SubscriptionPurchasesAcknowledgeRequest request,
+    core.String packageName,
+    core.String subscriptionId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (subscriptionId == null) {
-      throw new core.ArgumentError("Parameter subscriptionId is required.");
-    }
-    if (token == null) {
-      throw new core.ArgumentError("Parameter token is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/subscriptions/' +
-        commons.Escaper.ecapeVariable('$subscriptionId') +
+        commons.escapeVariable('$subscriptionId') +
         '/tokens/' +
-        commons.Escaper.ecapeVariable('$token') +
+        commons.escapeVariable('$token') +
+        ':acknowledge';
+
+    await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
+
+  /// Cancels a user's subscription purchase.
+  ///
+  /// The subscription remains valid until its expiration time.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - The package name of the application for which this
+  /// subscription was purchased (for example, 'com.some.thing').
+  ///
+  /// [subscriptionId] - The purchased subscription ID (for example,
+  /// 'monthly001').
+  ///
+  /// [token] - The token provided to the user's device when the subscription
+  /// was purchased.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> cancel(
+    core.String packageName,
+    core.String subscriptionId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/purchases/subscriptions/' +
+        commons.escapeVariable('$subscriptionId') +
+        '/tokens/' +
+        commons.escapeVariable('$token') +
         ':cancel';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
   /// Defers a user's subscription purchase until a specified future expiration
@@ -3071,49 +4332,33 @@ class PurchasesSubscriptionsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<SubscriptionPurchasesDeferResponse> defer(
-      SubscriptionPurchasesDeferRequest request,
-      core.String packageName,
-      core.String subscriptionId,
-      core.String token,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    SubscriptionPurchasesDeferRequest request,
+    core.String packageName,
+    core.String subscriptionId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (subscriptionId == null) {
-      throw new core.ArgumentError("Parameter subscriptionId is required.");
-    }
-    if (token == null) {
-      throw new core.ArgumentError("Parameter token is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/subscriptions/' +
-        commons.Escaper.ecapeVariable('$subscriptionId') +
+        commons.escapeVariable('$subscriptionId') +
         '/tokens/' +
-        commons.Escaper.ecapeVariable('$token') +
+        commons.escapeVariable('$token') +
         ':defer';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new SubscriptionPurchasesDeferResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return SubscriptionPurchasesDeferResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Checks whether a user's subscription purchase is valid and returns its
@@ -3141,41 +4386,29 @@ class PurchasesSubscriptionsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<SubscriptionPurchase> get(
-      core.String packageName, core.String subscriptionId, core.String token,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String packageName,
+    core.String subscriptionId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (subscriptionId == null) {
-      throw new core.ArgumentError("Parameter subscriptionId is required.");
-    }
-    if (token == null) {
-      throw new core.ArgumentError("Parameter token is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/subscriptions/' +
-        commons.Escaper.ecapeVariable('$subscriptionId') +
+        commons.escapeVariable('$subscriptionId') +
         '/tokens/' +
-        commons.Escaper.ecapeVariable('$token');
+        commons.escapeVariable('$token');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new SubscriptionPurchase.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return SubscriptionPurchase.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Refunds a user's subscription purchase, but the subscription remains valid
@@ -3186,7 +4419,7 @@ class PurchasesSubscriptionsResourceApi {
   /// [packageName] - The package name of the application for which this
   /// subscription was purchased (for example, 'com.some.thing').
   ///
-  /// [subscriptionId] - The purchased subscription ID (for example,
+  /// [subscriptionId] - "The purchased subscription ID (for example,
   /// 'monthly001').
   ///
   /// [token] - The token provided to the user's device when the subscription
@@ -3200,49 +4433,35 @@ class PurchasesSubscriptionsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future refund(
-      core.String packageName, core.String subscriptionId, core.String token,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> refund(
+    core.String packageName,
+    core.String subscriptionId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (subscriptionId == null) {
-      throw new core.ArgumentError("Parameter subscriptionId is required.");
-    }
-    if (token == null) {
-      throw new core.ArgumentError("Parameter token is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/subscriptions/' +
-        commons.Escaper.ecapeVariable('$subscriptionId') +
+        commons.escapeVariable('$subscriptionId') +
         '/tokens/' +
-        commons.Escaper.ecapeVariable('$token') +
+        commons.escapeVariable('$token') +
         ':refund';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Refunds and immediately revokes a user's subscription purchase. Access to
-  /// the subscription will be terminated immediately and it will stop
+  /// Refunds and immediately revokes a user's subscription purchase.
+  ///
+  /// Access to the subscription will be terminated immediately and it will stop
   /// recurring.
   ///
   /// Request parameters:
@@ -3264,52 +4483,87 @@ class PurchasesSubscriptionsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future revoke(
-      core.String packageName, core.String subscriptionId, core.String token,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> revoke(
+    core.String packageName,
+    core.String subscriptionId,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (subscriptionId == null) {
-      throw new core.ArgumentError("Parameter subscriptionId is required.");
-    }
-    if (token == null) {
-      throw new core.ArgumentError("Parameter token is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/subscriptions/' +
-        commons.Escaper.ecapeVariable('$subscriptionId') +
+        commons.escapeVariable('$subscriptionId') +
         '/tokens/' +
-        commons.Escaper.ecapeVariable('$token') +
+        commons.escapeVariable('$token') +
         ':revoke';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 }
 
-class PurchasesVoidedpurchasesResourceApi {
+class PurchasesSubscriptionsv2Resource {
   final commons.ApiRequester _requester;
 
-  PurchasesVoidedpurchasesResourceApi(commons.ApiRequester client)
+  PurchasesSubscriptionsv2Resource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Get metadata about a subscription
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - The package of the application for which this subscription
+  /// was purchased (for example, 'com.some.thing').
+  ///
+  /// [token] - Required. The token provided to the user's device when the
+  /// subscription was purchased.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SubscriptionPurchaseV2].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SubscriptionPurchaseV2> get(
+    core.String packageName,
+    core.String token, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/purchases/subscriptionsv2/tokens/' +
+        commons.escapeVariable('$token');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return SubscriptionPurchaseV2.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class PurchasesVoidedpurchasesResource {
+  final commons.ApiRequester _requester;
+
+  PurchasesVoidedpurchasesResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Lists the purchases that were canceled, refunded or charged-back.
@@ -3320,25 +4574,37 @@ class PurchasesVoidedpurchasesResourceApi {
   /// purchases need to be returned (for example, 'com.some.thing').
   ///
   /// [endTime] - The time, in milliseconds since the Epoch, of the newest
-  /// voided in-app product purchase that you want to see in the response. The
-  /// value of this parameter cannot be greater than the current time and is
-  /// ignored if a pagination token is set. Default value is current time. Note:
-  /// This filter is applied on the time at which the record is seen as voided
-  /// by our systems and not the actual voided time returned in the response.
+  /// voided purchase that you want to see in the response. The value of this
+  /// parameter cannot be greater than the current time and is ignored if a
+  /// pagination token is set. Default value is current time. Note: This filter
+  /// is applied on the time at which the record is seen as voided by our
+  /// systems and not the actual voided time returned in the response.
   ///
-  /// [maxResults] - null
+  /// [maxResults] - Defines how many results the list operation should return.
+  /// The default number depends on the resource collection.
   ///
-  /// [startIndex] - null
+  /// [startIndex] - Defines the index of the first element to return. This can
+  /// only be used if indexed paging is enabled.
   ///
   /// [startTime] - The time, in milliseconds since the Epoch, of the oldest
-  /// voided in-app product purchase that you want to see in the response. The
-  /// value of this parameter cannot be older than 30 days and is ignored if a
-  /// pagination token is set. Default value is current time minus 30 days.
-  /// Note: This filter is applied on the time at which the record is seen as
-  /// voided by our systems and not the actual voided time returned in the
-  /// response.
+  /// voided purchase that you want to see in the response. The value of this
+  /// parameter cannot be older than 30 days and is ignored if a pagination
+  /// token is set. Default value is current time minus 30 days. Note: This
+  /// filter is applied on the time at which the record is seen as voided by our
+  /// systems and not the actual voided time returned in the response.
   ///
-  /// [token] - null
+  /// [token] - Defines the token of the page to return, usually taken from
+  /// TokenPagination. This can only be used if token paging is enabled.
+  ///
+  /// [type] - The type of voided purchases that you want to see in the
+  /// response. Possible values are: 0. Only voided in-app product purchases
+  /// will be returned in the response. This is the default value. 1. Both
+  /// voided in-app purchases and voided subscription purchases will be returned
+  /// in the response. Note: Before requesting to receive voided subscription
+  /// purchases, you must switch to use orderId in the response which uniquely
+  /// identifies one-time purchases and subscriptions. Otherwise, you will
+  /// receive multiple subscription orders with the same PurchaseToken, because
+  /// subscription renewal orders share the same PurchaseToken.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -3350,71 +4616,54 @@ class PurchasesVoidedpurchasesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<VoidedPurchasesListResponse> list(core.String packageName,
-      {core.String endTime,
-      core.int maxResults,
-      core.int startIndex,
-      core.String startTime,
-      core.String token,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<VoidedPurchasesListResponse> list(
+    core.String packageName, {
+    core.String? endTime,
+    core.int? maxResults,
+    core.int? startIndex,
+    core.String? startTime,
+    core.String? token,
+    core.int? type,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (endTime != null) 'endTime': [endTime],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if (startTime != null) 'startTime': [startTime],
+      if (token != null) 'token': [token],
+      if (type != null) 'type': ['${type}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (endTime != null) {
-      _queryParams["endTime"] = [endTime];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if (startTime != null) {
-      _queryParams["startTime"] = [startTime];
-    }
-    if (token != null) {
-      _queryParams["token"] = [token];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/purchases/voidedpurchases';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new VoidedPurchasesListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return VoidedPurchasesListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class ReviewsResourceApi {
+class ReviewsResource {
   final commons.ApiRequester _requester;
 
-  ReviewsResourceApi(commons.ApiRequester client) : _requester = client;
+  ReviewsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Returns a single review.
+  /// Gets a single review.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app for which we want
-  /// reviews; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [reviewId] - null
+  /// [reviewId] - Unique identifier for a review.
   ///
-  /// [translationLanguage] - null
+  /// [translationLanguage] - Language localization code.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -3426,55 +4675,44 @@ class ReviewsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Review> get(core.String packageName, core.String reviewId,
-      {core.String translationLanguage, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Review> get(
+    core.String packageName,
+    core.String reviewId, {
+    core.String? translationLanguage,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (translationLanguage != null)
+        'translationLanguage': [translationLanguage],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (reviewId == null) {
-      throw new core.ArgumentError("Parameter reviewId is required.");
-    }
-    if (translationLanguage != null) {
-      _queryParams["translationLanguage"] = [translationLanguage];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/reviews/' +
-        commons.Escaper.ecapeVariable('$reviewId');
+        commons.escapeVariable('$reviewId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Review.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Review.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Returns a list of reviews. Only reviews from last week will be returned.
+  /// Lists all reviews.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app for which we want
-  /// reviews; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [maxResults] - null
+  /// [maxResults] - How many results the list operation should return.
   ///
-  /// [startIndex] - null
+  /// [startIndex] - The index of the first element to return.
   ///
-  /// [token] - null
+  /// [token] - Pagination token. If empty, list starts at the first review.
   ///
-  /// [translationLanguage] - null
+  /// [translationLanguage] - Language localization code.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -3486,59 +4724,45 @@ class ReviewsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ReviewsListResponse> list(core.String packageName,
-      {core.int maxResults,
-      core.int startIndex,
-      core.String token,
-      core.String translationLanguage,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ReviewsListResponse> list(
+    core.String packageName, {
+    core.int? maxResults,
+    core.int? startIndex,
+    core.String? token,
+    core.String? translationLanguage,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (startIndex != null) 'startIndex': ['${startIndex}'],
+      if (token != null) 'token': [token],
+      if (translationLanguage != null)
+        'translationLanguage': [translationLanguage],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (startIndex != null) {
-      _queryParams["startIndex"] = ["${startIndex}"];
-    }
-    if (token != null) {
-      _queryParams["token"] = [token];
-    }
-    if (translationLanguage != null) {
-      _queryParams["translationLanguage"] = [translationLanguage];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/reviews';
 
-    _url = commons.Escaper.ecapeVariable('$packageName') + '/reviews';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ReviewsListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ReviewsListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Reply to a single review, or update an existing reply.
+  /// Replies to a single review, or updates an existing reply.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [packageName] - Unique identifier for the Android app for which we want
-  /// reviews; for example, "com.spiffygame".
+  /// [packageName] - Package name of the app.
   ///
-  /// [reviewId] - null
+  /// [reviewId] - Unique identifier for a review.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -3550,2436 +4774,6086 @@ class ReviewsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ReviewsReplyResponse> reply(ReviewsReplyRequest request,
-      core.String packageName, core.String reviewId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ReviewsReplyResponse> reply(
+    ReviewsReplyRequest request,
+    core.String packageName,
+    core.String reviewId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (packageName == null) {
-      throw new core.ArgumentError("Parameter packageName is required.");
-    }
-    if (reviewId == null) {
-      throw new core.ArgumentError("Parameter reviewId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$packageName') +
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
         '/reviews/' +
-        commons.Escaper.ecapeVariable('$reviewId') +
+        commons.escapeVariable('$reviewId') +
         ':reply';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ReviewsReplyResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return ReviewsReplyResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
+class SystemapksResource {
+  final commons.ApiRequester _requester;
+
+  SystemapksVariantsResource get variants =>
+      SystemapksVariantsResource(_requester);
+
+  SystemapksResource(commons.ApiRequester client) : _requester = client;
+}
+
+class SystemapksVariantsResource {
+  final commons.ApiRequester _requester;
+
+  SystemapksVariantsResource(commons.ApiRequester client) : _requester = client;
+
+  /// Creates an APK which is suitable for inclusion in a system image from an
+  /// already uploaded Android App Bundle.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [versionCode] - The version code of the App Bundle.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Variant].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Variant> create(
+    Variant request,
+    core.String packageName,
+    core.String versionCode, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/systemApks/' +
+        commons.escapeVariable('$versionCode') +
+        '/variants';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Variant.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Downloads a previously created system APK which is suitable for inclusion
+  /// in a system image.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [versionCode] - The version code of the App Bundle.
+  ///
+  /// [variantId] - The ID of a previously created system APK variant.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// [downloadOptions] - Options for downloading. A download can be either a
+  /// Metadata (default) or Media download. Partial Media downloads are possible
+  /// as well.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<commons.Media?> download(
+    core.String packageName,
+    core.String versionCode,
+    core.int variantId, {
+    core.String? $fields,
+    commons.DownloadOptions downloadOptions = commons.DownloadOptions.metadata,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/systemApks/' +
+        commons.escapeVariable('$versionCode') +
+        '/variants/' +
+        commons.escapeVariable('$variantId') +
+        ':download';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+      downloadOptions: downloadOptions,
+    );
+    if (downloadOptions.isMetadataDownload) {
+      return null;
+    } else {
+      return response_ as commons.Media;
+    }
+  }
+
+  /// Returns a previously created system APK variant.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [versionCode] - The version code of the App Bundle.
+  ///
+  /// [variantId] - The ID of a previously created system APK variant.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Variant].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Variant> get(
+    core.String packageName,
+    core.String versionCode,
+    core.int variantId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/systemApks/' +
+        commons.escapeVariable('$versionCode') +
+        '/variants/' +
+        commons.escapeVariable('$variantId');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Variant.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Returns the list of previously created system APK variants.
+  ///
+  /// Request parameters:
+  ///
+  /// [packageName] - Package name of the app.
+  ///
+  /// [versionCode] - The version code of the App Bundle.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SystemApksListResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SystemApksListResponse> list(
+    core.String packageName,
+    core.String versionCode, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/applications/' +
+        commons.escapeVariable('$packageName') +
+        '/systemApks/' +
+        commons.escapeVariable('$versionCode') +
+        '/variants';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return SystemApksListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class UsersResource {
+  final commons.ApiRequester _requester;
+
+  UsersResource(commons.ApiRequester client) : _requester = client;
+
+  /// Grant access for a user to the given developer account.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [parent] - Required. The developer account to add the user to. Format:
+  /// developers/{developer}
+  /// Value must have pattern `^developers/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [User].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<User> create(
+    User request,
+    core.String parent, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ =
+        'androidpublisher/v3/' + core.Uri.encodeFull('$parent') + '/users';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return User.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Removes all access for the user to the given developer account.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - Required. The name of the user to delete. Format:
+  /// developers/{developer}/users/{email}
+  /// Value must have pattern `^developers/\[^/\]+/users/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<void> delete(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/' + core.Uri.encodeFull('$name');
+
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
+  }
+
+  /// Lists all users with access to a developer account.
+  ///
+  /// Request parameters:
+  ///
+  /// [parent] - Required. The developer account to fetch users from. Format:
+  /// developers/{developer}
+  /// Value must have pattern `^developers/\[^/\]+$`.
+  ///
+  /// [pageSize] - The maximum number of results to return. This must be set to
+  /// -1 to disable pagination.
+  ///
+  /// [pageToken] - A token received from a previous call to this method, in
+  /// order to retrieve further results.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListUsersResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListUsersResponse> list(
+    core.String parent, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ =
+        'androidpublisher/v3/' + core.Uri.encodeFull('$parent') + '/users';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListUsersResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Updates access for the user to the developer account.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - Required. Resource name for this user, following the pattern
+  /// "developers/{developer}/users/{email}".
+  /// Value must have pattern `^developers/\[^/\]+/users/\[^/\]+$`.
+  ///
+  /// [updateMask] - Optional. The list of fields to be updated.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [User].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<User> patch(
+    User request,
+    core.String name, {
+    core.String? updateMask,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (updateMask != null) 'updateMask': [updateMask],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'androidpublisher/v3/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return User.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+/// Represents a targeting rule of the form: User never had {scope} before.
+class AcquisitionTargetingRule {
+  /// The scope of subscriptions this rule considers.
+  ///
+  /// Only allows "this subscription" and "any subscription in app".
+  ///
+  /// Required.
+  TargetingRuleScope? scope;
+
+  AcquisitionTargetingRule({
+    this.scope,
+  });
+
+  AcquisitionTargetingRule.fromJson(core.Map json_)
+      : this(
+          scope: json_.containsKey('scope')
+              ? TargetingRuleScope.fromJson(
+                  json_['scope'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (scope != null) 'scope': scope!,
+      };
+}
+
+/// Request message for ActivateBasePlan.
+typedef ActivateBasePlanRequest = $Empty;
+
+/// Request message for ActivateSubscriptionOffer.
+typedef ActivateSubscriptionOfferRequest = $Empty;
+
+/// Information about an APK.
+///
+/// The resource for ApksService.
 class Apk {
   /// Information about the binary payload of this APK.
-  ApkBinary binary;
+  ApkBinary? binary;
 
-  /// The version code of the APK, as specified in the APK's manifest file.
-  core.int versionCode;
+  /// The version code of the APK, as specified in the manifest file.
+  core.int? versionCode;
 
-  Apk();
+  Apk({
+    this.binary,
+    this.versionCode,
+  });
 
-  Apk.fromJson(core.Map _json) {
-    if (_json.containsKey("binary")) {
-      binary = new ApkBinary.fromJson(_json["binary"]);
-    }
-    if (_json.containsKey("versionCode")) {
-      versionCode = _json["versionCode"];
-    }
-  }
+  Apk.fromJson(core.Map json_)
+      : this(
+          binary: json_.containsKey('binary')
+              ? ApkBinary.fromJson(
+                  json_['binary'] as core.Map<core.String, core.dynamic>)
+              : null,
+          versionCode: json_.containsKey('versionCode')
+              ? json_['versionCode'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (binary != null) {
-      _json["binary"] = (binary).toJson();
-    }
-    if (versionCode != null) {
-      _json["versionCode"] = versionCode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (binary != null) 'binary': binary!,
+        if (versionCode != null) 'versionCode': versionCode!,
+      };
 }
 
 /// Represents the binary payload of an APK.
 class ApkBinary {
   /// A sha1 hash of the APK payload, encoded as a hex string and matching the
   /// output of the sha1sum command.
-  core.String sha1;
+  core.String? sha1;
 
   /// A sha256 hash of the APK payload, encoded as a hex string and matching the
   /// output of the sha256sum command.
-  core.String sha256;
+  core.String? sha256;
 
-  ApkBinary();
+  ApkBinary({
+    this.sha1,
+    this.sha256,
+  });
 
-  ApkBinary.fromJson(core.Map _json) {
-    if (_json.containsKey("sha1")) {
-      sha1 = _json["sha1"];
-    }
-    if (_json.containsKey("sha256")) {
-      sha256 = _json["sha256"];
-    }
-  }
+  ApkBinary.fromJson(core.Map json_)
+      : this(
+          sha1: json_.containsKey('sha1') ? json_['sha1'] as core.String : null,
+          sha256: json_.containsKey('sha256')
+              ? json_['sha256'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (sha1 != null) {
-      _json["sha1"] = sha1;
-    }
-    if (sha256 != null) {
-      _json["sha256"] = sha256;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (sha1 != null) 'sha1': sha1!,
+        if (sha256 != null) 'sha256': sha256!,
+      };
 }
 
+/// Request to create a new externally hosted APK.
 class ApksAddExternallyHostedRequest {
   /// The definition of the externally-hosted APK and where it is located.
-  ExternallyHostedApk externallyHostedApk;
+  ExternallyHostedApk? externallyHostedApk;
 
-  ApksAddExternallyHostedRequest();
+  ApksAddExternallyHostedRequest({
+    this.externallyHostedApk,
+  });
 
-  ApksAddExternallyHostedRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("externallyHostedApk")) {
-      externallyHostedApk =
-          new ExternallyHostedApk.fromJson(_json["externallyHostedApk"]);
-    }
-  }
+  ApksAddExternallyHostedRequest.fromJson(core.Map json_)
+      : this(
+          externallyHostedApk: json_.containsKey('externallyHostedApk')
+              ? ExternallyHostedApk.fromJson(json_['externallyHostedApk']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (externallyHostedApk != null) {
-      _json["externallyHostedApk"] = (externallyHostedApk).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (externallyHostedApk != null)
+          'externallyHostedApk': externallyHostedApk!,
+      };
 }
 
+/// Response for creating a new externally hosted APK.
 class ApksAddExternallyHostedResponse {
   /// The definition of the externally-hosted APK and where it is located.
-  ExternallyHostedApk externallyHostedApk;
+  ExternallyHostedApk? externallyHostedApk;
 
-  ApksAddExternallyHostedResponse();
+  ApksAddExternallyHostedResponse({
+    this.externallyHostedApk,
+  });
 
-  ApksAddExternallyHostedResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("externallyHostedApk")) {
-      externallyHostedApk =
-          new ExternallyHostedApk.fromJson(_json["externallyHostedApk"]);
-    }
-  }
+  ApksAddExternallyHostedResponse.fromJson(core.Map json_)
+      : this(
+          externallyHostedApk: json_.containsKey('externallyHostedApk')
+              ? ExternallyHostedApk.fromJson(json_['externallyHostedApk']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (externallyHostedApk != null) {
-      _json["externallyHostedApk"] = (externallyHostedApk).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (externallyHostedApk != null)
+          'externallyHostedApk': externallyHostedApk!,
+      };
 }
 
+/// Response listing all APKs.
 class ApksListResponse {
-  core.List<Apk> apks;
+  /// All APKs.
+  core.List<Apk>? apks;
 
-  /// Identifies what kind of resource this is. Value: the fixed string
-  /// "androidpublisher#apksListResponse".
-  core.String kind;
+  /// The kind of this response ("androidpublisher#apksListResponse").
+  core.String? kind;
 
-  ApksListResponse();
+  ApksListResponse({
+    this.apks,
+    this.kind,
+  });
 
-  ApksListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("apks")) {
-      apks = (_json["apks"] as core.List)
-          .map<Apk>((value) => new Apk.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  ApksListResponse.fromJson(core.Map json_)
+      : this(
+          apks: json_.containsKey('apks')
+              ? (json_['apks'] as core.List)
+                  .map((value) => Apk.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (apks != null) {
-      _json["apks"] = apks.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (apks != null) 'apks': apks!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
+/// The app details.
+///
+/// The resource for DetailsService.
 class AppDetails {
   /// The user-visible support email for this app.
-  core.String contactEmail;
+  core.String? contactEmail;
 
   /// The user-visible support telephone number for this app.
-  core.String contactPhone;
+  core.String? contactPhone;
 
   /// The user-visible website for this app.
-  core.String contactWebsite;
+  core.String? contactWebsite;
 
   /// Default language code, in BCP 47 format (eg "en-US").
-  core.String defaultLanguage;
+  core.String? defaultLanguage;
 
-  AppDetails();
+  AppDetails({
+    this.contactEmail,
+    this.contactPhone,
+    this.contactWebsite,
+    this.defaultLanguage,
+  });
 
-  AppDetails.fromJson(core.Map _json) {
-    if (_json.containsKey("contactEmail")) {
-      contactEmail = _json["contactEmail"];
-    }
-    if (_json.containsKey("contactPhone")) {
-      contactPhone = _json["contactPhone"];
-    }
-    if (_json.containsKey("contactWebsite")) {
-      contactWebsite = _json["contactWebsite"];
-    }
-    if (_json.containsKey("defaultLanguage")) {
-      defaultLanguage = _json["defaultLanguage"];
-    }
-  }
+  AppDetails.fromJson(core.Map json_)
+      : this(
+          contactEmail: json_.containsKey('contactEmail')
+              ? json_['contactEmail'] as core.String
+              : null,
+          contactPhone: json_.containsKey('contactPhone')
+              ? json_['contactPhone'] as core.String
+              : null,
+          contactWebsite: json_.containsKey('contactWebsite')
+              ? json_['contactWebsite'] as core.String
+              : null,
+          defaultLanguage: json_.containsKey('defaultLanguage')
+              ? json_['defaultLanguage'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (contactEmail != null) {
-      _json["contactEmail"] = contactEmail;
-    }
-    if (contactPhone != null) {
-      _json["contactPhone"] = contactPhone;
-    }
-    if (contactWebsite != null) {
-      _json["contactWebsite"] = contactWebsite;
-    }
-    if (defaultLanguage != null) {
-      _json["defaultLanguage"] = defaultLanguage;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (contactEmail != null) 'contactEmail': contactEmail!,
+        if (contactPhone != null) 'contactPhone': contactPhone!,
+        if (contactWebsite != null) 'contactWebsite': contactWebsite!,
+        if (defaultLanguage != null) 'defaultLanguage': defaultLanguage!,
+      };
 }
 
-/// Represents an edit of an app. An edit allows clients to make multiple
-/// changes before committing them in one operation.
+/// An app edit.
+///
+/// The resource for EditsService.
 class AppEdit {
-  /// The time at which the edit will expire and will be no longer valid for use
-  /// in any subsequent API calls (encoded as seconds since the Epoch).
-  core.String expiryTimeSeconds;
+  /// The time (as seconds since Epoch) at which the edit will expire and will
+  /// be no longer valid for use.
+  ///
+  /// Output only.
+  core.String? expiryTimeSeconds;
 
-  /// The ID of the edit that can be used in subsequent API calls.
-  core.String id;
+  /// Identifier of the edit.
+  ///
+  /// Can be used in subsequent API calls.
+  ///
+  /// Output only.
+  core.String? id;
 
-  AppEdit();
+  AppEdit({
+    this.expiryTimeSeconds,
+    this.id,
+  });
 
-  AppEdit.fromJson(core.Map _json) {
-    if (_json.containsKey("expiryTimeSeconds")) {
-      expiryTimeSeconds = _json["expiryTimeSeconds"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  AppEdit.fromJson(core.Map json_)
+      : this(
+          expiryTimeSeconds: json_.containsKey('expiryTimeSeconds')
+              ? json_['expiryTimeSeconds'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (expiryTimeSeconds != null) {
-      _json["expiryTimeSeconds"] = expiryTimeSeconds;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (expiryTimeSeconds != null) 'expiryTimeSeconds': expiryTimeSeconds!,
+        if (id != null) 'id': id!,
+      };
 }
 
+/// Request message for ArchiveSubscription.
+typedef ArchiveSubscriptionRequest = $Empty;
+
+/// Represents a base plan that automatically renews at the end of its
+/// subscription period.
+class AutoRenewingBasePlanType {
+  /// Subscription period, specified in ISO 8601 format.
+  ///
+  /// For a list of acceptable billing periods, refer to the help center.
+  ///
+  /// Required.
+  core.String? billingPeriodDuration;
+
+  /// Grace period of the subscription, specified in ISO 8601 format.
+  ///
+  /// Acceptable values are P0D (zero days), P3D (3 days), P7D (7 days), P14D
+  /// (14 days), and P30D (30 days). If not specified, a default value will be
+  /// used based on the recurring period duration.
+  core.String? gracePeriodDuration;
+
+  /// Whether the renewing base plan is backward compatible.
+  ///
+  /// The backward compatible base plan is returned by the Google Play Billing
+  /// Library deprecated method querySkuDetailsAsync(). Only one renewing base
+  /// plan can be marked as legacy compatible for a given subscription.
+  core.bool? legacyCompatible;
+
+  /// The proration mode for the base plan determines what happens when a user
+  /// switches to this plan from another base plan.
+  ///
+  /// If unspecified, defaults to CHARGE_ON_NEXT_BILLING_DATE.
+  /// Possible string values are:
+  /// - "SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED" : Unspecified mode.
+  /// - "SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE" : Users will
+  /// be charged for their new base plan at the end of their current billing
+  /// period.
+  /// - "SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY" : Users will
+  /// be charged for their new base plan immediately and in full. Any remaining
+  /// period of their existing subscription will be used to extend the duration
+  /// of the new billing plan.
+  core.String? prorationMode;
+
+  /// Whether users should be able to resubscribe to this base plan in Google
+  /// Play surfaces.
+  ///
+  /// Defaults to RESUBSCRIBE_STATE_ACTIVE if not specified.
+  /// Possible string values are:
+  /// - "RESUBSCRIBE_STATE_UNSPECIFIED" : Unspecified state.
+  /// - "RESUBSCRIBE_STATE_ACTIVE" : Resubscribe is active.
+  /// - "RESUBSCRIBE_STATE_INACTIVE" : Resubscribe is inactive.
+  core.String? resubscribeState;
+
+  AutoRenewingBasePlanType({
+    this.billingPeriodDuration,
+    this.gracePeriodDuration,
+    this.legacyCompatible,
+    this.prorationMode,
+    this.resubscribeState,
+  });
+
+  AutoRenewingBasePlanType.fromJson(core.Map json_)
+      : this(
+          billingPeriodDuration: json_.containsKey('billingPeriodDuration')
+              ? json_['billingPeriodDuration'] as core.String
+              : null,
+          gracePeriodDuration: json_.containsKey('gracePeriodDuration')
+              ? json_['gracePeriodDuration'] as core.String
+              : null,
+          legacyCompatible: json_.containsKey('legacyCompatible')
+              ? json_['legacyCompatible'] as core.bool
+              : null,
+          prorationMode: json_.containsKey('prorationMode')
+              ? json_['prorationMode'] as core.String
+              : null,
+          resubscribeState: json_.containsKey('resubscribeState')
+              ? json_['resubscribeState'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (billingPeriodDuration != null)
+          'billingPeriodDuration': billingPeriodDuration!,
+        if (gracePeriodDuration != null)
+          'gracePeriodDuration': gracePeriodDuration!,
+        if (legacyCompatible != null) 'legacyCompatible': legacyCompatible!,
+        if (prorationMode != null) 'prorationMode': prorationMode!,
+        if (resubscribeState != null) 'resubscribeState': resubscribeState!,
+      };
+}
+
+/// Information related to an auto renewing plan.
+class AutoRenewingPlan {
+  /// If the subscription is currently set to auto-renew, e.g. the user has not
+  /// canceled the subscription
+  core.bool? autoRenewEnabled;
+
+  AutoRenewingPlan({
+    this.autoRenewEnabled,
+  });
+
+  AutoRenewingPlan.fromJson(core.Map json_)
+      : this(
+          autoRenewEnabled: json_.containsKey('autoRenewEnabled')
+              ? json_['autoRenewEnabled'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (autoRenewEnabled != null) 'autoRenewEnabled': autoRenewEnabled!,
+      };
+}
+
+/// A single base plan for a subscription.
+class BasePlan {
+  /// Set when the base plan automatically renews at a regular interval.
+  AutoRenewingBasePlanType? autoRenewingBasePlanType;
+
+  /// The unique identifier of this base plan.
+  ///
+  /// Must be unique within the subscription, and conform with RFC-1034. That
+  /// is, this ID can only contain lower-case letters (a-z), numbers (0-9), and
+  /// hyphens (-), and be at most 63 characters.
+  ///
+  /// Required. Immutable.
+  core.String? basePlanId;
+
+  /// List of up to 20 custom tags specified for this base plan, and returned to
+  /// the app through the billing library.
+  ///
+  /// Subscription offers for this base plan will also receive these offer tags
+  /// in the billing library.
+  core.List<OfferTag>? offerTags;
+
+  /// Pricing information for any new locations Play may launch in the future.
+  ///
+  /// If omitted, the BasePlan will not be automatically available any new
+  /// locations Play may launch in the future.
+  OtherRegionsBasePlanConfig? otherRegionsConfig;
+
+  /// Set when the base plan does not automatically renew at the end of the
+  /// billing period.
+  PrepaidBasePlanType? prepaidBasePlanType;
+
+  /// Region-specific information for this base plan.
+  core.List<RegionalBasePlanConfig>? regionalConfigs;
+
+  /// The state of the base plan, i.e. whether it's active.
+  ///
+  /// Draft and inactive base plans can be activated or deleted. Active base
+  /// plans can be made inactive. Inactive base plans can be canceled. This
+  /// field cannot be changed by updating the resource. Use the dedicated
+  /// endpoints instead.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "STATE_UNSPECIFIED" : Unspecified state.
+  /// - "DRAFT" : The base plan is currently in a draft state, and hasn't been
+  /// activated. It can be safely deleted at this point.
+  /// - "ACTIVE" : The base plan is active and available for new subscribers.
+  /// - "INACTIVE" : The base plan is inactive and only available for existing
+  /// subscribers.
+  core.String? state;
+
+  BasePlan({
+    this.autoRenewingBasePlanType,
+    this.basePlanId,
+    this.offerTags,
+    this.otherRegionsConfig,
+    this.prepaidBasePlanType,
+    this.regionalConfigs,
+    this.state,
+  });
+
+  BasePlan.fromJson(core.Map json_)
+      : this(
+          autoRenewingBasePlanType:
+              json_.containsKey('autoRenewingBasePlanType')
+                  ? AutoRenewingBasePlanType.fromJson(
+                      json_['autoRenewingBasePlanType']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          basePlanId: json_.containsKey('basePlanId')
+              ? json_['basePlanId'] as core.String
+              : null,
+          offerTags: json_.containsKey('offerTags')
+              ? (json_['offerTags'] as core.List)
+                  .map((value) => OfferTag.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          otherRegionsConfig: json_.containsKey('otherRegionsConfig')
+              ? OtherRegionsBasePlanConfig.fromJson(json_['otherRegionsConfig']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          prepaidBasePlanType: json_.containsKey('prepaidBasePlanType')
+              ? PrepaidBasePlanType.fromJson(json_['prepaidBasePlanType']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          regionalConfigs: json_.containsKey('regionalConfigs')
+              ? (json_['regionalConfigs'] as core.List)
+                  .map((value) => RegionalBasePlanConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          state:
+              json_.containsKey('state') ? json_['state'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (autoRenewingBasePlanType != null)
+          'autoRenewingBasePlanType': autoRenewingBasePlanType!,
+        if (basePlanId != null) 'basePlanId': basePlanId!,
+        if (offerTags != null) 'offerTags': offerTags!,
+        if (otherRegionsConfig != null)
+          'otherRegionsConfig': otherRegionsConfig!,
+        if (prepaidBasePlanType != null)
+          'prepaidBasePlanType': prepaidBasePlanType!,
+        if (regionalConfigs != null) 'regionalConfigs': regionalConfigs!,
+        if (state != null) 'state': state!,
+      };
+}
+
+/// Information about an app bundle.
+///
+/// The resource for BundlesService.
 class Bundle {
   /// A sha1 hash of the upload payload, encoded as a hex string and matching
   /// the output of the sha1sum command.
-  core.String sha1;
+  core.String? sha1;
 
   /// A sha256 hash of the upload payload, encoded as a hex string and matching
   /// the output of the sha256sum command.
-  core.String sha256;
+  core.String? sha256;
 
-  /// The version code of the Android App Bundle. As specified in the Android
+  /// The version code of the Android App Bundle, as specified in the Android
   /// App Bundle's base module APK manifest file.
-  core.int versionCode;
+  core.int? versionCode;
 
-  Bundle();
+  Bundle({
+    this.sha1,
+    this.sha256,
+    this.versionCode,
+  });
 
-  Bundle.fromJson(core.Map _json) {
-    if (_json.containsKey("sha1")) {
-      sha1 = _json["sha1"];
-    }
-    if (_json.containsKey("sha256")) {
-      sha256 = _json["sha256"];
-    }
-    if (_json.containsKey("versionCode")) {
-      versionCode = _json["versionCode"];
-    }
-  }
+  Bundle.fromJson(core.Map json_)
+      : this(
+          sha1: json_.containsKey('sha1') ? json_['sha1'] as core.String : null,
+          sha256: json_.containsKey('sha256')
+              ? json_['sha256'] as core.String
+              : null,
+          versionCode: json_.containsKey('versionCode')
+              ? json_['versionCode'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (sha1 != null) {
-      _json["sha1"] = sha1;
-    }
-    if (sha256 != null) {
-      _json["sha256"] = sha256;
-    }
-    if (versionCode != null) {
-      _json["versionCode"] = versionCode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (sha1 != null) 'sha1': sha1!,
+        if (sha256 != null) 'sha256': sha256!,
+        if (versionCode != null) 'versionCode': versionCode!,
+      };
 }
 
+/// Response listing all app bundles.
 class BundlesListResponse {
-  core.List<Bundle> bundles;
+  /// All app bundles.
+  core.List<Bundle>? bundles;
 
-  /// Identifies what kind of resource this is. Value: the fixed string
-  /// "androidpublisher#bundlesListResponse".
-  core.String kind;
+  /// The kind of this response ("androidpublisher#bundlesListResponse").
+  core.String? kind;
 
-  BundlesListResponse();
+  BundlesListResponse({
+    this.bundles,
+    this.kind,
+  });
 
-  BundlesListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("bundles")) {
-      bundles = (_json["bundles"] as core.List)
-          .map<Bundle>((value) => new Bundle.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  BundlesListResponse.fromJson(core.Map json_)
+      : this(
+          bundles: json_.containsKey('bundles')
+              ? (json_['bundles'] as core.List)
+                  .map((value) => Bundle.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bundles != null) {
-      _json["bundles"] = bundles.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bundles != null) 'bundles': bundles!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
+/// Result of the cancel survey when the subscription was canceled by the user.
+class CancelSurveyResult {
+  /// The reason the user selected in the cancel survey.
+  /// Possible string values are:
+  /// - "CANCEL_SURVEY_REASON_UNSPECIFIED" : Unspecified cancel survey reason.
+  /// - "CANCEL_SURVEY_REASON_NOT_ENOUGH_USAGE" : Not enough usage of the
+  /// subscription.
+  /// - "CANCEL_SURVEY_REASON_TECHNICAL_ISSUES" : Technical issues while using
+  /// the app.
+  /// - "CANCEL_SURVEY_REASON_COST_RELATED" : Cost related issues.
+  /// - "CANCEL_SURVEY_REASON_FOUND_BETTER_APP" : The user found a better app.
+  /// - "CANCEL_SURVEY_REASON_OTHERS" : Other reasons.
+  core.String? reason;
+
+  /// Only set for CANCEL_SURVEY_REASON_OTHERS.
+  ///
+  /// This is the user's freeform response to the survey.
+  core.String? reasonUserInput;
+
+  CancelSurveyResult({
+    this.reason,
+    this.reasonUserInput,
+  });
+
+  CancelSurveyResult.fromJson(core.Map json_)
+      : this(
+          reason: json_.containsKey('reason')
+              ? json_['reason'] as core.String
+              : null,
+          reasonUserInput: json_.containsKey('reasonUserInput')
+              ? json_['reasonUserInput'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (reason != null) 'reason': reason!,
+        if (reasonUserInput != null) 'reasonUserInput': reasonUserInput!,
+      };
+}
+
+/// Information specific to a subscription in canceled state.
+class CanceledStateContext {
+  /// Subscription was canceled by the developer.
+  DeveloperInitiatedCancellation? developerInitiatedCancellation;
+
+  /// Subscription was replaced by a new subscription.
+  ReplacementCancellation? replacementCancellation;
+
+  /// Subscription was canceled by the system, for example because of a billing
+  /// problem.
+  SystemInitiatedCancellation? systemInitiatedCancellation;
+
+  /// Subscription was canceled by user.
+  UserInitiatedCancellation? userInitiatedCancellation;
+
+  CanceledStateContext({
+    this.developerInitiatedCancellation,
+    this.replacementCancellation,
+    this.systemInitiatedCancellation,
+    this.userInitiatedCancellation,
+  });
+
+  CanceledStateContext.fromJson(core.Map json_)
+      : this(
+          developerInitiatedCancellation:
+              json_.containsKey('developerInitiatedCancellation')
+                  ? DeveloperInitiatedCancellation.fromJson(
+                      json_['developerInitiatedCancellation']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          replacementCancellation: json_.containsKey('replacementCancellation')
+              ? ReplacementCancellation.fromJson(
+                  json_['replacementCancellation']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          systemInitiatedCancellation:
+              json_.containsKey('systemInitiatedCancellation')
+                  ? SystemInitiatedCancellation.fromJson(
+                      json_['systemInitiatedCancellation']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          userInitiatedCancellation:
+              json_.containsKey('userInitiatedCancellation')
+                  ? UserInitiatedCancellation.fromJson(
+                      json_['userInitiatedCancellation']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (developerInitiatedCancellation != null)
+          'developerInitiatedCancellation': developerInitiatedCancellation!,
+        if (replacementCancellation != null)
+          'replacementCancellation': replacementCancellation!,
+        if (systemInitiatedCancellation != null)
+          'systemInitiatedCancellation': systemInitiatedCancellation!,
+        if (userInitiatedCancellation != null)
+          'userInitiatedCancellation': userInitiatedCancellation!,
+      };
+}
+
+/// An entry of conversation between user and developer.
 class Comment {
   /// A comment from a developer.
-  DeveloperComment developerComment;
+  DeveloperComment? developerComment;
 
   /// A comment from a user.
-  UserComment userComment;
+  UserComment? userComment;
 
-  Comment();
+  Comment({
+    this.developerComment,
+    this.userComment,
+  });
 
-  Comment.fromJson(core.Map _json) {
-    if (_json.containsKey("developerComment")) {
-      developerComment =
-          new DeveloperComment.fromJson(_json["developerComment"]);
-    }
-    if (_json.containsKey("userComment")) {
-      userComment = new UserComment.fromJson(_json["userComment"]);
-    }
-  }
+  Comment.fromJson(core.Map json_)
+      : this(
+          developerComment: json_.containsKey('developerComment')
+              ? DeveloperComment.fromJson(json_['developerComment']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          userComment: json_.containsKey('userComment')
+              ? UserComment.fromJson(
+                  json_['userComment'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (developerComment != null) {
-      _json["developerComment"] = (developerComment).toJson();
-    }
-    if (userComment != null) {
-      _json["userComment"] = (userComment).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (developerComment != null) 'developerComment': developerComment!,
+        if (userComment != null) 'userComment': userComment!,
+      };
 }
+
+/// Request message for ConvertRegionPrices.
+class ConvertRegionPricesRequest {
+  /// The intital price to convert other regions from.
+  ///
+  /// Tax exclusive.
+  Money? price;
+
+  ConvertRegionPricesRequest({
+    this.price,
+  });
+
+  ConvertRegionPricesRequest.fromJson(core.Map json_)
+      : this(
+          price: json_.containsKey('price')
+              ? Money.fromJson(
+                  json_['price'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (price != null) 'price': price!,
+      };
+}
+
+/// Response message for ConvertRegionPrices.
+class ConvertRegionPricesResponse {
+  /// Converted other regions prices in USD and EUR, to use for countries where
+  /// Play doesn't support a country's local currency.
+  ConvertedOtherRegionsPrice? convertedOtherRegionsPrice;
+
+  /// Map from region code to converted region price.
+  core.Map<core.String, ConvertedRegionPrice>? convertedRegionPrices;
+
+  ConvertRegionPricesResponse({
+    this.convertedOtherRegionsPrice,
+    this.convertedRegionPrices,
+  });
+
+  ConvertRegionPricesResponse.fromJson(core.Map json_)
+      : this(
+          convertedOtherRegionsPrice:
+              json_.containsKey('convertedOtherRegionsPrice')
+                  ? ConvertedOtherRegionsPrice.fromJson(
+                      json_['convertedOtherRegionsPrice']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          convertedRegionPrices: json_.containsKey('convertedRegionPrices')
+              ? (json_['convertedRegionPrices']
+                      as core.Map<core.String, core.dynamic>)
+                  .map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    ConvertedRegionPrice.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (convertedOtherRegionsPrice != null)
+          'convertedOtherRegionsPrice': convertedOtherRegionsPrice!,
+        if (convertedRegionPrices != null)
+          'convertedRegionPrices': convertedRegionPrices!,
+      };
+}
+
+/// Converted other regions prices.
+class ConvertedOtherRegionsPrice {
+  /// Price in EUR to use for the "Other regions" location exclusive of taxes.
+  Money? eurPrice;
+
+  /// Price in USD to use for the "Other regions" location exclusive of taxes.
+  Money? usdPrice;
+
+  ConvertedOtherRegionsPrice({
+    this.eurPrice,
+    this.usdPrice,
+  });
+
+  ConvertedOtherRegionsPrice.fromJson(core.Map json_)
+      : this(
+          eurPrice: json_.containsKey('eurPrice')
+              ? Money.fromJson(
+                  json_['eurPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          usdPrice: json_.containsKey('usdPrice')
+              ? Money.fromJson(
+                  json_['usdPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (eurPrice != null) 'eurPrice': eurPrice!,
+        if (usdPrice != null) 'usdPrice': usdPrice!,
+      };
+}
+
+/// A converted region price.
+class ConvertedRegionPrice {
+  /// The converted price tax inclusive.
+  Money? price;
+
+  /// The region code of the region.
+  core.String? regionCode;
+
+  /// The tax amount of the converted price.
+  Money? taxAmount;
+
+  ConvertedRegionPrice({
+    this.price,
+    this.regionCode,
+    this.taxAmount,
+  });
+
+  ConvertedRegionPrice.fromJson(core.Map json_)
+      : this(
+          price: json_.containsKey('price')
+              ? Money.fromJson(
+                  json_['price'] as core.Map<core.String, core.dynamic>)
+              : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+          taxAmount: json_.containsKey('taxAmount')
+              ? Money.fromJson(
+                  json_['taxAmount'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (price != null) 'price': price!,
+        if (regionCode != null) 'regionCode': regionCode!,
+        if (taxAmount != null) 'taxAmount': taxAmount!,
+      };
+}
+
+/// Country targeting specification.
+class CountryTargeting {
+  /// Countries to target, specified as two letter
+  /// [CLDR codes](https://unicode.org/cldr/charts/latest/supplemental/territory_containment_un_m_49.html).
+  core.List<core.String>? countries;
+
+  /// Include "rest of world" as well as explicitly targeted countries.
+  core.bool? includeRestOfWorld;
+
+  CountryTargeting({
+    this.countries,
+    this.includeRestOfWorld,
+  });
+
+  CountryTargeting.fromJson(core.Map json_)
+      : this(
+          countries: json_.containsKey('countries')
+              ? (json_['countries'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          includeRestOfWorld: json_.containsKey('includeRestOfWorld')
+              ? json_['includeRestOfWorld'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (countries != null) 'countries': countries!,
+        if (includeRestOfWorld != null)
+          'includeRestOfWorld': includeRestOfWorld!,
+      };
+}
+
+/// Request message for DeactivateBasePlan.
+typedef DeactivateBasePlanRequest = $Empty;
+
+/// Request message for DeactivateSubscriptionOffer.
+typedef DeactivateSubscriptionOfferRequest = $Empty;
 
 /// Represents a deobfuscation file.
 class DeobfuscationFile {
   /// The type of the deobfuscation file.
-  core.String symbolType;
+  /// Possible string values are:
+  /// - "deobfuscationFileTypeUnspecified" : Unspecified deobfuscation file
+  /// type.
+  /// - "proguard" : Proguard deobfuscation file type.
+  /// - "nativeCode" : Native debugging symbols file type.
+  core.String? symbolType;
 
-  DeobfuscationFile();
+  DeobfuscationFile({
+    this.symbolType,
+  });
 
-  DeobfuscationFile.fromJson(core.Map _json) {
-    if (_json.containsKey("symbolType")) {
-      symbolType = _json["symbolType"];
-    }
-  }
+  DeobfuscationFile.fromJson(core.Map json_)
+      : this(
+          symbolType: json_.containsKey('symbolType')
+              ? json_['symbolType'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (symbolType != null) {
-      _json["symbolType"] = symbolType;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (symbolType != null) 'symbolType': symbolType!,
+      };
 }
 
+/// Responses for the upload.
 class DeobfuscationFilesUploadResponse {
-  DeobfuscationFile deobfuscationFile;
+  /// The uploaded Deobfuscation File configuration.
+  DeobfuscationFile? deobfuscationFile;
 
-  DeobfuscationFilesUploadResponse();
+  DeobfuscationFilesUploadResponse({
+    this.deobfuscationFile,
+  });
 
-  DeobfuscationFilesUploadResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("deobfuscationFile")) {
-      deobfuscationFile =
-          new DeobfuscationFile.fromJson(_json["deobfuscationFile"]);
-    }
-  }
+  DeobfuscationFilesUploadResponse.fromJson(core.Map json_)
+      : this(
+          deobfuscationFile: json_.containsKey('deobfuscationFile')
+              ? DeobfuscationFile.fromJson(json_['deobfuscationFile']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deobfuscationFile != null) {
-      _json["deobfuscationFile"] = (deobfuscationFile).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deobfuscationFile != null) 'deobfuscationFile': deobfuscationFile!,
+      };
 }
 
+/// Developer entry from conversation between user and developer.
 class DeveloperComment {
   /// The last time at which this comment was updated.
-  Timestamp lastModified;
+  Timestamp? lastModified;
 
   /// The content of the comment, i.e. reply body.
-  core.String text;
+  core.String? text;
 
-  DeveloperComment();
+  DeveloperComment({
+    this.lastModified,
+    this.text,
+  });
 
-  DeveloperComment.fromJson(core.Map _json) {
-    if (_json.containsKey("lastModified")) {
-      lastModified = new Timestamp.fromJson(_json["lastModified"]);
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  DeveloperComment.fromJson(core.Map json_)
+      : this(
+          lastModified: json_.containsKey('lastModified')
+              ? Timestamp.fromJson(
+                  json_['lastModified'] as core.Map<core.String, core.dynamic>)
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (lastModified != null) {
-      _json["lastModified"] = (lastModified).toJson();
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (lastModified != null) 'lastModified': lastModified!,
+        if (text != null) 'text': text!,
+      };
 }
 
-class DeviceMetadata {
-  /// Device CPU make e.g. "Qualcomm"
-  core.String cpuMake;
+/// Information specific to cancellations initiated by developers.
+typedef DeveloperInitiatedCancellation = $Empty;
 
-  /// Device CPU model e.g. "MSM8974"
-  core.String cpuModel;
+/// LINT.IfChange A group of devices.
+///
+/// A group is defined by a set of device selectors. A device belongs to the
+/// group if it matches any selector (logical OR).
+class DeviceGroup {
+  /// Device selectors for this group.
+  ///
+  /// A device matching any of the selectors is included in this group.
+  core.List<DeviceSelector>? deviceSelectors;
+
+  /// The name of the group.
+  core.String? name;
+
+  DeviceGroup({
+    this.deviceSelectors,
+    this.name,
+  });
+
+  DeviceGroup.fromJson(core.Map json_)
+      : this(
+          deviceSelectors: json_.containsKey('deviceSelectors')
+              ? (json_['deviceSelectors'] as core.List)
+                  .map((value) => DeviceSelector.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceSelectors != null) 'deviceSelectors': deviceSelectors!,
+        if (name != null) 'name': name!,
+      };
+}
+
+/// Identifier of a device.
+class DeviceId {
+  /// Value of Build.BRAND.
+  core.String? buildBrand;
+
+  /// Value of Build.DEVICE.
+  core.String? buildDevice;
+
+  DeviceId({
+    this.buildBrand,
+    this.buildDevice,
+  });
+
+  DeviceId.fromJson(core.Map json_)
+      : this(
+          buildBrand: json_.containsKey('buildBrand')
+              ? json_['buildBrand'] as core.String
+              : null,
+          buildDevice: json_.containsKey('buildDevice')
+              ? json_['buildDevice'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (buildBrand != null) 'buildBrand': buildBrand!,
+        if (buildDevice != null) 'buildDevice': buildDevice!,
+      };
+}
+
+/// Characteristics of the user's device.
+class DeviceMetadata {
+  /// Device CPU make, e.g. "Qualcomm"
+  core.String? cpuMake;
+
+  /// Device CPU model, e.g. "MSM8974"
+  core.String? cpuModel;
 
   /// Device class (e.g. tablet)
-  core.String deviceClass;
+  core.String? deviceClass;
 
   /// OpenGL version
-  core.int glEsVersion;
+  core.int? glEsVersion;
 
   /// Device manufacturer (e.g. Motorola)
-  core.String manufacturer;
+  core.String? manufacturer;
 
   /// Comma separated list of native platforms (e.g. "arm", "arm7")
-  core.String nativePlatform;
+  core.String? nativePlatform;
 
   /// Device model name (e.g. Droid)
-  core.String productName;
+  core.String? productName;
 
-  /// Device RAM in Megabytes e.g. "2048"
-  core.int ramMb;
+  /// Device RAM in Megabytes, e.g. "2048"
+  core.int? ramMb;
 
   /// Screen density in DPI
-  core.int screenDensityDpi;
+  core.int? screenDensityDpi;
 
   /// Screen height in pixels
-  core.int screenHeightPx;
+  core.int? screenHeightPx;
 
   /// Screen width in pixels
-  core.int screenWidthPx;
+  core.int? screenWidthPx;
 
-  DeviceMetadata();
+  DeviceMetadata({
+    this.cpuMake,
+    this.cpuModel,
+    this.deviceClass,
+    this.glEsVersion,
+    this.manufacturer,
+    this.nativePlatform,
+    this.productName,
+    this.ramMb,
+    this.screenDensityDpi,
+    this.screenHeightPx,
+    this.screenWidthPx,
+  });
 
-  DeviceMetadata.fromJson(core.Map _json) {
-    if (_json.containsKey("cpuMake")) {
-      cpuMake = _json["cpuMake"];
-    }
-    if (_json.containsKey("cpuModel")) {
-      cpuModel = _json["cpuModel"];
-    }
-    if (_json.containsKey("deviceClass")) {
-      deviceClass = _json["deviceClass"];
-    }
-    if (_json.containsKey("glEsVersion")) {
-      glEsVersion = _json["glEsVersion"];
-    }
-    if (_json.containsKey("manufacturer")) {
-      manufacturer = _json["manufacturer"];
-    }
-    if (_json.containsKey("nativePlatform")) {
-      nativePlatform = _json["nativePlatform"];
-    }
-    if (_json.containsKey("productName")) {
-      productName = _json["productName"];
-    }
-    if (_json.containsKey("ramMb")) {
-      ramMb = _json["ramMb"];
-    }
-    if (_json.containsKey("screenDensityDpi")) {
-      screenDensityDpi = _json["screenDensityDpi"];
-    }
-    if (_json.containsKey("screenHeightPx")) {
-      screenHeightPx = _json["screenHeightPx"];
-    }
-    if (_json.containsKey("screenWidthPx")) {
-      screenWidthPx = _json["screenWidthPx"];
-    }
-  }
+  DeviceMetadata.fromJson(core.Map json_)
+      : this(
+          cpuMake: json_.containsKey('cpuMake')
+              ? json_['cpuMake'] as core.String
+              : null,
+          cpuModel: json_.containsKey('cpuModel')
+              ? json_['cpuModel'] as core.String
+              : null,
+          deviceClass: json_.containsKey('deviceClass')
+              ? json_['deviceClass'] as core.String
+              : null,
+          glEsVersion: json_.containsKey('glEsVersion')
+              ? json_['glEsVersion'] as core.int
+              : null,
+          manufacturer: json_.containsKey('manufacturer')
+              ? json_['manufacturer'] as core.String
+              : null,
+          nativePlatform: json_.containsKey('nativePlatform')
+              ? json_['nativePlatform'] as core.String
+              : null,
+          productName: json_.containsKey('productName')
+              ? json_['productName'] as core.String
+              : null,
+          ramMb: json_.containsKey('ramMb') ? json_['ramMb'] as core.int : null,
+          screenDensityDpi: json_.containsKey('screenDensityDpi')
+              ? json_['screenDensityDpi'] as core.int
+              : null,
+          screenHeightPx: json_.containsKey('screenHeightPx')
+              ? json_['screenHeightPx'] as core.int
+              : null,
+          screenWidthPx: json_.containsKey('screenWidthPx')
+              ? json_['screenWidthPx'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cpuMake != null) {
-      _json["cpuMake"] = cpuMake;
-    }
-    if (cpuModel != null) {
-      _json["cpuModel"] = cpuModel;
-    }
-    if (deviceClass != null) {
-      _json["deviceClass"] = deviceClass;
-    }
-    if (glEsVersion != null) {
-      _json["glEsVersion"] = glEsVersion;
-    }
-    if (manufacturer != null) {
-      _json["manufacturer"] = manufacturer;
-    }
-    if (nativePlatform != null) {
-      _json["nativePlatform"] = nativePlatform;
-    }
-    if (productName != null) {
-      _json["productName"] = productName;
-    }
-    if (ramMb != null) {
-      _json["ramMb"] = ramMb;
-    }
-    if (screenDensityDpi != null) {
-      _json["screenDensityDpi"] = screenDensityDpi;
-    }
-    if (screenHeightPx != null) {
-      _json["screenHeightPx"] = screenHeightPx;
-    }
-    if (screenWidthPx != null) {
-      _json["screenWidthPx"] = screenWidthPx;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cpuMake != null) 'cpuMake': cpuMake!,
+        if (cpuModel != null) 'cpuModel': cpuModel!,
+        if (deviceClass != null) 'deviceClass': deviceClass!,
+        if (glEsVersion != null) 'glEsVersion': glEsVersion!,
+        if (manufacturer != null) 'manufacturer': manufacturer!,
+        if (nativePlatform != null) 'nativePlatform': nativePlatform!,
+        if (productName != null) 'productName': productName!,
+        if (ramMb != null) 'ramMb': ramMb!,
+        if (screenDensityDpi != null) 'screenDensityDpi': screenDensityDpi!,
+        if (screenHeightPx != null) 'screenHeightPx': screenHeightPx!,
+        if (screenWidthPx != null) 'screenWidthPx': screenWidthPx!,
+      };
 }
 
+/// Conditions about a device's RAM capabilities.
+class DeviceRam {
+  /// Maximum RAM in bytes (bound excluded).
+  core.String? maxBytes;
+
+  /// Minimum RAM in bytes (bound included).
+  core.String? minBytes;
+
+  DeviceRam({
+    this.maxBytes,
+    this.minBytes,
+  });
+
+  DeviceRam.fromJson(core.Map json_)
+      : this(
+          maxBytes: json_.containsKey('maxBytes')
+              ? json_['maxBytes'] as core.String
+              : null,
+          minBytes: json_.containsKey('minBytes')
+              ? json_['minBytes'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (maxBytes != null) 'maxBytes': maxBytes!,
+        if (minBytes != null) 'minBytes': minBytes!,
+      };
+}
+
+/// Selector for a device group.
+///
+/// A selector consists of a set of conditions on the device that should all
+/// match (logical AND) to determine a device group eligibility. For instance,
+/// if a selector specifies RAM conditions, device model inclusion and device
+/// model exclusion, a device is considered to match if: device matches RAM
+/// conditions AND device matches one of the included device models AND device
+/// doesn't match excluded device models
+class DeviceSelector {
+  /// Conditions on the device's RAM.
+  DeviceRam? deviceRam;
+
+  /// Device models excluded by this selector, even if they match all other
+  /// conditions.
+  core.List<DeviceId>? excludedDeviceIds;
+
+  /// A device that has any of these system features is excluded by this
+  /// selector, even if it matches all other conditions.
+  core.List<SystemFeature>? forbiddenSystemFeatures;
+
+  /// Device models included by this selector.
+  core.List<DeviceId>? includedDeviceIds;
+
+  /// A device needs to have all these system features to be included by the
+  /// selector.
+  core.List<SystemFeature>? requiredSystemFeatures;
+
+  DeviceSelector({
+    this.deviceRam,
+    this.excludedDeviceIds,
+    this.forbiddenSystemFeatures,
+    this.includedDeviceIds,
+    this.requiredSystemFeatures,
+  });
+
+  DeviceSelector.fromJson(core.Map json_)
+      : this(
+          deviceRam: json_.containsKey('deviceRam')
+              ? DeviceRam.fromJson(
+                  json_['deviceRam'] as core.Map<core.String, core.dynamic>)
+              : null,
+          excludedDeviceIds: json_.containsKey('excludedDeviceIds')
+              ? (json_['excludedDeviceIds'] as core.List)
+                  .map((value) => DeviceId.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          forbiddenSystemFeatures: json_.containsKey('forbiddenSystemFeatures')
+              ? (json_['forbiddenSystemFeatures'] as core.List)
+                  .map((value) => SystemFeature.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          includedDeviceIds: json_.containsKey('includedDeviceIds')
+              ? (json_['includedDeviceIds'] as core.List)
+                  .map((value) => DeviceId.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          requiredSystemFeatures: json_.containsKey('requiredSystemFeatures')
+              ? (json_['requiredSystemFeatures'] as core.List)
+                  .map((value) => SystemFeature.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceRam != null) 'deviceRam': deviceRam!,
+        if (excludedDeviceIds != null) 'excludedDeviceIds': excludedDeviceIds!,
+        if (forbiddenSystemFeatures != null)
+          'forbiddenSystemFeatures': forbiddenSystemFeatures!,
+        if (includedDeviceIds != null) 'includedDeviceIds': includedDeviceIds!,
+        if (requiredSystemFeatures != null)
+          'requiredSystemFeatures': requiredSystemFeatures!,
+      };
+}
+
+/// The device spec used to generate a system APK.
+class DeviceSpec {
+  /// Screen dpi.
+  core.int? screenDensity;
+
+  /// Supported ABI architectures in the order of preference.
+  ///
+  /// The values should be the string as reported by the platform, e.g.
+  /// "armeabi-v7a", "x86_64".
+  core.List<core.String>? supportedAbis;
+
+  /// All installed locales represented as BCP-47 strings, e.g. "en-US".
+  core.List<core.String>? supportedLocales;
+
+  DeviceSpec({
+    this.screenDensity,
+    this.supportedAbis,
+    this.supportedLocales,
+  });
+
+  DeviceSpec.fromJson(core.Map json_)
+      : this(
+          screenDensity: json_.containsKey('screenDensity')
+              ? json_['screenDensity'] as core.int
+              : null,
+          supportedAbis: json_.containsKey('supportedAbis')
+              ? (json_['supportedAbis'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          supportedLocales: json_.containsKey('supportedLocales')
+              ? (json_['supportedLocales'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (screenDensity != null) 'screenDensity': screenDensity!,
+        if (supportedAbis != null) 'supportedAbis': supportedAbis!,
+        if (supportedLocales != null) 'supportedLocales': supportedLocales!,
+      };
+}
+
+/// A single device tier.
+///
+/// Devices matching any of the device groups in device_group_names are
+/// considered to match the tier.
+class DeviceTier {
+  /// Groups of devices included in this tier.
+  ///
+  /// These groups must be defined explicitly under device_groups in this
+  /// configuration.
+  core.List<core.String>? deviceGroupNames;
+
+  /// The priority level of the tier.
+  ///
+  /// Tiers are evaluated in descending order of level: the highest level tier
+  /// has the highest priority. The highest tier matching a given device is
+  /// selected for that device. You should use a contiguous range of levels for
+  /// your tiers in a tier set; tier levels in a tier set must be unique. For
+  /// instance, if your tier set has 4 tiers (including the global fallback),
+  /// you should define tiers 1, 2 and 3 in this configuration. Note: tier 0 is
+  /// implicitly defined as a global fallback and selected for devices that
+  /// don't match any of the tiers explicitly defined here. You mustn't define
+  /// level 0 explicitly in this configuration.
+  core.int? level;
+
+  DeviceTier({
+    this.deviceGroupNames,
+    this.level,
+  });
+
+  DeviceTier.fromJson(core.Map json_)
+      : this(
+          deviceGroupNames: json_.containsKey('deviceGroupNames')
+              ? (json_['deviceGroupNames'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          level: json_.containsKey('level') ? json_['level'] as core.int : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceGroupNames != null) 'deviceGroupNames': deviceGroupNames!,
+        if (level != null) 'level': level!,
+      };
+}
+
+/// LINT.IfChange Configuration describing device targeting criteria for the
+/// content of an app.
+class DeviceTierConfig {
+  /// Definition of device groups for the app.
+  core.List<DeviceGroup>? deviceGroups;
+
+  /// The device tier config ID.
+  ///
+  /// Output only.
+  core.String? deviceTierConfigId;
+
+  /// Definition of the set of device tiers for the app.
+  DeviceTierSet? deviceTierSet;
+
+  DeviceTierConfig({
+    this.deviceGroups,
+    this.deviceTierConfigId,
+    this.deviceTierSet,
+  });
+
+  DeviceTierConfig.fromJson(core.Map json_)
+      : this(
+          deviceGroups: json_.containsKey('deviceGroups')
+              ? (json_['deviceGroups'] as core.List)
+                  .map((value) => DeviceGroup.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          deviceTierConfigId: json_.containsKey('deviceTierConfigId')
+              ? json_['deviceTierConfigId'] as core.String
+              : null,
+          deviceTierSet: json_.containsKey('deviceTierSet')
+              ? DeviceTierSet.fromJson(
+                  json_['deviceTierSet'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceGroups != null) 'deviceGroups': deviceGroups!,
+        if (deviceTierConfigId != null)
+          'deviceTierConfigId': deviceTierConfigId!,
+        if (deviceTierSet != null) 'deviceTierSet': deviceTierSet!,
+      };
+}
+
+/// A set of device tiers.
+///
+/// A tier set determines what variation of app content gets served to a
+/// specific device, for device-targeted content. You should assign a priority
+/// level to each tier, which determines the ordering by which they are
+/// evaluated by Play. See the documentation of DeviceTier.level for more
+/// details.
+class DeviceTierSet {
+  /// Device tiers belonging to the set.
+  core.List<DeviceTier>? deviceTiers;
+
+  DeviceTierSet({
+    this.deviceTiers,
+  });
+
+  DeviceTierSet.fromJson(core.Map json_)
+      : this(
+          deviceTiers: json_.containsKey('deviceTiers')
+              ? (json_['deviceTiers'] as core.List)
+                  .map((value) => DeviceTier.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceTiers != null) 'deviceTiers': deviceTiers!,
+      };
+}
+
+/// An expansion file.
+///
+/// The resource for ExpansionFilesService.
 class ExpansionFile {
-  /// If set this field indicates that this APK has an Expansion File uploaded
-  /// to it: this APK does not reference another APK's Expansion File. The
-  /// field's value is the size of the uploaded Expansion File in bytes.
-  core.String fileSize;
+  /// If set, this field indicates that this APK has an expansion file uploaded
+  /// to it: this APK does not reference another APK's expansion file.
+  ///
+  /// The field's value is the size of the uploaded expansion file in bytes.
+  core.String? fileSize;
 
-  /// If set this APK's Expansion File references another APK's Expansion File.
+  /// If set, this APK's expansion file references another APK's expansion file.
+  ///
   /// The file_size field will not be set.
-  core.int referencesVersion;
+  core.int? referencesVersion;
 
-  ExpansionFile();
+  ExpansionFile({
+    this.fileSize,
+    this.referencesVersion,
+  });
 
-  ExpansionFile.fromJson(core.Map _json) {
-    if (_json.containsKey("fileSize")) {
-      fileSize = _json["fileSize"];
-    }
-    if (_json.containsKey("referencesVersion")) {
-      referencesVersion = _json["referencesVersion"];
-    }
-  }
+  ExpansionFile.fromJson(core.Map json_)
+      : this(
+          fileSize: json_.containsKey('fileSize')
+              ? json_['fileSize'] as core.String
+              : null,
+          referencesVersion: json_.containsKey('referencesVersion')
+              ? json_['referencesVersion'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (fileSize != null) {
-      _json["fileSize"] = fileSize;
-    }
-    if (referencesVersion != null) {
-      _json["referencesVersion"] = referencesVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (fileSize != null) 'fileSize': fileSize!,
+        if (referencesVersion != null) 'referencesVersion': referencesVersion!,
+      };
 }
 
+/// Response for uploading an expansion file.
 class ExpansionFilesUploadResponse {
-  ExpansionFile expansionFile;
+  /// The uploaded expansion file configuration.
+  ExpansionFile? expansionFile;
 
-  ExpansionFilesUploadResponse();
+  ExpansionFilesUploadResponse({
+    this.expansionFile,
+  });
 
-  ExpansionFilesUploadResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("expansionFile")) {
-      expansionFile = new ExpansionFile.fromJson(_json["expansionFile"]);
-    }
-  }
+  ExpansionFilesUploadResponse.fromJson(core.Map json_)
+      : this(
+          expansionFile: json_.containsKey('expansionFile')
+              ? ExpansionFile.fromJson(
+                  json_['expansionFile'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (expansionFile != null) {
-      _json["expansionFile"] = (expansionFile).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (expansionFile != null) 'expansionFile': expansionFile!,
+      };
+}
+
+/// User account identifier in the third-party service.
+class ExternalAccountIdentifiers {
+  /// User account identifier in the third-party service.
+  ///
+  /// Only present if account linking happened as part of the subscription
+  /// purchase flow.
+  core.String? externalAccountId;
+
+  /// An obfuscated version of the id that is uniquely associated with the
+  /// user's account in your app.
+  ///
+  /// Present for the following purchases: * If account linking happened as part
+  /// of the subscription purchase flow. * It was specified using
+  /// https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder#setobfuscatedaccountid
+  /// when the purchase was made.
+  core.String? obfuscatedExternalAccountId;
+
+  /// An obfuscated version of the id that is uniquely associated with the
+  /// user's profile in your app.
+  ///
+  /// Only present if specified using
+  /// https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder#setobfuscatedprofileid
+  /// when the purchase was made.
+  core.String? obfuscatedExternalProfileId;
+
+  ExternalAccountIdentifiers({
+    this.externalAccountId,
+    this.obfuscatedExternalAccountId,
+    this.obfuscatedExternalProfileId,
+  });
+
+  ExternalAccountIdentifiers.fromJson(core.Map json_)
+      : this(
+          externalAccountId: json_.containsKey('externalAccountId')
+              ? json_['externalAccountId'] as core.String
+              : null,
+          obfuscatedExternalAccountId:
+              json_.containsKey('obfuscatedExternalAccountId')
+                  ? json_['obfuscatedExternalAccountId'] as core.String
+                  : null,
+          obfuscatedExternalProfileId:
+              json_.containsKey('obfuscatedExternalProfileId')
+                  ? json_['obfuscatedExternalProfileId'] as core.String
+                  : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (externalAccountId != null) 'externalAccountId': externalAccountId!,
+        if (obfuscatedExternalAccountId != null)
+          'obfuscatedExternalAccountId': obfuscatedExternalAccountId!,
+        if (obfuscatedExternalProfileId != null)
+          'obfuscatedExternalProfileId': obfuscatedExternalProfileId!,
+      };
 }
 
 /// Defines an APK available for this application that is hosted externally and
-/// not uploaded to Google Play. This function is only available to enterprises
-/// who are using Google Play for Work, and whos application is restricted to
-/// the enterprise private channel
+/// not uploaded to Google Play.
+///
+/// This function is only available to organizations using Managed Play whose
+/// application is configured to restrict distribution to the organizations.
 class ExternallyHostedApk {
   /// The application label.
-  core.String applicationLabel;
+  core.String? applicationLabel;
 
   /// A certificate (or array of certificates if a certificate-chain is used)
-  /// used to signed this APK, represented as a base64 encoded byte array.
-  core.List<core.String> certificateBase64s;
+  /// used to sign this APK, represented as a base64 encoded byte array.
+  core.List<core.String>? certificateBase64s;
 
-  /// The URL at which the APK is hosted. This must be an https URL.
-  core.String externallyHostedUrl;
+  /// The URL at which the APK is hosted.
+  ///
+  /// This must be an https URL.
+  core.String? externallyHostedUrl;
 
-  /// The SHA1 checksum of this APK, represented as a base64 encoded byte array.
-  core.String fileSha1Base64;
+  /// The sha1 checksum of this APK, represented as a base64 encoded byte array.
+  core.String? fileSha1Base64;
 
-  /// The SHA256 checksum of this APK, represented as a base64 encoded byte
+  /// The sha256 checksum of this APK, represented as a base64 encoded byte
   /// array.
-  core.String fileSha256Base64;
+  core.String? fileSha256Base64;
 
   /// The file size in bytes of this APK.
-  core.String fileSize;
+  core.String? fileSize;
 
   /// The icon image from the APK, as a base64 encoded byte array.
-  core.String iconBase64;
+  core.String? iconBase64;
 
   /// The maximum SDK supported by this APK (optional).
-  core.int maximumSdk;
+  core.int? maximumSdk;
 
   /// The minimum SDK targeted by this APK.
-  core.int minimumSdk;
+  core.int? minimumSdk;
 
   /// The native code environments supported by this APK (optional).
-  core.List<core.String> nativeCodes;
+  core.List<core.String>? nativeCodes;
 
   /// The package name.
-  core.String packageName;
+  core.String? packageName;
 
   /// The features required by this APK (optional).
-  core.List<core.String> usesFeatures;
+  core.List<core.String>? usesFeatures;
 
   /// The permissions requested by this APK.
-  core.List<ExternallyHostedApkUsesPermission> usesPermissions;
+  core.List<UsesPermission>? usesPermissions;
 
   /// The version code of this APK.
-  core.int versionCode;
+  core.int? versionCode;
 
   /// The version name of this APK.
-  core.String versionName;
+  core.String? versionName;
 
-  ExternallyHostedApk();
+  ExternallyHostedApk({
+    this.applicationLabel,
+    this.certificateBase64s,
+    this.externallyHostedUrl,
+    this.fileSha1Base64,
+    this.fileSha256Base64,
+    this.fileSize,
+    this.iconBase64,
+    this.maximumSdk,
+    this.minimumSdk,
+    this.nativeCodes,
+    this.packageName,
+    this.usesFeatures,
+    this.usesPermissions,
+    this.versionCode,
+    this.versionName,
+  });
 
-  ExternallyHostedApk.fromJson(core.Map _json) {
-    if (_json.containsKey("applicationLabel")) {
-      applicationLabel = _json["applicationLabel"];
-    }
-    if (_json.containsKey("certificateBase64s")) {
-      certificateBase64s =
-          (_json["certificateBase64s"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("externallyHostedUrl")) {
-      externallyHostedUrl = _json["externallyHostedUrl"];
-    }
-    if (_json.containsKey("fileSha1Base64")) {
-      fileSha1Base64 = _json["fileSha1Base64"];
-    }
-    if (_json.containsKey("fileSha256Base64")) {
-      fileSha256Base64 = _json["fileSha256Base64"];
-    }
-    if (_json.containsKey("fileSize")) {
-      fileSize = _json["fileSize"];
-    }
-    if (_json.containsKey("iconBase64")) {
-      iconBase64 = _json["iconBase64"];
-    }
-    if (_json.containsKey("maximumSdk")) {
-      maximumSdk = _json["maximumSdk"];
-    }
-    if (_json.containsKey("minimumSdk")) {
-      minimumSdk = _json["minimumSdk"];
-    }
-    if (_json.containsKey("nativeCodes")) {
-      nativeCodes = (_json["nativeCodes"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("packageName")) {
-      packageName = _json["packageName"];
-    }
-    if (_json.containsKey("usesFeatures")) {
-      usesFeatures = (_json["usesFeatures"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("usesPermissions")) {
-      usesPermissions = (_json["usesPermissions"] as core.List)
-          .map<ExternallyHostedApkUsesPermission>(
-              (value) => new ExternallyHostedApkUsesPermission.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("versionCode")) {
-      versionCode = _json["versionCode"];
-    }
-    if (_json.containsKey("versionName")) {
-      versionName = _json["versionName"];
-    }
-  }
+  ExternallyHostedApk.fromJson(core.Map json_)
+      : this(
+          applicationLabel: json_.containsKey('applicationLabel')
+              ? json_['applicationLabel'] as core.String
+              : null,
+          certificateBase64s: json_.containsKey('certificateBase64s')
+              ? (json_['certificateBase64s'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          externallyHostedUrl: json_.containsKey('externallyHostedUrl')
+              ? json_['externallyHostedUrl'] as core.String
+              : null,
+          fileSha1Base64: json_.containsKey('fileSha1Base64')
+              ? json_['fileSha1Base64'] as core.String
+              : null,
+          fileSha256Base64: json_.containsKey('fileSha256Base64')
+              ? json_['fileSha256Base64'] as core.String
+              : null,
+          fileSize: json_.containsKey('fileSize')
+              ? json_['fileSize'] as core.String
+              : null,
+          iconBase64: json_.containsKey('iconBase64')
+              ? json_['iconBase64'] as core.String
+              : null,
+          maximumSdk: json_.containsKey('maximumSdk')
+              ? json_['maximumSdk'] as core.int
+              : null,
+          minimumSdk: json_.containsKey('minimumSdk')
+              ? json_['minimumSdk'] as core.int
+              : null,
+          nativeCodes: json_.containsKey('nativeCodes')
+              ? (json_['nativeCodes'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+          usesFeatures: json_.containsKey('usesFeatures')
+              ? (json_['usesFeatures'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          usesPermissions: json_.containsKey('usesPermissions')
+              ? (json_['usesPermissions'] as core.List)
+                  .map((value) => UsesPermission.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          versionCode: json_.containsKey('versionCode')
+              ? json_['versionCode'] as core.int
+              : null,
+          versionName: json_.containsKey('versionName')
+              ? json_['versionName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (applicationLabel != null) {
-      _json["applicationLabel"] = applicationLabel;
-    }
-    if (certificateBase64s != null) {
-      _json["certificateBase64s"] = certificateBase64s;
-    }
-    if (externallyHostedUrl != null) {
-      _json["externallyHostedUrl"] = externallyHostedUrl;
-    }
-    if (fileSha1Base64 != null) {
-      _json["fileSha1Base64"] = fileSha1Base64;
-    }
-    if (fileSha256Base64 != null) {
-      _json["fileSha256Base64"] = fileSha256Base64;
-    }
-    if (fileSize != null) {
-      _json["fileSize"] = fileSize;
-    }
-    if (iconBase64 != null) {
-      _json["iconBase64"] = iconBase64;
-    }
-    if (maximumSdk != null) {
-      _json["maximumSdk"] = maximumSdk;
-    }
-    if (minimumSdk != null) {
-      _json["minimumSdk"] = minimumSdk;
-    }
-    if (nativeCodes != null) {
-      _json["nativeCodes"] = nativeCodes;
-    }
-    if (packageName != null) {
-      _json["packageName"] = packageName;
-    }
-    if (usesFeatures != null) {
-      _json["usesFeatures"] = usesFeatures;
-    }
-    if (usesPermissions != null) {
-      _json["usesPermissions"] =
-          usesPermissions.map((value) => (value).toJson()).toList();
-    }
-    if (versionCode != null) {
-      _json["versionCode"] = versionCode;
-    }
-    if (versionName != null) {
-      _json["versionName"] = versionName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (applicationLabel != null) 'applicationLabel': applicationLabel!,
+        if (certificateBase64s != null)
+          'certificateBase64s': certificateBase64s!,
+        if (externallyHostedUrl != null)
+          'externallyHostedUrl': externallyHostedUrl!,
+        if (fileSha1Base64 != null) 'fileSha1Base64': fileSha1Base64!,
+        if (fileSha256Base64 != null) 'fileSha256Base64': fileSha256Base64!,
+        if (fileSize != null) 'fileSize': fileSize!,
+        if (iconBase64 != null) 'iconBase64': iconBase64!,
+        if (maximumSdk != null) 'maximumSdk': maximumSdk!,
+        if (minimumSdk != null) 'minimumSdk': minimumSdk!,
+        if (nativeCodes != null) 'nativeCodes': nativeCodes!,
+        if (packageName != null) 'packageName': packageName!,
+        if (usesFeatures != null) 'usesFeatures': usesFeatures!,
+        if (usesPermissions != null) 'usesPermissions': usesPermissions!,
+        if (versionCode != null) 'versionCode': versionCode!,
+        if (versionName != null) 'versionName': versionName!,
+      };
 }
 
-/// A permission used by this APK.
-class ExternallyHostedApkUsesPermission {
-  /// Optionally, the maximum SDK version for which the permission is required.
-  core.int maxSdkVersion;
+/// Response to list generated APKs.
+class GeneratedApksListResponse {
+  /// All generated APKs, grouped by the APK signing key.
+  core.List<GeneratedApksPerSigningKey>? generatedApks;
 
-  /// The name of the permission requested.
-  core.String name;
+  GeneratedApksListResponse({
+    this.generatedApks,
+  });
 
-  ExternallyHostedApkUsesPermission();
+  GeneratedApksListResponse.fromJson(core.Map json_)
+      : this(
+          generatedApks: json_.containsKey('generatedApks')
+              ? (json_['generatedApks'] as core.List)
+                  .map((value) => GeneratedApksPerSigningKey.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  ExternallyHostedApkUsesPermission.fromJson(core.Map _json) {
-    if (_json.containsKey("maxSdkVersion")) {
-      maxSdkVersion = _json["maxSdkVersion"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (maxSdkVersion != null) {
-      _json["maxSdkVersion"] = maxSdkVersion;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (generatedApks != null) 'generatedApks': generatedApks!,
+      };
 }
 
+/// Download metadata for split, standalone and universal APKs, as well as asset
+/// pack slices, signed with a given key.
+class GeneratedApksPerSigningKey {
+  /// SHA256 hash of the APK signing public key certificate.
+  core.String? certificateSha256Hash;
+
+  /// List of asset pack slices which will be served for this app bundle, signed
+  /// with a key corresponding to certificate_sha256_hash.
+  core.List<GeneratedAssetPackSlice>? generatedAssetPackSlices;
+
+  /// List of generated split APKs, signed with a key corresponding to
+  /// certificate_sha256_hash.
+  core.List<GeneratedSplitApk>? generatedSplitApks;
+
+  /// List of generated standalone APKs, signed with a key corresponding to
+  /// certificate_sha256_hash.
+  core.List<GeneratedStandaloneApk>? generatedStandaloneApks;
+
+  /// Generated universal APK, signed with a key corresponding to
+  /// certificate_sha256_hash.
+  ///
+  /// This field is not set if no universal APK was generated for this signing
+  /// key.
+  GeneratedUniversalApk? generatedUniversalApk;
+
+  GeneratedApksPerSigningKey({
+    this.certificateSha256Hash,
+    this.generatedAssetPackSlices,
+    this.generatedSplitApks,
+    this.generatedStandaloneApks,
+    this.generatedUniversalApk,
+  });
+
+  GeneratedApksPerSigningKey.fromJson(core.Map json_)
+      : this(
+          certificateSha256Hash: json_.containsKey('certificateSha256Hash')
+              ? json_['certificateSha256Hash'] as core.String
+              : null,
+          generatedAssetPackSlices:
+              json_.containsKey('generatedAssetPackSlices')
+                  ? (json_['generatedAssetPackSlices'] as core.List)
+                      .map((value) => GeneratedAssetPackSlice.fromJson(
+                          value as core.Map<core.String, core.dynamic>))
+                      .toList()
+                  : null,
+          generatedSplitApks: json_.containsKey('generatedSplitApks')
+              ? (json_['generatedSplitApks'] as core.List)
+                  .map((value) => GeneratedSplitApk.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          generatedStandaloneApks: json_.containsKey('generatedStandaloneApks')
+              ? (json_['generatedStandaloneApks'] as core.List)
+                  .map((value) => GeneratedStandaloneApk.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          generatedUniversalApk: json_.containsKey('generatedUniversalApk')
+              ? GeneratedUniversalApk.fromJson(json_['generatedUniversalApk']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (certificateSha256Hash != null)
+          'certificateSha256Hash': certificateSha256Hash!,
+        if (generatedAssetPackSlices != null)
+          'generatedAssetPackSlices': generatedAssetPackSlices!,
+        if (generatedSplitApks != null)
+          'generatedSplitApks': generatedSplitApks!,
+        if (generatedStandaloneApks != null)
+          'generatedStandaloneApks': generatedStandaloneApks!,
+        if (generatedUniversalApk != null)
+          'generatedUniversalApk': generatedUniversalApk!,
+      };
+}
+
+/// Download metadata for an asset pack slice.
+class GeneratedAssetPackSlice {
+  /// Download ID, which uniquely identifies the APK to download.
+  ///
+  /// Should be supplied to `generatedapks.download` method.
+  core.String? downloadId;
+
+  /// Name of the module that this asset slice belongs to.
+  core.String? moduleName;
+
+  /// Asset slice ID.
+  core.String? sliceId;
+
+  /// Asset module version.
+  core.String? version;
+
+  GeneratedAssetPackSlice({
+    this.downloadId,
+    this.moduleName,
+    this.sliceId,
+    this.version,
+  });
+
+  GeneratedAssetPackSlice.fromJson(core.Map json_)
+      : this(
+          downloadId: json_.containsKey('downloadId')
+              ? json_['downloadId'] as core.String
+              : null,
+          moduleName: json_.containsKey('moduleName')
+              ? json_['moduleName'] as core.String
+              : null,
+          sliceId: json_.containsKey('sliceId')
+              ? json_['sliceId'] as core.String
+              : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downloadId != null) 'downloadId': downloadId!,
+        if (moduleName != null) 'moduleName': moduleName!,
+        if (sliceId != null) 'sliceId': sliceId!,
+        if (version != null) 'version': version!,
+      };
+}
+
+/// Download metadata for a split APK.
+class GeneratedSplitApk {
+  /// Download ID, which uniquely identifies the APK to download.
+  ///
+  /// Should be supplied to `generatedapks.download` method.
+  core.String? downloadId;
+
+  /// Name of the module that this APK belongs to.
+  core.String? moduleName;
+
+  /// Split ID.
+  ///
+  /// Empty for the main split of the base module.
+  core.String? splitId;
+
+  /// ID of the generated variant.
+  core.int? variantId;
+
+  GeneratedSplitApk({
+    this.downloadId,
+    this.moduleName,
+    this.splitId,
+    this.variantId,
+  });
+
+  GeneratedSplitApk.fromJson(core.Map json_)
+      : this(
+          downloadId: json_.containsKey('downloadId')
+              ? json_['downloadId'] as core.String
+              : null,
+          moduleName: json_.containsKey('moduleName')
+              ? json_['moduleName'] as core.String
+              : null,
+          splitId: json_.containsKey('splitId')
+              ? json_['splitId'] as core.String
+              : null,
+          variantId: json_.containsKey('variantId')
+              ? json_['variantId'] as core.int
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downloadId != null) 'downloadId': downloadId!,
+        if (moduleName != null) 'moduleName': moduleName!,
+        if (splitId != null) 'splitId': splitId!,
+        if (variantId != null) 'variantId': variantId!,
+      };
+}
+
+/// Download metadata for a standalone APK.
+class GeneratedStandaloneApk {
+  /// Download ID, which uniquely identifies the APK to download.
+  ///
+  /// Should be supplied to `generatedapks.download` method.
+  core.String? downloadId;
+
+  /// ID of the generated variant.
+  core.int? variantId;
+
+  GeneratedStandaloneApk({
+    this.downloadId,
+    this.variantId,
+  });
+
+  GeneratedStandaloneApk.fromJson(core.Map json_)
+      : this(
+          downloadId: json_.containsKey('downloadId')
+              ? json_['downloadId'] as core.String
+              : null,
+          variantId: json_.containsKey('variantId')
+              ? json_['variantId'] as core.int
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downloadId != null) 'downloadId': downloadId!,
+        if (variantId != null) 'variantId': variantId!,
+      };
+}
+
+/// Download metadata for a universal APK.
+class GeneratedUniversalApk {
+  /// Download ID, which uniquely identifies the APK to download.
+  ///
+  /// Should be supplied to `generatedapks.download` method.
+  core.String? downloadId;
+
+  GeneratedUniversalApk({
+    this.downloadId,
+  });
+
+  GeneratedUniversalApk.fromJson(core.Map json_)
+      : this(
+          downloadId: json_.containsKey('downloadId')
+              ? json_['downloadId'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downloadId != null) 'downloadId': downloadId!,
+      };
+}
+
+/// An access grant resource.
+class Grant {
+  /// The permissions granted to the user for this app.
+  core.List<core.String>? appLevelPermissions;
+
+  /// Resource name for this grant, following the pattern
+  /// "developers/{developer}/users/{email}/grants/{package_name}".
+  ///
+  /// If this grant is for a draft app, the app ID will be used in this resource
+  /// name instead of the package name.
+  ///
+  /// Required.
+  core.String? name;
+
+  /// The package name of the app.
+  ///
+  /// This will be empty for draft apps.
+  ///
+  /// Immutable.
+  core.String? packageName;
+
+  Grant({
+    this.appLevelPermissions,
+    this.name,
+    this.packageName,
+  });
+
+  Grant.fromJson(core.Map json_)
+      : this(
+          appLevelPermissions: json_.containsKey('appLevelPermissions')
+              ? (json_['appLevelPermissions'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (appLevelPermissions != null)
+          'appLevelPermissions': appLevelPermissions!,
+        if (name != null) 'name': name!,
+        if (packageName != null) 'packageName': packageName!,
+      };
+}
+
+/// An uploaded image.
+///
+/// The resource for ImagesService.
 class Image {
   /// A unique id representing this image.
-  core.String id;
+  core.String? id;
 
-  /// A sha1 hash of the image that was uploaded.
-  core.String sha1;
+  /// A sha1 hash of the image.
+  core.String? sha1;
+
+  /// A sha256 hash of the image.
+  core.String? sha256;
 
   /// A URL that will serve a preview of the image.
-  core.String url;
+  core.String? url;
 
-  Image();
+  Image({
+    this.id,
+    this.sha1,
+    this.sha256,
+    this.url,
+  });
 
-  Image.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("sha1")) {
-      sha1 = _json["sha1"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  Image.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          sha1: json_.containsKey('sha1') ? json_['sha1'] as core.String : null,
+          sha256: json_.containsKey('sha256')
+              ? json_['sha256'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (sha1 != null) {
-      _json["sha1"] = sha1;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+        if (sha1 != null) 'sha1': sha1!,
+        if (sha256 != null) 'sha256': sha256!,
+        if (url != null) 'url': url!,
+      };
 }
 
+/// Response for deleting all images.
 class ImagesDeleteAllResponse {
-  core.List<Image> deleted;
+  /// The deleted images.
+  core.List<Image>? deleted;
 
-  ImagesDeleteAllResponse();
+  ImagesDeleteAllResponse({
+    this.deleted,
+  });
 
-  ImagesDeleteAllResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("deleted")) {
-      deleted = (_json["deleted"] as core.List)
-          .map<Image>((value) => new Image.fromJson(value))
-          .toList();
-    }
-  }
+  ImagesDeleteAllResponse.fromJson(core.Map json_)
+      : this(
+          deleted: json_.containsKey('deleted')
+              ? (json_['deleted'] as core.List)
+                  .map((value) => Image.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deleted != null) {
-      _json["deleted"] = deleted.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deleted != null) 'deleted': deleted!,
+      };
 }
 
+/// Response listing all images.
 class ImagesListResponse {
-  core.List<Image> images;
+  /// All listed Images.
+  core.List<Image>? images;
 
-  ImagesListResponse();
+  ImagesListResponse({
+    this.images,
+  });
 
-  ImagesListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("images")) {
-      images = (_json["images"] as core.List)
-          .map<Image>((value) => new Image.fromJson(value))
-          .toList();
-    }
-  }
+  ImagesListResponse.fromJson(core.Map json_)
+      : this(
+          images: json_.containsKey('images')
+              ? (json_['images'] as core.List)
+                  .map((value) => Image.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (images != null) {
-      _json["images"] = images.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (images != null) 'images': images!,
+      };
 }
 
+/// Response for uploading an image.
 class ImagesUploadResponse {
-  Image image;
+  /// The uploaded image.
+  Image? image;
 
-  ImagesUploadResponse();
+  ImagesUploadResponse({
+    this.image,
+  });
 
-  ImagesUploadResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("image")) {
-      image = new Image.fromJson(_json["image"]);
-    }
-  }
+  ImagesUploadResponse.fromJson(core.Map json_)
+      : this(
+          image: json_.containsKey('image')
+              ? Image.fromJson(
+                  json_['image'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (image != null) {
-      _json["image"] = (image).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (image != null) 'image': image!,
+      };
 }
 
+/// An in-app product.
+///
+/// The resource for InappproductsService.
 class InAppProduct {
-  /// The default language of the localized data, as defined by BCP 47. e.g.
-  /// "en-US", "en-GB".
-  core.String defaultLanguage;
+  /// Default language of the localized data, as defined by BCP-47.
+  ///
+  /// e.g. "en-US".
+  core.String? defaultLanguage;
 
-  /// Default price cannot be zero. In-app products can never be free. Default
-  /// price is always in the developer's Checkout merchant currency.
-  Price defaultPrice;
+  /// Default price.
+  ///
+  /// Cannot be zero, as in-app products are never free. Always in the
+  /// developer's Checkout merchant currency.
+  Price? defaultPrice;
 
-  /// Grace period of the subscription, specified in ISO 8601 format. It will
-  /// allow developers to give their subscribers a grace period when the payment
-  /// for the new recurrence period is declined. Acceptable values = "P3D"
-  /// (three days) and "P7D" (seven days)
-  core.String gracePeriod;
+  /// Grace period of the subscription, specified in ISO 8601 format.
+  ///
+  /// Allows developers to give their subscribers a grace period when the
+  /// payment for the new recurrence period is declined. Acceptable values are
+  /// P0D (zero days), P3D (three days), P7D (seven days), P14D (14 days), and
+  /// P30D (30 days).
+  core.String? gracePeriod;
 
   /// List of localized title and description data.
-  core.Map<core.String, InAppProductListing> listings;
+  ///
+  /// Map key is the language of the localized data, as defined by BCP-47, e.g.
+  /// "en-US".
+  core.Map<core.String, InAppProductListing>? listings;
 
-  /// The package name of the parent app.
-  core.String packageName;
+  /// Details about taxes and legal compliance.
+  ///
+  /// Only applicable to managed products.
+  ManagedProductTaxAndComplianceSettings?
+      managedProductTaxesAndComplianceSettings;
 
-  /// Prices per buyer region. None of these prices should be zero. In-app
-  /// products can never be free.
-  core.Map<core.String, Price> prices;
+  /// Package name of the parent app.
+  core.String? packageName;
 
-  /// Purchase type enum value. Unmodifiable after creation.
-  core.String purchaseType;
+  /// Prices per buyer region.
+  ///
+  /// None of these can be zero, as in-app products are never free. Map key is
+  /// region code, as defined by ISO 3166-2.
+  core.Map<core.String, Price>? prices;
 
-  /// Definition of a season for a seasonal subscription. Can be defined only
-  /// for yearly subscriptions.
-  Season season;
+  /// The type of the product, e.g. a recurring subscription.
+  /// Possible string values are:
+  /// - "purchaseTypeUnspecified" : Unspecified purchase type.
+  /// - "managedUser" : The default product type - one time purchase.
+  /// - "subscription" : In-app product with a recurring period.
+  core.String? purchaseType;
 
-  /// The stock-keeping-unit (SKU) of the product, unique within an app.
-  core.String sku;
-  core.String status;
+  /// Stock-keeping-unit (SKU) of the product, unique within an app.
+  core.String? sku;
 
-  /// Subscription period, specified in ISO 8601 format. Acceptable values are
-  /// "P1W" (one week), "P1M" (one month), "P3M" (three months), "P6M" (six
-  /// months), and "P1Y" (one year).
-  core.String subscriptionPeriod;
+  /// The status of the product, e.g. whether it's active.
+  /// Possible string values are:
+  /// - "statusUnspecified" : Unspecified status.
+  /// - "active" : The product is published and active in the store.
+  /// - "inactive" : The product is not published and therefore inactive in the
+  /// store.
+  core.String? status;
 
-  /// Trial period, specified in ISO 8601 format. Acceptable values are anything
-  /// between "P7D" (seven days) and "P999D" (999 days). Seasonal subscriptions
-  /// cannot have a trial period.
-  core.String trialPeriod;
+  /// Subscription period, specified in ISO 8601 format.
+  ///
+  /// Acceptable values are P1W (one week), P1M (one month), P3M (three months),
+  /// P6M (six months), and P1Y (one year).
+  core.String? subscriptionPeriod;
 
-  InAppProduct();
+  /// Details about taxes and legal compliance.
+  ///
+  /// Only applicable to subscription products.
+  SubscriptionTaxAndComplianceSettings? subscriptionTaxesAndComplianceSettings;
 
-  InAppProduct.fromJson(core.Map _json) {
-    if (_json.containsKey("defaultLanguage")) {
-      defaultLanguage = _json["defaultLanguage"];
-    }
-    if (_json.containsKey("defaultPrice")) {
-      defaultPrice = new Price.fromJson(_json["defaultPrice"]);
-    }
-    if (_json.containsKey("gracePeriod")) {
-      gracePeriod = _json["gracePeriod"];
-    }
-    if (_json.containsKey("listings")) {
-      listings = commons.mapMap<core.Map, InAppProductListing>(
-          _json["listings"].cast<core.String, core.Map>(),
-          (core.Map item) => new InAppProductListing.fromJson(item));
-    }
-    if (_json.containsKey("packageName")) {
-      packageName = _json["packageName"];
-    }
-    if (_json.containsKey("prices")) {
-      prices = commons.mapMap<core.Map, Price>(
-          _json["prices"].cast<core.String, core.Map>(),
-          (core.Map item) => new Price.fromJson(item));
-    }
-    if (_json.containsKey("purchaseType")) {
-      purchaseType = _json["purchaseType"];
-    }
-    if (_json.containsKey("season")) {
-      season = new Season.fromJson(_json["season"]);
-    }
-    if (_json.containsKey("sku")) {
-      sku = _json["sku"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("subscriptionPeriod")) {
-      subscriptionPeriod = _json["subscriptionPeriod"];
-    }
-    if (_json.containsKey("trialPeriod")) {
-      trialPeriod = _json["trialPeriod"];
-    }
-  }
+  /// Trial period, specified in ISO 8601 format.
+  ///
+  /// Acceptable values are anything between P7D (seven days) and P999D (999
+  /// days).
+  core.String? trialPeriod;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (defaultLanguage != null) {
-      _json["defaultLanguage"] = defaultLanguage;
-    }
-    if (defaultPrice != null) {
-      _json["defaultPrice"] = (defaultPrice).toJson();
-    }
-    if (gracePeriod != null) {
-      _json["gracePeriod"] = gracePeriod;
-    }
-    if (listings != null) {
-      _json["listings"] = commons
-          .mapMap<InAppProductListing, core.Map<core.String, core.Object>>(
-              listings, (InAppProductListing item) => (item).toJson());
-    }
-    if (packageName != null) {
-      _json["packageName"] = packageName;
-    }
-    if (prices != null) {
-      _json["prices"] =
-          commons.mapMap<Price, core.Map<core.String, core.Object>>(
-              prices, (Price item) => (item).toJson());
-    }
-    if (purchaseType != null) {
-      _json["purchaseType"] = purchaseType;
-    }
-    if (season != null) {
-      _json["season"] = (season).toJson();
-    }
-    if (sku != null) {
-      _json["sku"] = sku;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (subscriptionPeriod != null) {
-      _json["subscriptionPeriod"] = subscriptionPeriod;
-    }
-    if (trialPeriod != null) {
-      _json["trialPeriod"] = trialPeriod;
-    }
-    return _json;
-  }
+  InAppProduct({
+    this.defaultLanguage,
+    this.defaultPrice,
+    this.gracePeriod,
+    this.listings,
+    this.managedProductTaxesAndComplianceSettings,
+    this.packageName,
+    this.prices,
+    this.purchaseType,
+    this.sku,
+    this.status,
+    this.subscriptionPeriod,
+    this.subscriptionTaxesAndComplianceSettings,
+    this.trialPeriod,
+  });
+
+  InAppProduct.fromJson(core.Map json_)
+      : this(
+          defaultLanguage: json_.containsKey('defaultLanguage')
+              ? json_['defaultLanguage'] as core.String
+              : null,
+          defaultPrice: json_.containsKey('defaultPrice')
+              ? Price.fromJson(
+                  json_['defaultPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          gracePeriod: json_.containsKey('gracePeriod')
+              ? json_['gracePeriod'] as core.String
+              : null,
+          listings: json_.containsKey('listings')
+              ? (json_['listings'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    InAppProductListing.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          managedProductTaxesAndComplianceSettings:
+              json_.containsKey('managedProductTaxesAndComplianceSettings')
+                  ? ManagedProductTaxAndComplianceSettings.fromJson(
+                      json_['managedProductTaxesAndComplianceSettings']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+          prices: json_.containsKey('prices')
+              ? (json_['prices'] as core.Map<core.String, core.dynamic>).map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    Price.fromJson(item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+          purchaseType: json_.containsKey('purchaseType')
+              ? json_['purchaseType'] as core.String
+              : null,
+          sku: json_.containsKey('sku') ? json_['sku'] as core.String : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          subscriptionPeriod: json_.containsKey('subscriptionPeriod')
+              ? json_['subscriptionPeriod'] as core.String
+              : null,
+          subscriptionTaxesAndComplianceSettings:
+              json_.containsKey('subscriptionTaxesAndComplianceSettings')
+                  ? SubscriptionTaxAndComplianceSettings.fromJson(
+                      json_['subscriptionTaxesAndComplianceSettings']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          trialPeriod: json_.containsKey('trialPeriod')
+              ? json_['trialPeriod'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (defaultLanguage != null) 'defaultLanguage': defaultLanguage!,
+        if (defaultPrice != null) 'defaultPrice': defaultPrice!,
+        if (gracePeriod != null) 'gracePeriod': gracePeriod!,
+        if (listings != null) 'listings': listings!,
+        if (managedProductTaxesAndComplianceSettings != null)
+          'managedProductTaxesAndComplianceSettings':
+              managedProductTaxesAndComplianceSettings!,
+        if (packageName != null) 'packageName': packageName!,
+        if (prices != null) 'prices': prices!,
+        if (purchaseType != null) 'purchaseType': purchaseType!,
+        if (sku != null) 'sku': sku!,
+        if (status != null) 'status': status!,
+        if (subscriptionPeriod != null)
+          'subscriptionPeriod': subscriptionPeriod!,
+        if (subscriptionTaxesAndComplianceSettings != null)
+          'subscriptionTaxesAndComplianceSettings':
+              subscriptionTaxesAndComplianceSettings!,
+        if (trialPeriod != null) 'trialPeriod': trialPeriod!,
+      };
 }
 
+/// Store listing of a single in-app product.
 class InAppProductListing {
-  core.String description;
-  core.String title;
+  /// Localized entitlement benefits for a subscription.
+  core.List<core.String>? benefits;
 
-  InAppProductListing();
+  /// Description for the store listing.
+  core.String? description;
 
-  InAppProductListing.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
+  /// Title for the store listing.
+  core.String? title;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
+  InAppProductListing({
+    this.benefits,
+    this.description,
+    this.title,
+  });
+
+  InAppProductListing.fromJson(core.Map json_)
+      : this(
+          benefits: json_.containsKey('benefits')
+              ? (json_['benefits'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (benefits != null) 'benefits': benefits!,
+        if (description != null) 'description': description!,
+        if (title != null) 'title': title!,
+      };
 }
 
+/// Response listing all in-app products.
 class InappproductsListResponse {
-  core.List<InAppProduct> inappproduct;
+  /// All in-app products.
+  core.List<InAppProduct>? inappproduct;
 
-  /// Identifies what kind of resource this is. Value: the fixed string
-  /// "androidpublisher#inappproductsListResponse".
-  core.String kind;
-  PageInfo pageInfo;
-  TokenPagination tokenPagination;
+  /// The kind of this response ("androidpublisher#inappproductsListResponse").
+  core.String? kind;
 
-  InappproductsListResponse();
+  /// Deprecated and unset.
+  PageInfo? pageInfo;
 
-  InappproductsListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("inappproduct")) {
-      inappproduct = (_json["inappproduct"] as core.List)
-          .map<InAppProduct>((value) => new InAppProduct.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("pageInfo")) {
-      pageInfo = new PageInfo.fromJson(_json["pageInfo"]);
-    }
-    if (_json.containsKey("tokenPagination")) {
-      tokenPagination = new TokenPagination.fromJson(_json["tokenPagination"]);
-    }
-  }
+  /// Pagination token, to handle a number of products that is over one page.
+  TokenPagination? tokenPagination;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (inappproduct != null) {
-      _json["inappproduct"] =
-          inappproduct.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (pageInfo != null) {
-      _json["pageInfo"] = (pageInfo).toJson();
-    }
-    if (tokenPagination != null) {
-      _json["tokenPagination"] = (tokenPagination).toJson();
-    }
-    return _json;
-  }
+  InappproductsListResponse({
+    this.inappproduct,
+    this.kind,
+    this.pageInfo,
+    this.tokenPagination,
+  });
+
+  InappproductsListResponse.fromJson(core.Map json_)
+      : this(
+          inappproduct: json_.containsKey('inappproduct')
+              ? (json_['inappproduct'] as core.List)
+                  .map((value) => InAppProduct.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          pageInfo: json_.containsKey('pageInfo')
+              ? PageInfo.fromJson(
+                  json_['pageInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          tokenPagination: json_.containsKey('tokenPagination')
+              ? TokenPagination.fromJson(json_['tokenPagination']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (inappproduct != null) 'inappproduct': inappproduct!,
+        if (kind != null) 'kind': kind!,
+        if (pageInfo != null) 'pageInfo': pageInfo!,
+        if (tokenPagination != null) 'tokenPagination': tokenPagination!,
+      };
 }
 
+/// An artifact resource which gets created when uploading an APK or Android App
+/// Bundle through internal app sharing.
+class InternalAppSharingArtifact {
+  /// The sha256 fingerprint of the certificate used to sign the generated
+  /// artifact.
+  core.String? certificateFingerprint;
+
+  /// The download URL generated for the uploaded artifact.
+  ///
+  /// Users that are authorized to download can follow the link to the Play
+  /// Store app to install it.
+  core.String? downloadUrl;
+
+  /// The sha256 hash of the artifact represented as a lowercase hexadecimal
+  /// number, matching the output of the sha256sum command.
+  core.String? sha256;
+
+  InternalAppSharingArtifact({
+    this.certificateFingerprint,
+    this.downloadUrl,
+    this.sha256,
+  });
+
+  InternalAppSharingArtifact.fromJson(core.Map json_)
+      : this(
+          certificateFingerprint: json_.containsKey('certificateFingerprint')
+              ? json_['certificateFingerprint'] as core.String
+              : null,
+          downloadUrl: json_.containsKey('downloadUrl')
+              ? json_['downloadUrl'] as core.String
+              : null,
+          sha256: json_.containsKey('sha256')
+              ? json_['sha256'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (certificateFingerprint != null)
+          'certificateFingerprint': certificateFingerprint!,
+        if (downloadUrl != null) 'downloadUrl': downloadUrl!,
+        if (sha256 != null) 'sha256': sha256!,
+      };
+}
+
+/// Contains the introductory price information for a subscription.
+class IntroductoryPriceInfo {
+  /// Introductory price of the subscription, not including tax.
+  ///
+  /// The currency is the same as price_currency_code. Price is expressed in
+  /// micro-units, where 1,000,000 micro-units represents one unit of the
+  /// currency. For example, if the subscription price is €1.99,
+  /// price_amount_micros is 1990000.
+  core.String? introductoryPriceAmountMicros;
+
+  /// ISO 4217 currency code for the introductory subscription price.
+  ///
+  /// For example, if the price is specified in British pounds sterling,
+  /// price_currency_code is "GBP".
+  core.String? introductoryPriceCurrencyCode;
+
+  /// The number of billing period to offer introductory pricing.
+  core.int? introductoryPriceCycles;
+
+  /// Introductory price period, specified in ISO 8601 format.
+  ///
+  /// Common values are (but not limited to) "P1W" (one week), "P1M" (one
+  /// month), "P3M" (three months), "P6M" (six months), and "P1Y" (one year).
+  core.String? introductoryPricePeriod;
+
+  IntroductoryPriceInfo({
+    this.introductoryPriceAmountMicros,
+    this.introductoryPriceCurrencyCode,
+    this.introductoryPriceCycles,
+    this.introductoryPricePeriod,
+  });
+
+  IntroductoryPriceInfo.fromJson(core.Map json_)
+      : this(
+          introductoryPriceAmountMicros:
+              json_.containsKey('introductoryPriceAmountMicros')
+                  ? json_['introductoryPriceAmountMicros'] as core.String
+                  : null,
+          introductoryPriceCurrencyCode:
+              json_.containsKey('introductoryPriceCurrencyCode')
+                  ? json_['introductoryPriceCurrencyCode'] as core.String
+                  : null,
+          introductoryPriceCycles: json_.containsKey('introductoryPriceCycles')
+              ? json_['introductoryPriceCycles'] as core.int
+              : null,
+          introductoryPricePeriod: json_.containsKey('introductoryPricePeriod')
+              ? json_['introductoryPricePeriod'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (introductoryPriceAmountMicros != null)
+          'introductoryPriceAmountMicros': introductoryPriceAmountMicros!,
+        if (introductoryPriceCurrencyCode != null)
+          'introductoryPriceCurrencyCode': introductoryPriceCurrencyCode!,
+        if (introductoryPriceCycles != null)
+          'introductoryPriceCycles': introductoryPriceCycles!,
+        if (introductoryPricePeriod != null)
+          'introductoryPricePeriod': introductoryPricePeriod!,
+      };
+}
+
+/// Response listing existing device tier configs.
+class ListDeviceTierConfigsResponse {
+  /// Device tier configs created by the developer.
+  core.List<DeviceTierConfig>? deviceTierConfigs;
+
+  /// A token, which can be sent as `page_token` to retrieve the next page.
+  ///
+  /// If this field is omitted, there are no subsequent pages.
+  core.String? nextPageToken;
+
+  ListDeviceTierConfigsResponse({
+    this.deviceTierConfigs,
+    this.nextPageToken,
+  });
+
+  ListDeviceTierConfigsResponse.fromJson(core.Map json_)
+      : this(
+          deviceTierConfigs: json_.containsKey('deviceTierConfigs')
+              ? (json_['deviceTierConfigs'] as core.List)
+                  .map((value) => DeviceTierConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceTierConfigs != null) 'deviceTierConfigs': deviceTierConfigs!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
+}
+
+/// Response message for ListSubscriptionOffers.
+class ListSubscriptionOffersResponse {
+  /// A token, which can be sent as `page_token` to retrieve the next page.
+  ///
+  /// If this field is omitted, there are no subsequent pages.
+  core.String? nextPageToken;
+
+  /// The subscription offers from the specified subscription.
+  core.List<SubscriptionOffer>? subscriptionOffers;
+
+  ListSubscriptionOffersResponse({
+    this.nextPageToken,
+    this.subscriptionOffers,
+  });
+
+  ListSubscriptionOffersResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          subscriptionOffers: json_.containsKey('subscriptionOffers')
+              ? (json_['subscriptionOffers'] as core.List)
+                  .map((value) => SubscriptionOffer.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (subscriptionOffers != null)
+          'subscriptionOffers': subscriptionOffers!,
+      };
+}
+
+/// Response message for ListSubscriptions.
+class ListSubscriptionsResponse {
+  /// A token, which can be sent as `page_token` to retrieve the next page.
+  ///
+  /// If this field is omitted, there are no subsequent pages.
+  core.String? nextPageToken;
+
+  /// The subscriptions from the specified app.
+  core.List<Subscription>? subscriptions;
+
+  ListSubscriptionsResponse({
+    this.nextPageToken,
+    this.subscriptions,
+  });
+
+  ListSubscriptionsResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          subscriptions: json_.containsKey('subscriptions')
+              ? (json_['subscriptions'] as core.List)
+                  .map((value) => Subscription.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (subscriptions != null) 'subscriptions': subscriptions!,
+      };
+}
+
+/// A response containing one or more users with access to an account.
+class ListUsersResponse {
+  /// A token to pass to subsequent calls in order to retrieve subsequent
+  /// results.
+  ///
+  /// This will not be set if there are no more results to return.
+  core.String? nextPageToken;
+
+  /// The resulting users.
+  core.List<User>? users;
+
+  ListUsersResponse({
+    this.nextPageToken,
+    this.users,
+  });
+
+  ListUsersResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          users: json_.containsKey('users')
+              ? (json_['users'] as core.List)
+                  .map((value) => User.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (users != null) 'users': users!,
+      };
+}
+
+/// A localized store listing.
+///
+/// The resource for ListingsService.
 class Listing {
-  /// Full description of the app; this may be up to 4000 characters in length.
-  core.String fullDescription;
+  /// Full description of the app.
+  core.String? fullDescription;
 
-  /// Language localization code (for example, "de-AT" for Austrian German).
-  core.String language;
+  /// Language localization code (a BCP-47 language tag; for example, "de-AT"
+  /// for Austrian German).
+  core.String? language;
 
-  /// Short description of the app (previously known as promo text); this may be
-  /// up to 80 characters in length.
-  core.String shortDescription;
+  /// Short description of the app.
+  core.String? shortDescription;
 
-  /// App's localized title.
-  core.String title;
+  /// Localized title of the app.
+  core.String? title;
 
   /// URL of a promotional YouTube video for the app.
-  core.String video;
+  core.String? video;
 
-  Listing();
+  Listing({
+    this.fullDescription,
+    this.language,
+    this.shortDescription,
+    this.title,
+    this.video,
+  });
 
-  Listing.fromJson(core.Map _json) {
-    if (_json.containsKey("fullDescription")) {
-      fullDescription = _json["fullDescription"];
-    }
-    if (_json.containsKey("language")) {
-      language = _json["language"];
-    }
-    if (_json.containsKey("shortDescription")) {
-      shortDescription = _json["shortDescription"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("video")) {
-      video = _json["video"];
-    }
-  }
+  Listing.fromJson(core.Map json_)
+      : this(
+          fullDescription: json_.containsKey('fullDescription')
+              ? json_['fullDescription'] as core.String
+              : null,
+          language: json_.containsKey('language')
+              ? json_['language'] as core.String
+              : null,
+          shortDescription: json_.containsKey('shortDescription')
+              ? json_['shortDescription'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          video:
+              json_.containsKey('video') ? json_['video'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (fullDescription != null) {
-      _json["fullDescription"] = fullDescription;
-    }
-    if (language != null) {
-      _json["language"] = language;
-    }
-    if (shortDescription != null) {
-      _json["shortDescription"] = shortDescription;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (video != null) {
-      _json["video"] = video;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (fullDescription != null) 'fullDescription': fullDescription!,
+        if (language != null) 'language': language!,
+        if (shortDescription != null) 'shortDescription': shortDescription!,
+        if (title != null) 'title': title!,
+        if (video != null) 'video': video!,
+      };
 }
 
+/// Response listing all localized listings.
 class ListingsListResponse {
-  /// Identifies what kind of resource this is. Value: the fixed string
-  /// "androidpublisher#listingsListResponse".
-  core.String kind;
-  core.List<Listing> listings;
+  /// The kind of this response ("androidpublisher#listingsListResponse").
+  core.String? kind;
 
-  ListingsListResponse();
+  /// All localized listings.
+  core.List<Listing>? listings;
 
-  ListingsListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("listings")) {
-      listings = (_json["listings"] as core.List)
-          .map<Listing>((value) => new Listing.fromJson(value))
-          .toList();
-    }
-  }
+  ListingsListResponse({
+    this.kind,
+    this.listings,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (listings != null) {
-      _json["listings"] = listings.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  ListingsListResponse.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          listings: json_.containsKey('listings')
+              ? (json_['listings'] as core.List)
+                  .map((value) => Listing.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (listings != null) 'listings': listings!,
+      };
 }
 
+/// Localized text in given language.
 class LocalizedText {
-  /// The language code, in BCP 47 format (eg "en-US").
-  core.String language;
+  /// Language localization code (a BCP-47 language tag; for example, "de-AT"
+  /// for Austrian German).
+  core.String? language;
 
-  /// The text in the given `language`.
-  core.String text;
+  /// The text in the given language.
+  core.String? text;
 
-  LocalizedText();
+  LocalizedText({
+    this.language,
+    this.text,
+  });
 
-  LocalizedText.fromJson(core.Map _json) {
-    if (_json.containsKey("language")) {
-      language = _json["language"];
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  LocalizedText.fromJson(core.Map json_)
+      : this(
+          language: json_.containsKey('language')
+              ? json_['language'] as core.String
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (language != null) {
-      _json["language"] = language;
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (language != null) 'language': language!,
+        if (text != null) 'text': text!,
+      };
 }
 
-class MonthDay {
-  /// Day of a month, value in [1, 31] range. Valid range depends on the
-  /// specified month.
-  core.int day;
+/// Details about taxation and legal compliance for managed products.
+class ManagedProductTaxAndComplianceSettings {
+  /// Digital content or service classification for products distributed to
+  /// users in the European Economic Area (EEA).
+  ///
+  /// The withdrawal regime under EEA consumer laws depends on this
+  /// classification. Refer to the
+  /// [Help Center article](https://support.google.com/googleplay/android-developer/answer/10463498)
+  /// for more information.
+  /// Possible string values are:
+  /// - "WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED"
+  /// - "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  /// - "WITHDRAWAL_RIGHT_SERVICE"
+  core.String? eeaWithdrawalRightType;
 
-  /// Month of a year. e.g. 1 = JAN, 2 = FEB etc.
-  core.int month;
+  /// A mapping from region code to tax rate details.
+  ///
+  /// The keys are region codes as defined by Unicode's "CLDR".
+  core.Map<core.String, RegionalTaxRateInfo>? taxRateInfoByRegionCode;
 
-  MonthDay();
+  ManagedProductTaxAndComplianceSettings({
+    this.eeaWithdrawalRightType,
+    this.taxRateInfoByRegionCode,
+  });
 
-  MonthDay.fromJson(core.Map _json) {
-    if (_json.containsKey("day")) {
-      day = _json["day"];
-    }
-    if (_json.containsKey("month")) {
-      month = _json["month"];
-    }
-  }
+  ManagedProductTaxAndComplianceSettings.fromJson(core.Map json_)
+      : this(
+          eeaWithdrawalRightType: json_.containsKey('eeaWithdrawalRightType')
+              ? json_['eeaWithdrawalRightType'] as core.String
+              : null,
+          taxRateInfoByRegionCode: json_.containsKey('taxRateInfoByRegionCode')
+              ? (json_['taxRateInfoByRegionCode']
+                      as core.Map<core.String, core.dynamic>)
+                  .map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RegionalTaxRateInfo.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (day != null) {
-      _json["day"] = day;
-    }
-    if (month != null) {
-      _json["month"] = month;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (eeaWithdrawalRightType != null)
+          'eeaWithdrawalRightType': eeaWithdrawalRightType!,
+        if (taxRateInfoByRegionCode != null)
+          'taxRateInfoByRegionCode': taxRateInfoByRegionCode!,
+      };
 }
 
-class PageInfo {
-  core.int resultPerPage;
-  core.int startIndex;
-  core.int totalResults;
+/// Request message for MigrateBasePlanPrices.
+class MigrateBasePlanPricesRequest {
+  /// The regional prices to update.
+  ///
+  /// Required.
+  core.List<RegionalPriceMigrationConfig>? regionalPriceMigrations;
 
-  PageInfo();
+  /// The version of the available regions being used for the
+  /// regional_price_migrations.
+  ///
+  /// Required.
+  RegionsVersion? regionsVersion;
 
-  PageInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("resultPerPage")) {
-      resultPerPage = _json["resultPerPage"];
-    }
-    if (_json.containsKey("startIndex")) {
-      startIndex = _json["startIndex"];
-    }
-    if (_json.containsKey("totalResults")) {
-      totalResults = _json["totalResults"];
-    }
-  }
+  MigrateBasePlanPricesRequest({
+    this.regionalPriceMigrations,
+    this.regionsVersion,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (resultPerPage != null) {
-      _json["resultPerPage"] = resultPerPage;
-    }
-    if (startIndex != null) {
-      _json["startIndex"] = startIndex;
-    }
-    if (totalResults != null) {
-      _json["totalResults"] = totalResults;
-    }
-    return _json;
-  }
+  MigrateBasePlanPricesRequest.fromJson(core.Map json_)
+      : this(
+          regionalPriceMigrations: json_.containsKey('regionalPriceMigrations')
+              ? (json_['regionalPriceMigrations'] as core.List)
+                  .map((value) => RegionalPriceMigrationConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          regionsVersion: json_.containsKey('regionsVersion')
+              ? RegionsVersion.fromJson(json_['regionsVersion']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (regionalPriceMigrations != null)
+          'regionalPriceMigrations': regionalPriceMigrations!,
+        if (regionsVersion != null) 'regionsVersion': regionsVersion!,
+      };
 }
 
+/// Response message for MigrateBasePlanPrices.
+typedef MigrateBasePlanPricesResponse = $Empty;
+
+/// Represents an amount of money with its currency type.
+typedef Money = $Money;
+
+/// Represents a custom tag specified for base plans and subscription offers.
+class OfferTag {
+  /// Must conform with RFC-1034.
+  ///
+  /// That is, this string can only contain lower-case letters (a-z), numbers
+  /// (0-9), and hyphens (-), and be at most 20 characters.
+  core.String? tag;
+
+  OfferTag({
+    this.tag,
+  });
+
+  OfferTag.fromJson(core.Map json_)
+      : this(
+          tag: json_.containsKey('tag') ? json_['tag'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (tag != null) 'tag': tag!,
+      };
+}
+
+/// Pricing information for any new locations Play may launch in.
+class OtherRegionsBasePlanConfig {
+  /// Price in EUR to use for any new locations Play may launch in.
+  ///
+  /// Required.
+  Money? eurPrice;
+
+  /// Whether the base plan is available for new subscribers in any new
+  /// locations Play may launch in.
+  ///
+  /// If not specified, this will default to false.
+  core.bool? newSubscriberAvailability;
+
+  /// Price in USD to use for any new locations Play may launch in.
+  ///
+  /// Required.
+  Money? usdPrice;
+
+  OtherRegionsBasePlanConfig({
+    this.eurPrice,
+    this.newSubscriberAvailability,
+    this.usdPrice,
+  });
+
+  OtherRegionsBasePlanConfig.fromJson(core.Map json_)
+      : this(
+          eurPrice: json_.containsKey('eurPrice')
+              ? Money.fromJson(
+                  json_['eurPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          newSubscriberAvailability:
+              json_.containsKey('newSubscriberAvailability')
+                  ? json_['newSubscriberAvailability'] as core.bool
+                  : null,
+          usdPrice: json_.containsKey('usdPrice')
+              ? Money.fromJson(
+                  json_['usdPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (eurPrice != null) 'eurPrice': eurPrice!,
+        if (newSubscriberAvailability != null)
+          'newSubscriberAvailability': newSubscriberAvailability!,
+        if (usdPrice != null) 'usdPrice': usdPrice!,
+      };
+}
+
+/// Configuration for any new locations Play may launch in specified on a
+/// subscription offer.
+class OtherRegionsSubscriptionOfferConfig {
+  /// Whether the subscription offer in any new locations Play may launch in the
+  /// future.
+  ///
+  /// If not specified, this will default to false.
+  core.bool? otherRegionsNewSubscriberAvailability;
+
+  OtherRegionsSubscriptionOfferConfig({
+    this.otherRegionsNewSubscriberAvailability,
+  });
+
+  OtherRegionsSubscriptionOfferConfig.fromJson(core.Map json_)
+      : this(
+          otherRegionsNewSubscriberAvailability:
+              json_.containsKey('otherRegionsNewSubscriberAvailability')
+                  ? json_['otherRegionsNewSubscriberAvailability'] as core.bool
+                  : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (otherRegionsNewSubscriberAvailability != null)
+          'otherRegionsNewSubscriberAvailability':
+              otherRegionsNewSubscriberAvailability!,
+      };
+}
+
+/// Configuration for any new locations Play may launch in for a single offer
+/// phase.
+class OtherRegionsSubscriptionOfferPhaseConfig {
+  /// The absolute amount of money subtracted from the base plan price prorated
+  /// over the phase duration that the user pays for this offer phase.
+  ///
+  /// For example, if the base plan price for this region is $12 for a period of
+  /// 1 year, then a $1 absolute discount for a phase of a duration of 3 months
+  /// would correspond to a price of $2. The resulting price may not be smaller
+  /// than the minimum price allowed for any new locations Play may launch in.
+  OtherRegionsSubscriptionOfferPhasePrices? absoluteDiscounts;
+
+  /// The absolute price the user pays for this offer phase.
+  ///
+  /// The price must not be smaller than the minimum price allowed for any new
+  /// locations Play may launch in.
+  OtherRegionsSubscriptionOfferPhasePrices? otherRegionsPrices;
+
+  /// The fraction of the base plan price prorated over the phase duration that
+  /// the user pays for this offer phase.
+  ///
+  /// For example, if the base plan price for this region is $12 for a period of
+  /// 1 year, then a 50% discount for a phase of a duration of 3 months would
+  /// correspond to a price of $1.50. The discount must be specified as a
+  /// fraction strictly larger than 0 and strictly smaller than 1. The resulting
+  /// price will be rounded to the nearest billable unit (e.g. cents for USD).
+  /// The relative discount is considered invalid if the discounted price ends
+  /// up being smaller than the minimum price allowed in any new locations Play
+  /// may launch in.
+  core.double? relativeDiscount;
+
+  OtherRegionsSubscriptionOfferPhaseConfig({
+    this.absoluteDiscounts,
+    this.otherRegionsPrices,
+    this.relativeDiscount,
+  });
+
+  OtherRegionsSubscriptionOfferPhaseConfig.fromJson(core.Map json_)
+      : this(
+          absoluteDiscounts: json_.containsKey('absoluteDiscounts')
+              ? OtherRegionsSubscriptionOfferPhasePrices.fromJson(
+                  json_['absoluteDiscounts']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          otherRegionsPrices: json_.containsKey('otherRegionsPrices')
+              ? OtherRegionsSubscriptionOfferPhasePrices.fromJson(
+                  json_['otherRegionsPrices']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          relativeDiscount: json_.containsKey('relativeDiscount')
+              ? (json_['relativeDiscount'] as core.num).toDouble()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (absoluteDiscounts != null) 'absoluteDiscounts': absoluteDiscounts!,
+        if (otherRegionsPrices != null)
+          'otherRegionsPrices': otherRegionsPrices!,
+        if (relativeDiscount != null) 'relativeDiscount': relativeDiscount!,
+      };
+}
+
+/// Pricing information for any new locations Play may launch in.
+class OtherRegionsSubscriptionOfferPhasePrices {
+  /// Price in EUR to use for any new locations Play may launch in.
+  ///
+  /// Required.
+  Money? eurPrice;
+
+  /// Price in USD to use for any new locations Play may launch in.
+  ///
+  /// Required.
+  Money? usdPrice;
+
+  OtherRegionsSubscriptionOfferPhasePrices({
+    this.eurPrice,
+    this.usdPrice,
+  });
+
+  OtherRegionsSubscriptionOfferPhasePrices.fromJson(core.Map json_)
+      : this(
+          eurPrice: json_.containsKey('eurPrice')
+              ? Money.fromJson(
+                  json_['eurPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          usdPrice: json_.containsKey('usdPrice')
+              ? Money.fromJson(
+                  json_['usdPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (eurPrice != null) 'eurPrice': eurPrice!,
+        if (usdPrice != null) 'usdPrice': usdPrice!,
+      };
+}
+
+/// Information about the current page.
+///
+/// List operations that supports paging return only one "page" of results. This
+/// protocol buffer message describes the page that has been returned.
+typedef PageInfo = $PageInfo;
+
+/// Information specific to a subscription in paused state.
+class PausedStateContext {
+  /// Time at which the subscription will be automatically resumed.
+  core.String? autoResumeTime;
+
+  PausedStateContext({
+    this.autoResumeTime,
+  });
+
+  PausedStateContext.fromJson(core.Map json_)
+      : this(
+          autoResumeTime: json_.containsKey('autoResumeTime')
+              ? json_['autoResumeTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (autoResumeTime != null) 'autoResumeTime': autoResumeTime!,
+      };
+}
+
+/// Represents a base plan that does not automatically renew at the end of the
+/// base plan, and must be manually renewed by the user.
+class PrepaidBasePlanType {
+  /// Subscription period, specified in ISO 8601 format.
+  ///
+  /// For a list of acceptable billing periods, refer to the help center.
+  ///
+  /// Required.
+  core.String? billingPeriodDuration;
+
+  /// Whether users should be able to extend this prepaid base plan in Google
+  /// Play surfaces.
+  ///
+  /// Defaults to TIME_EXTENSION_ACTIVE if not specified.
+  /// Possible string values are:
+  /// - "TIME_EXTENSION_UNSPECIFIED" : Unspecified state.
+  /// - "TIME_EXTENSION_ACTIVE" : Time extension is active. Users are allowed to
+  /// top-up or extend their prepaid plan.
+  /// - "TIME_EXTENSION_INACTIVE" : Time extension is inactive. Users cannot
+  /// top-up or extend their prepaid plan.
+  core.String? timeExtension;
+
+  PrepaidBasePlanType({
+    this.billingPeriodDuration,
+    this.timeExtension,
+  });
+
+  PrepaidBasePlanType.fromJson(core.Map json_)
+      : this(
+          billingPeriodDuration: json_.containsKey('billingPeriodDuration')
+              ? json_['billingPeriodDuration'] as core.String
+              : null,
+          timeExtension: json_.containsKey('timeExtension')
+              ? json_['timeExtension'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (billingPeriodDuration != null)
+          'billingPeriodDuration': billingPeriodDuration!,
+        if (timeExtension != null) 'timeExtension': timeExtension!,
+      };
+}
+
+/// Information related to a prepaid plan.
+class PrepaidPlan {
+  /// After this time, the subscription is allowed for a new top-up purchase.
+  ///
+  /// Not present if the subscription is already extended by a top-up purchase.
+  core.String? allowExtendAfterTime;
+
+  PrepaidPlan({
+    this.allowExtendAfterTime,
+  });
+
+  PrepaidPlan.fromJson(core.Map json_)
+      : this(
+          allowExtendAfterTime: json_.containsKey('allowExtendAfterTime')
+              ? json_['allowExtendAfterTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (allowExtendAfterTime != null)
+          'allowExtendAfterTime': allowExtendAfterTime!,
+      };
+}
+
+/// Definition of a price, i.e. currency and units.
 class Price {
   /// 3 letter Currency code, as defined by ISO 4217.
-  core.String currency;
+  ///
+  /// See java/com/google/common/money/CurrencyCode.java
+  core.String? currency;
 
-  /// The price in millionths of the currency base unit represented as a string.
-  core.String priceMicros;
+  /// Price in 1/million of the currency base unit, represented as a string.
+  core.String? priceMicros;
 
-  Price();
+  Price({
+    this.currency,
+    this.priceMicros,
+  });
 
-  Price.fromJson(core.Map _json) {
-    if (_json.containsKey("currency")) {
-      currency = _json["currency"];
-    }
-    if (_json.containsKey("priceMicros")) {
-      priceMicros = _json["priceMicros"];
-    }
-  }
+  Price.fromJson(core.Map json_)
+      : this(
+          currency: json_.containsKey('currency')
+              ? json_['currency'] as core.String
+              : null,
+          priceMicros: json_.containsKey('priceMicros')
+              ? json_['priceMicros'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (currency != null) {
-      _json["currency"] = currency;
-    }
-    if (priceMicros != null) {
-      _json["priceMicros"] = priceMicros;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (currency != null) 'currency': currency!,
+        if (priceMicros != null) 'priceMicros': priceMicros!,
+      };
 }
 
 /// A ProductPurchase resource indicates the status of a user's inapp product
 /// purchase.
 class ProductPurchase {
-  /// The consumption state of the inapp product. Possible values are:
-  /// - Yet to be consumed
-  /// - Consumed
-  core.int consumptionState;
+  /// The acknowledgement state of the inapp product.
+  ///
+  /// Possible values are: 0. Yet to be acknowledged 1. Acknowledged
+  core.int? acknowledgementState;
+
+  /// The consumption state of the inapp product.
+  ///
+  /// Possible values are: 0. Yet to be consumed 1. Consumed
+  core.int? consumptionState;
 
   /// A developer-specified string that contains supplemental information about
   /// an order.
-  core.String developerPayload;
+  core.String? developerPayload;
 
   /// This kind represents an inappPurchase object in the androidpublisher
   /// service.
-  core.String kind;
+  core.String? kind;
+
+  /// An obfuscated version of the id that is uniquely associated with the
+  /// user's account in your app.
+  ///
+  /// Only present if specified using
+  /// https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder#setobfuscatedaccountid
+  /// when the purchase was made.
+  core.String? obfuscatedExternalAccountId;
+
+  /// An obfuscated version of the id that is uniquely associated with the
+  /// user's profile in your app.
+  ///
+  /// Only present if specified using
+  /// https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder#setobfuscatedprofileid
+  /// when the purchase was made.
+  core.String? obfuscatedExternalProfileId;
 
   /// The order id associated with the purchase of the inapp product.
-  core.String orderId;
+  core.String? orderId;
 
-  /// The purchase state of the order. Possible values are:
-  /// - Purchased
-  /// - Canceled
-  core.int purchaseState;
+  /// The inapp product SKU.
+  ///
+  /// May not be present.
+  core.String? productId;
+
+  /// The purchase state of the order.
+  ///
+  /// Possible values are: 0. Purchased 1. Canceled 2. Pending
+  core.int? purchaseState;
 
   /// The time the product was purchased, in milliseconds since the epoch (Jan
   /// 1, 1970).
-  core.String purchaseTimeMillis;
+  core.String? purchaseTimeMillis;
 
-  /// The type of purchase of the inapp product. This field is only set if this
-  /// purchase was not made using the standard in-app billing flow. Possible
-  /// values are:
-  /// - Test (i.e. purchased from a license testing account)
-  /// - Promo (i.e. purchased using a promo code)
-  core.int purchaseType;
+  /// The purchase token generated to identify this purchase.
+  ///
+  /// May not be present.
+  core.String? purchaseToken;
 
-  ProductPurchase();
+  /// The type of purchase of the inapp product.
+  ///
+  /// This field is only set if this purchase was not made using the standard
+  /// in-app billing flow. Possible values are: 0. Test (i.e. purchased from a
+  /// license testing account) 1. Promo (i.e. purchased using a promo code) 2.
+  /// Rewarded (i.e. from watching a video ad instead of paying)
+  core.int? purchaseType;
 
-  ProductPurchase.fromJson(core.Map _json) {
-    if (_json.containsKey("consumptionState")) {
-      consumptionState = _json["consumptionState"];
-    }
-    if (_json.containsKey("developerPayload")) {
-      developerPayload = _json["developerPayload"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("orderId")) {
-      orderId = _json["orderId"];
-    }
-    if (_json.containsKey("purchaseState")) {
-      purchaseState = _json["purchaseState"];
-    }
-    if (_json.containsKey("purchaseTimeMillis")) {
-      purchaseTimeMillis = _json["purchaseTimeMillis"];
-    }
-    if (_json.containsKey("purchaseType")) {
-      purchaseType = _json["purchaseType"];
-    }
-  }
+  /// The quantity associated with the purchase of the inapp product.
+  ///
+  /// If not present, the quantity is 1.
+  core.int? quantity;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (consumptionState != null) {
-      _json["consumptionState"] = consumptionState;
-    }
-    if (developerPayload != null) {
-      _json["developerPayload"] = developerPayload;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (orderId != null) {
-      _json["orderId"] = orderId;
-    }
-    if (purchaseState != null) {
-      _json["purchaseState"] = purchaseState;
-    }
-    if (purchaseTimeMillis != null) {
-      _json["purchaseTimeMillis"] = purchaseTimeMillis;
-    }
-    if (purchaseType != null) {
-      _json["purchaseType"] = purchaseType;
-    }
-    return _json;
-  }
+  /// ISO 3166-1 alpha-2 billing region code of the user at the time the product
+  /// was granted.
+  core.String? regionCode;
+
+  ProductPurchase({
+    this.acknowledgementState,
+    this.consumptionState,
+    this.developerPayload,
+    this.kind,
+    this.obfuscatedExternalAccountId,
+    this.obfuscatedExternalProfileId,
+    this.orderId,
+    this.productId,
+    this.purchaseState,
+    this.purchaseTimeMillis,
+    this.purchaseToken,
+    this.purchaseType,
+    this.quantity,
+    this.regionCode,
+  });
+
+  ProductPurchase.fromJson(core.Map json_)
+      : this(
+          acknowledgementState: json_.containsKey('acknowledgementState')
+              ? json_['acknowledgementState'] as core.int
+              : null,
+          consumptionState: json_.containsKey('consumptionState')
+              ? json_['consumptionState'] as core.int
+              : null,
+          developerPayload: json_.containsKey('developerPayload')
+              ? json_['developerPayload'] as core.String
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          obfuscatedExternalAccountId:
+              json_.containsKey('obfuscatedExternalAccountId')
+                  ? json_['obfuscatedExternalAccountId'] as core.String
+                  : null,
+          obfuscatedExternalProfileId:
+              json_.containsKey('obfuscatedExternalProfileId')
+                  ? json_['obfuscatedExternalProfileId'] as core.String
+                  : null,
+          orderId: json_.containsKey('orderId')
+              ? json_['orderId'] as core.String
+              : null,
+          productId: json_.containsKey('productId')
+              ? json_['productId'] as core.String
+              : null,
+          purchaseState: json_.containsKey('purchaseState')
+              ? json_['purchaseState'] as core.int
+              : null,
+          purchaseTimeMillis: json_.containsKey('purchaseTimeMillis')
+              ? json_['purchaseTimeMillis'] as core.String
+              : null,
+          purchaseToken: json_.containsKey('purchaseToken')
+              ? json_['purchaseToken'] as core.String
+              : null,
+          purchaseType: json_.containsKey('purchaseType')
+              ? json_['purchaseType'] as core.int
+              : null,
+          quantity: json_.containsKey('quantity')
+              ? json_['quantity'] as core.int
+              : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acknowledgementState != null)
+          'acknowledgementState': acknowledgementState!,
+        if (consumptionState != null) 'consumptionState': consumptionState!,
+        if (developerPayload != null) 'developerPayload': developerPayload!,
+        if (kind != null) 'kind': kind!,
+        if (obfuscatedExternalAccountId != null)
+          'obfuscatedExternalAccountId': obfuscatedExternalAccountId!,
+        if (obfuscatedExternalProfileId != null)
+          'obfuscatedExternalProfileId': obfuscatedExternalProfileId!,
+        if (orderId != null) 'orderId': orderId!,
+        if (productId != null) 'productId': productId!,
+        if (purchaseState != null) 'purchaseState': purchaseState!,
+        if (purchaseTimeMillis != null)
+          'purchaseTimeMillis': purchaseTimeMillis!,
+        if (purchaseToken != null) 'purchaseToken': purchaseToken!,
+        if (purchaseType != null) 'purchaseType': purchaseType!,
+        if (quantity != null) 'quantity': quantity!,
+        if (regionCode != null) 'regionCode': regionCode!,
+      };
 }
 
-class Prorate {
-  /// Default price cannot be zero and must be less than the full subscription
-  /// price. Default price is always in the developer's Checkout merchant
-  /// currency. Targeted countries have their prices set automatically based on
-  /// the default_price.
-  Price defaultPrice;
+/// Request for the product.purchases.acknowledge API.
+typedef ProductPurchasesAcknowledgeRequest = $PurchasesAcknowledgeRequest;
 
-  /// Defines the first day on which the price takes effect.
-  MonthDay start;
+/// Configuration for a base plan specific to a region.
+class RegionalBasePlanConfig {
+  /// Whether the base plan in the specified region is available for new
+  /// subscribers.
+  ///
+  /// Existing subscribers will not have their subscription canceled if this
+  /// value is set to false. If not specified, this will default to false.
+  core.bool? newSubscriberAvailability;
 
-  Prorate();
+  /// The price of the base plan in the specified region.
+  ///
+  /// Must be set if the base plan is available to new subscribers. Must be set
+  /// in the currency that is linked to the specified region.
+  Money? price;
 
-  Prorate.fromJson(core.Map _json) {
-    if (_json.containsKey("defaultPrice")) {
-      defaultPrice = new Price.fromJson(_json["defaultPrice"]);
-    }
-    if (_json.containsKey("start")) {
-      start = new MonthDay.fromJson(_json["start"]);
-    }
-  }
+  /// Region code this configuration applies to, as defined by ISO 3166-2, e.g.
+  /// "US".
+  ///
+  /// Required.
+  core.String? regionCode;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (defaultPrice != null) {
-      _json["defaultPrice"] = (defaultPrice).toJson();
-    }
-    if (start != null) {
-      _json["start"] = (start).toJson();
-    }
-    return _json;
-  }
+  RegionalBasePlanConfig({
+    this.newSubscriberAvailability,
+    this.price,
+    this.regionCode,
+  });
+
+  RegionalBasePlanConfig.fromJson(core.Map json_)
+      : this(
+          newSubscriberAvailability:
+              json_.containsKey('newSubscriberAvailability')
+                  ? json_['newSubscriberAvailability'] as core.bool
+                  : null,
+          price: json_.containsKey('price')
+              ? Money.fromJson(
+                  json_['price'] as core.Map<core.String, core.dynamic>)
+              : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (newSubscriberAvailability != null)
+          'newSubscriberAvailability': newSubscriberAvailability!,
+        if (price != null) 'price': price!,
+        if (regionCode != null) 'regionCode': regionCode!,
+      };
 }
 
+/// Configuration for a price migration.
+class RegionalPriceMigrationConfig {
+  /// The cutoff time for historical prices that subscribers can remain paying.
+  ///
+  /// Subscribers who are on a price that was created before this cutoff time
+  /// will be migrated to the currently-offered price. These subscribers will
+  /// receive a notification that they will be paying a different price.
+  /// Subscribers who do not agree to the new price will have their subscription
+  /// ended at the next renewal.
+  ///
+  /// Required.
+  core.String? oldestAllowedPriceVersionTime;
+
+  /// Region code this configuration applies to, as defined by ISO 3166-2, e.g.
+  /// "US".
+  ///
+  /// Required.
+  core.String? regionCode;
+
+  RegionalPriceMigrationConfig({
+    this.oldestAllowedPriceVersionTime,
+    this.regionCode,
+  });
+
+  RegionalPriceMigrationConfig.fromJson(core.Map json_)
+      : this(
+          oldestAllowedPriceVersionTime:
+              json_.containsKey('oldestAllowedPriceVersionTime')
+                  ? json_['oldestAllowedPriceVersionTime'] as core.String
+                  : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (oldestAllowedPriceVersionTime != null)
+          'oldestAllowedPriceVersionTime': oldestAllowedPriceVersionTime!,
+        if (regionCode != null) 'regionCode': regionCode!,
+      };
+}
+
+/// Configuration for a subscription offer in a single region.
+class RegionalSubscriptionOfferConfig {
+  /// Whether the subscription offer in the specified region is available for
+  /// new subscribers.
+  ///
+  /// Existing subscribers will not have their subscription cancelled if this
+  /// value is set to false. If not specified, this will default to false.
+  core.bool? newSubscriberAvailability;
+
+  /// Region code this configuration applies to, as defined by ISO 3166-2, e.g.
+  /// "US".
+  ///
+  /// Required. Immutable.
+  core.String? regionCode;
+
+  RegionalSubscriptionOfferConfig({
+    this.newSubscriberAvailability,
+    this.regionCode,
+  });
+
+  RegionalSubscriptionOfferConfig.fromJson(core.Map json_)
+      : this(
+          newSubscriberAvailability:
+              json_.containsKey('newSubscriberAvailability')
+                  ? json_['newSubscriberAvailability'] as core.bool
+                  : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (newSubscriberAvailability != null)
+          'newSubscriberAvailability': newSubscriberAvailability!,
+        if (regionCode != null) 'regionCode': regionCode!,
+      };
+}
+
+/// Configuration for a single phase of a subscription offer in a single region.
+class RegionalSubscriptionOfferPhaseConfig {
+  /// The absolute amount of money subtracted from the base plan price prorated
+  /// over the phase duration that the user pays for this offer phase.
+  ///
+  /// For example, if the base plan price for this region is $12 for a period of
+  /// 1 year, then a $1 absolute discount for a phase of a duration of 3 months
+  /// would correspond to a price of $2. The resulting price may not be smaller
+  /// than the minimum price allowed for this region.
+  Money? absoluteDiscount;
+
+  /// The absolute price the user pays for this offer phase.
+  ///
+  /// The price must not be smaller than the minimum price allowed for this
+  /// region.
+  Money? price;
+
+  /// The region to which this config applies.
+  ///
+  /// Required. Immutable.
+  core.String? regionCode;
+
+  /// The fraction of the base plan price prorated over the phase duration that
+  /// the user pays for this offer phase.
+  ///
+  /// For example, if the base plan price for this region is $12 for a period of
+  /// 1 year, then a 50% discount for a phase of a duration of 3 months would
+  /// correspond to a price of $1.50. The discount must be specified as a
+  /// fraction strictly larger than 0 and strictly smaller than 1. The resulting
+  /// price will be rounded to the nearest billable unit (e.g. cents for USD).
+  /// The relative discount is considered invalid if the discounted price ends
+  /// up being smaller than the minimum price allowed in this region.
+  core.double? relativeDiscount;
+
+  RegionalSubscriptionOfferPhaseConfig({
+    this.absoluteDiscount,
+    this.price,
+    this.regionCode,
+    this.relativeDiscount,
+  });
+
+  RegionalSubscriptionOfferPhaseConfig.fromJson(core.Map json_)
+      : this(
+          absoluteDiscount: json_.containsKey('absoluteDiscount')
+              ? Money.fromJson(json_['absoluteDiscount']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          price: json_.containsKey('price')
+              ? Money.fromJson(
+                  json_['price'] as core.Map<core.String, core.dynamic>)
+              : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+          relativeDiscount: json_.containsKey('relativeDiscount')
+              ? (json_['relativeDiscount'] as core.num).toDouble()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (absoluteDiscount != null) 'absoluteDiscount': absoluteDiscount!,
+        if (price != null) 'price': price!,
+        if (regionCode != null) 'regionCode': regionCode!,
+        if (relativeDiscount != null) 'relativeDiscount': relativeDiscount!,
+      };
+}
+
+/// Specified details about taxation in a given geographical region.
+class RegionalTaxRateInfo {
+  /// You must tell us if your app contains streaming products to correctly
+  /// charge US state and local sales tax.
+  ///
+  /// Field only supported in United States.
+  core.bool? eligibleForStreamingServiceTaxRate;
+
+  /// Tax tier to specify reduced tax rate.
+  ///
+  /// Developers who sell digital news, magazines, newspapers, books, or
+  /// audiobooks in various regions may be eligible for reduced tax rates.
+  /// [Learn more](https://support.google.com/googleplay/android-developer/answer/10463498).
+  /// Possible string values are:
+  /// - "TAX_TIER_UNSPECIFIED"
+  /// - "TAX_TIER_BOOKS_1"
+  /// - "TAX_TIER_NEWS_1"
+  /// - "TAX_TIER_NEWS_2"
+  /// - "TAX_TIER_MUSIC_OR_AUDIO_1"
+  /// - "TAX_TIER_LIVE_OR_BROADCAST_1"
+  core.String? taxTier;
+
+  RegionalTaxRateInfo({
+    this.eligibleForStreamingServiceTaxRate,
+    this.taxTier,
+  });
+
+  RegionalTaxRateInfo.fromJson(core.Map json_)
+      : this(
+          eligibleForStreamingServiceTaxRate:
+              json_.containsKey('eligibleForStreamingServiceTaxRate')
+                  ? json_['eligibleForStreamingServiceTaxRate'] as core.bool
+                  : null,
+          taxTier: json_.containsKey('taxTier')
+              ? json_['taxTier'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (eligibleForStreamingServiceTaxRate != null)
+          'eligibleForStreamingServiceTaxRate':
+              eligibleForStreamingServiceTaxRate!,
+        if (taxTier != null) 'taxTier': taxTier!,
+      };
+}
+
+/// The version of the available regions being used for the specified resource.
+class RegionsVersion {
+  /// A string representing version of the available regions being used for the
+  /// specified resource.
+  ///
+  /// The current version is 2022/01.
+  ///
+  /// Required.
+  core.String? version;
+
+  RegionsVersion({
+    this.version,
+  });
+
+  RegionsVersion.fromJson(core.Map json_)
+      : this(
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (version != null) 'version': version!,
+      };
+}
+
+/// Information specific to cancellations caused by subscription replacement.
+typedef ReplacementCancellation = $Empty;
+
+/// An Android app review.
 class Review {
   /// The name of the user who wrote the review.
-  core.String authorName;
+  core.String? authorName;
 
   /// A repeated field containing comments for the review.
-  core.List<Comment> comments;
+  core.List<Comment>? comments;
 
   /// Unique identifier for this review.
-  core.String reviewId;
+  core.String? reviewId;
 
-  Review();
+  Review({
+    this.authorName,
+    this.comments,
+    this.reviewId,
+  });
 
-  Review.fromJson(core.Map _json) {
-    if (_json.containsKey("authorName")) {
-      authorName = _json["authorName"];
-    }
-    if (_json.containsKey("comments")) {
-      comments = (_json["comments"] as core.List)
-          .map<Comment>((value) => new Comment.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("reviewId")) {
-      reviewId = _json["reviewId"];
-    }
-  }
+  Review.fromJson(core.Map json_)
+      : this(
+          authorName: json_.containsKey('authorName')
+              ? json_['authorName'] as core.String
+              : null,
+          comments: json_.containsKey('comments')
+              ? (json_['comments'] as core.List)
+                  .map((value) => Comment.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          reviewId: json_.containsKey('reviewId')
+              ? json_['reviewId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (authorName != null) {
-      _json["authorName"] = authorName;
-    }
-    if (comments != null) {
-      _json["comments"] = comments.map((value) => (value).toJson()).toList();
-    }
-    if (reviewId != null) {
-      _json["reviewId"] = reviewId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (authorName != null) 'authorName': authorName!,
+        if (comments != null) 'comments': comments!,
+        if (reviewId != null) 'reviewId': reviewId!,
+      };
 }
 
+/// The result of replying/updating a reply to review.
 class ReviewReplyResult {
   /// The time at which the reply took effect.
-  Timestamp lastEdited;
+  Timestamp? lastEdited;
 
   /// The reply text that was applied.
-  core.String replyText;
+  core.String? replyText;
 
-  ReviewReplyResult();
+  ReviewReplyResult({
+    this.lastEdited,
+    this.replyText,
+  });
 
-  ReviewReplyResult.fromJson(core.Map _json) {
-    if (_json.containsKey("lastEdited")) {
-      lastEdited = new Timestamp.fromJson(_json["lastEdited"]);
-    }
-    if (_json.containsKey("replyText")) {
-      replyText = _json["replyText"];
-    }
-  }
+  ReviewReplyResult.fromJson(core.Map json_)
+      : this(
+          lastEdited: json_.containsKey('lastEdited')
+              ? Timestamp.fromJson(
+                  json_['lastEdited'] as core.Map<core.String, core.dynamic>)
+              : null,
+          replyText: json_.containsKey('replyText')
+              ? json_['replyText'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (lastEdited != null) {
-      _json["lastEdited"] = (lastEdited).toJson();
-    }
-    if (replyText != null) {
-      _json["replyText"] = replyText;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (lastEdited != null) 'lastEdited': lastEdited!,
+        if (replyText != null) 'replyText': replyText!,
+      };
 }
 
+/// Response listing reviews.
 class ReviewsListResponse {
-  PageInfo pageInfo;
-  core.List<Review> reviews;
-  TokenPagination tokenPagination;
+  /// Information about the current page.
+  PageInfo? pageInfo;
 
-  ReviewsListResponse();
+  /// List of reviews.
+  core.List<Review>? reviews;
 
-  ReviewsListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("pageInfo")) {
-      pageInfo = new PageInfo.fromJson(_json["pageInfo"]);
-    }
-    if (_json.containsKey("reviews")) {
-      reviews = (_json["reviews"] as core.List)
-          .map<Review>((value) => new Review.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("tokenPagination")) {
-      tokenPagination = new TokenPagination.fromJson(_json["tokenPagination"]);
-    }
-  }
+  /// Pagination token, to handle a number of products that is over one page.
+  TokenPagination? tokenPagination;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (pageInfo != null) {
-      _json["pageInfo"] = (pageInfo).toJson();
-    }
-    if (reviews != null) {
-      _json["reviews"] = reviews.map((value) => (value).toJson()).toList();
-    }
-    if (tokenPagination != null) {
-      _json["tokenPagination"] = (tokenPagination).toJson();
-    }
-    return _json;
-  }
+  ReviewsListResponse({
+    this.pageInfo,
+    this.reviews,
+    this.tokenPagination,
+  });
+
+  ReviewsListResponse.fromJson(core.Map json_)
+      : this(
+          pageInfo: json_.containsKey('pageInfo')
+              ? PageInfo.fromJson(
+                  json_['pageInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          reviews: json_.containsKey('reviews')
+              ? (json_['reviews'] as core.List)
+                  .map((value) => Review.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          tokenPagination: json_.containsKey('tokenPagination')
+              ? TokenPagination.fromJson(json_['tokenPagination']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (pageInfo != null) 'pageInfo': pageInfo!,
+        if (reviews != null) 'reviews': reviews!,
+        if (tokenPagination != null) 'tokenPagination': tokenPagination!,
+      };
 }
 
+/// Request to reply to review or update existing reply.
 class ReviewsReplyRequest {
-  /// The text to set as the reply. Replies of more than approximately 350
-  /// characters will be rejected. HTML tags will be stripped.
-  core.String replyText;
+  /// The text to set as the reply.
+  ///
+  /// Replies of more than approximately 350 characters will be rejected. HTML
+  /// tags will be stripped.
+  core.String? replyText;
 
-  ReviewsReplyRequest();
+  ReviewsReplyRequest({
+    this.replyText,
+  });
 
-  ReviewsReplyRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("replyText")) {
-      replyText = _json["replyText"];
-    }
-  }
+  ReviewsReplyRequest.fromJson(core.Map json_)
+      : this(
+          replyText: json_.containsKey('replyText')
+              ? json_['replyText'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (replyText != null) {
-      _json["replyText"] = replyText;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (replyText != null) 'replyText': replyText!,
+      };
 }
 
+/// Response on status of replying to a review.
 class ReviewsReplyResponse {
-  ReviewReplyResult result;
+  /// The result of replying/updating a reply to review.
+  ReviewReplyResult? result;
 
-  ReviewsReplyResponse();
+  ReviewsReplyResponse({
+    this.result,
+  });
 
-  ReviewsReplyResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("result")) {
-      result = new ReviewReplyResult.fromJson(_json["result"]);
-    }
-  }
+  ReviewsReplyResponse.fromJson(core.Map json_)
+      : this(
+          result: json_.containsKey('result')
+              ? ReviewReplyResult.fromJson(
+                  json_['result'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (result != null) {
-      _json["result"] = (result).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (result != null) 'result': result!,
+      };
 }
 
-class Season {
-  /// Inclusive end date of the recurrence period.
-  MonthDay end;
+/// Information associated with purchases made with 'Subscribe with Google'.
+class SubscribeWithGoogleInfo {
+  /// The email address of the user when the subscription was purchased.
+  core.String? emailAddress;
 
-  /// Optionally present list of prorations for the season. Each proration is a
-  /// one-off discounted entry into a subscription. Each proration contains the
-  /// first date on which the discount is available and the new pricing
-  /// information.
-  core.List<Prorate> prorations;
+  /// The family name of the user when the subscription was purchased.
+  core.String? familyName;
 
-  /// Inclusive start date of the recurrence period.
-  MonthDay start;
+  /// The given name of the user when the subscription was purchased.
+  core.String? givenName;
 
-  Season();
+  /// The Google profile id of the user when the subscription was purchased.
+  core.String? profileId;
 
-  Season.fromJson(core.Map _json) {
-    if (_json.containsKey("end")) {
-      end = new MonthDay.fromJson(_json["end"]);
-    }
-    if (_json.containsKey("prorations")) {
-      prorations = (_json["prorations"] as core.List)
-          .map<Prorate>((value) => new Prorate.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("start")) {
-      start = new MonthDay.fromJson(_json["start"]);
-    }
-  }
+  /// The profile name of the user when the subscription was purchased.
+  core.String? profileName;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (end != null) {
-      _json["end"] = (end).toJson();
-    }
-    if (prorations != null) {
-      _json["prorations"] =
-          prorations.map((value) => (value).toJson()).toList();
-    }
-    if (start != null) {
-      _json["start"] = (start).toJson();
-    }
-    return _json;
-  }
+  SubscribeWithGoogleInfo({
+    this.emailAddress,
+    this.familyName,
+    this.givenName,
+    this.profileId,
+    this.profileName,
+  });
+
+  SubscribeWithGoogleInfo.fromJson(core.Map json_)
+      : this(
+          emailAddress: json_.containsKey('emailAddress')
+              ? json_['emailAddress'] as core.String
+              : null,
+          familyName: json_.containsKey('familyName')
+              ? json_['familyName'] as core.String
+              : null,
+          givenName: json_.containsKey('givenName')
+              ? json_['givenName'] as core.String
+              : null,
+          profileId: json_.containsKey('profileId')
+              ? json_['profileId'] as core.String
+              : null,
+          profileName: json_.containsKey('profileName')
+              ? json_['profileName'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (emailAddress != null) 'emailAddress': emailAddress!,
+        if (familyName != null) 'familyName': familyName!,
+        if (givenName != null) 'givenName': givenName!,
+        if (profileId != null) 'profileId': profileId!,
+        if (profileName != null) 'profileName': profileName!,
+      };
+}
+
+/// A single subscription for an app.
+class Subscription {
+  /// Whether this subscription is archived.
+  ///
+  /// Archived subscriptions are not available to any subscriber any longer,
+  /// cannot be updated, and are not returned in list requests unless the show
+  /// archived flag is passed in.
+  ///
+  /// Output only.
+  core.bool? archived;
+
+  /// The set of base plans for this subscription.
+  ///
+  /// Represents the prices and duration of the subscription if no other offers
+  /// apply.
+  core.List<BasePlan>? basePlans;
+
+  /// List of localized listings for this subscription.
+  ///
+  /// Must contain at least an entry for the default language of the parent app.
+  ///
+  /// Required.
+  core.List<SubscriptionListing>? listings;
+
+  /// Package name of the parent app.
+  ///
+  /// Immutable.
+  core.String? packageName;
+
+  /// Unique product ID of the product.
+  ///
+  /// Unique within the parent app. Product IDs must be composed of lower-case
+  /// letters (a-z), numbers (0-9), underscores (_) and dots (.). It must start
+  /// with a lower-case letter or number, and be between 1 and 40 (inclusive)
+  /// characters in length.
+  ///
+  /// Immutable.
+  core.String? productId;
+
+  /// Details about taxes and legal compliance.
+  SubscriptionTaxAndComplianceSettings? taxAndComplianceSettings;
+
+  Subscription({
+    this.archived,
+    this.basePlans,
+    this.listings,
+    this.packageName,
+    this.productId,
+    this.taxAndComplianceSettings,
+  });
+
+  Subscription.fromJson(core.Map json_)
+      : this(
+          archived: json_.containsKey('archived')
+              ? json_['archived'] as core.bool
+              : null,
+          basePlans: json_.containsKey('basePlans')
+              ? (json_['basePlans'] as core.List)
+                  .map((value) => BasePlan.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          listings: json_.containsKey('listings')
+              ? (json_['listings'] as core.List)
+                  .map((value) => SubscriptionListing.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+          productId: json_.containsKey('productId')
+              ? json_['productId'] as core.String
+              : null,
+          taxAndComplianceSettings:
+              json_.containsKey('taxAndComplianceSettings')
+                  ? SubscriptionTaxAndComplianceSettings.fromJson(
+                      json_['taxAndComplianceSettings']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (archived != null) 'archived': archived!,
+        if (basePlans != null) 'basePlans': basePlans!,
+        if (listings != null) 'listings': listings!,
+        if (packageName != null) 'packageName': packageName!,
+        if (productId != null) 'productId': productId!,
+        if (taxAndComplianceSettings != null)
+          'taxAndComplianceSettings': taxAndComplianceSettings!,
+      };
 }
 
 /// Information provided by the user when they complete the subscription
 /// cancellation flow (cancellation reason survey).
 class SubscriptionCancelSurveyResult {
-  /// The cancellation reason the user chose in the survey. Possible values are:
-  /// - Other
-  /// - I don't use this service enough
-  /// - Technical issues
-  /// - Cost-related reasons
-  /// - I found a better app
-  core.int cancelSurveyReason;
+  /// The cancellation reason the user chose in the survey.
+  ///
+  /// Possible values are: 0. Other 1. I don't use this service enough 2.
+  /// Technical issues 3. Cost-related reasons 4. I found a better app
+  core.int? cancelSurveyReason;
 
-  /// The customized input cancel reason from the user. Only present when
-  /// cancelReason is 0.
-  core.String userInputCancelReason;
+  /// The customized input cancel reason from the user.
+  ///
+  /// Only present when cancelReason is 0.
+  core.String? userInputCancelReason;
 
-  SubscriptionCancelSurveyResult();
+  SubscriptionCancelSurveyResult({
+    this.cancelSurveyReason,
+    this.userInputCancelReason,
+  });
 
-  SubscriptionCancelSurveyResult.fromJson(core.Map _json) {
-    if (_json.containsKey("cancelSurveyReason")) {
-      cancelSurveyReason = _json["cancelSurveyReason"];
-    }
-    if (_json.containsKey("userInputCancelReason")) {
-      userInputCancelReason = _json["userInputCancelReason"];
-    }
-  }
+  SubscriptionCancelSurveyResult.fromJson(core.Map json_)
+      : this(
+          cancelSurveyReason: json_.containsKey('cancelSurveyReason')
+              ? json_['cancelSurveyReason'] as core.int
+              : null,
+          userInputCancelReason: json_.containsKey('userInputCancelReason')
+              ? json_['userInputCancelReason'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cancelSurveyReason != null) {
-      _json["cancelSurveyReason"] = cancelSurveyReason;
-    }
-    if (userInputCancelReason != null) {
-      _json["userInputCancelReason"] = userInputCancelReason;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cancelSurveyReason != null)
+          'cancelSurveyReason': cancelSurveyReason!,
+        if (userInputCancelReason != null)
+          'userInputCancelReason': userInputCancelReason!,
+      };
 }
 
 /// A SubscriptionDeferralInfo contains the data needed to defer a subscription
 /// purchase to a future expiry time.
 class SubscriptionDeferralInfo {
   /// The desired next expiry time to assign to the subscription, in
-  /// milliseconds since the Epoch. The given time must be later/greater than
-  /// the current expiry time for the subscription.
-  core.String desiredExpiryTimeMillis;
+  /// milliseconds since the Epoch.
+  ///
+  /// The given time must be later/greater than the current expiry time for the
+  /// subscription.
+  core.String? desiredExpiryTimeMillis;
 
-  /// The expected expiry time for the subscription. If the current expiry time
-  /// for the subscription is not the value specified here, the deferral will
-  /// not occur.
-  core.String expectedExpiryTimeMillis;
+  /// The expected expiry time for the subscription.
+  ///
+  /// If the current expiry time for the subscription is not the value specified
+  /// here, the deferral will not occur.
+  core.String? expectedExpiryTimeMillis;
 
-  SubscriptionDeferralInfo();
+  SubscriptionDeferralInfo({
+    this.desiredExpiryTimeMillis,
+    this.expectedExpiryTimeMillis,
+  });
 
-  SubscriptionDeferralInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("desiredExpiryTimeMillis")) {
-      desiredExpiryTimeMillis = _json["desiredExpiryTimeMillis"];
-    }
-    if (_json.containsKey("expectedExpiryTimeMillis")) {
-      expectedExpiryTimeMillis = _json["expectedExpiryTimeMillis"];
-    }
-  }
+  SubscriptionDeferralInfo.fromJson(core.Map json_)
+      : this(
+          desiredExpiryTimeMillis: json_.containsKey('desiredExpiryTimeMillis')
+              ? json_['desiredExpiryTimeMillis'] as core.String
+              : null,
+          expectedExpiryTimeMillis:
+              json_.containsKey('expectedExpiryTimeMillis')
+                  ? json_['expectedExpiryTimeMillis'] as core.String
+                  : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (desiredExpiryTimeMillis != null) {
-      _json["desiredExpiryTimeMillis"] = desiredExpiryTimeMillis;
-    }
-    if (expectedExpiryTimeMillis != null) {
-      _json["expectedExpiryTimeMillis"] = expectedExpiryTimeMillis;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (desiredExpiryTimeMillis != null)
+          'desiredExpiryTimeMillis': desiredExpiryTimeMillis!,
+        if (expectedExpiryTimeMillis != null)
+          'expectedExpiryTimeMillis': expectedExpiryTimeMillis!,
+      };
+}
+
+/// The consumer-visible metadata of a subscription.
+class SubscriptionListing {
+  /// A list of benefits shown to the user on platforms such as the Play Store
+  /// and in restoration flows in the language of this listing.
+  ///
+  /// Plain text. Ordered list of at most four benefits.
+  core.List<core.String>? benefits;
+
+  /// The description of this subscription in the language of this listing.
+  ///
+  /// Maximum length - 80 characters. Plain text.
+  core.String? description;
+
+  /// The language of this listing, as defined by BCP-47, e.g. "en-US".
+  ///
+  /// Required.
+  core.String? languageCode;
+
+  /// The title of this subscription in the language of this listing.
+  ///
+  /// Plain text.
+  ///
+  /// Required.
+  core.String? title;
+
+  SubscriptionListing({
+    this.benefits,
+    this.description,
+    this.languageCode,
+    this.title,
+  });
+
+  SubscriptionListing.fromJson(core.Map json_)
+      : this(
+          benefits: json_.containsKey('benefits')
+              ? (json_['benefits'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          languageCode: json_.containsKey('languageCode')
+              ? json_['languageCode'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (benefits != null) 'benefits': benefits!,
+        if (description != null) 'description': description!,
+        if (languageCode != null) 'languageCode': languageCode!,
+        if (title != null) 'title': title!,
+      };
+}
+
+/// A single, temporary offer
+class SubscriptionOffer {
+  /// The ID of the base plan to which this offer is an extension.
+  ///
+  /// Required. Immutable.
+  core.String? basePlanId;
+
+  /// Unique ID of this subscription offer.
+  ///
+  /// Must be unique within the base plan.
+  ///
+  /// Required. Immutable.
+  core.String? offerId;
+
+  /// List of up to 20 custom tags specified for this offer, and returned to the
+  /// app through the billing library.
+  core.List<OfferTag>? offerTags;
+
+  /// The configuration for any new locations Play may launch in the future.
+  OtherRegionsSubscriptionOfferConfig? otherRegionsConfig;
+
+  /// The package name of the app the parent subscription belongs to.
+  ///
+  /// Required. Immutable.
+  core.String? packageName;
+
+  /// The phases of this subscription offer.
+  ///
+  /// Must contain at least one entry, and may contain at most five. Users will
+  /// always receive all these phases in the specified order. Phases may not be
+  /// added, removed, or reordered after initial creation.
+  ///
+  /// Required.
+  core.List<SubscriptionOfferPhase>? phases;
+
+  /// The ID of the parent subscription this offer belongs to.
+  ///
+  /// Required. Immutable.
+  core.String? productId;
+
+  /// The region-specific configuration of this offer.
+  ///
+  /// Must contain at least one entry.
+  ///
+  /// Required.
+  core.List<RegionalSubscriptionOfferConfig>? regionalConfigs;
+
+  /// The current state of this offer.
+  ///
+  /// Can be changed using Activate and Deactivate actions. NB: the base plan
+  /// state supersedes this state, so an active offer may not be available if
+  /// the base plan is not active.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "STATE_UNSPECIFIED" : Default value, should never be used.
+  /// - "DRAFT" : The subscription offer is not and has never been available to
+  /// users.
+  /// - "ACTIVE" : The subscription offer is available to new and existing
+  /// users.
+  /// - "INACTIVE" : The subscription offer is not available to new users.
+  /// Existing users retain access.
+  core.String? state;
+
+  /// The requirements that users need to fulfil to be eligible for this offer.
+  ///
+  /// Represents the requirements that Play will evaluate to decide whether an
+  /// offer should be returned. Developers may further filter these offers
+  /// themselves.
+  SubscriptionOfferTargeting? targeting;
+
+  SubscriptionOffer({
+    this.basePlanId,
+    this.offerId,
+    this.offerTags,
+    this.otherRegionsConfig,
+    this.packageName,
+    this.phases,
+    this.productId,
+    this.regionalConfigs,
+    this.state,
+    this.targeting,
+  });
+
+  SubscriptionOffer.fromJson(core.Map json_)
+      : this(
+          basePlanId: json_.containsKey('basePlanId')
+              ? json_['basePlanId'] as core.String
+              : null,
+          offerId: json_.containsKey('offerId')
+              ? json_['offerId'] as core.String
+              : null,
+          offerTags: json_.containsKey('offerTags')
+              ? (json_['offerTags'] as core.List)
+                  .map((value) => OfferTag.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          otherRegionsConfig: json_.containsKey('otherRegionsConfig')
+              ? OtherRegionsSubscriptionOfferConfig.fromJson(
+                  json_['otherRegionsConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+          phases: json_.containsKey('phases')
+              ? (json_['phases'] as core.List)
+                  .map((value) => SubscriptionOfferPhase.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          productId: json_.containsKey('productId')
+              ? json_['productId'] as core.String
+              : null,
+          regionalConfigs: json_.containsKey('regionalConfigs')
+              ? (json_['regionalConfigs'] as core.List)
+                  .map((value) => RegionalSubscriptionOfferConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          state:
+              json_.containsKey('state') ? json_['state'] as core.String : null,
+          targeting: json_.containsKey('targeting')
+              ? SubscriptionOfferTargeting.fromJson(
+                  json_['targeting'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (basePlanId != null) 'basePlanId': basePlanId!,
+        if (offerId != null) 'offerId': offerId!,
+        if (offerTags != null) 'offerTags': offerTags!,
+        if (otherRegionsConfig != null)
+          'otherRegionsConfig': otherRegionsConfig!,
+        if (packageName != null) 'packageName': packageName!,
+        if (phases != null) 'phases': phases!,
+        if (productId != null) 'productId': productId!,
+        if (regionalConfigs != null) 'regionalConfigs': regionalConfigs!,
+        if (state != null) 'state': state!,
+        if (targeting != null) 'targeting': targeting!,
+      };
+}
+
+/// A single phase of a subscription offer.
+class SubscriptionOfferPhase {
+  /// The duration of a single recurrence of this phase.
+  ///
+  /// Specified in ISO 8601 format.
+  ///
+  /// Required.
+  core.String? duration;
+
+  /// Pricing information for any new locations Play may launch in.
+  OtherRegionsSubscriptionOfferPhaseConfig? otherRegionsConfig;
+
+  /// The number of times this phase repeats.
+  ///
+  /// If this offer phase is not free, each recurrence charges the user the
+  /// price of this offer phase.
+  ///
+  /// Required.
+  core.int? recurrenceCount;
+
+  /// The region-specific configuration of this offer phase.
+  ///
+  /// This list must contain exactly one entry for each region for which the
+  /// subscription offer has a regional config.
+  ///
+  /// Required.
+  core.List<RegionalSubscriptionOfferPhaseConfig>? regionalConfigs;
+
+  SubscriptionOfferPhase({
+    this.duration,
+    this.otherRegionsConfig,
+    this.recurrenceCount,
+    this.regionalConfigs,
+  });
+
+  SubscriptionOfferPhase.fromJson(core.Map json_)
+      : this(
+          duration: json_.containsKey('duration')
+              ? json_['duration'] as core.String
+              : null,
+          otherRegionsConfig: json_.containsKey('otherRegionsConfig')
+              ? OtherRegionsSubscriptionOfferPhaseConfig.fromJson(
+                  json_['otherRegionsConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          recurrenceCount: json_.containsKey('recurrenceCount')
+              ? json_['recurrenceCount'] as core.int
+              : null,
+          regionalConfigs: json_.containsKey('regionalConfigs')
+              ? (json_['regionalConfigs'] as core.List)
+                  .map((value) => RegionalSubscriptionOfferPhaseConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (duration != null) 'duration': duration!,
+        if (otherRegionsConfig != null)
+          'otherRegionsConfig': otherRegionsConfig!,
+        if (recurrenceCount != null) 'recurrenceCount': recurrenceCount!,
+        if (regionalConfigs != null) 'regionalConfigs': regionalConfigs!,
+      };
+}
+
+/// Defines the rule a user needs to satisfy to receive this offer.
+class SubscriptionOfferTargeting {
+  /// Offer targeting rule for new user acquisition.
+  AcquisitionTargetingRule? acquisitionRule;
+
+  /// Offer targeting rule for upgrading users' existing plans.
+  UpgradeTargetingRule? upgradeRule;
+
+  SubscriptionOfferTargeting({
+    this.acquisitionRule,
+    this.upgradeRule,
+  });
+
+  SubscriptionOfferTargeting.fromJson(core.Map json_)
+      : this(
+          acquisitionRule: json_.containsKey('acquisitionRule')
+              ? AcquisitionTargetingRule.fromJson(json_['acquisitionRule']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          upgradeRule: json_.containsKey('upgradeRule')
+              ? UpgradeTargetingRule.fromJson(
+                  json_['upgradeRule'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acquisitionRule != null) 'acquisitionRule': acquisitionRule!,
+        if (upgradeRule != null) 'upgradeRule': upgradeRule!,
+      };
 }
 
 /// Contains the price change information for a subscription that can be used to
-/// control the user journey for the price change in the app. This can be in the
-/// form of seeking confirmation from the user or tailoring the experience for a
-/// successful conversion.
+/// control the user journey for the price change in the app.
+///
+/// This can be in the form of seeking confirmation from the user or tailoring
+/// the experience for a successful conversion.
 class SubscriptionPriceChange {
   /// The new price the subscription will renew with if the price change is
   /// accepted by the user.
-  Price newPrice;
+  Price? newPrice;
 
-  /// The current state of the price change. Possible values are:
-  /// - Outstanding: State for a pending price change waiting for the user to
-  /// agree. In this state, you can optionally seek confirmation from the user
-  /// using the In-App API.
-  /// - Accepted: State for an accepted price change that the subscription will
-  /// renew with unless it's canceled. The price change takes effect on a future
-  /// date when the subscription renews. Note that the change might not occur
-  /// when the subscription is renewed next.
-  core.int state;
+  /// The current state of the price change.
+  ///
+  /// Possible values are: 0. Outstanding: State for a pending price change
+  /// waiting for the user to agree. In this state, you can optionally seek
+  /// confirmation from the user using the In-App API. 1. Accepted: State for an
+  /// accepted price change that the subscription will renew with unless it's
+  /// canceled. The price change takes effect on a future date when the
+  /// subscription renews. Note that the change might not occur when the
+  /// subscription is renewed next.
+  core.int? state;
 
-  SubscriptionPriceChange();
+  SubscriptionPriceChange({
+    this.newPrice,
+    this.state,
+  });
 
-  SubscriptionPriceChange.fromJson(core.Map _json) {
-    if (_json.containsKey("newPrice")) {
-      newPrice = new Price.fromJson(_json["newPrice"]);
-    }
-    if (_json.containsKey("state")) {
-      state = _json["state"];
-    }
-  }
+  SubscriptionPriceChange.fromJson(core.Map json_)
+      : this(
+          newPrice: json_.containsKey('newPrice')
+              ? Price.fromJson(
+                  json_['newPrice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          state: json_.containsKey('state') ? json_['state'] as core.int : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (newPrice != null) {
-      _json["newPrice"] = (newPrice).toJson();
-    }
-    if (state != null) {
-      _json["state"] = state;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (newPrice != null) 'newPrice': newPrice!,
+        if (state != null) 'state': state!,
+      };
 }
 
 /// A SubscriptionPurchase resource indicates the status of a user's
 /// subscription purchase.
 class SubscriptionPurchase {
+  /// The acknowledgement state of the subscription product.
+  ///
+  /// Possible values are: 0. Yet to be acknowledged 1. Acknowledged
+  core.int? acknowledgementState;
+
   /// Whether the subscription will automatically be renewed when it reaches its
   /// current expiry time.
-  core.bool autoRenewing;
+  core.bool? autoRenewing;
+
+  /// Time at which the subscription will be automatically resumed, in
+  /// milliseconds since the Epoch.
+  ///
+  /// Only present if the user has requested to pause the subscription.
+  core.String? autoResumeTimeMillis;
 
   /// The reason why a subscription was canceled or is not auto-renewing.
-  /// Possible values are:
-  /// - User canceled the subscription
-  /// - Subscription was canceled by the system, for example because of a
-  /// billing problem
-  /// - Subscription was replaced with a new subscription
-  /// - Subscription was canceled by the developer
-  core.int cancelReason;
+  ///
+  /// Possible values are: 0. User canceled the subscription 1. Subscription was
+  /// canceled by the system, for example because of a billing problem 2.
+  /// Subscription was replaced with a new subscription 3. Subscription was
+  /// canceled by the developer
+  core.int? cancelReason;
 
   /// Information provided by the user when they complete the subscription
   /// cancellation flow (cancellation reason survey).
-  SubscriptionCancelSurveyResult cancelSurveyResult;
+  SubscriptionCancelSurveyResult? cancelSurveyResult;
 
   /// ISO 3166-1 alpha-2 billing country/region code of the user at the time the
   /// subscription was granted.
-  core.String countryCode;
+  core.String? countryCode;
 
   /// A developer-specified string that contains supplemental information about
   /// an order.
-  core.String developerPayload;
+  core.String? developerPayload;
 
-  /// The email address of the user when the subscription was purchased. Only
-  /// present for purchases made with 'Subscribe with Google'.
-  core.String emailAddress;
+  /// The email address of the user when the subscription was purchased.
+  ///
+  /// Only present for purchases made with 'Subscribe with Google'.
+  core.String? emailAddress;
 
   /// Time at which the subscription will expire, in milliseconds since the
   /// Epoch.
-  core.String expiryTimeMillis;
+  core.String? expiryTimeMillis;
 
-  /// The family name of the user when the subscription was purchased. Only
-  /// present for purchases made with 'Subscribe with Google'.
-  core.String familyName;
+  /// User account identifier in the third-party service.
+  ///
+  /// Only present if account linking happened as part of the subscription
+  /// purchase flow.
+  core.String? externalAccountId;
 
-  /// The given name of the user when the subscription was purchased. Only
-  /// present for purchases made with 'Subscribe with Google'.
-  core.String givenName;
+  /// The family name of the user when the subscription was purchased.
+  ///
+  /// Only present for purchases made with 'Subscribe with Google'.
+  core.String? familyName;
+
+  /// The given name of the user when the subscription was purchased.
+  ///
+  /// Only present for purchases made with 'Subscribe with Google'.
+  core.String? givenName;
+
+  /// Introductory price information of the subscription.
+  ///
+  /// This is only present when the subscription was purchased with an
+  /// introductory price. This field does not indicate the subscription is
+  /// currently in introductory price period.
+  IntroductoryPriceInfo? introductoryPriceInfo;
 
   /// This kind represents a subscriptionPurchase object in the androidpublisher
   /// service.
-  core.String kind;
+  core.String? kind;
 
   /// The purchase token of the originating purchase if this subscription is one
-  /// of the following:
-  /// - Re-signup of a canceled but non-lapsed subscription
-  /// - Upgrade/downgrade from a previous subscription  For example, suppose a
-  /// user originally signs up and you receive purchase token X, then the user
-  /// cancels and goes through the resignup flow (before their subscription
-  /// lapses) and you receive purchase token Y, and finally the user upgrades
-  /// their subscription and you receive purchase token Z. If you call this API
-  /// with purchase token Z, this field will be set to Y. If you call this API
-  /// with purchase token Y, this field will be set to X. If you call this API
-  /// with purchase token X, this field will not be set.
-  core.String linkedPurchaseToken;
+  /// of the following: 0.
+  ///
+  /// Re-signup of a canceled but non-lapsed subscription 1. Upgrade/downgrade
+  /// from a previous subscription For example, suppose a user originally signs
+  /// up and you receive purchase token X, then the user cancels and goes
+  /// through the resignup flow (before their subscription lapses) and you
+  /// receive purchase token Y, and finally the user upgrades their subscription
+  /// and you receive purchase token Z. If you call this API with purchase token
+  /// Z, this field will be set to Y. If you call this API with purchase token
+  /// Y, this field will be set to X. If you call this API with purchase token
+  /// X, this field will not be set.
+  core.String? linkedPurchaseToken;
+
+  /// An obfuscated version of the id that is uniquely associated with the
+  /// user's account in your app.
+  ///
+  /// Present for the following purchases: * If account linking happened as part
+  /// of the subscription purchase flow. * It was specified using
+  /// https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder#setobfuscatedaccountid
+  /// when the purchase was made.
+  core.String? obfuscatedExternalAccountId;
+
+  /// An obfuscated version of the id that is uniquely associated with the
+  /// user's profile in your app.
+  ///
+  /// Only present if specified using
+  /// https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder#setobfuscatedprofileid
+  /// when the purchase was made.
+  core.String? obfuscatedExternalProfileId;
 
   /// The order id of the latest recurring order associated with the purchase of
   /// the subscription.
-  core.String orderId;
+  ///
+  /// If the subscription was canceled because payment was declined, this will
+  /// be the order id from the payment declined order.
+  core.String? orderId;
 
-  /// The payment state of the subscription. Possible values are:
-  /// - Payment pending
-  /// - Payment received
-  /// - Free trial
-  core.int paymentState;
+  /// The payment state of the subscription.
+  ///
+  /// Possible values are: 0. Payment pending 1. Payment received 2. Free trial
+  /// 3. Pending deferred upgrade/downgrade Not present for canceled, expired
+  /// subscriptions.
+  core.int? paymentState;
 
-  /// Price of the subscription, not including tax. Price is expressed in
+  /// Price of the subscription, For tax exclusive countries, the price doesn't
+  /// include tax.
+  ///
+  /// For tax inclusive countries, the price includes tax. Price is expressed in
   /// micro-units, where 1,000,000 micro-units represents one unit of the
   /// currency. For example, if the subscription price is €1.99,
   /// price_amount_micros is 1990000.
-  core.String priceAmountMicros;
+  core.String? priceAmountMicros;
 
-  /// The latest price change information available. This is present only when
-  /// there is an upcoming price change for the subscription yet to be applied.
+  /// The latest price change information available.
   ///
-  /// Once the subscription renews with the new price or the subscription is
-  /// canceled, no price change information will be returned.
-  SubscriptionPriceChange priceChange;
+  /// This is present only when there is an upcoming price change for the
+  /// subscription yet to be applied. Once the subscription renews with the new
+  /// price or the subscription is canceled, no price change information will be
+  /// returned.
+  SubscriptionPriceChange? priceChange;
 
-  /// ISO 4217 currency code for the subscription price. For example, if the
-  /// price is specified in British pounds sterling, price_currency_code is
-  /// "GBP".
-  core.String priceCurrencyCode;
+  /// ISO 4217 currency code for the subscription price.
+  ///
+  /// For example, if the price is specified in British pounds sterling,
+  /// price_currency_code is "GBP".
+  core.String? priceCurrencyCode;
 
-  /// The profile id of the user when the subscription was purchased. Only
-  /// present for purchases made with 'Subscribe with Google'.
-  core.String profileId;
+  /// The Google profile id of the user when the subscription was purchased.
+  ///
+  /// Only present for purchases made with 'Subscribe with Google'.
+  core.String? profileId;
 
-  /// The profile name of the user when the subscription was purchased. Only
-  /// present for purchases made with 'Subscribe with Google'.
-  core.String profileName;
+  /// The profile name of the user when the subscription was purchased.
+  ///
+  /// Only present for purchases made with 'Subscribe with Google'.
+  core.String? profileName;
 
-  /// The type of purchase of the subscription. This field is only set if this
-  /// purchase was not made using the standard in-app billing flow. Possible
-  /// values are:
-  /// - Test (i.e. purchased from a license testing account)
-  core.int purchaseType;
+  /// The promotion code applied on this purchase.
+  ///
+  /// This field is only set if a vanity code promotion is applied when the
+  /// subscription was purchased.
+  core.String? promotionCode;
+
+  /// The type of promotion applied on this purchase.
+  ///
+  /// This field is only set if a promotion is applied when the subscription was
+  /// purchased. Possible values are: 0. One time code 1. Vanity code
+  core.int? promotionType;
+
+  /// The type of purchase of the subscription.
+  ///
+  /// This field is only set if this purchase was not made using the standard
+  /// in-app billing flow. Possible values are: 0. Test (i.e. purchased from a
+  /// license testing account) 1. Promo (i.e. purchased using a promo code)
+  core.int? purchaseType;
 
   /// Time at which the subscription was granted, in milliseconds since the
   /// Epoch.
-  core.String startTimeMillis;
+  core.String? startTimeMillis;
 
   /// The time at which the subscription was canceled by the user, in
-  /// milliseconds since the epoch. Only present if cancelReason is 0.
-  core.String userCancellationTimeMillis;
+  /// milliseconds since the epoch.
+  ///
+  /// Only present if cancelReason is 0.
+  core.String? userCancellationTimeMillis;
 
-  SubscriptionPurchase();
+  SubscriptionPurchase({
+    this.acknowledgementState,
+    this.autoRenewing,
+    this.autoResumeTimeMillis,
+    this.cancelReason,
+    this.cancelSurveyResult,
+    this.countryCode,
+    this.developerPayload,
+    this.emailAddress,
+    this.expiryTimeMillis,
+    this.externalAccountId,
+    this.familyName,
+    this.givenName,
+    this.introductoryPriceInfo,
+    this.kind,
+    this.linkedPurchaseToken,
+    this.obfuscatedExternalAccountId,
+    this.obfuscatedExternalProfileId,
+    this.orderId,
+    this.paymentState,
+    this.priceAmountMicros,
+    this.priceChange,
+    this.priceCurrencyCode,
+    this.profileId,
+    this.profileName,
+    this.promotionCode,
+    this.promotionType,
+    this.purchaseType,
+    this.startTimeMillis,
+    this.userCancellationTimeMillis,
+  });
 
-  SubscriptionPurchase.fromJson(core.Map _json) {
-    if (_json.containsKey("autoRenewing")) {
-      autoRenewing = _json["autoRenewing"];
-    }
-    if (_json.containsKey("cancelReason")) {
-      cancelReason = _json["cancelReason"];
-    }
-    if (_json.containsKey("cancelSurveyResult")) {
-      cancelSurveyResult = new SubscriptionCancelSurveyResult.fromJson(
-          _json["cancelSurveyResult"]);
-    }
-    if (_json.containsKey("countryCode")) {
-      countryCode = _json["countryCode"];
-    }
-    if (_json.containsKey("developerPayload")) {
-      developerPayload = _json["developerPayload"];
-    }
-    if (_json.containsKey("emailAddress")) {
-      emailAddress = _json["emailAddress"];
-    }
-    if (_json.containsKey("expiryTimeMillis")) {
-      expiryTimeMillis = _json["expiryTimeMillis"];
-    }
-    if (_json.containsKey("familyName")) {
-      familyName = _json["familyName"];
-    }
-    if (_json.containsKey("givenName")) {
-      givenName = _json["givenName"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("linkedPurchaseToken")) {
-      linkedPurchaseToken = _json["linkedPurchaseToken"];
-    }
-    if (_json.containsKey("orderId")) {
-      orderId = _json["orderId"];
-    }
-    if (_json.containsKey("paymentState")) {
-      paymentState = _json["paymentState"];
-    }
-    if (_json.containsKey("priceAmountMicros")) {
-      priceAmountMicros = _json["priceAmountMicros"];
-    }
-    if (_json.containsKey("priceChange")) {
-      priceChange = new SubscriptionPriceChange.fromJson(_json["priceChange"]);
-    }
-    if (_json.containsKey("priceCurrencyCode")) {
-      priceCurrencyCode = _json["priceCurrencyCode"];
-    }
-    if (_json.containsKey("profileId")) {
-      profileId = _json["profileId"];
-    }
-    if (_json.containsKey("profileName")) {
-      profileName = _json["profileName"];
-    }
-    if (_json.containsKey("purchaseType")) {
-      purchaseType = _json["purchaseType"];
-    }
-    if (_json.containsKey("startTimeMillis")) {
-      startTimeMillis = _json["startTimeMillis"];
-    }
-    if (_json.containsKey("userCancellationTimeMillis")) {
-      userCancellationTimeMillis = _json["userCancellationTimeMillis"];
-    }
-  }
+  SubscriptionPurchase.fromJson(core.Map json_)
+      : this(
+          acknowledgementState: json_.containsKey('acknowledgementState')
+              ? json_['acknowledgementState'] as core.int
+              : null,
+          autoRenewing: json_.containsKey('autoRenewing')
+              ? json_['autoRenewing'] as core.bool
+              : null,
+          autoResumeTimeMillis: json_.containsKey('autoResumeTimeMillis')
+              ? json_['autoResumeTimeMillis'] as core.String
+              : null,
+          cancelReason: json_.containsKey('cancelReason')
+              ? json_['cancelReason'] as core.int
+              : null,
+          cancelSurveyResult: json_.containsKey('cancelSurveyResult')
+              ? SubscriptionCancelSurveyResult.fromJson(
+                  json_['cancelSurveyResult']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          countryCode: json_.containsKey('countryCode')
+              ? json_['countryCode'] as core.String
+              : null,
+          developerPayload: json_.containsKey('developerPayload')
+              ? json_['developerPayload'] as core.String
+              : null,
+          emailAddress: json_.containsKey('emailAddress')
+              ? json_['emailAddress'] as core.String
+              : null,
+          expiryTimeMillis: json_.containsKey('expiryTimeMillis')
+              ? json_['expiryTimeMillis'] as core.String
+              : null,
+          externalAccountId: json_.containsKey('externalAccountId')
+              ? json_['externalAccountId'] as core.String
+              : null,
+          familyName: json_.containsKey('familyName')
+              ? json_['familyName'] as core.String
+              : null,
+          givenName: json_.containsKey('givenName')
+              ? json_['givenName'] as core.String
+              : null,
+          introductoryPriceInfo: json_.containsKey('introductoryPriceInfo')
+              ? IntroductoryPriceInfo.fromJson(json_['introductoryPriceInfo']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          linkedPurchaseToken: json_.containsKey('linkedPurchaseToken')
+              ? json_['linkedPurchaseToken'] as core.String
+              : null,
+          obfuscatedExternalAccountId:
+              json_.containsKey('obfuscatedExternalAccountId')
+                  ? json_['obfuscatedExternalAccountId'] as core.String
+                  : null,
+          obfuscatedExternalProfileId:
+              json_.containsKey('obfuscatedExternalProfileId')
+                  ? json_['obfuscatedExternalProfileId'] as core.String
+                  : null,
+          orderId: json_.containsKey('orderId')
+              ? json_['orderId'] as core.String
+              : null,
+          paymentState: json_.containsKey('paymentState')
+              ? json_['paymentState'] as core.int
+              : null,
+          priceAmountMicros: json_.containsKey('priceAmountMicros')
+              ? json_['priceAmountMicros'] as core.String
+              : null,
+          priceChange: json_.containsKey('priceChange')
+              ? SubscriptionPriceChange.fromJson(
+                  json_['priceChange'] as core.Map<core.String, core.dynamic>)
+              : null,
+          priceCurrencyCode: json_.containsKey('priceCurrencyCode')
+              ? json_['priceCurrencyCode'] as core.String
+              : null,
+          profileId: json_.containsKey('profileId')
+              ? json_['profileId'] as core.String
+              : null,
+          profileName: json_.containsKey('profileName')
+              ? json_['profileName'] as core.String
+              : null,
+          promotionCode: json_.containsKey('promotionCode')
+              ? json_['promotionCode'] as core.String
+              : null,
+          promotionType: json_.containsKey('promotionType')
+              ? json_['promotionType'] as core.int
+              : null,
+          purchaseType: json_.containsKey('purchaseType')
+              ? json_['purchaseType'] as core.int
+              : null,
+          startTimeMillis: json_.containsKey('startTimeMillis')
+              ? json_['startTimeMillis'] as core.String
+              : null,
+          userCancellationTimeMillis:
+              json_.containsKey('userCancellationTimeMillis')
+                  ? json_['userCancellationTimeMillis'] as core.String
+                  : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (autoRenewing != null) {
-      _json["autoRenewing"] = autoRenewing;
-    }
-    if (cancelReason != null) {
-      _json["cancelReason"] = cancelReason;
-    }
-    if (cancelSurveyResult != null) {
-      _json["cancelSurveyResult"] = (cancelSurveyResult).toJson();
-    }
-    if (countryCode != null) {
-      _json["countryCode"] = countryCode;
-    }
-    if (developerPayload != null) {
-      _json["developerPayload"] = developerPayload;
-    }
-    if (emailAddress != null) {
-      _json["emailAddress"] = emailAddress;
-    }
-    if (expiryTimeMillis != null) {
-      _json["expiryTimeMillis"] = expiryTimeMillis;
-    }
-    if (familyName != null) {
-      _json["familyName"] = familyName;
-    }
-    if (givenName != null) {
-      _json["givenName"] = givenName;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (linkedPurchaseToken != null) {
-      _json["linkedPurchaseToken"] = linkedPurchaseToken;
-    }
-    if (orderId != null) {
-      _json["orderId"] = orderId;
-    }
-    if (paymentState != null) {
-      _json["paymentState"] = paymentState;
-    }
-    if (priceAmountMicros != null) {
-      _json["priceAmountMicros"] = priceAmountMicros;
-    }
-    if (priceChange != null) {
-      _json["priceChange"] = (priceChange).toJson();
-    }
-    if (priceCurrencyCode != null) {
-      _json["priceCurrencyCode"] = priceCurrencyCode;
-    }
-    if (profileId != null) {
-      _json["profileId"] = profileId;
-    }
-    if (profileName != null) {
-      _json["profileName"] = profileName;
-    }
-    if (purchaseType != null) {
-      _json["purchaseType"] = purchaseType;
-    }
-    if (startTimeMillis != null) {
-      _json["startTimeMillis"] = startTimeMillis;
-    }
-    if (userCancellationTimeMillis != null) {
-      _json["userCancellationTimeMillis"] = userCancellationTimeMillis;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acknowledgementState != null)
+          'acknowledgementState': acknowledgementState!,
+        if (autoRenewing != null) 'autoRenewing': autoRenewing!,
+        if (autoResumeTimeMillis != null)
+          'autoResumeTimeMillis': autoResumeTimeMillis!,
+        if (cancelReason != null) 'cancelReason': cancelReason!,
+        if (cancelSurveyResult != null)
+          'cancelSurveyResult': cancelSurveyResult!,
+        if (countryCode != null) 'countryCode': countryCode!,
+        if (developerPayload != null) 'developerPayload': developerPayload!,
+        if (emailAddress != null) 'emailAddress': emailAddress!,
+        if (expiryTimeMillis != null) 'expiryTimeMillis': expiryTimeMillis!,
+        if (externalAccountId != null) 'externalAccountId': externalAccountId!,
+        if (familyName != null) 'familyName': familyName!,
+        if (givenName != null) 'givenName': givenName!,
+        if (introductoryPriceInfo != null)
+          'introductoryPriceInfo': introductoryPriceInfo!,
+        if (kind != null) 'kind': kind!,
+        if (linkedPurchaseToken != null)
+          'linkedPurchaseToken': linkedPurchaseToken!,
+        if (obfuscatedExternalAccountId != null)
+          'obfuscatedExternalAccountId': obfuscatedExternalAccountId!,
+        if (obfuscatedExternalProfileId != null)
+          'obfuscatedExternalProfileId': obfuscatedExternalProfileId!,
+        if (orderId != null) 'orderId': orderId!,
+        if (paymentState != null) 'paymentState': paymentState!,
+        if (priceAmountMicros != null) 'priceAmountMicros': priceAmountMicros!,
+        if (priceChange != null) 'priceChange': priceChange!,
+        if (priceCurrencyCode != null) 'priceCurrencyCode': priceCurrencyCode!,
+        if (profileId != null) 'profileId': profileId!,
+        if (profileName != null) 'profileName': profileName!,
+        if (promotionCode != null) 'promotionCode': promotionCode!,
+        if (promotionType != null) 'promotionType': promotionType!,
+        if (purchaseType != null) 'purchaseType': purchaseType!,
+        if (startTimeMillis != null) 'startTimeMillis': startTimeMillis!,
+        if (userCancellationTimeMillis != null)
+          'userCancellationTimeMillis': userCancellationTimeMillis!,
+      };
 }
 
+/// Item-level info for a subscription purchase.
+class SubscriptionPurchaseLineItem {
+  /// The item is auto renewing.
+  AutoRenewingPlan? autoRenewingPlan;
+
+  /// Time at which the subscription expired or will expire unless the access is
+  /// extended (ex.
+  ///
+  /// renews).
+  core.String? expiryTime;
+
+  /// The item is prepaid.
+  PrepaidPlan? prepaidPlan;
+
+  /// The purchased product ID (for example, 'monthly001').
+  core.String? productId;
+
+  SubscriptionPurchaseLineItem({
+    this.autoRenewingPlan,
+    this.expiryTime,
+    this.prepaidPlan,
+    this.productId,
+  });
+
+  SubscriptionPurchaseLineItem.fromJson(core.Map json_)
+      : this(
+          autoRenewingPlan: json_.containsKey('autoRenewingPlan')
+              ? AutoRenewingPlan.fromJson(json_['autoRenewingPlan']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          expiryTime: json_.containsKey('expiryTime')
+              ? json_['expiryTime'] as core.String
+              : null,
+          prepaidPlan: json_.containsKey('prepaidPlan')
+              ? PrepaidPlan.fromJson(
+                  json_['prepaidPlan'] as core.Map<core.String, core.dynamic>)
+              : null,
+          productId: json_.containsKey('productId')
+              ? json_['productId'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (autoRenewingPlan != null) 'autoRenewingPlan': autoRenewingPlan!,
+        if (expiryTime != null) 'expiryTime': expiryTime!,
+        if (prepaidPlan != null) 'prepaidPlan': prepaidPlan!,
+        if (productId != null) 'productId': productId!,
+      };
+}
+
+/// Indicates the status of a user's subscription purchase.
+class SubscriptionPurchaseV2 {
+  /// The acknowledgement state of the subscription.
+  /// Possible string values are:
+  /// - "ACKNOWLEDGEMENT_STATE_UNSPECIFIED" : Unspecified acknowledgement state.
+  /// - "ACKNOWLEDGEMENT_STATE_PENDING" : The subscription is not acknowledged
+  /// yet.
+  /// - "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED" : The subscription is acknowledged.
+  core.String? acknowledgementState;
+
+  /// Additional context around canceled subscriptions.
+  ///
+  /// Only present if the subscription currently has subscription_state
+  /// SUBSCRIPTION_STATE_CANCELED.
+  CanceledStateContext? canceledStateContext;
+
+  /// User account identifier in the third-party service.
+  ExternalAccountIdentifiers? externalAccountIdentifiers;
+
+  /// This kind represents a SubscriptionPurchaseV2 object in the
+  /// androidpublisher service.
+  core.String? kind;
+
+  /// The order id of the latest order associated with the purchase of the
+  /// subscription.
+  ///
+  /// For autoRenewing subscription, this is the order id of signup order if it
+  /// is not renewed yet, or the last recurring order id (success, pending, or
+  /// declined order). For prepaid subscription, this is the order id associated
+  /// with the queried purchase token.
+  core.String? latestOrderId;
+
+  /// Item-level info for a subscription purchase.
+  ///
+  /// The items in the same purchase should be either all with AutoRenewingPlan
+  /// or all with PrepaidPlan.
+  core.List<SubscriptionPurchaseLineItem>? lineItems;
+
+  /// The purchase token of the old subscription if this subscription is one of
+  /// the following: * Re-signup of a canceled but non-lapsed subscription *
+  /// Upgrade/downgrade from a previous subscription.
+  ///
+  /// * Convert from prepaid to auto renewing subscription. * Convert from an
+  /// auto renewing subscription to prepaid. * Topup a prepaid subscription.
+  core.String? linkedPurchaseToken;
+
+  /// Additional context around paused subscriptions.
+  ///
+  /// Only present if the subscription currently has subscription_state
+  /// SUBSCRIPTION_STATE_PAUSED.
+  PausedStateContext? pausedStateContext;
+
+  /// ISO 3166-1 alpha-2 billing country/region code of the user at the time the
+  /// subscription was granted.
+  core.String? regionCode;
+
+  /// Time at which the subscription was granted.
+  ///
+  /// Not set for pending subscriptions (subscription was created but awaiting
+  /// payment during signup).
+  core.String? startTime;
+
+  /// User profile associated with purchases made with 'Subscribe with Google'.
+  SubscribeWithGoogleInfo? subscribeWithGoogleInfo;
+
+  /// The current state of the subscription.
+  /// Possible string values are:
+  /// - "SUBSCRIPTION_STATE_UNSPECIFIED" : Unspecified subscription state.
+  /// - "SUBSCRIPTION_STATE_PENDING" : Subscription was created but awaiting
+  /// payment during signup. In this state, all items are awaiting payment.
+  /// - "SUBSCRIPTION_STATE_ACTIVE" : Subscription is active. - (1) If the
+  /// subscription is an auto renewing plan, at least one item is
+  /// auto_renew_enabled and not expired. - (2) If the subscription is a prepaid
+  /// plan, at least one item is not expired.
+  /// - "SUBSCRIPTION_STATE_PAUSED" : Subscription is paused. The state is only
+  /// available when the subscription is an auto renewing plan. In this state,
+  /// all items are in paused state.
+  /// - "SUBSCRIPTION_STATE_IN_GRACE_PERIOD" : Subscription is in grace period.
+  /// The state is only available when the subscription is an auto renewing
+  /// plan. In this state, all items are in grace period.
+  /// - "SUBSCRIPTION_STATE_ON_HOLD" : Subscription is on hold (suspended). The
+  /// state is only available when the subscription is an auto renewing plan. In
+  /// this state, all items are on hold.
+  /// - "SUBSCRIPTION_STATE_CANCELED" : Subscription is canceled but not expired
+  /// yet. The state is only available when the subscription is an auto renewing
+  /// plan. All items have auto_renew_enabled set to false.
+  /// - "SUBSCRIPTION_STATE_EXPIRED" : Subscription is expired. All items have
+  /// expiry_time in the past.
+  core.String? subscriptionState;
+
+  /// Only present if this subscription purchase is a test purchase.
+  TestPurchase? testPurchase;
+
+  SubscriptionPurchaseV2({
+    this.acknowledgementState,
+    this.canceledStateContext,
+    this.externalAccountIdentifiers,
+    this.kind,
+    this.latestOrderId,
+    this.lineItems,
+    this.linkedPurchaseToken,
+    this.pausedStateContext,
+    this.regionCode,
+    this.startTime,
+    this.subscribeWithGoogleInfo,
+    this.subscriptionState,
+    this.testPurchase,
+  });
+
+  SubscriptionPurchaseV2.fromJson(core.Map json_)
+      : this(
+          acknowledgementState: json_.containsKey('acknowledgementState')
+              ? json_['acknowledgementState'] as core.String
+              : null,
+          canceledStateContext: json_.containsKey('canceledStateContext')
+              ? CanceledStateContext.fromJson(json_['canceledStateContext']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          externalAccountIdentifiers:
+              json_.containsKey('externalAccountIdentifiers')
+                  ? ExternalAccountIdentifiers.fromJson(
+                      json_['externalAccountIdentifiers']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          latestOrderId: json_.containsKey('latestOrderId')
+              ? json_['latestOrderId'] as core.String
+              : null,
+          lineItems: json_.containsKey('lineItems')
+              ? (json_['lineItems'] as core.List)
+                  .map((value) => SubscriptionPurchaseLineItem.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          linkedPurchaseToken: json_.containsKey('linkedPurchaseToken')
+              ? json_['linkedPurchaseToken'] as core.String
+              : null,
+          pausedStateContext: json_.containsKey('pausedStateContext')
+              ? PausedStateContext.fromJson(json_['pausedStateContext']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          regionCode: json_.containsKey('regionCode')
+              ? json_['regionCode'] as core.String
+              : null,
+          startTime: json_.containsKey('startTime')
+              ? json_['startTime'] as core.String
+              : null,
+          subscribeWithGoogleInfo: json_.containsKey('subscribeWithGoogleInfo')
+              ? SubscribeWithGoogleInfo.fromJson(
+                  json_['subscribeWithGoogleInfo']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          subscriptionState: json_.containsKey('subscriptionState')
+              ? json_['subscriptionState'] as core.String
+              : null,
+          testPurchase: json_.containsKey('testPurchase')
+              ? TestPurchase.fromJson(
+                  json_['testPurchase'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (acknowledgementState != null)
+          'acknowledgementState': acknowledgementState!,
+        if (canceledStateContext != null)
+          'canceledStateContext': canceledStateContext!,
+        if (externalAccountIdentifiers != null)
+          'externalAccountIdentifiers': externalAccountIdentifiers!,
+        if (kind != null) 'kind': kind!,
+        if (latestOrderId != null) 'latestOrderId': latestOrderId!,
+        if (lineItems != null) 'lineItems': lineItems!,
+        if (linkedPurchaseToken != null)
+          'linkedPurchaseToken': linkedPurchaseToken!,
+        if (pausedStateContext != null)
+          'pausedStateContext': pausedStateContext!,
+        if (regionCode != null) 'regionCode': regionCode!,
+        if (startTime != null) 'startTime': startTime!,
+        if (subscribeWithGoogleInfo != null)
+          'subscribeWithGoogleInfo': subscribeWithGoogleInfo!,
+        if (subscriptionState != null) 'subscriptionState': subscriptionState!,
+        if (testPurchase != null) 'testPurchase': testPurchase!,
+      };
+}
+
+/// Request for the purchases.subscriptions.acknowledge API.
+typedef SubscriptionPurchasesAcknowledgeRequest = $PurchasesAcknowledgeRequest;
+
+/// Request for the purchases.subscriptions.defer API.
 class SubscriptionPurchasesDeferRequest {
   /// The information about the new desired expiry time for the subscription.
-  SubscriptionDeferralInfo deferralInfo;
+  SubscriptionDeferralInfo? deferralInfo;
 
-  SubscriptionPurchasesDeferRequest();
+  SubscriptionPurchasesDeferRequest({
+    this.deferralInfo,
+  });
 
-  SubscriptionPurchasesDeferRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("deferralInfo")) {
-      deferralInfo =
-          new SubscriptionDeferralInfo.fromJson(_json["deferralInfo"]);
-    }
-  }
+  SubscriptionPurchasesDeferRequest.fromJson(core.Map json_)
+      : this(
+          deferralInfo: json_.containsKey('deferralInfo')
+              ? SubscriptionDeferralInfo.fromJson(
+                  json_['deferralInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deferralInfo != null) {
-      _json["deferralInfo"] = (deferralInfo).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deferralInfo != null) 'deferralInfo': deferralInfo!,
+      };
 }
 
+/// Response for the purchases.subscriptions.defer API.
 class SubscriptionPurchasesDeferResponse {
   /// The new expiry time for the subscription in milliseconds since the Epoch.
-  core.String newExpiryTimeMillis;
+  core.String? newExpiryTimeMillis;
 
-  SubscriptionPurchasesDeferResponse();
+  SubscriptionPurchasesDeferResponse({
+    this.newExpiryTimeMillis,
+  });
 
-  SubscriptionPurchasesDeferResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("newExpiryTimeMillis")) {
-      newExpiryTimeMillis = _json["newExpiryTimeMillis"];
-    }
-  }
+  SubscriptionPurchasesDeferResponse.fromJson(core.Map json_)
+      : this(
+          newExpiryTimeMillis: json_.containsKey('newExpiryTimeMillis')
+              ? json_['newExpiryTimeMillis'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (newExpiryTimeMillis != null) {
-      _json["newExpiryTimeMillis"] = newExpiryTimeMillis;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (newExpiryTimeMillis != null)
+          'newExpiryTimeMillis': newExpiryTimeMillis!,
+      };
 }
 
+/// Details about taxation, Google Play policy and legal compliance for
+/// subscription products.
+class SubscriptionTaxAndComplianceSettings {
+  /// Digital content or service classification for products distributed to
+  /// users in the European Economic Area (EEA).
+  ///
+  /// The withdrawal regime under EEA consumer laws depends on this
+  /// classification. Refer to the
+  /// [Help Center article](https://support.google.com/googleplay/android-developer/answer/10463498)
+  /// for more information.
+  /// Possible string values are:
+  /// - "WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED"
+  /// - "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  /// - "WITHDRAWAL_RIGHT_SERVICE"
+  core.String? eeaWithdrawalRightType;
+
+  /// A mapping from region code to tax rate details.
+  ///
+  /// The keys are region codes as defined by Unicode's "CLDR".
+  core.Map<core.String, RegionalTaxRateInfo>? taxRateInfoByRegionCode;
+
+  SubscriptionTaxAndComplianceSettings({
+    this.eeaWithdrawalRightType,
+    this.taxRateInfoByRegionCode,
+  });
+
+  SubscriptionTaxAndComplianceSettings.fromJson(core.Map json_)
+      : this(
+          eeaWithdrawalRightType: json_.containsKey('eeaWithdrawalRightType')
+              ? json_['eeaWithdrawalRightType'] as core.String
+              : null,
+          taxRateInfoByRegionCode: json_.containsKey('taxRateInfoByRegionCode')
+              ? (json_['taxRateInfoByRegionCode']
+                      as core.Map<core.String, core.dynamic>)
+                  .map(
+                  (key, item) => core.MapEntry(
+                    key,
+                    RegionalTaxRateInfo.fromJson(
+                        item as core.Map<core.String, core.dynamic>),
+                  ),
+                )
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (eeaWithdrawalRightType != null)
+          'eeaWithdrawalRightType': eeaWithdrawalRightType!,
+        if (taxRateInfoByRegionCode != null)
+          'taxRateInfoByRegionCode': taxRateInfoByRegionCode!,
+      };
+}
+
+/// Response to list previously created system APK variants.
+class SystemApksListResponse {
+  /// All system APK variants created.
+  core.List<Variant>? variants;
+
+  SystemApksListResponse({
+    this.variants,
+  });
+
+  SystemApksListResponse.fromJson(core.Map json_)
+      : this(
+          variants: json_.containsKey('variants')
+              ? (json_['variants'] as core.List)
+                  .map((value) => Variant.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (variants != null) 'variants': variants!,
+      };
+}
+
+/// Representation of a system feature.
+class SystemFeature {
+  /// The name of the feature.
+  core.String? name;
+
+  SystemFeature({
+    this.name,
+  });
+
+  SystemFeature.fromJson(core.Map json_)
+      : this(
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (name != null) 'name': name!,
+      };
+}
+
+/// Information specific to cancellations initiated by Google system.
+typedef SystemInitiatedCancellation = $Empty;
+
+/// Defines the scope of subscriptions which a targeting rule can match to
+/// target offers to users based on past or current entitlement.
+class TargetingRuleScope {
+  /// The scope of the current targeting rule is the subscription with the
+  /// specified subscription ID.
+  ///
+  /// Must be a subscription within the same parent app.
+  core.String? specificSubscriptionInApp;
+
+  TargetingRuleScope({
+    this.specificSubscriptionInApp,
+  });
+
+  TargetingRuleScope.fromJson(core.Map json_)
+      : this(
+          specificSubscriptionInApp:
+              json_.containsKey('specificSubscriptionInApp')
+                  ? json_['specificSubscriptionInApp'] as core.String
+                  : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (specificSubscriptionInApp != null)
+          'specificSubscriptionInApp': specificSubscriptionInApp!,
+      };
+}
+
+/// Whether this subscription purchase is a test purchase.
+typedef TestPurchase = $Empty;
+
+/// The testers of an app.
+///
+/// The resource for TestersService. Note: while it is possible in the Play
+/// Console UI to add testers via email lists, email lists are not supported by
+/// this resource.
 class Testers {
-  core.List<core.String> googleGroups;
-  core.List<core.String> googlePlusCommunities;
+  /// All testing Google Groups, as email addresses.
+  core.List<core.String>? googleGroups;
 
-  Testers();
+  Testers({
+    this.googleGroups,
+  });
 
-  Testers.fromJson(core.Map _json) {
-    if (_json.containsKey("googleGroups")) {
-      googleGroups = (_json["googleGroups"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("googlePlusCommunities")) {
-      googlePlusCommunities =
-          (_json["googlePlusCommunities"] as core.List).cast<core.String>();
-    }
-  }
+  Testers.fromJson(core.Map json_)
+      : this(
+          googleGroups: json_.containsKey('googleGroups')
+              ? (json_['googleGroups'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (googleGroups != null) {
-      _json["googleGroups"] = googleGroups;
-    }
-    if (googlePlusCommunities != null) {
-      _json["googlePlusCommunities"] = googlePlusCommunities;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (googleGroups != null) 'googleGroups': googleGroups!,
+      };
 }
 
+/// A Timestamp represents a point in time independent of any time zone or local
+/// calendar, encoded as a count of seconds and fractions of seconds at
+/// nanosecond resolution.
+///
+/// The count is relative to an epoch at UTC midnight on January 1, 1970.
 class Timestamp {
-  core.int nanos;
-  core.String seconds;
+  /// Non-negative fractions of a second at nanosecond resolution.
+  ///
+  /// Must be from 0 to 999,999,999 inclusive.
+  core.int? nanos;
 
-  Timestamp();
+  /// Represents seconds of UTC time since Unix epoch.
+  core.String? seconds;
 
-  Timestamp.fromJson(core.Map _json) {
-    if (_json.containsKey("nanos")) {
-      nanos = _json["nanos"];
-    }
-    if (_json.containsKey("seconds")) {
-      seconds = _json["seconds"];
-    }
-  }
+  Timestamp({
+    this.nanos,
+    this.seconds,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nanos != null) {
-      _json["nanos"] = nanos;
-    }
-    if (seconds != null) {
-      _json["seconds"] = seconds;
-    }
-    return _json;
-  }
+  Timestamp.fromJson(core.Map json_)
+      : this(
+          nanos: json_.containsKey('nanos') ? json_['nanos'] as core.int : null,
+          seconds: json_.containsKey('seconds')
+              ? json_['seconds'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nanos != null) 'nanos': nanos!,
+        if (seconds != null) 'seconds': seconds!,
+      };
 }
 
-class TokenPagination {
-  core.String nextPageToken;
-  core.String previousPageToken;
+/// Pagination information returned by a List operation when token pagination is
+/// enabled.
+///
+/// List operations that supports paging return only one "page" of results. This
+/// protocol buffer message describes the page that has been returned. When
+/// using token pagination, clients should use the next/previous token to get
+/// another page of the result. The presence or absence of next/previous token
+/// indicates whether a next/previous page is available and provides a mean of
+/// accessing this page. ListRequest.page_token should be set to either
+/// next_page_token or previous_page_token to access another page.
+typedef TokenPagination = $TokenPagination;
 
-  TokenPagination();
-
-  TokenPagination.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("previousPageToken")) {
-      previousPageToken = _json["previousPageToken"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (previousPageToken != null) {
-      _json["previousPageToken"] = previousPageToken;
-    }
-    return _json;
-  }
-}
-
+/// A track configuration.
+///
+/// The resource for TracksService.
 class Track {
-  /// A list of all active releases in this track during a read request. On an
-  /// update request, it represents desired changes.
-  core.List<TrackRelease> releases;
+  /// In a read request, represents all active releases in the track.
+  ///
+  /// In an update request, represents desired changes.
+  core.List<TrackRelease>? releases;
 
-  /// Identifier for this track.
-  core.String track;
+  /// Identifier of the track.
+  core.String? track;
 
-  Track();
+  Track({
+    this.releases,
+    this.track,
+  });
 
-  Track.fromJson(core.Map _json) {
-    if (_json.containsKey("releases")) {
-      releases = (_json["releases"] as core.List)
-          .map<TrackRelease>((value) => new TrackRelease.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("track")) {
-      track = _json["track"];
-    }
-  }
+  Track.fromJson(core.Map json_)
+      : this(
+          releases: json_.containsKey('releases')
+              ? (json_['releases'] as core.List)
+                  .map((value) => TrackRelease.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          track:
+              json_.containsKey('track') ? json_['track'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (releases != null) {
-      _json["releases"] = releases.map((value) => (value).toJson()).toList();
-    }
-    if (track != null) {
-      _json["track"] = track;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (releases != null) 'releases': releases!,
+        if (track != null) 'track': track!,
+      };
 }
 
+/// Resource for per-track country availability information.
+class TrackCountryAvailability {
+  /// A list of one or more countries where artifacts in this track are
+  /// available.
+  ///
+  /// This list includes all countries that are targeted by the track, even if
+  /// only specific carriers are targeted in that country.
+  core.List<TrackTargetedCountry>? countries;
+
+  /// Whether artifacts in this track are available to "rest of the world"
+  /// countries.
+  core.bool? restOfWorld;
+
+  /// Whether this track's availability is synced with the default production
+  /// track.
+  ///
+  /// See https://support.google.com/googleplay/android-developer/answer/7550024
+  /// for more information on syncing country availability with production. Note
+  /// that if this is true, the returned "countries" and "rest_of_world" fields
+  /// will reflect the values for the default production track.
+  core.bool? syncWithProduction;
+
+  TrackCountryAvailability({
+    this.countries,
+    this.restOfWorld,
+    this.syncWithProduction,
+  });
+
+  TrackCountryAvailability.fromJson(core.Map json_)
+      : this(
+          countries: json_.containsKey('countries')
+              ? (json_['countries'] as core.List)
+                  .map((value) => TrackTargetedCountry.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          restOfWorld: json_.containsKey('restOfWorld')
+              ? json_['restOfWorld'] as core.bool
+              : null,
+          syncWithProduction: json_.containsKey('syncWithProduction')
+              ? json_['syncWithProduction'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (countries != null) 'countries': countries!,
+        if (restOfWorld != null) 'restOfWorld': restOfWorld!,
+        if (syncWithProduction != null)
+          'syncWithProduction': syncWithProduction!,
+      };
+}
+
+/// A release within a track.
 class TrackRelease {
-  /// The release name, used to identify this release in the Play Console UI.
-  /// Not required to be unique. This is optional, if not set it will be
-  /// generated from the version_name in the APKs.
-  core.String name;
+  /// Restricts a release to a specific set of countries.
+  CountryTargeting? countryTargeting;
 
-  /// The description of what is new in the app in this release.
-  core.List<LocalizedText> releaseNotes;
+  /// In-app update priority of the release.
+  ///
+  /// All newly added APKs in the release will be considered at this priority.
+  /// Can take values in the range \[0, 5\], with 5 the highest priority.
+  /// Defaults to 0. in_app_update_priority can not be updated once the release
+  /// is rolled out. See
+  /// https://developer.android.com/guide/playcore/in-app-updates.
+  core.int? inAppUpdatePriority;
 
-  /// The desired status of this release.
-  core.String status;
+  /// The release name.
+  ///
+  /// Not required to be unique. If not set, the name is generated from the
+  /// APK's version_name. If the release contains multiple APKs, the name is
+  /// generated from the date.
+  core.String? name;
 
-  /// Fraction of users who are eligible to receive the release. 0 < fraction <
-  /// 1. To be set, release status must be "inProgress" or "halted".
-  core.double userFraction;
+  /// A description of what is new in this release.
+  core.List<LocalizedText>? releaseNotes;
 
-  /// A list of all version codes of APKs that will be exposed to the users of
-  /// this track when this release is rolled out. Note that this list should
-  /// contain all versions you wish to be active, including those you wish to
-  /// retain from previous releases.
-  core.List<core.String> versionCodes;
+  /// The status of the release.
+  /// Possible string values are:
+  /// - "statusUnspecified" : Unspecified status.
+  /// - "draft" : The release's APKs are not being served to users.
+  /// - "inProgress" : The release's APKs are being served to a fraction of
+  /// users, determined by 'user_fraction'.
+  /// - "halted" : The release's APKs will no longer be served to users. Users
+  /// who already have these APKs are unaffected.
+  /// - "completed" : The release will have no further changes. Its APKs are
+  /// being served to all users, unless they are eligible to APKs of a more
+  /// recent release.
+  core.String? status;
 
-  TrackRelease();
+  /// Fraction of users who are eligible for a staged release.
+  ///
+  /// 0 \< fraction \< 1. Can only be set when status is "inProgress" or
+  /// "halted".
+  core.double? userFraction;
 
-  TrackRelease.fromJson(core.Map _json) {
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("releaseNotes")) {
-      releaseNotes = (_json["releaseNotes"] as core.List)
-          .map<LocalizedText>((value) => new LocalizedText.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("userFraction")) {
-      userFraction = _json["userFraction"].toDouble();
-    }
-    if (_json.containsKey("versionCodes")) {
-      versionCodes = (_json["versionCodes"] as core.List).cast<core.String>();
-    }
-  }
+  /// Version codes of all APKs in the release.
+  ///
+  /// Must include version codes to retain from previous releases.
+  core.List<core.String>? versionCodes;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (releaseNotes != null) {
-      _json["releaseNotes"] =
-          releaseNotes.map((value) => (value).toJson()).toList();
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (userFraction != null) {
-      _json["userFraction"] = userFraction;
-    }
-    if (versionCodes != null) {
-      _json["versionCodes"] = versionCodes;
-    }
-    return _json;
-  }
+  TrackRelease({
+    this.countryTargeting,
+    this.inAppUpdatePriority,
+    this.name,
+    this.releaseNotes,
+    this.status,
+    this.userFraction,
+    this.versionCodes,
+  });
+
+  TrackRelease.fromJson(core.Map json_)
+      : this(
+          countryTargeting: json_.containsKey('countryTargeting')
+              ? CountryTargeting.fromJson(json_['countryTargeting']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          inAppUpdatePriority: json_.containsKey('inAppUpdatePriority')
+              ? json_['inAppUpdatePriority'] as core.int
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          releaseNotes: json_.containsKey('releaseNotes')
+              ? (json_['releaseNotes'] as core.List)
+                  .map((value) => LocalizedText.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          userFraction: json_.containsKey('userFraction')
+              ? (json_['userFraction'] as core.num).toDouble()
+              : null,
+          versionCodes: json_.containsKey('versionCodes')
+              ? (json_['versionCodes'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (countryTargeting != null) 'countryTargeting': countryTargeting!,
+        if (inAppUpdatePriority != null)
+          'inAppUpdatePriority': inAppUpdatePriority!,
+        if (name != null) 'name': name!,
+        if (releaseNotes != null) 'releaseNotes': releaseNotes!,
+        if (status != null) 'status': status!,
+        if (userFraction != null) 'userFraction': userFraction!,
+        if (versionCodes != null) 'versionCodes': versionCodes!,
+      };
 }
 
+/// Representation of a single country where the contents of a track are
+/// available.
+class TrackTargetedCountry {
+  /// The country to target, as a two-letter CLDR code.
+  core.String? countryCode;
+
+  TrackTargetedCountry({
+    this.countryCode,
+  });
+
+  TrackTargetedCountry.fromJson(core.Map json_)
+      : this(
+          countryCode: json_.containsKey('countryCode')
+              ? json_['countryCode'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (countryCode != null) 'countryCode': countryCode!,
+      };
+}
+
+/// Response listing all tracks.
 class TracksListResponse {
-  /// Identifies what kind of resource this is. Value: the fixed string
-  /// "androidpublisher#tracksListResponse".
-  core.String kind;
-  core.List<Track> tracks;
+  /// The kind of this response ("androidpublisher#tracksListResponse").
+  core.String? kind;
 
-  TracksListResponse();
+  /// All tracks.
+  core.List<Track>? tracks;
 
-  TracksListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("tracks")) {
-      tracks = (_json["tracks"] as core.List)
-          .map<Track>((value) => new Track.fromJson(value))
-          .toList();
-    }
-  }
+  TracksListResponse({
+    this.kind,
+    this.tracks,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (tracks != null) {
-      _json["tracks"] = tracks.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  TracksListResponse.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          tracks: json_.containsKey('tracks')
+              ? (json_['tracks'] as core.List)
+                  .map((value) => Track.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (tracks != null) 'tracks': tracks!,
+      };
 }
 
+/// Represents a targeting rule of the form: User currently has {scope} \[with
+/// billing period {billing_period}\].
+class UpgradeTargetingRule {
+  /// The specific billing period duration, specified in ISO 8601 format, that a
+  /// user must be currently subscribed to to be eligible for this rule.
+  ///
+  /// If not specified, users subscribed to any billing period are matched.
+  core.String? billingPeriodDuration;
+
+  /// Limit this offer to only once per user.
+  ///
+  /// If set to true, a user can never be eligible for this offer again if they
+  /// ever subscribed to this offer.
+  core.bool? oncePerUser;
+
+  /// The scope of subscriptions this rule considers.
+  ///
+  /// Only allows "this subscription" and "specific subscription in app".
+  ///
+  /// Required.
+  TargetingRuleScope? scope;
+
+  UpgradeTargetingRule({
+    this.billingPeriodDuration,
+    this.oncePerUser,
+    this.scope,
+  });
+
+  UpgradeTargetingRule.fromJson(core.Map json_)
+      : this(
+          billingPeriodDuration: json_.containsKey('billingPeriodDuration')
+              ? json_['billingPeriodDuration'] as core.String
+              : null,
+          oncePerUser: json_.containsKey('oncePerUser')
+              ? json_['oncePerUser'] as core.bool
+              : null,
+          scope: json_.containsKey('scope')
+              ? TargetingRuleScope.fromJson(
+                  json_['scope'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (billingPeriodDuration != null)
+          'billingPeriodDuration': billingPeriodDuration!,
+        if (oncePerUser != null) 'oncePerUser': oncePerUser!,
+        if (scope != null) 'scope': scope!,
+      };
+}
+
+/// A user resource.
+class User {
+  /// The state of the user's access to the Play Console.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "ACCESS_STATE_UNSPECIFIED" : Unknown or unspecified access state.
+  /// - "INVITED" : User is invited but has not yet accepted the invitation.
+  /// - "INVITATION_EXPIRED" : Invitation has expired.
+  /// - "ACCESS_GRANTED" : User has accepted an invitation and has access to the
+  /// Play Console.
+  /// - "ACCESS_EXPIRED" : Account access has expired.
+  core.String? accessState;
+
+  /// Permissions for the user which apply across the developer account.
+  core.List<core.String>? developerAccountPermissions;
+
+  /// The user's email address.
+  ///
+  /// Immutable.
+  core.String? email;
+
+  /// The time at which the user's access expires, if set.
+  ///
+  /// When setting this value, it must always be in the future.
+  core.String? expirationTime;
+
+  /// Per-app permissions for the user.
+  ///
+  /// Output only.
+  core.List<Grant>? grants;
+
+  /// Resource name for this user, following the pattern
+  /// "developers/{developer}/users/{email}".
+  ///
+  /// Required.
+  core.String? name;
+
+  /// Whether there are more permissions for the user that are not represented
+  /// here.
+  ///
+  /// This can happen if the caller does not have permission to manage all apps
+  /// in the account. This is also `true` if this user is the account owner. If
+  /// this field is `true`, it should be taken as a signal that this user cannot
+  /// be fully managed via the API. That is, the API caller is not be able to
+  /// manage all of the permissions this user holds, either because it doesn't
+  /// know about them or because the user is the account owner.
+  ///
+  /// Output only.
+  core.bool? partial;
+
+  User({
+    this.accessState,
+    this.developerAccountPermissions,
+    this.email,
+    this.expirationTime,
+    this.grants,
+    this.name,
+    this.partial,
+  });
+
+  User.fromJson(core.Map json_)
+      : this(
+          accessState: json_.containsKey('accessState')
+              ? json_['accessState'] as core.String
+              : null,
+          developerAccountPermissions:
+              json_.containsKey('developerAccountPermissions')
+                  ? (json_['developerAccountPermissions'] as core.List)
+                      .map((value) => value as core.String)
+                      .toList()
+                  : null,
+          email:
+              json_.containsKey('email') ? json_['email'] as core.String : null,
+          expirationTime: json_.containsKey('expirationTime')
+              ? json_['expirationTime'] as core.String
+              : null,
+          grants: json_.containsKey('grants')
+              ? (json_['grants'] as core.List)
+                  .map((value) => Grant.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          partial: json_.containsKey('partial')
+              ? json_['partial'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accessState != null) 'accessState': accessState!,
+        if (developerAccountPermissions != null)
+          'developerAccountPermissions': developerAccountPermissions!,
+        if (email != null) 'email': email!,
+        if (expirationTime != null) 'expirationTime': expirationTime!,
+        if (grants != null) 'grants': grants!,
+        if (name != null) 'name': name!,
+        if (partial != null) 'partial': partial!,
+      };
+}
+
+/// User entry from conversation between user and developer.
 class UserComment {
   /// Integer Android SDK version of the user's device at the time the review
-  /// was written, e.g. 23 is Marshmallow. May be absent.
-  core.int androidOsVersion;
+  /// was written, e.g. 23 is Marshmallow.
+  ///
+  /// May be absent.
+  core.int? androidOsVersion;
 
   /// Integer version code of the app as installed at the time the review was
-  /// written. May be absent.
-  core.int appVersionCode;
+  /// written.
+  ///
+  /// May be absent.
+  core.int? appVersionCode;
 
   /// String version name of the app as installed at the time the review was
-  /// written. May be absent.
-  core.String appVersionName;
+  /// written.
+  ///
+  /// May be absent.
+  core.String? appVersionName;
 
-  /// Codename for the reviewer's device, e.g. klte, flounder. May be absent.
-  core.String device;
+  /// Codename for the reviewer's device, e.g. klte, flounder.
+  ///
+  /// May be absent.
+  core.String? device;
 
-  /// Some information about the characteristics of the user's device
-  DeviceMetadata deviceMetadata;
+  /// Information about the characteristics of the user's device.
+  DeviceMetadata? deviceMetadata;
 
   /// The last time at which this comment was updated.
-  Timestamp lastModified;
+  Timestamp? lastModified;
 
-  /// Untranslated text of the review, in the case where the review has been
-  /// translated. If the review has not been translated this is left blank.
-  core.String originalText;
+  /// Untranslated text of the review, where the review was translated.
+  ///
+  /// If the review was not translated this is left blank.
+  core.String? originalText;
 
-  /// Language code for the reviewer. This is taken from the device settings so
-  /// is not guaranteed to match the language the review is written in. May be
-  /// absent.
-  core.String reviewerLanguage;
+  /// Language code for the reviewer.
+  ///
+  /// This is taken from the device settings so is not guaranteed to match the
+  /// language the review is written in. May be absent.
+  core.String? reviewerLanguage;
 
   /// The star rating associated with the review, from 1 to 5.
-  core.int starRating;
+  core.int? starRating;
 
-  /// The content of the comment, i.e. review body. In some cases users have
-  /// been able to write a review with separate title and body; in those cases
-  /// the title and body are concatenated and separated by a tab character.
-  core.String text;
+  /// The content of the comment, i.e. review body.
+  ///
+  /// In some cases users have been able to write a review with separate title
+  /// and body; in those cases the title and body are concatenated and separated
+  /// by a tab character.
+  core.String? text;
 
-  /// Number of users who have given this review a thumbs down
-  core.int thumbsDownCount;
+  /// Number of users who have given this review a thumbs down.
+  core.int? thumbsDownCount;
 
-  /// Number of users who have given this review a thumbs up
-  core.int thumbsUpCount;
+  /// Number of users who have given this review a thumbs up.
+  core.int? thumbsUpCount;
 
-  UserComment();
+  UserComment({
+    this.androidOsVersion,
+    this.appVersionCode,
+    this.appVersionName,
+    this.device,
+    this.deviceMetadata,
+    this.lastModified,
+    this.originalText,
+    this.reviewerLanguage,
+    this.starRating,
+    this.text,
+    this.thumbsDownCount,
+    this.thumbsUpCount,
+  });
 
-  UserComment.fromJson(core.Map _json) {
-    if (_json.containsKey("androidOsVersion")) {
-      androidOsVersion = _json["androidOsVersion"];
-    }
-    if (_json.containsKey("appVersionCode")) {
-      appVersionCode = _json["appVersionCode"];
-    }
-    if (_json.containsKey("appVersionName")) {
-      appVersionName = _json["appVersionName"];
-    }
-    if (_json.containsKey("device")) {
-      device = _json["device"];
-    }
-    if (_json.containsKey("deviceMetadata")) {
-      deviceMetadata = new DeviceMetadata.fromJson(_json["deviceMetadata"]);
-    }
-    if (_json.containsKey("lastModified")) {
-      lastModified = new Timestamp.fromJson(_json["lastModified"]);
-    }
-    if (_json.containsKey("originalText")) {
-      originalText = _json["originalText"];
-    }
-    if (_json.containsKey("reviewerLanguage")) {
-      reviewerLanguage = _json["reviewerLanguage"];
-    }
-    if (_json.containsKey("starRating")) {
-      starRating = _json["starRating"];
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-    if (_json.containsKey("thumbsDownCount")) {
-      thumbsDownCount = _json["thumbsDownCount"];
-    }
-    if (_json.containsKey("thumbsUpCount")) {
-      thumbsUpCount = _json["thumbsUpCount"];
-    }
-  }
+  UserComment.fromJson(core.Map json_)
+      : this(
+          androidOsVersion: json_.containsKey('androidOsVersion')
+              ? json_['androidOsVersion'] as core.int
+              : null,
+          appVersionCode: json_.containsKey('appVersionCode')
+              ? json_['appVersionCode'] as core.int
+              : null,
+          appVersionName: json_.containsKey('appVersionName')
+              ? json_['appVersionName'] as core.String
+              : null,
+          device: json_.containsKey('device')
+              ? json_['device'] as core.String
+              : null,
+          deviceMetadata: json_.containsKey('deviceMetadata')
+              ? DeviceMetadata.fromJson(json_['deviceMetadata']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          lastModified: json_.containsKey('lastModified')
+              ? Timestamp.fromJson(
+                  json_['lastModified'] as core.Map<core.String, core.dynamic>)
+              : null,
+          originalText: json_.containsKey('originalText')
+              ? json_['originalText'] as core.String
+              : null,
+          reviewerLanguage: json_.containsKey('reviewerLanguage')
+              ? json_['reviewerLanguage'] as core.String
+              : null,
+          starRating: json_.containsKey('starRating')
+              ? json_['starRating'] as core.int
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+          thumbsDownCount: json_.containsKey('thumbsDownCount')
+              ? json_['thumbsDownCount'] as core.int
+              : null,
+          thumbsUpCount: json_.containsKey('thumbsUpCount')
+              ? json_['thumbsUpCount'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidOsVersion != null) {
-      _json["androidOsVersion"] = androidOsVersion;
-    }
-    if (appVersionCode != null) {
-      _json["appVersionCode"] = appVersionCode;
-    }
-    if (appVersionName != null) {
-      _json["appVersionName"] = appVersionName;
-    }
-    if (device != null) {
-      _json["device"] = device;
-    }
-    if (deviceMetadata != null) {
-      _json["deviceMetadata"] = (deviceMetadata).toJson();
-    }
-    if (lastModified != null) {
-      _json["lastModified"] = (lastModified).toJson();
-    }
-    if (originalText != null) {
-      _json["originalText"] = originalText;
-    }
-    if (reviewerLanguage != null) {
-      _json["reviewerLanguage"] = reviewerLanguage;
-    }
-    if (starRating != null) {
-      _json["starRating"] = starRating;
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    if (thumbsDownCount != null) {
-      _json["thumbsDownCount"] = thumbsDownCount;
-    }
-    if (thumbsUpCount != null) {
-      _json["thumbsUpCount"] = thumbsUpCount;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidOsVersion != null) 'androidOsVersion': androidOsVersion!,
+        if (appVersionCode != null) 'appVersionCode': appVersionCode!,
+        if (appVersionName != null) 'appVersionName': appVersionName!,
+        if (device != null) 'device': device!,
+        if (deviceMetadata != null) 'deviceMetadata': deviceMetadata!,
+        if (lastModified != null) 'lastModified': lastModified!,
+        if (originalText != null) 'originalText': originalText!,
+        if (reviewerLanguage != null) 'reviewerLanguage': reviewerLanguage!,
+        if (starRating != null) 'starRating': starRating!,
+        if (text != null) 'text': text!,
+        if (thumbsDownCount != null) 'thumbsDownCount': thumbsDownCount!,
+        if (thumbsUpCount != null) 'thumbsUpCount': thumbsUpCount!,
+      };
+}
+
+/// Information specific to cancellations initiated by users.
+class UserInitiatedCancellation {
+  /// Information provided by the user when they complete the subscription
+  /// cancellation flow (cancellation reason survey).
+  CancelSurveyResult? cancelSurveyResult;
+
+  /// The time at which the subscription was canceled by the user.
+  ///
+  /// The user might still have access to the subscription after this time. Use
+  /// line_items.expiry_time to determine if a user still has access.
+  core.String? cancelTime;
+
+  UserInitiatedCancellation({
+    this.cancelSurveyResult,
+    this.cancelTime,
+  });
+
+  UserInitiatedCancellation.fromJson(core.Map json_)
+      : this(
+          cancelSurveyResult: json_.containsKey('cancelSurveyResult')
+              ? CancelSurveyResult.fromJson(json_['cancelSurveyResult']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          cancelTime: json_.containsKey('cancelTime')
+              ? json_['cancelTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cancelSurveyResult != null)
+          'cancelSurveyResult': cancelSurveyResult!,
+        if (cancelTime != null) 'cancelTime': cancelTime!,
+      };
+}
+
+/// A permission used by this APK.
+class UsesPermission {
+  /// Optionally, the maximum SDK version for which the permission is required.
+  core.int? maxSdkVersion;
+
+  /// The name of the permission requested.
+  core.String? name;
+
+  UsesPermission({
+    this.maxSdkVersion,
+    this.name,
+  });
+
+  UsesPermission.fromJson(core.Map json_)
+      : this(
+          maxSdkVersion: json_.containsKey('maxSdkVersion')
+              ? json_['maxSdkVersion'] as core.int
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (maxSdkVersion != null) 'maxSdkVersion': maxSdkVersion!,
+        if (name != null) 'name': name!,
+      };
+}
+
+/// APK that is suitable for inclusion in a system image.
+///
+/// The resource of SystemApksService.
+class Variant {
+  /// The device spec used to generate the APK.
+  DeviceSpec? deviceSpec;
+
+  /// The ID of a previously created system APK variant.
+  ///
+  /// Output only.
+  core.int? variantId;
+
+  Variant({
+    this.deviceSpec,
+    this.variantId,
+  });
+
+  Variant.fromJson(core.Map json_)
+      : this(
+          deviceSpec: json_.containsKey('deviceSpec')
+              ? DeviceSpec.fromJson(
+                  json_['deviceSpec'] as core.Map<core.String, core.dynamic>)
+              : null,
+          variantId: json_.containsKey('variantId')
+              ? json_['variantId'] as core.int
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceSpec != null) 'deviceSpec': deviceSpec!,
+        if (variantId != null) 'variantId': variantId!,
+      };
 }
 
 /// A VoidedPurchase resource indicates a purchase that was either
@@ -5987,90 +10861,118 @@ class UserComment {
 class VoidedPurchase {
   /// This kind represents a voided purchase object in the androidpublisher
   /// service.
-  core.String kind;
+  core.String? kind;
+
+  /// The order id which uniquely identifies a one-time purchase, subscription
+  /// purchase, or subscription renewal.
+  core.String? orderId;
 
   /// The time at which the purchase was made, in milliseconds since the epoch
   /// (Jan 1, 1970).
-  core.String purchaseTimeMillis;
+  core.String? purchaseTimeMillis;
 
-  /// The token that was generated when a purchase was made. This uniquely
-  /// identifies a purchase.
-  core.String purchaseToken;
+  /// The token which uniquely identifies a one-time purchase or subscription.
+  ///
+  /// To uniquely identify subscription renewals use order_id (available
+  /// starting from version 3 of the API).
+  core.String? purchaseToken;
+
+  /// The reason why the purchase was voided, possible values are: 0.
+  ///
+  /// Other 1. Remorse 2. Not_received 3. Defective 4. Accidental_purchase 5.
+  /// Fraud 6. Friendly_fraud 7. Chargeback
+  core.int? voidedReason;
+
+  /// The initiator of voided purchase, possible values are: 0.
+  ///
+  /// User 1. Developer 2. Google
+  core.int? voidedSource;
 
   /// The time at which the purchase was canceled/refunded/charged-back, in
   /// milliseconds since the epoch (Jan 1, 1970).
-  core.String voidedTimeMillis;
+  core.String? voidedTimeMillis;
 
-  VoidedPurchase();
+  VoidedPurchase({
+    this.kind,
+    this.orderId,
+    this.purchaseTimeMillis,
+    this.purchaseToken,
+    this.voidedReason,
+    this.voidedSource,
+    this.voidedTimeMillis,
+  });
 
-  VoidedPurchase.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("purchaseTimeMillis")) {
-      purchaseTimeMillis = _json["purchaseTimeMillis"];
-    }
-    if (_json.containsKey("purchaseToken")) {
-      purchaseToken = _json["purchaseToken"];
-    }
-    if (_json.containsKey("voidedTimeMillis")) {
-      voidedTimeMillis = _json["voidedTimeMillis"];
-    }
-  }
+  VoidedPurchase.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          orderId: json_.containsKey('orderId')
+              ? json_['orderId'] as core.String
+              : null,
+          purchaseTimeMillis: json_.containsKey('purchaseTimeMillis')
+              ? json_['purchaseTimeMillis'] as core.String
+              : null,
+          purchaseToken: json_.containsKey('purchaseToken')
+              ? json_['purchaseToken'] as core.String
+              : null,
+          voidedReason: json_.containsKey('voidedReason')
+              ? json_['voidedReason'] as core.int
+              : null,
+          voidedSource: json_.containsKey('voidedSource')
+              ? json_['voidedSource'] as core.int
+              : null,
+          voidedTimeMillis: json_.containsKey('voidedTimeMillis')
+              ? json_['voidedTimeMillis'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (purchaseTimeMillis != null) {
-      _json["purchaseTimeMillis"] = purchaseTimeMillis;
-    }
-    if (purchaseToken != null) {
-      _json["purchaseToken"] = purchaseToken;
-    }
-    if (voidedTimeMillis != null) {
-      _json["voidedTimeMillis"] = voidedTimeMillis;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (orderId != null) 'orderId': orderId!,
+        if (purchaseTimeMillis != null)
+          'purchaseTimeMillis': purchaseTimeMillis!,
+        if (purchaseToken != null) 'purchaseToken': purchaseToken!,
+        if (voidedReason != null) 'voidedReason': voidedReason!,
+        if (voidedSource != null) 'voidedSource': voidedSource!,
+        if (voidedTimeMillis != null) 'voidedTimeMillis': voidedTimeMillis!,
+      };
 }
 
+/// Response for the voidedpurchases.list API.
 class VoidedPurchasesListResponse {
-  PageInfo pageInfo;
-  TokenPagination tokenPagination;
-  core.List<VoidedPurchase> voidedPurchases;
+  /// General pagination information.
+  PageInfo? pageInfo;
 
-  VoidedPurchasesListResponse();
+  /// Pagination information for token pagination.
+  TokenPagination? tokenPagination;
+  core.List<VoidedPurchase>? voidedPurchases;
 
-  VoidedPurchasesListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("pageInfo")) {
-      pageInfo = new PageInfo.fromJson(_json["pageInfo"]);
-    }
-    if (_json.containsKey("tokenPagination")) {
-      tokenPagination = new TokenPagination.fromJson(_json["tokenPagination"]);
-    }
-    if (_json.containsKey("voidedPurchases")) {
-      voidedPurchases = (_json["voidedPurchases"] as core.List)
-          .map<VoidedPurchase>((value) => new VoidedPurchase.fromJson(value))
-          .toList();
-    }
-  }
+  VoidedPurchasesListResponse({
+    this.pageInfo,
+    this.tokenPagination,
+    this.voidedPurchases,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (pageInfo != null) {
-      _json["pageInfo"] = (pageInfo).toJson();
-    }
-    if (tokenPagination != null) {
-      _json["tokenPagination"] = (tokenPagination).toJson();
-    }
-    if (voidedPurchases != null) {
-      _json["voidedPurchases"] =
-          voidedPurchases.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  VoidedPurchasesListResponse.fromJson(core.Map json_)
+      : this(
+          pageInfo: json_.containsKey('pageInfo')
+              ? PageInfo.fromJson(
+                  json_['pageInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          tokenPagination: json_.containsKey('tokenPagination')
+              ? TokenPagination.fromJson(json_['tokenPagination']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          voidedPurchases: json_.containsKey('voidedPurchases')
+              ? (json_['voidedPurchases'] as core.List)
+                  .map((value) => VoidedPurchase.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (pageInfo != null) 'pageInfo': pageInfo!,
+        if (tokenPagination != null) 'tokenPagination': tokenPagination!,
+        if (voidedPurchases != null) 'voidedPurchases': voidedPurchases!,
+      };
 }

@@ -1,15 +1,43 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.youtubereporting.v1;
+/// YouTube Reporting API - v1
+///
+/// Schedules reporting jobs containing your YouTube Analytics data and
+/// downloads the resulting bulk data reports in the form of CSV files.
+///
+/// For more information, see
+/// <https://developers.google.com/youtube/reporting/v1/reports/>
+///
+/// Create an instance of [YouTubeReportingApi] to access these resources:
+///
+/// - [JobsResource]
+///   - [JobsReportsResource]
+/// - [MediaResource]
+/// - [ReportTypesResource]
+library youtubereporting.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
+
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
 
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show
@@ -22,40 +50,37 @@ export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
         PartialDownloadOptions,
         ByteRange;
 
-const core.String USER_AGENT = 'dart-api-client youtubereporting/v1';
-
 /// Schedules reporting jobs containing your YouTube Analytics data and
 /// downloads the resulting bulk data reports in the form of CSV files.
-class YoutubereportingApi {
+class YouTubeReportingApi {
   /// View monetary and non-monetary YouTube Analytics reports for your YouTube
   /// content
-  static const YtAnalyticsMonetaryReadonlyScope =
-      "https://www.googleapis.com/auth/yt-analytics-monetary.readonly";
+  static const ytAnalyticsMonetaryReadonlyScope =
+      'https://www.googleapis.com/auth/yt-analytics-monetary.readonly';
 
   /// View YouTube Analytics reports for your YouTube content
-  static const YtAnalyticsReadonlyScope =
-      "https://www.googleapis.com/auth/yt-analytics.readonly";
+  static const ytAnalyticsReadonlyScope =
+      'https://www.googleapis.com/auth/yt-analytics.readonly';
 
   final commons.ApiRequester _requester;
 
-  JobsResourceApi get jobs => new JobsResourceApi(_requester);
-  MediaResourceApi get media => new MediaResourceApi(_requester);
-  ReportTypesResourceApi get reportTypes =>
-      new ReportTypesResourceApi(_requester);
+  JobsResource get jobs => JobsResource(_requester);
+  MediaResource get media => MediaResource(_requester);
+  ReportTypesResource get reportTypes => ReportTypesResource(_requester);
 
-  YoutubereportingApi(http.Client client,
-      {core.String rootUrl: "https://youtubereporting.googleapis.com/",
-      core.String servicePath: ""})
+  YouTubeReportingApi(http.Client client,
+      {core.String rootUrl = 'https://youtubereporting.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class JobsResourceApi {
+class JobsResource {
   final commons.ApiRequester _requester;
 
-  JobsReportsResourceApi get reports => new JobsReportsResourceApi(_requester);
+  JobsReportsResource get reports => JobsReportsResource(_requester);
 
-  JobsResourceApi(commons.ApiRequester client) : _requester = client;
+  JobsResource(commons.ApiRequester client) : _requester = client;
 
   /// Creates a job and returns it.
   ///
@@ -64,8 +89,8 @@ class JobsResourceApi {
   /// Request parameters:
   ///
   /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -77,34 +102,27 @@ class JobsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Job> create(Job request,
-      {core.String onBehalfOfContentOwner, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Job> create(
+    Job request, {
+    core.String? onBehalfOfContentOwner,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/jobs';
 
-    _url = 'v1/jobs';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Job.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Job.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Deletes a job.
@@ -114,8 +132,8 @@ class JobsResourceApi {
   /// [jobId] - The ID of the job to delete.
   ///
   /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -127,34 +145,25 @@ class JobsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Empty> delete(core.String jobId,
-      {core.String onBehalfOfContentOwner, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> delete(
+    core.String jobId, {
+    core.String? onBehalfOfContentOwner,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (jobId == null) {
-      throw new core.ArgumentError("Parameter jobId is required.");
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/jobs/' + commons.escapeVariable('$jobId');
 
-    _url = 'v1/jobs/' + commons.Escaper.ecapeVariable('$jobId');
-
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets a job.
@@ -164,8 +173,8 @@ class JobsResourceApi {
   /// [jobId] - The ID of the job to retrieve.
   ///
   /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -177,58 +186,46 @@ class JobsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Job> get(core.String jobId,
-      {core.String onBehalfOfContentOwner, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Job> get(
+    core.String jobId, {
+    core.String? onBehalfOfContentOwner,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (jobId == null) {
-      throw new core.ArgumentError("Parameter jobId is required.");
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/jobs/' + commons.escapeVariable('$jobId');
 
-    _url = 'v1/jobs/' + commons.Escaper.ecapeVariable('$jobId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Job.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Job.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists jobs.
   ///
   /// Request parameters:
   ///
-  /// [pageToken] - A token identifying a page of results the server should
-  /// return. Typically,
-  /// this is the value of
-  /// ListReportTypesResponse.next_page_token
-  /// returned in response to the previous call to the `ListJobs` method.
-  ///
   /// [includeSystemManaged] - If set to true, also system-managed jobs will be
-  /// returned; otherwise only
-  /// user-created jobs will be returned. System-managed jobs can neither be
-  /// modified nor deleted.
-  ///
-  /// [pageSize] - Requested page size. Server may return fewer jobs than
-  /// requested.
-  /// If unspecified, server will pick an appropriate default.
+  /// returned; otherwise only user-created jobs will be returned.
+  /// System-managed jobs can neither be modified nor deleted.
   ///
   /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
+  ///
+  /// [pageSize] - Requested page size. Server may return fewer jobs than
+  /// requested. If unspecified, server will pick an appropriate default.
+  ///
+  /// [pageToken] - A token identifying a page of results the server should
+  /// return. Typically, this is the value of
+  /// ListReportTypesResponse.next_page_token returned in response to the
+  /// previous call to the `ListJobs` method.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -240,51 +237,39 @@ class JobsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListJobsResponse> list(
-      {core.String pageToken,
-      core.bool includeSystemManaged,
-      core.int pageSize,
-      core.String onBehalfOfContentOwner,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListJobsResponse> list({
+    core.bool? includeSystemManaged,
+    core.String? onBehalfOfContentOwner,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (includeSystemManaged != null)
+        'includeSystemManaged': ['${includeSystemManaged}'],
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (includeSystemManaged != null) {
-      _queryParams["includeSystemManaged"] = ["${includeSystemManaged}"];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/jobs';
 
-    _url = 'v1/jobs';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListJobsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListJobsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class JobsReportsResourceApi {
+class JobsReportsResource {
   final commons.ApiRequester _requester;
 
-  JobsReportsResourceApi(commons.ApiRequester client) : _requester = client;
+  JobsReportsResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets the metadata of a specific report.
   ///
@@ -295,8 +280,8 @@ class JobsReportsResourceApi {
   /// [reportId] - The ID of the report to retrieve.
   ///
   /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -308,43 +293,33 @@ class JobsReportsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Report> get(core.String jobId, core.String reportId,
-      {core.String onBehalfOfContentOwner, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Report> get(
+    core.String jobId,
+    core.String reportId, {
+    core.String? onBehalfOfContentOwner,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (jobId == null) {
-      throw new core.ArgumentError("Parameter jobId is required.");
-    }
-    if (reportId == null) {
-      throw new core.ArgumentError("Parameter reportId is required.");
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/jobs/' +
-        commons.Escaper.ecapeVariable('$jobId') +
+    final url_ = 'v1/jobs/' +
+        commons.escapeVariable('$jobId') +
         '/reports/' +
-        commons.Escaper.ecapeVariable('$reportId');
+        commons.escapeVariable('$reportId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Report.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Report.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists reports created by a specific job.
+  ///
   /// Returns NOT_FOUND if the job does not exist.
   ///
   /// Request parameters:
@@ -354,27 +329,23 @@ class JobsReportsResourceApi {
   /// [createdAfter] - If set, only reports created after the specified
   /// date/time are returned.
   ///
-  /// [pageToken] - A token identifying a page of results the server should
-  /// return. Typically,
-  /// this is the value of
-  /// ListReportsResponse.next_page_token
-  /// returned in response to the previous call to the `ListReports` method.
-  ///
-  /// [startTimeAtOrAfter] - If set, only reports whose start time is greater
-  /// than or equal the
-  /// specified date/time are returned.
+  /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
   ///
   /// [pageSize] - Requested page size. Server may return fewer report types
-  /// than requested.
-  /// If unspecified, server will pick an appropriate default.
+  /// than requested. If unspecified, server will pick an appropriate default.
   ///
-  /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// [pageToken] - A token identifying a page of results the server should
+  /// return. Typically, this is the value of
+  /// ListReportsResponse.next_page_token returned in response to the previous
+  /// call to the `ListReports` method.
+  ///
+  /// [startTimeAtOrAfter] - If set, only reports whose start time is greater
+  /// than or equal the specified date/time are returned.
   ///
   /// [startTimeBefore] - If set, only reports whose start time is smaller than
-  /// the specified
-  /// date/time are returned.
+  /// the specified date/time are returned.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -386,70 +357,53 @@ class JobsReportsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListReportsResponse> list(core.String jobId,
-      {core.String createdAfter,
-      core.String pageToken,
-      core.String startTimeAtOrAfter,
-      core.int pageSize,
-      core.String onBehalfOfContentOwner,
-      core.String startTimeBefore,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListReportsResponse> list(
+    core.String jobId, {
+    core.String? createdAfter,
+    core.String? onBehalfOfContentOwner,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? startTimeAtOrAfter,
+    core.String? startTimeBefore,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (createdAfter != null) 'createdAfter': [createdAfter],
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (startTimeAtOrAfter != null)
+        'startTimeAtOrAfter': [startTimeAtOrAfter],
+      if (startTimeBefore != null) 'startTimeBefore': [startTimeBefore],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (jobId == null) {
-      throw new core.ArgumentError("Parameter jobId is required.");
-    }
-    if (createdAfter != null) {
-      _queryParams["createdAfter"] = [createdAfter];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (startTimeAtOrAfter != null) {
-      _queryParams["startTimeAtOrAfter"] = [startTimeAtOrAfter];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if (startTimeBefore != null) {
-      _queryParams["startTimeBefore"] = [startTimeBefore];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/jobs/' + commons.escapeVariable('$jobId') + '/reports';
 
-    _url = 'v1/jobs/' + commons.Escaper.ecapeVariable('$jobId') + '/reports';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListReportsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListReportsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MediaResourceApi {
+class MediaResource {
   final commons.ApiRequester _requester;
 
-  MediaResourceApi(commons.ApiRequester client) : _requester = client;
+  MediaResource(commons.ApiRequester client) : _requester = client;
 
-  /// Method for media download. Download is supported
-  /// on the URI `/v1/media/{+name}?alt=media`.
+  /// Method for media download.
+  ///
+  /// Download is supported on the URI `/v1/media/{+name}?alt=media`.
   ///
   /// Request parameters:
   ///
   /// [resourceName] - Name of the media that is being downloaded.
-  /// Value must have pattern "^.+$".
+  /// Value must have pattern `^.*$`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -469,70 +423,56 @@ class MediaResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future download(core.String resourceName,
-      {core.String $fields,
-      commons.DownloadOptions downloadOptions:
-          commons.DownloadOptions.Metadata}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<core.Object> download(
+    core.String resourceName, {
+    core.String? $fields,
+    commons.DownloadOptions downloadOptions = commons.DownloadOptions.metadata,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (resourceName == null) {
-      throw new core.ArgumentError("Parameter resourceName is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/media/' + core.Uri.encodeFull('$resourceName');
 
-    _downloadOptions = downloadOptions;
-
-    _url = 'v1/media/' + commons.Escaper.ecapeVariableReserved('$resourceName');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    if (_downloadOptions == null ||
-        _downloadOptions == commons.DownloadOptions.Metadata) {
-      return _response.then((data) => new GdataMedia.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+      downloadOptions: downloadOptions,
+    );
+    if (downloadOptions.isMetadataDownload) {
+      return GdataMedia.fromJson(
+          response_ as core.Map<core.String, core.dynamic>);
     } else {
-      return _response;
+      return response_ as commons.Media;
     }
   }
 }
 
-class ReportTypesResourceApi {
+class ReportTypesResource {
   final commons.ApiRequester _requester;
 
-  ReportTypesResourceApi(commons.ApiRequester client) : _requester = client;
+  ReportTypesResource(commons.ApiRequester client) : _requester = client;
 
   /// Lists report types.
   ///
   /// Request parameters:
   ///
-  /// [pageSize] - Requested page size. Server may return fewer report types
-  /// than requested.
-  /// If unspecified, server will pick an appropriate default.
+  /// [includeSystemManaged] - If set to true, also system-managed report types
+  /// will be returned; otherwise only the report types that can be used to
+  /// create new reporting jobs will be returned.
   ///
   /// [onBehalfOfContentOwner] - The content owner's external ID on which behalf
-  /// the user is acting on. If
-  /// not set, the user is acting for himself (his own channel).
+  /// the user is acting on. If not set, the user is acting for himself (his own
+  /// channel).
+  ///
+  /// [pageSize] - Requested page size. Server may return fewer report types
+  /// than requested. If unspecified, server will pick an appropriate default.
   ///
   /// [pageToken] - A token identifying a page of results the server should
-  /// return. Typically,
-  /// this is the value of
-  /// ListReportTypesResponse.next_page_token
-  /// returned in response to the previous call to the `ListReportTypes` method.
-  ///
-  /// [includeSystemManaged] - If set to true, also system-managed report types
-  /// will be returned;
-  /// otherwise only the report types that can be used to create new reporting
-  /// jobs will be returned.
+  /// return. Typically, this is the value of
+  /// ListReportTypesResponse.next_page_token returned in response to the
+  /// previous call to the `ListReportTypes` method.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -544,203 +484,165 @@ class ReportTypesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListReportTypesResponse> list(
-      {core.int pageSize,
-      core.String onBehalfOfContentOwner,
-      core.String pageToken,
-      core.bool includeSystemManaged,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListReportTypesResponse> list({
+    core.bool? includeSystemManaged,
+    core.String? onBehalfOfContentOwner,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (includeSystemManaged != null)
+        'includeSystemManaged': ['${includeSystemManaged}'],
+      if (onBehalfOfContentOwner != null)
+        'onBehalfOfContentOwner': [onBehalfOfContentOwner],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (onBehalfOfContentOwner != null) {
-      _queryParams["onBehalfOfContentOwner"] = [onBehalfOfContentOwner];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (includeSystemManaged != null) {
-      _queryParams["includeSystemManaged"] = ["${includeSystemManaged}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/reportTypes';
 
-    _url = 'v1/reportTypes';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListReportTypesResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListReportTypesResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
 /// A generic empty message that you can re-use to avoid defining duplicated
-/// empty messages in your APIs. A typical example is to use it as the request
-/// or the response type of an API method. For instance:
+/// empty messages in your APIs.
 ///
-///     service Foo {
-///       rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);
-///     }
-///
-/// The JSON representation for `Empty` is empty JSON object `{}`.
-class Empty {
-  Empty();
-
-  Empty.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+/// A typical example is to use it as the request or the response type of an API
+/// method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns
+/// (google.protobuf.Empty); }
+typedef Empty = $Empty;
 
 /// gdata
 class GdataBlobstore2Info {
   /// gdata
-  core.String blobGeneration;
+  core.String? blobGeneration;
 
   /// gdata
-  core.String blobId;
+  core.String? blobId;
 
   /// gdata
-  core.String downloadReadHandle;
-  core.List<core.int> get downloadReadHandleAsBytes {
-    return convert.base64.decode(downloadReadHandle);
-  }
+  core.String? downloadReadHandle;
+  core.List<core.int> get downloadReadHandleAsBytes =>
+      convert.base64.decode(downloadReadHandle!);
 
-  void set downloadReadHandleAsBytes(core.List<core.int> _bytes) {
+  set downloadReadHandleAsBytes(core.List<core.int> bytes_) {
     downloadReadHandle =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.String readToken;
+  core.String? readToken;
 
   /// gdata
-  core.String uploadMetadataContainer;
-  core.List<core.int> get uploadMetadataContainerAsBytes {
-    return convert.base64.decode(uploadMetadataContainer);
-  }
+  core.String? uploadMetadataContainer;
+  core.List<core.int> get uploadMetadataContainerAsBytes =>
+      convert.base64.decode(uploadMetadataContainer!);
 
-  void set uploadMetadataContainerAsBytes(core.List<core.int> _bytes) {
+  set uploadMetadataContainerAsBytes(core.List<core.int> bytes_) {
     uploadMetadataContainer =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  GdataBlobstore2Info();
+  GdataBlobstore2Info({
+    this.blobGeneration,
+    this.blobId,
+    this.downloadReadHandle,
+    this.readToken,
+    this.uploadMetadataContainer,
+  });
 
-  GdataBlobstore2Info.fromJson(core.Map _json) {
-    if (_json.containsKey("blobGeneration")) {
-      blobGeneration = _json["blobGeneration"];
-    }
-    if (_json.containsKey("blobId")) {
-      blobId = _json["blobId"];
-    }
-    if (_json.containsKey("downloadReadHandle")) {
-      downloadReadHandle = _json["downloadReadHandle"];
-    }
-    if (_json.containsKey("readToken")) {
-      readToken = _json["readToken"];
-    }
-    if (_json.containsKey("uploadMetadataContainer")) {
-      uploadMetadataContainer = _json["uploadMetadataContainer"];
-    }
-  }
+  GdataBlobstore2Info.fromJson(core.Map json_)
+      : this(
+          blobGeneration: json_.containsKey('blobGeneration')
+              ? json_['blobGeneration'] as core.String
+              : null,
+          blobId: json_.containsKey('blobId')
+              ? json_['blobId'] as core.String
+              : null,
+          downloadReadHandle: json_.containsKey('downloadReadHandle')
+              ? json_['downloadReadHandle'] as core.String
+              : null,
+          readToken: json_.containsKey('readToken')
+              ? json_['readToken'] as core.String
+              : null,
+          uploadMetadataContainer: json_.containsKey('uploadMetadataContainer')
+              ? json_['uploadMetadataContainer'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blobGeneration != null) {
-      _json["blobGeneration"] = blobGeneration;
-    }
-    if (blobId != null) {
-      _json["blobId"] = blobId;
-    }
-    if (downloadReadHandle != null) {
-      _json["downloadReadHandle"] = downloadReadHandle;
-    }
-    if (readToken != null) {
-      _json["readToken"] = readToken;
-    }
-    if (uploadMetadataContainer != null) {
-      _json["uploadMetadataContainer"] = uploadMetadataContainer;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blobGeneration != null) 'blobGeneration': blobGeneration!,
+        if (blobId != null) 'blobId': blobId!,
+        if (downloadReadHandle != null)
+          'downloadReadHandle': downloadReadHandle!,
+        if (readToken != null) 'readToken': readToken!,
+        if (uploadMetadataContainer != null)
+          'uploadMetadataContainer': uploadMetadataContainer!,
+      };
 }
 
 /// gdata
 class GdataCompositeMedia {
   /// gdata
-  core.String blobRef;
-  core.List<core.int> get blobRefAsBytes {
-    return convert.base64.decode(blobRef);
-  }
+  core.String? blobRef;
+  core.List<core.int> get blobRefAsBytes => convert.base64.decode(blobRef!);
 
-  void set blobRefAsBytes(core.List<core.int> _bytes) {
+  set blobRefAsBytes(core.List<core.int> bytes_) {
     blobRef =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  GdataBlobstore2Info blobstore2Info;
+  GdataBlobstore2Info? blobstore2Info;
 
   /// gdata
-  core.String cosmoBinaryReference;
-  core.List<core.int> get cosmoBinaryReferenceAsBytes {
-    return convert.base64.decode(cosmoBinaryReference);
-  }
+  core.String? cosmoBinaryReference;
+  core.List<core.int> get cosmoBinaryReferenceAsBytes =>
+      convert.base64.decode(cosmoBinaryReference!);
 
-  void set cosmoBinaryReferenceAsBytes(core.List<core.int> _bytes) {
+  set cosmoBinaryReferenceAsBytes(core.List<core.int> bytes_) {
     cosmoBinaryReference =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.int crc32cHash;
+  core.int? crc32cHash;
 
   /// gdata
-  core.String inline;
-  core.List<core.int> get inlineAsBytes {
-    return convert.base64.decode(inline);
-  }
+  core.String? inline;
+  core.List<core.int> get inlineAsBytes => convert.base64.decode(inline!);
 
-  void set inlineAsBytes(core.List<core.int> _bytes) {
+  set inlineAsBytes(core.List<core.int> bytes_) {
     inline =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.String length;
+  core.String? length;
 
   /// gdata
-  core.String md5Hash;
-  core.List<core.int> get md5HashAsBytes {
-    return convert.base64.decode(md5Hash);
-  }
+  core.String? md5Hash;
+  core.List<core.int> get md5HashAsBytes => convert.base64.decode(md5Hash!);
 
-  void set md5HashAsBytes(core.List<core.int> _bytes) {
+  set md5HashAsBytes(core.List<core.int> bytes_) {
     md5Hash =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  GdataObjectId objectId;
+  GdataObjectId? objectId;
 
   /// gdata
-  core.String path;
+  core.String? path;
 
   /// gdata
   /// Possible string values are:
@@ -749,504 +651,456 @@ class GdataCompositeMedia {
   /// - "INLINE" : gdata
   /// - "BIGSTORE_REF" : gdata
   /// - "COSMO_BINARY_REFERENCE" : gdata
-  core.String referenceType;
+  core.String? referenceType;
 
   /// gdata
-  core.String sha1Hash;
-  core.List<core.int> get sha1HashAsBytes {
-    return convert.base64.decode(sha1Hash);
-  }
+  core.String? sha1Hash;
+  core.List<core.int> get sha1HashAsBytes => convert.base64.decode(sha1Hash!);
 
-  void set sha1HashAsBytes(core.List<core.int> _bytes) {
+  set sha1HashAsBytes(core.List<core.int> bytes_) {
     sha1Hash =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  GdataCompositeMedia();
+  GdataCompositeMedia({
+    this.blobRef,
+    this.blobstore2Info,
+    this.cosmoBinaryReference,
+    this.crc32cHash,
+    this.inline,
+    this.length,
+    this.md5Hash,
+    this.objectId,
+    this.path,
+    this.referenceType,
+    this.sha1Hash,
+  });
 
-  GdataCompositeMedia.fromJson(core.Map _json) {
-    if (_json.containsKey("blobRef")) {
-      blobRef = _json["blobRef"];
-    }
-    if (_json.containsKey("blobstore2Info")) {
-      blobstore2Info =
-          new GdataBlobstore2Info.fromJson(_json["blobstore2Info"]);
-    }
-    if (_json.containsKey("cosmoBinaryReference")) {
-      cosmoBinaryReference = _json["cosmoBinaryReference"];
-    }
-    if (_json.containsKey("crc32cHash")) {
-      crc32cHash = _json["crc32cHash"];
-    }
-    if (_json.containsKey("inline")) {
-      inline = _json["inline"];
-    }
-    if (_json.containsKey("length")) {
-      length = _json["length"];
-    }
-    if (_json.containsKey("md5Hash")) {
-      md5Hash = _json["md5Hash"];
-    }
-    if (_json.containsKey("objectId")) {
-      objectId = new GdataObjectId.fromJson(_json["objectId"]);
-    }
-    if (_json.containsKey("path")) {
-      path = _json["path"];
-    }
-    if (_json.containsKey("referenceType")) {
-      referenceType = _json["referenceType"];
-    }
-    if (_json.containsKey("sha1Hash")) {
-      sha1Hash = _json["sha1Hash"];
-    }
-  }
+  GdataCompositeMedia.fromJson(core.Map json_)
+      : this(
+          blobRef: json_.containsKey('blobRef')
+              ? json_['blobRef'] as core.String
+              : null,
+          blobstore2Info: json_.containsKey('blobstore2Info')
+              ? GdataBlobstore2Info.fromJson(json_['blobstore2Info']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          cosmoBinaryReference: json_.containsKey('cosmoBinaryReference')
+              ? json_['cosmoBinaryReference'] as core.String
+              : null,
+          crc32cHash: json_.containsKey('crc32cHash')
+              ? json_['crc32cHash'] as core.int
+              : null,
+          inline: json_.containsKey('inline')
+              ? json_['inline'] as core.String
+              : null,
+          length: json_.containsKey('length')
+              ? json_['length'] as core.String
+              : null,
+          md5Hash: json_.containsKey('md5Hash')
+              ? json_['md5Hash'] as core.String
+              : null,
+          objectId: json_.containsKey('objectId')
+              ? GdataObjectId.fromJson(
+                  json_['objectId'] as core.Map<core.String, core.dynamic>)
+              : null,
+          path: json_.containsKey('path') ? json_['path'] as core.String : null,
+          referenceType: json_.containsKey('referenceType')
+              ? json_['referenceType'] as core.String
+              : null,
+          sha1Hash: json_.containsKey('sha1Hash')
+              ? json_['sha1Hash'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blobRef != null) {
-      _json["blobRef"] = blobRef;
-    }
-    if (blobstore2Info != null) {
-      _json["blobstore2Info"] = (blobstore2Info).toJson();
-    }
-    if (cosmoBinaryReference != null) {
-      _json["cosmoBinaryReference"] = cosmoBinaryReference;
-    }
-    if (crc32cHash != null) {
-      _json["crc32cHash"] = crc32cHash;
-    }
-    if (inline != null) {
-      _json["inline"] = inline;
-    }
-    if (length != null) {
-      _json["length"] = length;
-    }
-    if (md5Hash != null) {
-      _json["md5Hash"] = md5Hash;
-    }
-    if (objectId != null) {
-      _json["objectId"] = (objectId).toJson();
-    }
-    if (path != null) {
-      _json["path"] = path;
-    }
-    if (referenceType != null) {
-      _json["referenceType"] = referenceType;
-    }
-    if (sha1Hash != null) {
-      _json["sha1Hash"] = sha1Hash;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blobRef != null) 'blobRef': blobRef!,
+        if (blobstore2Info != null) 'blobstore2Info': blobstore2Info!,
+        if (cosmoBinaryReference != null)
+          'cosmoBinaryReference': cosmoBinaryReference!,
+        if (crc32cHash != null) 'crc32cHash': crc32cHash!,
+        if (inline != null) 'inline': inline!,
+        if (length != null) 'length': length!,
+        if (md5Hash != null) 'md5Hash': md5Hash!,
+        if (objectId != null) 'objectId': objectId!,
+        if (path != null) 'path': path!,
+        if (referenceType != null) 'referenceType': referenceType!,
+        if (sha1Hash != null) 'sha1Hash': sha1Hash!,
+      };
 }
 
 /// gdata
 class GdataContentTypeInfo {
   /// gdata
-  core.String bestGuess;
+  core.String? bestGuess;
 
   /// gdata
-  core.String fromBytes;
+  core.String? fromBytes;
 
   /// gdata
-  core.String fromFileName;
+  core.String? fromFileName;
 
   /// gdata
-  core.String fromHeader;
+  core.String? fromHeader;
 
   /// gdata
-  core.String fromUrlPath;
+  core.String? fromUrlPath;
 
-  GdataContentTypeInfo();
+  GdataContentTypeInfo({
+    this.bestGuess,
+    this.fromBytes,
+    this.fromFileName,
+    this.fromHeader,
+    this.fromUrlPath,
+  });
 
-  GdataContentTypeInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("bestGuess")) {
-      bestGuess = _json["bestGuess"];
-    }
-    if (_json.containsKey("fromBytes")) {
-      fromBytes = _json["fromBytes"];
-    }
-    if (_json.containsKey("fromFileName")) {
-      fromFileName = _json["fromFileName"];
-    }
-    if (_json.containsKey("fromHeader")) {
-      fromHeader = _json["fromHeader"];
-    }
-    if (_json.containsKey("fromUrlPath")) {
-      fromUrlPath = _json["fromUrlPath"];
-    }
-  }
+  GdataContentTypeInfo.fromJson(core.Map json_)
+      : this(
+          bestGuess: json_.containsKey('bestGuess')
+              ? json_['bestGuess'] as core.String
+              : null,
+          fromBytes: json_.containsKey('fromBytes')
+              ? json_['fromBytes'] as core.String
+              : null,
+          fromFileName: json_.containsKey('fromFileName')
+              ? json_['fromFileName'] as core.String
+              : null,
+          fromHeader: json_.containsKey('fromHeader')
+              ? json_['fromHeader'] as core.String
+              : null,
+          fromUrlPath: json_.containsKey('fromUrlPath')
+              ? json_['fromUrlPath'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bestGuess != null) {
-      _json["bestGuess"] = bestGuess;
-    }
-    if (fromBytes != null) {
-      _json["fromBytes"] = fromBytes;
-    }
-    if (fromFileName != null) {
-      _json["fromFileName"] = fromFileName;
-    }
-    if (fromHeader != null) {
-      _json["fromHeader"] = fromHeader;
-    }
-    if (fromUrlPath != null) {
-      _json["fromUrlPath"] = fromUrlPath;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bestGuess != null) 'bestGuess': bestGuess!,
+        if (fromBytes != null) 'fromBytes': fromBytes!,
+        if (fromFileName != null) 'fromFileName': fromFileName!,
+        if (fromHeader != null) 'fromHeader': fromHeader!,
+        if (fromUrlPath != null) 'fromUrlPath': fromUrlPath!,
+      };
 }
 
 /// gdata
 class GdataDiffChecksumsResponse {
   /// gdata
-  GdataCompositeMedia checksumsLocation;
+  GdataCompositeMedia? checksumsLocation;
 
   /// gdata
-  core.String chunkSizeBytes;
+  core.String? chunkSizeBytes;
 
   /// gdata
-  GdataCompositeMedia objectLocation;
+  GdataCompositeMedia? objectLocation;
 
   /// gdata
-  core.String objectSizeBytes;
+  core.String? objectSizeBytes;
 
   /// gdata
-  core.String objectVersion;
+  core.String? objectVersion;
 
-  GdataDiffChecksumsResponse();
+  GdataDiffChecksumsResponse({
+    this.checksumsLocation,
+    this.chunkSizeBytes,
+    this.objectLocation,
+    this.objectSizeBytes,
+    this.objectVersion,
+  });
 
-  GdataDiffChecksumsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("checksumsLocation")) {
-      checksumsLocation =
-          new GdataCompositeMedia.fromJson(_json["checksumsLocation"]);
-    }
-    if (_json.containsKey("chunkSizeBytes")) {
-      chunkSizeBytes = _json["chunkSizeBytes"];
-    }
-    if (_json.containsKey("objectLocation")) {
-      objectLocation =
-          new GdataCompositeMedia.fromJson(_json["objectLocation"]);
-    }
-    if (_json.containsKey("objectSizeBytes")) {
-      objectSizeBytes = _json["objectSizeBytes"];
-    }
-    if (_json.containsKey("objectVersion")) {
-      objectVersion = _json["objectVersion"];
-    }
-  }
+  GdataDiffChecksumsResponse.fromJson(core.Map json_)
+      : this(
+          checksumsLocation: json_.containsKey('checksumsLocation')
+              ? GdataCompositeMedia.fromJson(json_['checksumsLocation']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          chunkSizeBytes: json_.containsKey('chunkSizeBytes')
+              ? json_['chunkSizeBytes'] as core.String
+              : null,
+          objectLocation: json_.containsKey('objectLocation')
+              ? GdataCompositeMedia.fromJson(json_['objectLocation']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          objectSizeBytes: json_.containsKey('objectSizeBytes')
+              ? json_['objectSizeBytes'] as core.String
+              : null,
+          objectVersion: json_.containsKey('objectVersion')
+              ? json_['objectVersion'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (checksumsLocation != null) {
-      _json["checksumsLocation"] = (checksumsLocation).toJson();
-    }
-    if (chunkSizeBytes != null) {
-      _json["chunkSizeBytes"] = chunkSizeBytes;
-    }
-    if (objectLocation != null) {
-      _json["objectLocation"] = (objectLocation).toJson();
-    }
-    if (objectSizeBytes != null) {
-      _json["objectSizeBytes"] = objectSizeBytes;
-    }
-    if (objectVersion != null) {
-      _json["objectVersion"] = objectVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (checksumsLocation != null) 'checksumsLocation': checksumsLocation!,
+        if (chunkSizeBytes != null) 'chunkSizeBytes': chunkSizeBytes!,
+        if (objectLocation != null) 'objectLocation': objectLocation!,
+        if (objectSizeBytes != null) 'objectSizeBytes': objectSizeBytes!,
+        if (objectVersion != null) 'objectVersion': objectVersion!,
+      };
 }
 
 /// gdata
 class GdataDiffDownloadResponse {
   /// gdata
-  GdataCompositeMedia objectLocation;
+  GdataCompositeMedia? objectLocation;
 
-  GdataDiffDownloadResponse();
+  GdataDiffDownloadResponse({
+    this.objectLocation,
+  });
 
-  GdataDiffDownloadResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("objectLocation")) {
-      objectLocation =
-          new GdataCompositeMedia.fromJson(_json["objectLocation"]);
-    }
-  }
+  GdataDiffDownloadResponse.fromJson(core.Map json_)
+      : this(
+          objectLocation: json_.containsKey('objectLocation')
+              ? GdataCompositeMedia.fromJson(json_['objectLocation']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (objectLocation != null) {
-      _json["objectLocation"] = (objectLocation).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (objectLocation != null) 'objectLocation': objectLocation!,
+      };
 }
 
 /// gdata
 class GdataDiffUploadRequest {
   /// gdata
-  GdataCompositeMedia checksumsInfo;
+  GdataCompositeMedia? checksumsInfo;
 
   /// gdata
-  GdataCompositeMedia objectInfo;
+  GdataCompositeMedia? objectInfo;
 
   /// gdata
-  core.String objectVersion;
+  core.String? objectVersion;
 
-  GdataDiffUploadRequest();
+  GdataDiffUploadRequest({
+    this.checksumsInfo,
+    this.objectInfo,
+    this.objectVersion,
+  });
 
-  GdataDiffUploadRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("checksumsInfo")) {
-      checksumsInfo = new GdataCompositeMedia.fromJson(_json["checksumsInfo"]);
-    }
-    if (_json.containsKey("objectInfo")) {
-      objectInfo = new GdataCompositeMedia.fromJson(_json["objectInfo"]);
-    }
-    if (_json.containsKey("objectVersion")) {
-      objectVersion = _json["objectVersion"];
-    }
-  }
+  GdataDiffUploadRequest.fromJson(core.Map json_)
+      : this(
+          checksumsInfo: json_.containsKey('checksumsInfo')
+              ? GdataCompositeMedia.fromJson(
+                  json_['checksumsInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          objectInfo: json_.containsKey('objectInfo')
+              ? GdataCompositeMedia.fromJson(
+                  json_['objectInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          objectVersion: json_.containsKey('objectVersion')
+              ? json_['objectVersion'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (checksumsInfo != null) {
-      _json["checksumsInfo"] = (checksumsInfo).toJson();
-    }
-    if (objectInfo != null) {
-      _json["objectInfo"] = (objectInfo).toJson();
-    }
-    if (objectVersion != null) {
-      _json["objectVersion"] = objectVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (checksumsInfo != null) 'checksumsInfo': checksumsInfo!,
+        if (objectInfo != null) 'objectInfo': objectInfo!,
+        if (objectVersion != null) 'objectVersion': objectVersion!,
+      };
 }
 
 /// gdata
 class GdataDiffUploadResponse {
   /// gdata
-  core.String objectVersion;
+  core.String? objectVersion;
 
   /// gdata
-  GdataCompositeMedia originalObject;
+  GdataCompositeMedia? originalObject;
 
-  GdataDiffUploadResponse();
+  GdataDiffUploadResponse({
+    this.objectVersion,
+    this.originalObject,
+  });
 
-  GdataDiffUploadResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("objectVersion")) {
-      objectVersion = _json["objectVersion"];
-    }
-    if (_json.containsKey("originalObject")) {
-      originalObject =
-          new GdataCompositeMedia.fromJson(_json["originalObject"]);
-    }
-  }
+  GdataDiffUploadResponse.fromJson(core.Map json_)
+      : this(
+          objectVersion: json_.containsKey('objectVersion')
+              ? json_['objectVersion'] as core.String
+              : null,
+          originalObject: json_.containsKey('originalObject')
+              ? GdataCompositeMedia.fromJson(json_['originalObject']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (objectVersion != null) {
-      _json["objectVersion"] = objectVersion;
-    }
-    if (originalObject != null) {
-      _json["originalObject"] = (originalObject).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (objectVersion != null) 'objectVersion': objectVersion!,
+        if (originalObject != null) 'originalObject': originalObject!,
+      };
 }
 
 /// gdata
 class GdataDiffVersionResponse {
   /// gdata
-  core.String objectSizeBytes;
+  core.String? objectSizeBytes;
 
   /// gdata
-  core.String objectVersion;
+  core.String? objectVersion;
 
-  GdataDiffVersionResponse();
+  GdataDiffVersionResponse({
+    this.objectSizeBytes,
+    this.objectVersion,
+  });
 
-  GdataDiffVersionResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("objectSizeBytes")) {
-      objectSizeBytes = _json["objectSizeBytes"];
-    }
-    if (_json.containsKey("objectVersion")) {
-      objectVersion = _json["objectVersion"];
-    }
-  }
+  GdataDiffVersionResponse.fromJson(core.Map json_)
+      : this(
+          objectSizeBytes: json_.containsKey('objectSizeBytes')
+              ? json_['objectSizeBytes'] as core.String
+              : null,
+          objectVersion: json_.containsKey('objectVersion')
+              ? json_['objectVersion'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (objectSizeBytes != null) {
-      _json["objectSizeBytes"] = objectSizeBytes;
-    }
-    if (objectVersion != null) {
-      _json["objectVersion"] = objectVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (objectSizeBytes != null) 'objectSizeBytes': objectSizeBytes!,
+        if (objectVersion != null) 'objectVersion': objectVersion!,
+      };
 }
 
 /// gdata
 class GdataDownloadParameters {
   /// gdata
-  core.bool allowGzipCompression;
+  core.bool? allowGzipCompression;
 
   /// gdata
-  core.bool ignoreRange;
+  core.bool? ignoreRange;
 
-  GdataDownloadParameters();
+  GdataDownloadParameters({
+    this.allowGzipCompression,
+    this.ignoreRange,
+  });
 
-  GdataDownloadParameters.fromJson(core.Map _json) {
-    if (_json.containsKey("allowGzipCompression")) {
-      allowGzipCompression = _json["allowGzipCompression"];
-    }
-    if (_json.containsKey("ignoreRange")) {
-      ignoreRange = _json["ignoreRange"];
-    }
-  }
+  GdataDownloadParameters.fromJson(core.Map json_)
+      : this(
+          allowGzipCompression: json_.containsKey('allowGzipCompression')
+              ? json_['allowGzipCompression'] as core.bool
+              : null,
+          ignoreRange: json_.containsKey('ignoreRange')
+              ? json_['ignoreRange'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (allowGzipCompression != null) {
-      _json["allowGzipCompression"] = allowGzipCompression;
-    }
-    if (ignoreRange != null) {
-      _json["ignoreRange"] = ignoreRange;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (allowGzipCompression != null)
+          'allowGzipCompression': allowGzipCompression!,
+        if (ignoreRange != null) 'ignoreRange': ignoreRange!,
+      };
 }
 
 /// gdata
 class GdataMedia {
   /// gdata
-  core.String algorithm;
+  core.String? algorithm;
 
   /// gdata
-  core.String bigstoreObjectRef;
-  core.List<core.int> get bigstoreObjectRefAsBytes {
-    return convert.base64.decode(bigstoreObjectRef);
-  }
+  core.String? bigstoreObjectRef;
+  core.List<core.int> get bigstoreObjectRefAsBytes =>
+      convert.base64.decode(bigstoreObjectRef!);
 
-  void set bigstoreObjectRefAsBytes(core.List<core.int> _bytes) {
+  set bigstoreObjectRefAsBytes(core.List<core.int> bytes_) {
     bigstoreObjectRef =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.String blobRef;
-  core.List<core.int> get blobRefAsBytes {
-    return convert.base64.decode(blobRef);
-  }
+  core.String? blobRef;
+  core.List<core.int> get blobRefAsBytes => convert.base64.decode(blobRef!);
 
-  void set blobRefAsBytes(core.List<core.int> _bytes) {
+  set blobRefAsBytes(core.List<core.int> bytes_) {
     blobRef =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  GdataBlobstore2Info blobstore2Info;
+  GdataBlobstore2Info? blobstore2Info;
 
   /// gdata
-  core.List<GdataCompositeMedia> compositeMedia;
+  core.List<GdataCompositeMedia>? compositeMedia;
 
   /// gdata
-  core.String contentType;
+  core.String? contentType;
 
   /// gdata
-  GdataContentTypeInfo contentTypeInfo;
+  GdataContentTypeInfo? contentTypeInfo;
 
   /// gdata
-  core.String cosmoBinaryReference;
-  core.List<core.int> get cosmoBinaryReferenceAsBytes {
-    return convert.base64.decode(cosmoBinaryReference);
-  }
+  core.String? cosmoBinaryReference;
+  core.List<core.int> get cosmoBinaryReferenceAsBytes =>
+      convert.base64.decode(cosmoBinaryReference!);
 
-  void set cosmoBinaryReferenceAsBytes(core.List<core.int> _bytes) {
+  set cosmoBinaryReferenceAsBytes(core.List<core.int> bytes_) {
     cosmoBinaryReference =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.int crc32cHash;
+  core.int? crc32cHash;
 
   /// gdata
-  GdataDiffChecksumsResponse diffChecksumsResponse;
+  GdataDiffChecksumsResponse? diffChecksumsResponse;
 
   /// gdata
-  GdataDiffDownloadResponse diffDownloadResponse;
+  GdataDiffDownloadResponse? diffDownloadResponse;
 
   /// gdata
-  GdataDiffUploadRequest diffUploadRequest;
+  GdataDiffUploadRequest? diffUploadRequest;
 
   /// gdata
-  GdataDiffUploadResponse diffUploadResponse;
+  GdataDiffUploadResponse? diffUploadResponse;
 
   /// gdata
-  GdataDiffVersionResponse diffVersionResponse;
+  GdataDiffVersionResponse? diffVersionResponse;
 
   /// gdata
-  GdataDownloadParameters downloadParameters;
+  GdataDownloadParameters? downloadParameters;
 
   /// gdata
-  core.String filename;
+  core.String? filename;
 
   /// gdata
-  core.String hash;
+  core.String? hash;
 
   /// gdata
-  core.bool hashVerified;
+  core.bool? hashVerified;
 
   /// gdata
-  core.String inline;
-  core.List<core.int> get inlineAsBytes {
-    return convert.base64.decode(inline);
-  }
+  core.String? inline;
+  core.List<core.int> get inlineAsBytes => convert.base64.decode(inline!);
 
-  void set inlineAsBytes(core.List<core.int> _bytes) {
+  set inlineAsBytes(core.List<core.int> bytes_) {
     inline =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.bool isPotentialRetry;
+  core.bool? isPotentialRetry;
 
   /// gdata
-  core.String length;
+  core.String? length;
 
   /// gdata
-  core.String md5Hash;
-  core.List<core.int> get md5HashAsBytes {
-    return convert.base64.decode(md5Hash);
-  }
+  core.String? md5Hash;
+  core.List<core.int> get md5HashAsBytes => convert.base64.decode(md5Hash!);
 
-  void set md5HashAsBytes(core.List<core.int> _bytes) {
+  set md5HashAsBytes(core.List<core.int> bytes_) {
     md5Hash =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.String mediaId;
-  core.List<core.int> get mediaIdAsBytes {
-    return convert.base64.decode(mediaId);
-  }
+  core.String? mediaId;
+  core.List<core.int> get mediaIdAsBytes => convert.base64.decode(mediaId!);
 
-  void set mediaIdAsBytes(core.List<core.int> _bytes) {
+  set mediaIdAsBytes(core.List<core.int> bytes_) {
     mediaId =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  GdataObjectId objectId;
+  GdataObjectId? objectId;
 
   /// gdata
-  core.String path;
+  core.String? path;
 
   /// gdata
   /// Possible string values are:
@@ -1263,596 +1117,535 @@ class GdataMedia {
   /// - "DIFF_UPLOAD_RESPONSE" : gdata
   /// - "COSMO_BINARY_REFERENCE" : gdata
   /// - "ARBITRARY_BYTES" : gdata
-  core.String referenceType;
+  core.String? referenceType;
 
   /// gdata
-  core.String sha1Hash;
-  core.List<core.int> get sha1HashAsBytes {
-    return convert.base64.decode(sha1Hash);
-  }
+  core.String? sha1Hash;
+  core.List<core.int> get sha1HashAsBytes => convert.base64.decode(sha1Hash!);
 
-  void set sha1HashAsBytes(core.List<core.int> _bytes) {
+  set sha1HashAsBytes(core.List<core.int> bytes_) {
     sha1Hash =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.String sha256Hash;
-  core.List<core.int> get sha256HashAsBytes {
-    return convert.base64.decode(sha256Hash);
-  }
+  core.String? sha256Hash;
+  core.List<core.int> get sha256HashAsBytes =>
+      convert.base64.decode(sha256Hash!);
 
-  void set sha256HashAsBytes(core.List<core.int> _bytes) {
+  set sha256HashAsBytes(core.List<core.int> bytes_) {
     sha256Hash =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
   /// gdata
-  core.String timestamp;
+  core.String? timestamp;
 
   /// gdata
-  core.String token;
+  core.String? token;
 
-  GdataMedia();
+  GdataMedia({
+    this.algorithm,
+    this.bigstoreObjectRef,
+    this.blobRef,
+    this.blobstore2Info,
+    this.compositeMedia,
+    this.contentType,
+    this.contentTypeInfo,
+    this.cosmoBinaryReference,
+    this.crc32cHash,
+    this.diffChecksumsResponse,
+    this.diffDownloadResponse,
+    this.diffUploadRequest,
+    this.diffUploadResponse,
+    this.diffVersionResponse,
+    this.downloadParameters,
+    this.filename,
+    this.hash,
+    this.hashVerified,
+    this.inline,
+    this.isPotentialRetry,
+    this.length,
+    this.md5Hash,
+    this.mediaId,
+    this.objectId,
+    this.path,
+    this.referenceType,
+    this.sha1Hash,
+    this.sha256Hash,
+    this.timestamp,
+    this.token,
+  });
 
-  GdataMedia.fromJson(core.Map _json) {
-    if (_json.containsKey("algorithm")) {
-      algorithm = _json["algorithm"];
-    }
-    if (_json.containsKey("bigstoreObjectRef")) {
-      bigstoreObjectRef = _json["bigstoreObjectRef"];
-    }
-    if (_json.containsKey("blobRef")) {
-      blobRef = _json["blobRef"];
-    }
-    if (_json.containsKey("blobstore2Info")) {
-      blobstore2Info =
-          new GdataBlobstore2Info.fromJson(_json["blobstore2Info"]);
-    }
-    if (_json.containsKey("compositeMedia")) {
-      compositeMedia = (_json["compositeMedia"] as core.List)
-          .map<GdataCompositeMedia>(
-              (value) => new GdataCompositeMedia.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("contentType")) {
-      contentType = _json["contentType"];
-    }
-    if (_json.containsKey("contentTypeInfo")) {
-      contentTypeInfo =
-          new GdataContentTypeInfo.fromJson(_json["contentTypeInfo"]);
-    }
-    if (_json.containsKey("cosmoBinaryReference")) {
-      cosmoBinaryReference = _json["cosmoBinaryReference"];
-    }
-    if (_json.containsKey("crc32cHash")) {
-      crc32cHash = _json["crc32cHash"];
-    }
-    if (_json.containsKey("diffChecksumsResponse")) {
-      diffChecksumsResponse = new GdataDiffChecksumsResponse.fromJson(
-          _json["diffChecksumsResponse"]);
-    }
-    if (_json.containsKey("diffDownloadResponse")) {
-      diffDownloadResponse =
-          new GdataDiffDownloadResponse.fromJson(_json["diffDownloadResponse"]);
-    }
-    if (_json.containsKey("diffUploadRequest")) {
-      diffUploadRequest =
-          new GdataDiffUploadRequest.fromJson(_json["diffUploadRequest"]);
-    }
-    if (_json.containsKey("diffUploadResponse")) {
-      diffUploadResponse =
-          new GdataDiffUploadResponse.fromJson(_json["diffUploadResponse"]);
-    }
-    if (_json.containsKey("diffVersionResponse")) {
-      diffVersionResponse =
-          new GdataDiffVersionResponse.fromJson(_json["diffVersionResponse"]);
-    }
-    if (_json.containsKey("downloadParameters")) {
-      downloadParameters =
-          new GdataDownloadParameters.fromJson(_json["downloadParameters"]);
-    }
-    if (_json.containsKey("filename")) {
-      filename = _json["filename"];
-    }
-    if (_json.containsKey("hash")) {
-      hash = _json["hash"];
-    }
-    if (_json.containsKey("hashVerified")) {
-      hashVerified = _json["hashVerified"];
-    }
-    if (_json.containsKey("inline")) {
-      inline = _json["inline"];
-    }
-    if (_json.containsKey("isPotentialRetry")) {
-      isPotentialRetry = _json["isPotentialRetry"];
-    }
-    if (_json.containsKey("length")) {
-      length = _json["length"];
-    }
-    if (_json.containsKey("md5Hash")) {
-      md5Hash = _json["md5Hash"];
-    }
-    if (_json.containsKey("mediaId")) {
-      mediaId = _json["mediaId"];
-    }
-    if (_json.containsKey("objectId")) {
-      objectId = new GdataObjectId.fromJson(_json["objectId"]);
-    }
-    if (_json.containsKey("path")) {
-      path = _json["path"];
-    }
-    if (_json.containsKey("referenceType")) {
-      referenceType = _json["referenceType"];
-    }
-    if (_json.containsKey("sha1Hash")) {
-      sha1Hash = _json["sha1Hash"];
-    }
-    if (_json.containsKey("sha256Hash")) {
-      sha256Hash = _json["sha256Hash"];
-    }
-    if (_json.containsKey("timestamp")) {
-      timestamp = _json["timestamp"];
-    }
-    if (_json.containsKey("token")) {
-      token = _json["token"];
-    }
-  }
+  GdataMedia.fromJson(core.Map json_)
+      : this(
+          algorithm: json_.containsKey('algorithm')
+              ? json_['algorithm'] as core.String
+              : null,
+          bigstoreObjectRef: json_.containsKey('bigstoreObjectRef')
+              ? json_['bigstoreObjectRef'] as core.String
+              : null,
+          blobRef: json_.containsKey('blobRef')
+              ? json_['blobRef'] as core.String
+              : null,
+          blobstore2Info: json_.containsKey('blobstore2Info')
+              ? GdataBlobstore2Info.fromJson(json_['blobstore2Info']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          compositeMedia: json_.containsKey('compositeMedia')
+              ? (json_['compositeMedia'] as core.List)
+                  .map((value) => GdataCompositeMedia.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          contentType: json_.containsKey('contentType')
+              ? json_['contentType'] as core.String
+              : null,
+          contentTypeInfo: json_.containsKey('contentTypeInfo')
+              ? GdataContentTypeInfo.fromJson(json_['contentTypeInfo']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          cosmoBinaryReference: json_.containsKey('cosmoBinaryReference')
+              ? json_['cosmoBinaryReference'] as core.String
+              : null,
+          crc32cHash: json_.containsKey('crc32cHash')
+              ? json_['crc32cHash'] as core.int
+              : null,
+          diffChecksumsResponse: json_.containsKey('diffChecksumsResponse')
+              ? GdataDiffChecksumsResponse.fromJson(
+                  json_['diffChecksumsResponse']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          diffDownloadResponse: json_.containsKey('diffDownloadResponse')
+              ? GdataDiffDownloadResponse.fromJson(json_['diffDownloadResponse']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          diffUploadRequest: json_.containsKey('diffUploadRequest')
+              ? GdataDiffUploadRequest.fromJson(json_['diffUploadRequest']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          diffUploadResponse: json_.containsKey('diffUploadResponse')
+              ? GdataDiffUploadResponse.fromJson(json_['diffUploadResponse']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          diffVersionResponse: json_.containsKey('diffVersionResponse')
+              ? GdataDiffVersionResponse.fromJson(json_['diffVersionResponse']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          downloadParameters: json_.containsKey('downloadParameters')
+              ? GdataDownloadParameters.fromJson(json_['downloadParameters']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          filename: json_.containsKey('filename')
+              ? json_['filename'] as core.String
+              : null,
+          hash: json_.containsKey('hash') ? json_['hash'] as core.String : null,
+          hashVerified: json_.containsKey('hashVerified')
+              ? json_['hashVerified'] as core.bool
+              : null,
+          inline: json_.containsKey('inline')
+              ? json_['inline'] as core.String
+              : null,
+          isPotentialRetry: json_.containsKey('isPotentialRetry')
+              ? json_['isPotentialRetry'] as core.bool
+              : null,
+          length: json_.containsKey('length')
+              ? json_['length'] as core.String
+              : null,
+          md5Hash: json_.containsKey('md5Hash')
+              ? json_['md5Hash'] as core.String
+              : null,
+          mediaId: json_.containsKey('mediaId')
+              ? json_['mediaId'] as core.String
+              : null,
+          objectId: json_.containsKey('objectId')
+              ? GdataObjectId.fromJson(
+                  json_['objectId'] as core.Map<core.String, core.dynamic>)
+              : null,
+          path: json_.containsKey('path') ? json_['path'] as core.String : null,
+          referenceType: json_.containsKey('referenceType')
+              ? json_['referenceType'] as core.String
+              : null,
+          sha1Hash: json_.containsKey('sha1Hash')
+              ? json_['sha1Hash'] as core.String
+              : null,
+          sha256Hash: json_.containsKey('sha256Hash')
+              ? json_['sha256Hash'] as core.String
+              : null,
+          timestamp: json_.containsKey('timestamp')
+              ? json_['timestamp'] as core.String
+              : null,
+          token:
+              json_.containsKey('token') ? json_['token'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (algorithm != null) {
-      _json["algorithm"] = algorithm;
-    }
-    if (bigstoreObjectRef != null) {
-      _json["bigstoreObjectRef"] = bigstoreObjectRef;
-    }
-    if (blobRef != null) {
-      _json["blobRef"] = blobRef;
-    }
-    if (blobstore2Info != null) {
-      _json["blobstore2Info"] = (blobstore2Info).toJson();
-    }
-    if (compositeMedia != null) {
-      _json["compositeMedia"] =
-          compositeMedia.map((value) => (value).toJson()).toList();
-    }
-    if (contentType != null) {
-      _json["contentType"] = contentType;
-    }
-    if (contentTypeInfo != null) {
-      _json["contentTypeInfo"] = (contentTypeInfo).toJson();
-    }
-    if (cosmoBinaryReference != null) {
-      _json["cosmoBinaryReference"] = cosmoBinaryReference;
-    }
-    if (crc32cHash != null) {
-      _json["crc32cHash"] = crc32cHash;
-    }
-    if (diffChecksumsResponse != null) {
-      _json["diffChecksumsResponse"] = (diffChecksumsResponse).toJson();
-    }
-    if (diffDownloadResponse != null) {
-      _json["diffDownloadResponse"] = (diffDownloadResponse).toJson();
-    }
-    if (diffUploadRequest != null) {
-      _json["diffUploadRequest"] = (diffUploadRequest).toJson();
-    }
-    if (diffUploadResponse != null) {
-      _json["diffUploadResponse"] = (diffUploadResponse).toJson();
-    }
-    if (diffVersionResponse != null) {
-      _json["diffVersionResponse"] = (diffVersionResponse).toJson();
-    }
-    if (downloadParameters != null) {
-      _json["downloadParameters"] = (downloadParameters).toJson();
-    }
-    if (filename != null) {
-      _json["filename"] = filename;
-    }
-    if (hash != null) {
-      _json["hash"] = hash;
-    }
-    if (hashVerified != null) {
-      _json["hashVerified"] = hashVerified;
-    }
-    if (inline != null) {
-      _json["inline"] = inline;
-    }
-    if (isPotentialRetry != null) {
-      _json["isPotentialRetry"] = isPotentialRetry;
-    }
-    if (length != null) {
-      _json["length"] = length;
-    }
-    if (md5Hash != null) {
-      _json["md5Hash"] = md5Hash;
-    }
-    if (mediaId != null) {
-      _json["mediaId"] = mediaId;
-    }
-    if (objectId != null) {
-      _json["objectId"] = (objectId).toJson();
-    }
-    if (path != null) {
-      _json["path"] = path;
-    }
-    if (referenceType != null) {
-      _json["referenceType"] = referenceType;
-    }
-    if (sha1Hash != null) {
-      _json["sha1Hash"] = sha1Hash;
-    }
-    if (sha256Hash != null) {
-      _json["sha256Hash"] = sha256Hash;
-    }
-    if (timestamp != null) {
-      _json["timestamp"] = timestamp;
-    }
-    if (token != null) {
-      _json["token"] = token;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (algorithm != null) 'algorithm': algorithm!,
+        if (bigstoreObjectRef != null) 'bigstoreObjectRef': bigstoreObjectRef!,
+        if (blobRef != null) 'blobRef': blobRef!,
+        if (blobstore2Info != null) 'blobstore2Info': blobstore2Info!,
+        if (compositeMedia != null) 'compositeMedia': compositeMedia!,
+        if (contentType != null) 'contentType': contentType!,
+        if (contentTypeInfo != null) 'contentTypeInfo': contentTypeInfo!,
+        if (cosmoBinaryReference != null)
+          'cosmoBinaryReference': cosmoBinaryReference!,
+        if (crc32cHash != null) 'crc32cHash': crc32cHash!,
+        if (diffChecksumsResponse != null)
+          'diffChecksumsResponse': diffChecksumsResponse!,
+        if (diffDownloadResponse != null)
+          'diffDownloadResponse': diffDownloadResponse!,
+        if (diffUploadRequest != null) 'diffUploadRequest': diffUploadRequest!,
+        if (diffUploadResponse != null)
+          'diffUploadResponse': diffUploadResponse!,
+        if (diffVersionResponse != null)
+          'diffVersionResponse': diffVersionResponse!,
+        if (downloadParameters != null)
+          'downloadParameters': downloadParameters!,
+        if (filename != null) 'filename': filename!,
+        if (hash != null) 'hash': hash!,
+        if (hashVerified != null) 'hashVerified': hashVerified!,
+        if (inline != null) 'inline': inline!,
+        if (isPotentialRetry != null) 'isPotentialRetry': isPotentialRetry!,
+        if (length != null) 'length': length!,
+        if (md5Hash != null) 'md5Hash': md5Hash!,
+        if (mediaId != null) 'mediaId': mediaId!,
+        if (objectId != null) 'objectId': objectId!,
+        if (path != null) 'path': path!,
+        if (referenceType != null) 'referenceType': referenceType!,
+        if (sha1Hash != null) 'sha1Hash': sha1Hash!,
+        if (sha256Hash != null) 'sha256Hash': sha256Hash!,
+        if (timestamp != null) 'timestamp': timestamp!,
+        if (token != null) 'token': token!,
+      };
 }
 
 /// gdata
 class GdataObjectId {
   /// gdata
-  core.String bucketName;
+  core.String? bucketName;
 
   /// gdata
-  core.String generation;
+  core.String? generation;
 
   /// gdata
-  core.String objectName;
+  core.String? objectName;
 
-  GdataObjectId();
+  GdataObjectId({
+    this.bucketName,
+    this.generation,
+    this.objectName,
+  });
 
-  GdataObjectId.fromJson(core.Map _json) {
-    if (_json.containsKey("bucketName")) {
-      bucketName = _json["bucketName"];
-    }
-    if (_json.containsKey("generation")) {
-      generation = _json["generation"];
-    }
-    if (_json.containsKey("objectName")) {
-      objectName = _json["objectName"];
-    }
-  }
+  GdataObjectId.fromJson(core.Map json_)
+      : this(
+          bucketName: json_.containsKey('bucketName')
+              ? json_['bucketName'] as core.String
+              : null,
+          generation: json_.containsKey('generation')
+              ? json_['generation'] as core.String
+              : null,
+          objectName: json_.containsKey('objectName')
+              ? json_['objectName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bucketName != null) {
-      _json["bucketName"] = bucketName;
-    }
-    if (generation != null) {
-      _json["generation"] = generation;
-    }
-    if (objectName != null) {
-      _json["objectName"] = objectName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bucketName != null) 'bucketName': bucketName!,
+        if (generation != null) 'generation': generation!,
+        if (objectName != null) 'objectName': objectName!,
+      };
 }
 
 /// A job creating reports of a specific type.
 class Job {
   /// The creation date/time of the job.
-  core.String createTime;
+  core.String? createTime;
 
-  /// The date/time when this job will expire/expired. After a job expired, no
-  /// new reports are generated.
-  core.String expireTime;
+  /// The date/time when this job will expire/expired.
+  ///
+  /// After a job expired, no new reports are generated.
+  core.String? expireTime;
 
-  /// The server-generated ID of the job (max. 40 characters).
-  core.String id;
+  /// The server-generated ID of the job (max.
+  ///
+  /// 40 characters).
+  core.String? id;
 
-  /// The name of the job (max. 100 characters).
-  core.String name;
+  /// The name of the job (max.
+  ///
+  /// 100 characters).
+  core.String? name;
 
-  /// The type of reports this job creates. Corresponds to the ID of a
-  /// ReportType.
-  core.String reportTypeId;
+  /// The type of reports this job creates.
+  ///
+  /// Corresponds to the ID of a ReportType.
+  core.String? reportTypeId;
 
   /// True if this a system-managed job that cannot be modified by the user;
   /// otherwise false.
-  core.bool systemManaged;
+  core.bool? systemManaged;
 
-  Job();
+  Job({
+    this.createTime,
+    this.expireTime,
+    this.id,
+    this.name,
+    this.reportTypeId,
+    this.systemManaged,
+  });
 
-  Job.fromJson(core.Map _json) {
-    if (_json.containsKey("createTime")) {
-      createTime = _json["createTime"];
-    }
-    if (_json.containsKey("expireTime")) {
-      expireTime = _json["expireTime"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("reportTypeId")) {
-      reportTypeId = _json["reportTypeId"];
-    }
-    if (_json.containsKey("systemManaged")) {
-      systemManaged = _json["systemManaged"];
-    }
-  }
+  Job.fromJson(core.Map json_)
+      : this(
+          createTime: json_.containsKey('createTime')
+              ? json_['createTime'] as core.String
+              : null,
+          expireTime: json_.containsKey('expireTime')
+              ? json_['expireTime'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          reportTypeId: json_.containsKey('reportTypeId')
+              ? json_['reportTypeId'] as core.String
+              : null,
+          systemManaged: json_.containsKey('systemManaged')
+              ? json_['systemManaged'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (createTime != null) {
-      _json["createTime"] = createTime;
-    }
-    if (expireTime != null) {
-      _json["expireTime"] = expireTime;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (reportTypeId != null) {
-      _json["reportTypeId"] = reportTypeId;
-    }
-    if (systemManaged != null) {
-      _json["systemManaged"] = systemManaged;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (createTime != null) 'createTime': createTime!,
+        if (expireTime != null) 'expireTime': expireTime!,
+        if (id != null) 'id': id!,
+        if (name != null) 'name': name!,
+        if (reportTypeId != null) 'reportTypeId': reportTypeId!,
+        if (systemManaged != null) 'systemManaged': systemManaged!,
+      };
 }
 
 /// Response message for ReportingService.ListJobs.
 class ListJobsResponse {
   /// The list of jobs.
-  core.List<Job> jobs;
+  core.List<Job>? jobs;
 
   /// A token to retrieve next page of results.
-  /// Pass this value in the
-  /// ListJobsRequest.page_token
-  /// field in the subsequent call to `ListJobs` method to retrieve the next
-  /// page of results.
-  core.String nextPageToken;
+  ///
+  /// Pass this value in the ListJobsRequest.page_token field in the subsequent
+  /// call to `ListJobs` method to retrieve the next page of results.
+  core.String? nextPageToken;
 
-  ListJobsResponse();
+  ListJobsResponse({
+    this.jobs,
+    this.nextPageToken,
+  });
 
-  ListJobsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("jobs")) {
-      jobs = (_json["jobs"] as core.List)
-          .map<Job>((value) => new Job.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  ListJobsResponse.fromJson(core.Map json_)
+      : this(
+          jobs: json_.containsKey('jobs')
+              ? (json_['jobs'] as core.List)
+                  .map((value) => Job.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (jobs != null) {
-      _json["jobs"] = jobs.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (jobs != null) 'jobs': jobs!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 /// Response message for ReportingService.ListReportTypes.
 class ListReportTypesResponse {
   /// A token to retrieve next page of results.
-  /// Pass this value in the
-  /// ListReportTypesRequest.page_token
-  /// field in the subsequent call to `ListReportTypes` method to retrieve the
-  /// next
-  /// page of results.
-  core.String nextPageToken;
+  ///
+  /// Pass this value in the ListReportTypesRequest.page_token field in the
+  /// subsequent call to `ListReportTypes` method to retrieve the next page of
+  /// results.
+  core.String? nextPageToken;
 
   /// The list of report types.
-  core.List<ReportType> reportTypes;
+  core.List<ReportType>? reportTypes;
 
-  ListReportTypesResponse();
+  ListReportTypesResponse({
+    this.nextPageToken,
+    this.reportTypes,
+  });
 
-  ListReportTypesResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("reportTypes")) {
-      reportTypes = (_json["reportTypes"] as core.List)
-          .map<ReportType>((value) => new ReportType.fromJson(value))
-          .toList();
-    }
-  }
+  ListReportTypesResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          reportTypes: json_.containsKey('reportTypes')
+              ? (json_['reportTypes'] as core.List)
+                  .map((value) => ReportType.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (reportTypes != null) {
-      _json["reportTypes"] =
-          reportTypes.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (reportTypes != null) 'reportTypes': reportTypes!,
+      };
 }
 
 /// Response message for ReportingService.ListReports.
 class ListReportsResponse {
   /// A token to retrieve next page of results.
-  /// Pass this value in the
-  /// ListReportsRequest.page_token
-  /// field in the subsequent call to `ListReports` method to retrieve the next
-  /// page of results.
-  core.String nextPageToken;
+  ///
+  /// Pass this value in the ListReportsRequest.page_token field in the
+  /// subsequent call to `ListReports` method to retrieve the next page of
+  /// results.
+  core.String? nextPageToken;
 
   /// The list of report types.
-  core.List<Report> reports;
+  core.List<Report>? reports;
 
-  ListReportsResponse();
+  ListReportsResponse({
+    this.nextPageToken,
+    this.reports,
+  });
 
-  ListReportsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("reports")) {
-      reports = (_json["reports"] as core.List)
-          .map<Report>((value) => new Report.fromJson(value))
-          .toList();
-    }
-  }
+  ListReportsResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          reports: json_.containsKey('reports')
+              ? (json_['reports'] as core.List)
+                  .map((value) => Report.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (reports != null) {
-      _json["reports"] = reports.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (reports != null) 'reports': reports!,
+      };
 }
 
 /// A report's metadata including the URL from which the report itself can be
 /// downloaded.
 class Report {
   /// The date/time when this report was created.
-  core.String createTime;
+  core.String? createTime;
 
-  /// The URL from which the report can be downloaded (max. 1000 characters).
-  core.String downloadUrl;
+  /// The URL from which the report can be downloaded (max.
+  ///
+  /// 1000 characters).
+  core.String? downloadUrl;
 
-  /// The end of the time period that the report instance covers. The value is
-  /// exclusive.
-  core.String endTime;
+  /// The end of the time period that the report instance covers.
+  ///
+  /// The value is exclusive.
+  core.String? endTime;
 
   /// The server-generated ID of the report.
-  core.String id;
+  core.String? id;
 
   /// The date/time when the job this report belongs to will expire/expired.
-  core.String jobExpireTime;
+  core.String? jobExpireTime;
 
   /// The ID of the job that created this report.
-  core.String jobId;
+  core.String? jobId;
 
-  /// The start of the time period that the report instance covers. The value is
-  /// inclusive.
-  core.String startTime;
+  /// The start of the time period that the report instance covers.
+  ///
+  /// The value is inclusive.
+  core.String? startTime;
 
-  Report();
+  Report({
+    this.createTime,
+    this.downloadUrl,
+    this.endTime,
+    this.id,
+    this.jobExpireTime,
+    this.jobId,
+    this.startTime,
+  });
 
-  Report.fromJson(core.Map _json) {
-    if (_json.containsKey("createTime")) {
-      createTime = _json["createTime"];
-    }
-    if (_json.containsKey("downloadUrl")) {
-      downloadUrl = _json["downloadUrl"];
-    }
-    if (_json.containsKey("endTime")) {
-      endTime = _json["endTime"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("jobExpireTime")) {
-      jobExpireTime = _json["jobExpireTime"];
-    }
-    if (_json.containsKey("jobId")) {
-      jobId = _json["jobId"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-  }
+  Report.fromJson(core.Map json_)
+      : this(
+          createTime: json_.containsKey('createTime')
+              ? json_['createTime'] as core.String
+              : null,
+          downloadUrl: json_.containsKey('downloadUrl')
+              ? json_['downloadUrl'] as core.String
+              : null,
+          endTime: json_.containsKey('endTime')
+              ? json_['endTime'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          jobExpireTime: json_.containsKey('jobExpireTime')
+              ? json_['jobExpireTime'] as core.String
+              : null,
+          jobId:
+              json_.containsKey('jobId') ? json_['jobId'] as core.String : null,
+          startTime: json_.containsKey('startTime')
+              ? json_['startTime'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (createTime != null) {
-      _json["createTime"] = createTime;
-    }
-    if (downloadUrl != null) {
-      _json["downloadUrl"] = downloadUrl;
-    }
-    if (endTime != null) {
-      _json["endTime"] = endTime;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (jobExpireTime != null) {
-      _json["jobExpireTime"] = jobExpireTime;
-    }
-    if (jobId != null) {
-      _json["jobId"] = jobId;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (createTime != null) 'createTime': createTime!,
+        if (downloadUrl != null) 'downloadUrl': downloadUrl!,
+        if (endTime != null) 'endTime': endTime!,
+        if (id != null) 'id': id!,
+        if (jobExpireTime != null) 'jobExpireTime': jobExpireTime!,
+        if (jobId != null) 'jobId': jobId!,
+        if (startTime != null) 'startTime': startTime!,
+      };
 }
 
 /// A report type.
 class ReportType {
   /// The date/time when this report type was/will be deprecated.
-  core.String deprecateTime;
+  core.String? deprecateTime;
 
-  /// The ID of the report type (max. 100 characters).
-  core.String id;
+  /// The ID of the report type (max.
+  ///
+  /// 100 characters).
+  core.String? id;
 
-  /// The name of the report type (max. 100 characters).
-  core.String name;
+  /// The name of the report type (max.
+  ///
+  /// 100 characters).
+  core.String? name;
 
-  /// True if this a system-managed report type; otherwise false. Reporting jobs
-  /// for system-managed report types are created automatically and can thus not
-  /// be used in the `CreateJob` method.
-  core.bool systemManaged;
+  /// True if this a system-managed report type; otherwise false.
+  ///
+  /// Reporting jobs for system-managed report types are created automatically
+  /// and can thus not be used in the `CreateJob` method.
+  core.bool? systemManaged;
 
-  ReportType();
+  ReportType({
+    this.deprecateTime,
+    this.id,
+    this.name,
+    this.systemManaged,
+  });
 
-  ReportType.fromJson(core.Map _json) {
-    if (_json.containsKey("deprecateTime")) {
-      deprecateTime = _json["deprecateTime"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("systemManaged")) {
-      systemManaged = _json["systemManaged"];
-    }
-  }
+  ReportType.fromJson(core.Map json_)
+      : this(
+          deprecateTime: json_.containsKey('deprecateTime')
+              ? json_['deprecateTime'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          systemManaged: json_.containsKey('systemManaged')
+              ? json_['systemManaged'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deprecateTime != null) {
-      _json["deprecateTime"] = deprecateTime;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (systemManaged != null) {
-      _json["systemManaged"] = systemManaged;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deprecateTime != null) 'deprecateTime': deprecateTime!,
+        if (id != null) 'id': id!,
+        if (name != null) 'name': name!,
+        if (systemManaged != null) 'systemManaged': systemManaged!,
+      };
 }

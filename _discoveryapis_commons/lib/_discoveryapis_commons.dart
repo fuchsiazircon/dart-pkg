@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-library _discoveryapis_commons;
-
-export 'src/clients.dart' show ApiRequester, Escaper, mapMap;
+export 'src/api_requester.dart' show ApiRequester;
+export 'src/dart_version.dart' show dartVersion;
 export 'src/requests.dart';
+export 'src/utils.dart' show escapeVariable;

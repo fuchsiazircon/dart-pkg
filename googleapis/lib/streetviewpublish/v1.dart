@@ -1,66 +1,91 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.streetviewpublish.v1;
+/// Street View Publish API - v1
+///
+/// Publishes 360 photos to Google Maps, along with position, orientation, and
+/// connectivity metadata. Apps can offer an interface for positioning,
+/// connecting, and uploading user-generated Street View images.
+///
+/// For more information, see
+/// <https://developers.google.com/streetview/publish/>
+///
+/// Create an instance of [StreetViewPublishApi] to access these resources:
+///
+/// - [PhotoResource]
+/// - [PhotoSequenceResource]
+/// - [PhotoSequencesResource]
+/// - [PhotosResource]
+library streetviewpublish.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client streetviewpublish/v1';
-
 /// Publishes 360 photos to Google Maps, along with position, orientation, and
-/// connectivity metadata. Apps can offer an interface for positioning,
-/// connecting, and uploading user-generated Street View images.
-class StreetviewpublishApi {
+/// connectivity metadata.
+///
+/// Apps can offer an interface for positioning, connecting, and uploading
+/// user-generated Street View images.
+class StreetViewPublishApi {
   /// Publish and manage your 360 photos on Google Street View
-  static const StreetviewpublishScope =
-      "https://www.googleapis.com/auth/streetviewpublish";
+  static const streetviewpublishScope =
+      'https://www.googleapis.com/auth/streetviewpublish';
 
   final commons.ApiRequester _requester;
 
-  PhotoResourceApi get photo => new PhotoResourceApi(_requester);
-  PhotosResourceApi get photos => new PhotosResourceApi(_requester);
+  PhotoResource get photo => PhotoResource(_requester);
+  PhotoSequenceResource get photoSequence => PhotoSequenceResource(_requester);
+  PhotoSequencesResource get photoSequences =>
+      PhotoSequencesResource(_requester);
+  PhotosResource get photos => PhotosResource(_requester);
 
-  StreetviewpublishApi(http.Client client,
-      {core.String rootUrl: "https://streetviewpublish.googleapis.com/",
-      core.String servicePath: ""})
+  StreetViewPublishApi(http.Client client,
+      {core.String rootUrl = 'https://streetviewpublish.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class PhotoResourceApi {
+class PhotoResource {
   final commons.ApiRequester _requester;
 
-  PhotoResourceApi(commons.ApiRequester client) : _requester = client;
+  PhotoResource(commons.ApiRequester client) : _requester = client;
 
-  /// After the client finishes uploading the photo with the returned
-  /// UploadRef,
-  /// CreatePhoto
-  /// publishes the uploaded Photo to
-  /// Street View on Google Maps.
+  /// After the client finishes uploading the photo with the returned UploadRef,
+  /// CreatePhoto publishes the uploaded Photo to Street View on Google Maps.
   ///
   /// Currently, the only way to set heading, pitch, and roll in CreatePhoto is
-  /// through the [Photo Sphere XMP
-  /// metadata](https://developers.google.com/streetview/spherical-metadata) in
-  /// the photo bytes. The `pose.heading`, `pose.pitch`, `pose.roll`,
-  /// `pose.altitude`, and `pose.level` fields in Pose are ignored for
-  /// CreatePhoto.
-  ///
-  /// This method returns the following error codes:
-  ///
-  /// * google.rpc.Code.INVALID_ARGUMENT if the request is malformed or if
-  /// the uploaded photo is not a 360 photo.
-  /// * google.rpc.Code.NOT_FOUND if the upload reference does not exist.
-  /// * google.rpc.Code.RESOURCE_EXHAUSTED if the account has reached the
-  /// storage limit.
+  /// through the
+  /// [Photo Sphere XMP metadata](https://developers.google.com/streetview/spherical-metadata)
+  /// in the photo bytes. CreatePhoto ignores the `pose.heading`, `pose.pitch`,
+  /// `pose.roll`, `pose.altitude`, and `pose.level` fields in Pose. This method
+  /// returns the following error codes: * google.rpc.Code.INVALID_ARGUMENT if
+  /// the request is malformed or if the uploaded photo is not a 360 photo. *
+  /// google.rpc.Code.NOT_FOUND if the upload reference does not exist. *
+  /// google.rpc.Code.RESOURCE_EXHAUSTED if the account has reached the storage
+  /// limit.
   ///
   /// [request] - The metadata request object.
   ///
@@ -76,39 +101,32 @@ class PhotoResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Photo> create(Photo request, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Photo> create(
+    Photo request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/photo';
 
-    _url = 'v1/photo';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Photo.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Photo.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Deletes a Photo and its metadata.
   ///
-  /// This method returns the following error codes:
-  ///
-  /// * google.rpc.Code.PERMISSION_DENIED if the requesting user did not
-  /// create the requested photo.
-  /// * google.rpc.Code.NOT_FOUND if the photo ID does not exist.
+  /// This method returns the following error codes: *
+  /// google.rpc.Code.PERMISSION_DENIED if the requesting user did not create
+  /// the requested photo. * google.rpc.Code.NOT_FOUND if the photo ID does not
+  /// exist.
   ///
   /// Request parameters:
   ///
@@ -124,54 +142,49 @@ class PhotoResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Empty> delete(core.String photoId, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> delete(
+    core.String photoId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (photoId == null) {
-      throw new core.ArgumentError("Parameter photoId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/photo/' + commons.escapeVariable('$photoId');
 
-    _url = 'v1/photo/' + commons.Escaper.ecapeVariable('$photoId');
-
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Gets the metadata of the specified
-  /// Photo.
+  /// Gets the metadata of the specified Photo.
   ///
-  /// This method returns the following error codes:
-  ///
-  /// * google.rpc.Code.PERMISSION_DENIED if the requesting user did not
-  /// create the requested Photo.
-  /// * google.rpc.Code.NOT_FOUND if the requested
-  /// Photo does not exist.
-  /// * google.rpc.Code.UNAVAILABLE if the requested
-  /// Photo is still being indexed.
+  /// This method returns the following error codes: *
+  /// google.rpc.Code.PERMISSION_DENIED if the requesting user did not create
+  /// the requested Photo. * google.rpc.Code.NOT_FOUND if the requested Photo
+  /// does not exist. * google.rpc.Code.UNAVAILABLE if the requested Photo is
+  /// still being indexed.
   ///
   /// Request parameters:
   ///
   /// [photoId] - Required. ID of the Photo.
   ///
-  /// [view] - Specifies if a download URL for the photo bytes should be
-  /// returned in the
-  /// Photo response.
+  /// [languageCode] - The BCP-47 language code, such as "en-US" or "sr-Latn".
+  /// For more information, see
+  /// http://www.unicode.org/reports/tr35/#Unicode_locale_identifier. If
+  /// language_code is unspecified, the user's language preference for Google
+  /// services is used.
+  ///
+  /// [view] - Required. Specifies if a download URL for the photo bytes should
+  /// be returned in the Photo response.
   /// Possible string values are:
-  /// - "BASIC" : A BASIC.
-  /// - "INCLUDE_DOWNLOAD_URL" : A INCLUDE_DOWNLOAD_URL.
+  /// - "BASIC" : Server responses do not include the download URL for the photo
+  /// bytes. The default value.
+  /// - "INCLUDE_DOWNLOAD_URL" : Server responses include the download URL for
+  /// the photo bytes.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -183,57 +196,41 @@ class PhotoResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Photo> get(core.String photoId,
-      {core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Photo> get(
+    core.String photoId, {
+    core.String? languageCode,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (languageCode != null) 'languageCode': [languageCode],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (photoId == null) {
-      throw new core.ArgumentError("Parameter photoId is required.");
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/photo/' + commons.escapeVariable('$photoId');
 
-    _url = 'v1/photo/' + commons.Escaper.ecapeVariable('$photoId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Photo.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Photo.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Creates an upload session to start uploading photo bytes. The upload URL
-  /// of
-  /// the returned UploadRef is used to
-  /// upload the bytes for the Photo.
+  /// Creates an upload session to start uploading photo bytes.
   ///
-  /// In addition to the photo requirements shown in
-  /// https://support.google.com/maps/answer/7012050?hl=en&ref_topic=6275604,
-  /// the photo must also meet the following requirements:
-  ///
-  /// * Photo Sphere XMP metadata must be included in the photo medadata. See
+  /// The method uses the upload URL of the returned UploadRef to upload the
+  /// bytes for the Photo. In addition to the photo requirements shown in
+  /// https://support.google.com/maps/answer/7012050?ref_topic=6275604, the
+  /// photo must meet the following requirements: * Photo Sphere XMP metadata
+  /// must be included in the photo metadata. See
   /// https://developers.google.com/streetview/spherical-metadata for the
-  /// required fields.
-  /// * The pixel size of the photo must meet the size requirements listed in
-  /// https://support.google.com/maps/answer/7012050?hl=en&ref_topic=6275604,
-  /// and
-  /// the photo must be a full 360 horizontally.
-  ///
-  /// After the upload is complete, the
-  /// UploadRef is used with
-  /// CreatePhoto
-  /// to create the Photo object entry.
+  /// required fields. * The pixel size of the photo must meet the size
+  /// requirements listed in
+  /// https://support.google.com/maps/answer/7012050?ref_topic=6275604, and the
+  /// photo must be a full 360 horizontally. After the upload completes, the
+  /// method uses UploadRef with CreatePhoto to create the Photo object entry.
   ///
   /// [request] - The metadata request object.
   ///
@@ -249,89 +246,55 @@ class PhotoResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<UploadRef> startUpload(Empty request, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<UploadRef> startUpload(
+    Empty request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/photo:startUpload';
 
-    _url = 'v1/photo:startUpload';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new UploadRef.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return UploadRef.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the metadata of a Photo, such
-  /// as pose, place association, connections, etc. Changing the pixels of a
-  /// photo is not supported.
+  /// Updates the metadata of a Photo, such as pose, place association,
+  /// connections, etc.
   ///
-  /// Only the fields specified in the
-  /// updateMask
-  /// field are used. If `updateMask` is not present, the update applies to all
-  /// fields.
-  ///
-  /// <aside class="note"><b>Note:</b> To update
-  /// Pose.altitude,
-  /// Pose.latLngPair has to be
-  /// filled as well. Otherwise, the request will fail.</aside>
-  ///
-  /// This method returns the following error codes:
-  ///
-  /// * google.rpc.Code.PERMISSION_DENIED if the requesting user did not
-  /// create the requested photo.
-  /// * google.rpc.Code.INVALID_ARGUMENT if the request is malformed.
-  /// * google.rpc.Code.NOT_FOUND if the requested photo does not exist.
-  /// * google.rpc.Code.UNAVAILABLE if the requested
-  /// Photo is still being indexed.
+  /// Changing the pixels of a photo is not supported. Only the fields specified
+  /// in the updateMask field are used. If `updateMask` is not present, the
+  /// update applies to all fields. This method returns the following error
+  /// codes: * google.rpc.Code.PERMISSION_DENIED if the requesting user did not
+  /// create the requested photo. * google.rpc.Code.INVALID_ARGUMENT if the
+  /// request is malformed. * google.rpc.Code.NOT_FOUND if the requested photo
+  /// does not exist. * google.rpc.Code.UNAVAILABLE if the requested Photo is
+  /// still being indexed.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [id] - Required. A unique identifier for a photo.
+  /// [id] - A unique identifier for a photo.
   ///
-  /// [updateMask] - Mask that identifies fields on the photo metadata to
-  /// update.
-  /// If not present, the old Photo
-  /// metadata will be entirely replaced with the
-  /// new Photo metadata in this request.
-  /// The update fails if invalid fields are specified. Multiple fields can be
-  /// specified in a comma-delimited list.
-  ///
-  /// The following fields are valid:
-  ///
-  /// * `pose.heading`
-  /// * `pose.latLngPair`
-  /// * `pose.pitch`
-  /// * `pose.roll`
-  /// * `pose.level`
-  /// * `pose.altitude`
-  /// * `connections`
-  /// * `places`
-  ///
-  ///
-  /// <aside class="note"><b>Note:</b> Repeated fields in
-  /// updateMask
-  /// mean the entire set of repeated values will be replaced with the new
-  /// contents. For example, if
-  /// updateMask
-  /// contains `connections` and `UpdatePhotoRequest.photo.connections` is
-  /// empty,
-  /// all connections will be removed.</aside>
+  /// [updateMask] - Required. Mask that identifies fields on the photo metadata
+  /// to update. If not present, the old Photo metadata is entirely replaced
+  /// with the new Photo metadata in this request. The update fails if invalid
+  /// fields are specified. Multiple fields can be specified in a
+  /// comma-delimited list. The following fields are valid: * `pose.heading` *
+  /// `pose.latLngPair` * `pose.pitch` * `pose.roll` * `pose.level` *
+  /// `pose.altitude` * `connections` * `places` \> Note: When updateMask
+  /// contains repeated fields, the entire set of repeated values get replaced
+  /// with the new contents. For example, if updateMask contains `connections`
+  /// and `UpdatePhotoRequest.photo.connections` is empty, all connections are
+  /// removed.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -343,61 +306,307 @@ class PhotoResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Photo> update(Photo request, core.String id,
-      {core.String updateMask, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Photo> update(
+    Photo request,
+    core.String id, {
+    core.String? updateMask,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (updateMask != null) 'updateMask': [updateMask],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (id == null) {
-      throw new core.ArgumentError("Parameter id is required.");
-    }
-    if (updateMask != null) {
-      _queryParams["updateMask"] = [updateMask];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/photo/' + commons.escapeVariable('$id');
 
-    _url = 'v1/photo/' + commons.Escaper.ecapeVariable('$id');
-
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Photo.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Photo.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PhotosResourceApi {
+class PhotoSequenceResource {
   final commons.ApiRequester _requester;
 
-  PhotosResourceApi(commons.ApiRequester client) : _requester = client;
+  PhotoSequenceResource(commons.ApiRequester client) : _requester = client;
 
-  /// Deletes a list of Photos and their
-  /// metadata.
+  /// After the client finishes uploading the PhotoSequence with the returned
+  /// UploadRef, CreatePhotoSequence extracts a sequence of 360 photos from a
+  /// video or Extensible Device Metadata (XDM, http://www.xdm.org/) to be
+  /// published to Street View on Google Maps.
   ///
-  /// Note that if
-  /// BatchDeletePhotos
-  /// fails, either critical fields are missing or there was an authentication
-  /// error. Even if
-  /// BatchDeletePhotos
-  /// succeeds, there may have been failures for single photos in the batch.
-  /// These failures will be specified in each
-  /// PhotoResponse.status
-  /// in
-  /// BatchDeletePhotosResponse.results.
-  /// See
-  /// DeletePhoto
-  /// for specific failures that can occur per photo.
+  /// `CreatePhotoSequence` returns an Operation, with the PhotoSequence Id set
+  /// in the `Operation.name` field. This method returns the following error
+  /// codes: * google.rpc.Code.INVALID_ARGUMENT if the request is malformed. *
+  /// google.rpc.Code.NOT_FOUND if the upload reference does not exist.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [inputType] - Required. The input form of PhotoSequence.
+  /// Possible string values are:
+  /// - "INPUT_TYPE_UNSPECIFIED" : Not specified. Server will return
+  /// google.rpc.Code.INVALID_ARGUMENT.
+  /// - "VIDEO" : 360 Video.
+  /// - "XDM" : Extensible Device Metadata, http://www.xdm.org
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Operation].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Operation> create(
+    PhotoSequence request, {
+    core.String? inputType,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (inputType != null) 'inputType': [inputType],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    const url_ = 'v1/photoSequence';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes a PhotoSequence and its metadata.
+  ///
+  /// This method returns the following error codes: *
+  /// google.rpc.Code.PERMISSION_DENIED if the requesting user did not create
+  /// the requested photo sequence. * google.rpc.Code.NOT_FOUND if the photo
+  /// sequence ID does not exist. * google.rpc.Code.FAILED_PRECONDITION if the
+  /// photo sequence ID is not yet finished processing.
+  ///
+  /// Request parameters:
+  ///
+  /// [sequenceId] - Required. ID of the PhotoSequence.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Empty].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Empty> delete(
+    core.String sequenceId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/photoSequence/' + commons.escapeVariable('$sequenceId');
+
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Gets the metadata of the specified PhotoSequence via the Operation
+  /// interface.
+  ///
+  /// This method returns the following three types of responses: *
+  /// `Operation.done` = false, if the processing of PhotoSequence is not
+  /// finished yet. * `Operation.done` = true and `Operation.error` is
+  /// populated, if there was an error in processing. * `Operation.done` = true
+  /// and `Operation.response` is poulated, which contains a PhotoSequence
+  /// message. This method returns the following error codes: *
+  /// google.rpc.Code.PERMISSION_DENIED if the requesting user did not create
+  /// the requested PhotoSequence. * google.rpc.Code.NOT_FOUND if the requested
+  /// PhotoSequence does not exist.
+  ///
+  /// Request parameters:
+  ///
+  /// [sequenceId] - Required. ID of the photo sequence.
+  ///
+  /// [filter] - Optional. The filter expression. For example:
+  /// `published_status=PUBLISHED`. The filters supported are:
+  /// `published_status`. See https://google.aip.dev/160 for more information.
+  ///
+  /// [view] - Specifies if a download URL for the photo sequence should be
+  /// returned in `download_url` of individual photos in the PhotoSequence
+  /// response. \> Note: Currently not implemented.
+  /// Possible string values are:
+  /// - "BASIC" : Server responses do not include the download URL for the photo
+  /// bytes. The default value.
+  /// - "INCLUDE_DOWNLOAD_URL" : Server responses include the download URL for
+  /// the photo bytes.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Operation].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Operation> get(
+    core.String sequenceId, {
+    core.String? filter,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/photoSequence/' + commons.escapeVariable('$sequenceId');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Creates an upload session to start uploading photo sequence data.
+  ///
+  /// The upload URL of the returned UploadRef is used to upload the data for
+  /// the `photoSequence`. After the upload is complete, the UploadRef is used
+  /// with CreatePhotoSequence to create the PhotoSequence object entry.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [UploadRef].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<UploadRef> startUpload(
+    Empty request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    const url_ = 'v1/photoSequence:startUpload';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return UploadRef.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class PhotoSequencesResource {
+  final commons.ApiRequester _requester;
+
+  PhotoSequencesResource(commons.ApiRequester client) : _requester = client;
+
+  /// Lists all the PhotoSequences that belong to the user, in descending
+  /// CreatePhotoSequence timestamp order.
+  ///
+  /// Request parameters:
+  ///
+  /// [filter] - Optional. The filter expression. For example:
+  /// `imagery_type=SPHERICAL`. The filters supported are: `imagery_type`,
+  /// `processing_state`, `min_latitude`, `max_latitude`, `min_longitude`,
+  /// `max_longitude`, and `filename_query`. See https://google.aip.dev/160 for
+  /// more information. Filename queries should sent as a Phrase in order to
+  /// support multple words and special characters by adding escaped quotes. Ex:
+  /// filename_query="example of a phrase.mp4"
+  ///
+  /// [pageSize] - Optional. The maximum number of photo sequences to return.
+  /// `pageSize` must be non-negative. If `pageSize` is zero or is not provided,
+  /// the default page size of 100 is used. The number of photo sequences
+  /// returned in the response may be less than `pageSize` if the number of
+  /// matches is less than `pageSize`. This is currently unimplemented but is in
+  /// process.
+  ///
+  /// [pageToken] - Optional. The nextPageToken value returned from a previous
+  /// ListPhotoSequences request, if any.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListPhotoSequencesResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListPhotoSequencesResponse> list({
+    core.String? filter,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    const url_ = 'v1/photoSequences';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListPhotoSequencesResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class PhotosResource {
+  final commons.ApiRequester _requester;
+
+  PhotosResource(commons.ApiRequester client) : _requester = client;
+
+  /// Deletes a list of Photos and their metadata.
+  ///
+  /// Note that if BatchDeletePhotos fails, either critical fields are missing
+  /// or there is an authentication error. Even if BatchDeletePhotos succeeds,
+  /// individual photos in the batch may have failures. These failures are
+  /// specified in each PhotoResponse.status in
+  /// BatchDeletePhotosResponse.results. See DeletePhoto for specific failures
+  /// that can occur per photo.
   ///
   /// [request] - The metadata request object.
   ///
@@ -414,63 +623,52 @@ class PhotosResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<BatchDeletePhotosResponse> batchDelete(
-      BatchDeletePhotosRequest request,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    BatchDeletePhotosRequest request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/photos:batchDelete';
 
-    _url = 'v1/photos:batchDelete';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new BatchDeletePhotosResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return BatchDeletePhotosResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Gets the metadata of the specified
-  /// Photo batch.
+  /// Gets the metadata of the specified Photo batch.
   ///
-  /// Note that if
-  /// BatchGetPhotos
-  /// fails, either critical fields are missing or there was an authentication
-  /// error. Even if
-  /// BatchGetPhotos
-  /// succeeds, there may have been failures for single photos in the batch.
-  /// These failures will be specified in each
-  /// PhotoResponse.status
-  /// in
-  /// BatchGetPhotosResponse.results.
-  /// See
-  /// GetPhoto
-  /// for specific failures that can occur per photo.
+  /// Note that if BatchGetPhotos fails, either critical fields are missing or
+  /// there is an authentication error. Even if BatchGetPhotos succeeds,
+  /// individual photos in the batch may have failures. These failures are
+  /// specified in each PhotoResponse.status in BatchGetPhotosResponse.results.
+  /// See GetPhoto for specific failures that can occur per photo.
   ///
   /// Request parameters:
   ///
-  /// [photoIds] - Required. IDs of the Photos. For HTTP
-  /// GET requests, the URL query parameter should be
-  /// `photoIds=<id1>&photoIds=<id2>&...`.
+  /// [languageCode] - Optional. The BCP-47 language code, such as "en-US" or
+  /// "sr-Latn". For more information, see
+  /// http://www.unicode.org/reports/tr35/#Unicode_locale_identifier. If
+  /// language_code is unspecified, the user's language preference for Google
+  /// services is used.
   ///
-  /// [view] - Specifies if a download URL for the photo bytes should be
-  /// returned in the
-  /// Photo response.
+  /// [photoIds] - Required. IDs of the Photos. For HTTP GET requests, the URL
+  /// query parameter should be `photoIds=&photoIds=&...`.
+  ///
+  /// [view] - Required. Specifies if a download URL for the photo bytes should
+  /// be returned in the Photo response.
   /// Possible string values are:
-  /// - "BASIC" : A BASIC.
-  /// - "INCLUDE_DOWNLOAD_URL" : A INCLUDE_DOWNLOAD_URL.
+  /// - "BASIC" : Server responses do not include the download URL for the photo
+  /// bytes. The default value.
+  /// - "INCLUDE_DOWNLOAD_URL" : Server responses include the download URL for
+  /// the photo bytes.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -482,66 +680,44 @@ class PhotosResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<BatchGetPhotosResponse> batchGet(
-      {core.List<core.String> photoIds,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<BatchGetPhotosResponse> batchGet({
+    core.String? languageCode,
+    core.List<core.String>? photoIds,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (languageCode != null) 'languageCode': [languageCode],
+      if (photoIds != null) 'photoIds': photoIds,
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (photoIds != null) {
-      _queryParams["photoIds"] = photoIds;
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/photos:batchGet';
 
-    _url = 'v1/photos:batchGet';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new BatchGetPhotosResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return BatchGetPhotosResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the metadata of Photos, such
-  /// as pose, place association, connections, etc. Changing the pixels of
-  /// photos
-  /// is not supported.
+  /// Updates the metadata of Photos, such as pose, place association,
+  /// connections, etc.
   ///
-  /// Note that if
-  /// BatchUpdatePhotos
-  /// fails, either critical fields are missing or there was an authentication
-  /// error. Even if
-  /// BatchUpdatePhotos
-  /// succeeds, there may have been failures for single photos in the batch.
-  /// These failures will be specified in each
-  /// PhotoResponse.status
-  /// in
-  /// BatchUpdatePhotosResponse.results.
-  /// See
-  /// UpdatePhoto
-  /// for specific failures that can occur per photo.
-  ///
-  /// Only the fields specified in
-  /// updateMask
-  /// field are used. If `updateMask` is not present, the update applies to all
-  /// fields.
-  ///
-  /// <aside class="note"><b>Note:</b> To update
-  /// Pose.altitude,
-  /// Pose.latLngPair has to be
-  /// filled as well. Otherwise, the request will fail.</aside>
+  /// Changing the pixels of photos is not supported. Note that if
+  /// BatchUpdatePhotos fails, either critical fields are missing or there is an
+  /// authentication error. Even if BatchUpdatePhotos succeeds, individual
+  /// photos in the batch may have failures. These failures are specified in
+  /// each PhotoResponse.status in BatchUpdatePhotosResponse.results. See
+  /// UpdatePhoto for specific failures that can occur per photo. Only the
+  /// fields specified in updateMask field are used. If `updateMask` is not
+  /// present, the update applies to all fields. The number of
+  /// UpdatePhotoRequest messages in a BatchUpdatePhotosRequest must not exceed
+  /// 20. \> Note: To update Pose.altitude, Pose.latLngPair has to be filled as
+  /// well. Otherwise, the request will fail.
   ///
   /// [request] - The metadata request object.
   ///
@@ -558,65 +734,60 @@ class PhotosResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<BatchUpdatePhotosResponse> batchUpdate(
-      BatchUpdatePhotosRequest request,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    BatchUpdatePhotosRequest request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/photos:batchUpdate';
 
-    _url = 'v1/photos:batchUpdate';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new BatchUpdatePhotosResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return BatchUpdatePhotosResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists all the Photos that belong to
-  /// the user.
+  /// Lists all the Photos that belong to the user.
   ///
-  /// <aside class="note"><b>Note:</b> Recently created photos that are still
-  /// being indexed are not returned in the response.</aside>
+  /// \> Note: Recently created photos that are still being indexed are not
+  /// returned in the response.
   ///
   /// Request parameters:
   ///
-  /// [filter] - The filter expression. For example:
-  /// `placeId=ChIJj61dQgK6j4AR4GeTYWZsKWw`.
+  /// [filter] - Optional. The filter expression. For example:
+  /// `placeId=ChIJj61dQgK6j4AR4GeTYWZsKWw`. The filters supported are:
+  /// `placeId`, `min_latitude`, `max_latitude`, `min_longitude`, and
+  /// `max_longitude`. See https://google.aip.dev/160 for more information.
   ///
-  /// The only filter supported at the moment is `placeId`.
+  /// [languageCode] - Optional. The BCP-47 language code, such as "en-US" or
+  /// "sr-Latn". For more information, see
+  /// http://www.unicode.org/reports/tr35/#Unicode_locale_identifier. If
+  /// language_code is unspecified, the user's language preference for Google
+  /// services is used.
   ///
-  /// [pageToken] - The
-  /// nextPageToken
-  /// value returned from a previous
-  /// ListPhotos
-  /// request, if any.
+  /// [pageSize] - Optional. The maximum number of photos to return. `pageSize`
+  /// must be non-negative. If `pageSize` is zero or is not provided, the
+  /// default page size of 100 is used. The number of photos returned in the
+  /// response may be less than `pageSize` if the number of photos that belong
+  /// to the user is less than `pageSize`.
   ///
-  /// [pageSize] - The maximum number of photos to return.
-  /// `pageSize` must be non-negative. If `pageSize` is zero or is not provided,
-  /// the default page size of 100 will be used.
-  /// The number of photos returned in the response may be less than `pageSize`
-  /// if the number of photos that belong to the user is less than `pageSize`.
+  /// [pageToken] - Optional. The nextPageToken value returned from a previous
+  /// ListPhotos request, if any.
   ///
-  /// [view] - Specifies if a download URL for the photos bytes should be
-  /// returned in the
-  /// Photos response.
+  /// [view] - Required. Specifies if a download URL for the photos bytes should
+  /// be returned in the Photos response.
   /// Possible string values are:
-  /// - "BASIC" : A BASIC.
-  /// - "INCLUDE_DOWNLOAD_URL" : A INCLUDE_DOWNLOAD_URL.
+  /// - "BASIC" : Server responses do not include the download URL for the photo
+  /// bytes. The default value.
+  /// - "INCLUDE_DOWNLOAD_URL" : Server responses include the download URL for
+  /// the photo bytes.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -628,897 +799,1391 @@ class PhotosResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListPhotosResponse> list(
-      {core.String filter,
-      core.String pageToken,
-      core.int pageSize,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListPhotosResponse> list({
+    core.String? filter,
+    core.String? languageCode,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (languageCode != null) 'languageCode': [languageCode],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/photos';
 
-    _url = 'v1/photos';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListPhotosResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListPhotosResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
 /// Request to delete multiple Photos.
 class BatchDeletePhotosRequest {
-  /// Required. IDs of the Photos. For HTTP
-  /// GET requests, the URL query parameter should be
-  /// `photoIds=<id1>&photoIds=<id2>&...`.
-  core.List<core.String> photoIds;
+  /// IDs of the Photos.
+  ///
+  /// HTTP GET requests require the following syntax for the URL query
+  /// parameter: `photoIds=&photoIds=&...`.
+  ///
+  /// Required.
+  core.List<core.String>? photoIds;
 
-  BatchDeletePhotosRequest();
+  BatchDeletePhotosRequest({
+    this.photoIds,
+  });
 
-  BatchDeletePhotosRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("photoIds")) {
-      photoIds = (_json["photoIds"] as core.List).cast<core.String>();
-    }
-  }
+  BatchDeletePhotosRequest.fromJson(core.Map json_)
+      : this(
+          photoIds: json_.containsKey('photoIds')
+              ? (json_['photoIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (photoIds != null) {
-      _json["photoIds"] = photoIds;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (photoIds != null) 'photoIds': photoIds!,
+      };
 }
 
-/// Response to batch delete of one or more
-/// Photos.
+/// Response to batch delete of one or more Photos.
 class BatchDeletePhotosResponse {
-  /// The status for the operation to delete a single
-  /// Photo in the batch request.
-  core.List<Status> status;
+  /// The status for the operation to delete a single Photo in the batch
+  /// request.
+  core.List<Status>? status;
 
-  BatchDeletePhotosResponse();
+  BatchDeletePhotosResponse({
+    this.status,
+  });
 
-  BatchDeletePhotosResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("status")) {
-      status = (_json["status"] as core.List)
-          .map<Status>((value) => new Status.fromJson(value))
-          .toList();
-    }
-  }
+  BatchDeletePhotosResponse.fromJson(core.Map json_)
+      : this(
+          status: json_.containsKey('status')
+              ? (json_['status'] as core.List)
+                  .map((value) => Status.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (status != null) {
-      _json["status"] = status.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (status != null) 'status': status!,
+      };
 }
 
 /// Response to batch get of Photos.
 class BatchGetPhotosResponse {
-  /// List of results for each individual
-  /// Photo requested, in the same order as
-  /// the requests in
-  /// BatchGetPhotos.
-  core.List<PhotoResponse> results;
+  /// List of results for each individual Photo requested, in the same order as
+  /// the requests in BatchGetPhotos.
+  core.List<PhotoResponse>? results;
 
-  BatchGetPhotosResponse();
+  BatchGetPhotosResponse({
+    this.results,
+  });
 
-  BatchGetPhotosResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("results")) {
-      results = (_json["results"] as core.List)
-          .map<PhotoResponse>((value) => new PhotoResponse.fromJson(value))
-          .toList();
-    }
-  }
+  BatchGetPhotosResponse.fromJson(core.Map json_)
+      : this(
+          results: json_.containsKey('results')
+              ? (json_['results'] as core.List)
+                  .map((value) => PhotoResponse.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (results != null) {
-      _json["results"] = results.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (results != null) 'results': results!,
+      };
 }
 
 /// Request to update the metadata of photos.
+///
 /// Updating the pixels of photos is not supported.
 class BatchUpdatePhotosRequest {
-  /// Required. List of
-  /// UpdatePhotoRequests.
-  core.List<UpdatePhotoRequest> updatePhotoRequests;
+  /// List of UpdatePhotoRequests.
+  ///
+  /// Required.
+  core.List<UpdatePhotoRequest>? updatePhotoRequests;
 
-  BatchUpdatePhotosRequest();
+  BatchUpdatePhotosRequest({
+    this.updatePhotoRequests,
+  });
 
-  BatchUpdatePhotosRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("updatePhotoRequests")) {
-      updatePhotoRequests = (_json["updatePhotoRequests"] as core.List)
-          .map<UpdatePhotoRequest>(
-              (value) => new UpdatePhotoRequest.fromJson(value))
-          .toList();
-    }
-  }
+  BatchUpdatePhotosRequest.fromJson(core.Map json_)
+      : this(
+          updatePhotoRequests: json_.containsKey('updatePhotoRequests')
+              ? (json_['updatePhotoRequests'] as core.List)
+                  .map((value) => UpdatePhotoRequest.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (updatePhotoRequests != null) {
-      _json["updatePhotoRequests"] =
-          updatePhotoRequests.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (updatePhotoRequests != null)
+          'updatePhotoRequests': updatePhotoRequests!,
+      };
 }
 
-/// Response to batch update of metadata of one or more
-/// Photos.
+/// Response to batch update of metadata of one or more Photos.
 class BatchUpdatePhotosResponse {
-  /// List of results for each individual
-  /// Photo updated, in the same order as
+  /// List of results for each individual Photo updated, in the same order as
   /// the request.
-  core.List<PhotoResponse> results;
+  core.List<PhotoResponse>? results;
 
-  BatchUpdatePhotosResponse();
+  BatchUpdatePhotosResponse({
+    this.results,
+  });
 
-  BatchUpdatePhotosResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("results")) {
-      results = (_json["results"] as core.List)
-          .map<PhotoResponse>((value) => new PhotoResponse.fromJson(value))
-          .toList();
-    }
-  }
+  BatchUpdatePhotosResponse.fromJson(core.Map json_)
+      : this(
+          results: json_.containsKey('results')
+              ? (json_['results'] as core.List)
+                  .map((value) => PhotoResponse.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (results != null) {
-      _json["results"] = results.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (results != null) 'results': results!,
+      };
 }
 
 /// A connection is the link from a source photo to a destination photo.
 class Connection {
-  /// Required. The destination of the connection from the containing photo to
-  /// another photo.
-  PhotoId target;
+  /// The destination of the connection from the containing photo to another
+  /// photo.
+  ///
+  /// Required.
+  PhotoId? target;
 
-  Connection();
+  Connection({
+    this.target,
+  });
 
-  Connection.fromJson(core.Map _json) {
-    if (_json.containsKey("target")) {
-      target = new PhotoId.fromJson(_json["target"]);
-    }
-  }
+  Connection.fromJson(core.Map json_)
+      : this(
+          target: json_.containsKey('target')
+              ? PhotoId.fromJson(
+                  json_['target'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (target != null) {
-      _json["target"] = (target).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (target != null) 'target': target!,
+      };
 }
 
 /// A generic empty message that you can re-use to avoid defining duplicated
-/// empty messages in your APIs. A typical example is to use it as the request
-/// or the response type of an API method. For instance:
+/// empty messages in your APIs.
 ///
-///     service Foo {
-///       rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);
-///     }
+/// A typical example is to use it as the request or the response type of an API
+/// method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns
+/// (google.protobuf.Empty); }
+typedef Empty = $Empty;
+
+/// Details related to ProcessingFailureReason#GPS_DATA_GAP.
 ///
-/// The JSON representation for `Empty` is empty JSON object `{}`.
-class Empty {
-  Empty();
+/// If there are multiple GPS data gaps, only the one with the largest duration
+/// is reported here.
+class GpsDataGapFailureDetails {
+  /// The duration of the gap in GPS data that was found.
+  core.String? gapDuration;
 
-  Empty.fromJson(core.Map _json) {}
+  /// Relative time (from the start of the video stream) when the gap started.
+  core.String? gapStartTime;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
+  GpsDataGapFailureDetails({
+    this.gapDuration,
+    this.gapStartTime,
+  });
+
+  GpsDataGapFailureDetails.fromJson(core.Map json_)
+      : this(
+          gapDuration: json_.containsKey('gapDuration')
+              ? json_['gapDuration'] as core.String
+              : null,
+          gapStartTime: json_.containsKey('gapStartTime')
+              ? json_['gapStartTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gapDuration != null) 'gapDuration': gapDuration!,
+        if (gapStartTime != null) 'gapStartTime': gapStartTime!,
+      };
 }
 
-/// An object representing a latitude/longitude pair. This is expressed as a
-/// pair
-/// of doubles representing degrees latitude and degrees longitude. Unless
-/// specified otherwise, this must conform to the
-/// <a href="http://www.unoosa.org/pdf/icg/2012/template/WGS_84.pdf">WGS84
-/// standard</a>. Values must be within normalized ranges.
-class LatLng {
-  /// The latitude in degrees. It must be in the range [-90.0, +90.0].
-  core.double latitude;
+/// IMU data from the device sensors.
+class Imu {
+  /// The accelerometer measurements in meters/sec^2 with increasing timestamps
+  /// from devices.
+  core.List<Measurement3d>? accelMpsps;
 
-  /// The longitude in degrees. It must be in the range [-180.0, +180.0].
-  core.double longitude;
+  /// The gyroscope measurements in radians/sec with increasing timestamps from
+  /// devices.
+  core.List<Measurement3d>? gyroRps;
 
-  LatLng();
+  /// The magnetometer measurements of the magnetic field in microtesla (uT)
+  /// with increasing timestamps from devices.
+  core.List<Measurement3d>? magUt;
 
-  LatLng.fromJson(core.Map _json) {
-    if (_json.containsKey("latitude")) {
-      latitude = _json["latitude"].toDouble();
-    }
-    if (_json.containsKey("longitude")) {
-      longitude = _json["longitude"].toDouble();
-    }
-  }
+  Imu({
+    this.accelMpsps,
+    this.gyroRps,
+    this.magUt,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (latitude != null) {
-      _json["latitude"] = latitude;
-    }
-    if (longitude != null) {
-      _json["longitude"] = longitude;
-    }
-    return _json;
-  }
+  Imu.fromJson(core.Map json_)
+      : this(
+          accelMpsps: json_.containsKey('accelMpsps')
+              ? (json_['accelMpsps'] as core.List)
+                  .map((value) => Measurement3d.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          gyroRps: json_.containsKey('gyroRps')
+              ? (json_['gyroRps'] as core.List)
+                  .map((value) => Measurement3d.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          magUt: json_.containsKey('magUt')
+              ? (json_['magUt'] as core.List)
+                  .map((value) => Measurement3d.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accelMpsps != null) 'accelMpsps': accelMpsps!,
+        if (gyroRps != null) 'gyroRps': gyroRps!,
+        if (magUt != null) 'magUt': magUt!,
+      };
+}
+
+/// Details related to ProcessingFailureReason#IMU_DATA_GAP.
+///
+/// If there are multiple IMU data gaps, only the one with the largest duration
+/// is reported here.
+class ImuDataGapFailureDetails {
+  /// The duration of the gap in IMU data that was found.
+  core.String? gapDuration;
+
+  /// Relative time (from the start of the video stream) when the gap started.
+  core.String? gapStartTime;
+
+  ImuDataGapFailureDetails({
+    this.gapDuration,
+    this.gapStartTime,
+  });
+
+  ImuDataGapFailureDetails.fromJson(core.Map json_)
+      : this(
+          gapDuration: json_.containsKey('gapDuration')
+              ? json_['gapDuration'] as core.String
+              : null,
+          gapStartTime: json_.containsKey('gapStartTime')
+              ? json_['gapStartTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gapDuration != null) 'gapDuration': gapDuration!,
+        if (gapStartTime != null) 'gapStartTime': gapStartTime!,
+      };
+}
+
+/// Details related to ProcessingFailureReason#INSUFFICIENT_GPS.
+class InsufficientGpsFailureDetails {
+  /// The number of GPS points that were found in the video.
+  core.int? gpsPointsFound;
+
+  InsufficientGpsFailureDetails({
+    this.gpsPointsFound,
+  });
+
+  InsufficientGpsFailureDetails.fromJson(core.Map json_)
+      : this(
+          gpsPointsFound: json_.containsKey('gpsPointsFound')
+              ? json_['gpsPointsFound'] as core.int
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gpsPointsFound != null) 'gpsPointsFound': gpsPointsFound!,
+      };
+}
+
+/// An object that represents a latitude/longitude pair.
+///
+/// This is expressed as a pair of doubles to represent degrees latitude and
+/// degrees longitude. Unless specified otherwise, this object must conform to
+/// the WGS84 standard. Values must be within normalized ranges.
+typedef LatLng = $LatLng;
+
+/// A rectangle in geographical coordinates.
+class LatLngBounds {
+  /// The northeast corner of these bounds.
+  LatLng? northeast;
+
+  /// The southwest corner of these bounds.
+  LatLng? southwest;
+
+  LatLngBounds({
+    this.northeast,
+    this.southwest,
+  });
+
+  LatLngBounds.fromJson(core.Map json_)
+      : this(
+          northeast: json_.containsKey('northeast')
+              ? LatLng.fromJson(
+                  json_['northeast'] as core.Map<core.String, core.dynamic>)
+              : null,
+          southwest: json_.containsKey('southwest')
+              ? LatLng.fromJson(
+                  json_['southwest'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (northeast != null) 'northeast': northeast!,
+        if (southwest != null) 'southwest': southwest!,
+      };
 }
 
 /// Level information containing level number and its corresponding name.
 class Level {
-  /// Required. A name assigned to this Level, restricted to 3 characters.
+  /// A name assigned to this Level, restricted to 3 characters.
+  ///
   /// Consider how the elevator buttons would be labeled for this level if there
   /// was an elevator.
-  core.String name;
+  ///
+  /// Required.
+  core.String? name;
 
-  /// Floor number, used for ordering. 0 indicates the ground level, 1 indicates
-  /// the first level above ground level, -1 indicates the first level under
-  /// ground level. Non-integer values are OK.
-  core.double number;
+  /// Floor number, used for ordering.
+  ///
+  /// 0 indicates the ground level, 1 indicates the first level above ground
+  /// level, -1 indicates the first level under ground level. Non-integer values
+  /// are OK.
+  ///
+  /// Optional.
+  core.double? number;
 
-  Level();
+  Level({
+    this.name,
+    this.number,
+  });
 
-  Level.fromJson(core.Map _json) {
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("number")) {
-      number = _json["number"].toDouble();
-    }
-  }
+  Level.fromJson(core.Map json_)
+      : this(
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          number: json_.containsKey('number')
+              ? (json_['number'] as core.num).toDouble()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (number != null) {
-      _json["number"] = number;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (name != null) 'name': name!,
+        if (number != null) 'number': number!,
+      };
+}
+
+/// Response to list all photo sequences that belong to a user.
+class ListPhotoSequencesResponse {
+  /// Token to retrieve the next page of results, or empty if there are no more
+  /// results in the list.
+  core.String? nextPageToken;
+
+  /// List of photo sequences via Operation interface.
+  ///
+  /// The maximum number of items returned is based on the pageSize field in the
+  /// request. Each item in the list can have three possible states, *
+  /// `Operation.done` = false, if the processing of PhotoSequence is not
+  /// finished yet. * `Operation.done` = true and `Operation.error` is
+  /// populated, if there was an error in processing. * `Operation.done` = true
+  /// and `Operation.response` contains a PhotoSequence message, In each
+  /// sequence, only Id is populated.
+  core.List<Operation>? photoSequences;
+
+  ListPhotoSequencesResponse({
+    this.nextPageToken,
+    this.photoSequences,
+  });
+
+  ListPhotoSequencesResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          photoSequences: json_.containsKey('photoSequences')
+              ? (json_['photoSequences'] as core.List)
+                  .map((value) => Operation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (photoSequences != null) 'photoSequences': photoSequences!,
+      };
 }
 
 /// Response to list all photos that belong to a user.
 class ListPhotosResponse {
   /// Token to retrieve the next page of results, or empty if there are no more
   /// results in the list.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  /// List of photos. The maximum number of items returned is based on the
-  /// pageSize field
-  /// in the request.
-  core.List<Photo> photos;
+  /// List of photos.
+  ///
+  /// The pageSize field in the request determines the number of items returned.
+  core.List<Photo>? photos;
 
-  ListPhotosResponse();
+  ListPhotosResponse({
+    this.nextPageToken,
+    this.photos,
+  });
 
-  ListPhotosResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("photos")) {
-      photos = (_json["photos"] as core.List)
-          .map<Photo>((value) => new Photo.fromJson(value))
-          .toList();
-    }
-  }
+  ListPhotosResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          photos: json_.containsKey('photos')
+              ? (json_['photos'] as core.List)
+                  .map((value) => Photo.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (photos != null) {
-      _json["photos"] = photos.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (photos != null) 'photos': photos!,
+      };
+}
+
+/// A Generic 3d measurement sample.
+class Measurement3d {
+  /// The timestamp of the IMU measurement.
+  core.String? captureTime;
+
+  /// The sensor measurement in the x axis.
+  core.double? x;
+
+  /// The sensor measurement in the y axis.
+  core.double? y;
+
+  /// The sensor measurement in the z axis.
+  core.double? z;
+
+  Measurement3d({
+    this.captureTime,
+    this.x,
+    this.y,
+    this.z,
+  });
+
+  Measurement3d.fromJson(core.Map json_)
+      : this(
+          captureTime: json_.containsKey('captureTime')
+              ? json_['captureTime'] as core.String
+              : null,
+          x: json_.containsKey('x')
+              ? (json_['x'] as core.num).toDouble()
+              : null,
+          y: json_.containsKey('y')
+              ? (json_['y'] as core.num).toDouble()
+              : null,
+          z: json_.containsKey('z')
+              ? (json_['z'] as core.num).toDouble()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (captureTime != null) 'captureTime': captureTime!,
+        if (x != null) 'x': x!,
+        if (y != null) 'y': y!,
+        if (z != null) 'z': z!,
+      };
+}
+
+/// Details related to ProcessingFailureReason#NOT_OUTDOORS.
+///
+/// If there are multiple indoor frames found, the first frame is recorded here.
+class NotOutdoorsFailureDetails {
+  /// Relative time (from the start of the video stream) when an indoor frame
+  /// was found.
+  core.String? startTime;
+
+  NotOutdoorsFailureDetails({
+    this.startTime,
+  });
+
+  NotOutdoorsFailureDetails.fromJson(core.Map json_)
+      : this(
+          startTime: json_.containsKey('startTime')
+              ? json_['startTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (startTime != null) 'startTime': startTime!,
+      };
 }
 
 /// This resource represents a long-running operation that is the result of a
 /// network API call.
 class Operation {
   /// If the value is `false`, it means the operation is still in progress.
+  ///
   /// If `true`, the operation is completed, and either `error` or `response` is
   /// available.
-  core.bool done;
+  core.bool? done;
 
   /// The error result of the operation in case of failure or cancellation.
-  Status error;
+  Status? error;
 
-  /// Service-specific metadata associated with the operation.  It typically
-  /// contains progress information and common metadata such as create time.
-  /// Some services might not provide such metadata.  Any method that returns a
-  /// long-running operation should document the metadata type, if any.
+  /// Service-specific metadata associated with the operation.
+  ///
+  /// It typically contains progress information and common metadata such as
+  /// create time. Some services might not provide such metadata. Any method
+  /// that returns a long-running operation should document the metadata type,
+  /// if any.
   ///
   /// The values for Object must be JSON objects. It can consist of `num`,
   /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.Map<core.String, core.Object> metadata;
+  core.Map<core.String, core.Object?>? metadata;
 
   /// The server-assigned name, which is only unique within the same service
-  /// that
-  /// originally returns it. If you use the default HTTP mapping, the
-  /// `name` should have the format of `operations/some/unique/name`.
-  core.String name;
+  /// that originally returns it.
+  ///
+  /// If you use the default HTTP mapping, the `name` should be a resource name
+  /// ending with `operations/{unique_id}`.
+  core.String? name;
 
-  /// The normal response of the operation in case of success.  If the original
-  /// method returns no data on success, such as `Delete`, the response is
-  /// `google.protobuf.Empty`.  If the original method is standard
-  /// `Get`/`Create`/`Update`, the response should be the resource.  For other
-  /// methods, the response should have the type `XxxResponse`, where `Xxx`
-  /// is the original method name.  For example, if the original method name
-  /// is `TakeSnapshot()`, the inferred response type is
-  /// `TakeSnapshotResponse`.
+  /// The normal response of the operation in case of success.
+  ///
+  /// If the original method returns no data on success, such as `Delete`, the
+  /// response is `google.protobuf.Empty`. If the original method is standard
+  /// `Get`/`Create`/`Update`, the response should be the resource. For other
+  /// methods, the response should have the type `XxxResponse`, where `Xxx` is
+  /// the original method name. For example, if the original method name is
+  /// `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`.
   ///
   /// The values for Object must be JSON objects. It can consist of `num`,
   /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.Map<core.String, core.Object> response;
+  core.Map<core.String, core.Object?>? response;
 
-  Operation();
+  Operation({
+    this.done,
+    this.error,
+    this.metadata,
+    this.name,
+    this.response,
+  });
 
-  Operation.fromJson(core.Map _json) {
-    if (_json.containsKey("done")) {
-      done = _json["done"];
-    }
-    if (_json.containsKey("error")) {
-      error = new Status.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("metadata")) {
-      metadata =
-          (_json["metadata"] as core.Map).cast<core.String, core.Object>();
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("response")) {
-      response =
-          (_json["response"] as core.Map).cast<core.String, core.Object>();
-    }
-  }
+  Operation.fromJson(core.Map json_)
+      : this(
+          done: json_.containsKey('done') ? json_['done'] as core.bool : null,
+          error: json_.containsKey('error')
+              ? Status.fromJson(
+                  json_['error'] as core.Map<core.String, core.dynamic>)
+              : null,
+          metadata: json_.containsKey('metadata')
+              ? json_['metadata'] as core.Map<core.String, core.dynamic>
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          response: json_.containsKey('response')
+              ? json_['response'] as core.Map<core.String, core.dynamic>
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (done != null) {
-      _json["done"] = done;
-    }
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (metadata != null) {
-      _json["metadata"] = metadata;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (response != null) {
-      _json["response"] = response;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (done != null) 'done': done!,
+        if (error != null) 'error': error!,
+        if (metadata != null) 'metadata': metadata!,
+        if (name != null) 'name': name!,
+        if (response != null) 'response': response!,
+      };
 }
 
 /// Photo is used to store 360 photos along with photo metadata.
 class Photo {
   /// Absolute time when the photo was captured.
+  ///
   /// When the photo has no exif timestamp, this is used to set a timestamp in
   /// the photo metadata.
-  core.String captureTime;
+  ///
+  /// Optional.
+  core.String? captureTime;
 
-  /// Connections to other photos. A connection represents the link from this
-  /// photo to another photo.
-  core.List<Connection> connections;
+  /// Connections to other photos.
+  ///
+  /// A connection represents the link from this photo to another photo.
+  ///
+  /// Optional.
+  core.List<Connection>? connections;
 
-  /// Output only. The download URL for the photo bytes. This field is set only
-  /// when
-  /// GetPhotoRequest.view
-  /// is set to
+  /// The download URL for the photo bytes.
+  ///
+  /// This field is set only when GetPhotoRequest.view is set to
   /// PhotoView.INCLUDE_DOWNLOAD_URL.
-  core.String downloadUrl;
+  ///
+  /// Output only.
+  core.String? downloadUrl;
 
-  /// Required when updating a photo. Output only when creating a photo.
-  /// Identifier for the photo, which is unique among all photos in
-  /// Google.
-  PhotoId photoId;
+  /// Status in Google Maps, whether this photo was published or rejected.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "UNSPECIFIED_MAPS_PUBLISH_STATUS" : The status of the photo is unknown.
+  /// - "PUBLISHED" : The photo is published to the public through Google Maps.
+  /// - "REJECTED_UNKNOWN" : The photo has been rejected for an unknown reason.
+  core.String? mapsPublishStatus;
+
+  /// Required when updating a photo.
+  ///
+  /// Output only when creating a photo. Identifier for the photo, which is
+  /// unique among all photos in Google.
+  ///
+  /// Required. Output only.
+  PhotoId? photoId;
 
   /// Places where this photo belongs.
-  core.List<Place> places;
+  ///
+  /// Optional.
+  core.List<Place>? places;
 
   /// Pose of the photo.
-  Pose pose;
+  ///
+  /// Optional.
+  Pose? pose;
 
-  /// Output only. The share link for the photo.
-  core.String shareLink;
+  /// The share link for the photo.
+  ///
+  /// Output only.
+  core.String? shareLink;
 
-  /// Output only. The thumbnail URL for showing a preview of the given photo.
-  core.String thumbnailUrl;
+  /// The thumbnail URL for showing a preview of the given photo.
+  ///
+  /// Output only.
+  core.String? thumbnailUrl;
 
+  /// Status of rights transfer on this photo.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "TRANSFER_STATUS_UNKNOWN" : The status of this transfer is unspecified.
+  /// - "NEVER_TRANSFERRED" : This photo has never been in a transfer.
+  /// - "PENDING" : This photo transfer has been initiated, but the receiver has
+  /// not yet responded.
+  /// - "COMPLETED" : The photo transfer has been completed, and this photo has
+  /// been transferred to the recipient.
+  /// - "REJECTED" : The recipient rejected this photo transfer.
+  /// - "EXPIRED" : The photo transfer expired before the recipient took any
+  /// action.
+  /// - "CANCELLED" : The sender cancelled this photo transfer.
+  /// - "RECEIVED_VIA_TRANSFER" : The recipient owns this photo due to a rights
+  /// transfer.
+  core.String? transferStatus;
+
+  /// Input only.
+  ///
   /// Required when creating a photo. Input only. The resource URL where the
   /// photo bytes are uploaded to.
-  UploadRef uploadReference;
+  UploadRef? uploadReference;
 
-  /// Output only. View count of the photo.
-  core.String viewCount;
+  /// Time when the image was uploaded.
+  ///
+  /// Output only.
+  core.String? uploadTime;
 
-  Photo();
+  /// View count of the photo.
+  ///
+  /// Output only.
+  core.String? viewCount;
 
-  Photo.fromJson(core.Map _json) {
-    if (_json.containsKey("captureTime")) {
-      captureTime = _json["captureTime"];
-    }
-    if (_json.containsKey("connections")) {
-      connections = (_json["connections"] as core.List)
-          .map<Connection>((value) => new Connection.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("downloadUrl")) {
-      downloadUrl = _json["downloadUrl"];
-    }
-    if (_json.containsKey("photoId")) {
-      photoId = new PhotoId.fromJson(_json["photoId"]);
-    }
-    if (_json.containsKey("places")) {
-      places = (_json["places"] as core.List)
-          .map<Place>((value) => new Place.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("pose")) {
-      pose = new Pose.fromJson(_json["pose"]);
-    }
-    if (_json.containsKey("shareLink")) {
-      shareLink = _json["shareLink"];
-    }
-    if (_json.containsKey("thumbnailUrl")) {
-      thumbnailUrl = _json["thumbnailUrl"];
-    }
-    if (_json.containsKey("uploadReference")) {
-      uploadReference = new UploadRef.fromJson(_json["uploadReference"]);
-    }
-    if (_json.containsKey("viewCount")) {
-      viewCount = _json["viewCount"];
-    }
-  }
+  Photo({
+    this.captureTime,
+    this.connections,
+    this.downloadUrl,
+    this.mapsPublishStatus,
+    this.photoId,
+    this.places,
+    this.pose,
+    this.shareLink,
+    this.thumbnailUrl,
+    this.transferStatus,
+    this.uploadReference,
+    this.uploadTime,
+    this.viewCount,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (captureTime != null) {
-      _json["captureTime"] = captureTime;
-    }
-    if (connections != null) {
-      _json["connections"] =
-          connections.map((value) => (value).toJson()).toList();
-    }
-    if (downloadUrl != null) {
-      _json["downloadUrl"] = downloadUrl;
-    }
-    if (photoId != null) {
-      _json["photoId"] = (photoId).toJson();
-    }
-    if (places != null) {
-      _json["places"] = places.map((value) => (value).toJson()).toList();
-    }
-    if (pose != null) {
-      _json["pose"] = (pose).toJson();
-    }
-    if (shareLink != null) {
-      _json["shareLink"] = shareLink;
-    }
-    if (thumbnailUrl != null) {
-      _json["thumbnailUrl"] = thumbnailUrl;
-    }
-    if (uploadReference != null) {
-      _json["uploadReference"] = (uploadReference).toJson();
-    }
-    if (viewCount != null) {
-      _json["viewCount"] = viewCount;
-    }
-    return _json;
-  }
+  Photo.fromJson(core.Map json_)
+      : this(
+          captureTime: json_.containsKey('captureTime')
+              ? json_['captureTime'] as core.String
+              : null,
+          connections: json_.containsKey('connections')
+              ? (json_['connections'] as core.List)
+                  .map((value) => Connection.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          downloadUrl: json_.containsKey('downloadUrl')
+              ? json_['downloadUrl'] as core.String
+              : null,
+          mapsPublishStatus: json_.containsKey('mapsPublishStatus')
+              ? json_['mapsPublishStatus'] as core.String
+              : null,
+          photoId: json_.containsKey('photoId')
+              ? PhotoId.fromJson(
+                  json_['photoId'] as core.Map<core.String, core.dynamic>)
+              : null,
+          places: json_.containsKey('places')
+              ? (json_['places'] as core.List)
+                  .map((value) => Place.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          pose: json_.containsKey('pose')
+              ? Pose.fromJson(
+                  json_['pose'] as core.Map<core.String, core.dynamic>)
+              : null,
+          shareLink: json_.containsKey('shareLink')
+              ? json_['shareLink'] as core.String
+              : null,
+          thumbnailUrl: json_.containsKey('thumbnailUrl')
+              ? json_['thumbnailUrl'] as core.String
+              : null,
+          transferStatus: json_.containsKey('transferStatus')
+              ? json_['transferStatus'] as core.String
+              : null,
+          uploadReference: json_.containsKey('uploadReference')
+              ? UploadRef.fromJson(json_['uploadReference']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          uploadTime: json_.containsKey('uploadTime')
+              ? json_['uploadTime'] as core.String
+              : null,
+          viewCount: json_.containsKey('viewCount')
+              ? json_['viewCount'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (captureTime != null) 'captureTime': captureTime!,
+        if (connections != null) 'connections': connections!,
+        if (downloadUrl != null) 'downloadUrl': downloadUrl!,
+        if (mapsPublishStatus != null) 'mapsPublishStatus': mapsPublishStatus!,
+        if (photoId != null) 'photoId': photoId!,
+        if (places != null) 'places': places!,
+        if (pose != null) 'pose': pose!,
+        if (shareLink != null) 'shareLink': shareLink!,
+        if (thumbnailUrl != null) 'thumbnailUrl': thumbnailUrl!,
+        if (transferStatus != null) 'transferStatus': transferStatus!,
+        if (uploadReference != null) 'uploadReference': uploadReference!,
+        if (uploadTime != null) 'uploadTime': uploadTime!,
+        if (viewCount != null) 'viewCount': viewCount!,
+      };
 }
 
 /// Identifier for a Photo.
 class PhotoId {
-  /// Required. A unique identifier for a photo.
-  core.String id;
+  /// A unique identifier for a photo.
+  core.String? id;
 
-  PhotoId();
+  PhotoId({
+    this.id,
+  });
 
-  PhotoId.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  PhotoId.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+      };
 }
 
-/// Response payload for a single
-/// Photo
-/// in batch operations including
-/// BatchGetPhotos
-/// and
-/// BatchUpdatePhotos.
+/// Response payload for a single Photo in batch operations including
+/// BatchGetPhotos and BatchUpdatePhotos.
 class PhotoResponse {
-  /// The Photo resource, if the request
-  /// was successful.
-  Photo photo;
+  /// The Photo resource, if the request was successful.
+  Photo? photo;
 
   /// The status for the operation to get or update a single photo in the batch
   /// request.
-  Status status;
+  Status? status;
 
-  PhotoResponse();
+  PhotoResponse({
+    this.photo,
+    this.status,
+  });
 
-  PhotoResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("photo")) {
-      photo = new Photo.fromJson(_json["photo"]);
-    }
-    if (_json.containsKey("status")) {
-      status = new Status.fromJson(_json["status"]);
-    }
-  }
+  PhotoResponse.fromJson(core.Map json_)
+      : this(
+          photo: json_.containsKey('photo')
+              ? Photo.fromJson(
+                  json_['photo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          status: json_.containsKey('status')
+              ? Status.fromJson(
+                  json_['status'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (photo != null) {
-      _json["photo"] = (photo).toJson();
-    }
-    if (status != null) {
-      _json["status"] = (status).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (photo != null) 'photo': photo!,
+        if (status != null) 'status': status!,
+      };
+}
+
+/// A sequence of 360 photos along with metadata.
+class PhotoSequence {
+  /// Absolute time when the photo sequence starts to be captured.
+  ///
+  /// If the photo sequence is a video, this is the start time of the video. If
+  /// this field is populated in input, it overrides the capture time in the
+  /// video or XDM file.
+  ///
+  /// Optional.
+  core.String? captureTimeOverride;
+
+  /// The computed distance of the photo sequence in meters.
+  ///
+  /// Output only.
+  core.double? distanceMeters;
+
+  /// If this sequence has `failure_reason` set, this may contain additional
+  /// details about the failure.
+  ///
+  /// Output only.
+  ProcessingFailureDetails? failureDetails;
+
+  /// If this sequence has processing_state = FAILED, this will contain the
+  /// reason why it failed.
+  ///
+  /// If the processing_state is any other value, this field will be unset.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "PROCESSING_FAILURE_REASON_UNSPECIFIED" : The failure reason is
+  /// unspecified, this is the default value.
+  /// - "LOW_RESOLUTION" : Video frame's resolution is too small.
+  /// - "DUPLICATE" : This video has been uploaded before.
+  /// - "INSUFFICIENT_GPS" : Too few GPS points.
+  /// - "NO_OVERLAP_GPS" : No overlap between the time frame of GPS track and
+  /// the time frame of video.
+  /// - "INVALID_GPS" : GPS is invalid (e.x. all GPS points are at (0,0))
+  /// - "FAILED_TO_REFINE_POSITIONS" : The sequence of photos could not be
+  /// accurately located in the world.
+  /// - "TAKEDOWN" : The sequence was taken down for policy reasons.
+  /// - "CORRUPT_VIDEO" : The video file was corrupt or could not be decoded.
+  /// - "INTERNAL" : A permanent failure in the underlying system occurred.
+  /// - "INVALID_VIDEO_FORMAT" : The video format is invalid or unsupported.
+  /// - "INVALID_VIDEO_DIMENSIONS" : Invalid image aspect ratio found.
+  /// - "INVALID_CAPTURE_TIME" : Invalid capture time. Timestamps were from the
+  /// future.
+  /// - "GPS_DATA_GAP" : GPS data contains a gap greater than 5 seconds in
+  /// duration.
+  /// - "JUMPY_GPS" : GPS data is too erratic to be processed.
+  /// - "INVALID_IMU" : IMU (Accelerometer, Gyroscope, etc.) data are not valid.
+  /// They may be missing required fields (x, y, z or time), may not be
+  /// formatted correctly, or any other issue that prevents our systems from
+  /// parsing it.
+  /// - "INSUFFICIENT_IMU" : Too few IMU points.
+  /// - "INSUFFICIENT_OVERLAP_TIME_SERIES" : Insufficient overlap in the time
+  /// frame between GPS, IMU, and other time series data.
+  /// - "IMU_DATA_GAP" : IMU (Accelerometer, Gyroscope, etc.) data contain gaps
+  /// greater than 0.1 seconds in duration.
+  /// - "UNSUPPORTED_CAMERA" : The camera is not supported.
+  /// - "NOT_OUTDOORS" : Some frames were indoors, which is unsupported.
+  /// - "INSUFFICIENT_VIDEO_FRAMES" : Not enough video frames.
+  core.String? failureReason;
+
+  /// The filename of the upload.
+  ///
+  /// Does not include the directory path. Only available if the sequence was
+  /// uploaded on a platform that provides the filename.
+  ///
+  /// Output only.
+  core.String? filename;
+
+  /// Input only.
+  ///
+  /// If both raw_gps_timeline and the Camera Motion Metadata Track (CAMM)
+  /// contain GPS measurements, indicate which takes precedence.
+  /// Possible string values are:
+  /// - "PHOTO_SEQUENCE" : GPS in raw_gps_timeline takes precedence if it
+  /// exists.
+  /// - "CAMERA_MOTION_METADATA_TRACK" : GPS in Camera Motion Metadata Track
+  /// (CAMM) takes precedence if it exists.
+  core.String? gpsSource;
+
+  /// Unique identifier for the photo sequence.
+  ///
+  /// This also acts as a long running operation ID if uploading is performed
+  /// asynchronously.
+  ///
+  /// Output only.
+  core.String? id;
+
+  /// Input only.
+  ///
+  /// Three axis IMU data for the collection. If this data is too large to put
+  /// in the request, then it should be put in the CAMM track for the video.
+  /// This data always takes precedence over the equivalent CAMM data, if it
+  /// exists.
+  Imu? imu;
+
+  /// Photos with increasing timestamps.
+  ///
+  /// Output only.
+  core.List<Photo>? photos;
+
+  /// The processing state of this sequence.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "PROCESSING_STATE_UNSPECIFIED" : The state is unspecified, this is the
+  /// default value.
+  /// - "PENDING" : The sequence has not yet started processing.
+  /// - "PROCESSING" : The sequence is currently in processing.
+  /// - "PROCESSED" : The sequence has finished processing including refining
+  /// position.
+  /// - "FAILED" : The sequence failed processing. See FailureReason for more
+  /// details.
+  core.String? processingState;
+
+  /// Input only.
+  ///
+  /// Raw GPS measurements with increasing timestamps from the device that
+  /// aren't time synced with each photo. These raw measurements will be used to
+  /// infer the pose of each frame. Required in input when InputType is VIDEO
+  /// and raw GPS measurements are not in Camera Motion Metadata Track (CAMM).
+  /// User can indicate which takes precedence using gps_source if raw GPS
+  /// measurements are provided in both raw_gps_timeline and Camera Motion
+  /// Metadata Track (CAMM).
+  core.List<Pose>? rawGpsTimeline;
+
+  /// A rectangular box that encapsulates every image in this photo sequence.
+  ///
+  /// Output only.
+  LatLngBounds? sequenceBounds;
+
+  /// Input only.
+  ///
+  /// Required when creating photo sequence. The resource name where the bytes
+  /// of the photo sequence (in the form of video) are uploaded.
+  UploadRef? uploadReference;
+
+  /// The time this photo sequence was created in uSV Store service.
+  ///
+  /// Output only.
+  core.String? uploadTime;
+
+  /// The total number of views that all the published images in this
+  /// PhotoSequence have received.
+  ///
+  /// Output only.
+  core.String? viewCount;
+
+  PhotoSequence({
+    this.captureTimeOverride,
+    this.distanceMeters,
+    this.failureDetails,
+    this.failureReason,
+    this.filename,
+    this.gpsSource,
+    this.id,
+    this.imu,
+    this.photos,
+    this.processingState,
+    this.rawGpsTimeline,
+    this.sequenceBounds,
+    this.uploadReference,
+    this.uploadTime,
+    this.viewCount,
+  });
+
+  PhotoSequence.fromJson(core.Map json_)
+      : this(
+          captureTimeOverride: json_.containsKey('captureTimeOverride')
+              ? json_['captureTimeOverride'] as core.String
+              : null,
+          distanceMeters: json_.containsKey('distanceMeters')
+              ? (json_['distanceMeters'] as core.num).toDouble()
+              : null,
+          failureDetails: json_.containsKey('failureDetails')
+              ? ProcessingFailureDetails.fromJson(json_['failureDetails']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          failureReason: json_.containsKey('failureReason')
+              ? json_['failureReason'] as core.String
+              : null,
+          filename: json_.containsKey('filename')
+              ? json_['filename'] as core.String
+              : null,
+          gpsSource: json_.containsKey('gpsSource')
+              ? json_['gpsSource'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          imu: json_.containsKey('imu')
+              ? Imu.fromJson(
+                  json_['imu'] as core.Map<core.String, core.dynamic>)
+              : null,
+          photos: json_.containsKey('photos')
+              ? (json_['photos'] as core.List)
+                  .map((value) => Photo.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          processingState: json_.containsKey('processingState')
+              ? json_['processingState'] as core.String
+              : null,
+          rawGpsTimeline: json_.containsKey('rawGpsTimeline')
+              ? (json_['rawGpsTimeline'] as core.List)
+                  .map((value) => Pose.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          sequenceBounds: json_.containsKey('sequenceBounds')
+              ? LatLngBounds.fromJson(json_['sequenceBounds']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          uploadReference: json_.containsKey('uploadReference')
+              ? UploadRef.fromJson(json_['uploadReference']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          uploadTime: json_.containsKey('uploadTime')
+              ? json_['uploadTime'] as core.String
+              : null,
+          viewCount: json_.containsKey('viewCount')
+              ? json_['viewCount'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (captureTimeOverride != null)
+          'captureTimeOverride': captureTimeOverride!,
+        if (distanceMeters != null) 'distanceMeters': distanceMeters!,
+        if (failureDetails != null) 'failureDetails': failureDetails!,
+        if (failureReason != null) 'failureReason': failureReason!,
+        if (filename != null) 'filename': filename!,
+        if (gpsSource != null) 'gpsSource': gpsSource!,
+        if (id != null) 'id': id!,
+        if (imu != null) 'imu': imu!,
+        if (photos != null) 'photos': photos!,
+        if (processingState != null) 'processingState': processingState!,
+        if (rawGpsTimeline != null) 'rawGpsTimeline': rawGpsTimeline!,
+        if (sequenceBounds != null) 'sequenceBounds': sequenceBounds!,
+        if (uploadReference != null) 'uploadReference': uploadReference!,
+        if (uploadTime != null) 'uploadTime': uploadTime!,
+        if (viewCount != null) 'viewCount': viewCount!,
+      };
 }
 
 /// Place metadata for an entity.
 class Place {
+  /// The language_code that the name is localized with.
+  ///
+  /// This should be the language_code specified in the request, but may be a
+  /// fallback.
+  ///
+  /// Output only.
+  core.String? languageCode;
+
+  /// The name of the place, localized to the language_code.
+  ///
+  /// Output only.
+  core.String? name;
+
   /// Place identifier, as described in
   /// https://developers.google.com/places/place-id.
-  core.String placeId;
+  core.String? placeId;
 
-  Place();
+  Place({
+    this.languageCode,
+    this.name,
+    this.placeId,
+  });
 
-  Place.fromJson(core.Map _json) {
-    if (_json.containsKey("placeId")) {
-      placeId = _json["placeId"];
-    }
-  }
+  Place.fromJson(core.Map json_)
+      : this(
+          languageCode: json_.containsKey('languageCode')
+              ? json_['languageCode'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          placeId: json_.containsKey('placeId')
+              ? json_['placeId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (placeId != null) {
-      _json["placeId"] = placeId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (languageCode != null) 'languageCode': languageCode!,
+        if (name != null) 'name': name!,
+        if (placeId != null) 'placeId': placeId!,
+      };
 }
 
 /// Raw pose measurement for an entity.
 class Pose {
-  /// Altitude of the pose in meters above WGS84 ellipsoid.
-  /// NaN indicates an unmeasured quantity.
-  core.double altitude;
+  /// The estimated horizontal accuracy of this pose in meters with 68%
+  /// confidence (one standard deviation).
+  ///
+  /// For example, on Android, this value is available from this method:
+  /// https://developer.android.com/reference/android/location/Location#getAccuracy().
+  /// Other platforms have different methods of obtaining similar accuracy
+  /// estimations.
+  core.double? accuracyMeters;
 
-  /// Compass heading, measured at the center of the photo in degrees clockwise
-  /// from North. Value must be >=0 and <360.
+  /// Altitude of the pose in meters above WGS84 ellipsoid.
+  ///
   /// NaN indicates an unmeasured quantity.
-  core.double heading;
+  core.double? altitude;
+
+  /// Time of the GPS record since UTC epoch.
+  core.String? gpsRecordTimestampUnixEpoch;
+
+  /// The following pose parameters pertain to the center of the photo.
+  ///
+  /// They match https://developers.google.com/streetview/spherical-metadata.
+  /// Compass heading, measured at the center of the photo in degrees clockwise
+  /// from North. Value must be \>=0 and \<360. NaN indicates an unmeasured
+  /// quantity.
+  core.double? heading;
 
   /// Latitude and longitude pair of the pose, as explained here:
   /// https://cloud.google.com/datastore/docs/reference/rest/Shared.Types/LatLng
-  /// When creating a Photo, if the
-  /// latitude and longitude pair are not provided here, the geolocation from
-  /// the
-  /// exif header will be used. If the latitude and longitude pair is not
-  /// provided and cannot be found in the exif header, the create photo process
-  /// will fail.
-  LatLng latLngPair;
+  /// When creating a Photo, if the latitude and longitude pair are not
+  /// provided, the geolocation from the exif header is used.
+  ///
+  /// A latitude and longitude pair not provided in the photo or exif header
+  /// causes the photo process to fail.
+  LatLng? latLngPair;
 
   /// Level (the floor in a building) used to configure vertical navigation.
-  Level level;
+  Level? level;
 
-  /// Pitch, measured at the center of the photo in degrees. Value must be >=-90
-  /// and <= 90. A value of -90 means looking directly down, and a value of 90
-  /// means looking directly up.
+  /// Pitch, measured at the center of the photo in degrees.
+  ///
+  /// Value must be \>=-90 and \<= 90. A value of -90 means looking directly
+  /// down, and a value of 90 means looking directly up. NaN indicates an
+  /// unmeasured quantity.
+  core.double? pitch;
+
+  /// Roll, measured in degrees.
+  ///
+  /// Value must be \>= 0 and \<360. A value of 0 means level with the horizon.
   /// NaN indicates an unmeasured quantity.
-  core.double pitch;
+  core.double? roll;
 
-  /// Roll, measured in degrees. Value must be >= 0 and <360. A value of 0
-  /// means level with the horizon.
-  /// NaN indicates an unmeasured quantity.
-  core.double roll;
+  Pose({
+    this.accuracyMeters,
+    this.altitude,
+    this.gpsRecordTimestampUnixEpoch,
+    this.heading,
+    this.latLngPair,
+    this.level,
+    this.pitch,
+    this.roll,
+  });
 
-  Pose();
+  Pose.fromJson(core.Map json_)
+      : this(
+          accuracyMeters: json_.containsKey('accuracyMeters')
+              ? (json_['accuracyMeters'] as core.num).toDouble()
+              : null,
+          altitude: json_.containsKey('altitude')
+              ? (json_['altitude'] as core.num).toDouble()
+              : null,
+          gpsRecordTimestampUnixEpoch:
+              json_.containsKey('gpsRecordTimestampUnixEpoch')
+                  ? json_['gpsRecordTimestampUnixEpoch'] as core.String
+                  : null,
+          heading: json_.containsKey('heading')
+              ? (json_['heading'] as core.num).toDouble()
+              : null,
+          latLngPair: json_.containsKey('latLngPair')
+              ? LatLng.fromJson(
+                  json_['latLngPair'] as core.Map<core.String, core.dynamic>)
+              : null,
+          level: json_.containsKey('level')
+              ? Level.fromJson(
+                  json_['level'] as core.Map<core.String, core.dynamic>)
+              : null,
+          pitch: json_.containsKey('pitch')
+              ? (json_['pitch'] as core.num).toDouble()
+              : null,
+          roll: json_.containsKey('roll')
+              ? (json_['roll'] as core.num).toDouble()
+              : null,
+        );
 
-  Pose.fromJson(core.Map _json) {
-    if (_json.containsKey("altitude")) {
-      altitude = _json["altitude"].toDouble();
-    }
-    if (_json.containsKey("heading")) {
-      heading = _json["heading"].toDouble();
-    }
-    if (_json.containsKey("latLngPair")) {
-      latLngPair = new LatLng.fromJson(_json["latLngPair"]);
-    }
-    if (_json.containsKey("level")) {
-      level = new Level.fromJson(_json["level"]);
-    }
-    if (_json.containsKey("pitch")) {
-      pitch = _json["pitch"].toDouble();
-    }
-    if (_json.containsKey("roll")) {
-      roll = _json["roll"].toDouble();
-    }
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accuracyMeters != null) 'accuracyMeters': accuracyMeters!,
+        if (altitude != null) 'altitude': altitude!,
+        if (gpsRecordTimestampUnixEpoch != null)
+          'gpsRecordTimestampUnixEpoch': gpsRecordTimestampUnixEpoch!,
+        if (heading != null) 'heading': heading!,
+        if (latLngPair != null) 'latLngPair': latLngPair!,
+        if (level != null) 'level': level!,
+        if (pitch != null) 'pitch': pitch!,
+        if (roll != null) 'roll': roll!,
+      };
+}
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (altitude != null) {
-      _json["altitude"] = altitude;
-    }
-    if (heading != null) {
-      _json["heading"] = heading;
-    }
-    if (latLngPair != null) {
-      _json["latLngPair"] = (latLngPair).toJson();
-    }
-    if (level != null) {
-      _json["level"] = (level).toJson();
-    }
-    if (pitch != null) {
-      _json["pitch"] = pitch;
-    }
-    if (roll != null) {
-      _json["roll"] = roll;
-    }
-    return _json;
-  }
+/// Additional details to accompany the ProcessingFailureReason enum.
+///
+/// This message is always expected to be used in conjunction with
+/// ProcessingFailureReason, and the oneof value set in this message should
+/// match the FailureReason.
+class ProcessingFailureDetails {
+  /// See GpsDataGapFailureDetails.
+  GpsDataGapFailureDetails? gpsDataGapDetails;
+
+  /// See ImuDataGapFailureDetails.
+  ImuDataGapFailureDetails? imuDataGapDetails;
+
+  /// See InsufficientGpsFailureDetails.
+  InsufficientGpsFailureDetails? insufficientGpsDetails;
+
+  /// See NotOutdoorsFailureDetails.
+  NotOutdoorsFailureDetails? notOutdoorsDetails;
+
+  ProcessingFailureDetails({
+    this.gpsDataGapDetails,
+    this.imuDataGapDetails,
+    this.insufficientGpsDetails,
+    this.notOutdoorsDetails,
+  });
+
+  ProcessingFailureDetails.fromJson(core.Map json_)
+      : this(
+          gpsDataGapDetails: json_.containsKey('gpsDataGapDetails')
+              ? GpsDataGapFailureDetails.fromJson(json_['gpsDataGapDetails']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          imuDataGapDetails: json_.containsKey('imuDataGapDetails')
+              ? ImuDataGapFailureDetails.fromJson(json_['imuDataGapDetails']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          insufficientGpsDetails: json_.containsKey('insufficientGpsDetails')
+              ? InsufficientGpsFailureDetails.fromJson(
+                  json_['insufficientGpsDetails']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          notOutdoorsDetails: json_.containsKey('notOutdoorsDetails')
+              ? NotOutdoorsFailureDetails.fromJson(json_['notOutdoorsDetails']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gpsDataGapDetails != null) 'gpsDataGapDetails': gpsDataGapDetails!,
+        if (imuDataGapDetails != null) 'imuDataGapDetails': imuDataGapDetails!,
+        if (insufficientGpsDetails != null)
+          'insufficientGpsDetails': insufficientGpsDetails!,
+        if (notOutdoorsDetails != null)
+          'notOutdoorsDetails': notOutdoorsDetails!,
+      };
 }
 
 /// The `Status` type defines a logical error model that is suitable for
-/// different
-/// programming environments, including REST APIs and RPC APIs. It is used by
-/// [gRPC](https://github.com/grpc). The error model is designed to be:
+/// different programming environments, including REST APIs and RPC APIs.
 ///
-/// - Simple to use and understand for most users
-/// - Flexible enough to meet unexpected needs
-///
-/// # Overview
-///
-/// The `Status` message contains three pieces of data: error code, error
-/// message,
-/// and error details. The error code should be an enum value of
-/// google.rpc.Code, but it may accept additional error codes if needed.  The
-/// error message should be a developer-facing English message that helps
-/// developers *understand* and *resolve* the error. If a localized user-facing
-/// error message is needed, put the localized message in the error details or
-/// localize it in the client. The optional error details may contain arbitrary
-/// information about the error. There is a predefined set of error detail types
-/// in the package `google.rpc` that can be used for common error conditions.
-///
-/// # Language mapping
-///
-/// The `Status` message is the logical representation of the error model, but
-/// it
-/// is not necessarily the actual wire format. When the `Status` message is
-/// exposed in different client libraries and different wire protocols, it can
-/// be
-/// mapped differently. For example, it will likely be mapped to some exceptions
-/// in Java, but more likely mapped to some error codes in C.
-///
-/// # Other uses
-///
-/// The error model and the `Status` message can be used in a variety of
-/// environments, either with or without APIs, to provide a
-/// consistent developer experience across different environments.
-///
-/// Example uses of this error model include:
-///
-/// - Partial errors. If a service needs to return partial errors to the client,
-/// it may embed the `Status` in the normal response to indicate the partial
-///     errors.
-///
-/// - Workflow errors. A typical workflow has multiple steps. Each step may
-///     have a `Status` message for error reporting.
-///
-/// - Batch operations. If a client uses batch request and batch response, the
-///     `Status` message should be used directly inside batch response, one for
-///     each error sub-response.
-///
-/// - Asynchronous operations. If an API call embeds asynchronous operation
-///     results in its response, the status of those operations should be
-///     represented directly using the `Status` message.
-///
-/// - Logging. If some API errors are stored in logs, the message `Status` could
-/// be used directly after any stripping needed for security/privacy reasons.
-class Status {
-  /// The status code, which should be an enum value of google.rpc.Code.
-  core.int code;
+/// It is used by [gRPC](https://github.com/grpc). Each `Status` message
+/// contains three pieces of data: error code, error message, and error details.
+/// You can find out more about this error model and how to work with it in the
+/// [API Design Guide](https://cloud.google.com/apis/design/errors).
+typedef Status = $Status;
 
-  /// A list of messages that carry the error details.  There is a common set of
-  /// message types for APIs to use.
-  ///
-  /// The values for Object must be JSON objects. It can consist of `num`,
-  /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.List<core.Map<core.String, core.Object>> details;
-
-  /// A developer-facing error message, which should be in English. Any
-  /// user-facing error message should be localized and sent in the
-  /// google.rpc.Status.details field, or localized by the client.
-  core.String message;
-
-  Status();
-
-  Status.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("details")) {
-      details = (_json["details"] as core.List)
-          .map<core.Map<core.String, core.Object>>(
-              (value) => (value as core.Map).cast<core.String, core.Object>())
-          .toList();
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (details != null) {
-      _json["details"] = details;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
-}
-
-/// Request to update the metadata of a
-/// Photo. Updating the pixels of a photo
-/// is not supported.
+/// Request to update the metadata of a Photo.
+///
+/// Updating the pixels of a photo is not supported.
 class UpdatePhotoRequest {
-  /// Required. Photo object containing the
-  /// new metadata.
-  Photo photo;
+  /// Photo object containing the new metadata.
+  ///
+  /// Required.
+  Photo? photo;
 
   /// Mask that identifies fields on the photo metadata to update.
-  /// If not present, the old Photo
-  /// metadata will be entirely replaced with the
-  /// new Photo metadata in this request.
-  /// The update fails if invalid fields are specified. Multiple fields can be
-  /// specified in a comma-delimited list.
   ///
-  /// The following fields are valid:
+  /// If not present, the old Photo metadata is entirely replaced with the new
+  /// Photo metadata in this request. The update fails if invalid fields are
+  /// specified. Multiple fields can be specified in a comma-delimited list. The
+  /// following fields are valid: * `pose.heading` * `pose.latLngPair` *
+  /// `pose.pitch` * `pose.roll` * `pose.level` * `pose.altitude` *
+  /// `connections` * `places` \> Note: When updateMask contains repeated
+  /// fields, the entire set of repeated values get replaced with the new
+  /// contents. For example, if updateMask contains `connections` and
+  /// `UpdatePhotoRequest.photo.connections` is empty, all connections are
+  /// removed.
   ///
-  /// * `pose.heading`
-  /// * `pose.latLngPair`
-  /// * `pose.pitch`
-  /// * `pose.roll`
-  /// * `pose.level`
-  /// * `pose.altitude`
-  /// * `connections`
-  /// * `places`
-  ///
-  ///
-  /// <aside class="note"><b>Note:</b> Repeated fields in
-  /// updateMask
-  /// mean the entire set of repeated values will be replaced with the new
-  /// contents. For example, if
-  /// updateMask
-  /// contains `connections` and `UpdatePhotoRequest.photo.connections` is
-  /// empty,
-  /// all connections will be removed.</aside>
-  core.String updateMask;
+  /// Required.
+  core.String? updateMask;
 
-  UpdatePhotoRequest();
+  UpdatePhotoRequest({
+    this.photo,
+    this.updateMask,
+  });
 
-  UpdatePhotoRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("photo")) {
-      photo = new Photo.fromJson(_json["photo"]);
-    }
-    if (_json.containsKey("updateMask")) {
-      updateMask = _json["updateMask"];
-    }
-  }
+  UpdatePhotoRequest.fromJson(core.Map json_)
+      : this(
+          photo: json_.containsKey('photo')
+              ? Photo.fromJson(
+                  json_['photo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          updateMask: json_.containsKey('updateMask')
+              ? json_['updateMask'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (photo != null) {
-      _json["photo"] = (photo).toJson();
-    }
-    if (updateMask != null) {
-      _json["updateMask"] = updateMask;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (photo != null) 'photo': photo!,
+        if (updateMask != null) 'updateMask': updateMask!,
+      };
 }
 
 /// Upload reference for media files.
 class UploadRef {
-  /// Required. An upload reference should be unique for each user. It follows
-  /// the form:
+  /// An upload reference should be unique for each user.
+  ///
+  /// It follows the form:
   /// "https://streetviewpublish.googleapis.com/media/user/{account_id}/photo/{upload_reference}"
-  core.String uploadUrl;
+  core.String? uploadUrl;
 
-  UploadRef();
+  UploadRef({
+    this.uploadUrl,
+  });
 
-  UploadRef.fromJson(core.Map _json) {
-    if (_json.containsKey("uploadUrl")) {
-      uploadUrl = _json["uploadUrl"];
-    }
-  }
+  UploadRef.fromJson(core.Map json_)
+      : this(
+          uploadUrl: json_.containsKey('uploadUrl')
+              ? json_['uploadUrl'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (uploadUrl != null) {
-      _json["uploadUrl"] = uploadUrl;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (uploadUrl != null) 'uploadUrl': uploadUrl!,
+      };
 }

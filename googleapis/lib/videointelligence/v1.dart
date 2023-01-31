@@ -1,61 +1,125 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.videointelligence.v1;
+/// Cloud Video Intelligence API - v1
+///
+/// Detects objects, explicit content, and scene changes in videos. It also
+/// specifies the region for annotation and transcribes speech to text. Supports
+/// both asynchronous API and streaming API.
+///
+/// For more information, see
+/// <https://cloud.google.com/video-intelligence/docs/>
+///
+/// Create an instance of [CloudVideoIntelligenceApi] to access these resources:
+///
+/// - [OperationsResource]
+///   - [OperationsProjectsResource]
+///     - [OperationsProjectsLocationsResource]
+///       - [OperationsProjectsLocationsOperationsResource]
+/// - [ProjectsResource]
+///   - [ProjectsLocationsResource]
+///     - [ProjectsLocationsOperationsResource]
+/// - [VideosResource]
+library videointelligence.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client videointelligence/v1';
-
-/// Cloud Video Intelligence API.
-class VideointelligenceApi {
-  /// View and manage your data across Google Cloud Platform services
-  static const CloudPlatformScope =
-      "https://www.googleapis.com/auth/cloud-platform";
+/// Detects objects, explicit content, and scene changes in videos.
+///
+/// It also specifies the region for annotation and transcribes speech to text.
+/// Supports both asynchronous API and streaming API.
+class CloudVideoIntelligenceApi {
+  /// See, edit, configure, and delete your Google Cloud data and see the email
+  /// address for your Google Account.
+  static const cloudPlatformScope =
+      'https://www.googleapis.com/auth/cloud-platform';
 
   final commons.ApiRequester _requester;
 
-  OperationsResourceApi get operations => new OperationsResourceApi(_requester);
-  VideosResourceApi get videos => new VideosResourceApi(_requester);
+  OperationsResource get operations => OperationsResource(_requester);
+  ProjectsResource get projects => ProjectsResource(_requester);
+  VideosResource get videos => VideosResource(_requester);
 
-  VideointelligenceApi(http.Client client,
-      {core.String rootUrl: "https://videointelligence.googleapis.com/",
-      core.String servicePath: ""})
+  CloudVideoIntelligenceApi(http.Client client,
+      {core.String rootUrl = 'https://videointelligence.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class OperationsResourceApi {
+class OperationsResource {
   final commons.ApiRequester _requester;
 
-  OperationsResourceApi(commons.ApiRequester client) : _requester = client;
+  OperationsProjectsResource get projects =>
+      OperationsProjectsResource(_requester);
 
-  /// Starts asynchronous cancellation on a long-running operation.  The server
-  /// makes a best effort to cancel the operation, but success is not
-  /// guaranteed.  If the server doesn't support this method, it returns
-  /// `google.rpc.Code.UNIMPLEMENTED`.  Clients can use
-  /// Operations.GetOperation or
-  /// other methods to check whether the cancellation succeeded or whether the
-  /// operation completed despite cancellation. On successful cancellation,
-  /// the operation is not deleted; instead, it becomes an operation with
-  /// an Operation.error value with a google.rpc.Status.code of 1,
-  /// corresponding to `Code.CANCELLED`.
+  OperationsResource(commons.ApiRequester client) : _requester = client;
+}
+
+class OperationsProjectsResource {
+  final commons.ApiRequester _requester;
+
+  OperationsProjectsLocationsResource get locations =>
+      OperationsProjectsLocationsResource(_requester);
+
+  OperationsProjectsResource(commons.ApiRequester client) : _requester = client;
+}
+
+class OperationsProjectsLocationsResource {
+  final commons.ApiRequester _requester;
+
+  OperationsProjectsLocationsOperationsResource get operations =>
+      OperationsProjectsLocationsOperationsResource(_requester);
+
+  OperationsProjectsLocationsResource(commons.ApiRequester client)
+      : _requester = client;
+}
+
+class OperationsProjectsLocationsOperationsResource {
+  final commons.ApiRequester _requester;
+
+  OperationsProjectsLocationsOperationsResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Starts asynchronous cancellation on a long-running operation.
   ///
-  /// [request] - The metadata request object.
+  /// The server makes a best effort to cancel the operation, but success is not
+  /// guaranteed. If the server doesn't support this method, it returns
+  /// `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation
+  /// or other methods to check whether the cancellation succeeded or whether
+  /// the operation completed despite cancellation. On successful cancellation,
+  /// the operation is not deleted; instead, it becomes an operation with an
+  /// Operation.error value with a google.rpc.Status.code of 1, corresponding to
+  /// `Code.CANCELLED`.
   ///
   /// Request parameters:
   ///
   /// [name] - The name of the operation resource to be cancelled.
-  /// Value must have pattern "^[^/]+$".
+  /// Value must have pattern
+  /// `^projects/\[^/\]+/locations/\[^/\]+/operations/\[^/\]+$`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -68,47 +132,35 @@ class OperationsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<GoogleProtobufEmpty> cancel(
-      GoogleLongrunningCancelOperationRequest request, core.String name,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (name == null) {
-      throw new core.ArgumentError("Parameter name is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/operations/' + core.Uri.encodeFull('$name') + ':cancel';
 
-    _url = 'v1/operations/' +
-        commons.Escaper.ecapeVariableReserved('$name') +
-        ':cancel';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new GoogleProtobufEmpty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return GoogleProtobufEmpty.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Deletes a long-running operation. This method indicates that the client is
-  /// no longer interested in the operation result. It does not cancel the
-  /// operation. If the server doesn't support this method, it returns
-  /// `google.rpc.Code.UNIMPLEMENTED`.
+  /// Deletes a long-running operation.
+  ///
+  /// This method indicates that the client is no longer interested in the
+  /// operation result. It does not cancel the operation. If the server doesn't
+  /// support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.
   ///
   /// Request parameters:
   ///
   /// [name] - The name of the operation resource to be deleted.
-  /// Value must have pattern "^[^/]+$".
+  /// Value must have pattern
+  /// `^projects/\[^/\]+/locations/\[^/\]+/operations/\[^/\]+$`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -120,41 +172,35 @@ class OperationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<GoogleProtobufEmpty> delete(core.String name,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<GoogleProtobufEmpty> delete(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (name == null) {
-      throw new core.ArgumentError("Parameter name is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/operations/' + core.Uri.encodeFull('$name');
 
-    _url = 'v1/operations/' + commons.Escaper.ecapeVariableReserved('$name');
-
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new GoogleProtobufEmpty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return GoogleProtobufEmpty.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Gets the latest state of a long-running operation.  Clients can use this
-  /// method to poll the operation result at intervals as recommended by the API
-  /// service.
+  /// Gets the latest state of a long-running operation.
+  ///
+  /// Clients can use this method to poll the operation result at intervals as
+  /// recommended by the API service.
   ///
   /// Request parameters:
   ///
   /// [name] - The name of the operation resource.
-  /// Value must have pattern "^[^/]+$".
+  /// Value must have pattern
+  /// `^projects/\[^/\]+/locations/\[^/\]+/operations/\[^/\]+$`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -166,55 +212,203 @@ class OperationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<GoogleLongrunningOperation> get(core.String name,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<GoogleLongrunningOperation> get(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (name == null) {
-      throw new core.ArgumentError("Parameter name is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/operations/' + core.Uri.encodeFull('$name');
 
-    _url = 'v1/operations/' + commons.Escaper.ecapeVariableReserved('$name');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new GoogleLongrunningOperation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return GoogleLongrunningOperation.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
+}
 
-  /// Lists operations that match the specified filter in the request. If the
-  /// server doesn't support this method, it returns `UNIMPLEMENTED`.
+class ProjectsResource {
+  final commons.ApiRequester _requester;
+
+  ProjectsLocationsResource get locations =>
+      ProjectsLocationsResource(_requester);
+
+  ProjectsResource(commons.ApiRequester client) : _requester = client;
+}
+
+class ProjectsLocationsResource {
+  final commons.ApiRequester _requester;
+
+  ProjectsLocationsOperationsResource get operations =>
+      ProjectsLocationsOperationsResource(_requester);
+
+  ProjectsLocationsResource(commons.ApiRequester client) : _requester = client;
+}
+
+class ProjectsLocationsOperationsResource {
+  final commons.ApiRequester _requester;
+
+  ProjectsLocationsOperationsResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Starts asynchronous cancellation on a long-running operation.
   ///
-  /// NOTE: the `name` binding allows API services to override the binding
-  /// to use different resource name schemes, such as `users / * /operations`.
-  /// To
-  /// override the binding, API services can add a binding such as
-  /// `"/v1/{name=users / * }/operations"` to their service configuration.
-  /// For backwards compatibility, the default name includes the operations
-  /// collection id, however overriding users must ensure the name binding
-  /// is the parent resource, without the operations collection id.
+  /// The server makes a best effort to cancel the operation, but success is not
+  /// guaranteed. If the server doesn't support this method, it returns
+  /// `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation
+  /// or other methods to check whether the cancellation succeeded or whether
+  /// the operation completed despite cancellation. On successful cancellation,
+  /// the operation is not deleted; instead, it becomes an operation with an
+  /// Operation.error value with a google.rpc.Status.code of 1, corresponding to
+  /// `Code.CANCELLED`.
+  ///
+  /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [filter] - The standard list filter.
+  /// [name] - The name of the operation resource to be cancelled.
+  /// Value must have pattern
+  /// `^projects/\[^/\]+/locations/\[^/\]+/operations/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [GoogleProtobufEmpty].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<GoogleProtobufEmpty> cancel(
+    GoogleLongrunningCancelOperationRequest request,
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name') + ':cancel';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return GoogleProtobufEmpty.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes a long-running operation.
+  ///
+  /// This method indicates that the client is no longer interested in the
+  /// operation result. It does not cancel the operation. If the server doesn't
+  /// support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - The name of the operation resource to be deleted.
+  /// Value must have pattern
+  /// `^projects/\[^/\]+/locations/\[^/\]+/operations/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [GoogleProtobufEmpty].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<GoogleProtobufEmpty> delete(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return GoogleProtobufEmpty.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Gets the latest state of a long-running operation.
+  ///
+  /// Clients can use this method to poll the operation result at intervals as
+  /// recommended by the API service.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - The name of the operation resource.
+  /// Value must have pattern
+  /// `^projects/\[^/\]+/locations/\[^/\]+/operations/\[^/\]+$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [GoogleLongrunningOperation].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<GoogleLongrunningOperation> get(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return GoogleLongrunningOperation.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Lists operations that match the specified filter in the request.
+  ///
+  /// If the server doesn't support this method, it returns `UNIMPLEMENTED`.
+  /// NOTE: the `name` binding allows API services to override the binding to
+  /// use different resource name schemes, such as `users / * /operations`. To
+  /// override the binding, API services can add a binding such as
+  /// `"/v1/{name=users / * }/operations"` to their service configuration. For
+  /// backwards compatibility, the default name includes the operations
+  /// collection id, however overriding users must ensure the name binding is
+  /// the parent resource, without the operations collection id.
+  ///
+  /// Request parameters:
   ///
   /// [name] - The name of the operation's parent resource.
+  /// Value must have pattern `^projects/\[^/\]+/locations/\[^/\]+$`.
   ///
-  /// [pageToken] - The standard list page token.
+  /// [filter] - The standard list filter.
   ///
   /// [pageSize] - The standard list page size.
+  ///
+  /// [pageToken] - The standard list page token.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -227,56 +421,42 @@ class OperationsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<GoogleLongrunningListOperationsResponse> list(
-      {core.String filter,
-      core.String name,
-      core.String pageToken,
-      core.int pageSize,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String name, {
+    core.String? filter,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (name != null) {
-      _queryParams["name"] = [name];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/' + core.Uri.encodeFull('$name') + '/operations';
 
-    _url = 'v1/operations';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then(
-        (data) => new GoogleLongrunningListOperationsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return GoogleLongrunningListOperationsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class VideosResourceApi {
+class VideosResource {
   final commons.ApiRequester _requester;
 
-  VideosResourceApi(commons.ApiRequester client) : _requester = client;
+  VideosResource(commons.ApiRequester client) : _requester = client;
 
-  /// Performs asynchronous video annotation. Progress and results can be
-  /// retrieved through the `google.longrunning.Operations` interface.
-  /// `Operation.metadata` contains `AnnotateVideoProgress` (progress).
-  /// `Operation.response` contains `AnnotateVideoResponse` (results).
+  /// Performs asynchronous video annotation.
+  ///
+  /// Progress and results can be retrieved through the
+  /// `google.longrunning.Operations` interface. `Operation.metadata` contains
+  /// `AnnotateVideoProgress` (progress). `Operation.response` contains
+  /// `AnnotateVideoResponse` (results).
   ///
   /// [request] - The metadata request object.
   ///
@@ -293,2219 +473,872 @@ class VideosResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<GoogleLongrunningOperation> annotate(
-      GoogleCloudVideointelligenceV1AnnotateVideoRequest request,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    GoogleCloudVideointelligenceV1AnnotateVideoRequest request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/videos:annotate';
 
-    _url = 'v1/videos:annotate';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new GoogleLongrunningOperation.fromJson(data));
-  }
-}
-
-/// Video annotation progress. Included in the `metadata`
-/// field of the `Operation` returned by the `GetOperation`
-/// call of the `google::longrunning::Operations` service.
-class GoogleCloudVideointelligenceV1AnnotateVideoProgress {
-  /// Progress metadata for all videos specified in `AnnotateVideoRequest`.
-  core.List<GoogleCloudVideointelligenceV1VideoAnnotationProgress>
-      annotationProgress;
-
-  GoogleCloudVideointelligenceV1AnnotateVideoProgress();
-
-  GoogleCloudVideointelligenceV1AnnotateVideoProgress.fromJson(core.Map _json) {
-    if (_json.containsKey("annotationProgress")) {
-      annotationProgress = (_json["annotationProgress"] as core.List)
-          .map<GoogleCloudVideointelligenceV1VideoAnnotationProgress>((value) =>
-              new GoogleCloudVideointelligenceV1VideoAnnotationProgress
-                  .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationProgress != null) {
-      _json["annotationProgress"] =
-          annotationProgress.map((value) => (value).toJson()).toList();
-    }
-    return _json;
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return GoogleLongrunningOperation.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
 /// Video annotation request.
 class GoogleCloudVideointelligenceV1AnnotateVideoRequest {
   /// Requested video annotation features.
-  core.List<core.String> features;
+  ///
+  /// Required.
+  core.List<core.String>? features;
 
   /// The video data bytes.
-  /// If unset, the input video(s) should be specified via `input_uri`.
-  /// If set, `input_uri` should be unset.
-  core.String inputContent;
-  core.List<core.int> get inputContentAsBytes {
-    return convert.base64.decode(inputContent);
-  }
+  ///
+  /// If unset, the input video(s) should be specified via the `input_uri`. If
+  /// set, `input_uri` must be unset.
+  core.String? inputContent;
+  core.List<core.int> get inputContentAsBytes =>
+      convert.base64.decode(inputContent!);
 
-  void set inputContentAsBytes(core.List<core.int> _bytes) {
+  set inputContentAsBytes(core.List<core.int> bytes_) {
     inputContent =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  /// Input video location. Currently, only
-  /// [Google Cloud Storage](https://cloud.google.com/storage/) URIs are
-  /// supported, which must be specified in the following format:
+  /// Input video location.
+  ///
+  /// Currently, only [Cloud Storage](https://cloud.google.com/storage/) URIs
+  /// are supported. URIs must be specified in the following format:
   /// `gs://bucket-id/object-id` (other URI formats return
   /// google.rpc.Code.INVALID_ARGUMENT). For more information, see
-  /// [Request URIs](/storage/docs/reference-uris).
-  /// A video URI may include wildcards in `object-id`, and thus identify
-  /// multiple videos. Supported wildcards: '*' to match 0 or more characters;
-  /// '?' to match 1 character. If unset, the input video should be embedded
-  /// in the request as `input_content`. If set, `input_content` should be
-  /// unset.
-  core.String inputUri;
+  /// [Request URIs](https://cloud.google.com/storage/docs/request-endpoints).
+  /// To identify multiple videos, a video URI may include wildcards in the
+  /// `object-id`. Supported wildcards: '*' to match 0 or more characters; '?'
+  /// to match 1 character. If unset, the input video should be embedded in the
+  /// request as `input_content`. If set, `input_content` must be unset.
+  core.String? inputUri;
 
-  /// Optional cloud region where annotation should take place. Supported cloud
-  /// regions: `us-east1`, `us-west1`, `europe-west1`, `asia-east1`. If no
-  /// region
-  /// is specified, a region will be determined based on video file location.
-  core.String locationId;
+  /// Cloud region where annotation should take place.
+  ///
+  /// Supported cloud regions are: `us-east1`, `us-west1`, `europe-west1`,
+  /// `asia-east1`. If no region is specified, the region will be determined
+  /// based on video file location.
+  ///
+  /// Optional.
+  core.String? locationId;
 
-  /// Optional location where the output (in JSON format) should be stored.
-  /// Currently, only [Google Cloud Storage](https://cloud.google.com/storage/)
-  /// URIs are supported, which must be specified in the following format:
+  /// Location where the output (in JSON format) should be stored.
+  ///
+  /// Currently, only [Cloud Storage](https://cloud.google.com/storage/) URIs
+  /// are supported. These must be specified in the following format:
   /// `gs://bucket-id/object-id` (other URI formats return
   /// google.rpc.Code.INVALID_ARGUMENT). For more information, see
-  /// [Request URIs](/storage/docs/reference-uris).
-  core.String outputUri;
+  /// [Request URIs](https://cloud.google.com/storage/docs/request-endpoints).
+  ///
+  /// Optional.
+  core.String? outputUri;
 
   /// Additional video context and/or feature-specific parameters.
-  GoogleCloudVideointelligenceV1VideoContext videoContext;
+  GoogleCloudVideointelligenceV1VideoContext? videoContext;
 
-  GoogleCloudVideointelligenceV1AnnotateVideoRequest();
+  GoogleCloudVideointelligenceV1AnnotateVideoRequest({
+    this.features,
+    this.inputContent,
+    this.inputUri,
+    this.locationId,
+    this.outputUri,
+    this.videoContext,
+  });
 
-  GoogleCloudVideointelligenceV1AnnotateVideoRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("features")) {
-      features = (_json["features"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("inputContent")) {
-      inputContent = _json["inputContent"];
-    }
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("locationId")) {
-      locationId = _json["locationId"];
-    }
-    if (_json.containsKey("outputUri")) {
-      outputUri = _json["outputUri"];
-    }
-    if (_json.containsKey("videoContext")) {
-      videoContext = new GoogleCloudVideointelligenceV1VideoContext.fromJson(
-          _json["videoContext"]);
-    }
-  }
+  GoogleCloudVideointelligenceV1AnnotateVideoRequest.fromJson(core.Map json_)
+      : this(
+          features: json_.containsKey('features')
+              ? (json_['features'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          inputContent: json_.containsKey('inputContent')
+              ? json_['inputContent'] as core.String
+              : null,
+          inputUri: json_.containsKey('inputUri')
+              ? json_['inputUri'] as core.String
+              : null,
+          locationId: json_.containsKey('locationId')
+              ? json_['locationId'] as core.String
+              : null,
+          outputUri: json_.containsKey('outputUri')
+              ? json_['outputUri'] as core.String
+              : null,
+          videoContext: json_.containsKey('videoContext')
+              ? GoogleCloudVideointelligenceV1VideoContext.fromJson(
+                  json_['videoContext'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (features != null) {
-      _json["features"] = features;
-    }
-    if (inputContent != null) {
-      _json["inputContent"] = inputContent;
-    }
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (locationId != null) {
-      _json["locationId"] = locationId;
-    }
-    if (outputUri != null) {
-      _json["outputUri"] = outputUri;
-    }
-    if (videoContext != null) {
-      _json["videoContext"] = (videoContext).toJson();
-    }
-    return _json;
-  }
-}
-
-/// Video annotation response. Included in the `response`
-/// field of the `Operation` returned by the `GetOperation`
-/// call of the `google::longrunning::Operations` service.
-class GoogleCloudVideointelligenceV1AnnotateVideoResponse {
-  /// Annotation results for all videos specified in `AnnotateVideoRequest`.
-  core.List<GoogleCloudVideointelligenceV1VideoAnnotationResults>
-      annotationResults;
-
-  GoogleCloudVideointelligenceV1AnnotateVideoResponse();
-
-  GoogleCloudVideointelligenceV1AnnotateVideoResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("annotationResults")) {
-      annotationResults = (_json["annotationResults"] as core.List)
-          .map<GoogleCloudVideointelligenceV1VideoAnnotationResults>((value) =>
-              new GoogleCloudVideointelligenceV1VideoAnnotationResults.fromJson(
-                  value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationResults != null) {
-      _json["annotationResults"] =
-          annotationResults.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Detected entity from video analysis.
-class GoogleCloudVideointelligenceV1Entity {
-  /// Textual description, e.g. `Fixed-gear bicycle`.
-  core.String description;
-
-  /// Opaque entity ID. Some IDs may be available in
-  /// [Google Knowledge Graph Search
-  /// API](https://developers.google.com/knowledge-graph/).
-  core.String entityId;
-
-  /// Language code for `description` in BCP-47 format.
-  core.String languageCode;
-
-  GoogleCloudVideointelligenceV1Entity();
-
-  GoogleCloudVideointelligenceV1Entity.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("entityId")) {
-      entityId = _json["entityId"];
-    }
-    if (_json.containsKey("languageCode")) {
-      languageCode = _json["languageCode"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (entityId != null) {
-      _json["entityId"] = entityId;
-    }
-    if (languageCode != null) {
-      _json["languageCode"] = languageCode;
-    }
-    return _json;
-  }
-}
-
-/// Explicit content annotation (based on per-frame visual signals only).
-/// If no explicit content has been detected in a frame, no annotations are
-/// present for that frame.
-class GoogleCloudVideointelligenceV1ExplicitContentAnnotation {
-  /// All video frames where explicit content was detected.
-  core.List<GoogleCloudVideointelligenceV1ExplicitContentFrame> frames;
-
-  GoogleCloudVideointelligenceV1ExplicitContentAnnotation();
-
-  GoogleCloudVideointelligenceV1ExplicitContentAnnotation.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("frames")) {
-      frames = (_json["frames"] as core.List)
-          .map<GoogleCloudVideointelligenceV1ExplicitContentFrame>((value) =>
-              new GoogleCloudVideointelligenceV1ExplicitContentFrame.fromJson(
-                  value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (frames != null) {
-      _json["frames"] = frames.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (features != null) 'features': features!,
+        if (inputContent != null) 'inputContent': inputContent!,
+        if (inputUri != null) 'inputUri': inputUri!,
+        if (locationId != null) 'locationId': locationId!,
+        if (outputUri != null) 'outputUri': outputUri!,
+        if (videoContext != null) 'videoContext': videoContext!,
+      };
 }
 
 /// Config for EXPLICIT_CONTENT_DETECTION.
 class GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig {
   /// Model to use for explicit content detection.
+  ///
   /// Supported values: "builtin/stable" (the default if unset) and
   /// "builtin/latest".
-  core.String model;
+  core.String? model;
 
-  GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig();
+  GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig({
+    this.model,
+  });
 
   GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("model")) {
-      model = _json["model"];
-    }
-  }
+      core.Map json_)
+      : this(
+          model:
+              json_.containsKey('model') ? json_['model'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (model != null) {
-      _json["model"] = model;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (model != null) 'model': model!,
+      };
 }
 
-/// Video frame level annotation results for explicit content.
-class GoogleCloudVideointelligenceV1ExplicitContentFrame {
-  /// Likelihood of the pornography content..
-  /// Possible string values are:
-  /// - "LIKELIHOOD_UNSPECIFIED" : Unspecified likelihood.
-  /// - "VERY_UNLIKELY" : Very unlikely.
-  /// - "UNLIKELY" : Unlikely.
-  /// - "POSSIBLE" : Possible.
-  /// - "LIKELY" : Likely.
-  /// - "VERY_LIKELY" : Very likely.
-  core.String pornographyLikelihood;
+/// Config for FACE_DETECTION.
+class GoogleCloudVideointelligenceV1FaceDetectionConfig {
+  /// Whether to enable face attributes detection, such as glasses,
+  /// dark_glasses, mouth_open etc.
+  ///
+  /// Ignored if 'include_bounding_boxes' is set to false.
+  core.bool? includeAttributes;
 
-  /// Time-offset, relative to the beginning of the video, corresponding to the
-  /// video frame for this location.
-  core.String timeOffset;
+  /// Whether bounding boxes are included in the face annotation output.
+  core.bool? includeBoundingBoxes;
 
-  GoogleCloudVideointelligenceV1ExplicitContentFrame();
+  /// Model to use for face detection.
+  ///
+  /// Supported values: "builtin/stable" (the default if unset) and
+  /// "builtin/latest".
+  core.String? model;
 
-  GoogleCloudVideointelligenceV1ExplicitContentFrame.fromJson(core.Map _json) {
-    if (_json.containsKey("pornographyLikelihood")) {
-      pornographyLikelihood = _json["pornographyLikelihood"];
-    }
-    if (_json.containsKey("timeOffset")) {
-      timeOffset = _json["timeOffset"];
-    }
-  }
+  GoogleCloudVideointelligenceV1FaceDetectionConfig({
+    this.includeAttributes,
+    this.includeBoundingBoxes,
+    this.model,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (pornographyLikelihood != null) {
-      _json["pornographyLikelihood"] = pornographyLikelihood;
-    }
-    if (timeOffset != null) {
-      _json["timeOffset"] = timeOffset;
-    }
-    return _json;
-  }
-}
+  GoogleCloudVideointelligenceV1FaceDetectionConfig.fromJson(core.Map json_)
+      : this(
+          includeAttributes: json_.containsKey('includeAttributes')
+              ? json_['includeAttributes'] as core.bool
+              : null,
+          includeBoundingBoxes: json_.containsKey('includeBoundingBoxes')
+              ? json_['includeBoundingBoxes'] as core.bool
+              : null,
+          model:
+              json_.containsKey('model') ? json_['model'] as core.String : null,
+        );
 
-/// Label annotation.
-class GoogleCloudVideointelligenceV1LabelAnnotation {
-  /// Common categories for the detected entity.
-  /// E.g. when the label is `Terrier` the category is likely `dog`. And in some
-  /// cases there might be more than one categories e.g. `Terrier` could also be
-  /// a `pet`.
-  core.List<GoogleCloudVideointelligenceV1Entity> categoryEntities;
-
-  /// Detected entity.
-  GoogleCloudVideointelligenceV1Entity entity;
-
-  /// All video frames where a label was detected.
-  core.List<GoogleCloudVideointelligenceV1LabelFrame> frames;
-
-  /// All video segments where a label was detected.
-  core.List<GoogleCloudVideointelligenceV1LabelSegment> segments;
-
-  GoogleCloudVideointelligenceV1LabelAnnotation();
-
-  GoogleCloudVideointelligenceV1LabelAnnotation.fromJson(core.Map _json) {
-    if (_json.containsKey("categoryEntities")) {
-      categoryEntities = (_json["categoryEntities"] as core.List)
-          .map<GoogleCloudVideointelligenceV1Entity>((value) =>
-              new GoogleCloudVideointelligenceV1Entity.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("entity")) {
-      entity =
-          new GoogleCloudVideointelligenceV1Entity.fromJson(_json["entity"]);
-    }
-    if (_json.containsKey("frames")) {
-      frames = (_json["frames"] as core.List)
-          .map<GoogleCloudVideointelligenceV1LabelFrame>((value) =>
-              new GoogleCloudVideointelligenceV1LabelFrame.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("segments")) {
-      segments = (_json["segments"] as core.List)
-          .map<GoogleCloudVideointelligenceV1LabelSegment>((value) =>
-              new GoogleCloudVideointelligenceV1LabelSegment.fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (categoryEntities != null) {
-      _json["categoryEntities"] =
-          categoryEntities.map((value) => (value).toJson()).toList();
-    }
-    if (entity != null) {
-      _json["entity"] = (entity).toJson();
-    }
-    if (frames != null) {
-      _json["frames"] = frames.map((value) => (value).toJson()).toList();
-    }
-    if (segments != null) {
-      _json["segments"] = segments.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (includeAttributes != null) 'includeAttributes': includeAttributes!,
+        if (includeBoundingBoxes != null)
+          'includeBoundingBoxes': includeBoundingBoxes!,
+        if (model != null) 'model': model!,
+      };
 }
 
 /// Config for LABEL_DETECTION.
 class GoogleCloudVideointelligenceV1LabelDetectionConfig {
+  /// The confidence threshold we perform filtering on the labels from
+  /// frame-level detection.
+  ///
+  /// If not set, it is set to 0.4 by default. The valid range for this
+  /// threshold is \[0.1, 0.9\]. Any value set outside of this range will be
+  /// clipped. Note: For best results, follow the default threshold. We will
+  /// update the default threshold everytime when we release a new model.
+  core.double? frameConfidenceThreshold;
+
   /// What labels should be detected with LABEL_DETECTION, in addition to
   /// video-level labels or segment-level labels.
+  ///
   /// If unspecified, defaults to `SHOT_MODE`.
   /// Possible string values are:
   /// - "LABEL_DETECTION_MODE_UNSPECIFIED" : Unspecified.
   /// - "SHOT_MODE" : Detect shot-level labels.
   /// - "FRAME_MODE" : Detect frame-level labels.
   /// - "SHOT_AND_FRAME_MODE" : Detect both shot-level and frame-level labels.
-  core.String labelDetectionMode;
+  core.String? labelDetectionMode;
 
   /// Model to use for label detection.
+  ///
   /// Supported values: "builtin/stable" (the default if unset) and
   /// "builtin/latest".
-  core.String model;
+  core.String? model;
 
-  /// Whether the video has been shot from a stationary (i.e. non-moving)
+  /// Whether the video has been shot from a stationary (i.e., non-moving)
   /// camera.
+  ///
   /// When set to true, might improve detection accuracy for moving objects.
   /// Should be used with `SHOT_AND_FRAME_MODE` enabled.
-  core.bool stationaryCamera;
+  core.bool? stationaryCamera;
 
-  GoogleCloudVideointelligenceV1LabelDetectionConfig();
+  /// The confidence threshold we perform filtering on the labels from
+  /// video-level and shot-level detections.
+  ///
+  /// If not set, it's set to 0.3 by default. The valid range for this threshold
+  /// is \[0.1, 0.9\]. Any value set outside of this range will be clipped.
+  /// Note: For best results, follow the default threshold. We will update the
+  /// default threshold everytime when we release a new model.
+  core.double? videoConfidenceThreshold;
 
-  GoogleCloudVideointelligenceV1LabelDetectionConfig.fromJson(core.Map _json) {
-    if (_json.containsKey("labelDetectionMode")) {
-      labelDetectionMode = _json["labelDetectionMode"];
-    }
-    if (_json.containsKey("model")) {
-      model = _json["model"];
-    }
-    if (_json.containsKey("stationaryCamera")) {
-      stationaryCamera = _json["stationaryCamera"];
-    }
-  }
+  GoogleCloudVideointelligenceV1LabelDetectionConfig({
+    this.frameConfidenceThreshold,
+    this.labelDetectionMode,
+    this.model,
+    this.stationaryCamera,
+    this.videoConfidenceThreshold,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (labelDetectionMode != null) {
-      _json["labelDetectionMode"] = labelDetectionMode;
-    }
-    if (model != null) {
-      _json["model"] = model;
-    }
-    if (stationaryCamera != null) {
-      _json["stationaryCamera"] = stationaryCamera;
-    }
-    return _json;
-  }
+  GoogleCloudVideointelligenceV1LabelDetectionConfig.fromJson(core.Map json_)
+      : this(
+          frameConfidenceThreshold:
+              json_.containsKey('frameConfidenceThreshold')
+                  ? (json_['frameConfidenceThreshold'] as core.num).toDouble()
+                  : null,
+          labelDetectionMode: json_.containsKey('labelDetectionMode')
+              ? json_['labelDetectionMode'] as core.String
+              : null,
+          model:
+              json_.containsKey('model') ? json_['model'] as core.String : null,
+          stationaryCamera: json_.containsKey('stationaryCamera')
+              ? json_['stationaryCamera'] as core.bool
+              : null,
+          videoConfidenceThreshold:
+              json_.containsKey('videoConfidenceThreshold')
+                  ? (json_['videoConfidenceThreshold'] as core.num).toDouble()
+                  : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (frameConfidenceThreshold != null)
+          'frameConfidenceThreshold': frameConfidenceThreshold!,
+        if (labelDetectionMode != null)
+          'labelDetectionMode': labelDetectionMode!,
+        if (model != null) 'model': model!,
+        if (stationaryCamera != null) 'stationaryCamera': stationaryCamera!,
+        if (videoConfidenceThreshold != null)
+          'videoConfidenceThreshold': videoConfidenceThreshold!,
+      };
 }
 
-/// Video frame level annotation results for label detection.
-class GoogleCloudVideointelligenceV1LabelFrame {
-  /// Confidence that the label is accurate. Range: [0, 1].
-  core.double confidence;
+/// Config for OBJECT_TRACKING.
+class GoogleCloudVideointelligenceV1ObjectTrackingConfig {
+  /// Model to use for object tracking.
+  ///
+  /// Supported values: "builtin/stable" (the default if unset) and
+  /// "builtin/latest".
+  core.String? model;
 
-  /// Time-offset, relative to the beginning of the video, corresponding to the
-  /// video frame for this location.
-  core.String timeOffset;
+  GoogleCloudVideointelligenceV1ObjectTrackingConfig({
+    this.model,
+  });
 
-  GoogleCloudVideointelligenceV1LabelFrame();
+  GoogleCloudVideointelligenceV1ObjectTrackingConfig.fromJson(core.Map json_)
+      : this(
+          model:
+              json_.containsKey('model') ? json_['model'] as core.String : null,
+        );
 
-  GoogleCloudVideointelligenceV1LabelFrame.fromJson(core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("timeOffset")) {
-      timeOffset = _json["timeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (timeOffset != null) {
-      _json["timeOffset"] = timeOffset;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (model != null) 'model': model!,
+      };
 }
 
-/// Video segment level annotation results for label detection.
-class GoogleCloudVideointelligenceV1LabelSegment {
-  /// Confidence that the label is accurate. Range: [0, 1].
-  core.double confidence;
+/// Config for PERSON_DETECTION.
+class GoogleCloudVideointelligenceV1PersonDetectionConfig {
+  /// Whether to enable person attributes detection, such as cloth color (black,
+  /// blue, etc), type (coat, dress, etc), pattern (plain, floral, etc), hair,
+  /// etc.
+  ///
+  /// Ignored if 'include_bounding_boxes' is set to false.
+  core.bool? includeAttributes;
 
-  /// Video segment where a label was detected.
-  GoogleCloudVideointelligenceV1VideoSegment segment;
+  /// Whether bounding boxes are included in the person detection annotation
+  /// output.
+  core.bool? includeBoundingBoxes;
 
-  GoogleCloudVideointelligenceV1LabelSegment();
+  /// Whether to enable pose landmarks detection.
+  ///
+  /// Ignored if 'include_bounding_boxes' is set to false.
+  core.bool? includePoseLandmarks;
 
-  GoogleCloudVideointelligenceV1LabelSegment.fromJson(core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("segment")) {
-      segment = new GoogleCloudVideointelligenceV1VideoSegment.fromJson(
-          _json["segment"]);
-    }
-  }
+  GoogleCloudVideointelligenceV1PersonDetectionConfig({
+    this.includeAttributes,
+    this.includeBoundingBoxes,
+    this.includePoseLandmarks,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (segment != null) {
-      _json["segment"] = (segment).toJson();
-    }
-    return _json;
-  }
+  GoogleCloudVideointelligenceV1PersonDetectionConfig.fromJson(core.Map json_)
+      : this(
+          includeAttributes: json_.containsKey('includeAttributes')
+              ? json_['includeAttributes'] as core.bool
+              : null,
+          includeBoundingBoxes: json_.containsKey('includeBoundingBoxes')
+              ? json_['includeBoundingBoxes'] as core.bool
+              : null,
+          includePoseLandmarks: json_.containsKey('includePoseLandmarks')
+              ? json_['includePoseLandmarks'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (includeAttributes != null) 'includeAttributes': includeAttributes!,
+        if (includeBoundingBoxes != null)
+          'includeBoundingBoxes': includeBoundingBoxes!,
+        if (includePoseLandmarks != null)
+          'includePoseLandmarks': includePoseLandmarks!,
+      };
 }
 
 /// Config for SHOT_CHANGE_DETECTION.
 class GoogleCloudVideointelligenceV1ShotChangeDetectionConfig {
   /// Model to use for shot change detection.
-  /// Supported values: "builtin/stable" (the default if unset) and
-  /// "builtin/latest".
-  core.String model;
+  ///
+  /// Supported values: "builtin/stable" (the default if unset),
+  /// "builtin/latest", and "builtin/legacy".
+  core.String? model;
 
-  GoogleCloudVideointelligenceV1ShotChangeDetectionConfig();
+  GoogleCloudVideointelligenceV1ShotChangeDetectionConfig({
+    this.model,
+  });
 
   GoogleCloudVideointelligenceV1ShotChangeDetectionConfig.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("model")) {
-      model = _json["model"];
-    }
-  }
+      core.Map json_)
+      : this(
+          model:
+              json_.containsKey('model') ? json_['model'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (model != null) {
-      _json["model"] = model;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (model != null) 'model': model!,
+      };
 }
 
-/// Annotation progress for a single video.
-class GoogleCloudVideointelligenceV1VideoAnnotationProgress {
-  /// Video file location in
-  /// [Google Cloud Storage](https://cloud.google.com/storage/).
-  core.String inputUri;
+/// Provides "hints" to the speech recognizer to favor specific words and
+/// phrases in the results.
+class GoogleCloudVideointelligenceV1SpeechContext {
+  /// A list of strings containing words and phrases "hints" so that the speech
+  /// recognition is more likely to recognize them.
+  ///
+  /// This can be used to improve the accuracy for specific words and phrases,
+  /// for example, if specific commands are typically spoken by the user. This
+  /// can also be used to add additional words to the vocabulary of the
+  /// recognizer. See
+  /// [usage limits](https://cloud.google.com/speech/limits#content).
+  ///
+  /// Optional.
+  core.List<core.String>? phrases;
 
-  /// Approximate percentage processed thus far. Guaranteed to be
-  /// 100 when fully processed.
-  core.int progressPercent;
+  GoogleCloudVideointelligenceV1SpeechContext({
+    this.phrases,
+  });
 
-  /// Time when the request was received.
-  core.String startTime;
+  GoogleCloudVideointelligenceV1SpeechContext.fromJson(core.Map json_)
+      : this(
+          phrases: json_.containsKey('phrases')
+              ? (json_['phrases'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  /// Time of the most recent update.
-  core.String updateTime;
-
-  GoogleCloudVideointelligenceV1VideoAnnotationProgress();
-
-  GoogleCloudVideointelligenceV1VideoAnnotationProgress.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("progressPercent")) {
-      progressPercent = _json["progressPercent"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("updateTime")) {
-      updateTime = _json["updateTime"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (progressPercent != null) {
-      _json["progressPercent"] = progressPercent;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (updateTime != null) {
-      _json["updateTime"] = updateTime;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (phrases != null) 'phrases': phrases!,
+      };
 }
 
-/// Annotation results for a single video.
-class GoogleCloudVideointelligenceV1VideoAnnotationResults {
-  /// If set, indicates an error. Note that for a single `AnnotateVideoRequest`
-  /// some videos may succeed and some may fail.
-  GoogleRpcStatus error;
+/// Config for SPEECH_TRANSCRIPTION.
+class GoogleCloudVideointelligenceV1SpeechTranscriptionConfig {
+  /// For file formats, such as MXF or MKV, supporting multiple audio tracks,
+  /// specify up to two tracks.
+  ///
+  /// Default: track 0.
+  ///
+  /// Optional.
+  core.List<core.int>? audioTracks;
 
-  /// Explicit content annotation.
-  GoogleCloudVideointelligenceV1ExplicitContentAnnotation explicitAnnotation;
+  /// If set, specifies the estimated number of speakers in the conversation.
+  ///
+  /// If not set, defaults to '2'. Ignored unless enable_speaker_diarization is
+  /// set to true.
+  ///
+  /// Optional.
+  core.int? diarizationSpeakerCount;
 
-  /// Label annotations on frame level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1LabelAnnotation>
-      frameLabelAnnotations;
+  /// If 'true', adds punctuation to recognition result hypotheses.
+  ///
+  /// This feature is only available in select languages. Setting this for
+  /// requests in other languages has no effect at all. The default 'false'
+  /// value does not add punctuation to result hypotheses. NOTE: "This is
+  /// currently offered as an experimental service, complimentary to all users.
+  /// In the future this may be exclusively available as a premium feature."
+  ///
+  /// Optional.
+  core.bool? enableAutomaticPunctuation;
 
-  /// Video file location in
-  /// [Google Cloud Storage](https://cloud.google.com/storage/).
-  core.String inputUri;
+  /// If 'true', enables speaker detection for each recognized word in the top
+  /// alternative of the recognition result using a speaker_tag provided in the
+  /// WordInfo.
+  ///
+  /// Note: When this is true, we send all the words from the beginning of the
+  /// audio for the top alternative in every consecutive response. This is done
+  /// in order to improve our speaker tags as our models learn to identify the
+  /// speakers in the conversation over time.
+  ///
+  /// Optional.
+  core.bool? enableSpeakerDiarization;
 
-  /// Label annotations on video level or user specified segment level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1LabelAnnotation>
-      segmentLabelAnnotations;
+  /// If `true`, the top result includes a list of words and the confidence for
+  /// those words.
+  ///
+  /// If `false`, no word-level confidence information is returned. The default
+  /// is `false`.
+  ///
+  /// Optional.
+  core.bool? enableWordConfidence;
 
-  /// Shot annotations. Each shot is represented as a video segment.
-  core.List<GoogleCloudVideointelligenceV1VideoSegment> shotAnnotations;
+  /// If set to `true`, the server will attempt to filter out profanities,
+  /// replacing all but the initial character in each filtered word with
+  /// asterisks, e.g. "f***".
+  ///
+  /// If set to `false` or omitted, profanities won't be filtered out.
+  ///
+  /// Optional.
+  core.bool? filterProfanity;
 
-  /// Label annotations on shot level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1LabelAnnotation> shotLabelAnnotations;
+  /// *Required* The language of the supplied audio as a
+  /// \[BCP-47\](https://www.rfc-editor.org/rfc/bcp/bcp47.txt) language tag.
+  ///
+  /// Example: "en-US". See
+  /// [Language Support](https://cloud.google.com/speech/docs/languages) for a
+  /// list of the currently supported language codes.
+  ///
+  /// Required.
+  core.String? languageCode;
 
-  GoogleCloudVideointelligenceV1VideoAnnotationResults();
+  /// Maximum number of recognition hypotheses to be returned.
+  ///
+  /// Specifically, the maximum number of `SpeechRecognitionAlternative`
+  /// messages within each `SpeechTranscription`. The server may return fewer
+  /// than `max_alternatives`. Valid values are `0`-`30`. A value of `0` or `1`
+  /// will return a maximum of one. If omitted, will return a maximum of one.
+  ///
+  /// Optional.
+  core.int? maxAlternatives;
 
-  GoogleCloudVideointelligenceV1VideoAnnotationResults.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("error")) {
-      error = new GoogleRpcStatus.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("explicitAnnotation")) {
-      explicitAnnotation =
-          new GoogleCloudVideointelligenceV1ExplicitContentAnnotation.fromJson(
-              _json["explicitAnnotation"]);
-    }
-    if (_json.containsKey("frameLabelAnnotations")) {
-      frameLabelAnnotations = (_json["frameLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1LabelAnnotation.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("segmentLabelAnnotations")) {
-      segmentLabelAnnotations = (_json["segmentLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1LabelAnnotation.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("shotAnnotations")) {
-      shotAnnotations = (_json["shotAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1VideoSegment>((value) =>
-              new GoogleCloudVideointelligenceV1VideoSegment.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("shotLabelAnnotations")) {
-      shotLabelAnnotations = (_json["shotLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1LabelAnnotation.fromJson(value))
-          .toList();
-    }
-  }
+  /// A means to provide context to assist the speech recognition.
+  ///
+  /// Optional.
+  core.List<GoogleCloudVideointelligenceV1SpeechContext>? speechContexts;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (explicitAnnotation != null) {
-      _json["explicitAnnotation"] = (explicitAnnotation).toJson();
-    }
-    if (frameLabelAnnotations != null) {
-      _json["frameLabelAnnotations"] =
-          frameLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (segmentLabelAnnotations != null) {
-      _json["segmentLabelAnnotations"] =
-          segmentLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (shotAnnotations != null) {
-      _json["shotAnnotations"] =
-          shotAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (shotLabelAnnotations != null) {
-      _json["shotLabelAnnotations"] =
-          shotLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  GoogleCloudVideointelligenceV1SpeechTranscriptionConfig({
+    this.audioTracks,
+    this.diarizationSpeakerCount,
+    this.enableAutomaticPunctuation,
+    this.enableSpeakerDiarization,
+    this.enableWordConfidence,
+    this.filterProfanity,
+    this.languageCode,
+    this.maxAlternatives,
+    this.speechContexts,
+  });
+
+  GoogleCloudVideointelligenceV1SpeechTranscriptionConfig.fromJson(
+      core.Map json_)
+      : this(
+          audioTracks: json_.containsKey('audioTracks')
+              ? (json_['audioTracks'] as core.List)
+                  .map((value) => value as core.int)
+                  .toList()
+              : null,
+          diarizationSpeakerCount: json_.containsKey('diarizationSpeakerCount')
+              ? json_['diarizationSpeakerCount'] as core.int
+              : null,
+          enableAutomaticPunctuation:
+              json_.containsKey('enableAutomaticPunctuation')
+                  ? json_['enableAutomaticPunctuation'] as core.bool
+                  : null,
+          enableSpeakerDiarization:
+              json_.containsKey('enableSpeakerDiarization')
+                  ? json_['enableSpeakerDiarization'] as core.bool
+                  : null,
+          enableWordConfidence: json_.containsKey('enableWordConfidence')
+              ? json_['enableWordConfidence'] as core.bool
+              : null,
+          filterProfanity: json_.containsKey('filterProfanity')
+              ? json_['filterProfanity'] as core.bool
+              : null,
+          languageCode: json_.containsKey('languageCode')
+              ? json_['languageCode'] as core.String
+              : null,
+          maxAlternatives: json_.containsKey('maxAlternatives')
+              ? json_['maxAlternatives'] as core.int
+              : null,
+          speechContexts: json_.containsKey('speechContexts')
+              ? (json_['speechContexts'] as core.List)
+                  .map((value) =>
+                      GoogleCloudVideointelligenceV1SpeechContext.fromJson(
+                          value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (audioTracks != null) 'audioTracks': audioTracks!,
+        if (diarizationSpeakerCount != null)
+          'diarizationSpeakerCount': diarizationSpeakerCount!,
+        if (enableAutomaticPunctuation != null)
+          'enableAutomaticPunctuation': enableAutomaticPunctuation!,
+        if (enableSpeakerDiarization != null)
+          'enableSpeakerDiarization': enableSpeakerDiarization!,
+        if (enableWordConfidence != null)
+          'enableWordConfidence': enableWordConfidence!,
+        if (filterProfanity != null) 'filterProfanity': filterProfanity!,
+        if (languageCode != null) 'languageCode': languageCode!,
+        if (maxAlternatives != null) 'maxAlternatives': maxAlternatives!,
+        if (speechContexts != null) 'speechContexts': speechContexts!,
+      };
+}
+
+/// Config for TEXT_DETECTION.
+class GoogleCloudVideointelligenceV1TextDetectionConfig {
+  /// Language hint can be specified if the language to be detected is known a
+  /// priori.
+  ///
+  /// It can increase the accuracy of the detection. Language hint must be
+  /// language code in BCP-47 format. Automatic language detection is performed
+  /// if no hint is provided.
+  core.List<core.String>? languageHints;
+
+  /// Model to use for text detection.
+  ///
+  /// Supported values: "builtin/stable" (the default if unset) and
+  /// "builtin/latest".
+  core.String? model;
+
+  GoogleCloudVideointelligenceV1TextDetectionConfig({
+    this.languageHints,
+    this.model,
+  });
+
+  GoogleCloudVideointelligenceV1TextDetectionConfig.fromJson(core.Map json_)
+      : this(
+          languageHints: json_.containsKey('languageHints')
+              ? (json_['languageHints'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          model:
+              json_.containsKey('model') ? json_['model'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (languageHints != null) 'languageHints': languageHints!,
+        if (model != null) 'model': model!,
+      };
 }
 
 /// Video context and/or feature-specific parameters.
 class GoogleCloudVideointelligenceV1VideoContext {
   /// Config for EXPLICIT_CONTENT_DETECTION.
-  GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig
+  GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig?
       explicitContentDetectionConfig;
 
-  /// Config for LABEL_DETECTION.
-  GoogleCloudVideointelligenceV1LabelDetectionConfig labelDetectionConfig;
+  /// Config for FACE_DETECTION.
+  GoogleCloudVideointelligenceV1FaceDetectionConfig? faceDetectionConfig;
 
-  /// Video segments to annotate. The segments may overlap and are not required
-  /// to be contiguous or span the whole video. If unspecified, each video is
-  /// treated as a single segment.
-  core.List<GoogleCloudVideointelligenceV1VideoSegment> segments;
+  /// Config for LABEL_DETECTION.
+  GoogleCloudVideointelligenceV1LabelDetectionConfig? labelDetectionConfig;
+
+  /// Config for OBJECT_TRACKING.
+  GoogleCloudVideointelligenceV1ObjectTrackingConfig? objectTrackingConfig;
+
+  /// Config for PERSON_DETECTION.
+  GoogleCloudVideointelligenceV1PersonDetectionConfig? personDetectionConfig;
+
+  /// Video segments to annotate.
+  ///
+  /// The segments may overlap and are not required to be contiguous or span the
+  /// whole video. If unspecified, each video is treated as a single segment.
+  core.List<GoogleCloudVideointelligenceV1VideoSegment>? segments;
 
   /// Config for SHOT_CHANGE_DETECTION.
-  GoogleCloudVideointelligenceV1ShotChangeDetectionConfig
+  GoogleCloudVideointelligenceV1ShotChangeDetectionConfig?
       shotChangeDetectionConfig;
 
-  GoogleCloudVideointelligenceV1VideoContext();
+  /// Config for SPEECH_TRANSCRIPTION.
+  GoogleCloudVideointelligenceV1SpeechTranscriptionConfig?
+      speechTranscriptionConfig;
 
-  GoogleCloudVideointelligenceV1VideoContext.fromJson(core.Map _json) {
-    if (_json.containsKey("explicitContentDetectionConfig")) {
-      explicitContentDetectionConfig =
-          new GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig
-              .fromJson(_json["explicitContentDetectionConfig"]);
-    }
-    if (_json.containsKey("labelDetectionConfig")) {
-      labelDetectionConfig =
-          new GoogleCloudVideointelligenceV1LabelDetectionConfig.fromJson(
-              _json["labelDetectionConfig"]);
-    }
-    if (_json.containsKey("segments")) {
-      segments = (_json["segments"] as core.List)
-          .map<GoogleCloudVideointelligenceV1VideoSegment>((value) =>
-              new GoogleCloudVideointelligenceV1VideoSegment.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("shotChangeDetectionConfig")) {
-      shotChangeDetectionConfig =
-          new GoogleCloudVideointelligenceV1ShotChangeDetectionConfig.fromJson(
-              _json["shotChangeDetectionConfig"]);
-    }
-  }
+  /// Config for TEXT_DETECTION.
+  GoogleCloudVideointelligenceV1TextDetectionConfig? textDetectionConfig;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (explicitContentDetectionConfig != null) {
-      _json["explicitContentDetectionConfig"] =
-          (explicitContentDetectionConfig).toJson();
-    }
-    if (labelDetectionConfig != null) {
-      _json["labelDetectionConfig"] = (labelDetectionConfig).toJson();
-    }
-    if (segments != null) {
-      _json["segments"] = segments.map((value) => (value).toJson()).toList();
-    }
-    if (shotChangeDetectionConfig != null) {
-      _json["shotChangeDetectionConfig"] = (shotChangeDetectionConfig).toJson();
-    }
-    return _json;
-  }
+  GoogleCloudVideointelligenceV1VideoContext({
+    this.explicitContentDetectionConfig,
+    this.faceDetectionConfig,
+    this.labelDetectionConfig,
+    this.objectTrackingConfig,
+    this.personDetectionConfig,
+    this.segments,
+    this.shotChangeDetectionConfig,
+    this.speechTranscriptionConfig,
+    this.textDetectionConfig,
+  });
+
+  GoogleCloudVideointelligenceV1VideoContext.fromJson(core.Map json_)
+      : this(
+          explicitContentDetectionConfig:
+              json_.containsKey('explicitContentDetectionConfig')
+                  ? GoogleCloudVideointelligenceV1ExplicitContentDetectionConfig
+                      .fromJson(json_['explicitContentDetectionConfig']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          faceDetectionConfig: json_.containsKey('faceDetectionConfig')
+              ? GoogleCloudVideointelligenceV1FaceDetectionConfig.fromJson(
+                  json_['faceDetectionConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          labelDetectionConfig: json_.containsKey('labelDetectionConfig')
+              ? GoogleCloudVideointelligenceV1LabelDetectionConfig.fromJson(
+                  json_['labelDetectionConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          objectTrackingConfig: json_.containsKey('objectTrackingConfig')
+              ? GoogleCloudVideointelligenceV1ObjectTrackingConfig.fromJson(
+                  json_['objectTrackingConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          personDetectionConfig: json_.containsKey('personDetectionConfig')
+              ? GoogleCloudVideointelligenceV1PersonDetectionConfig.fromJson(
+                  json_['personDetectionConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          segments: json_.containsKey('segments')
+              ? (json_['segments'] as core.List)
+                  .map((value) =>
+                      GoogleCloudVideointelligenceV1VideoSegment.fromJson(
+                          value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          shotChangeDetectionConfig:
+              json_.containsKey('shotChangeDetectionConfig')
+                  ? GoogleCloudVideointelligenceV1ShotChangeDetectionConfig
+                      .fromJson(json_['shotChangeDetectionConfig']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          speechTranscriptionConfig:
+              json_.containsKey('speechTranscriptionConfig')
+                  ? GoogleCloudVideointelligenceV1SpeechTranscriptionConfig
+                      .fromJson(json_['speechTranscriptionConfig']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          textDetectionConfig: json_.containsKey('textDetectionConfig')
+              ? GoogleCloudVideointelligenceV1TextDetectionConfig.fromJson(
+                  json_['textDetectionConfig']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (explicitContentDetectionConfig != null)
+          'explicitContentDetectionConfig': explicitContentDetectionConfig!,
+        if (faceDetectionConfig != null)
+          'faceDetectionConfig': faceDetectionConfig!,
+        if (labelDetectionConfig != null)
+          'labelDetectionConfig': labelDetectionConfig!,
+        if (objectTrackingConfig != null)
+          'objectTrackingConfig': objectTrackingConfig!,
+        if (personDetectionConfig != null)
+          'personDetectionConfig': personDetectionConfig!,
+        if (segments != null) 'segments': segments!,
+        if (shotChangeDetectionConfig != null)
+          'shotChangeDetectionConfig': shotChangeDetectionConfig!,
+        if (speechTranscriptionConfig != null)
+          'speechTranscriptionConfig': speechTranscriptionConfig!,
+        if (textDetectionConfig != null)
+          'textDetectionConfig': textDetectionConfig!,
+      };
 }
 
 /// Video segment.
 class GoogleCloudVideointelligenceV1VideoSegment {
-  /// Time-offset, relative to the beginning of the video,
-  /// corresponding to the end of the segment (inclusive).
-  core.String endTimeOffset;
-
-  /// Time-offset, relative to the beginning of the video,
-  /// corresponding to the start of the segment (inclusive).
-  core.String startTimeOffset;
-
-  GoogleCloudVideointelligenceV1VideoSegment();
-
-  GoogleCloudVideointelligenceV1VideoSegment.fromJson(core.Map _json) {
-    if (_json.containsKey("endTimeOffset")) {
-      endTimeOffset = _json["endTimeOffset"];
-    }
-    if (_json.containsKey("startTimeOffset")) {
-      startTimeOffset = _json["startTimeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endTimeOffset != null) {
-      _json["endTimeOffset"] = endTimeOffset;
-    }
-    if (startTimeOffset != null) {
-      _json["startTimeOffset"] = startTimeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Video annotation progress. Included in the `metadata`
-/// field of the `Operation` returned by the `GetOperation`
-/// call of the `google::longrunning::Operations` service.
-class GoogleCloudVideointelligenceV1beta2AnnotateVideoProgress {
-  /// Progress metadata for all videos specified in `AnnotateVideoRequest`.
-  core.List<GoogleCloudVideointelligenceV1beta2VideoAnnotationProgress>
-      annotationProgress;
-
-  GoogleCloudVideointelligenceV1beta2AnnotateVideoProgress();
-
-  GoogleCloudVideointelligenceV1beta2AnnotateVideoProgress.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("annotationProgress")) {
-      annotationProgress = (_json["annotationProgress"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2VideoAnnotationProgress>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1beta2VideoAnnotationProgress
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationProgress != null) {
-      _json["annotationProgress"] =
-          annotationProgress.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video annotation response. Included in the `response`
-/// field of the `Operation` returned by the `GetOperation`
-/// call of the `google::longrunning::Operations` service.
-class GoogleCloudVideointelligenceV1beta2AnnotateVideoResponse {
-  /// Annotation results for all videos specified in `AnnotateVideoRequest`.
-  core.List<GoogleCloudVideointelligenceV1beta2VideoAnnotationResults>
-      annotationResults;
-
-  GoogleCloudVideointelligenceV1beta2AnnotateVideoResponse();
-
-  GoogleCloudVideointelligenceV1beta2AnnotateVideoResponse.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("annotationResults")) {
-      annotationResults = (_json["annotationResults"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2VideoAnnotationResults>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1beta2VideoAnnotationResults
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationResults != null) {
-      _json["annotationResults"] =
-          annotationResults.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Detected entity from video analysis.
-class GoogleCloudVideointelligenceV1beta2Entity {
-  /// Textual description, e.g. `Fixed-gear bicycle`.
-  core.String description;
-
-  /// Opaque entity ID. Some IDs may be available in
-  /// [Google Knowledge Graph Search
-  /// API](https://developers.google.com/knowledge-graph/).
-  core.String entityId;
-
-  /// Language code for `description` in BCP-47 format.
-  core.String languageCode;
-
-  GoogleCloudVideointelligenceV1beta2Entity();
-
-  GoogleCloudVideointelligenceV1beta2Entity.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("entityId")) {
-      entityId = _json["entityId"];
-    }
-    if (_json.containsKey("languageCode")) {
-      languageCode = _json["languageCode"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (entityId != null) {
-      _json["entityId"] = entityId;
-    }
-    if (languageCode != null) {
-      _json["languageCode"] = languageCode;
-    }
-    return _json;
-  }
-}
-
-/// Explicit content annotation (based on per-frame visual signals only).
-/// If no explicit content has been detected in a frame, no annotations are
-/// present for that frame.
-class GoogleCloudVideointelligenceV1beta2ExplicitContentAnnotation {
-  /// All video frames where explicit content was detected.
-  core.List<GoogleCloudVideointelligenceV1beta2ExplicitContentFrame> frames;
-
-  GoogleCloudVideointelligenceV1beta2ExplicitContentAnnotation();
-
-  GoogleCloudVideointelligenceV1beta2ExplicitContentAnnotation.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("frames")) {
-      frames = (_json["frames"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2ExplicitContentFrame>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1beta2ExplicitContentFrame
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (frames != null) {
-      _json["frames"] = frames.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video frame level annotation results for explicit content.
-class GoogleCloudVideointelligenceV1beta2ExplicitContentFrame {
-  /// Likelihood of the pornography content..
-  /// Possible string values are:
-  /// - "LIKELIHOOD_UNSPECIFIED" : Unspecified likelihood.
-  /// - "VERY_UNLIKELY" : Very unlikely.
-  /// - "UNLIKELY" : Unlikely.
-  /// - "POSSIBLE" : Possible.
-  /// - "LIKELY" : Likely.
-  /// - "VERY_LIKELY" : Very likely.
-  core.String pornographyLikelihood;
+  /// Time-offset, relative to the beginning of the video, corresponding to the
+  /// end of the segment (inclusive).
+  core.String? endTimeOffset;
 
   /// Time-offset, relative to the beginning of the video, corresponding to the
-  /// video frame for this location.
-  core.String timeOffset;
-
-  GoogleCloudVideointelligenceV1beta2ExplicitContentFrame();
-
-  GoogleCloudVideointelligenceV1beta2ExplicitContentFrame.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("pornographyLikelihood")) {
-      pornographyLikelihood = _json["pornographyLikelihood"];
-    }
-    if (_json.containsKey("timeOffset")) {
-      timeOffset = _json["timeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (pornographyLikelihood != null) {
-      _json["pornographyLikelihood"] = pornographyLikelihood;
-    }
-    if (timeOffset != null) {
-      _json["timeOffset"] = timeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Label annotation.
-class GoogleCloudVideointelligenceV1beta2LabelAnnotation {
-  /// Common categories for the detected entity.
-  /// E.g. when the label is `Terrier` the category is likely `dog`. And in some
-  /// cases there might be more than one categories e.g. `Terrier` could also be
-  /// a `pet`.
-  core.List<GoogleCloudVideointelligenceV1beta2Entity> categoryEntities;
-
-  /// Detected entity.
-  GoogleCloudVideointelligenceV1beta2Entity entity;
-
-  /// All video frames where a label was detected.
-  core.List<GoogleCloudVideointelligenceV1beta2LabelFrame> frames;
-
-  /// All video segments where a label was detected.
-  core.List<GoogleCloudVideointelligenceV1beta2LabelSegment> segments;
-
-  GoogleCloudVideointelligenceV1beta2LabelAnnotation();
-
-  GoogleCloudVideointelligenceV1beta2LabelAnnotation.fromJson(core.Map _json) {
-    if (_json.containsKey("categoryEntities")) {
-      categoryEntities = (_json["categoryEntities"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2Entity>((value) =>
-              new GoogleCloudVideointelligenceV1beta2Entity.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("entity")) {
-      entity = new GoogleCloudVideointelligenceV1beta2Entity.fromJson(
-          _json["entity"]);
-    }
-    if (_json.containsKey("frames")) {
-      frames = (_json["frames"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2LabelFrame>((value) =>
-              new GoogleCloudVideointelligenceV1beta2LabelFrame.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("segments")) {
-      segments = (_json["segments"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2LabelSegment>((value) =>
-              new GoogleCloudVideointelligenceV1beta2LabelSegment.fromJson(
-                  value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (categoryEntities != null) {
-      _json["categoryEntities"] =
-          categoryEntities.map((value) => (value).toJson()).toList();
-    }
-    if (entity != null) {
-      _json["entity"] = (entity).toJson();
-    }
-    if (frames != null) {
-      _json["frames"] = frames.map((value) => (value).toJson()).toList();
-    }
-    if (segments != null) {
-      _json["segments"] = segments.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video frame level annotation results for label detection.
-class GoogleCloudVideointelligenceV1beta2LabelFrame {
-  /// Confidence that the label is accurate. Range: [0, 1].
-  core.double confidence;
-
-  /// Time-offset, relative to the beginning of the video, corresponding to the
-  /// video frame for this location.
-  core.String timeOffset;
-
-  GoogleCloudVideointelligenceV1beta2LabelFrame();
-
-  GoogleCloudVideointelligenceV1beta2LabelFrame.fromJson(core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("timeOffset")) {
-      timeOffset = _json["timeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (timeOffset != null) {
-      _json["timeOffset"] = timeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Video segment level annotation results for label detection.
-class GoogleCloudVideointelligenceV1beta2LabelSegment {
-  /// Confidence that the label is accurate. Range: [0, 1].
-  core.double confidence;
-
-  /// Video segment where a label was detected.
-  GoogleCloudVideointelligenceV1beta2VideoSegment segment;
-
-  GoogleCloudVideointelligenceV1beta2LabelSegment();
-
-  GoogleCloudVideointelligenceV1beta2LabelSegment.fromJson(core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("segment")) {
-      segment = new GoogleCloudVideointelligenceV1beta2VideoSegment.fromJson(
-          _json["segment"]);
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (segment != null) {
-      _json["segment"] = (segment).toJson();
-    }
-    return _json;
-  }
-}
-
-/// Annotation progress for a single video.
-class GoogleCloudVideointelligenceV1beta2VideoAnnotationProgress {
-  /// Video file location in
-  /// [Google Cloud Storage](https://cloud.google.com/storage/).
-  core.String inputUri;
-
-  /// Approximate percentage processed thus far. Guaranteed to be
-  /// 100 when fully processed.
-  core.int progressPercent;
-
-  /// Time when the request was received.
-  core.String startTime;
-
-  /// Time of the most recent update.
-  core.String updateTime;
-
-  GoogleCloudVideointelligenceV1beta2VideoAnnotationProgress();
-
-  GoogleCloudVideointelligenceV1beta2VideoAnnotationProgress.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("progressPercent")) {
-      progressPercent = _json["progressPercent"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("updateTime")) {
-      updateTime = _json["updateTime"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (progressPercent != null) {
-      _json["progressPercent"] = progressPercent;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (updateTime != null) {
-      _json["updateTime"] = updateTime;
-    }
-    return _json;
-  }
-}
-
-/// Annotation results for a single video.
-class GoogleCloudVideointelligenceV1beta2VideoAnnotationResults {
-  /// If set, indicates an error. Note that for a single `AnnotateVideoRequest`
-  /// some videos may succeed and some may fail.
-  GoogleRpcStatus error;
-
-  /// Explicit content annotation.
-  GoogleCloudVideointelligenceV1beta2ExplicitContentAnnotation
-      explicitAnnotation;
-
-  /// Label annotations on frame level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1beta2LabelAnnotation>
-      frameLabelAnnotations;
-
-  /// Video file location in
-  /// [Google Cloud Storage](https://cloud.google.com/storage/).
-  core.String inputUri;
-
-  /// Label annotations on video level or user specified segment level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1beta2LabelAnnotation>
-      segmentLabelAnnotations;
-
-  /// Shot annotations. Each shot is represented as a video segment.
-  core.List<GoogleCloudVideointelligenceV1beta2VideoSegment> shotAnnotations;
-
-  /// Label annotations on shot level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1beta2LabelAnnotation>
-      shotLabelAnnotations;
-
-  GoogleCloudVideointelligenceV1beta2VideoAnnotationResults();
-
-  GoogleCloudVideointelligenceV1beta2VideoAnnotationResults.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("error")) {
-      error = new GoogleRpcStatus.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("explicitAnnotation")) {
-      explicitAnnotation =
-          new GoogleCloudVideointelligenceV1beta2ExplicitContentAnnotation
-              .fromJson(_json["explicitAnnotation"]);
-    }
-    if (_json.containsKey("frameLabelAnnotations")) {
-      frameLabelAnnotations = (_json["frameLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1beta2LabelAnnotation.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("segmentLabelAnnotations")) {
-      segmentLabelAnnotations = (_json["segmentLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1beta2LabelAnnotation.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("shotAnnotations")) {
-      shotAnnotations = (_json["shotAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2VideoSegment>((value) =>
-              new GoogleCloudVideointelligenceV1beta2VideoSegment.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("shotLabelAnnotations")) {
-      shotLabelAnnotations = (_json["shotLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1beta2LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1beta2LabelAnnotation.fromJson(
-                  value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (explicitAnnotation != null) {
-      _json["explicitAnnotation"] = (explicitAnnotation).toJson();
-    }
-    if (frameLabelAnnotations != null) {
-      _json["frameLabelAnnotations"] =
-          frameLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (segmentLabelAnnotations != null) {
-      _json["segmentLabelAnnotations"] =
-          segmentLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (shotAnnotations != null) {
-      _json["shotAnnotations"] =
-          shotAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (shotLabelAnnotations != null) {
-      _json["shotLabelAnnotations"] =
-          shotLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video segment.
-class GoogleCloudVideointelligenceV1beta2VideoSegment {
-  /// Time-offset, relative to the beginning of the video,
-  /// corresponding to the end of the segment (inclusive).
-  core.String endTimeOffset;
-
-  /// Time-offset, relative to the beginning of the video,
-  /// corresponding to the start of the segment (inclusive).
-  core.String startTimeOffset;
-
-  GoogleCloudVideointelligenceV1beta2VideoSegment();
-
-  GoogleCloudVideointelligenceV1beta2VideoSegment.fromJson(core.Map _json) {
-    if (_json.containsKey("endTimeOffset")) {
-      endTimeOffset = _json["endTimeOffset"];
-    }
-    if (_json.containsKey("startTimeOffset")) {
-      startTimeOffset = _json["startTimeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endTimeOffset != null) {
-      _json["endTimeOffset"] = endTimeOffset;
-    }
-    if (startTimeOffset != null) {
-      _json["startTimeOffset"] = startTimeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Video annotation progress. Included in the `metadata`
-/// field of the `Operation` returned by the `GetOperation`
-/// call of the `google::longrunning::Operations` service.
-class GoogleCloudVideointelligenceV1p1beta1AnnotateVideoProgress {
-  /// Progress metadata for all videos specified in `AnnotateVideoRequest`.
-  core.List<GoogleCloudVideointelligenceV1p1beta1VideoAnnotationProgress>
-      annotationProgress;
-
-  GoogleCloudVideointelligenceV1p1beta1AnnotateVideoProgress();
-
-  GoogleCloudVideointelligenceV1p1beta1AnnotateVideoProgress.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("annotationProgress")) {
-      annotationProgress = (_json["annotationProgress"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1VideoAnnotationProgress>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1p1beta1VideoAnnotationProgress
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationProgress != null) {
-      _json["annotationProgress"] =
-          annotationProgress.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video annotation response. Included in the `response`
-/// field of the `Operation` returned by the `GetOperation`
-/// call of the `google::longrunning::Operations` service.
-class GoogleCloudVideointelligenceV1p1beta1AnnotateVideoResponse {
-  /// Annotation results for all videos specified in `AnnotateVideoRequest`.
-  core.List<GoogleCloudVideointelligenceV1p1beta1VideoAnnotationResults>
-      annotationResults;
-
-  GoogleCloudVideointelligenceV1p1beta1AnnotateVideoResponse();
-
-  GoogleCloudVideointelligenceV1p1beta1AnnotateVideoResponse.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("annotationResults")) {
-      annotationResults = (_json["annotationResults"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1VideoAnnotationResults>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1p1beta1VideoAnnotationResults
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (annotationResults != null) {
-      _json["annotationResults"] =
-          annotationResults.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Detected entity from video analysis.
-class GoogleCloudVideointelligenceV1p1beta1Entity {
-  /// Textual description, e.g. `Fixed-gear bicycle`.
-  core.String description;
-
-  /// Opaque entity ID. Some IDs may be available in
-  /// [Google Knowledge Graph Search
-  /// API](https://developers.google.com/knowledge-graph/).
-  core.String entityId;
-
-  /// Language code for `description` in BCP-47 format.
-  core.String languageCode;
-
-  GoogleCloudVideointelligenceV1p1beta1Entity();
-
-  GoogleCloudVideointelligenceV1p1beta1Entity.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("entityId")) {
-      entityId = _json["entityId"];
-    }
-    if (_json.containsKey("languageCode")) {
-      languageCode = _json["languageCode"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (entityId != null) {
-      _json["entityId"] = entityId;
-    }
-    if (languageCode != null) {
-      _json["languageCode"] = languageCode;
-    }
-    return _json;
-  }
-}
-
-/// Explicit content annotation (based on per-frame visual signals only).
-/// If no explicit content has been detected in a frame, no annotations are
-/// present for that frame.
-class GoogleCloudVideointelligenceV1p1beta1ExplicitContentAnnotation {
-  /// All video frames where explicit content was detected.
-  core.List<GoogleCloudVideointelligenceV1p1beta1ExplicitContentFrame> frames;
-
-  GoogleCloudVideointelligenceV1p1beta1ExplicitContentAnnotation();
-
-  GoogleCloudVideointelligenceV1p1beta1ExplicitContentAnnotation.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("frames")) {
-      frames = (_json["frames"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1ExplicitContentFrame>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1p1beta1ExplicitContentFrame
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (frames != null) {
-      _json["frames"] = frames.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video frame level annotation results for explicit content.
-class GoogleCloudVideointelligenceV1p1beta1ExplicitContentFrame {
-  /// Likelihood of the pornography content..
-  /// Possible string values are:
-  /// - "LIKELIHOOD_UNSPECIFIED" : Unspecified likelihood.
-  /// - "VERY_UNLIKELY" : Very unlikely.
-  /// - "UNLIKELY" : Unlikely.
-  /// - "POSSIBLE" : Possible.
-  /// - "LIKELY" : Likely.
-  /// - "VERY_LIKELY" : Very likely.
-  core.String pornographyLikelihood;
-
-  /// Time-offset, relative to the beginning of the video, corresponding to the
-  /// video frame for this location.
-  core.String timeOffset;
-
-  GoogleCloudVideointelligenceV1p1beta1ExplicitContentFrame();
-
-  GoogleCloudVideointelligenceV1p1beta1ExplicitContentFrame.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("pornographyLikelihood")) {
-      pornographyLikelihood = _json["pornographyLikelihood"];
-    }
-    if (_json.containsKey("timeOffset")) {
-      timeOffset = _json["timeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (pornographyLikelihood != null) {
-      _json["pornographyLikelihood"] = pornographyLikelihood;
-    }
-    if (timeOffset != null) {
-      _json["timeOffset"] = timeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Label annotation.
-class GoogleCloudVideointelligenceV1p1beta1LabelAnnotation {
-  /// Common categories for the detected entity.
-  /// E.g. when the label is `Terrier` the category is likely `dog`. And in some
-  /// cases there might be more than one categories e.g. `Terrier` could also be
-  /// a `pet`.
-  core.List<GoogleCloudVideointelligenceV1p1beta1Entity> categoryEntities;
-
-  /// Detected entity.
-  GoogleCloudVideointelligenceV1p1beta1Entity entity;
-
-  /// All video frames where a label was detected.
-  core.List<GoogleCloudVideointelligenceV1p1beta1LabelFrame> frames;
-
-  /// All video segments where a label was detected.
-  core.List<GoogleCloudVideointelligenceV1p1beta1LabelSegment> segments;
-
-  GoogleCloudVideointelligenceV1p1beta1LabelAnnotation();
-
-  GoogleCloudVideointelligenceV1p1beta1LabelAnnotation.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("categoryEntities")) {
-      categoryEntities = (_json["categoryEntities"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1Entity>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1Entity.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("entity")) {
-      entity = new GoogleCloudVideointelligenceV1p1beta1Entity.fromJson(
-          _json["entity"]);
-    }
-    if (_json.containsKey("frames")) {
-      frames = (_json["frames"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1LabelFrame>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1LabelFrame.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("segments")) {
-      segments = (_json["segments"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1LabelSegment>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1LabelSegment.fromJson(
-                  value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (categoryEntities != null) {
-      _json["categoryEntities"] =
-          categoryEntities.map((value) => (value).toJson()).toList();
-    }
-    if (entity != null) {
-      _json["entity"] = (entity).toJson();
-    }
-    if (frames != null) {
-      _json["frames"] = frames.map((value) => (value).toJson()).toList();
-    }
-    if (segments != null) {
-      _json["segments"] = segments.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video frame level annotation results for label detection.
-class GoogleCloudVideointelligenceV1p1beta1LabelFrame {
-  /// Confidence that the label is accurate. Range: [0, 1].
-  core.double confidence;
-
-  /// Time-offset, relative to the beginning of the video, corresponding to the
-  /// video frame for this location.
-  core.String timeOffset;
-
-  GoogleCloudVideointelligenceV1p1beta1LabelFrame();
-
-  GoogleCloudVideointelligenceV1p1beta1LabelFrame.fromJson(core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("timeOffset")) {
-      timeOffset = _json["timeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (timeOffset != null) {
-      _json["timeOffset"] = timeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Video segment level annotation results for label detection.
-class GoogleCloudVideointelligenceV1p1beta1LabelSegment {
-  /// Confidence that the label is accurate. Range: [0, 1].
-  core.double confidence;
-
-  /// Video segment where a label was detected.
-  GoogleCloudVideointelligenceV1p1beta1VideoSegment segment;
-
-  GoogleCloudVideointelligenceV1p1beta1LabelSegment();
-
-  GoogleCloudVideointelligenceV1p1beta1LabelSegment.fromJson(core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("segment")) {
-      segment = new GoogleCloudVideointelligenceV1p1beta1VideoSegment.fromJson(
-          _json["segment"]);
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (segment != null) {
-      _json["segment"] = (segment).toJson();
-    }
-    return _json;
-  }
-}
-
-/// Alternative hypotheses (a.k.a. n-best list).
-class GoogleCloudVideointelligenceV1p1beta1SpeechRecognitionAlternative {
-  /// The confidence estimate between 0.0 and 1.0. A higher number
-  /// indicates an estimated greater likelihood that the recognized words are
-  /// correct. This field is typically provided only for the top hypothesis, and
-  /// only for `is_final=true` results. Clients should not rely on the
-  /// `confidence` field as it is not guaranteed to be accurate or consistent.
-  /// The default of 0.0 is a sentinel value indicating `confidence` was not
-  /// set.
-  core.double confidence;
-
-  /// Transcript text representing the words that the user spoke.
-  core.String transcript;
-
-  /// A list of word-specific information for each recognized word.
-  core.List<GoogleCloudVideointelligenceV1p1beta1WordInfo> words;
-
-  GoogleCloudVideointelligenceV1p1beta1SpeechRecognitionAlternative();
-
-  GoogleCloudVideointelligenceV1p1beta1SpeechRecognitionAlternative.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("confidence")) {
-      confidence = _json["confidence"].toDouble();
-    }
-    if (_json.containsKey("transcript")) {
-      transcript = _json["transcript"];
-    }
-    if (_json.containsKey("words")) {
-      words = (_json["words"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1WordInfo>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1WordInfo.fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (confidence != null) {
-      _json["confidence"] = confidence;
-    }
-    if (transcript != null) {
-      _json["transcript"] = transcript;
-    }
-    if (words != null) {
-      _json["words"] = words.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// A speech recognition result corresponding to a portion of the audio.
-class GoogleCloudVideointelligenceV1p1beta1SpeechTranscription {
-  /// May contain one or more recognition hypotheses (up to the maximum
-  /// specified
-  /// in `max_alternatives`).  These alternatives are ordered in terms of
-  /// accuracy, with the top (first) alternative being the most probable, as
-  /// ranked by the recognizer.
-  core.List<GoogleCloudVideointelligenceV1p1beta1SpeechRecognitionAlternative>
-      alternatives;
-
-  GoogleCloudVideointelligenceV1p1beta1SpeechTranscription();
-
-  GoogleCloudVideointelligenceV1p1beta1SpeechTranscription.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("alternatives")) {
-      alternatives = (_json["alternatives"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1SpeechRecognitionAlternative>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1p1beta1SpeechRecognitionAlternative
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (alternatives != null) {
-      _json["alternatives"] =
-          alternatives.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Annotation progress for a single video.
-class GoogleCloudVideointelligenceV1p1beta1VideoAnnotationProgress {
-  /// Video file location in
-  /// [Google Cloud Storage](https://cloud.google.com/storage/).
-  core.String inputUri;
-
-  /// Approximate percentage processed thus far. Guaranteed to be
-  /// 100 when fully processed.
-  core.int progressPercent;
-
-  /// Time when the request was received.
-  core.String startTime;
-
-  /// Time of the most recent update.
-  core.String updateTime;
-
-  GoogleCloudVideointelligenceV1p1beta1VideoAnnotationProgress();
-
-  GoogleCloudVideointelligenceV1p1beta1VideoAnnotationProgress.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("progressPercent")) {
-      progressPercent = _json["progressPercent"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("updateTime")) {
-      updateTime = _json["updateTime"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (progressPercent != null) {
-      _json["progressPercent"] = progressPercent;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (updateTime != null) {
-      _json["updateTime"] = updateTime;
-    }
-    return _json;
-  }
-}
-
-/// Annotation results for a single video.
-class GoogleCloudVideointelligenceV1p1beta1VideoAnnotationResults {
-  /// If set, indicates an error. Note that for a single `AnnotateVideoRequest`
-  /// some videos may succeed and some may fail.
-  GoogleRpcStatus error;
-
-  /// Explicit content annotation.
-  GoogleCloudVideointelligenceV1p1beta1ExplicitContentAnnotation
-      explicitAnnotation;
-
-  /// Label annotations on frame level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1p1beta1LabelAnnotation>
-      frameLabelAnnotations;
-
-  /// Video file location in
-  /// [Google Cloud Storage](https://cloud.google.com/storage/).
-  core.String inputUri;
-
-  /// Label annotations on video level or user specified segment level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1p1beta1LabelAnnotation>
-      segmentLabelAnnotations;
-
-  /// Shot annotations. Each shot is represented as a video segment.
-  core.List<GoogleCloudVideointelligenceV1p1beta1VideoSegment> shotAnnotations;
-
-  /// Label annotations on shot level.
-  /// There is exactly one element for each unique label.
-  core.List<GoogleCloudVideointelligenceV1p1beta1LabelAnnotation>
-      shotLabelAnnotations;
-
-  /// Speech transcription.
-  core.List<GoogleCloudVideointelligenceV1p1beta1SpeechTranscription>
-      speechTranscriptions;
-
-  GoogleCloudVideointelligenceV1p1beta1VideoAnnotationResults();
-
-  GoogleCloudVideointelligenceV1p1beta1VideoAnnotationResults.fromJson(
-      core.Map _json) {
-    if (_json.containsKey("error")) {
-      error = new GoogleRpcStatus.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("explicitAnnotation")) {
-      explicitAnnotation =
-          new GoogleCloudVideointelligenceV1p1beta1ExplicitContentAnnotation
-              .fromJson(_json["explicitAnnotation"]);
-    }
-    if (_json.containsKey("frameLabelAnnotations")) {
-      frameLabelAnnotations = (_json["frameLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1LabelAnnotation.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("inputUri")) {
-      inputUri = _json["inputUri"];
-    }
-    if (_json.containsKey("segmentLabelAnnotations")) {
-      segmentLabelAnnotations = (_json["segmentLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1LabelAnnotation.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("shotAnnotations")) {
-      shotAnnotations = (_json["shotAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1VideoSegment>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1VideoSegment.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("shotLabelAnnotations")) {
-      shotLabelAnnotations = (_json["shotLabelAnnotations"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1LabelAnnotation>((value) =>
-              new GoogleCloudVideointelligenceV1p1beta1LabelAnnotation.fromJson(
-                  value))
-          .toList();
-    }
-    if (_json.containsKey("speechTranscriptions")) {
-      speechTranscriptions = (_json["speechTranscriptions"] as core.List)
-          .map<GoogleCloudVideointelligenceV1p1beta1SpeechTranscription>(
-              (value) =>
-                  new GoogleCloudVideointelligenceV1p1beta1SpeechTranscription
-                      .fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (explicitAnnotation != null) {
-      _json["explicitAnnotation"] = (explicitAnnotation).toJson();
-    }
-    if (frameLabelAnnotations != null) {
-      _json["frameLabelAnnotations"] =
-          frameLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (inputUri != null) {
-      _json["inputUri"] = inputUri;
-    }
-    if (segmentLabelAnnotations != null) {
-      _json["segmentLabelAnnotations"] =
-          segmentLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (shotAnnotations != null) {
-      _json["shotAnnotations"] =
-          shotAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (shotLabelAnnotations != null) {
-      _json["shotLabelAnnotations"] =
-          shotLabelAnnotations.map((value) => (value).toJson()).toList();
-    }
-    if (speechTranscriptions != null) {
-      _json["speechTranscriptions"] =
-          speechTranscriptions.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// Video segment.
-class GoogleCloudVideointelligenceV1p1beta1VideoSegment {
-  /// Time-offset, relative to the beginning of the video,
-  /// corresponding to the end of the segment (inclusive).
-  core.String endTimeOffset;
-
-  /// Time-offset, relative to the beginning of the video,
-  /// corresponding to the start of the segment (inclusive).
-  core.String startTimeOffset;
-
-  GoogleCloudVideointelligenceV1p1beta1VideoSegment();
-
-  GoogleCloudVideointelligenceV1p1beta1VideoSegment.fromJson(core.Map _json) {
-    if (_json.containsKey("endTimeOffset")) {
-      endTimeOffset = _json["endTimeOffset"];
-    }
-    if (_json.containsKey("startTimeOffset")) {
-      startTimeOffset = _json["startTimeOffset"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endTimeOffset != null) {
-      _json["endTimeOffset"] = endTimeOffset;
-    }
-    if (startTimeOffset != null) {
-      _json["startTimeOffset"] = startTimeOffset;
-    }
-    return _json;
-  }
-}
-
-/// Word-specific information for recognized words. Word information is only
-/// included in the response when certain request parameters are set, such
-/// as `enable_word_time_offsets`.
-class GoogleCloudVideointelligenceV1p1beta1WordInfo {
-  /// Time offset relative to the beginning of the audio, and
-  /// corresponding to the end of the spoken word. This field is only set if
-  /// `enable_word_time_offsets=true` and only in the top hypothesis. This is an
-  /// experimental feature and the accuracy of the time offset can vary.
-  core.String endTime;
-
-  /// Time offset relative to the beginning of the audio, and
-  /// corresponding to the start of the spoken word. This field is only set if
-  /// `enable_word_time_offsets=true` and only in the top hypothesis. This is an
-  /// experimental feature and the accuracy of the time offset can vary.
-  core.String startTime;
-
-  /// The word corresponding to this set of information.
-  core.String word;
-
-  GoogleCloudVideointelligenceV1p1beta1WordInfo();
-
-  GoogleCloudVideointelligenceV1p1beta1WordInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("endTime")) {
-      endTime = _json["endTime"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("word")) {
-      word = _json["word"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endTime != null) {
-      _json["endTime"] = endTime;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (word != null) {
-      _json["word"] = word;
-    }
-    return _json;
-  }
+  /// start of the segment (inclusive).
+  core.String? startTimeOffset;
+
+  GoogleCloudVideointelligenceV1VideoSegment({
+    this.endTimeOffset,
+    this.startTimeOffset,
+  });
+
+  GoogleCloudVideointelligenceV1VideoSegment.fromJson(core.Map json_)
+      : this(
+          endTimeOffset: json_.containsKey('endTimeOffset')
+              ? json_['endTimeOffset'] as core.String
+              : null,
+          startTimeOffset: json_.containsKey('startTimeOffset')
+              ? json_['startTimeOffset'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (endTimeOffset != null) 'endTimeOffset': endTimeOffset!,
+        if (startTimeOffset != null) 'startTimeOffset': startTimeOffset!,
+      };
 }
 
 /// The request message for Operations.CancelOperation.
-class GoogleLongrunningCancelOperationRequest {
-  GoogleLongrunningCancelOperationRequest();
-
-  GoogleLongrunningCancelOperationRequest.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+typedef GoogleLongrunningCancelOperationRequest = $Empty;
 
 /// The response message for Operations.ListOperations.
 class GoogleLongrunningListOperationsResponse {
   /// The standard List next-page token.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
   /// A list of operations that matches the specified filter in the request.
-  core.List<GoogleLongrunningOperation> operations;
+  core.List<GoogleLongrunningOperation>? operations;
 
-  GoogleLongrunningListOperationsResponse();
+  GoogleLongrunningListOperationsResponse({
+    this.nextPageToken,
+    this.operations,
+  });
 
-  GoogleLongrunningListOperationsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("operations")) {
-      operations = (_json["operations"] as core.List)
-          .map<GoogleLongrunningOperation>(
-              (value) => new GoogleLongrunningOperation.fromJson(value))
-          .toList();
-    }
-  }
+  GoogleLongrunningListOperationsResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          operations: json_.containsKey('operations')
+              ? (json_['operations'] as core.List)
+                  .map((value) => GoogleLongrunningOperation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (operations != null) {
-      _json["operations"] =
-          operations.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (operations != null) 'operations': operations!,
+      };
 }
 
 /// This resource represents a long-running operation that is the result of a
 /// network API call.
 class GoogleLongrunningOperation {
   /// If the value is `false`, it means the operation is still in progress.
+  ///
   /// If `true`, the operation is completed, and either `error` or `response` is
   /// available.
-  core.bool done;
+  core.bool? done;
 
   /// The error result of the operation in case of failure or cancellation.
-  GoogleRpcStatus error;
+  GoogleRpcStatus? error;
 
-  /// Service-specific metadata associated with the operation.  It typically
-  /// contains progress information and common metadata such as create time.
-  /// Some services might not provide such metadata.  Any method that returns a
-  /// long-running operation should document the metadata type, if any.
+  /// Service-specific metadata associated with the operation.
+  ///
+  /// It typically contains progress information and common metadata such as
+  /// create time. Some services might not provide such metadata. Any method
+  /// that returns a long-running operation should document the metadata type,
+  /// if any.
   ///
   /// The values for Object must be JSON objects. It can consist of `num`,
   /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.Map<core.String, core.Object> metadata;
+  core.Map<core.String, core.Object?>? metadata;
 
   /// The server-assigned name, which is only unique within the same service
-  /// that
-  /// originally returns it. If you use the default HTTP mapping, the
-  /// `name` should have the format of `operations/some/unique/name`.
-  core.String name;
+  /// that originally returns it.
+  ///
+  /// If you use the default HTTP mapping, the `name` should be a resource name
+  /// ending with `operations/{unique_id}`.
+  core.String? name;
 
-  /// The normal response of the operation in case of success.  If the original
-  /// method returns no data on success, such as `Delete`, the response is
-  /// `google.protobuf.Empty`.  If the original method is standard
-  /// `Get`/`Create`/`Update`, the response should be the resource.  For other
-  /// methods, the response should have the type `XxxResponse`, where `Xxx`
-  /// is the original method name.  For example, if the original method name
-  /// is `TakeSnapshot()`, the inferred response type is
-  /// `TakeSnapshotResponse`.
+  /// The normal response of the operation in case of success.
+  ///
+  /// If the original method returns no data on success, such as `Delete`, the
+  /// response is `google.protobuf.Empty`. If the original method is standard
+  /// `Get`/`Create`/`Update`, the response should be the resource. For other
+  /// methods, the response should have the type `XxxResponse`, where `Xxx` is
+  /// the original method name. For example, if the original method name is
+  /// `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`.
   ///
   /// The values for Object must be JSON objects. It can consist of `num`,
   /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.Map<core.String, core.Object> response;
+  core.Map<core.String, core.Object?>? response;
 
-  GoogleLongrunningOperation();
+  GoogleLongrunningOperation({
+    this.done,
+    this.error,
+    this.metadata,
+    this.name,
+    this.response,
+  });
 
-  GoogleLongrunningOperation.fromJson(core.Map _json) {
-    if (_json.containsKey("done")) {
-      done = _json["done"];
-    }
-    if (_json.containsKey("error")) {
-      error = new GoogleRpcStatus.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("metadata")) {
-      metadata =
-          (_json["metadata"] as core.Map).cast<core.String, core.Object>();
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("response")) {
-      response =
-          (_json["response"] as core.Map).cast<core.String, core.Object>();
-    }
-  }
+  GoogleLongrunningOperation.fromJson(core.Map json_)
+      : this(
+          done: json_.containsKey('done') ? json_['done'] as core.bool : null,
+          error: json_.containsKey('error')
+              ? GoogleRpcStatus.fromJson(
+                  json_['error'] as core.Map<core.String, core.dynamic>)
+              : null,
+          metadata: json_.containsKey('metadata')
+              ? json_['metadata'] as core.Map<core.String, core.dynamic>
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          response: json_.containsKey('response')
+              ? json_['response'] as core.Map<core.String, core.dynamic>
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (done != null) {
-      _json["done"] = done;
-    }
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (metadata != null) {
-      _json["metadata"] = metadata;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (response != null) {
-      _json["response"] = response;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (done != null) 'done': done!,
+        if (error != null) 'error': error!,
+        if (metadata != null) 'metadata': metadata!,
+        if (name != null) 'name': name!,
+        if (response != null) 'response': response!,
+      };
 }
 
 /// A generic empty message that you can re-use to avoid defining duplicated
-/// empty messages in your APIs. A typical example is to use it as the request
-/// or the response type of an API method. For instance:
+/// empty messages in your APIs.
 ///
-///     service Foo {
-///       rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);
-///     }
-///
-/// The JSON representation for `Empty` is empty JSON object `{}`.
-class GoogleProtobufEmpty {
-  GoogleProtobufEmpty();
-
-  GoogleProtobufEmpty.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+/// A typical example is to use it as the request or the response type of an API
+/// method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns
+/// (google.protobuf.Empty); }
+typedef GoogleProtobufEmpty = $Empty;
 
 /// The `Status` type defines a logical error model that is suitable for
-/// different
-/// programming environments, including REST APIs and RPC APIs. It is used by
-/// [gRPC](https://github.com/grpc). The error model is designed to be:
+/// different programming environments, including REST APIs and RPC APIs.
 ///
-/// - Simple to use and understand for most users
-/// - Flexible enough to meet unexpected needs
-///
-/// # Overview
-///
-/// The `Status` message contains three pieces of data: error code, error
-/// message,
-/// and error details. The error code should be an enum value of
-/// google.rpc.Code, but it may accept additional error codes if needed.  The
-/// error message should be a developer-facing English message that helps
-/// developers *understand* and *resolve* the error. If a localized user-facing
-/// error message is needed, put the localized message in the error details or
-/// localize it in the client. The optional error details may contain arbitrary
-/// information about the error. There is a predefined set of error detail types
-/// in the package `google.rpc` that can be used for common error conditions.
-///
-/// # Language mapping
-///
-/// The `Status` message is the logical representation of the error model, but
-/// it
-/// is not necessarily the actual wire format. When the `Status` message is
-/// exposed in different client libraries and different wire protocols, it can
-/// be
-/// mapped differently. For example, it will likely be mapped to some exceptions
-/// in Java, but more likely mapped to some error codes in C.
-///
-/// # Other uses
-///
-/// The error model and the `Status` message can be used in a variety of
-/// environments, either with or without APIs, to provide a
-/// consistent developer experience across different environments.
-///
-/// Example uses of this error model include:
-///
-/// - Partial errors. If a service needs to return partial errors to the client,
-/// it may embed the `Status` in the normal response to indicate the partial
-///     errors.
-///
-/// - Workflow errors. A typical workflow has multiple steps. Each step may
-///     have a `Status` message for error reporting.
-///
-/// - Batch operations. If a client uses batch request and batch response, the
-///     `Status` message should be used directly inside batch response, one for
-///     each error sub-response.
-///
-/// - Asynchronous operations. If an API call embeds asynchronous operation
-///     results in its response, the status of those operations should be
-///     represented directly using the `Status` message.
-///
-/// - Logging. If some API errors are stored in logs, the message `Status` could
-/// be used directly after any stripping needed for security/privacy reasons.
-class GoogleRpcStatus {
-  /// The status code, which should be an enum value of google.rpc.Code.
-  core.int code;
-
-  /// A list of messages that carry the error details.  There is a common set of
-  /// message types for APIs to use.
-  ///
-  /// The values for Object must be JSON objects. It can consist of `num`,
-  /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.List<core.Map<core.String, core.Object>> details;
-
-  /// A developer-facing error message, which should be in English. Any
-  /// user-facing error message should be localized and sent in the
-  /// google.rpc.Status.details field, or localized by the client.
-  core.String message;
-
-  GoogleRpcStatus();
-
-  GoogleRpcStatus.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("details")) {
-      details = (_json["details"] as core.List)
-          .map<core.Map<core.String, core.Object>>(
-              (value) => (value as core.Map).cast<core.String, core.Object>())
-          .toList();
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (details != null) {
-      _json["details"] = details;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
-}
+/// It is used by [gRPC](https://github.com/grpc). Each `Status` message
+/// contains three pieces of data: error code, error message, and error details.
+/// You can find out more about this error model and how to work with it in the
+/// [API Design Guide](https://cloud.google.com/apis/design/errors).
+typedef GoogleRpcStatus = $Status;

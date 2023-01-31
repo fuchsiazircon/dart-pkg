@@ -1,62 +1,91 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.deploymentmanager.v2;
+/// Cloud Deployment Manager V2 API - v2
+///
+/// The Google Cloud Deployment Manager v2 API provides services for
+/// configuring, deploying, and viewing Google Cloud services and APIs via
+/// templates which specify deployments of Cloud resources.
+///
+/// For more information, see <https://cloud.google.com/deployment-manager>
+///
+/// Create an instance of [DeploymentManagerApi] to access these resources:
+///
+/// - [DeploymentsResource]
+/// - [ManifestsResource]
+/// - [OperationsResource]
+/// - [ResourcesResource]
+/// - [TypesResource]
+library deploymentmanager.v2;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client deploymentmanager/v2';
+/// The Google Cloud Deployment Manager v2 API provides services for
+/// configuring, deploying, and viewing Google Cloud services and APIs via
+/// templates which specify deployments of Cloud resources.
+class DeploymentManagerApi {
+  /// See, edit, configure, and delete your Google Cloud data and see the email
+  /// address for your Google Account.
+  static const cloudPlatformScope =
+      'https://www.googleapis.com/auth/cloud-platform';
 
-/// Declares, configures, and deploys complex solutions on Google Cloud
-/// Platform.
-class DeploymentmanagerApi {
-  /// View and manage your data across Google Cloud Platform services
-  static const CloudPlatformScope =
-      "https://www.googleapis.com/auth/cloud-platform";
-
-  /// View your data across Google Cloud Platform services
-  static const CloudPlatformReadOnlyScope =
-      "https://www.googleapis.com/auth/cloud-platform.read-only";
+  /// View your data across Google Cloud services and see the email address of
+  /// your Google Account
+  static const cloudPlatformReadOnlyScope =
+      'https://www.googleapis.com/auth/cloud-platform.read-only';
 
   /// View and manage your Google Cloud Platform management resources and
   /// deployment status information
-  static const NdevCloudmanScope =
-      "https://www.googleapis.com/auth/ndev.cloudman";
+  static const ndevCloudmanScope =
+      'https://www.googleapis.com/auth/ndev.cloudman';
 
   /// View your Google Cloud Platform management resources and deployment status
   /// information
-  static const NdevCloudmanReadonlyScope =
-      "https://www.googleapis.com/auth/ndev.cloudman.readonly";
+  static const ndevCloudmanReadonlyScope =
+      'https://www.googleapis.com/auth/ndev.cloudman.readonly';
 
   final commons.ApiRequester _requester;
 
-  DeploymentsResourceApi get deployments =>
-      new DeploymentsResourceApi(_requester);
-  ManifestsResourceApi get manifests => new ManifestsResourceApi(_requester);
-  OperationsResourceApi get operations => new OperationsResourceApi(_requester);
-  ResourcesResourceApi get resources => new ResourcesResourceApi(_requester);
-  TypesResourceApi get types => new TypesResourceApi(_requester);
+  DeploymentsResource get deployments => DeploymentsResource(_requester);
+  ManifestsResource get manifests => ManifestsResource(_requester);
+  OperationsResource get operations => OperationsResource(_requester);
+  ResourcesResource get resources => ResourcesResource(_requester);
+  TypesResource get types => TypesResource(_requester);
 
-  DeploymentmanagerApi(http.Client client,
-      {core.String rootUrl: "https://www.googleapis.com/",
-      core.String servicePath: "deploymentmanager/v2/projects/"})
+  DeploymentManagerApi(http.Client client,
+      {core.String rootUrl = 'https://deploymentmanager.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class DeploymentsResourceApi {
+class DeploymentsResource {
   final commons.ApiRequester _requester;
 
-  DeploymentsResourceApi(commons.ApiRequester client) : _requester = client;
+  DeploymentsResource(commons.ApiRequester client) : _requester = client;
 
   /// Cancels and removes the preview currently associated with the deployment.
   ///
@@ -66,10 +95,10 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -81,41 +110,30 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Operation> cancelPreview(DeploymentsCancelPreviewRequest request,
-      core.String project, core.String deployment,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Operation> cancelPreview(
+    DeploymentsCancelPreviewRequest request,
+    core.String project,
+    core.String deployment, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment') +
+        commons.escapeVariable('$deployment') +
         '/cancelPreview';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Deletes a deployment and all of the resources in the deployment.
@@ -124,14 +142,14 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
   ///
   /// [deletePolicy] - Sets the policy to use for deleting resources.
   /// Possible string values are:
-  /// - "ABANDON"
   /// - "DELETE"
+  /// - "ABANDON"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -143,39 +161,28 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Operation> delete(core.String project, core.String deployment,
-      {core.String deletePolicy, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Operation> delete(
+    core.String project,
+    core.String deployment, {
+    core.String? deletePolicy,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (deletePolicy != null) 'deletePolicy': [deletePolicy],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (deletePolicy != null) {
-      _queryParams["deletePolicy"] = [deletePolicy];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment');
+        commons.escapeVariable('$deployment');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets information about a specific deployment.
@@ -184,10 +191,10 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -199,49 +206,44 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Deployment> get(core.String project, core.String deployment,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Deployment> get(
+    core.String project,
+    core.String deployment, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment');
+        commons.escapeVariable('$deployment');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Deployment.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Deployment.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Gets the access control policy for a resource. May be empty if no such
-  /// policy or resource exists.
+  /// Gets the access control policy for a resource.
+  ///
+  /// May be empty if no such policy or resource exists.
   ///
   /// Request parameters:
   ///
   /// [project] - Project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z0-9\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
-  /// [resource] - Name of the resource for this request.
-  /// Value must have pattern "[a-z0-9](?:[-a-z0-9_]{0,61}[a-z0-9])?".
+  /// [resource] - Name or id of the resource for this request.
+  /// Value must have pattern
+  /// `\[a-z\](?:\[-a-z0-9_\]{0,61}\[a-z0-9\])?|\[1-9\]\[0-9\]{0,19}`.
+  ///
+  /// [optionsRequestedPolicyVersion] - Requested IAM Policy version.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -253,37 +255,30 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Policy> getIamPolicy(core.String project, core.String resource,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Policy> getIamPolicy(
+    core.String project,
+    core.String resource, {
+    core.int? optionsRequestedPolicyVersion,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (optionsRequestedPolicyVersion != null)
+        'optionsRequestedPolicyVersion': ['${optionsRequestedPolicyVersion}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (resource == null) {
-      throw new core.ArgumentError("Parameter resource is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$resource') +
+        commons.escapeVariable('$resource') +
         '/getIamPolicy';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Policy.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Policy.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Creates a deployment and all of the resources described by the deployment
@@ -295,21 +290,21 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [createPolicy] - Sets the policy to use for creating new resources.
   /// Possible string values are:
-  /// - "ACQUIRE"
   /// - "CREATE_OR_ACQUIRE"
+  /// - "ACQUIRE"
   ///
   /// [preview] - If set to true, creates a deployment and creates "shell"
   /// resources but does not actually instantiate these resources. This allows
   /// you to preview what your deployment looks like. After previewing a
   /// deployment, you can deploy your resources by making a request with the
-  /// update() method or you can use the cancelPreview() method to cancel the
-  /// preview altogether. Note that the deployment will still exist after you
-  /// cancel the preview and you must separately delete this deployment if you
-  /// want to remove it.
+  /// `update()` method or you can use the `cancelPreview()` method to cancel
+  /// the preview altogether. Note that the deployment will still exist after
+  /// you cancel the preview and you must separately delete this deployment if
+  /// you want to remove it.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -321,40 +316,31 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Operation> insert(Deployment request, core.String project,
-      {core.String createPolicy, core.bool preview, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Operation> insert(
+    Deployment request,
+    core.String project, {
+    core.String? createPolicy,
+    core.bool? preview,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (createPolicy != null) 'createPolicy': [createPolicy],
+      if (preview != null) 'preview': ['${preview}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (createPolicy != null) {
-      _queryParams["createPolicy"] = [createPolicy];
-    }
-    if (preview != null) {
-      _queryParams["preview"] = ["${preview}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
+        '/global/deployments';
 
-    _url = commons.Escaper.ecapeVariable('$project') + '/global/deployments';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists all deployments for a given project.
@@ -363,50 +349,59 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [filter] - A filter expression that filters resources listed in the
-  /// response. The expression must specify the field name, a comparison
-  /// operator, and the value that you want to use for filtering. The value must
-  /// be a string, a number, or a boolean. The comparison operator must be
-  /// either =, !=, >, or <.
-  ///
-  /// For example, if you are filtering Compute Engine instances, you can
-  /// exclude instances named example-instance by specifying name !=
-  /// example-instance.
-  ///
-  /// You can also filter nested fields. For example, you could specify
-  /// scheduling.automaticRestart = false to include instances only if they are
-  /// not scheduled for automatic restarts. You can use filtering on nested
-  /// fields to filter based on resource labels.
-  ///
-  /// To filter on multiple expressions, provide each separate expression within
-  /// parentheses. For example, (scheduling.automaticRestart = true)
-  /// (cpuPlatform = "Intel Skylake"). By default, each expression is an AND
-  /// expression. However, you can include AND and OR expressions explicitly.
-  /// For example, (cpuPlatform = "Intel Skylake") OR (cpuPlatform = "Intel
-  /// Broadwell") AND (scheduling.automaticRestart = true).
+  /// response. Most Compute resources support two types of filter expressions:
+  /// expressions that support regular expressions and expressions that follow
+  /// API improvement proposal AIP-160. If you want to use AIP-160, your
+  /// expression must specify the field name, an operator, and the value that
+  /// you want to use for filtering. The value must be a string, a number, or a
+  /// boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or
+  /// `:`. For example, if you are filtering Compute Engine instances, you can
+  /// exclude instances named `example-instance` by specifying `name !=
+  /// example-instance`. The `:` operator can be used with string fields to
+  /// match substrings. For non-string fields it is equivalent to the `=`
+  /// operator. The `:*` comparison can be used to test whether a key has been
+  /// defined. For example, to find all objects with `owner` label use: ```
+  /// labels.owner:* ``` You can also filter nested fields. For example, you
+  /// could specify `scheduling.automaticRestart = false` to include instances
+  /// only if they are not scheduled for automatic restarts. You can use
+  /// filtering on nested fields to filter based on resource labels. To filter
+  /// on multiple expressions, provide each separate expression within
+  /// parentheses. For example: ``` (scheduling.automaticRestart = true)
+  /// (cpuPlatform = "Intel Skylake") ``` By default, each expression is an
+  /// `AND` expression. However, you can include `AND` and `OR` expressions
+  /// explicitly. For example: ``` (cpuPlatform = "Intel Skylake") OR
+  /// (cpuPlatform = "Intel Broadwell") AND (scheduling.automaticRestart = true)
+  /// ``` If you want to use a regular expression, use the `eq` (equal) or `ne`
+  /// (not equal) operator against a single un-parenthesized expression with or
+  /// without quotes or against multiple parenthesized expressions. Examples:
+  /// `fieldname eq unquoted literal` `fieldname eq 'single quoted literal'`
+  /// `fieldname eq "double quoted literal"` `(fieldname1 eq literal)
+  /// (fieldname2 ne "literal")` The literal value is interpreted as a regular
+  /// expression using Google RE2 library syntax. The literal value must match
+  /// the entire field. For example, to filter for instances that do not end
+  /// with name "instance", you would use `name ne .*instance`.
   ///
   /// [maxResults] - The maximum number of results per page that should be
-  /// returned. If the number of available results is larger than maxResults,
-  /// Compute Engine returns a nextPageToken that can be used to get the next
-  /// page of results in subsequent list requests. Acceptable values are 0 to
-  /// 500, inclusive. (Default: 500)
+  /// returned. If the number of available results is larger than `maxResults`,
+  /// Compute Engine returns a `nextPageToken` that can be used to get the next
+  /// page of results in subsequent list requests. Acceptable values are `0` to
+  /// `500`, inclusive. (Default: `500`)
   ///
   /// [orderBy] - Sorts list results by a certain order. By default, results are
-  /// returned in alphanumerical order based on the resource name.
+  /// returned in alphanumerical order based on the resource name. You can also
+  /// sort results in descending order based on the creation timestamp using
+  /// `orderBy="creationTimestamp desc"`. This sorts results based on the
+  /// `creationTimestamp` field in reverse chronological order (newest result
+  /// first). Use this to sort resources like operations so that the newest
+  /// operation is returned first. Currently, only sorting by `name` or
+  /// `creationTimestamp desc` is supported.
   ///
-  /// You can also sort results in descending order based on the creation
-  /// timestamp using orderBy="creationTimestamp desc". This sorts results based
-  /// on the creationTimestamp field in reverse chronological order (newest
-  /// result first). Use this to sort resources like operations so that the
-  /// newest operation is returned first.
-  ///
-  /// Currently, only sorting by name or creationTimestamp desc is supported.
-  ///
-  /// [pageToken] - Specifies a page token to use. Set pageToken to the
-  /// nextPageToken returned by a previous list request to get the next page of
-  /// results.
+  /// [pageToken] - Specifies a page token to use. Set `pageToken` to the
+  /// `nextPageToken` returned by a previous list request to get the next page
+  /// of results.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -418,51 +413,37 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<DeploymentsListResponse> list(core.String project,
-      {core.String filter,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<DeploymentsListResponse> list(
+    core.String project, {
+    core.String? filter,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
+        '/global/deployments';
 
-    _url = commons.Escaper.ecapeVariable('$project') + '/global/deployments';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new DeploymentsListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return DeploymentsListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates a deployment and all of the resources described by the deployment
-  /// manifest. This method supports patch semantics.
+  /// Patches a deployment and all of the resources described by the deployment
+  /// manifest.
   ///
   /// [request] - The metadata request object.
   ///
@@ -470,31 +451,31 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [createPolicy] - Sets the policy to use for creating new resources.
   /// Possible string values are:
-  /// - "ACQUIRE"
   /// - "CREATE_OR_ACQUIRE"
+  /// - "ACQUIRE"
   ///
   /// [deletePolicy] - Sets the policy to use for deleting resources.
   /// Possible string values are:
-  /// - "ABANDON"
   /// - "DELETE"
+  /// - "ABANDON"
   ///
   /// [preview] - If set to true, updates the deployment and creates and updates
   /// the "shell" resources but does not actually alter or instantiate these
   /// resources. This allows you to preview what your deployment will look like.
   /// You can use this intent to preview how an update would affect your
-  /// deployment. You must provide a target.config with a configuration if this
-  /// is set to true. After previewing a deployment, you can deploy your
-  /// resources by making a request with the update() or you can cancelPreview()
-  /// to remove the preview altogether. Note that the deployment will still
-  /// exist after you cancel the preview and you must separately delete this
-  /// deployment if you want to remove it.
+  /// deployment. You must provide a `target.config` with a configuration if
+  /// this is set to true. After previewing a deployment, you can deploy your
+  /// resources by making a request with the `update()` or you can
+  /// `cancelPreview()` to remove the preview altogether. Note that the
+  /// deployment will still exist after you cancel the preview and you must
+  /// separately delete this deployment if you want to remove it.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -507,55 +488,39 @@ class DeploymentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Operation> patch(
-      Deployment request, core.String project, core.String deployment,
-      {core.String createPolicy,
-      core.String deletePolicy,
-      core.bool preview,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    Deployment request,
+    core.String project,
+    core.String deployment, {
+    core.String? createPolicy,
+    core.String? deletePolicy,
+    core.bool? preview,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (createPolicy != null) 'createPolicy': [createPolicy],
+      if (deletePolicy != null) 'deletePolicy': [deletePolicy],
+      if (preview != null) 'preview': ['${preview}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (createPolicy != null) {
-      _queryParams["createPolicy"] = [createPolicy];
-    }
-    if (deletePolicy != null) {
-      _queryParams["deletePolicy"] = [deletePolicy];
-    }
-    if (preview != null) {
-      _queryParams["preview"] = ["${preview}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment');
+        commons.escapeVariable('$deployment');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Sets the access control policy on the specified resource. Replaces any
-  /// existing policy.
+  /// Sets the access control policy on the specified resource.
+  ///
+  /// Replaces any existing policy.
   ///
   /// [request] - The metadata request object.
   ///
@@ -563,10 +528,11 @@ class DeploymentsResourceApi {
   ///
   /// [project] - Project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z0-9\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
-  /// [resource] - Name of the resource for this request.
-  /// Value must have pattern "[a-z0-9](?:[-a-z0-9_]{0,61}[a-z0-9])?".
+  /// [resource] - Name or id of the resource for this request.
+  /// Value must have pattern
+  /// `\[a-z\](?:\[-a-z0-9_\]{0,61}\[a-z0-9\])?|\[1-9\]\[0-9\]{0,19}`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -579,44 +545,35 @@ class DeploymentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Policy> setIamPolicy(
-      GlobalSetPolicyRequest request, core.String project, core.String resource,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    GlobalSetPolicyRequest request,
+    core.String project,
+    core.String resource, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (resource == null) {
-      throw new core.ArgumentError("Parameter resource is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$resource') +
+        commons.escapeVariable('$resource') +
         '/setIamPolicy';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Policy.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Policy.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Stops an ongoing operation. This does not roll back any work that has
-  /// already been completed, but prevents any new work from being started.
+  /// Stops an ongoing operation.
+  ///
+  /// This does not roll back any work that has already been completed, but
+  /// prevents any new work from being started.
   ///
   /// [request] - The metadata request object.
   ///
@@ -624,10 +581,10 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -639,41 +596,30 @@ class DeploymentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Operation> stop(DeploymentsStopRequest request,
-      core.String project, core.String deployment,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Operation> stop(
+    DeploymentsStopRequest request,
+    core.String project,
+    core.String deployment, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment') +
+        commons.escapeVariable('$deployment') +
         '/stop';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Returns permissions that a caller has on the specified resource.
@@ -684,10 +630,11 @@ class DeploymentsResourceApi {
   ///
   /// [project] - Project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z0-9\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
-  /// [resource] - Name of the resource for this request.
-  /// Value must have pattern "(?:[-a-z0-9_]{0,62}[a-z0-9])?".
+  /// [resource] - Name or id of the resource for this request.
+  /// Value must have pattern
+  /// `\[a-z\](?:\[-a-z0-9_\]{0,61}\[a-z0-9\])?|\[1-9\]\[0-9\]{0,19}`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -700,40 +647,30 @@ class DeploymentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<TestPermissionsResponse> testIamPermissions(
-      TestPermissionsRequest request, core.String project, core.String resource,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    TestPermissionsRequest request,
+    core.String project,
+    core.String resource, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (resource == null) {
-      throw new core.ArgumentError("Parameter resource is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$resource') +
+        commons.escapeVariable('$resource') +
         '/testIamPermissions';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new TestPermissionsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return TestPermissionsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Updates a deployment and all of the resources described by the deployment
@@ -745,31 +682,31 @@ class DeploymentsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [createPolicy] - Sets the policy to use for creating new resources.
   /// Possible string values are:
-  /// - "ACQUIRE"
   /// - "CREATE_OR_ACQUIRE"
+  /// - "ACQUIRE"
   ///
   /// [deletePolicy] - Sets the policy to use for deleting resources.
   /// Possible string values are:
-  /// - "ABANDON"
   /// - "DELETE"
+  /// - "ABANDON"
   ///
   /// [preview] - If set to true, updates the deployment and creates and updates
   /// the "shell" resources but does not actually alter or instantiate these
   /// resources. This allows you to preview what your deployment will look like.
   /// You can use this intent to preview how an update would affect your
-  /// deployment. You must provide a target.config with a configuration if this
-  /// is set to true. After previewing a deployment, you can deploy your
-  /// resources by making a request with the update() or you can cancelPreview()
-  /// to remove the preview altogether. Note that the deployment will still
-  /// exist after you cancel the preview and you must separately delete this
-  /// deployment if you want to remove it.
+  /// deployment. You must provide a `target.config` with a configuration if
+  /// this is set to true. After previewing a deployment, you can deploy your
+  /// resources by making a request with the `update()` or you can
+  /// `cancelPreview()` to remove the preview altogether. Note that the
+  /// deployment will still exist after you cancel the preview and you must
+  /// separately delete this deployment if you want to remove it.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -782,58 +719,41 @@ class DeploymentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Operation> update(
-      Deployment request, core.String project, core.String deployment,
-      {core.String createPolicy,
-      core.String deletePolicy,
-      core.bool preview,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    Deployment request,
+    core.String project,
+    core.String deployment, {
+    core.String? createPolicy,
+    core.String? deletePolicy,
+    core.bool? preview,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (createPolicy != null) 'createPolicy': [createPolicy],
+      if (deletePolicy != null) 'deletePolicy': [deletePolicy],
+      if (preview != null) 'preview': ['${preview}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (createPolicy != null) {
-      _queryParams["createPolicy"] = [createPolicy];
-    }
-    if (deletePolicy != null) {
-      _queryParams["deletePolicy"] = [deletePolicy];
-    }
-    if (preview != null) {
-      _queryParams["preview"] = ["${preview}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment');
+        commons.escapeVariable('$deployment');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class ManifestsResourceApi {
+class ManifestsResource {
   final commons.ApiRequester _requester;
 
-  ManifestsResourceApi(commons.ApiRequester client) : _requester = client;
+  ManifestsResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets information about a specific manifest.
   ///
@@ -841,13 +761,13 @@ class ManifestsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [manifest] - The name of the manifest for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -860,41 +780,28 @@ class ManifestsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Manifest> get(
-      core.String project, core.String deployment, core.String manifest,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String project,
+    core.String deployment,
+    core.String manifest, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (manifest == null) {
-      throw new core.ArgumentError("Parameter manifest is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment') +
+        commons.escapeVariable('$deployment') +
         '/manifests/' +
-        commons.Escaper.ecapeVariable('$manifest');
+        commons.escapeVariable('$manifest');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Manifest.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Manifest.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists all manifests for a given deployment.
@@ -903,53 +810,62 @@ class ManifestsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [filter] - A filter expression that filters resources listed in the
-  /// response. The expression must specify the field name, a comparison
-  /// operator, and the value that you want to use for filtering. The value must
-  /// be a string, a number, or a boolean. The comparison operator must be
-  /// either =, !=, >, or <.
-  ///
-  /// For example, if you are filtering Compute Engine instances, you can
-  /// exclude instances named example-instance by specifying name !=
-  /// example-instance.
-  ///
-  /// You can also filter nested fields. For example, you could specify
-  /// scheduling.automaticRestart = false to include instances only if they are
-  /// not scheduled for automatic restarts. You can use filtering on nested
-  /// fields to filter based on resource labels.
-  ///
-  /// To filter on multiple expressions, provide each separate expression within
-  /// parentheses. For example, (scheduling.automaticRestart = true)
-  /// (cpuPlatform = "Intel Skylake"). By default, each expression is an AND
-  /// expression. However, you can include AND and OR expressions explicitly.
-  /// For example, (cpuPlatform = "Intel Skylake") OR (cpuPlatform = "Intel
-  /// Broadwell") AND (scheduling.automaticRestart = true).
+  /// response. Most Compute resources support two types of filter expressions:
+  /// expressions that support regular expressions and expressions that follow
+  /// API improvement proposal AIP-160. If you want to use AIP-160, your
+  /// expression must specify the field name, an operator, and the value that
+  /// you want to use for filtering. The value must be a string, a number, or a
+  /// boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or
+  /// `:`. For example, if you are filtering Compute Engine instances, you can
+  /// exclude instances named `example-instance` by specifying `name !=
+  /// example-instance`. The `:` operator can be used with string fields to
+  /// match substrings. For non-string fields it is equivalent to the `=`
+  /// operator. The `:*` comparison can be used to test whether a key has been
+  /// defined. For example, to find all objects with `owner` label use: ```
+  /// labels.owner:* ``` You can also filter nested fields. For example, you
+  /// could specify `scheduling.automaticRestart = false` to include instances
+  /// only if they are not scheduled for automatic restarts. You can use
+  /// filtering on nested fields to filter based on resource labels. To filter
+  /// on multiple expressions, provide each separate expression within
+  /// parentheses. For example: ``` (scheduling.automaticRestart = true)
+  /// (cpuPlatform = "Intel Skylake") ``` By default, each expression is an
+  /// `AND` expression. However, you can include `AND` and `OR` expressions
+  /// explicitly. For example: ``` (cpuPlatform = "Intel Skylake") OR
+  /// (cpuPlatform = "Intel Broadwell") AND (scheduling.automaticRestart = true)
+  /// ``` If you want to use a regular expression, use the `eq` (equal) or `ne`
+  /// (not equal) operator against a single un-parenthesized expression with or
+  /// without quotes or against multiple parenthesized expressions. Examples:
+  /// `fieldname eq unquoted literal` `fieldname eq 'single quoted literal'`
+  /// `fieldname eq "double quoted literal"` `(fieldname1 eq literal)
+  /// (fieldname2 ne "literal")` The literal value is interpreted as a regular
+  /// expression using Google RE2 library syntax. The literal value must match
+  /// the entire field. For example, to filter for instances that do not end
+  /// with name "instance", you would use `name ne .*instance`.
   ///
   /// [maxResults] - The maximum number of results per page that should be
-  /// returned. If the number of available results is larger than maxResults,
-  /// Compute Engine returns a nextPageToken that can be used to get the next
-  /// page of results in subsequent list requests. Acceptable values are 0 to
-  /// 500, inclusive. (Default: 500)
+  /// returned. If the number of available results is larger than `maxResults`,
+  /// Compute Engine returns a `nextPageToken` that can be used to get the next
+  /// page of results in subsequent list requests. Acceptable values are `0` to
+  /// `500`, inclusive. (Default: `500`)
   ///
   /// [orderBy] - Sorts list results by a certain order. By default, results are
-  /// returned in alphanumerical order based on the resource name.
+  /// returned in alphanumerical order based on the resource name. You can also
+  /// sort results in descending order based on the creation timestamp using
+  /// `orderBy="creationTimestamp desc"`. This sorts results based on the
+  /// `creationTimestamp` field in reverse chronological order (newest result
+  /// first). Use this to sort resources like operations so that the newest
+  /// operation is returned first. Currently, only sorting by `name` or
+  /// `creationTimestamp desc` is supported.
   ///
-  /// You can also sort results in descending order based on the creation
-  /// timestamp using orderBy="creationTimestamp desc". This sorts results based
-  /// on the creationTimestamp field in reverse chronological order (newest
-  /// result first). Use this to sort resources like operations so that the
-  /// newest operation is returned first.
-  ///
-  /// Currently, only sorting by name or creationTimestamp desc is supported.
-  ///
-  /// [pageToken] - Specifies a page token to use. Set pageToken to the
-  /// nextPageToken returned by a previous list request to get the next page of
-  /// results.
+  /// [pageToken] - Specifies a page token to use. Set `pageToken` to the
+  /// `nextPageToken` returned by a previous list request to get the next page
+  /// of results.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -962,60 +878,42 @@ class ManifestsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ManifestsListResponse> list(
-      core.String project, core.String deployment,
-      {core.String filter,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String project,
+    core.String deployment, {
+    core.String? filter,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment') +
+        commons.escapeVariable('$deployment') +
         '/manifests';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ManifestsListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ManifestsListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class OperationsResourceApi {
+class OperationsResource {
   final commons.ApiRequester _requester;
 
-  OperationsResourceApi(commons.ApiRequester client) : _requester = client;
+  OperationsResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets information about a specific operation.
   ///
@@ -1023,7 +921,7 @@ class OperationsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [operation] - The name of the operation for this request.
   ///
@@ -1037,36 +935,26 @@ class OperationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Operation> get(core.String project, core.String operation,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Operation> get(
+    core.String project,
+    core.String operation, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (operation == null) {
-      throw new core.ArgumentError("Parameter operation is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/operations/' +
-        commons.Escaper.ecapeVariable('$operation');
+        commons.escapeVariable('$operation');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Operation.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists all operations for a project.
@@ -1075,50 +963,59 @@ class OperationsResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [filter] - A filter expression that filters resources listed in the
-  /// response. The expression must specify the field name, a comparison
-  /// operator, and the value that you want to use for filtering. The value must
-  /// be a string, a number, or a boolean. The comparison operator must be
-  /// either =, !=, >, or <.
-  ///
-  /// For example, if you are filtering Compute Engine instances, you can
-  /// exclude instances named example-instance by specifying name !=
-  /// example-instance.
-  ///
-  /// You can also filter nested fields. For example, you could specify
-  /// scheduling.automaticRestart = false to include instances only if they are
-  /// not scheduled for automatic restarts. You can use filtering on nested
-  /// fields to filter based on resource labels.
-  ///
-  /// To filter on multiple expressions, provide each separate expression within
-  /// parentheses. For example, (scheduling.automaticRestart = true)
-  /// (cpuPlatform = "Intel Skylake"). By default, each expression is an AND
-  /// expression. However, you can include AND and OR expressions explicitly.
-  /// For example, (cpuPlatform = "Intel Skylake") OR (cpuPlatform = "Intel
-  /// Broadwell") AND (scheduling.automaticRestart = true).
+  /// response. Most Compute resources support two types of filter expressions:
+  /// expressions that support regular expressions and expressions that follow
+  /// API improvement proposal AIP-160. If you want to use AIP-160, your
+  /// expression must specify the field name, an operator, and the value that
+  /// you want to use for filtering. The value must be a string, a number, or a
+  /// boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or
+  /// `:`. For example, if you are filtering Compute Engine instances, you can
+  /// exclude instances named `example-instance` by specifying `name !=
+  /// example-instance`. The `:` operator can be used with string fields to
+  /// match substrings. For non-string fields it is equivalent to the `=`
+  /// operator. The `:*` comparison can be used to test whether a key has been
+  /// defined. For example, to find all objects with `owner` label use: ```
+  /// labels.owner:* ``` You can also filter nested fields. For example, you
+  /// could specify `scheduling.automaticRestart = false` to include instances
+  /// only if they are not scheduled for automatic restarts. You can use
+  /// filtering on nested fields to filter based on resource labels. To filter
+  /// on multiple expressions, provide each separate expression within
+  /// parentheses. For example: ``` (scheduling.automaticRestart = true)
+  /// (cpuPlatform = "Intel Skylake") ``` By default, each expression is an
+  /// `AND` expression. However, you can include `AND` and `OR` expressions
+  /// explicitly. For example: ``` (cpuPlatform = "Intel Skylake") OR
+  /// (cpuPlatform = "Intel Broadwell") AND (scheduling.automaticRestart = true)
+  /// ``` If you want to use a regular expression, use the `eq` (equal) or `ne`
+  /// (not equal) operator against a single un-parenthesized expression with or
+  /// without quotes or against multiple parenthesized expressions. Examples:
+  /// `fieldname eq unquoted literal` `fieldname eq 'single quoted literal'`
+  /// `fieldname eq "double quoted literal"` `(fieldname1 eq literal)
+  /// (fieldname2 ne "literal")` The literal value is interpreted as a regular
+  /// expression using Google RE2 library syntax. The literal value must match
+  /// the entire field. For example, to filter for instances that do not end
+  /// with name "instance", you would use `name ne .*instance`.
   ///
   /// [maxResults] - The maximum number of results per page that should be
-  /// returned. If the number of available results is larger than maxResults,
-  /// Compute Engine returns a nextPageToken that can be used to get the next
-  /// page of results in subsequent list requests. Acceptable values are 0 to
-  /// 500, inclusive. (Default: 500)
+  /// returned. If the number of available results is larger than `maxResults`,
+  /// Compute Engine returns a `nextPageToken` that can be used to get the next
+  /// page of results in subsequent list requests. Acceptable values are `0` to
+  /// `500`, inclusive. (Default: `500`)
   ///
   /// [orderBy] - Sorts list results by a certain order. By default, results are
-  /// returned in alphanumerical order based on the resource name.
+  /// returned in alphanumerical order based on the resource name. You can also
+  /// sort results in descending order based on the creation timestamp using
+  /// `orderBy="creationTimestamp desc"`. This sorts results based on the
+  /// `creationTimestamp` field in reverse chronological order (newest result
+  /// first). Use this to sort resources like operations so that the newest
+  /// operation is returned first. Currently, only sorting by `name` or
+  /// `creationTimestamp desc` is supported.
   ///
-  /// You can also sort results in descending order based on the creation
-  /// timestamp using orderBy="creationTimestamp desc". This sorts results based
-  /// on the creationTimestamp field in reverse chronological order (newest
-  /// result first). Use this to sort resources like operations so that the
-  /// newest operation is returned first.
-  ///
-  /// Currently, only sorting by name or creationTimestamp desc is supported.
-  ///
-  /// [pageToken] - Specifies a page token to use. Set pageToken to the
-  /// nextPageToken returned by a previous list request to get the next page of
-  /// results.
+  /// [pageToken] - Specifies a page token to use. Set `pageToken` to the
+  /// `nextPageToken` returned by a previous list request to get the next page
+  /// of results.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1130,54 +1027,40 @@ class OperationsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<OperationsListResponse> list(core.String project,
-      {core.String filter,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<OperationsListResponse> list(
+    core.String project, {
+    core.String? filter,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
+        '/global/operations';
 
-    _url = commons.Escaper.ecapeVariable('$project') + '/global/operations';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new OperationsListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return OperationsListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class ResourcesResourceApi {
+class ResourcesResource {
   final commons.ApiRequester _requester;
 
-  ResourcesResourceApi(commons.ApiRequester client) : _requester = client;
+  ResourcesResource(commons.ApiRequester client) : _requester = client;
 
   /// Gets information about a single resource.
   ///
@@ -1185,10 +1068,10 @@ class ResourcesResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [resource] - The name of the resource for this request.
   ///
@@ -1203,41 +1086,28 @@ class ResourcesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Resource> get(
-      core.String project, core.String deployment, core.String resource,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String project,
+    core.String deployment,
+    core.String resource, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (resource == null) {
-      throw new core.ArgumentError("Parameter resource is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment') +
+        commons.escapeVariable('$deployment') +
         '/resources/' +
-        commons.Escaper.ecapeVariable('$resource');
+        commons.escapeVariable('$resource');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Resource.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Resource.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists all resources in a given deployment.
@@ -1246,53 +1116,62 @@ class ResourcesResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [deployment] - The name of the deployment for this request.
-  /// Value must have pattern "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?".
+  /// Value must have pattern `\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?`.
   ///
   /// [filter] - A filter expression that filters resources listed in the
-  /// response. The expression must specify the field name, a comparison
-  /// operator, and the value that you want to use for filtering. The value must
-  /// be a string, a number, or a boolean. The comparison operator must be
-  /// either =, !=, >, or <.
-  ///
-  /// For example, if you are filtering Compute Engine instances, you can
-  /// exclude instances named example-instance by specifying name !=
-  /// example-instance.
-  ///
-  /// You can also filter nested fields. For example, you could specify
-  /// scheduling.automaticRestart = false to include instances only if they are
-  /// not scheduled for automatic restarts. You can use filtering on nested
-  /// fields to filter based on resource labels.
-  ///
-  /// To filter on multiple expressions, provide each separate expression within
-  /// parentheses. For example, (scheduling.automaticRestart = true)
-  /// (cpuPlatform = "Intel Skylake"). By default, each expression is an AND
-  /// expression. However, you can include AND and OR expressions explicitly.
-  /// For example, (cpuPlatform = "Intel Skylake") OR (cpuPlatform = "Intel
-  /// Broadwell") AND (scheduling.automaticRestart = true).
+  /// response. Most Compute resources support two types of filter expressions:
+  /// expressions that support regular expressions and expressions that follow
+  /// API improvement proposal AIP-160. If you want to use AIP-160, your
+  /// expression must specify the field name, an operator, and the value that
+  /// you want to use for filtering. The value must be a string, a number, or a
+  /// boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or
+  /// `:`. For example, if you are filtering Compute Engine instances, you can
+  /// exclude instances named `example-instance` by specifying `name !=
+  /// example-instance`. The `:` operator can be used with string fields to
+  /// match substrings. For non-string fields it is equivalent to the `=`
+  /// operator. The `:*` comparison can be used to test whether a key has been
+  /// defined. For example, to find all objects with `owner` label use: ```
+  /// labels.owner:* ``` You can also filter nested fields. For example, you
+  /// could specify `scheduling.automaticRestart = false` to include instances
+  /// only if they are not scheduled for automatic restarts. You can use
+  /// filtering on nested fields to filter based on resource labels. To filter
+  /// on multiple expressions, provide each separate expression within
+  /// parentheses. For example: ``` (scheduling.automaticRestart = true)
+  /// (cpuPlatform = "Intel Skylake") ``` By default, each expression is an
+  /// `AND` expression. However, you can include `AND` and `OR` expressions
+  /// explicitly. For example: ``` (cpuPlatform = "Intel Skylake") OR
+  /// (cpuPlatform = "Intel Broadwell") AND (scheduling.automaticRestart = true)
+  /// ``` If you want to use a regular expression, use the `eq` (equal) or `ne`
+  /// (not equal) operator against a single un-parenthesized expression with or
+  /// without quotes or against multiple parenthesized expressions. Examples:
+  /// `fieldname eq unquoted literal` `fieldname eq 'single quoted literal'`
+  /// `fieldname eq "double quoted literal"` `(fieldname1 eq literal)
+  /// (fieldname2 ne "literal")` The literal value is interpreted as a regular
+  /// expression using Google RE2 library syntax. The literal value must match
+  /// the entire field. For example, to filter for instances that do not end
+  /// with name "instance", you would use `name ne .*instance`.
   ///
   /// [maxResults] - The maximum number of results per page that should be
-  /// returned. If the number of available results is larger than maxResults,
-  /// Compute Engine returns a nextPageToken that can be used to get the next
-  /// page of results in subsequent list requests. Acceptable values are 0 to
-  /// 500, inclusive. (Default: 500)
+  /// returned. If the number of available results is larger than `maxResults`,
+  /// Compute Engine returns a `nextPageToken` that can be used to get the next
+  /// page of results in subsequent list requests. Acceptable values are `0` to
+  /// `500`, inclusive. (Default: `500`)
   ///
   /// [orderBy] - Sorts list results by a certain order. By default, results are
-  /// returned in alphanumerical order based on the resource name.
+  /// returned in alphanumerical order based on the resource name. You can also
+  /// sort results in descending order based on the creation timestamp using
+  /// `orderBy="creationTimestamp desc"`. This sorts results based on the
+  /// `creationTimestamp` field in reverse chronological order (newest result
+  /// first). Use this to sort resources like operations so that the newest
+  /// operation is returned first. Currently, only sorting by `name` or
+  /// `creationTimestamp desc` is supported.
   ///
-  /// You can also sort results in descending order based on the creation
-  /// timestamp using orderBy="creationTimestamp desc". This sorts results based
-  /// on the creationTimestamp field in reverse chronological order (newest
-  /// result first). Use this to sort resources like operations so that the
-  /// newest operation is returned first.
-  ///
-  /// Currently, only sorting by name or creationTimestamp desc is supported.
-  ///
-  /// [pageToken] - Specifies a page token to use. Set pageToken to the
-  /// nextPageToken returned by a previous list request to get the next page of
-  /// results.
+  /// [pageToken] - Specifies a page token to use. Set `pageToken` to the
+  /// `nextPageToken` returned by a previous list request to get the next page
+  /// of results.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1305,60 +1184,42 @@ class ResourcesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ResourcesListResponse> list(
-      core.String project, core.String deployment,
-      {core.String filter,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String project,
+    core.String deployment, {
+    core.String? filter,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (deployment == null) {
-      throw new core.ArgumentError("Parameter deployment is required.");
-    }
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = commons.Escaper.ecapeVariable('$project') +
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
         '/global/deployments/' +
-        commons.Escaper.ecapeVariable('$deployment') +
+        commons.escapeVariable('$deployment') +
         '/resources';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ResourcesListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ResourcesListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class TypesResourceApi {
+class TypesResource {
   final commons.ApiRequester _requester;
 
-  TypesResourceApi(commons.ApiRequester client) : _requester = client;
+  TypesResource(commons.ApiRequester client) : _requester = client;
 
   /// Lists all resource types for Deployment Manager.
   ///
@@ -1366,50 +1227,59 @@ class TypesResourceApi {
   ///
   /// [project] - The project ID for this request.
   /// Value must have pattern
-  /// "(?:(?:[-a-z0-9]{1,63}\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?))".
+  /// `(?:(?:\[-a-z0-9\]{1,63}\.)*(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?):)?(?:\[0-9\]{1,19}|(?:\[a-z\](?:\[-a-z0-9\]{0,61}\[a-z0-9\])?))`.
   ///
   /// [filter] - A filter expression that filters resources listed in the
-  /// response. The expression must specify the field name, a comparison
-  /// operator, and the value that you want to use for filtering. The value must
-  /// be a string, a number, or a boolean. The comparison operator must be
-  /// either =, !=, >, or <.
-  ///
-  /// For example, if you are filtering Compute Engine instances, you can
-  /// exclude instances named example-instance by specifying name !=
-  /// example-instance.
-  ///
-  /// You can also filter nested fields. For example, you could specify
-  /// scheduling.automaticRestart = false to include instances only if they are
-  /// not scheduled for automatic restarts. You can use filtering on nested
-  /// fields to filter based on resource labels.
-  ///
-  /// To filter on multiple expressions, provide each separate expression within
-  /// parentheses. For example, (scheduling.automaticRestart = true)
-  /// (cpuPlatform = "Intel Skylake"). By default, each expression is an AND
-  /// expression. However, you can include AND and OR expressions explicitly.
-  /// For example, (cpuPlatform = "Intel Skylake") OR (cpuPlatform = "Intel
-  /// Broadwell") AND (scheduling.automaticRestart = true).
+  /// response. Most Compute resources support two types of filter expressions:
+  /// expressions that support regular expressions and expressions that follow
+  /// API improvement proposal AIP-160. If you want to use AIP-160, your
+  /// expression must specify the field name, an operator, and the value that
+  /// you want to use for filtering. The value must be a string, a number, or a
+  /// boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or
+  /// `:`. For example, if you are filtering Compute Engine instances, you can
+  /// exclude instances named `example-instance` by specifying `name !=
+  /// example-instance`. The `:` operator can be used with string fields to
+  /// match substrings. For non-string fields it is equivalent to the `=`
+  /// operator. The `:*` comparison can be used to test whether a key has been
+  /// defined. For example, to find all objects with `owner` label use: ```
+  /// labels.owner:* ``` You can also filter nested fields. For example, you
+  /// could specify `scheduling.automaticRestart = false` to include instances
+  /// only if they are not scheduled for automatic restarts. You can use
+  /// filtering on nested fields to filter based on resource labels. To filter
+  /// on multiple expressions, provide each separate expression within
+  /// parentheses. For example: ``` (scheduling.automaticRestart = true)
+  /// (cpuPlatform = "Intel Skylake") ``` By default, each expression is an
+  /// `AND` expression. However, you can include `AND` and `OR` expressions
+  /// explicitly. For example: ``` (cpuPlatform = "Intel Skylake") OR
+  /// (cpuPlatform = "Intel Broadwell") AND (scheduling.automaticRestart = true)
+  /// ``` If you want to use a regular expression, use the `eq` (equal) or `ne`
+  /// (not equal) operator against a single un-parenthesized expression with or
+  /// without quotes or against multiple parenthesized expressions. Examples:
+  /// `fieldname eq unquoted literal` `fieldname eq 'single quoted literal'`
+  /// `fieldname eq "double quoted literal"` `(fieldname1 eq literal)
+  /// (fieldname2 ne "literal")` The literal value is interpreted as a regular
+  /// expression using Google RE2 library syntax. The literal value must match
+  /// the entire field. For example, to filter for instances that do not end
+  /// with name "instance", you would use `name ne .*instance`.
   ///
   /// [maxResults] - The maximum number of results per page that should be
-  /// returned. If the number of available results is larger than maxResults,
-  /// Compute Engine returns a nextPageToken that can be used to get the next
-  /// page of results in subsequent list requests. Acceptable values are 0 to
-  /// 500, inclusive. (Default: 500)
+  /// returned. If the number of available results is larger than `maxResults`,
+  /// Compute Engine returns a `nextPageToken` that can be used to get the next
+  /// page of results in subsequent list requests. Acceptable values are `0` to
+  /// `500`, inclusive. (Default: `500`)
   ///
   /// [orderBy] - Sorts list results by a certain order. By default, results are
-  /// returned in alphanumerical order based on the resource name.
+  /// returned in alphanumerical order based on the resource name. You can also
+  /// sort results in descending order based on the creation timestamp using
+  /// `orderBy="creationTimestamp desc"`. This sorts results based on the
+  /// `creationTimestamp` field in reverse chronological order (newest result
+  /// first). Use this to sort resources like operations so that the newest
+  /// operation is returned first. Currently, only sorting by `name` or
+  /// `creationTimestamp desc` is supported.
   ///
-  /// You can also sort results in descending order based on the creation
-  /// timestamp using orderBy="creationTimestamp desc". This sorts results based
-  /// on the creationTimestamp field in reverse chronological order (newest
-  /// result first). Use this to sort resources like operations so that the
-  /// newest operation is returned first.
-  ///
-  /// Currently, only sorting by name or creationTimestamp desc is supported.
-  ///
-  /// [pageToken] - Specifies a page token to use. Set pageToken to the
-  /// nextPageToken returned by a previous list request to get the next page of
-  /// results.
+  /// [pageToken] - Specifies a page token to use. Set `pageToken` to the
+  /// `nextPageToken` returned by a previous list request to get the next page
+  /// of results.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1421,2477 +1291,2203 @@ class TypesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<TypesListResponse> list(core.String project,
-      {core.String filter,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<TypesListResponse> list(
+    core.String project, {
+    core.String? filter,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (project == null) {
-      throw new core.ArgumentError("Parameter project is required.");
-    }
-    if (filter != null) {
-      _queryParams["filter"] = [filter];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'deploymentmanager/v2/projects/' +
+        commons.escapeVariable('$project') +
+        '/global/types';
 
-    _url = commons.Escaper.ecapeVariable('$project') + '/global/types';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new TypesListResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return TypesListResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-/// Specifies the audit configuration for a service. The configuration
-/// determines which permission types are logged, and what identities, if any,
-/// are exempted from logging. An AuditConfig must have one or more
-/// AuditLogConfigs.
+/// Specifies the audit configuration for a service.
 ///
-/// If there are AuditConfigs for both `allServices` and a specific service, the
-/// union of the two AuditConfigs is used for that service: the log_types
-/// specified in each AuditConfig are enabled, and the exempted_members in each
-/// AuditLogConfig are exempted.
-///
-/// Example Policy with multiple AuditConfigs:
-///
-/// { "audit_configs": [ { "service": "allServices" "audit_log_configs": [ {
-/// "log_type": "DATA_READ", "exempted_members": [ "user:foo@gmail.com" ] }, {
-/// "log_type": "DATA_WRITE", }, { "log_type": "ADMIN_READ", } ] }, { "service":
-/// "fooservice.googleapis.com" "audit_log_configs": [ { "log_type":
-/// "DATA_READ", }, { "log_type": "DATA_WRITE", "exempted_members": [
-/// "user:bar@gmail.com" ] } ] } ] }
-///
-/// For fooservice, this policy enables DATA_READ, DATA_WRITE and ADMIN_READ
-/// logging. It also exempts foo@gmail.com from DATA_READ logging, and
-/// bar@gmail.com from DATA_WRITE logging.
+/// The configuration determines which permission types are logged, and what
+/// identities, if any, are exempted from logging. An AuditConfig must have one
+/// or more AuditLogConfigs. If there are AuditConfigs for both `allServices`
+/// and a specific service, the union of the two AuditConfigs is used for that
+/// service: the log_types specified in each AuditConfig are enabled, and the
+/// exempted_members in each AuditLogConfig are exempted. Example Policy with
+/// multiple AuditConfigs: { "audit_configs": \[ { "service": "allServices",
+/// "audit_log_configs": \[ { "log_type": "DATA_READ", "exempted_members": \[
+/// "user:jose@example.com" \] }, { "log_type": "DATA_WRITE" }, { "log_type":
+/// "ADMIN_READ" } \] }, { "service": "sampleservice.googleapis.com",
+/// "audit_log_configs": \[ { "log_type": "DATA_READ" }, { "log_type":
+/// "DATA_WRITE", "exempted_members": \[ "user:aliya@example.com" \] } \] } \] }
+/// For sampleservice, this policy enables DATA_READ, DATA_WRITE and ADMIN_READ
+/// logging. It also exempts `jose@example.com` from DATA_READ logging, and
+/// `aliya@example.com` from DATA_WRITE logging.
 class AuditConfig {
   /// The configuration for logging of each type of permission.
-  core.List<AuditLogConfig> auditLogConfigs;
-  core.List<core.String> exemptedMembers;
+  core.List<AuditLogConfig>? auditLogConfigs;
 
-  /// Specifies a service that will be enabled for audit logging. For example,
-  /// `storage.googleapis.com`, `cloudsql.googleapis.com`. `allServices` is a
-  /// special value that covers all services.
-  core.String service;
+  /// Specifies a service that will be enabled for audit logging.
+  ///
+  /// For example, `storage.googleapis.com`, `cloudsql.googleapis.com`.
+  /// `allServices` is a special value that covers all services.
+  core.String? service;
 
-  AuditConfig();
+  AuditConfig({
+    this.auditLogConfigs,
+    this.service,
+  });
 
-  AuditConfig.fromJson(core.Map _json) {
-    if (_json.containsKey("auditLogConfigs")) {
-      auditLogConfigs = (_json["auditLogConfigs"] as core.List)
-          .map<AuditLogConfig>((value) => new AuditLogConfig.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("exemptedMembers")) {
-      exemptedMembers =
-          (_json["exemptedMembers"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("service")) {
-      service = _json["service"];
-    }
-  }
+  AuditConfig.fromJson(core.Map json_)
+      : this(
+          auditLogConfigs: json_.containsKey('auditLogConfigs')
+              ? (json_['auditLogConfigs'] as core.List)
+                  .map((value) => AuditLogConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          service: json_.containsKey('service')
+              ? json_['service'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (auditLogConfigs != null) {
-      _json["auditLogConfigs"] =
-          auditLogConfigs.map((value) => (value).toJson()).toList();
-    }
-    if (exemptedMembers != null) {
-      _json["exemptedMembers"] = exemptedMembers;
-    }
-    if (service != null) {
-      _json["service"] = service;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (auditLogConfigs != null) 'auditLogConfigs': auditLogConfigs!,
+        if (service != null) 'service': service!,
+      };
 }
 
-/// Provides the configuration for logging a type of permissions. Example:
+/// Provides the configuration for logging a type of permissions.
 ///
-/// { "audit_log_configs": [ { "log_type": "DATA_READ", "exempted_members": [
-/// "user:foo@gmail.com" ] }, { "log_type": "DATA_WRITE", } ] }
-///
-/// This enables 'DATA_READ' and 'DATA_WRITE' logging, while exempting
-/// foo@gmail.com from DATA_READ logging.
-class AuditLogConfig {
-  /// Specifies the identities that do not cause logging for this type of
-  /// permission. Follows the same format of [Binding.members][].
-  core.List<core.String> exemptedMembers;
+/// Example: { "audit_log_configs": \[ { "log_type": "DATA_READ",
+/// "exempted_members": \[ "user:jose@example.com" \] }, { "log_type":
+/// "DATA_WRITE" } \] } This enables 'DATA_READ' and 'DATA_WRITE' logging, while
+/// exempting jose@example.com from DATA_READ logging.
+typedef AuditLogConfig = $AuditLogConfig;
 
-  /// The log type that this config enables.
-  core.String logType;
-
-  AuditLogConfig();
-
-  AuditLogConfig.fromJson(core.Map _json) {
-    if (_json.containsKey("exemptedMembers")) {
-      exemptedMembers =
-          (_json["exemptedMembers"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("logType")) {
-      logType = _json["logType"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (exemptedMembers != null) {
-      _json["exemptedMembers"] = exemptedMembers;
-    }
-    if (logType != null) {
-      _json["logType"] = logType;
-    }
-    return _json;
-  }
-}
-
-/// Authorization-related information used by Cloud Audit Logging.
-class AuthorizationLoggingOptions {
-  /// The type of the permission that was checked.
-  core.String permissionType;
-
-  AuthorizationLoggingOptions();
-
-  AuthorizationLoggingOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("permissionType")) {
-      permissionType = _json["permissionType"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (permissionType != null) {
-      _json["permissionType"] = permissionType;
-    }
-    return _json;
-  }
-}
-
-/// Associates `members` with a `role`.
+/// Associates `members`, or principals, with a `role`.
 class Binding {
-  /// The condition that is associated with this binding. NOTE: an unsatisfied
-  /// condition will not allow user access via current binding. Different
-  /// bindings, including their conditions, are examined independently. This
-  /// field is only visible as GOOGLE_INTERNAL or CONDITION_TRUSTED_TESTER.
-  Expr condition;
-
-  /// Specifies the identities requesting access for a Cloud Platform resource.
-  /// `members` can have the following values:
+  /// The condition that is associated with this binding.
   ///
-  /// * `allUsers`: A special identifier that represents anyone who is on the
-  /// internet; with or without a Google account.
+  /// If the condition evaluates to `true`, then this binding applies to the
+  /// current request. If the condition evaluates to `false`, then this binding
+  /// does not apply to the current request. However, a different role binding
+  /// might grant the same role to one or more of the principals in this
+  /// binding. To learn which resources support conditions in their IAM
+  /// policies, see the
+  /// [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies).
+  Expr? condition;
+
+  /// Specifies the principals requesting access for a Google Cloud resource.
   ///
-  /// * `allAuthenticatedUsers`: A special identifier that represents anyone who
-  /// is authenticated with a Google account or a service account.
+  /// `members` can have the following values: * `allUsers`: A special
+  /// identifier that represents anyone who is on the internet; with or without
+  /// a Google account. * `allAuthenticatedUsers`: A special identifier that
+  /// represents anyone who is authenticated with a Google account or a service
+  /// account. Does not include identities that come from external identity
+  /// providers (IdPs) through identity federation. * `user:{emailid}`: An email
+  /// address that represents a specific Google account. For example,
+  /// `alice@example.com` . * `serviceAccount:{emailid}`: An email address that
+  /// represents a Google service account. For example,
+  /// `my-other-app@appspot.gserviceaccount.com`. *
+  /// `serviceAccount:{projectid}.svc.id.goog[{namespace}/{kubernetes-sa}]`: An
+  /// identifier for a
+  /// [Kubernetes service account](https://cloud.google.com/kubernetes-engine/docs/how-to/kubernetes-service-accounts).
+  /// For example, `my-project.svc.id.goog[my-namespace/my-kubernetes-sa]`. *
+  /// `group:{emailid}`: An email address that represents a Google group. For
+  /// example, `admins@example.com`. * `deleted:user:{emailid}?uid={uniqueid}`:
+  /// An email address (plus unique identifier) representing a user that has
+  /// been recently deleted. For example,
+  /// `alice@example.com?uid=123456789012345678901`. If the user is recovered,
+  /// this value reverts to `user:{emailid}` and the recovered user retains the
+  /// role in the binding. * `deleted:serviceAccount:{emailid}?uid={uniqueid}`:
+  /// An email address (plus unique identifier) representing a service account
+  /// that has been recently deleted. For example,
+  /// `my-other-app@appspot.gserviceaccount.com?uid=123456789012345678901`. If
+  /// the service account is undeleted, this value reverts to
+  /// `serviceAccount:{emailid}` and the undeleted service account retains the
+  /// role in the binding. * `deleted:group:{emailid}?uid={uniqueid}`: An email
+  /// address (plus unique identifier) representing a Google group that has been
+  /// recently deleted. For example,
+  /// `admins@example.com?uid=123456789012345678901`. If the group is recovered,
+  /// this value reverts to `group:{emailid}` and the recovered group retains
+  /// the role in the binding. * `domain:{domain}`: The G Suite domain (primary)
+  /// that represents all the users of that domain. For example, `google.com` or
+  /// `example.com`.
+  core.List<core.String>? members;
+
+  /// Role that is assigned to the list of `members`, or principals.
   ///
-  /// * `user:{emailid}`: An email address that represents a specific Google
-  /// account. For example, `alice@gmail.com` .
-  ///
-  ///
-  ///
-  /// * `serviceAccount:{emailid}`: An email address that represents a service
-  /// account. For example, `my-other-app@appspot.gserviceaccount.com`.
-  ///
-  /// * `group:{emailid}`: An email address that represents a Google group. For
-  /// example, `admins@example.com`.
-  ///
-  ///
-  ///
-  /// * `domain:{domain}`: A Google Apps domain name that represents all the
-  /// users of that domain. For example, `google.com` or `example.com`.
-  core.List<core.String> members;
+  /// For example, `roles/viewer`, `roles/editor`, or `roles/owner`.
+  core.String? role;
 
-  /// Role that is assigned to `members`. For example, `roles/viewer`,
-  /// `roles/editor`, or `roles/owner`.
-  core.String role;
+  Binding({
+    this.condition,
+    this.members,
+    this.role,
+  });
 
-  Binding();
+  Binding.fromJson(core.Map json_)
+      : this(
+          condition: json_.containsKey('condition')
+              ? Expr.fromJson(
+                  json_['condition'] as core.Map<core.String, core.dynamic>)
+              : null,
+          members: json_.containsKey('members')
+              ? (json_['members'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          role: json_.containsKey('role') ? json_['role'] as core.String : null,
+        );
 
-  Binding.fromJson(core.Map _json) {
-    if (_json.containsKey("condition")) {
-      condition = new Expr.fromJson(_json["condition"]);
-    }
-    if (_json.containsKey("members")) {
-      members = (_json["members"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("role")) {
-      role = _json["role"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (condition != null) {
-      _json["condition"] = (condition).toJson();
-    }
-    if (members != null) {
-      _json["members"] = members;
-    }
-    if (role != null) {
-      _json["role"] = role;
-    }
-    return _json;
-  }
-}
-
-/// A condition to be met.
-class Condition {
-  /// Trusted attributes supplied by the IAM system.
-  core.String iam;
-
-  /// An operator to apply the subject with.
-  core.String op;
-
-  /// Trusted attributes discharged by the service.
-  core.String svc;
-
-  /// Trusted attributes supplied by any service that owns resources and uses
-  /// the IAM system for access control.
-  core.String sys;
-
-  /// DEPRECATED. Use 'values' instead.
-  core.String value;
-
-  /// The objects of the condition. This is mutually exclusive with 'value'.
-  core.List<core.String> values;
-
-  Condition();
-
-  Condition.fromJson(core.Map _json) {
-    if (_json.containsKey("iam")) {
-      iam = _json["iam"];
-    }
-    if (_json.containsKey("op")) {
-      op = _json["op"];
-    }
-    if (_json.containsKey("svc")) {
-      svc = _json["svc"];
-    }
-    if (_json.containsKey("sys")) {
-      sys = _json["sys"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-    if (_json.containsKey("values")) {
-      values = (_json["values"] as core.List).cast<core.String>();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (iam != null) {
-      _json["iam"] = iam;
-    }
-    if (op != null) {
-      _json["op"] = op;
-    }
-    if (svc != null) {
-      _json["svc"] = svc;
-    }
-    if (sys != null) {
-      _json["sys"] = sys;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    if (values != null) {
-      _json["values"] = values;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (condition != null) 'condition': condition!,
+        if (members != null) 'members': members!,
+        if (role != null) 'role': role!,
+      };
 }
 
 class ConfigFile {
   /// The contents of the file.
-  core.String content;
+  core.String? content;
 
-  ConfigFile();
+  ConfigFile({
+    this.content,
+  });
 
-  ConfigFile.fromJson(core.Map _json) {
-    if (_json.containsKey("content")) {
-      content = _json["content"];
-    }
-  }
+  ConfigFile.fromJson(core.Map json_)
+      : this(
+          content: json_.containsKey('content')
+              ? json_['content'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (content != null) {
-      _json["content"] = content;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (content != null) 'content': content!,
+      };
 }
 
 class Deployment {
   /// An optional user-provided description of the deployment.
-  core.String description;
+  core.String? description;
 
   /// Provides a fingerprint to use in requests to modify a deployment, such as
-  /// update(), stop(), and cancelPreview() requests. A fingerprint is a
-  /// randomly generated value that must be provided with update(), stop(), and
-  /// cancelPreview() requests to perform optimistic locking. This ensures
-  /// optimistic concurrency so that only one request happens at a time.
+  /// `update()`, `stop()`, and `cancelPreview()` requests.
   ///
-  /// The fingerprint is initially generated by Deployment Manager and changes
-  /// after every request to modify data. To get the latest fingerprint value,
-  /// perform a get() request to a deployment.
-  core.String fingerprint;
-  core.List<core.int> get fingerprintAsBytes {
-    return convert.base64.decode(fingerprint);
-  }
+  /// A fingerprint is a randomly generated value that must be provided with
+  /// `update()`, `stop()`, and `cancelPreview()` requests to perform optimistic
+  /// locking. This ensures optimistic concurrency so that only one request
+  /// happens at a time. The fingerprint is initially generated by Deployment
+  /// Manager and changes after every request to modify data. To get the latest
+  /// fingerprint value, perform a `get()` request to a deployment.
+  core.String? fingerprint;
+  core.List<core.int> get fingerprintAsBytes =>
+      convert.base64.decode(fingerprint!);
 
-  void set fingerprintAsBytes(core.List<core.int> _bytes) {
+  set fingerprintAsBytes(core.List<core.int> bytes_) {
     fingerprint =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  /// Output only. Unique identifier for the resource; defined by the server.
-  core.String id;
+  core.String? id;
 
-  /// Output only. Timestamp when the deployment was created, in RFC3339 text
-  /// format .
-  core.String insertTime;
+  /// Creation timestamp in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? insertTime;
 
-  /// Map of labels; provided by the client when the resource is created or
-  /// updated. Specifically: Label keys must be between 1 and 63 characters long
-  /// and must conform to the following regular expression:
-  /// [a-z]([-a-z0-9]*[a-z0-9])? Label values must be between 0 and 63
-  /// characters long and must conform to the regular expression
-  /// ([a-z]([-a-z0-9]*[a-z0-9])?)?
-  core.List<DeploymentLabelEntry> labels;
+  /// Map of One Platform labels; provided by the client when the resource is
+  /// created or updated.
+  ///
+  /// Specifically: Label keys must be between 1 and 63 characters long and must
+  /// conform to the following regular expression: `[a-z]([-a-z0-9]*[a-z0-9])?`
+  /// Label values must be between 0 and 63 characters long and must conform to
+  /// the regular expression `([a-z]([-a-z0-9]*[a-z0-9])?)?`.
+  core.List<DeploymentLabelEntry>? labels;
 
-  /// Output only. URL of the manifest representing the last manifest that was
-  /// successfully deployed.
-  core.String manifest;
+  /// URL of the manifest representing the last manifest that was successfully
+  /// deployed.
+  ///
+  /// If no manifest has been successfully deployed, this field will be absent.
+  ///
+  /// Output only.
+  core.String? manifest;
 
   /// Name of the resource; provided by the client when the resource is created.
+  ///
   /// The name must be 1-63 characters long, and comply with RFC1035.
   /// Specifically, the name must be 1-63 characters long and match the regular
-  /// expression [a-z]([-a-z0-9]*[a-z0-9])? which means the first character must
-  /// be a lowercase letter, and all following characters must be a dash,
+  /// expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character
+  /// must be a lowercase letter, and all following characters must be a dash,
   /// lowercase letter, or digit, except the last character, which cannot be a
   /// dash.
-  core.String name;
+  core.String? name;
 
-  /// Output only. The Operation that most recently ran, or is currently
-  /// running, on this deployment.
-  Operation operation;
+  /// The Operation that most recently ran, or is currently running, on this
+  /// deployment.
+  ///
+  /// Output only.
+  Operation? operation;
 
-  /// Output only. Self link for the deployment.
-  core.String selfLink;
+  /// Server defined URL for the resource.
+  ///
+  /// Output only.
+  core.String? selfLink;
 
-  /// [Input Only] The parameters that define your deployment, including the
+  /// \[Input Only\] The parameters that define your deployment, including the
   /// deployment configuration and relevant templates.
-  TargetConfiguration target;
+  TargetConfiguration? target;
 
-  /// Output only. If Deployment Manager is currently updating or previewing an
-  /// update to this deployment, the updated configuration appears here.
-  DeploymentUpdate update;
+  /// If Deployment Manager is currently updating or previewing an update to
+  /// this deployment, the updated configuration appears here.
+  ///
+  /// Output only.
+  DeploymentUpdate? update;
 
-  Deployment();
+  /// Update timestamp in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? updateTime;
 
-  Deployment.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("fingerprint")) {
-      fingerprint = _json["fingerprint"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("insertTime")) {
-      insertTime = _json["insertTime"];
-    }
-    if (_json.containsKey("labels")) {
-      labels = (_json["labels"] as core.List)
-          .map<DeploymentLabelEntry>(
-              (value) => new DeploymentLabelEntry.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("manifest")) {
-      manifest = _json["manifest"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("operation")) {
-      operation = new Operation.fromJson(_json["operation"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("target")) {
-      target = new TargetConfiguration.fromJson(_json["target"]);
-    }
-    if (_json.containsKey("update")) {
-      update = new DeploymentUpdate.fromJson(_json["update"]);
-    }
-  }
+  Deployment({
+    this.description,
+    this.fingerprint,
+    this.id,
+    this.insertTime,
+    this.labels,
+    this.manifest,
+    this.name,
+    this.operation,
+    this.selfLink,
+    this.target,
+    this.update,
+    this.updateTime,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (fingerprint != null) {
-      _json["fingerprint"] = fingerprint;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (insertTime != null) {
-      _json["insertTime"] = insertTime;
-    }
-    if (labels != null) {
-      _json["labels"] = labels.map((value) => (value).toJson()).toList();
-    }
-    if (manifest != null) {
-      _json["manifest"] = manifest;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (operation != null) {
-      _json["operation"] = (operation).toJson();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (target != null) {
-      _json["target"] = (target).toJson();
-    }
-    if (update != null) {
-      _json["update"] = (update).toJson();
-    }
-    return _json;
-  }
+  Deployment.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          fingerprint: json_.containsKey('fingerprint')
+              ? json_['fingerprint'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          insertTime: json_.containsKey('insertTime')
+              ? json_['insertTime'] as core.String
+              : null,
+          labels: json_.containsKey('labels')
+              ? (json_['labels'] as core.List)
+                  .map((value) => DeploymentLabelEntry.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          manifest: json_.containsKey('manifest')
+              ? json_['manifest'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          operation: json_.containsKey('operation')
+              ? Operation.fromJson(
+                  json_['operation'] as core.Map<core.String, core.dynamic>)
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          target: json_.containsKey('target')
+              ? TargetConfiguration.fromJson(
+                  json_['target'] as core.Map<core.String, core.dynamic>)
+              : null,
+          update: json_.containsKey('update')
+              ? DeploymentUpdate.fromJson(
+                  json_['update'] as core.Map<core.String, core.dynamic>)
+              : null,
+          updateTime: json_.containsKey('updateTime')
+              ? json_['updateTime'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+        if (fingerprint != null) 'fingerprint': fingerprint!,
+        if (id != null) 'id': id!,
+        if (insertTime != null) 'insertTime': insertTime!,
+        if (labels != null) 'labels': labels!,
+        if (manifest != null) 'manifest': manifest!,
+        if (name != null) 'name': name!,
+        if (operation != null) 'operation': operation!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (target != null) 'target': target!,
+        if (update != null) 'update': update!,
+        if (updateTime != null) 'updateTime': updateTime!,
+      };
 }
 
-class DeploymentLabelEntry {
-  core.String key;
-  core.String value;
-
-  DeploymentLabelEntry();
-
-  DeploymentLabelEntry.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
-}
+/// Label object for Deployments
+typedef DeploymentLabelEntry = $LabelEntry;
 
 class DeploymentUpdate {
-  /// Output only. An optional user-provided description of the deployment after
-  /// the current update has been applied.
-  core.String description;
+  /// An optional user-provided description of the deployment after the current
+  /// update has been applied.
+  ///
+  /// Output only.
+  core.String? description;
 
-  /// Output only. Map of labels; provided by the client when the resource is
-  /// created or updated. Specifically: Label keys must be between 1 and 63
-  /// characters long and must conform to the following regular expression:
-  /// [a-z]([-a-z0-9]*[a-z0-9])? Label values must be between 0 and 63
-  /// characters long and must conform to the regular expression
-  /// ([a-z]([-a-z0-9]*[a-z0-9])?)?
-  core.List<DeploymentUpdateLabelEntry> labels;
+  /// Map of One Platform labels; provided by the client when the resource is
+  /// created or updated.
+  ///
+  /// Specifically: Label keys must be between 1 and 63 characters long and must
+  /// conform to the following regular expression: `[a-z]([-a-z0-9]*[a-z0-9])?`
+  /// Label values must be between 0 and 63 characters long and must conform to
+  /// the regular expression `([a-z]([-a-z0-9]*[a-z0-9])?)?`.
+  core.List<DeploymentUpdateLabelEntry>? labels;
 
-  /// Output only. URL of the manifest representing the update configuration of
-  /// this deployment.
-  core.String manifest;
+  /// URL of the manifest representing the update configuration of this
+  /// deployment.
+  ///
+  /// Output only.
+  core.String? manifest;
 
-  DeploymentUpdate();
+  DeploymentUpdate({
+    this.description,
+    this.labels,
+    this.manifest,
+  });
 
-  DeploymentUpdate.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("labels")) {
-      labels = (_json["labels"] as core.List)
-          .map<DeploymentUpdateLabelEntry>(
-              (value) => new DeploymentUpdateLabelEntry.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("manifest")) {
-      manifest = _json["manifest"];
-    }
-  }
+  DeploymentUpdate.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          labels: json_.containsKey('labels')
+              ? (json_['labels'] as core.List)
+                  .map((value) => DeploymentUpdateLabelEntry.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          manifest: json_.containsKey('manifest')
+              ? json_['manifest'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (labels != null) {
-      _json["labels"] = labels.map((value) => (value).toJson()).toList();
-    }
-    if (manifest != null) {
-      _json["manifest"] = manifest;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+        if (labels != null) 'labels': labels!,
+        if (manifest != null) 'manifest': manifest!,
+      };
 }
 
-class DeploymentUpdateLabelEntry {
-  core.String key;
-  core.String value;
-
-  DeploymentUpdateLabelEntry();
-
-  DeploymentUpdateLabelEntry.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
-}
+/// Label object for DeploymentUpdate
+typedef DeploymentUpdateLabelEntry = $LabelEntry;
 
 class DeploymentsCancelPreviewRequest {
-  /// Specifies a fingerprint for cancelPreview() requests. A fingerprint is a
-  /// randomly generated value that must be provided in cancelPreview() requests
-  /// to perform optimistic locking. This ensures optimistic concurrency so that
-  /// the deployment does not have conflicting requests (e.g. if someone
-  /// attempts to make a new update request while another user attempts to
-  /// cancel a preview, this would prevent one of the requests).
+  /// Specifies a fingerprint for `cancelPreview()` requests.
   ///
-  /// The fingerprint is initially generated by Deployment Manager and changes
-  /// after every request to modify a deployment. To get the latest fingerprint
-  /// value, perform a get() request on the deployment.
-  core.String fingerprint;
-  core.List<core.int> get fingerprintAsBytes {
-    return convert.base64.decode(fingerprint);
-  }
+  /// A fingerprint is a randomly generated value that must be provided in
+  /// `cancelPreview()` requests to perform optimistic locking. This ensures
+  /// optimistic concurrency so that the deployment does not have conflicting
+  /// requests (e.g. if someone attempts to make a new update request while
+  /// another user attempts to cancel a preview, this would prevent one of the
+  /// requests). The fingerprint is initially generated by Deployment Manager
+  /// and changes after every request to modify a deployment. To get the latest
+  /// fingerprint value, perform a `get()` request on the deployment.
+  core.String? fingerprint;
+  core.List<core.int> get fingerprintAsBytes =>
+      convert.base64.decode(fingerprint!);
 
-  void set fingerprintAsBytes(core.List<core.int> _bytes) {
+  set fingerprintAsBytes(core.List<core.int> bytes_) {
     fingerprint =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  DeploymentsCancelPreviewRequest();
+  DeploymentsCancelPreviewRequest({
+    this.fingerprint,
+  });
 
-  DeploymentsCancelPreviewRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("fingerprint")) {
-      fingerprint = _json["fingerprint"];
-    }
-  }
+  DeploymentsCancelPreviewRequest.fromJson(core.Map json_)
+      : this(
+          fingerprint: json_.containsKey('fingerprint')
+              ? json_['fingerprint'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (fingerprint != null) {
-      _json["fingerprint"] = fingerprint;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (fingerprint != null) 'fingerprint': fingerprint!,
+      };
 }
 
 /// A response containing a partial list of deployments and a page token used to
 /// build the next request if the request has been truncated.
 class DeploymentsListResponse {
-  /// Output only. The deployments contained in this response.
-  core.List<Deployment> deployments;
+  /// The deployments contained in this response.
+  ///
+  /// Output only.
+  core.List<Deployment>? deployments;
 
-  /// Output only. A token used to continue a truncated list request.
-  core.String nextPageToken;
+  /// A token used to continue a truncated list request.
+  ///
+  /// Output only.
+  core.String? nextPageToken;
 
-  DeploymentsListResponse();
+  DeploymentsListResponse({
+    this.deployments,
+    this.nextPageToken,
+  });
 
-  DeploymentsListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("deployments")) {
-      deployments = (_json["deployments"] as core.List)
-          .map<Deployment>((value) => new Deployment.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  DeploymentsListResponse.fromJson(core.Map json_)
+      : this(
+          deployments: json_.containsKey('deployments')
+              ? (json_['deployments'] as core.List)
+                  .map((value) => Deployment.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (deployments != null) {
-      _json["deployments"] =
-          deployments.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deployments != null) 'deployments': deployments!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 class DeploymentsStopRequest {
-  /// Specifies a fingerprint for stop() requests. A fingerprint is a randomly
-  /// generated value that must be provided in stop() requests to perform
-  /// optimistic locking. This ensures optimistic concurrency so that the
-  /// deployment does not have conflicting requests (e.g. if someone attempts to
-  /// make a new update request while another user attempts to stop an ongoing
-  /// update request, this would prevent a collision).
+  /// Specifies a fingerprint for `stop()` requests.
   ///
-  /// The fingerprint is initially generated by Deployment Manager and changes
-  /// after every request to modify a deployment. To get the latest fingerprint
-  /// value, perform a get() request on the deployment.
-  core.String fingerprint;
-  core.List<core.int> get fingerprintAsBytes {
-    return convert.base64.decode(fingerprint);
-  }
+  /// A fingerprint is a randomly generated value that must be provided in
+  /// `stop()` requests to perform optimistic locking. This ensures optimistic
+  /// concurrency so that the deployment does not have conflicting requests
+  /// (e.g. if someone attempts to make a new update request while another user
+  /// attempts to stop an ongoing update request, this would prevent a
+  /// collision). The fingerprint is initially generated by Deployment Manager
+  /// and changes after every request to modify a deployment. To get the latest
+  /// fingerprint value, perform a `get()` request on the deployment.
+  core.String? fingerprint;
+  core.List<core.int> get fingerprintAsBytes =>
+      convert.base64.decode(fingerprint!);
 
-  void set fingerprintAsBytes(core.List<core.int> _bytes) {
+  set fingerprintAsBytes(core.List<core.int> bytes_) {
     fingerprint =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  DeploymentsStopRequest();
+  DeploymentsStopRequest({
+    this.fingerprint,
+  });
 
-  DeploymentsStopRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("fingerprint")) {
-      fingerprint = _json["fingerprint"];
-    }
-  }
+  DeploymentsStopRequest.fromJson(core.Map json_)
+      : this(
+          fingerprint: json_.containsKey('fingerprint')
+              ? json_['fingerprint'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (fingerprint != null) {
-      _json["fingerprint"] = fingerprint;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (fingerprint != null) 'fingerprint': fingerprint!,
+      };
 }
 
-/// Represents an expression text. Example:
+/// Represents a textual expression in the Common Expression Language (CEL)
+/// syntax.
 ///
-/// title: "User account presence" description: "Determines whether the request
-/// has a user account" expression: "size(request.user) > 0"
-class Expr {
-  /// An optional description of the expression. This is a longer text which
-  /// describes the expression, e.g. when hovered over it in a UI.
-  core.String description;
-
-  /// Textual representation of an expression in Common Expression Language
-  /// syntax.
-  ///
-  /// The application context of the containing message determines which
-  /// well-known feature set of CEL is supported.
-  core.String expression;
-
-  /// An optional string indicating the location of the expression for error
-  /// reporting, e.g. a file name and a position in the file.
-  core.String location;
-
-  /// An optional title for the expression, i.e. a short string describing its
-  /// purpose. This can be used e.g. in UIs which allow to enter the expression.
-  core.String title;
-
-  Expr();
-
-  Expr.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("expression")) {
-      expression = _json["expression"];
-    }
-    if (_json.containsKey("location")) {
-      location = _json["location"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (expression != null) {
-      _json["expression"] = expression;
-    }
-    if (location != null) {
-      _json["location"] = location;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    return _json;
-  }
-}
+/// CEL is a C-like expression language. The syntax and semantics of CEL are
+/// documented at https://github.com/google/cel-spec. Example (Comparison):
+/// title: "Summary size limit" description: "Determines if a summary is less
+/// than 100 chars" expression: "document.summary.size() \< 100" Example
+/// (Equality): title: "Requestor is owner" description: "Determines if
+/// requestor is the document owner" expression: "document.owner ==
+/// request.auth.claims.email" Example (Logic): title: "Public documents"
+/// description: "Determine whether the document should be publicly visible"
+/// expression: "document.type != 'private' && document.type != 'internal'"
+/// Example (Data Manipulation): title: "Notification string" description:
+/// "Create a notification string with a timestamp." expression: "'New message
+/// received at ' + string(document.create_time)" The exact variables and
+/// functions that may be referenced within an expression are determined by the
+/// service that evaluates it. See the service documentation for additional
+/// information.
+typedef Expr = $Expr;
 
 class GlobalSetPolicyRequest {
-  /// Flatten Policy to create a backwacd compatible wire-format. Deprecated.
-  /// Use 'policy' to specify bindings.
-  core.List<Binding> bindings;
+  /// Flatten Policy to create a backward compatible wire-format.
+  ///
+  /// Deprecated. Use 'policy' to specify bindings.
+  core.List<Binding>? bindings;
 
-  /// Flatten Policy to create a backward compatible wire-format. Deprecated.
-  /// Use 'policy' to specify the etag.
-  core.String etag;
-  core.List<core.int> get etagAsBytes {
-    return convert.base64.decode(etag);
-  }
+  /// Flatten Policy to create a backward compatible wire-format.
+  ///
+  /// Deprecated. Use 'policy' to specify the etag.
+  core.String? etag;
+  core.List<core.int> get etagAsBytes => convert.base64.decode(etag!);
 
-  void set etagAsBytes(core.List<core.int> _bytes) {
+  set etagAsBytes(core.List<core.int> bytes_) {
     etag =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  /// REQUIRED: The complete policy to be applied to the 'resource'. The size of
-  /// the policy is limited to a few 10s of KB. An empty policy is in general a
-  /// valid policy but certain services (like Projects) might reject them.
-  Policy policy;
+  /// REQUIRED: The complete policy to be applied to the 'resource'.
+  ///
+  /// The size of the policy is limited to a few 10s of KB. An empty policy is
+  /// in general a valid policy but certain services (like Projects) might
+  /// reject them.
+  Policy? policy;
 
-  GlobalSetPolicyRequest();
+  GlobalSetPolicyRequest({
+    this.bindings,
+    this.etag,
+    this.policy,
+  });
 
-  GlobalSetPolicyRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("bindings")) {
-      bindings = (_json["bindings"] as core.List)
-          .map<Binding>((value) => new Binding.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("policy")) {
-      policy = new Policy.fromJson(_json["policy"]);
-    }
-  }
+  GlobalSetPolicyRequest.fromJson(core.Map json_)
+      : this(
+          bindings: json_.containsKey('bindings')
+              ? (json_['bindings'] as core.List)
+                  .map((value) => Binding.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          policy: json_.containsKey('policy')
+              ? Policy.fromJson(
+                  json_['policy'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bindings != null) {
-      _json["bindings"] = bindings.map((value) => (value).toJson()).toList();
-    }
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (policy != null) {
-      _json["policy"] = (policy).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bindings != null) 'bindings': bindings!,
+        if (etag != null) 'etag': etag!,
+        if (policy != null) 'policy': policy!,
+      };
 }
 
 class ImportFile {
   /// The contents of the file.
-  core.String content;
+  core.String? content;
 
   /// The name of the file.
-  core.String name;
+  core.String? name;
 
-  ImportFile();
+  ImportFile({
+    this.content,
+    this.name,
+  });
 
-  ImportFile.fromJson(core.Map _json) {
-    if (_json.containsKey("content")) {
-      content = _json["content"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-  }
+  ImportFile.fromJson(core.Map json_)
+      : this(
+          content: json_.containsKey('content')
+              ? json_['content'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (content != null) {
-      _json["content"] = content;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    return _json;
-  }
-}
-
-/// Specifies what kind of log the caller must write
-class LogConfig {
-  /// Cloud audit options.
-  LogConfigCloudAuditOptions cloudAudit;
-
-  /// Counter options.
-  LogConfigCounterOptions counter;
-
-  /// Data access options.
-  LogConfigDataAccessOptions dataAccess;
-
-  LogConfig();
-
-  LogConfig.fromJson(core.Map _json) {
-    if (_json.containsKey("cloudAudit")) {
-      cloudAudit = new LogConfigCloudAuditOptions.fromJson(_json["cloudAudit"]);
-    }
-    if (_json.containsKey("counter")) {
-      counter = new LogConfigCounterOptions.fromJson(_json["counter"]);
-    }
-    if (_json.containsKey("dataAccess")) {
-      dataAccess = new LogConfigDataAccessOptions.fromJson(_json["dataAccess"]);
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cloudAudit != null) {
-      _json["cloudAudit"] = (cloudAudit).toJson();
-    }
-    if (counter != null) {
-      _json["counter"] = (counter).toJson();
-    }
-    if (dataAccess != null) {
-      _json["dataAccess"] = (dataAccess).toJson();
-    }
-    return _json;
-  }
-}
-
-/// Write a Cloud Audit log
-class LogConfigCloudAuditOptions {
-  /// Information used by the Cloud Audit Logging pipeline.
-  AuthorizationLoggingOptions authorizationLoggingOptions;
-
-  /// The log_name to populate in the Cloud Audit Record.
-  core.String logName;
-
-  LogConfigCloudAuditOptions();
-
-  LogConfigCloudAuditOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("authorizationLoggingOptions")) {
-      authorizationLoggingOptions = new AuthorizationLoggingOptions.fromJson(
-          _json["authorizationLoggingOptions"]);
-    }
-    if (_json.containsKey("logName")) {
-      logName = _json["logName"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (authorizationLoggingOptions != null) {
-      _json["authorizationLoggingOptions"] =
-          (authorizationLoggingOptions).toJson();
-    }
-    if (logName != null) {
-      _json["logName"] = logName;
-    }
-    return _json;
-  }
-}
-
-/// Increment a streamz counter with the specified metric and field names.
-///
-/// Metric names should start with a '/', generally be lowercase-only, and end
-/// in "_count". Field names should not contain an initial slash. The actual
-/// exported metric names will have "/iam/policy" prepended.
-///
-/// Field names correspond to IAM request parameters and field values are their
-/// respective values.
-///
-/// At present the only supported field names are - "iam_principal",
-/// corresponding to IAMContext.principal; - "" (empty string), resulting in one
-/// aggretated counter with no field.
-///
-/// Examples: counter { metric: "/debug_access_count" field: "iam_principal" }
-/// ==> increment counter /iam/policy/backend_debug_access_count
-/// {iam_principal=[value of IAMContext.principal]}
-///
-/// At this time we do not support: * multiple field names (though this may be
-/// supported in the future) * decrementing the counter * incrementing it by
-/// anything other than 1
-class LogConfigCounterOptions {
-  /// The field value to attribute.
-  core.String field;
-
-  /// The metric to update.
-  core.String metric;
-
-  LogConfigCounterOptions();
-
-  LogConfigCounterOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("field")) {
-      field = _json["field"];
-    }
-    if (_json.containsKey("metric")) {
-      metric = _json["metric"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (field != null) {
-      _json["field"] = field;
-    }
-    if (metric != null) {
-      _json["metric"] = metric;
-    }
-    return _json;
-  }
-}
-
-/// Write a Data Access (Gin) log
-class LogConfigDataAccessOptions {
-  /// Whether Gin logging should happen in a fail-closed manner at the caller.
-  /// This is relevant only in the LocalIAM implementation, for now.
-  core.String logMode;
-
-  LogConfigDataAccessOptions();
-
-  LogConfigDataAccessOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("logMode")) {
-      logMode = _json["logMode"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (logMode != null) {
-      _json["logMode"] = logMode;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (content != null) 'content': content!,
+        if (name != null) 'name': name!,
+      };
 }
 
 class Manifest {
-  /// Output only. The YAML configuration for this manifest.
-  ConfigFile config;
-
-  /// Output only. The fully-expanded configuration file, including any
-  /// templates and references.
-  core.String expandedConfig;
-
-  /// Output only. Unique identifier for the resource; defined by the server.
-  core.String id;
-
-  /// Output only. The imported files for this manifest.
-  core.List<ImportFile> imports;
-
-  /// Output only. Timestamp when the manifest was created, in RFC3339 text
-  /// format.
-  core.String insertTime;
-
-  /// Output only. The YAML layout for this manifest.
-  core.String layout;
-
-  /// Output only.
+  /// The YAML configuration for this manifest.
   ///
+  /// Output only.
+  ConfigFile? config;
+
+  /// The fully-expanded configuration file, including any templates and
+  /// references.
+  ///
+  /// Output only.
+  core.String? expandedConfig;
+  core.String? id;
+
+  /// The imported files for this manifest.
+  ///
+  /// Output only.
+  core.List<ImportFile>? imports;
+
+  /// Creation timestamp in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? insertTime;
+
+  /// The YAML layout for this manifest.
+  ///
+  /// Output only.
+  core.String? layout;
+
+  /// The computed size of the fully expanded manifest.
+  ///
+  /// Output only.
+  core.String? manifestSizeBytes;
+
+  /// The size limit for expanded manifests in the project.
+  ///
+  /// Output only.
+  core.String? manifestSizeLimitBytes;
+
   /// The name of the manifest.
-  core.String name;
+  ///
+  /// Output only.
+  core.String? name;
 
-  /// Output only. Self link for the manifest.
-  core.String selfLink;
+  /// Self link for the manifest.
+  ///
+  /// Output only.
+  core.String? selfLink;
 
-  Manifest();
+  Manifest({
+    this.config,
+    this.expandedConfig,
+    this.id,
+    this.imports,
+    this.insertTime,
+    this.layout,
+    this.manifestSizeBytes,
+    this.manifestSizeLimitBytes,
+    this.name,
+    this.selfLink,
+  });
 
-  Manifest.fromJson(core.Map _json) {
-    if (_json.containsKey("config")) {
-      config = new ConfigFile.fromJson(_json["config"]);
-    }
-    if (_json.containsKey("expandedConfig")) {
-      expandedConfig = _json["expandedConfig"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("imports")) {
-      imports = (_json["imports"] as core.List)
-          .map<ImportFile>((value) => new ImportFile.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("insertTime")) {
-      insertTime = _json["insertTime"];
-    }
-    if (_json.containsKey("layout")) {
-      layout = _json["layout"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-  }
+  Manifest.fromJson(core.Map json_)
+      : this(
+          config: json_.containsKey('config')
+              ? ConfigFile.fromJson(
+                  json_['config'] as core.Map<core.String, core.dynamic>)
+              : null,
+          expandedConfig: json_.containsKey('expandedConfig')
+              ? json_['expandedConfig'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          imports: json_.containsKey('imports')
+              ? (json_['imports'] as core.List)
+                  .map((value) => ImportFile.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          insertTime: json_.containsKey('insertTime')
+              ? json_['insertTime'] as core.String
+              : null,
+          layout: json_.containsKey('layout')
+              ? json_['layout'] as core.String
+              : null,
+          manifestSizeBytes: json_.containsKey('manifestSizeBytes')
+              ? json_['manifestSizeBytes'] as core.String
+              : null,
+          manifestSizeLimitBytes: json_.containsKey('manifestSizeLimitBytes')
+              ? json_['manifestSizeLimitBytes'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (config != null) {
-      _json["config"] = (config).toJson();
-    }
-    if (expandedConfig != null) {
-      _json["expandedConfig"] = expandedConfig;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (imports != null) {
-      _json["imports"] = imports.map((value) => (value).toJson()).toList();
-    }
-    if (insertTime != null) {
-      _json["insertTime"] = insertTime;
-    }
-    if (layout != null) {
-      _json["layout"] = layout;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (config != null) 'config': config!,
+        if (expandedConfig != null) 'expandedConfig': expandedConfig!,
+        if (id != null) 'id': id!,
+        if (imports != null) 'imports': imports!,
+        if (insertTime != null) 'insertTime': insertTime!,
+        if (layout != null) 'layout': layout!,
+        if (manifestSizeBytes != null) 'manifestSizeBytes': manifestSizeBytes!,
+        if (manifestSizeLimitBytes != null)
+          'manifestSizeLimitBytes': manifestSizeLimitBytes!,
+        if (name != null) 'name': name!,
+        if (selfLink != null) 'selfLink': selfLink!,
+      };
 }
 
 /// A response containing a partial list of manifests and a page token used to
 /// build the next request if the request has been truncated.
 class ManifestsListResponse {
-  /// Output only. Manifests contained in this list response.
-  core.List<Manifest> manifests;
+  /// Manifests contained in this list response.
+  ///
+  /// Output only.
+  core.List<Manifest>? manifests;
 
-  /// Output only. A token used to continue a truncated list request.
-  core.String nextPageToken;
+  /// A token used to continue a truncated list request.
+  ///
+  /// Output only.
+  core.String? nextPageToken;
 
-  ManifestsListResponse();
+  ManifestsListResponse({
+    this.manifests,
+    this.nextPageToken,
+  });
 
-  ManifestsListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("manifests")) {
-      manifests = (_json["manifests"] as core.List)
-          .map<Manifest>((value) => new Manifest.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  ManifestsListResponse.fromJson(core.Map json_)
+      : this(
+          manifests: json_.containsKey('manifests')
+              ? (json_['manifests'] as core.List)
+                  .map((value) => Manifest.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (manifests != null) {
-      _json["manifests"] = manifests.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (manifests != null) 'manifests': manifests!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 class OperationErrorErrors {
-  /// [Output Only] The error type identifier for this error.
-  core.String code;
+  /// The error type identifier for this error.
+  ///
+  /// Output only.
+  core.String? code;
 
-  /// [Output Only] Indicates the field in the request that caused the error.
+  /// Indicates the field in the request that caused the error.
+  ///
   /// This property is optional.
-  core.String location;
+  ///
+  /// Output only.
+  core.String? location;
 
-  /// [Output Only] An optional, human-readable error message.
-  core.String message;
+  /// An optional, human-readable error message.
+  ///
+  /// Output only.
+  core.String? message;
 
-  OperationErrorErrors();
+  OperationErrorErrors({
+    this.code,
+    this.location,
+    this.message,
+  });
 
-  OperationErrorErrors.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("location")) {
-      location = _json["location"];
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
+  OperationErrorErrors.fromJson(core.Map json_)
+      : this(
+          code: json_.containsKey('code') ? json_['code'] as core.String : null,
+          location: json_.containsKey('location')
+              ? json_['location'] as core.String
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (location != null) {
-      _json["location"] = location;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (code != null) 'code': code!,
+        if (location != null) 'location': location!,
+        if (message != null) 'message': message!,
+      };
 }
 
-/// [Output Only] If errors are generated during processing of the operation,
-/// this field will be populated.
+/// If errors are generated during processing of the operation, this field will
+/// be populated.
+///
+/// Output only.
 class OperationError {
-  /// [Output Only] The array of errors encountered while processing this
-  /// operation.
-  core.List<OperationErrorErrors> errors;
+  /// The array of errors encountered while processing this operation.
+  ///
+  /// Output only.
+  core.List<OperationErrorErrors>? errors;
 
-  OperationError();
+  OperationError({
+    this.errors,
+  });
 
-  OperationError.fromJson(core.Map _json) {
-    if (_json.containsKey("errors")) {
-      errors = (_json["errors"] as core.List)
-          .map<OperationErrorErrors>(
-              (value) => new OperationErrorErrors.fromJson(value))
-          .toList();
-    }
-  }
+  OperationError.fromJson(core.Map json_)
+      : this(
+          errors: json_.containsKey('errors')
+              ? (json_['errors'] as core.List)
+                  .map((value) => OperationErrorErrors.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (errors != null) {
-      _json["errors"] = errors.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (errors != null) 'errors': errors!,
+      };
 }
 
 class OperationWarningsData {
-  /// [Output Only] A key that provides more detail on the warning being
-  /// returned. For example, for warnings where there are no results in a list
-  /// request for a particular zone, this key might be scope and the key value
-  /// might be the zone name. Other examples might be a key indicating a
-  /// deprecated resource and a suggested replacement, or a warning about
-  /// invalid network settings (for example, if an instance attempts to perform
-  /// IP forwarding but is not enabled for IP forwarding).
-  core.String key;
+  /// A key that provides more detail on the warning being returned.
+  ///
+  /// For example, for warnings where there are no results in a list request for
+  /// a particular zone, this key might be scope and the key value might be the
+  /// zone name. Other examples might be a key indicating a deprecated resource
+  /// and a suggested replacement, or a warning about invalid network settings
+  /// (for example, if an instance attempts to perform IP forwarding but is not
+  /// enabled for IP forwarding).
+  ///
+  /// Output only.
+  core.String? key;
 
-  /// [Output Only] A warning data value corresponding to the key.
-  core.String value;
+  /// A warning data value corresponding to the key.
+  ///
+  /// Output only.
+  core.String? value;
 
-  OperationWarningsData();
+  OperationWarningsData({
+    this.key,
+    this.value,
+  });
 
-  OperationWarningsData.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  OperationWarningsData.fromJson(core.Map json_)
+      : this(
+          key: json_.containsKey('key') ? json_['key'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (key != null) 'key': key!,
+        if (value != null) 'value': value!,
+      };
 }
 
 class OperationWarnings {
-  /// [Output Only] A warning code, if applicable. For example, Compute Engine
-  /// returns NO_RESULTS_ON_PAGE if there are no results in the response.
-  core.String code;
+  /// A warning code, if applicable.
+  ///
+  /// For example, Compute Engine returns NO_RESULTS_ON_PAGE if there are no
+  /// results in the response.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "DEPRECATED_RESOURCE_USED" : A link to a deprecated resource was
+  /// created.
+  /// - "NO_RESULTS_ON_PAGE" : No results are present on a particular list page.
+  /// - "UNREACHABLE" : A given scope cannot be reached.
+  /// - "NEXT_HOP_ADDRESS_NOT_ASSIGNED" : The route's nextHopIp address is not
+  /// assigned to an instance on the network.
+  /// - "NEXT_HOP_INSTANCE_NOT_FOUND" : The route's nextHopInstance URL refers
+  /// to an instance that does not exist.
+  /// - "NEXT_HOP_INSTANCE_NOT_ON_NETWORK" : The route's nextHopInstance URL
+  /// refers to an instance that is not on the same network as the route.
+  /// - "NEXT_HOP_CANNOT_IP_FORWARD" : The route's next hop instance cannot ip
+  /// forward.
+  /// - "NEXT_HOP_NOT_RUNNING" : The route's next hop instance does not have a
+  /// status of RUNNING.
+  /// - "INJECTED_KERNELS_DEPRECATED" : The operation involved use of an
+  /// injected kernel, which is deprecated.
+  /// - "REQUIRED_TOS_AGREEMENT" : The user attempted to use a resource that
+  /// requires a TOS they have not accepted.
+  /// - "DISK_SIZE_LARGER_THAN_IMAGE_SIZE" : The user created a boot disk that
+  /// is larger than image size.
+  /// - "RESOURCE_NOT_DELETED" : One or more of the resources set to auto-delete
+  /// could not be deleted because they were in use.
+  /// - "SINGLE_INSTANCE_PROPERTY_TEMPLATE" : Instance template used in instance
+  /// group manager is valid as such, but its application does not make a lot of
+  /// sense, because it allows only single instance in instance group.
+  /// - "NOT_CRITICAL_ERROR" : Error which is not critical. We decided to
+  /// continue the process despite the mentioned error.
+  /// - "CLEANUP_FAILED" : Warning about failed cleanup of transient changes
+  /// made by a failed operation.
+  /// - "FIELD_VALUE_OVERRIDEN" : Warning that value of a field has been
+  /// overridden. Deprecated unused field.
+  /// - "RESOURCE_IN_USE_BY_OTHER_RESOURCE_WARNING" : Warning that a resource is
+  /// in use.
+  /// - "MISSING_TYPE_DEPENDENCY" : A resource depends on a missing type
+  /// - "EXTERNAL_API_WARNING" : Warning that is present in an external api call
+  /// - "SCHEMA_VALIDATION_IGNORED" : When a resource schema validation is
+  /// ignored.
+  /// - "UNDECLARED_PROPERTIES" : When undeclared properties in the schema are
+  /// present
+  /// - "EXPERIMENTAL_TYPE_USED" : When deploying and at least one of the
+  /// resources has a type marked as experimental
+  /// - "DEPRECATED_TYPE_USED" : When deploying and at least one of the
+  /// resources has a type marked as deprecated
+  /// - "PARTIAL_SUCCESS" : Success is reported, but some results may be missing
+  /// due to errors
+  /// - "LARGE_DEPLOYMENT_WARNING" : When deploying a deployment with a
+  /// exceedingly large number of resources
+  /// - "NEXT_HOP_INSTANCE_HAS_NO_IPV6_INTERFACE" : The route's nextHopInstance
+  /// URL refers to an instance that does not have an ipv6 interface on the same
+  /// network as the route.
+  /// - "INVALID_HEALTH_CHECK_FOR_DYNAMIC_WIEGHTED_LB" : A WEIGHTED_MAGLEV
+  /// backend service is associated with a health check that is not of type
+  /// HTTP/HTTPS/HTTP2.
+  core.String? code;
 
-  /// [Output Only] Metadata about this warning in key: value format. For
-  /// example:
-  /// "data": [ { "key": "scope", "value": "zones/us-east1-d" }
-  core.List<OperationWarningsData> data;
+  /// Metadata about this warning in key: value format.
+  ///
+  /// For example: "data": \[ { "key": "scope", "value": "zones/us-east1-d" }
+  ///
+  /// Output only.
+  core.List<OperationWarningsData>? data;
 
-  /// [Output Only] A human-readable description of the warning code.
-  core.String message;
+  /// A human-readable description of the warning code.
+  ///
+  /// Output only.
+  core.String? message;
 
-  OperationWarnings();
+  OperationWarnings({
+    this.code,
+    this.data,
+    this.message,
+  });
 
-  OperationWarnings.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("data")) {
-      data = (_json["data"] as core.List)
-          .map<OperationWarningsData>(
-              (value) => new OperationWarningsData.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
+  OperationWarnings.fromJson(core.Map json_)
+      : this(
+          code: json_.containsKey('code') ? json_['code'] as core.String : null,
+          data: json_.containsKey('data')
+              ? (json_['data'] as core.List)
+                  .map((value) => OperationWarningsData.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (data != null) {
-      _json["data"] = data.map((value) => (value).toJson()).toList();
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (code != null) 'code': code!,
+        if (data != null) 'data': data!,
+        if (message != null) 'message': message!,
+      };
 }
 
-/// An Operation resource, used to manage asynchronous API requests. (==
-/// resource_for v1.globalOperations ==) (== resource_for beta.globalOperations
-/// ==) (== resource_for v1.regionOperations ==) (== resource_for
-/// beta.regionOperations ==) (== resource_for v1.zoneOperations ==) (==
-/// resource_for beta.zoneOperations ==)
+/// Represents an Operation resource.
+///
+/// Google Compute Engine has three Operation resources: *
+/// \[Global\](/compute/docs/reference/rest/{$api_version}/globalOperations) *
+/// \[Regional\](/compute/docs/reference/rest/{$api_version}/regionOperations) *
+/// \[Zonal\](/compute/docs/reference/rest/{$api_version}/zoneOperations) You
+/// can use an operation resource to manage asynchronous API requests. For more
+/// information, read Handling API responses. Operations can be global, regional
+/// or zonal. - For global operations, use the `globalOperations` resource. -
+/// For regional operations, use the `regionOperations` resource. - For zonal
+/// operations, use the `zonalOperations` resource. For more information, read
+/// Global, Regional, and Zonal Resources.
 class Operation {
-  /// [Output Only] The value of `requestId` if you provided it in the request.
+  /// The value of `requestId` if you provided it in the request.
+  ///
   /// Not present otherwise.
-  core.String clientOperationId;
+  ///
+  /// Output only.
+  core.String? clientOperationId;
 
-  /// [Deprecated] This field is deprecated.
-  core.String creationTimestamp;
+  /// This field is deprecated.
+  ///
+  /// Deprecated.
+  core.String? creationTimestamp;
 
-  /// [Output Only] A textual description of the operation, which is set when
-  /// the operation is created.
-  core.String description;
+  /// A textual description of the operation, which is set when the operation is
+  /// created.
+  ///
+  /// Output only.
+  core.String? description;
 
-  /// [Output Only] The time that this operation was completed. This value is in
-  /// RFC3339 text format.
-  core.String endTime;
+  /// The time that this operation was completed.
+  ///
+  /// This value is in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? endTime;
 
-  /// [Output Only] If errors are generated during processing of the operation,
-  /// this field will be populated.
-  OperationError error;
+  /// If errors are generated during processing of the operation, this field
+  /// will be populated.
+  ///
+  /// Output only.
+  OperationError? error;
 
-  /// [Output Only] If the operation fails, this field contains the HTTP error
-  /// message that was returned, such as NOT FOUND.
-  core.String httpErrorMessage;
+  /// If the operation fails, this field contains the HTTP error message that
+  /// was returned, such as `NOT FOUND`.
+  ///
+  /// Output only.
+  core.String? httpErrorMessage;
 
-  /// [Output Only] If the operation fails, this field contains the HTTP error
-  /// status code that was returned. For example, a 404 means the resource was
-  /// not found.
-  core.int httpErrorStatusCode;
+  /// If the operation fails, this field contains the HTTP error status code
+  /// that was returned.
+  ///
+  /// For example, a `404` means the resource was not found.
+  ///
+  /// Output only.
+  core.int? httpErrorStatusCode;
 
-  /// [Output Only] The unique identifier for the resource. This identifier is
-  /// defined by the server.
-  core.String id;
+  /// The unique identifier for the operation.
+  ///
+  /// This identifier is defined by the server.
+  ///
+  /// Output only.
+  core.String? id;
 
-  /// [Output Only] The time that this operation was requested. This value is in
-  /// RFC3339 text format.
-  core.String insertTime;
+  /// The time that this operation was requested.
+  ///
+  /// This value is in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? insertTime;
 
-  /// [Output Only] Type of the resource. Always compute#operation for Operation
-  /// resources.
-  core.String kind;
+  /// Type of the resource.
+  ///
+  /// Always `compute#operation` for Operation resources.
+  ///
+  /// Output only.
+  core.String? kind;
 
-  /// [Output Only] Name of the resource.
-  core.String name;
+  /// Name of the operation.
+  ///
+  /// Output only.
+  core.String? name;
 
-  /// [Output Only] The type of operation, such as insert, update, or delete,
-  /// and so on.
-  core.String operationType;
+  /// An ID that represents a group of operations, such as when a group of
+  /// operations results from a `bulkInsert` API request.
+  ///
+  /// Output only.
+  core.String? operationGroupId;
 
-  /// [Output Only] An optional progress indicator that ranges from 0 to 100.
+  /// The type of operation, such as `insert`, `update`, or `delete`, and so on.
+  ///
+  /// Output only.
+  core.String? operationType;
+
+  /// An optional progress indicator that ranges from 0 to 100.
+  ///
   /// There is no requirement that this be linear or support any granularity of
   /// operations. This should not be used to guess when the operation will be
   /// complete. This number should monotonically increase as the operation
   /// progresses.
-  core.int progress;
+  ///
+  /// Output only.
+  core.int? progress;
 
-  /// [Output Only] The URL of the region where the operation resides. Only
-  /// available when performing regional operations. You must specify this field
-  /// as part of the HTTP request URL. It is not settable as a field in the
-  /// request body.
-  core.String region;
+  /// The URL of the region where the operation resides.
+  ///
+  /// Only applicable when performing regional operations.
+  ///
+  /// Output only.
+  core.String? region;
 
-  /// [Output Only] Server-defined URL for the resource.
-  core.String selfLink;
+  /// Server-defined URL for the resource.
+  ///
+  /// Output only.
+  core.String? selfLink;
 
-  /// [Output Only] The time that this operation was started by the server. This
-  /// value is in RFC3339 text format.
-  core.String startTime;
+  /// The time that this operation was started by the server.
+  ///
+  /// This value is in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? startTime;
 
-  /// [Output Only] The status of the operation, which can be one of the
-  /// following: PENDING, RUNNING, or DONE.
-  core.String status;
+  /// The status of the operation, which can be one of the following: `PENDING`,
+  /// `RUNNING`, or `DONE`.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "PENDING"
+  /// - "RUNNING"
+  /// - "DONE"
+  core.String? status;
 
-  /// [Output Only] An optional textual description of the current status of the
-  /// operation.
-  core.String statusMessage;
+  /// An optional textual description of the current status of the operation.
+  ///
+  /// Output only.
+  core.String? statusMessage;
 
-  /// [Output Only] The unique target ID, which identifies a specific
-  /// incarnation of the target resource.
-  core.String targetId;
+  /// The unique target ID, which identifies a specific incarnation of the
+  /// target resource.
+  ///
+  /// Output only.
+  core.String? targetId;
 
-  /// [Output Only] The URL of the resource that the operation modifies. For
-  /// operations related to creating a snapshot, this points to the persistent
-  /// disk that the snapshot was created from.
-  core.String targetLink;
+  /// The URL of the resource that the operation modifies.
+  ///
+  /// For operations related to creating a snapshot, this points to the
+  /// persistent disk that the snapshot was created from.
+  ///
+  /// Output only.
+  core.String? targetLink;
 
-  /// [Output Only] User who requested the operation, for example:
-  /// user@example.com.
-  core.String user;
+  /// User who requested the operation, for example: `user@example.com`.
+  ///
+  /// Output only.
+  core.String? user;
 
-  /// [Output Only] If warning messages are generated during processing of the
-  /// operation, this field will be populated.
-  core.List<OperationWarnings> warnings;
+  /// If warning messages are generated during processing of the operation, this
+  /// field will be populated.
+  ///
+  /// Output only.
+  core.List<OperationWarnings>? warnings;
 
-  /// [Output Only] The URL of the zone where the operation resides. Only
-  /// available when performing per-zone operations. You must specify this field
-  /// as part of the HTTP request URL. It is not settable as a field in the
-  /// request body.
-  core.String zone;
+  /// The URL of the zone where the operation resides.
+  ///
+  /// Only applicable when performing per-zone operations.
+  ///
+  /// Output only.
+  core.String? zone;
 
-  Operation();
+  Operation({
+    this.clientOperationId,
+    this.creationTimestamp,
+    this.description,
+    this.endTime,
+    this.error,
+    this.httpErrorMessage,
+    this.httpErrorStatusCode,
+    this.id,
+    this.insertTime,
+    this.kind,
+    this.name,
+    this.operationGroupId,
+    this.operationType,
+    this.progress,
+    this.region,
+    this.selfLink,
+    this.startTime,
+    this.status,
+    this.statusMessage,
+    this.targetId,
+    this.targetLink,
+    this.user,
+    this.warnings,
+    this.zone,
+  });
 
-  Operation.fromJson(core.Map _json) {
-    if (_json.containsKey("clientOperationId")) {
-      clientOperationId = _json["clientOperationId"];
-    }
-    if (_json.containsKey("creationTimestamp")) {
-      creationTimestamp = _json["creationTimestamp"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("endTime")) {
-      endTime = _json["endTime"];
-    }
-    if (_json.containsKey("error")) {
-      error = new OperationError.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("httpErrorMessage")) {
-      httpErrorMessage = _json["httpErrorMessage"];
-    }
-    if (_json.containsKey("httpErrorStatusCode")) {
-      httpErrorStatusCode = _json["httpErrorStatusCode"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("insertTime")) {
-      insertTime = _json["insertTime"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("operationType")) {
-      operationType = _json["operationType"];
-    }
-    if (_json.containsKey("progress")) {
-      progress = _json["progress"];
-    }
-    if (_json.containsKey("region")) {
-      region = _json["region"];
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("statusMessage")) {
-      statusMessage = _json["statusMessage"];
-    }
-    if (_json.containsKey("targetId")) {
-      targetId = _json["targetId"];
-    }
-    if (_json.containsKey("targetLink")) {
-      targetLink = _json["targetLink"];
-    }
-    if (_json.containsKey("user")) {
-      user = _json["user"];
-    }
-    if (_json.containsKey("warnings")) {
-      warnings = (_json["warnings"] as core.List)
-          .map<OperationWarnings>(
-              (value) => new OperationWarnings.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("zone")) {
-      zone = _json["zone"];
-    }
-  }
+  Operation.fromJson(core.Map json_)
+      : this(
+          clientOperationId: json_.containsKey('clientOperationId')
+              ? json_['clientOperationId'] as core.String
+              : null,
+          creationTimestamp: json_.containsKey('creationTimestamp')
+              ? json_['creationTimestamp'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          endTime: json_.containsKey('endTime')
+              ? json_['endTime'] as core.String
+              : null,
+          error: json_.containsKey('error')
+              ? OperationError.fromJson(
+                  json_['error'] as core.Map<core.String, core.dynamic>)
+              : null,
+          httpErrorMessage: json_.containsKey('httpErrorMessage')
+              ? json_['httpErrorMessage'] as core.String
+              : null,
+          httpErrorStatusCode: json_.containsKey('httpErrorStatusCode')
+              ? json_['httpErrorStatusCode'] as core.int
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          insertTime: json_.containsKey('insertTime')
+              ? json_['insertTime'] as core.String
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          operationGroupId: json_.containsKey('operationGroupId')
+              ? json_['operationGroupId'] as core.String
+              : null,
+          operationType: json_.containsKey('operationType')
+              ? json_['operationType'] as core.String
+              : null,
+          progress: json_.containsKey('progress')
+              ? json_['progress'] as core.int
+              : null,
+          region: json_.containsKey('region')
+              ? json_['region'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          startTime: json_.containsKey('startTime')
+              ? json_['startTime'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          statusMessage: json_.containsKey('statusMessage')
+              ? json_['statusMessage'] as core.String
+              : null,
+          targetId: json_.containsKey('targetId')
+              ? json_['targetId'] as core.String
+              : null,
+          targetLink: json_.containsKey('targetLink')
+              ? json_['targetLink'] as core.String
+              : null,
+          user: json_.containsKey('user') ? json_['user'] as core.String : null,
+          warnings: json_.containsKey('warnings')
+              ? (json_['warnings'] as core.List)
+                  .map((value) => OperationWarnings.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          zone: json_.containsKey('zone') ? json_['zone'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (clientOperationId != null) {
-      _json["clientOperationId"] = clientOperationId;
-    }
-    if (creationTimestamp != null) {
-      _json["creationTimestamp"] = creationTimestamp;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (endTime != null) {
-      _json["endTime"] = endTime;
-    }
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (httpErrorMessage != null) {
-      _json["httpErrorMessage"] = httpErrorMessage;
-    }
-    if (httpErrorStatusCode != null) {
-      _json["httpErrorStatusCode"] = httpErrorStatusCode;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (insertTime != null) {
-      _json["insertTime"] = insertTime;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (operationType != null) {
-      _json["operationType"] = operationType;
-    }
-    if (progress != null) {
-      _json["progress"] = progress;
-    }
-    if (region != null) {
-      _json["region"] = region;
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (statusMessage != null) {
-      _json["statusMessage"] = statusMessage;
-    }
-    if (targetId != null) {
-      _json["targetId"] = targetId;
-    }
-    if (targetLink != null) {
-      _json["targetLink"] = targetLink;
-    }
-    if (user != null) {
-      _json["user"] = user;
-    }
-    if (warnings != null) {
-      _json["warnings"] = warnings.map((value) => (value).toJson()).toList();
-    }
-    if (zone != null) {
-      _json["zone"] = zone;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (clientOperationId != null) 'clientOperationId': clientOperationId!,
+        if (creationTimestamp != null) 'creationTimestamp': creationTimestamp!,
+        if (description != null) 'description': description!,
+        if (endTime != null) 'endTime': endTime!,
+        if (error != null) 'error': error!,
+        if (httpErrorMessage != null) 'httpErrorMessage': httpErrorMessage!,
+        if (httpErrorStatusCode != null)
+          'httpErrorStatusCode': httpErrorStatusCode!,
+        if (id != null) 'id': id!,
+        if (insertTime != null) 'insertTime': insertTime!,
+        if (kind != null) 'kind': kind!,
+        if (name != null) 'name': name!,
+        if (operationGroupId != null) 'operationGroupId': operationGroupId!,
+        if (operationType != null) 'operationType': operationType!,
+        if (progress != null) 'progress': progress!,
+        if (region != null) 'region': region!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (startTime != null) 'startTime': startTime!,
+        if (status != null) 'status': status!,
+        if (statusMessage != null) 'statusMessage': statusMessage!,
+        if (targetId != null) 'targetId': targetId!,
+        if (targetLink != null) 'targetLink': targetLink!,
+        if (user != null) 'user': user!,
+        if (warnings != null) 'warnings': warnings!,
+        if (zone != null) 'zone': zone!,
+      };
 }
 
 /// A response containing a partial list of operations and a page token used to
 /// build the next request if the request has been truncated.
 class OperationsListResponse {
-  /// Output only. A token used to continue a truncated list request.
-  core.String nextPageToken;
+  /// A token used to continue a truncated list request.
+  ///
+  /// Output only.
+  core.String? nextPageToken;
 
-  /// Output only. Operations contained in this list response.
-  core.List<Operation> operations;
+  /// Operations contained in this list response.
+  ///
+  /// Output only.
+  core.List<Operation>? operations;
 
-  OperationsListResponse();
+  OperationsListResponse({
+    this.nextPageToken,
+    this.operations,
+  });
 
-  OperationsListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("operations")) {
-      operations = (_json["operations"] as core.List)
-          .map<Operation>((value) => new Operation.fromJson(value))
-          .toList();
-    }
-  }
+  OperationsListResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          operations: json_.containsKey('operations')
+              ? (json_['operations'] as core.List)
+                  .map((value) => Operation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (operations != null) {
-      _json["operations"] =
-          operations.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (operations != null) 'operations': operations!,
+      };
 }
 
-/// Defines an Identity and Access Management (IAM) policy. It is used to
-/// specify access control policies for Cloud Platform resources.
+/// An Identity and Access Management (IAM) policy, which specifies access
+/// controls for Google Cloud resources.
 ///
-///
-///
-/// A `Policy` consists of a list of `bindings`. A `binding` binds a list of
-/// `members` to a `role`, where the members can be user accounts, Google
-/// groups, Google domains, and service accounts. A `role` is a named list of
-/// permissions defined by IAM.
-///
-/// **JSON Example**
-///
-/// { "bindings": [ { "role": "roles/owner", "members": [
+/// A `Policy` is a collection of `bindings`. A `binding` binds one or more
+/// `members`, or principals, to a single `role`. Principals can be user
+/// accounts, service accounts, Google groups, and domains (such as G Suite). A
+/// `role` is a named list of permissions; each `role` can be an IAM predefined
+/// role or a user-created custom role. For some types of Google Cloud
+/// resources, a `binding` can also specify a `condition`, which is a logical
+/// expression that allows access to a resource only if the expression evaluates
+/// to `true`. A condition can add constraints based on attributes of the
+/// request, the resource, or both. To learn which resources support conditions
+/// in their IAM policies, see the
+/// [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies).
+/// **JSON example:** { "bindings": \[ { "role":
+/// "roles/resourcemanager.organizationAdmin", "members": \[
 /// "user:mike@example.com", "group:admins@example.com", "domain:google.com",
-/// "serviceAccount:my-other-app@appspot.gserviceaccount.com" ] }, { "role":
-/// "roles/viewer", "members": ["user:sean@example.com"] } ] }
-///
-/// **YAML Example**
-///
-/// bindings: - members: - user:mike@example.com - group:admins@example.com -
-/// domain:google.com - serviceAccount:my-other-app@appspot.gserviceaccount.com
-/// role: roles/owner - members: - user:sean@example.com role: roles/viewer
-///
-///
-///
-/// For a description of IAM and its features, see the [IAM developer's
-/// guide](https://cloud.google.com/iam/docs).
+/// "serviceAccount:my-project-id@appspot.gserviceaccount.com" \] }, { "role":
+/// "roles/resourcemanager.organizationViewer", "members": \[
+/// "user:eve@example.com" \], "condition": { "title": "expirable access",
+/// "description": "Does not grant access after Sep 2020", "expression":
+/// "request.time \< timestamp('2020-10-01T00:00:00.000Z')", } } \], "etag":
+/// "BwWWja0YfJA=", "version": 3 } **YAML example:** bindings: - members: -
+/// user:mike@example.com - group:admins@example.com - domain:google.com -
+/// serviceAccount:my-project-id@appspot.gserviceaccount.com role:
+/// roles/resourcemanager.organizationAdmin - members: - user:eve@example.com
+/// role: roles/resourcemanager.organizationViewer condition: title: expirable
+/// access description: Does not grant access after Sep 2020 expression:
+/// request.time \< timestamp('2020-10-01T00:00:00.000Z') etag: BwWWja0YfJA=
+/// version: 3 For a description of IAM and its features, see the
+/// [IAM documentation](https://cloud.google.com/iam/docs/).
 class Policy {
   /// Specifies cloud audit logging configuration for this policy.
-  core.List<AuditConfig> auditConfigs;
+  core.List<AuditConfig>? auditConfigs;
 
-  /// Associates a list of `members` to a `role`. `bindings` with no members
-  /// will result in an error.
-  core.List<Binding> bindings;
+  /// Associates a list of `members`, or principals, with a `role`.
+  ///
+  /// Optionally, may specify a `condition` that determines how and when the
+  /// `bindings` are applied. Each of the `bindings` must contain at least one
+  /// principal. The `bindings` in a `Policy` can refer to up to 1,500
+  /// principals; up to 250 of these principals can be Google groups. Each
+  /// occurrence of a principal counts towards these limits. For example, if the
+  /// `bindings` grant 50 different roles to `user:alice@example.com`, and not
+  /// to any other principal, then you can add another 1,450 principals to the
+  /// `bindings` in the `Policy`.
+  core.List<Binding>? bindings;
 
   /// `etag` is used for optimistic concurrency control as a way to help prevent
-  /// simultaneous updates of a policy from overwriting each other. It is
-  /// strongly suggested that systems make use of the `etag` in the
+  /// simultaneous updates of a policy from overwriting each other.
+  ///
+  /// It is strongly suggested that systems make use of the `etag` in the
   /// read-modify-write cycle to perform policy updates in order to avoid race
   /// conditions: An `etag` is returned in the response to `getIamPolicy`, and
   /// systems are expected to put that etag in the request to `setIamPolicy` to
   /// ensure that their change will be applied to the same version of the
-  /// policy.
-  ///
-  /// If no `etag` is provided in the call to `setIamPolicy`, then the existing
-  /// policy is overwritten blindly.
-  core.String etag;
-  core.List<core.int> get etagAsBytes {
-    return convert.base64.decode(etag);
-  }
+  /// policy. **Important:** If you use IAM Conditions, you must include the
+  /// `etag` field whenever you call `setIamPolicy`. If you omit this field,
+  /// then IAM allows you to overwrite a version `3` policy with a version `1`
+  /// policy, and all of the conditions in the version `3` policy are lost.
+  core.String? etag;
+  core.List<core.int> get etagAsBytes => convert.base64.decode(etag!);
 
-  void set etagAsBytes(core.List<core.int> _bytes) {
+  set etagAsBytes(core.List<core.int> bytes_) {
     etag =
-        convert.base64.encode(_bytes).replaceAll("/", "_").replaceAll("+", "-");
+        convert.base64.encode(bytes_).replaceAll('/', '_').replaceAll('+', '-');
   }
 
-  core.bool iamOwned;
+  /// Specifies the format of the policy.
+  ///
+  /// Valid values are `0`, `1`, and `3`. Requests that specify an invalid value
+  /// are rejected. Any operation that affects conditional role bindings must
+  /// specify version `3`. This requirement applies to the following operations:
+  /// * Getting a policy that includes a conditional role binding * Adding a
+  /// conditional role binding to a policy * Changing a conditional role binding
+  /// in a policy * Removing any role binding, with or without a condition, from
+  /// a policy that includes conditions **Important:** If you use IAM
+  /// Conditions, you must include the `etag` field whenever you call
+  /// `setIamPolicy`. If you omit this field, then IAM allows you to overwrite a
+  /// version `3` policy with a version `1` policy, and all of the conditions in
+  /// the version `3` policy are lost. If a policy does not include any
+  /// conditions, operations on that policy may specify any valid version or
+  /// leave the field unset. To learn which resources support conditions in
+  /// their IAM policies, see the
+  /// [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies).
+  core.int? version;
 
-  /// If more than one rule is specified, the rules are applied in the following
-  /// manner: - All matching LOG rules are always applied. - If any
-  /// DENY/DENY_WITH_LOG rule matches, permission is denied. Logging will be
-  /// applied if one or more matching rule requires logging. - Otherwise, if any
-  /// ALLOW/ALLOW_WITH_LOG rule matches, permission is granted. Logging will be
-  /// applied if one or more matching rule requires logging. - Otherwise, if no
-  /// rule applies, permission is denied.
-  core.List<Rule> rules;
+  Policy({
+    this.auditConfigs,
+    this.bindings,
+    this.etag,
+    this.version,
+  });
 
-  /// Deprecated.
-  core.int version;
+  Policy.fromJson(core.Map json_)
+      : this(
+          auditConfigs: json_.containsKey('auditConfigs')
+              ? (json_['auditConfigs'] as core.List)
+                  .map((value) => AuditConfig.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          bindings: json_.containsKey('bindings')
+              ? (json_['bindings'] as core.List)
+                  .map((value) => Binding.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.int
+              : null,
+        );
 
-  Policy();
-
-  Policy.fromJson(core.Map _json) {
-    if (_json.containsKey("auditConfigs")) {
-      auditConfigs = (_json["auditConfigs"] as core.List)
-          .map<AuditConfig>((value) => new AuditConfig.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("bindings")) {
-      bindings = (_json["bindings"] as core.List)
-          .map<Binding>((value) => new Binding.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("iamOwned")) {
-      iamOwned = _json["iamOwned"];
-    }
-    if (_json.containsKey("rules")) {
-      rules = (_json["rules"] as core.List)
-          .map<Rule>((value) => new Rule.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("version")) {
-      version = _json["version"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (auditConfigs != null) {
-      _json["auditConfigs"] =
-          auditConfigs.map((value) => (value).toJson()).toList();
-    }
-    if (bindings != null) {
-      _json["bindings"] = bindings.map((value) => (value).toJson()).toList();
-    }
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (iamOwned != null) {
-      _json["iamOwned"] = iamOwned;
-    }
-    if (rules != null) {
-      _json["rules"] = rules.map((value) => (value).toJson()).toList();
-    }
-    if (version != null) {
-      _json["version"] = version;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (auditConfigs != null) 'auditConfigs': auditConfigs!,
+        if (bindings != null) 'bindings': bindings!,
+        if (etag != null) 'etag': etag!,
+        if (version != null) 'version': version!,
+      };
 }
 
 class ResourceWarningsData {
-  /// [Output Only] A key that provides more detail on the warning being
-  /// returned. For example, for warnings where there are no results in a list
-  /// request for a particular zone, this key might be scope and the key value
-  /// might be the zone name. Other examples might be a key indicating a
-  /// deprecated resource and a suggested replacement, or a warning about
-  /// invalid network settings (for example, if an instance attempts to perform
-  /// IP forwarding but is not enabled for IP forwarding).
-  core.String key;
+  /// A key that provides more detail on the warning being returned.
+  ///
+  /// For example, for warnings where there are no results in a list request for
+  /// a particular zone, this key might be scope and the key value might be the
+  /// zone name. Other examples might be a key indicating a deprecated resource
+  /// and a suggested replacement, or a warning about invalid network settings
+  /// (for example, if an instance attempts to perform IP forwarding but is not
+  /// enabled for IP forwarding).
+  ///
+  /// Output only.
+  core.String? key;
 
-  /// [Output Only] A warning data value corresponding to the key.
-  core.String value;
+  /// A warning data value corresponding to the key.
+  ///
+  /// Output only.
+  core.String? value;
 
-  ResourceWarningsData();
+  ResourceWarningsData({
+    this.key,
+    this.value,
+  });
 
-  ResourceWarningsData.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  ResourceWarningsData.fromJson(core.Map json_)
+      : this(
+          key: json_.containsKey('key') ? json_['key'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (key != null) 'key': key!,
+        if (value != null) 'value': value!,
+      };
 }
 
 class ResourceWarnings {
-  /// [Output Only] A warning code, if applicable. For example, Compute Engine
-  /// returns NO_RESULTS_ON_PAGE if there are no results in the response.
-  core.String code;
+  /// A warning code, if applicable.
+  ///
+  /// For example, Compute Engine returns NO_RESULTS_ON_PAGE if there are no
+  /// results in the response.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "DEPRECATED_RESOURCE_USED" : A link to a deprecated resource was
+  /// created.
+  /// - "NO_RESULTS_ON_PAGE" : No results are present on a particular list page.
+  /// - "UNREACHABLE" : A given scope cannot be reached.
+  /// - "NEXT_HOP_ADDRESS_NOT_ASSIGNED" : The route's nextHopIp address is not
+  /// assigned to an instance on the network.
+  /// - "NEXT_HOP_INSTANCE_NOT_FOUND" : The route's nextHopInstance URL refers
+  /// to an instance that does not exist.
+  /// - "NEXT_HOP_INSTANCE_NOT_ON_NETWORK" : The route's nextHopInstance URL
+  /// refers to an instance that is not on the same network as the route.
+  /// - "NEXT_HOP_CANNOT_IP_FORWARD" : The route's next hop instance cannot ip
+  /// forward.
+  /// - "NEXT_HOP_NOT_RUNNING" : The route's next hop instance does not have a
+  /// status of RUNNING.
+  /// - "INJECTED_KERNELS_DEPRECATED" : The operation involved use of an
+  /// injected kernel, which is deprecated.
+  /// - "REQUIRED_TOS_AGREEMENT" : The user attempted to use a resource that
+  /// requires a TOS they have not accepted.
+  /// - "DISK_SIZE_LARGER_THAN_IMAGE_SIZE" : The user created a boot disk that
+  /// is larger than image size.
+  /// - "RESOURCE_NOT_DELETED" : One or more of the resources set to auto-delete
+  /// could not be deleted because they were in use.
+  /// - "SINGLE_INSTANCE_PROPERTY_TEMPLATE" : Instance template used in instance
+  /// group manager is valid as such, but its application does not make a lot of
+  /// sense, because it allows only single instance in instance group.
+  /// - "NOT_CRITICAL_ERROR" : Error which is not critical. We decided to
+  /// continue the process despite the mentioned error.
+  /// - "CLEANUP_FAILED" : Warning about failed cleanup of transient changes
+  /// made by a failed operation.
+  /// - "FIELD_VALUE_OVERRIDEN" : Warning that value of a field has been
+  /// overridden. Deprecated unused field.
+  /// - "RESOURCE_IN_USE_BY_OTHER_RESOURCE_WARNING" : Warning that a resource is
+  /// in use.
+  /// - "MISSING_TYPE_DEPENDENCY" : A resource depends on a missing type
+  /// - "EXTERNAL_API_WARNING" : Warning that is present in an external api call
+  /// - "SCHEMA_VALIDATION_IGNORED" : When a resource schema validation is
+  /// ignored.
+  /// - "UNDECLARED_PROPERTIES" : When undeclared properties in the schema are
+  /// present
+  /// - "EXPERIMENTAL_TYPE_USED" : When deploying and at least one of the
+  /// resources has a type marked as experimental
+  /// - "DEPRECATED_TYPE_USED" : When deploying and at least one of the
+  /// resources has a type marked as deprecated
+  /// - "PARTIAL_SUCCESS" : Success is reported, but some results may be missing
+  /// due to errors
+  /// - "LARGE_DEPLOYMENT_WARNING" : When deploying a deployment with a
+  /// exceedingly large number of resources
+  /// - "NEXT_HOP_INSTANCE_HAS_NO_IPV6_INTERFACE" : The route's nextHopInstance
+  /// URL refers to an instance that does not have an ipv6 interface on the same
+  /// network as the route.
+  /// - "INVALID_HEALTH_CHECK_FOR_DYNAMIC_WIEGHTED_LB" : A WEIGHTED_MAGLEV
+  /// backend service is associated with a health check that is not of type
+  /// HTTP/HTTPS/HTTP2.
+  core.String? code;
 
-  /// [Output Only] Metadata about this warning in key: value format. For
-  /// example:
-  /// "data": [ { "key": "scope", "value": "zones/us-east1-d" }
-  core.List<ResourceWarningsData> data;
+  /// Metadata about this warning in key: value format.
+  ///
+  /// For example: "data": \[ { "key": "scope", "value": "zones/us-east1-d" }
+  ///
+  /// Output only.
+  core.List<ResourceWarningsData>? data;
 
-  /// [Output Only] A human-readable description of the warning code.
-  core.String message;
+  /// A human-readable description of the warning code.
+  ///
+  /// Output only.
+  core.String? message;
 
-  ResourceWarnings();
+  ResourceWarnings({
+    this.code,
+    this.data,
+    this.message,
+  });
 
-  ResourceWarnings.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("data")) {
-      data = (_json["data"] as core.List)
-          .map<ResourceWarningsData>(
-              (value) => new ResourceWarningsData.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
+  ResourceWarnings.fromJson(core.Map json_)
+      : this(
+          code: json_.containsKey('code') ? json_['code'] as core.String : null,
+          data: json_.containsKey('data')
+              ? (json_['data'] as core.List)
+                  .map((value) => ResourceWarningsData.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (data != null) {
-      _json["data"] = data.map((value) => (value).toJson()).toList();
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (code != null) 'code': code!,
+        if (data != null) 'data': data!,
+        if (message != null) 'message': message!,
+      };
 }
 
 class Resource {
   /// The Access Control Policy set on this resource.
-  ResourceAccessControl accessControl;
+  ResourceAccessControl? accessControl;
 
-  /// Output only. The evaluated properties of the resource with references
-  /// expanded. Returned as serialized YAML.
-  core.String finalProperties;
+  /// The evaluated properties of the resource with references expanded.
+  ///
+  /// Returned as serialized YAML.
+  ///
+  /// Output only.
+  core.String? finalProperties;
+  core.String? id;
 
-  /// Output only. Unique identifier for the resource; defined by the server.
-  core.String id;
+  /// Creation timestamp in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? insertTime;
 
-  /// Output only. Timestamp when the resource was created or acquired, in
-  /// RFC3339 text format .
-  core.String insertTime;
+  /// URL of the manifest representing the current configuration of this
+  /// resource.
+  ///
+  /// Output only.
+  core.String? manifest;
 
-  /// Output only. URL of the manifest representing the current configuration of
-  /// this resource.
-  core.String manifest;
+  /// The name of the resource as it appears in the YAML config.
+  ///
+  /// Output only.
+  core.String? name;
 
-  /// Output only. The name of the resource as it appears in the YAML config.
-  core.String name;
+  /// The current properties of the resource before any references have been
+  /// filled in.
+  ///
+  /// Returned as serialized YAML.
+  ///
+  /// Output only.
+  core.String? properties;
 
-  /// Output only. The current properties of the resource before any references
-  /// have been filled in. Returned as serialized YAML.
-  core.String properties;
+  /// The type of the resource, for example `compute.v1.instance`, or
+  /// `cloudfunctions.v1beta1.function`.
+  ///
+  /// Output only.
+  core.String? type;
 
-  /// Output only. The type of the resource, for example compute.v1.instance, or
-  /// cloudfunctions.v1beta1.function.
-  core.String type;
+  /// If Deployment Manager is currently updating or previewing an update to
+  /// this resource, the updated configuration appears here.
+  ///
+  /// Output only.
+  ResourceUpdate? update;
 
-  /// Output only. If Deployment Manager is currently updating or previewing an
-  /// update to this resource, the updated configuration appears here.
-  ResourceUpdate update;
+  /// Update timestamp in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? updateTime;
 
-  /// Output only. Timestamp when the resource was updated, in RFC3339 text
-  /// format .
-  core.String updateTime;
+  /// The URL of the actual resource.
+  ///
+  /// Output only.
+  core.String? url;
 
-  /// Output only. The URL of the actual resource.
-  core.String url;
+  /// If warning messages are generated during processing of this resource, this
+  /// field will be populated.
+  ///
+  /// Output only.
+  core.List<ResourceWarnings>? warnings;
 
-  /// Output only. If warning messages are generated during processing of this
-  /// resource, this field will be populated.
-  core.List<ResourceWarnings> warnings;
+  Resource({
+    this.accessControl,
+    this.finalProperties,
+    this.id,
+    this.insertTime,
+    this.manifest,
+    this.name,
+    this.properties,
+    this.type,
+    this.update,
+    this.updateTime,
+    this.url,
+    this.warnings,
+  });
 
-  Resource();
+  Resource.fromJson(core.Map json_)
+      : this(
+          accessControl: json_.containsKey('accessControl')
+              ? ResourceAccessControl.fromJson(
+                  json_['accessControl'] as core.Map<core.String, core.dynamic>)
+              : null,
+          finalProperties: json_.containsKey('finalProperties')
+              ? json_['finalProperties'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          insertTime: json_.containsKey('insertTime')
+              ? json_['insertTime'] as core.String
+              : null,
+          manifest: json_.containsKey('manifest')
+              ? json_['manifest'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          properties: json_.containsKey('properties')
+              ? json_['properties'] as core.String
+              : null,
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+          update: json_.containsKey('update')
+              ? ResourceUpdate.fromJson(
+                  json_['update'] as core.Map<core.String, core.dynamic>)
+              : null,
+          updateTime: json_.containsKey('updateTime')
+              ? json_['updateTime'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+          warnings: json_.containsKey('warnings')
+              ? (json_['warnings'] as core.List)
+                  .map((value) => ResourceWarnings.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  Resource.fromJson(core.Map _json) {
-    if (_json.containsKey("accessControl")) {
-      accessControl =
-          new ResourceAccessControl.fromJson(_json["accessControl"]);
-    }
-    if (_json.containsKey("finalProperties")) {
-      finalProperties = _json["finalProperties"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("insertTime")) {
-      insertTime = _json["insertTime"];
-    }
-    if (_json.containsKey("manifest")) {
-      manifest = _json["manifest"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("properties")) {
-      properties = _json["properties"];
-    }
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-    if (_json.containsKey("update")) {
-      update = new ResourceUpdate.fromJson(_json["update"]);
-    }
-    if (_json.containsKey("updateTime")) {
-      updateTime = _json["updateTime"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-    if (_json.containsKey("warnings")) {
-      warnings = (_json["warnings"] as core.List)
-          .map<ResourceWarnings>(
-              (value) => new ResourceWarnings.fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accessControl != null) {
-      _json["accessControl"] = (accessControl).toJson();
-    }
-    if (finalProperties != null) {
-      _json["finalProperties"] = finalProperties;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (insertTime != null) {
-      _json["insertTime"] = insertTime;
-    }
-    if (manifest != null) {
-      _json["manifest"] = manifest;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (properties != null) {
-      _json["properties"] = properties;
-    }
-    if (type != null) {
-      _json["type"] = type;
-    }
-    if (update != null) {
-      _json["update"] = (update).toJson();
-    }
-    if (updateTime != null) {
-      _json["updateTime"] = updateTime;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    if (warnings != null) {
-      _json["warnings"] = warnings.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accessControl != null) 'accessControl': accessControl!,
+        if (finalProperties != null) 'finalProperties': finalProperties!,
+        if (id != null) 'id': id!,
+        if (insertTime != null) 'insertTime': insertTime!,
+        if (manifest != null) 'manifest': manifest!,
+        if (name != null) 'name': name!,
+        if (properties != null) 'properties': properties!,
+        if (type != null) 'type': type!,
+        if (update != null) 'update': update!,
+        if (updateTime != null) 'updateTime': updateTime!,
+        if (url != null) 'url': url!,
+        if (warnings != null) 'warnings': warnings!,
+      };
 }
 
 /// The access controls set on the resource.
 class ResourceAccessControl {
   /// The GCP IAM Policy to set on the resource.
-  core.String gcpIamPolicy;
+  core.String? gcpIamPolicy;
 
-  ResourceAccessControl();
+  ResourceAccessControl({
+    this.gcpIamPolicy,
+  });
 
-  ResourceAccessControl.fromJson(core.Map _json) {
-    if (_json.containsKey("gcpIamPolicy")) {
-      gcpIamPolicy = _json["gcpIamPolicy"];
-    }
-  }
+  ResourceAccessControl.fromJson(core.Map json_)
+      : this(
+          gcpIamPolicy: json_.containsKey('gcpIamPolicy')
+              ? json_['gcpIamPolicy'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (gcpIamPolicy != null) {
-      _json["gcpIamPolicy"] = gcpIamPolicy;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gcpIamPolicy != null) 'gcpIamPolicy': gcpIamPolicy!,
+      };
 }
 
 class ResourceUpdateErrorErrors {
-  /// [Output Only] The error type identifier for this error.
-  core.String code;
+  /// The error type identifier for this error.
+  ///
+  /// Output only.
+  core.String? code;
 
-  /// [Output Only] Indicates the field in the request that caused the error.
+  /// Indicates the field in the request that caused the error.
+  ///
   /// This property is optional.
-  core.String location;
+  ///
+  /// Output only.
+  core.String? location;
 
-  /// [Output Only] An optional, human-readable error message.
-  core.String message;
+  /// An optional, human-readable error message.
+  ///
+  /// Output only.
+  core.String? message;
 
-  ResourceUpdateErrorErrors();
+  ResourceUpdateErrorErrors({
+    this.code,
+    this.location,
+    this.message,
+  });
 
-  ResourceUpdateErrorErrors.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("location")) {
-      location = _json["location"];
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
+  ResourceUpdateErrorErrors.fromJson(core.Map json_)
+      : this(
+          code: json_.containsKey('code') ? json_['code'] as core.String : null,
+          location: json_.containsKey('location')
+              ? json_['location'] as core.String
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (location != null) {
-      _json["location"] = location;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (code != null) 'code': code!,
+        if (location != null) 'location': location!,
+        if (message != null) 'message': message!,
+      };
 }
 
-/// Output only. If errors are generated during update of the resource, this
-/// field will be populated.
+/// If errors are generated during update of the resource, this field will be
+/// populated.
+///
+/// Output only.
 class ResourceUpdateError {
-  /// [Output Only] The array of errors encountered while processing this
-  /// operation.
-  core.List<ResourceUpdateErrorErrors> errors;
+  /// The array of errors encountered while processing this operation.
+  ///
+  /// Output only.
+  core.List<ResourceUpdateErrorErrors>? errors;
 
-  ResourceUpdateError();
+  ResourceUpdateError({
+    this.errors,
+  });
 
-  ResourceUpdateError.fromJson(core.Map _json) {
-    if (_json.containsKey("errors")) {
-      errors = (_json["errors"] as core.List)
-          .map<ResourceUpdateErrorErrors>(
-              (value) => new ResourceUpdateErrorErrors.fromJson(value))
-          .toList();
-    }
-  }
+  ResourceUpdateError.fromJson(core.Map json_)
+      : this(
+          errors: json_.containsKey('errors')
+              ? (json_['errors'] as core.List)
+                  .map((value) => ResourceUpdateErrorErrors.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (errors != null) {
-      _json["errors"] = errors.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (errors != null) 'errors': errors!,
+      };
 }
 
 class ResourceUpdateWarningsData {
-  /// [Output Only] A key that provides more detail on the warning being
-  /// returned. For example, for warnings where there are no results in a list
-  /// request for a particular zone, this key might be scope and the key value
-  /// might be the zone name. Other examples might be a key indicating a
-  /// deprecated resource and a suggested replacement, or a warning about
-  /// invalid network settings (for example, if an instance attempts to perform
-  /// IP forwarding but is not enabled for IP forwarding).
-  core.String key;
+  /// A key that provides more detail on the warning being returned.
+  ///
+  /// For example, for warnings where there are no results in a list request for
+  /// a particular zone, this key might be scope and the key value might be the
+  /// zone name. Other examples might be a key indicating a deprecated resource
+  /// and a suggested replacement, or a warning about invalid network settings
+  /// (for example, if an instance attempts to perform IP forwarding but is not
+  /// enabled for IP forwarding).
+  ///
+  /// Output only.
+  core.String? key;
 
-  /// [Output Only] A warning data value corresponding to the key.
-  core.String value;
+  /// A warning data value corresponding to the key.
+  ///
+  /// Output only.
+  core.String? value;
 
-  ResourceUpdateWarningsData();
+  ResourceUpdateWarningsData({
+    this.key,
+    this.value,
+  });
 
-  ResourceUpdateWarningsData.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  ResourceUpdateWarningsData.fromJson(core.Map json_)
+      : this(
+          key: json_.containsKey('key') ? json_['key'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (key != null) 'key': key!,
+        if (value != null) 'value': value!,
+      };
 }
 
 class ResourceUpdateWarnings {
-  /// [Output Only] A warning code, if applicable. For example, Compute Engine
-  /// returns NO_RESULTS_ON_PAGE if there are no results in the response.
-  core.String code;
+  /// A warning code, if applicable.
+  ///
+  /// For example, Compute Engine returns NO_RESULTS_ON_PAGE if there are no
+  /// results in the response.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "DEPRECATED_RESOURCE_USED" : A link to a deprecated resource was
+  /// created.
+  /// - "NO_RESULTS_ON_PAGE" : No results are present on a particular list page.
+  /// - "UNREACHABLE" : A given scope cannot be reached.
+  /// - "NEXT_HOP_ADDRESS_NOT_ASSIGNED" : The route's nextHopIp address is not
+  /// assigned to an instance on the network.
+  /// - "NEXT_HOP_INSTANCE_NOT_FOUND" : The route's nextHopInstance URL refers
+  /// to an instance that does not exist.
+  /// - "NEXT_HOP_INSTANCE_NOT_ON_NETWORK" : The route's nextHopInstance URL
+  /// refers to an instance that is not on the same network as the route.
+  /// - "NEXT_HOP_CANNOT_IP_FORWARD" : The route's next hop instance cannot ip
+  /// forward.
+  /// - "NEXT_HOP_NOT_RUNNING" : The route's next hop instance does not have a
+  /// status of RUNNING.
+  /// - "INJECTED_KERNELS_DEPRECATED" : The operation involved use of an
+  /// injected kernel, which is deprecated.
+  /// - "REQUIRED_TOS_AGREEMENT" : The user attempted to use a resource that
+  /// requires a TOS they have not accepted.
+  /// - "DISK_SIZE_LARGER_THAN_IMAGE_SIZE" : The user created a boot disk that
+  /// is larger than image size.
+  /// - "RESOURCE_NOT_DELETED" : One or more of the resources set to auto-delete
+  /// could not be deleted because they were in use.
+  /// - "SINGLE_INSTANCE_PROPERTY_TEMPLATE" : Instance template used in instance
+  /// group manager is valid as such, but its application does not make a lot of
+  /// sense, because it allows only single instance in instance group.
+  /// - "NOT_CRITICAL_ERROR" : Error which is not critical. We decided to
+  /// continue the process despite the mentioned error.
+  /// - "CLEANUP_FAILED" : Warning about failed cleanup of transient changes
+  /// made by a failed operation.
+  /// - "FIELD_VALUE_OVERRIDEN" : Warning that value of a field has been
+  /// overridden. Deprecated unused field.
+  /// - "RESOURCE_IN_USE_BY_OTHER_RESOURCE_WARNING" : Warning that a resource is
+  /// in use.
+  /// - "MISSING_TYPE_DEPENDENCY" : A resource depends on a missing type
+  /// - "EXTERNAL_API_WARNING" : Warning that is present in an external api call
+  /// - "SCHEMA_VALIDATION_IGNORED" : When a resource schema validation is
+  /// ignored.
+  /// - "UNDECLARED_PROPERTIES" : When undeclared properties in the schema are
+  /// present
+  /// - "EXPERIMENTAL_TYPE_USED" : When deploying and at least one of the
+  /// resources has a type marked as experimental
+  /// - "DEPRECATED_TYPE_USED" : When deploying and at least one of the
+  /// resources has a type marked as deprecated
+  /// - "PARTIAL_SUCCESS" : Success is reported, but some results may be missing
+  /// due to errors
+  /// - "LARGE_DEPLOYMENT_WARNING" : When deploying a deployment with a
+  /// exceedingly large number of resources
+  /// - "NEXT_HOP_INSTANCE_HAS_NO_IPV6_INTERFACE" : The route's nextHopInstance
+  /// URL refers to an instance that does not have an ipv6 interface on the same
+  /// network as the route.
+  /// - "INVALID_HEALTH_CHECK_FOR_DYNAMIC_WIEGHTED_LB" : A WEIGHTED_MAGLEV
+  /// backend service is associated with a health check that is not of type
+  /// HTTP/HTTPS/HTTP2.
+  core.String? code;
 
-  /// [Output Only] Metadata about this warning in key: value format. For
-  /// example:
-  /// "data": [ { "key": "scope", "value": "zones/us-east1-d" }
-  core.List<ResourceUpdateWarningsData> data;
+  /// Metadata about this warning in key: value format.
+  ///
+  /// For example: "data": \[ { "key": "scope", "value": "zones/us-east1-d" }
+  ///
+  /// Output only.
+  core.List<ResourceUpdateWarningsData>? data;
 
-  /// [Output Only] A human-readable description of the warning code.
-  core.String message;
+  /// A human-readable description of the warning code.
+  ///
+  /// Output only.
+  core.String? message;
 
-  ResourceUpdateWarnings();
+  ResourceUpdateWarnings({
+    this.code,
+    this.data,
+    this.message,
+  });
 
-  ResourceUpdateWarnings.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("data")) {
-      data = (_json["data"] as core.List)
-          .map<ResourceUpdateWarningsData>(
-              (value) => new ResourceUpdateWarningsData.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
+  ResourceUpdateWarnings.fromJson(core.Map json_)
+      : this(
+          code: json_.containsKey('code') ? json_['code'] as core.String : null,
+          data: json_.containsKey('data')
+              ? (json_['data'] as core.List)
+                  .map((value) => ResourceUpdateWarningsData.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          message: json_.containsKey('message')
+              ? json_['message'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (data != null) {
-      _json["data"] = data.map((value) => (value).toJson()).toList();
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (code != null) 'code': code!,
+        if (data != null) 'data': data!,
+        if (message != null) 'message': message!,
+      };
 }
 
 class ResourceUpdate {
   /// The Access Control Policy to set on this resource after updating the
   /// resource itself.
-  ResourceAccessControl accessControl;
+  ResourceAccessControl? accessControl;
 
-  /// Output only. If errors are generated during update of the resource, this
+  /// If errors are generated during update of the resource, this field will be
+  /// populated.
+  ///
+  /// Output only.
+  ResourceUpdateError? error;
+
+  /// The expanded properties of the resource with reference values expanded.
+  ///
+  /// Returned as serialized YAML.
+  ///
+  /// Output only.
+  core.String? finalProperties;
+
+  /// The intent of the resource: `PREVIEW`, `UPDATE`, or `CANCEL`.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "CREATE_OR_ACQUIRE" : The resource is scheduled to be created, or if it
+  /// already exists, acquired.
+  /// - "DELETE" : The resource is scheduled to be deleted.
+  /// - "ACQUIRE" : The resource is scheduled to be acquired.
+  /// - "UPDATE" : The resource is scheduled to be updated via the UPDATE
+  /// method.
+  /// - "ABANDON" : The resource is scheduled to be abandoned.
+  /// - "CREATE" : The resource is scheduled to be created.
+  core.String? intent;
+
+  /// URL of the manifest representing the update configuration of this
+  /// resource.
+  ///
+  /// Output only.
+  core.String? manifest;
+
+  /// The set of updated properties for this resource, before references are
+  /// expanded.
+  ///
+  /// Returned as serialized YAML.
+  ///
+  /// Output only.
+  core.String? properties;
+
+  /// The state of the resource.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "PENDING" : There are changes pending for this resource.
+  /// - "IN_PROGRESS" : The service is executing changes on the resource.
+  /// - "IN_PREVIEW" : The service is previewing changes on the resource.
+  /// - "FAILED" : The service has failed to change the resource.
+  /// - "ABORTED" : The service has aborted trying to change the resource.
+  core.String? state;
+
+  /// If warning messages are generated during processing of this resource, this
   /// field will be populated.
-  ResourceUpdateError error;
+  ///
+  /// Output only.
+  core.List<ResourceUpdateWarnings>? warnings;
 
-  /// Output only. The expanded properties of the resource with reference values
-  /// expanded. Returned as serialized YAML.
-  core.String finalProperties;
+  ResourceUpdate({
+    this.accessControl,
+    this.error,
+    this.finalProperties,
+    this.intent,
+    this.manifest,
+    this.properties,
+    this.state,
+    this.warnings,
+  });
 
-  /// Output only. The intent of the resource: PREVIEW, UPDATE, or CANCEL.
-  core.String intent;
+  ResourceUpdate.fromJson(core.Map json_)
+      : this(
+          accessControl: json_.containsKey('accessControl')
+              ? ResourceAccessControl.fromJson(
+                  json_['accessControl'] as core.Map<core.String, core.dynamic>)
+              : null,
+          error: json_.containsKey('error')
+              ? ResourceUpdateError.fromJson(
+                  json_['error'] as core.Map<core.String, core.dynamic>)
+              : null,
+          finalProperties: json_.containsKey('finalProperties')
+              ? json_['finalProperties'] as core.String
+              : null,
+          intent: json_.containsKey('intent')
+              ? json_['intent'] as core.String
+              : null,
+          manifest: json_.containsKey('manifest')
+              ? json_['manifest'] as core.String
+              : null,
+          properties: json_.containsKey('properties')
+              ? json_['properties'] as core.String
+              : null,
+          state:
+              json_.containsKey('state') ? json_['state'] as core.String : null,
+          warnings: json_.containsKey('warnings')
+              ? (json_['warnings'] as core.List)
+                  .map((value) => ResourceUpdateWarnings.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  /// Output only. URL of the manifest representing the update configuration of
-  /// this resource.
-  core.String manifest;
-
-  /// Output only. The set of updated properties for this resource, before
-  /// references are expanded. Returned as serialized YAML.
-  core.String properties;
-
-  /// Output only. The state of the resource.
-  core.String state;
-
-  /// Output only. If warning messages are generated during processing of this
-  /// resource, this field will be populated.
-  core.List<ResourceUpdateWarnings> warnings;
-
-  ResourceUpdate();
-
-  ResourceUpdate.fromJson(core.Map _json) {
-    if (_json.containsKey("accessControl")) {
-      accessControl =
-          new ResourceAccessControl.fromJson(_json["accessControl"]);
-    }
-    if (_json.containsKey("error")) {
-      error = new ResourceUpdateError.fromJson(_json["error"]);
-    }
-    if (_json.containsKey("finalProperties")) {
-      finalProperties = _json["finalProperties"];
-    }
-    if (_json.containsKey("intent")) {
-      intent = _json["intent"];
-    }
-    if (_json.containsKey("manifest")) {
-      manifest = _json["manifest"];
-    }
-    if (_json.containsKey("properties")) {
-      properties = _json["properties"];
-    }
-    if (_json.containsKey("state")) {
-      state = _json["state"];
-    }
-    if (_json.containsKey("warnings")) {
-      warnings = (_json["warnings"] as core.List)
-          .map<ResourceUpdateWarnings>(
-              (value) => new ResourceUpdateWarnings.fromJson(value))
-          .toList();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accessControl != null) {
-      _json["accessControl"] = (accessControl).toJson();
-    }
-    if (error != null) {
-      _json["error"] = (error).toJson();
-    }
-    if (finalProperties != null) {
-      _json["finalProperties"] = finalProperties;
-    }
-    if (intent != null) {
-      _json["intent"] = intent;
-    }
-    if (manifest != null) {
-      _json["manifest"] = manifest;
-    }
-    if (properties != null) {
-      _json["properties"] = properties;
-    }
-    if (state != null) {
-      _json["state"] = state;
-    }
-    if (warnings != null) {
-      _json["warnings"] = warnings.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accessControl != null) 'accessControl': accessControl!,
+        if (error != null) 'error': error!,
+        if (finalProperties != null) 'finalProperties': finalProperties!,
+        if (intent != null) 'intent': intent!,
+        if (manifest != null) 'manifest': manifest!,
+        if (properties != null) 'properties': properties!,
+        if (state != null) 'state': state!,
+        if (warnings != null) 'warnings': warnings!,
+      };
 }
 
 /// A response containing a partial list of resources and a page token used to
 /// build the next request if the request has been truncated.
 class ResourcesListResponse {
   /// A token used to continue a truncated list request.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
   /// Resources contained in this list response.
-  core.List<Resource> resources;
+  core.List<Resource>? resources;
 
-  ResourcesListResponse();
+  ResourcesListResponse({
+    this.nextPageToken,
+    this.resources,
+  });
 
-  ResourcesListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("resources")) {
-      resources = (_json["resources"] as core.List)
-          .map<Resource>((value) => new Resource.fromJson(value))
-          .toList();
-    }
-  }
+  ResourcesListResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          resources: json_.containsKey('resources')
+              ? (json_['resources'] as core.List)
+                  .map((value) => Resource.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (resources != null) {
-      _json["resources"] = resources.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
-}
-
-/// A rule to be applied in a Policy.
-class Rule {
-  /// Required
-  core.String action;
-
-  /// Additional restrictions that must be met. All conditions must pass for the
-  /// rule to match.
-  core.List<Condition> conditions;
-
-  /// Human-readable description of the rule.
-  core.String description;
-
-  /// If one or more 'in' clauses are specified, the rule matches if the
-  /// PRINCIPAL/AUTHORITY_SELECTOR is in at least one of these entries.
-  core.List<core.String> ins;
-
-  /// The config returned to callers of tech.iam.IAM.CheckPolicy for any entries
-  /// that match the LOG action.
-  core.List<LogConfig> logConfigs;
-
-  /// If one or more 'not_in' clauses are specified, the rule matches if the
-  /// PRINCIPAL/AUTHORITY_SELECTOR is in none of the entries.
-  core.List<core.String> notIns;
-
-  /// A permission is a string of form '..' (e.g., 'storage.buckets.list'). A
-  /// value of '*' matches all permissions, and a verb part of '*' (e.g.,
-  /// 'storage.buckets.*') matches all verbs.
-  core.List<core.String> permissions;
-
-  Rule();
-
-  Rule.fromJson(core.Map _json) {
-    if (_json.containsKey("action")) {
-      action = _json["action"];
-    }
-    if (_json.containsKey("conditions")) {
-      conditions = (_json["conditions"] as core.List)
-          .map<Condition>((value) => new Condition.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("ins")) {
-      ins = (_json["ins"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("logConfigs")) {
-      logConfigs = (_json["logConfigs"] as core.List)
-          .map<LogConfig>((value) => new LogConfig.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("notIns")) {
-      notIns = (_json["notIns"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("permissions")) {
-      permissions = (_json["permissions"] as core.List).cast<core.String>();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (action != null) {
-      _json["action"] = action;
-    }
-    if (conditions != null) {
-      _json["conditions"] =
-          conditions.map((value) => (value).toJson()).toList();
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (ins != null) {
-      _json["ins"] = ins;
-    }
-    if (logConfigs != null) {
-      _json["logConfigs"] =
-          logConfigs.map((value) => (value).toJson()).toList();
-    }
-    if (notIns != null) {
-      _json["notIns"] = notIns;
-    }
-    if (permissions != null) {
-      _json["permissions"] = permissions;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (resources != null) 'resources': resources!,
+      };
 }
 
 class TargetConfiguration {
   /// The configuration to use for this deployment.
-  ConfigFile config;
+  ConfigFile? config;
 
-  /// Specifies any files to import for this configuration. This can be used to
-  /// import templates or other files. For example, you might import a text file
-  /// in order to use the file in a template.
-  core.List<ImportFile> imports;
+  /// Specifies any files to import for this configuration.
+  ///
+  /// This can be used to import templates or other files. For example, you
+  /// might import a text file in order to use the file in a template.
+  core.List<ImportFile>? imports;
 
-  TargetConfiguration();
+  TargetConfiguration({
+    this.config,
+    this.imports,
+  });
 
-  TargetConfiguration.fromJson(core.Map _json) {
-    if (_json.containsKey("config")) {
-      config = new ConfigFile.fromJson(_json["config"]);
-    }
-    if (_json.containsKey("imports")) {
-      imports = (_json["imports"] as core.List)
-          .map<ImportFile>((value) => new ImportFile.fromJson(value))
-          .toList();
-    }
-  }
+  TargetConfiguration.fromJson(core.Map json_)
+      : this(
+          config: json_.containsKey('config')
+              ? ConfigFile.fromJson(
+                  json_['config'] as core.Map<core.String, core.dynamic>)
+              : null,
+          imports: json_.containsKey('imports')
+              ? (json_['imports'] as core.List)
+                  .map((value) => ImportFile.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (config != null) {
-      _json["config"] = (config).toJson();
-    }
-    if (imports != null) {
-      _json["imports"] = imports.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (config != null) 'config': config!,
+        if (imports != null) 'imports': imports!,
+      };
 }
 
-class TestPermissionsRequest {
-  /// The set of permissions to check for the 'resource'. Permissions with
-  /// wildcards (such as '*' or 'storage.*') are not allowed.
-  core.List<core.String> permissions;
-
-  TestPermissionsRequest();
-
-  TestPermissionsRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("permissions")) {
-      permissions = (_json["permissions"] as core.List).cast<core.String>();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (permissions != null) {
-      _json["permissions"] = permissions;
-    }
-    return _json;
-  }
-}
-
-class TestPermissionsResponse {
-  /// A subset of `TestPermissionsRequest.permissions` that the caller is
-  /// allowed.
-  core.List<core.String> permissions;
-
-  TestPermissionsResponse();
-
-  TestPermissionsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("permissions")) {
-      permissions = (_json["permissions"] as core.List).cast<core.String>();
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (permissions != null) {
-      _json["permissions"] = permissions;
-    }
-    return _json;
-  }
-}
+typedef TestPermissionsRequest = $TestPermissionsRequest;
+typedef TestPermissionsResponse = $PermissionsResponse;
 
 /// A resource type supported by Deployment Manager.
 class Type {
-  /// Output only. Unique identifier for the resource; defined by the server.
-  core.String id;
+  core.String? id;
 
-  /// Output only. Timestamp when the type was created, in RFC3339 text format.
-  core.String insertTime;
+  /// Creation timestamp in RFC3339 text format.
+  ///
+  /// Output only.
+  core.String? insertTime;
 
   /// Name of the type.
-  core.String name;
+  core.String? name;
 
-  /// Output only. The Operation that most recently ran, or is currently
-  /// running, on this type.
-  Operation operation;
+  /// The Operation that most recently ran, or is currently running, on this
+  /// type.
+  ///
+  /// Output only.
+  Operation? operation;
 
-  /// Output only. Self link for the type.
-  core.String selfLink;
+  /// Server defined URL for the resource.
+  ///
+  /// Output only.
+  core.String? selfLink;
 
-  Type();
+  Type({
+    this.id,
+    this.insertTime,
+    this.name,
+    this.operation,
+    this.selfLink,
+  });
 
-  Type.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("insertTime")) {
-      insertTime = _json["insertTime"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("operation")) {
-      operation = new Operation.fromJson(_json["operation"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-  }
+  Type.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          insertTime: json_.containsKey('insertTime')
+              ? json_['insertTime'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          operation: json_.containsKey('operation')
+              ? Operation.fromJson(
+                  json_['operation'] as core.Map<core.String, core.dynamic>)
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (insertTime != null) {
-      _json["insertTime"] = insertTime;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (operation != null) {
-      _json["operation"] = (operation).toJson();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+        if (insertTime != null) 'insertTime': insertTime!,
+        if (name != null) 'name': name!,
+        if (operation != null) 'operation': operation!,
+        if (selfLink != null) 'selfLink': selfLink!,
+      };
 }
 
 /// A response that returns all Types supported by Deployment Manager
 class TypesListResponse {
   /// A token used to continue a truncated list request.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  /// Output only. A list of resource types supported by Deployment Manager.
-  core.List<Type> types;
+  /// A list of resource types supported by Deployment Manager.
+  ///
+  /// Output only.
+  core.List<Type>? types;
 
-  TypesListResponse();
+  TypesListResponse({
+    this.nextPageToken,
+    this.types,
+  });
 
-  TypesListResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("types")) {
-      types = (_json["types"] as core.List)
-          .map<Type>((value) => new Type.fromJson(value))
-          .toList();
-    }
-  }
+  TypesListResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          types: json_.containsKey('types')
+              ? (json_['types'] as core.List)
+                  .map((value) => Type.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (types != null) {
-      _json["types"] = types.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (types != null) 'types': types!,
+      };
 }

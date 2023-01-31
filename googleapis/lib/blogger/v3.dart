@@ -1,65 +1,91 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.blogger.v3;
+/// Blogger API - v3
+///
+/// The Blogger API provides access to posts, comments and pages of a Blogger
+/// blog.
+///
+/// For more information, see
+/// <https://developers.google.com/blogger/docs/3.0/getting_started>
+///
+/// Create an instance of [BloggerApi] to access these resources:
+///
+/// - [BlogUserInfosResource]
+/// - [BlogsResource]
+/// - [CommentsResource]
+/// - [PageViewsResource]
+/// - [PagesResource]
+/// - [PostUserInfosResource]
+/// - [PostsResource]
+/// - [UsersResource]
+library blogger.v3;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client blogger/v3';
-
-/// API for access to the data within Blogger.
+/// The Blogger API provides access to posts, comments and pages of a Blogger
+/// blog.
 class BloggerApi {
   /// Manage your Blogger account
-  static const BloggerScope = "https://www.googleapis.com/auth/blogger";
+  static const bloggerScope = 'https://www.googleapis.com/auth/blogger';
 
   /// View your Blogger account
-  static const BloggerReadonlyScope =
-      "https://www.googleapis.com/auth/blogger.readonly";
+  static const bloggerReadonlyScope =
+      'https://www.googleapis.com/auth/blogger.readonly';
 
   final commons.ApiRequester _requester;
 
-  BlogUserInfosResourceApi get blogUserInfos =>
-      new BlogUserInfosResourceApi(_requester);
-  BlogsResourceApi get blogs => new BlogsResourceApi(_requester);
-  CommentsResourceApi get comments => new CommentsResourceApi(_requester);
-  PageViewsResourceApi get pageViews => new PageViewsResourceApi(_requester);
-  PagesResourceApi get pages => new PagesResourceApi(_requester);
-  PostUserInfosResourceApi get postUserInfos =>
-      new PostUserInfosResourceApi(_requester);
-  PostsResourceApi get posts => new PostsResourceApi(_requester);
-  UsersResourceApi get users => new UsersResourceApi(_requester);
+  BlogUserInfosResource get blogUserInfos => BlogUserInfosResource(_requester);
+  BlogsResource get blogs => BlogsResource(_requester);
+  CommentsResource get comments => CommentsResource(_requester);
+  PageViewsResource get pageViews => PageViewsResource(_requester);
+  PagesResource get pages => PagesResource(_requester);
+  PostUserInfosResource get postUserInfos => PostUserInfosResource(_requester);
+  PostsResource get posts => PostsResource(_requester);
+  UsersResource get users => UsersResource(_requester);
 
   BloggerApi(http.Client client,
-      {core.String rootUrl: "https://www.googleapis.com/",
-      core.String servicePath: "blogger/v3/"})
+      {core.String rootUrl = 'https://blogger.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class BlogUserInfosResourceApi {
+class BlogUserInfosResource {
   final commons.ApiRequester _requester;
 
-  BlogUserInfosResourceApi(commons.ApiRequester client) : _requester = client;
+  BlogUserInfosResource(commons.ApiRequester client) : _requester = client;
 
-  /// Gets one blog and user info pair by blogId and userId.
+  /// Gets one blog and user info pair by blog id and user id.
   ///
   /// Request parameters:
   ///
-  /// [userId] - ID of the user whose blogs are to be fetched. Either the word
-  /// 'self' (sans quote marks) or the user's profile identifier.
+  /// [userId] - null
   ///
-  /// [blogId] - The ID of the blog to get.
+  /// [blogId] - null
   ///
-  /// [maxPosts] - Maximum number of posts to pull back with the blog.
+  /// [maxPosts] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -71,62 +97,51 @@ class BlogUserInfosResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<BlogUserInfo> get(core.String userId, core.String blogId,
-      {core.int maxPosts, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<BlogUserInfo> get(
+    core.String userId,
+    core.String blogId, {
+    core.int? maxPosts,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (maxPosts != null) 'maxPosts': ['${maxPosts}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (maxPosts != null) {
-      _queryParams["maxPosts"] = ["${maxPosts}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'users/' +
-        commons.Escaper.ecapeVariable('$userId') +
+    final url_ = 'v3/users/' +
+        commons.escapeVariable('$userId') +
         '/blogs/' +
-        commons.Escaper.ecapeVariable('$blogId');
+        commons.escapeVariable('$blogId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new BlogUserInfo.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return BlogUserInfo.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class BlogsResourceApi {
+class BlogsResource {
   final commons.ApiRequester _requester;
 
-  BlogsResourceApi(commons.ApiRequester client) : _requester = client;
+  BlogsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Gets one blog by ID.
+  /// Gets a blog by id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the blog to get.
+  /// [blogId] - null
   ///
-  /// [maxPosts] - Maximum number of posts to pull back with the blog.
+  /// [maxPosts] - null
   ///
-  /// [view] - Access level with which to view the blog. Note that some fields
-  /// require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail.
-  /// - "AUTHOR" : Author level detail.
-  /// - "READER" : Reader level detail.
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -138,51 +153,40 @@ class BlogsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Blog> get(core.String blogId,
-      {core.int maxPosts, core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Blog> get(
+    core.String blogId, {
+    core.int? maxPosts,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (maxPosts != null) 'maxPosts': ['${maxPosts}'],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (maxPosts != null) {
-      _queryParams["maxPosts"] = ["${maxPosts}"];
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId');
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Blog.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Blog.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieve a Blog by URL.
+  /// Gets a blog by url.
   ///
   /// Request parameters:
   ///
-  /// [url] - The URL of the blog to retrieve.
+  /// [url] - null
   ///
-  /// [view] - Access level with which to view the blog. Note that some fields
-  /// require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail.
-  /// - "AUTHOR" : Author level detail.
-  /// - "READER" : Reader level detail.
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -194,60 +198,45 @@ class BlogsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Blog> getByUrl(core.String url,
-      {core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Blog> getByUrl(
+    core.String url, {
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'url': [url],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (url == null) {
-      throw new core.ArgumentError("Parameter url is required.");
-    }
-    _queryParams["url"] = [url];
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v3/blogs/byurl';
 
-    _url = 'blogs/byurl';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Blog.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Blog.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieves a list of blogs, possibly filtered.
+  /// Lists blogs by user.
   ///
   /// Request parameters:
   ///
-  /// [userId] - ID of the user whose blogs are to be fetched. Either the word
-  /// 'self' (sans quote marks) or the user's profile identifier.
+  /// [userId] - null
   ///
-  /// [fetchUserInfo] - Whether the response is a list of blogs with per-user
-  /// information instead of just blogs.
+  /// [fetchUserInfo] - null
   ///
-  /// [role] - User access types for blogs to include in the results, e.g.
-  /// AUTHOR will return blogs where the user has author level access. If no
-  /// roles are specified, defaults to ADMIN and AUTHOR roles.
+  /// [role] - null
   ///
-  /// [status] - Blog statuses to include in the result (default: Live blogs
-  /// only). Note that ADMIN access is required to view deleted blogs.
+  /// [status] - Default value of status is LIVE.
   ///
-  /// [view] - Access level with which to view the blogs. Note that some fields
-  /// require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail.
-  /// - "AUTHOR" : Author level detail.
-  /// - "READER" : Reader level detail.
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -259,64 +248,47 @@ class BlogsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<BlogList> listByUser(core.String userId,
-      {core.bool fetchUserInfo,
-      core.List<core.String> role,
-      core.List<core.String> status,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<BlogList> listByUser(
+    core.String userId, {
+    core.bool? fetchUserInfo,
+    core.List<core.String>? role,
+    core.List<core.String>? status,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (fetchUserInfo != null) 'fetchUserInfo': ['${fetchUserInfo}'],
+      if (role != null) 'role': role,
+      if (status != null) 'status': status,
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (fetchUserInfo != null) {
-      _queryParams["fetchUserInfo"] = ["${fetchUserInfo}"];
-    }
-    if (role != null) {
-      _queryParams["role"] = role;
-    }
-    if (status != null) {
-      _queryParams["status"] = status;
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/users/' + commons.escapeVariable('$userId') + '/blogs';
 
-    _url = 'users/' + commons.Escaper.ecapeVariable('$userId') + '/blogs';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new BlogList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return BlogList.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class CommentsResourceApi {
+class CommentsResource {
   final commons.ApiRequester _requester;
 
-  CommentsResourceApi(commons.ApiRequester client) : _requester = client;
+  CommentsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Marks a comment as not spam.
+  /// Marks a comment as not spam by blog id, post id and comment id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [commentId] - The ID of the comment to mark as not spam.
+  /// [commentId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -329,54 +301,40 @@ class CommentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Comment> approve(
-      core.String blogId, core.String postId, core.String commentId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String blogId,
+    core.String postId,
+    core.String commentId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (commentId == null) {
-      throw new core.ArgumentError("Parameter commentId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/comments/' +
-        commons.Escaper.ecapeVariable('$commentId') +
+        commons.escapeVariable('$commentId') +
         '/approve';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Comment.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Comment.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Delete a comment by ID.
+  /// Deletes a comment by blog id, post id and comment id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [commentId] - The ID of the comment to delete.
+  /// [commentId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -386,65 +344,47 @@ class CommentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(
-      core.String blogId, core.String postId, core.String commentId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String blogId,
+    core.String postId,
+    core.String commentId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (commentId == null) {
-      throw new core.ArgumentError("Parameter commentId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/comments/' +
-        commons.Escaper.ecapeVariable('$commentId');
+        commons.escapeVariable('$commentId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Gets one comment by ID.
+  /// Gets a comment by id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to containing the comment.
+  /// [blogId] - null
   ///
-  /// [postId] - ID of the post to fetch posts from.
+  /// [postId] - null
   ///
-  /// [commentId] - The ID of the comment to get.
+  /// [commentId] - null
   ///
-  /// [view] - Access level for the requested comment (default: READER). Note
-  /// that some comments will require elevated permissions, for example comments
-  /// where the parent posts which is in a draft state, or comments that are
-  /// pending moderation.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Admin level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -457,75 +397,63 @@ class CommentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Comment> get(
-      core.String blogId, core.String postId, core.String commentId,
-      {core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String blogId,
+    core.String postId,
+    core.String commentId, {
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (commentId == null) {
-      throw new core.ArgumentError("Parameter commentId is required.");
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/comments/' +
-        commons.Escaper.ecapeVariable('$commentId');
+        commons.escapeVariable('$commentId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Comment.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Comment.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieves the comments for a post, possibly filtered.
+  /// Lists comments.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch comments from.
+  /// [blogId] - null
   ///
-  /// [postId] - ID of the post to fetch posts from.
+  /// [postId] - null
   ///
-  /// [endDate] - Latest date of comment to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [endDate] - null
   ///
-  /// [fetchBodies] - Whether the body content of the comments is included.
+  /// [fetchBodies] - null
   ///
-  /// [maxResults] - Maximum number of comments to include in the result.
+  /// [maxResults] - null
   ///
-  /// [pageToken] - Continuation token if request is paged.
+  /// [pageToken] - null
   ///
-  /// [startDate] - Earliest date of comment to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [startDate] - null
   ///
   /// [status] - null
-  ///
-  /// [view] - Access level with which to view the returned result. Note that
-  /// some fields require elevated access.
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "LIVE"
+  /// - "EMPTIED"
+  /// - "PENDING"
+  /// - "SPAM"
+  ///
+  /// [view] - null
+  /// Possible string values are:
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -537,85 +465,59 @@ class CommentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<CommentList> list(core.String blogId, core.String postId,
-      {core.DateTime endDate,
-      core.bool fetchBodies,
-      core.int maxResults,
-      core.String pageToken,
-      core.DateTime startDate,
-      core.List<core.String> status,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<CommentList> list(
+    core.String blogId,
+    core.String postId, {
+    core.String? endDate,
+    core.bool? fetchBodies,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.String? startDate,
+    core.String? status,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (endDate != null) 'endDate': [endDate],
+      if (fetchBodies != null) 'fetchBodies': ['${fetchBodies}'],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (startDate != null) 'startDate': [startDate],
+      if (status != null) 'status': [status],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (endDate != null) {
-      _queryParams["endDate"] = [(endDate).toIso8601String()];
-    }
-    if (fetchBodies != null) {
-      _queryParams["fetchBodies"] = ["${fetchBodies}"];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (startDate != null) {
-      _queryParams["startDate"] = [(startDate).toIso8601String()];
-    }
-    if (status != null) {
-      _queryParams["status"] = status;
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/comments';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new CommentList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return CommentList.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieves the comments for a blog, across all posts, possibly filtered.
+  /// Lists comments by blog.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch comments from.
+  /// [blogId] - null
   ///
-  /// [endDate] - Latest date of comment to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [endDate] - null
   ///
-  /// [fetchBodies] - Whether the body content of the comments is included.
+  /// [fetchBodies] - null
   ///
-  /// [maxResults] - Maximum number of comments to include in the result.
+  /// [maxResults] - null
   ///
-  /// [pageToken] - Continuation token if request is paged.
+  /// [pageToken] - null
   ///
-  /// [startDate] - Earliest date of comment to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [startDate] - null
   ///
   /// [status] - null
   ///
@@ -629,66 +531,46 @@ class CommentsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<CommentList> listByBlog(core.String blogId,
-      {core.DateTime endDate,
-      core.bool fetchBodies,
-      core.int maxResults,
-      core.String pageToken,
-      core.DateTime startDate,
-      core.List<core.String> status,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<CommentList> listByBlog(
+    core.String blogId, {
+    core.String? endDate,
+    core.bool? fetchBodies,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.String? startDate,
+    core.List<core.String>? status,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (endDate != null) 'endDate': [endDate],
+      if (fetchBodies != null) 'fetchBodies': ['${fetchBodies}'],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (startDate != null) 'startDate': [startDate],
+      if (status != null) 'status': status,
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (endDate != null) {
-      _queryParams["endDate"] = [(endDate).toIso8601String()];
-    }
-    if (fetchBodies != null) {
-      _queryParams["fetchBodies"] = ["${fetchBodies}"];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (startDate != null) {
-      _queryParams["startDate"] = [(startDate).toIso8601String()];
-    }
-    if (status != null) {
-      _queryParams["status"] = status;
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId') + '/comments';
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/comments';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new CommentList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return CommentList.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Marks a comment as spam.
+  /// Marks a comment as spam by blog id, post id and comment id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [commentId] - The ID of the comment to mark as spam.
+  /// [commentId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -701,54 +583,40 @@ class CommentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Comment> markAsSpam(
-      core.String blogId, core.String postId, core.String commentId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String blogId,
+    core.String postId,
+    core.String commentId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (commentId == null) {
-      throw new core.ArgumentError("Parameter commentId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/comments/' +
-        commons.Escaper.ecapeVariable('$commentId') +
+        commons.escapeVariable('$commentId') +
         '/spam';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Comment.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Comment.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Removes the content of a comment.
+  /// Removes the content of a comment by blog id, post id and comment id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [commentId] - The ID of the comment to delete content from.
+  /// [commentId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -761,56 +629,42 @@ class CommentsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Comment> removeContent(
-      core.String blogId, core.String postId, core.String commentId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String blogId,
+    core.String postId,
+    core.String commentId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (commentId == null) {
-      throw new core.ArgumentError("Parameter commentId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/comments/' +
-        commons.Escaper.ecapeVariable('$commentId') +
+        commons.escapeVariable('$commentId') +
         '/removecontent';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Comment.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Comment.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PageViewsResourceApi {
+class PageViewsResource {
   final commons.ApiRequester _requester;
 
-  PageViewsResourceApi(commons.ApiRequester client) : _requester = client;
+  PageViewsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Retrieve pageview stats for a Blog.
+  /// Gets page views by blog id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the blog to get.
+  /// [blogId] - null
   ///
   /// [range] - null
   ///
@@ -824,49 +678,39 @@ class PageViewsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Pageviews> get(core.String blogId,
-      {core.List<core.String> range, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Pageviews> get(
+    core.String blogId, {
+    core.List<core.String>? range,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (range != null) 'range': range,
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (range != null) {
-      _queryParams["range"] = range;
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId') + '/pageviews';
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/pageviews';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Pageviews.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Pageviews.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PagesResourceApi {
+class PagesResource {
   final commons.ApiRequester _requester;
 
-  PagesResourceApi(commons.ApiRequester client) : _requester = client;
+  PagesResource(commons.ApiRequester client) : _requester = client;
 
-  /// Delete a page by ID.
+  /// Deletes a page by blog id and page id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [pageId] - The ID of the Page.
+  /// [pageId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -876,54 +720,42 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(core.String blogId, core.String pageId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String blogId,
+    core.String pageId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (pageId == null) {
-      throw new core.ArgumentError("Parameter pageId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/pages/' +
-        commons.Escaper.ecapeVariable('$pageId');
+        commons.escapeVariable('$pageId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Gets one blog page by ID.
+  /// Gets a page by blog id and page id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog containing the page.
+  /// [blogId] - null
   ///
-  /// [pageId] - The ID of the page to get.
+  /// [pageId] - null
   ///
   /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -935,51 +767,39 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Page> get(core.String blogId, core.String pageId,
-      {core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Page> get(
+    core.String blogId,
+    core.String pageId, {
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (pageId == null) {
-      throw new core.ArgumentError("Parameter pageId is required.");
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/pages/' +
-        commons.Escaper.ecapeVariable('$pageId');
+        commons.escapeVariable('$pageId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Page.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Page.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Add a page.
+  /// Inserts a page.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to add the page to.
+  /// [blogId] - null
   ///
-  /// [isDraft] - Whether to create the page as a draft (default: false).
+  /// [isDraft] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -991,59 +811,49 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Page> insert(Page request, core.String blogId,
-      {core.bool isDraft, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Page> insert(
+    Page request,
+    core.String blogId, {
+    core.bool? isDraft,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (isDraft != null) 'isDraft': ['${isDraft}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (isDraft != null) {
-      _queryParams["isDraft"] = ["${isDraft}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId') + '/pages';
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/pages';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Page.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Page.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieves the pages for a blog, optionally including non-LIVE statuses.
+  /// Lists pages.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch Pages from.
+  /// [blogId] - null
   ///
-  /// [fetchBodies] - Whether to retrieve the Page bodies.
+  /// [fetchBodies] - null
   ///
-  /// [maxResults] - Maximum number of Pages to fetch.
+  /// [maxResults] - null
   ///
-  /// [pageToken] - Continuation token if the request is paged.
+  /// [pageToken] - null
   ///
   /// [status] - null
   ///
-  /// [view] - Access level with which to view the returned result. Note that
-  /// some fields require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1055,68 +865,47 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<PageList> list(core.String blogId,
-      {core.bool fetchBodies,
-      core.int maxResults,
-      core.String pageToken,
-      core.List<core.String> status,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<PageList> list(
+    core.String blogId, {
+    core.bool? fetchBodies,
+    core.int? maxResults,
+    core.String? pageToken,
+    core.List<core.String>? status,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (fetchBodies != null) 'fetchBodies': ['${fetchBodies}'],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (status != null) 'status': status,
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (fetchBodies != null) {
-      _queryParams["fetchBodies"] = ["${fetchBodies}"];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (status != null) {
-      _queryParams["status"] = status;
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId') + '/pages';
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/pages';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new PageList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return PageList.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Update a page. This method supports patch semantics.
+  /// Patches a page.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [pageId] - The ID of the Page.
+  /// [pageId] - null
   ///
-  /// [publish_1] - Whether a publish action should be performed when the page
-  /// is updated (default: false).
+  /// [publish_1] - null
   ///
-  /// [revert_1] - Whether a revert action should be performed when the page is
-  /// updated (default: false).
+  /// [revert_1] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1128,55 +917,42 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Page> patch(Page request, core.String blogId, core.String pageId,
-      {core.bool publish_1, core.bool revert_1, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Page> patch(
+    Page request,
+    core.String blogId,
+    core.String pageId, {
+    core.bool? publish_1,
+    core.bool? revert_1,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (publish_1 != null) 'publish': ['${publish_1}'],
+      if (revert_1 != null) 'revert': ['${revert_1}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (pageId == null) {
-      throw new core.ArgumentError("Parameter pageId is required.");
-    }
-    if (publish_1 != null) {
-      _queryParams["publish"] = ["${publish_1}"];
-    }
-    if (revert_1 != null) {
-      _queryParams["revert"] = ["${revert_1}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/pages/' +
-        commons.Escaper.ecapeVariable('$pageId');
+        commons.escapeVariable('$pageId');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Page.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Page.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Publishes a draft page.
+  /// Publishes a page.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the blog.
+  /// [blogId] - null
   ///
-  /// [pageId] - The ID of the page.
+  /// [pageId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1188,47 +964,36 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Page> publish(core.String blogId, core.String pageId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Page> publish(
+    core.String blogId,
+    core.String pageId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (pageId == null) {
-      throw new core.ArgumentError("Parameter pageId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/pages/' +
-        commons.Escaper.ecapeVariable('$pageId') +
+        commons.escapeVariable('$pageId') +
         '/publish';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Page.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Page.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Revert a published or scheduled page to draft state.
+  /// Reverts a published or scheduled page to draft state.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the blog.
+  /// [blogId] - null
   ///
-  /// [pageId] - The ID of the page.
+  /// [pageId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1240,55 +1005,42 @@ class PagesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Page> revert(core.String blogId, core.String pageId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Page> revert(
+    core.String blogId,
+    core.String pageId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (pageId == null) {
-      throw new core.ArgumentError("Parameter pageId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/pages/' +
-        commons.Escaper.ecapeVariable('$pageId') +
+        commons.escapeVariable('$pageId') +
         '/revert';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Page.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Page.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Update a page.
+  /// Updates a page by blog id and page id.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [pageId] - The ID of the Page.
+  /// [pageId] - null
   ///
-  /// [publish_1] - Whether a publish action should be performed when the page
-  /// is updated (default: false).
+  /// [publish_1] - null
   ///
-  /// [revert_1] - Whether a revert action should be performed when the page is
-  /// updated (default: false).
+  /// [revert_1] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1301,69 +1053,51 @@ class PagesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Page> update(
-      Page request, core.String blogId, core.String pageId,
-      {core.bool publish_1, core.bool revert_1, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    Page request,
+    core.String blogId,
+    core.String pageId, {
+    core.bool? publish_1,
+    core.bool? revert_1,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (publish_1 != null) 'publish': ['${publish_1}'],
+      if (revert_1 != null) 'revert': ['${revert_1}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (pageId == null) {
-      throw new core.ArgumentError("Parameter pageId is required.");
-    }
-    if (publish_1 != null) {
-      _queryParams["publish"] = ["${publish_1}"];
-    }
-    if (revert_1 != null) {
-      _queryParams["revert"] = ["${revert_1}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/pages/' +
-        commons.Escaper.ecapeVariable('$pageId');
+        commons.escapeVariable('$pageId');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Page.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Page.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PostUserInfosResourceApi {
+class PostUserInfosResource {
   final commons.ApiRequester _requester;
 
-  PostUserInfosResourceApi(commons.ApiRequester client) : _requester = client;
+  PostUserInfosResource(commons.ApiRequester client) : _requester = client;
 
-  /// Gets one post and user info pair, by post ID and user ID. The post user
-  /// info contains per-user information about the post, such as access rights,
-  /// specific to the user.
+  /// Gets one post and user info pair, by post_id and user_id.
   ///
   /// Request parameters:
   ///
-  /// [userId] - ID of the user for the per-user information to be fetched.
-  /// Either the word 'self' (sans quote marks) or the user's profile
-  /// identifier.
+  /// [userId] - null
   ///
-  /// [blogId] - The ID of the blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the post to get.
+  /// [postId] - null
   ///
-  /// [maxComments] - Maximum number of comments to pull back on a post.
+  /// [maxComments] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1376,87 +1110,67 @@ class PostUserInfosResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<PostUserInfo> get(
-      core.String userId, core.String blogId, core.String postId,
-      {core.int maxComments, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String userId,
+    core.String blogId,
+    core.String postId, {
+    core.int? maxComments,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (maxComments != null) 'maxComments': ['${maxComments}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (maxComments != null) {
-      _queryParams["maxComments"] = ["${maxComments}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'users/' +
-        commons.Escaper.ecapeVariable('$userId') +
+    final url_ = 'v3/users/' +
+        commons.escapeVariable('$userId') +
         '/blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId');
+        commons.escapeVariable('$postId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new PostUserInfo.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return PostUserInfo.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieves a list of post and post user info pairs, possibly filtered. The
-  /// post user info contains per-user information about the post, such as
-  /// access rights, specific to the user.
+  /// Lists post and user info pairs.
   ///
   /// Request parameters:
   ///
-  /// [userId] - ID of the user for the per-user information to be fetched.
-  /// Either the word 'self' (sans quote marks) or the user's profile
-  /// identifier.
+  /// [userId] - null
   ///
-  /// [blogId] - ID of the blog to fetch posts from.
+  /// [blogId] - null
   ///
-  /// [endDate] - Latest post date to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [endDate] - null
   ///
-  /// [fetchBodies] - Whether the body content of posts is included. Default is
-  /// false.
+  /// [fetchBodies] - null
   ///
-  /// [labels] - Comma-separated list of labels to search for.
+  /// [labels] - null
   ///
-  /// [maxResults] - Maximum number of posts to fetch.
+  /// [maxResults] - null
   ///
-  /// [orderBy] - Sort order applied to search results. Default is published.
+  /// [orderBy] - null
   /// Possible string values are:
-  /// - "published" : Order by the date the post was published
-  /// - "updated" : Order by the date the post was last updated
+  /// - "ORDER_BY_UNSPECIFIED"
+  /// - "PUBLISHED"
+  /// - "UPDATED"
   ///
-  /// [pageToken] - Continuation token if the request is paged.
+  /// [pageToken] - null
   ///
-  /// [startDate] - Earliest post date to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [startDate] - null
   ///
   /// [status] - null
   ///
-  /// [view] - Access level with which to view the returned result. Note that
-  /// some fields require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1468,89 +1182,61 @@ class PostUserInfosResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<PostUserInfosList> list(core.String userId, core.String blogId,
-      {core.DateTime endDate,
-      core.bool fetchBodies,
-      core.String labels,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.DateTime startDate,
-      core.List<core.String> status,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<PostUserInfosList> list(
+    core.String userId,
+    core.String blogId, {
+    core.String? endDate,
+    core.bool? fetchBodies,
+    core.String? labels,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? startDate,
+    core.List<core.String>? status,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (endDate != null) 'endDate': [endDate],
+      if (fetchBodies != null) 'fetchBodies': ['${fetchBodies}'],
+      if (labels != null) 'labels': [labels],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (startDate != null) 'startDate': [startDate],
+      if (status != null) 'status': status,
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (endDate != null) {
-      _queryParams["endDate"] = [(endDate).toIso8601String()];
-    }
-    if (fetchBodies != null) {
-      _queryParams["fetchBodies"] = ["${fetchBodies}"];
-    }
-    if (labels != null) {
-      _queryParams["labels"] = [labels];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (startDate != null) {
-      _queryParams["startDate"] = [(startDate).toIso8601String()];
-    }
-    if (status != null) {
-      _queryParams["status"] = status;
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'users/' +
-        commons.Escaper.ecapeVariable('$userId') +
+    final url_ = 'v3/users/' +
+        commons.escapeVariable('$userId') +
         '/blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+        commons.escapeVariable('$blogId') +
         '/posts';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new PostUserInfosList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return PostUserInfosList.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class PostsResourceApi {
+class PostsResource {
   final commons.ApiRequester _requester;
 
-  PostsResourceApi(commons.ApiRequester client) : _requester = client;
+  PostsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Delete a post by ID.
+  /// Deletes a post by blog id and post id.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1560,64 +1246,48 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future delete(core.String blogId, core.String postId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<void> delete(
+    core.String blogId,
+    core.String postId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _downloadOptions = null;
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId');
+        commons.escapeVariable('$postId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => null);
+    await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+      downloadOptions: null,
+    );
   }
 
-  /// Get a post by ID.
+  /// Gets a post by blog id and post id
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch the post from.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the post
+  /// [postId] - null
   ///
-  /// [fetchBody] - Whether the body content of the post is included (default:
-  /// true). This should be set to false when the post bodies are not required,
-  /// to help minimize traffic.
+  /// [fetchBody] - null
   ///
-  /// [fetchImages] - Whether image URL metadata for each post is included
-  /// (default: false).
+  /// [fetchImages] - null
   ///
-  /// [maxComments] - Maximum number of comments to pull back on a post.
+  /// [maxComments] - null
   ///
-  /// [view] - Access level with which to view the returned result. Note that
-  /// some fields require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1629,71 +1299,52 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Post> get(core.String blogId, core.String postId,
-      {core.bool fetchBody,
-      core.bool fetchImages,
-      core.int maxComments,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Post> get(
+    core.String blogId,
+    core.String postId, {
+    core.bool? fetchBody,
+    core.bool? fetchImages,
+    core.int? maxComments,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (fetchBody != null) 'fetchBody': ['${fetchBody}'],
+      if (fetchImages != null) 'fetchImages': ['${fetchImages}'],
+      if (maxComments != null) 'maxComments': ['${maxComments}'],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (fetchBody != null) {
-      _queryParams["fetchBody"] = ["${fetchBody}"];
-    }
-    if (fetchImages != null) {
-      _queryParams["fetchImages"] = ["${fetchImages}"];
-    }
-    if (maxComments != null) {
-      _queryParams["maxComments"] = ["${maxComments}"];
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId');
+        commons.escapeVariable('$postId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieve a Post by Path.
+  /// Gets a post by path.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch the post from.
+  /// [blogId] - null
   ///
-  /// [path] - Path of the Post to retrieve.
+  /// [path] - null
   ///
-  /// [maxComments] - Maximum number of comments to pull back on a post.
+  /// [maxComments] - null
   ///
-  /// [view] - Access level with which to view the returned result. Note that
-  /// some fields require elevated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1705,59 +1356,44 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Post> getByPath(core.String blogId, core.String path,
-      {core.int maxComments, core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Post> getByPath(
+    core.String blogId,
+    core.String path, {
+    core.int? maxComments,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'path': [path],
+      if (maxComments != null) 'maxComments': ['${maxComments}'],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (path == null) {
-      throw new core.ArgumentError("Parameter path is required.");
-    }
-    _queryParams["path"] = [path];
-    if (maxComments != null) {
-      _queryParams["maxComments"] = ["${maxComments}"];
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v3/blogs/' + commons.escapeVariable('$blogId') + '/posts/bypath';
 
-    _url =
-        'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/posts/bypath';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Add a post.
+  /// Inserts a post.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to add the post to.
+  /// [blogId] - null
   ///
-  /// [fetchBody] - Whether the body content of the post is included with the
-  /// result (default: true).
+  /// [fetchBody] - null
   ///
-  /// [fetchImages] - Whether image URL metadata for each post is included in
-  /// the returned result (default: false).
+  /// [fetchImages] - null
   ///
-  /// [isDraft] - Whether to create the post as a draft (default: false).
+  /// [isDraft] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1769,85 +1405,67 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Post> insert(Post request, core.String blogId,
-      {core.bool fetchBody,
-      core.bool fetchImages,
-      core.bool isDraft,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Post> insert(
+    Post request,
+    core.String blogId, {
+    core.bool? fetchBody,
+    core.bool? fetchImages,
+    core.bool? isDraft,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (fetchBody != null) 'fetchBody': ['${fetchBody}'],
+      if (fetchImages != null) 'fetchImages': ['${fetchImages}'],
+      if (isDraft != null) 'isDraft': ['${isDraft}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (fetchBody != null) {
-      _queryParams["fetchBody"] = ["${fetchBody}"];
-    }
-    if (fetchImages != null) {
-      _queryParams["fetchImages"] = ["${fetchImages}"];
-    }
-    if (isDraft != null) {
-      _queryParams["isDraft"] = ["${isDraft}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId') + '/posts';
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/posts';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Retrieves a list of posts, possibly filtered.
+  /// Lists posts.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch posts from.
+  /// [blogId] - null
   ///
-  /// [endDate] - Latest post date to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [endDate] - null
   ///
-  /// [fetchBodies] - Whether the body content of posts is included (default:
-  /// true). This should be set to false when the post bodies are not required,
-  /// to help minimize traffic.
+  /// [fetchBodies] - null
   ///
-  /// [fetchImages] - Whether image URL metadata for each post is included.
+  /// [fetchImages] - null
   ///
-  /// [labels] - Comma-separated list of labels to search for.
+  /// [labels] - null
   ///
-  /// [maxResults] - Maximum number of posts to fetch.
+  /// [maxResults] - null
   ///
-  /// [orderBy] - Sort search results
+  /// [orderBy] - null
   /// Possible string values are:
-  /// - "published" : Order by the date the post was published
-  /// - "updated" : Order by the date the post was last updated
+  /// - "ORDER_BY_UNSPECIFIED"
+  /// - "PUBLISHED"
+  /// - "UPDATED"
   ///
-  /// [pageToken] - Continuation token if the request is paged.
+  /// [pageToken] - null
   ///
-  /// [startDate] - Earliest post date to fetch, a date-time with RFC 3339
-  /// formatting.
+  /// [startDate] - null
   ///
-  /// [status] - Statuses to include in the results.
+  /// [status] - null
   ///
-  /// [view] - Access level with which to view the returned result. Note that
-  /// some fields require escalated access.
+  /// [view] - null
   /// Possible string values are:
-  /// - "ADMIN" : Admin level detail
-  /// - "AUTHOR" : Author level detail
-  /// - "READER" : Reader level detail
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1859,97 +1477,63 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<PostList> list(core.String blogId,
-      {core.DateTime endDate,
-      core.bool fetchBodies,
-      core.bool fetchImages,
-      core.String labels,
-      core.int maxResults,
-      core.String orderBy,
-      core.String pageToken,
-      core.DateTime startDate,
-      core.List<core.String> status,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<PostList> list(
+    core.String blogId, {
+    core.String? endDate,
+    core.bool? fetchBodies,
+    core.bool? fetchImages,
+    core.String? labels,
+    core.int? maxResults,
+    core.String? orderBy,
+    core.String? pageToken,
+    core.String? startDate,
+    core.List<core.String>? status,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (endDate != null) 'endDate': [endDate],
+      if (fetchBodies != null) 'fetchBodies': ['${fetchBodies}'],
+      if (fetchImages != null) 'fetchImages': ['${fetchImages}'],
+      if (labels != null) 'labels': [labels],
+      if (maxResults != null) 'maxResults': ['${maxResults}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (startDate != null) 'startDate': [startDate],
+      if (status != null) 'status': status,
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (endDate != null) {
-      _queryParams["endDate"] = [(endDate).toIso8601String()];
-    }
-    if (fetchBodies != null) {
-      _queryParams["fetchBodies"] = ["${fetchBodies}"];
-    }
-    if (fetchImages != null) {
-      _queryParams["fetchImages"] = ["${fetchImages}"];
-    }
-    if (labels != null) {
-      _queryParams["labels"] = [labels];
-    }
-    if (maxResults != null) {
-      _queryParams["maxResults"] = ["${maxResults}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (startDate != null) {
-      _queryParams["startDate"] = [(startDate).toIso8601String()];
-    }
-    if (status != null) {
-      _queryParams["status"] = status;
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/blogs/' + commons.escapeVariable('$blogId') + '/posts';
 
-    _url = 'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/posts';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new PostList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return PostList.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Update a post. This method supports patch semantics.
+  /// Patches a post.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [fetchBody] - Whether the body content of the post is included with the
-  /// result (default: true).
+  /// [fetchBody] - null
   ///
-  /// [fetchImages] - Whether image URL metadata for each post is included in
-  /// the returned result (default: false).
+  /// [fetchImages] - null
   ///
-  /// [maxComments] - Maximum number of comments to retrieve with the returned
-  /// post.
+  /// [maxComments] - null
   ///
-  /// [publish_1] - Whether a publish action should be performed when the post
-  /// is updated (default: false).
+  /// [publish_1] - null
   ///
-  /// [revert_1] - Whether a revert action should be performed when the post is
-  /// updated (default: false).
+  /// [revert_1] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1961,75 +1545,50 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Post> patch(Post request, core.String blogId, core.String postId,
-      {core.bool fetchBody,
-      core.bool fetchImages,
-      core.int maxComments,
-      core.bool publish_1,
-      core.bool revert_1,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Post> patch(
+    Post request,
+    core.String blogId,
+    core.String postId, {
+    core.bool? fetchBody,
+    core.bool? fetchImages,
+    core.int? maxComments,
+    core.bool? publish_1,
+    core.bool? revert_1,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (fetchBody != null) 'fetchBody': ['${fetchBody}'],
+      if (fetchImages != null) 'fetchImages': ['${fetchImages}'],
+      if (maxComments != null) 'maxComments': ['${maxComments}'],
+      if (publish_1 != null) 'publish': ['${publish_1}'],
+      if (revert_1 != null) 'revert': ['${revert_1}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (fetchBody != null) {
-      _queryParams["fetchBody"] = ["${fetchBody}"];
-    }
-    if (fetchImages != null) {
-      _queryParams["fetchImages"] = ["${fetchImages}"];
-    }
-    if (maxComments != null) {
-      _queryParams["maxComments"] = ["${maxComments}"];
-    }
-    if (publish_1 != null) {
-      _queryParams["publish"] = ["${publish_1}"];
-    }
-    if (revert_1 != null) {
-      _queryParams["revert"] = ["${revert_1}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId');
+        commons.escapeVariable('$postId');
 
-    var _response = _requester.request(_url, "PATCH",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PATCH',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Publishes a draft post, optionally at the specific time of the given
-  /// publishDate parameter.
+  /// Publishes a post.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [publishDate] - Optional date and time to schedule the publishing of the
-  /// Blog. If no publishDate parameter is given, the post is either published
-  /// at the a previously saved schedule date (if present), or the current time.
-  /// If a future date is given, the post will be scheduled to be published.
+  /// [publishDate] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2041,50 +1600,38 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Post> publish(core.String blogId, core.String postId,
-      {core.DateTime publishDate, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Post> publish(
+    core.String blogId,
+    core.String postId, {
+    core.String? publishDate,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (publishDate != null) 'publishDate': [publishDate],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (publishDate != null) {
-      _queryParams["publishDate"] = [(publishDate).toIso8601String()];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/publish';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Revert a published or scheduled post to draft state.
+  /// Reverts a published or scheduled post to draft state.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2096,56 +1643,44 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Post> revert(core.String blogId, core.String postId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Post> revert(
+    core.String blogId,
+    core.String postId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId') +
+        commons.escapeVariable('$postId') +
         '/revert';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Search for a post.
+  /// Searches for posts matching given query terms in the specified blog.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - ID of the blog to fetch the post from.
+  /// [blogId] - null
   ///
-  /// [q] - Query terms to search this blog for matching posts.
+  /// [q] - null
   ///
-  /// [fetchBodies] - Whether the body content of posts is included (default:
-  /// true). This should be set to false when the post bodies are not required,
-  /// to help minimize traffic.
+  /// [fetchBodies] - null
   ///
-  /// [orderBy] - Sort search results
+  /// [orderBy] - null
   /// Possible string values are:
-  /// - "published" : Order by the date the post was published
-  /// - "updated" : Order by the date the post was last updated
+  /// - "ORDER_BY_UNSPECIFIED"
+  /// - "PUBLISHED"
+  /// - "UPDATED"
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2157,68 +1692,50 @@ class PostsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<PostList> search(core.String blogId, core.String q,
-      {core.bool fetchBodies, core.String orderBy, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<PostList> search(
+    core.String blogId,
+    core.String q, {
+    core.bool? fetchBodies,
+    core.String? orderBy,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      'q': [q],
+      if (fetchBodies != null) 'fetchBodies': ['${fetchBodies}'],
+      if (orderBy != null) 'orderBy': [orderBy],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (q == null) {
-      throw new core.ArgumentError("Parameter q is required.");
-    }
-    _queryParams["q"] = [q];
-    if (fetchBodies != null) {
-      _queryParams["fetchBodies"] = ["${fetchBodies}"];
-    }
-    if (orderBy != null) {
-      _queryParams["orderBy"] = [orderBy];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v3/blogs/' + commons.escapeVariable('$blogId') + '/posts/search';
 
-    _url =
-        'blogs/' + commons.Escaper.ecapeVariable('$blogId') + '/posts/search';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new PostList.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return PostList.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Update a post.
+  /// Updates a post by blog id and post id.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [blogId] - The ID of the Blog.
+  /// [blogId] - null
   ///
-  /// [postId] - The ID of the Post.
+  /// [postId] - null
   ///
-  /// [fetchBody] - Whether the body content of the post is included with the
-  /// result (default: true).
+  /// [fetchBody] - null
   ///
-  /// [fetchImages] - Whether image URL metadata for each post is included in
-  /// the returned result (default: false).
+  /// [fetchImages] - null
   ///
-  /// [maxComments] - Maximum number of comments to retrieve with the returned
-  /// post.
+  /// [maxComments] - null
   ///
-  /// [publish_1] - Whether a publish action should be performed when the post
-  /// is updated (default: false).
+  /// [publish_1] - null
   ///
-  /// [revert_1] - Whether a revert action should be performed when the post is
-  /// updated (default: false).
+  /// [revert_1] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2231,73 +1748,51 @@ class PostsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Post> update(
-      Post request, core.String blogId, core.String postId,
-      {core.bool fetchBody,
-      core.bool fetchImages,
-      core.int maxComments,
-      core.bool publish_1,
-      core.bool revert_1,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    Post request,
+    core.String blogId,
+    core.String postId, {
+    core.bool? fetchBody,
+    core.bool? fetchImages,
+    core.int? maxComments,
+    core.bool? publish_1,
+    core.bool? revert_1,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (fetchBody != null) 'fetchBody': ['${fetchBody}'],
+      if (fetchImages != null) 'fetchImages': ['${fetchImages}'],
+      if (maxComments != null) 'maxComments': ['${maxComments}'],
+      if (publish_1 != null) 'publish': ['${publish_1}'],
+      if (revert_1 != null) 'revert': ['${revert_1}'],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (blogId == null) {
-      throw new core.ArgumentError("Parameter blogId is required.");
-    }
-    if (postId == null) {
-      throw new core.ArgumentError("Parameter postId is required.");
-    }
-    if (fetchBody != null) {
-      _queryParams["fetchBody"] = ["${fetchBody}"];
-    }
-    if (fetchImages != null) {
-      _queryParams["fetchImages"] = ["${fetchImages}"];
-    }
-    if (maxComments != null) {
-      _queryParams["maxComments"] = ["${maxComments}"];
-    }
-    if (publish_1 != null) {
-      _queryParams["publish"] = ["${publish_1}"];
-    }
-    if (revert_1 != null) {
-      _queryParams["revert"] = ["${revert_1}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'blogs/' +
-        commons.Escaper.ecapeVariable('$blogId') +
+    final url_ = 'v3/blogs/' +
+        commons.escapeVariable('$blogId') +
         '/posts/' +
-        commons.Escaper.ecapeVariable('$postId');
+        commons.escapeVariable('$postId');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Post.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Post.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class UsersResourceApi {
+class UsersResource {
   final commons.ApiRequester _requester;
 
-  UsersResourceApi(commons.ApiRequester client) : _requester = client;
+  UsersResource(commons.ApiRequester client) : _requester = client;
 
-  /// Gets one user by ID.
+  /// Gets one user by user_id.
   ///
   /// Request parameters:
   ///
-  /// [userId] - The ID of the user to get.
+  /// [userId] - null
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -2309,1829 +1804,1671 @@ class UsersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<User> get(core.String userId, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<User> get(
+    core.String userId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (userId == null) {
-      throw new core.ArgumentError("Parameter userId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v3/users/' + commons.escapeVariable('$userId');
 
-    _url = 'users/' + commons.Escaper.ecapeVariable('$userId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new User.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return User.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
 /// The locale this Blog is set to.
 class BlogLocale {
   /// The country this blog's locale is set to.
-  core.String country;
+  core.String? country;
 
   /// The language this blog is authored in.
-  core.String language;
+  core.String? language;
 
   /// The language variant this blog is authored in.
-  core.String variant;
+  core.String? variant;
 
-  BlogLocale();
+  BlogLocale({
+    this.country,
+    this.language,
+    this.variant,
+  });
 
-  BlogLocale.fromJson(core.Map _json) {
-    if (_json.containsKey("country")) {
-      country = _json["country"];
-    }
-    if (_json.containsKey("language")) {
-      language = _json["language"];
-    }
-    if (_json.containsKey("variant")) {
-      variant = _json["variant"];
-    }
-  }
+  BlogLocale.fromJson(core.Map json_)
+      : this(
+          country: json_.containsKey('country')
+              ? json_['country'] as core.String
+              : null,
+          language: json_.containsKey('language')
+              ? json_['language'] as core.String
+              : null,
+          variant: json_.containsKey('variant')
+              ? json_['variant'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (country != null) {
-      _json["country"] = country;
-    }
-    if (language != null) {
-      _json["language"] = language;
-    }
-    if (variant != null) {
-      _json["variant"] = variant;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (country != null) 'country': country!,
+        if (language != null) 'language': language!,
+        if (variant != null) 'variant': variant!,
+      };
 }
 
 /// The container of pages in this blog.
 class BlogPages {
   /// The URL of the container for pages in this blog.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// The count of pages in this blog.
-  core.int totalItems;
+  core.int? totalItems;
 
-  BlogPages();
+  BlogPages({
+    this.selfLink,
+    this.totalItems,
+  });
 
-  BlogPages.fromJson(core.Map _json) {
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  BlogPages.fromJson(core.Map json_)
+      : this(
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 /// The container of posts in this blog.
 class BlogPosts {
   /// The List of Posts for this Blog.
-  core.List<Post> items;
+  core.List<Post>? items;
 
   /// The URL of the container for posts in this blog.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// The count of posts in this blog.
-  core.int totalItems;
+  core.int? totalItems;
 
-  BlogPosts();
+  BlogPosts({
+    this.items,
+    this.selfLink,
+    this.totalItems,
+  });
 
-  BlogPosts.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Post>((value) => new Post.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  BlogPosts.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Post.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.int
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 class Blog {
-  /// The JSON custom meta-data for the Blog
-  core.String customMetaData;
+  /// The JSON custom meta-data for the Blog.
+  core.String? customMetaData;
 
-  /// The description of this blog. This is displayed underneath the title.
-  core.String description;
+  /// The description of this blog.
+  ///
+  /// This is displayed underneath the title.
+  core.String? description;
 
   /// The identifier for this resource.
-  core.String id;
+  core.String? id;
 
-  /// The kind of this entry. Always blogger#blog
-  core.String kind;
+  /// The kind of this entry.
+  ///
+  /// Always blogger#blog.
+  core.String? kind;
 
   /// The locale this Blog is set to.
-  BlogLocale locale;
+  BlogLocale? locale;
 
-  /// The name of this blog. This is displayed as the title.
-  core.String name;
+  /// The name of this blog.
+  ///
+  /// This is displayed as the title.
+  core.String? name;
 
   /// The container of pages in this blog.
-  BlogPages pages;
+  BlogPages? pages;
 
   /// The container of posts in this blog.
-  BlogPosts posts;
+  BlogPosts? posts;
 
   /// RFC 3339 date-time when this blog was published.
-  core.DateTime published;
+  core.String? published;
 
   /// The API REST URL to fetch this resource from.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// The status of the blog.
-  core.String status;
+  /// Possible string values are:
+  /// - "LIVE"
+  /// - "DELETED"
+  core.String? status;
 
   /// RFC 3339 date-time when this blog was last updated.
-  core.DateTime updated;
+  core.String? updated;
 
   /// The URL where this blog is published.
-  core.String url;
+  core.String? url;
 
-  Blog();
+  Blog({
+    this.customMetaData,
+    this.description,
+    this.id,
+    this.kind,
+    this.locale,
+    this.name,
+    this.pages,
+    this.posts,
+    this.published,
+    this.selfLink,
+    this.status,
+    this.updated,
+    this.url,
+  });
 
-  Blog.fromJson(core.Map _json) {
-    if (_json.containsKey("customMetaData")) {
-      customMetaData = _json["customMetaData"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("locale")) {
-      locale = new BlogLocale.fromJson(_json["locale"]);
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("pages")) {
-      pages = new BlogPages.fromJson(_json["pages"]);
-    }
-    if (_json.containsKey("posts")) {
-      posts = new BlogPosts.fromJson(_json["posts"]);
-    }
-    if (_json.containsKey("published")) {
-      published = core.DateTime.parse(_json["published"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  Blog.fromJson(core.Map json_)
+      : this(
+          customMetaData: json_.containsKey('customMetaData')
+              ? json_['customMetaData'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          locale: json_.containsKey('locale')
+              ? BlogLocale.fromJson(
+                  json_['locale'] as core.Map<core.String, core.dynamic>)
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          pages: json_.containsKey('pages')
+              ? BlogPages.fromJson(
+                  json_['pages'] as core.Map<core.String, core.dynamic>)
+              : null,
+          posts: json_.containsKey('posts')
+              ? BlogPosts.fromJson(
+                  json_['posts'] as core.Map<core.String, core.dynamic>)
+              : null,
+          published: json_.containsKey('published')
+              ? json_['published'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (customMetaData != null) {
-      _json["customMetaData"] = customMetaData;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (locale != null) {
-      _json["locale"] = (locale).toJson();
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (pages != null) {
-      _json["pages"] = (pages).toJson();
-    }
-    if (posts != null) {
-      _json["posts"] = (posts).toJson();
-    }
-    if (published != null) {
-      _json["published"] = (published).toIso8601String();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (customMetaData != null) 'customMetaData': customMetaData!,
+        if (description != null) 'description': description!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (locale != null) 'locale': locale!,
+        if (name != null) 'name': name!,
+        if (pages != null) 'pages': pages!,
+        if (posts != null) 'posts': posts!,
+        if (published != null) 'published': published!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (status != null) 'status': status!,
+        if (updated != null) 'updated': updated!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class BlogList {
-  /// Admin level list of blog per-user information
-  core.List<BlogUserInfo> blogUserInfos;
+  /// Admin level list of blog per-user information.
+  core.List<BlogUserInfo>? blogUserInfos;
 
   /// The list of Blogs this user has Authorship or Admin rights over.
-  core.List<Blog> items;
+  core.List<Blog>? items;
 
-  /// The kind of this entity. Always blogger#blogList
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#blogList.
+  core.String? kind;
 
-  BlogList();
+  BlogList({
+    this.blogUserInfos,
+    this.items,
+    this.kind,
+  });
 
-  BlogList.fromJson(core.Map _json) {
-    if (_json.containsKey("blogUserInfos")) {
-      blogUserInfos = (_json["blogUserInfos"] as core.List)
-          .map<BlogUserInfo>((value) => new BlogUserInfo.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Blog>((value) => new Blog.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  BlogList.fromJson(core.Map json_)
+      : this(
+          blogUserInfos: json_.containsKey('blogUserInfos')
+              ? (json_['blogUserInfos'] as core.List)
+                  .map((value) => BlogUserInfo.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Blog.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blogUserInfos != null) {
-      _json["blogUserInfos"] =
-          blogUserInfos.map((value) => (value).toJson()).toList();
-    }
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blogUserInfos != null) 'blogUserInfos': blogUserInfos!,
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
 class BlogPerUserInfo {
-  /// ID of the Blog resource
-  core.String blogId;
+  /// ID of the Blog resource.
+  core.String? blogId;
 
   /// True if the user has Admin level access to the blog.
-  core.bool hasAdminAccess;
+  core.bool? hasAdminAccess;
 
-  /// The kind of this entity. Always blogger#blogPerUserInfo
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#blogPerUserInfo.
+  core.String? kind;
 
-  /// The Photo Album Key for the user when adding photos to the blog
-  core.String photosAlbumKey;
+  /// The Photo Album Key for the user when adding photos to the blog.
+  core.String? photosAlbumKey;
 
   /// Access permissions that the user has for the blog (ADMIN, AUTHOR, or
   /// READER).
-  core.String role;
+  /// Possible string values are:
+  /// - "VIEW_TYPE_UNSPECIFIED"
+  /// - "READER"
+  /// - "AUTHOR"
+  /// - "ADMIN"
+  core.String? role;
 
-  /// ID of the User
-  core.String userId;
+  /// ID of the User.
+  core.String? userId;
 
-  BlogPerUserInfo();
+  BlogPerUserInfo({
+    this.blogId,
+    this.hasAdminAccess,
+    this.kind,
+    this.photosAlbumKey,
+    this.role,
+    this.userId,
+  });
 
-  BlogPerUserInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("blogId")) {
-      blogId = _json["blogId"];
-    }
-    if (_json.containsKey("hasAdminAccess")) {
-      hasAdminAccess = _json["hasAdminAccess"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("photosAlbumKey")) {
-      photosAlbumKey = _json["photosAlbumKey"];
-    }
-    if (_json.containsKey("role")) {
-      role = _json["role"];
-    }
-    if (_json.containsKey("userId")) {
-      userId = _json["userId"];
-    }
-  }
+  BlogPerUserInfo.fromJson(core.Map json_)
+      : this(
+          blogId: json_.containsKey('blogId')
+              ? json_['blogId'] as core.String
+              : null,
+          hasAdminAccess: json_.containsKey('hasAdminAccess')
+              ? json_['hasAdminAccess'] as core.bool
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          photosAlbumKey: json_.containsKey('photosAlbumKey')
+              ? json_['photosAlbumKey'] as core.String
+              : null,
+          role: json_.containsKey('role') ? json_['role'] as core.String : null,
+          userId: json_.containsKey('userId')
+              ? json_['userId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blogId != null) {
-      _json["blogId"] = blogId;
-    }
-    if (hasAdminAccess != null) {
-      _json["hasAdminAccess"] = hasAdminAccess;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (photosAlbumKey != null) {
-      _json["photosAlbumKey"] = photosAlbumKey;
-    }
-    if (role != null) {
-      _json["role"] = role;
-    }
-    if (userId != null) {
-      _json["userId"] = userId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blogId != null) 'blogId': blogId!,
+        if (hasAdminAccess != null) 'hasAdminAccess': hasAdminAccess!,
+        if (kind != null) 'kind': kind!,
+        if (photosAlbumKey != null) 'photosAlbumKey': photosAlbumKey!,
+        if (role != null) 'role': role!,
+        if (userId != null) 'userId': userId!,
+      };
 }
 
 class BlogUserInfo {
   /// The Blog resource.
-  Blog blog;
+  Blog? blog;
 
   /// Information about a User for the Blog.
-  BlogPerUserInfo blogUserInfo;
+  BlogPerUserInfo? blogUserInfo;
 
-  /// The kind of this entity. Always blogger#blogUserInfo
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#blogUserInfo.
+  core.String? kind;
 
-  BlogUserInfo();
+  BlogUserInfo({
+    this.blog,
+    this.blogUserInfo,
+    this.kind,
+  });
 
-  BlogUserInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("blog")) {
-      blog = new Blog.fromJson(_json["blog"]);
-    }
-    if (_json.containsKey("blog_user_info")) {
-      blogUserInfo = new BlogPerUserInfo.fromJson(_json["blog_user_info"]);
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  BlogUserInfo.fromJson(core.Map json_)
+      : this(
+          blog: json_.containsKey('blog')
+              ? Blog.fromJson(
+                  json_['blog'] as core.Map<core.String, core.dynamic>)
+              : null,
+          blogUserInfo: json_.containsKey('blog_user_info')
+              ? BlogPerUserInfo.fromJson(json_['blog_user_info']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blog != null) {
-      _json["blog"] = (blog).toJson();
-    }
-    if (blogUserInfo != null) {
-      _json["blog_user_info"] = (blogUserInfo).toJson();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blog != null) 'blog': blog!,
+        if (blogUserInfo != null) 'blog_user_info': blogUserInfo!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
-/// The comment creator's avatar.
+/// The creator's avatar.
 class CommentAuthorImage {
-  /// The comment creator's avatar URL.
-  core.String url;
+  /// The creator's avatar URL.
+  core.String? url;
 
-  CommentAuthorImage();
+  CommentAuthorImage({
+    this.url,
+  });
 
-  CommentAuthorImage.fromJson(core.Map _json) {
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  CommentAuthorImage.fromJson(core.Map json_)
+      : this(
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (url != null) 'url': url!,
+      };
 }
 
 /// The author of this Comment.
 class CommentAuthor {
   /// The display name.
-  core.String displayName;
+  core.String? displayName;
 
-  /// The identifier of the Comment creator.
-  core.String id;
+  /// The identifier of the creator.
+  core.String? id;
 
-  /// The comment creator's avatar.
-  CommentAuthorImage image;
+  /// The creator's avatar.
+  CommentAuthorImage? image;
 
-  /// The URL of the Comment creator's Profile page.
-  core.String url;
+  /// The URL of the creator's Profile page.
+  core.String? url;
 
-  CommentAuthor();
+  CommentAuthor({
+    this.displayName,
+    this.id,
+    this.image,
+    this.url,
+  });
 
-  CommentAuthor.fromJson(core.Map _json) {
-    if (_json.containsKey("displayName")) {
-      displayName = _json["displayName"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("image")) {
-      image = new CommentAuthorImage.fromJson(_json["image"]);
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  CommentAuthor.fromJson(core.Map json_)
+      : this(
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          image: json_.containsKey('image')
+              ? CommentAuthorImage.fromJson(
+                  json_['image'] as core.Map<core.String, core.dynamic>)
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (displayName != null) {
-      _json["displayName"] = displayName;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (image != null) {
-      _json["image"] = (image).toJson();
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (displayName != null) 'displayName': displayName!,
+        if (id != null) 'id': id!,
+        if (image != null) 'image': image!,
+        if (url != null) 'url': url!,
+      };
 }
 
 /// Data about the blog containing this comment.
 class CommentBlog {
   /// The identifier of the blog containing this comment.
-  core.String id;
+  core.String? id;
 
-  CommentBlog();
+  CommentBlog({
+    this.id,
+  });
 
-  CommentBlog.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  CommentBlog.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+      };
 }
 
 /// Data about the comment this is in reply to.
 class CommentInReplyTo {
   /// The identified of the parent of this comment.
-  core.String id;
+  core.String? id;
 
-  CommentInReplyTo();
+  CommentInReplyTo({
+    this.id,
+  });
 
-  CommentInReplyTo.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  CommentInReplyTo.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+      };
 }
 
 /// Data about the post containing this comment.
 class CommentPost {
   /// The identifier of the post containing this comment.
-  core.String id;
+  core.String? id;
 
-  CommentPost();
+  CommentPost({
+    this.id,
+  });
 
-  CommentPost.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  CommentPost.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+      };
 }
 
 class Comment {
   /// The author of this Comment.
-  CommentAuthor author;
+  CommentAuthor? author;
 
   /// Data about the blog containing this comment.
-  CommentBlog blog;
+  CommentBlog? blog;
 
-  /// The actual content of the comment. May include HTML markup.
-  core.String content;
+  /// The actual content of the comment.
+  ///
+  /// May include HTML markup.
+  core.String? content;
 
   /// The identifier for this resource.
-  core.String id;
+  core.String? id;
 
   /// Data about the comment this is in reply to.
-  CommentInReplyTo inReplyTo;
+  CommentInReplyTo? inReplyTo;
 
-  /// The kind of this entry. Always blogger#comment
-  core.String kind;
+  /// The kind of this entry.
+  ///
+  /// Always blogger#comment.
+  core.String? kind;
 
   /// Data about the post containing this comment.
-  CommentPost post;
+  CommentPost? post;
 
   /// RFC 3339 date-time when this comment was published.
-  core.DateTime published;
+  core.String? published;
 
   /// The API REST URL to fetch this resource from.
-  core.String selfLink;
+  core.String? selfLink;
 
-  /// The status of the comment (only populated for admin users)
-  core.String status;
+  /// The status of the comment (only populated for admin users).
+  /// Possible string values are:
+  /// - "LIVE"
+  /// - "EMPTIED"
+  /// - "PENDING"
+  /// - "SPAM"
+  core.String? status;
 
   /// RFC 3339 date-time when this comment was last updated.
-  core.DateTime updated;
+  core.String? updated;
 
-  Comment();
+  Comment({
+    this.author,
+    this.blog,
+    this.content,
+    this.id,
+    this.inReplyTo,
+    this.kind,
+    this.post,
+    this.published,
+    this.selfLink,
+    this.status,
+    this.updated,
+  });
 
-  Comment.fromJson(core.Map _json) {
-    if (_json.containsKey("author")) {
-      author = new CommentAuthor.fromJson(_json["author"]);
-    }
-    if (_json.containsKey("blog")) {
-      blog = new CommentBlog.fromJson(_json["blog"]);
-    }
-    if (_json.containsKey("content")) {
-      content = _json["content"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("inReplyTo")) {
-      inReplyTo = new CommentInReplyTo.fromJson(_json["inReplyTo"]);
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("post")) {
-      post = new CommentPost.fromJson(_json["post"]);
-    }
-    if (_json.containsKey("published")) {
-      published = core.DateTime.parse(_json["published"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-  }
+  Comment.fromJson(core.Map json_)
+      : this(
+          author: json_.containsKey('author')
+              ? CommentAuthor.fromJson(
+                  json_['author'] as core.Map<core.String, core.dynamic>)
+              : null,
+          blog: json_.containsKey('blog')
+              ? CommentBlog.fromJson(
+                  json_['blog'] as core.Map<core.String, core.dynamic>)
+              : null,
+          content: json_.containsKey('content')
+              ? json_['content'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          inReplyTo: json_.containsKey('inReplyTo')
+              ? CommentInReplyTo.fromJson(
+                  json_['inReplyTo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          post: json_.containsKey('post')
+              ? CommentPost.fromJson(
+                  json_['post'] as core.Map<core.String, core.dynamic>)
+              : null,
+          published: json_.containsKey('published')
+              ? json_['published'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (author != null) {
-      _json["author"] = (author).toJson();
-    }
-    if (blog != null) {
-      _json["blog"] = (blog).toJson();
-    }
-    if (content != null) {
-      _json["content"] = content;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (inReplyTo != null) {
-      _json["inReplyTo"] = (inReplyTo).toJson();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (post != null) {
-      _json["post"] = (post).toJson();
-    }
-    if (published != null) {
-      _json["published"] = (published).toIso8601String();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (author != null) 'author': author!,
+        if (blog != null) 'blog': blog!,
+        if (content != null) 'content': content!,
+        if (id != null) 'id': id!,
+        if (inReplyTo != null) 'inReplyTo': inReplyTo!,
+        if (kind != null) 'kind': kind!,
+        if (post != null) 'post': post!,
+        if (published != null) 'published': published!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (status != null) 'status': status!,
+        if (updated != null) 'updated': updated!,
+      };
 }
 
 class CommentList {
   /// Etag of the response.
-  core.String etag;
+  core.String? etag;
 
   /// The List of Comments for a Post.
-  core.List<Comment> items;
+  core.List<Comment>? items;
 
-  /// The kind of this entry. Always blogger#commentList
-  core.String kind;
+  /// The kind of this entry.
+  ///
+  /// Always blogger#commentList.
+  core.String? kind;
 
   /// Pagination token to fetch the next page, if one exists.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
   /// Pagination token to fetch the previous page, if one exists.
-  core.String prevPageToken;
+  core.String? prevPageToken;
 
-  CommentList();
+  CommentList({
+    this.etag,
+    this.items,
+    this.kind,
+    this.nextPageToken,
+    this.prevPageToken,
+  });
 
-  CommentList.fromJson(core.Map _json) {
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Comment>((value) => new Comment.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("prevPageToken")) {
-      prevPageToken = _json["prevPageToken"];
-    }
-  }
+  CommentList.fromJson(core.Map json_)
+      : this(
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Comment.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          prevPageToken: json_.containsKey('prevPageToken')
+              ? json_['prevPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (prevPageToken != null) {
-      _json["prevPageToken"] = prevPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (etag != null) 'etag': etag!,
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (prevPageToken != null) 'prevPageToken': prevPageToken!,
+      };
 }
 
-/// The page author's avatar.
+/// The creator's avatar.
 class PageAuthorImage {
-  /// The page author's avatar URL.
-  core.String url;
+  /// The creator's avatar URL.
+  core.String? url;
 
-  PageAuthorImage();
+  PageAuthorImage({
+    this.url,
+  });
 
-  PageAuthorImage.fromJson(core.Map _json) {
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  PageAuthorImage.fromJson(core.Map json_)
+      : this(
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (url != null) 'url': url!,
+      };
 }
 
 /// The author of this Page.
 class PageAuthor {
   /// The display name.
-  core.String displayName;
+  core.String? displayName;
 
-  /// The identifier of the Page creator.
-  core.String id;
+  /// The identifier of the creator.
+  core.String? id;
 
-  /// The page author's avatar.
-  PageAuthorImage image;
+  /// The creator's avatar.
+  PageAuthorImage? image;
 
-  /// The URL of the Page creator's Profile page.
-  core.String url;
+  /// The URL of the creator's Profile page.
+  core.String? url;
 
-  PageAuthor();
+  PageAuthor({
+    this.displayName,
+    this.id,
+    this.image,
+    this.url,
+  });
 
-  PageAuthor.fromJson(core.Map _json) {
-    if (_json.containsKey("displayName")) {
-      displayName = _json["displayName"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("image")) {
-      image = new PageAuthorImage.fromJson(_json["image"]);
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  PageAuthor.fromJson(core.Map json_)
+      : this(
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          image: json_.containsKey('image')
+              ? PageAuthorImage.fromJson(
+                  json_['image'] as core.Map<core.String, core.dynamic>)
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (displayName != null) {
-      _json["displayName"] = displayName;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (image != null) {
-      _json["image"] = (image).toJson();
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (displayName != null) 'displayName': displayName!,
+        if (id != null) 'id': id!,
+        if (image != null) 'image': image!,
+        if (url != null) 'url': url!,
+      };
 }
 
 /// Data about the blog containing this Page.
 class PageBlog {
   /// The identifier of the blog containing this page.
-  core.String id;
+  core.String? id;
 
-  PageBlog();
+  PageBlog({
+    this.id,
+  });
 
-  PageBlog.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  PageBlog.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+      };
 }
 
 class Page {
   /// The author of this Page.
-  PageAuthor author;
+  PageAuthor? author;
 
   /// Data about the blog containing this Page.
-  PageBlog blog;
+  PageBlog? blog;
 
   /// The body content of this Page, in HTML.
-  core.String content;
+  core.String? content;
 
   /// Etag of the resource.
-  core.String etag;
+  core.String? etag;
 
   /// The identifier for this resource.
-  core.String id;
+  core.String? id;
 
-  /// The kind of this entity. Always blogger#page
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#page.
+  core.String? kind;
 
   /// RFC 3339 date-time when this Page was published.
-  core.DateTime published;
+  core.String? published;
 
   /// The API REST URL to fetch this resource from.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// The status of the page for admin resources (either LIVE or DRAFT).
-  core.String status;
+  /// Possible string values are:
+  /// - "LIVE"
+  /// - "DRAFT"
+  /// - "SOFT_TRASHED"
+  core.String? status;
 
-  /// The title of this entity. This is the name displayed in the Admin user
-  /// interface.
-  core.String title;
+  /// The title of this entity.
+  ///
+  /// This is the name displayed in the Admin user interface.
+  core.String? title;
+
+  /// RFC 3339 date-time when this Page was trashed.
+  core.String? trashed;
 
   /// RFC 3339 date-time when this Page was last updated.
-  core.DateTime updated;
+  core.String? updated;
 
   /// The URL that this Page is displayed at.
-  core.String url;
+  core.String? url;
 
-  Page();
+  Page({
+    this.author,
+    this.blog,
+    this.content,
+    this.etag,
+    this.id,
+    this.kind,
+    this.published,
+    this.selfLink,
+    this.status,
+    this.title,
+    this.trashed,
+    this.updated,
+    this.url,
+  });
 
-  Page.fromJson(core.Map _json) {
-    if (_json.containsKey("author")) {
-      author = new PageAuthor.fromJson(_json["author"]);
-    }
-    if (_json.containsKey("blog")) {
-      blog = new PageBlog.fromJson(_json["blog"]);
-    }
-    if (_json.containsKey("content")) {
-      content = _json["content"];
-    }
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("published")) {
-      published = core.DateTime.parse(_json["published"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  Page.fromJson(core.Map json_)
+      : this(
+          author: json_.containsKey('author')
+              ? PageAuthor.fromJson(
+                  json_['author'] as core.Map<core.String, core.dynamic>)
+              : null,
+          blog: json_.containsKey('blog')
+              ? PageBlog.fromJson(
+                  json_['blog'] as core.Map<core.String, core.dynamic>)
+              : null,
+          content: json_.containsKey('content')
+              ? json_['content'] as core.String
+              : null,
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          published: json_.containsKey('published')
+              ? json_['published'] as core.String
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          trashed: json_.containsKey('trashed')
+              ? json_['trashed'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (author != null) {
-      _json["author"] = (author).toJson();
-    }
-    if (blog != null) {
-      _json["blog"] = (blog).toJson();
-    }
-    if (content != null) {
-      _json["content"] = content;
-    }
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (published != null) {
-      _json["published"] = (published).toIso8601String();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (author != null) 'author': author!,
+        if (blog != null) 'blog': blog!,
+        if (content != null) 'content': content!,
+        if (etag != null) 'etag': etag!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (published != null) 'published': published!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (status != null) 'status': status!,
+        if (title != null) 'title': title!,
+        if (trashed != null) 'trashed': trashed!,
+        if (updated != null) 'updated': updated!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class PageList {
   /// Etag of the response.
-  core.String etag;
+  core.String? etag;
 
   /// The list of Pages for a Blog.
-  core.List<Page> items;
+  core.List<Page>? items;
 
-  /// The kind of this entity. Always blogger#pageList
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#pageList.
+  core.String? kind;
 
   /// Pagination token to fetch the next page, if one exists.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  PageList();
+  PageList({
+    this.etag,
+    this.items,
+    this.kind,
+    this.nextPageToken,
+  });
 
-  PageList.fromJson(core.Map _json) {
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Page>((value) => new Page.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  PageList.fromJson(core.Map json_)
+      : this(
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Page.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (etag != null) 'etag': etag!,
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 class PageviewsCounts {
-  /// Count of page views for the given time range
-  core.String count;
+  /// Count of page views for the given time range.
+  core.String? count;
 
-  /// Time range the given count applies to
-  core.String timeRange;
+  /// Time range the given count applies to.
+  /// Possible string values are:
+  /// - "ALL_TIME"
+  /// - "THIRTY_DAYS"
+  /// - "SEVEN_DAYS"
+  core.String? timeRange;
 
-  PageviewsCounts();
+  PageviewsCounts({
+    this.count,
+    this.timeRange,
+  });
 
-  PageviewsCounts.fromJson(core.Map _json) {
-    if (_json.containsKey("count")) {
-      count = _json["count"];
-    }
-    if (_json.containsKey("timeRange")) {
-      timeRange = _json["timeRange"];
-    }
-  }
+  PageviewsCounts.fromJson(core.Map json_)
+      : this(
+          count:
+              json_.containsKey('count') ? json_['count'] as core.String : null,
+          timeRange: json_.containsKey('timeRange')
+              ? json_['timeRange'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (count != null) {
-      _json["count"] = count;
-    }
-    if (timeRange != null) {
-      _json["timeRange"] = timeRange;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (count != null) 'count': count!,
+        if (timeRange != null) 'timeRange': timeRange!,
+      };
 }
 
 class Pageviews {
-  /// Blog Id
-  core.String blogId;
+  /// Blog Id.
+  core.String? blogId;
 
   /// The container of posts in this blog.
-  core.List<PageviewsCounts> counts;
+  core.List<PageviewsCounts>? counts;
 
-  /// The kind of this entry. Always blogger#page_views
-  core.String kind;
+  /// The kind of this entry.
+  ///
+  /// Always blogger#page_views.
+  core.String? kind;
 
-  Pageviews();
+  Pageviews({
+    this.blogId,
+    this.counts,
+    this.kind,
+  });
 
-  Pageviews.fromJson(core.Map _json) {
-    if (_json.containsKey("blogId")) {
-      blogId = _json["blogId"];
-    }
-    if (_json.containsKey("counts")) {
-      counts = (_json["counts"] as core.List)
-          .map<PageviewsCounts>((value) => new PageviewsCounts.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-  }
+  Pageviews.fromJson(core.Map json_)
+      : this(
+          blogId: json_.containsKey('blogId')
+              ? json_['blogId'] as core.String
+              : null,
+          counts: json_.containsKey('counts')
+              ? (json_['counts'] as core.List)
+                  .map((value) => PageviewsCounts.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blogId != null) {
-      _json["blogId"] = blogId;
-    }
-    if (counts != null) {
-      _json["counts"] = counts.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blogId != null) 'blogId': blogId!,
+        if (counts != null) 'counts': counts!,
+        if (kind != null) 'kind': kind!,
+      };
 }
 
-/// The Post author's avatar.
+/// The creator's avatar.
 class PostAuthorImage {
-  /// The Post author's avatar URL.
-  core.String url;
+  /// The creator's avatar URL.
+  core.String? url;
 
-  PostAuthorImage();
+  PostAuthorImage({
+    this.url,
+  });
 
-  PostAuthorImage.fromJson(core.Map _json) {
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  PostAuthorImage.fromJson(core.Map json_)
+      : this(
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (url != null) 'url': url!,
+      };
 }
 
 /// The author of this Post.
 class PostAuthor {
   /// The display name.
-  core.String displayName;
+  core.String? displayName;
 
-  /// The identifier of the Post creator.
-  core.String id;
+  /// The identifier of the creator.
+  core.String? id;
 
-  /// The Post author's avatar.
-  PostAuthorImage image;
+  /// The creator's avatar.
+  PostAuthorImage? image;
 
-  /// The URL of the Post creator's Profile page.
-  core.String url;
+  /// The URL of the creator's Profile page.
+  core.String? url;
 
-  PostAuthor();
+  PostAuthor({
+    this.displayName,
+    this.id,
+    this.image,
+    this.url,
+  });
 
-  PostAuthor.fromJson(core.Map _json) {
-    if (_json.containsKey("displayName")) {
-      displayName = _json["displayName"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("image")) {
-      image = new PostAuthorImage.fromJson(_json["image"]);
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  PostAuthor.fromJson(core.Map json_)
+      : this(
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          image: json_.containsKey('image')
+              ? PostAuthorImage.fromJson(
+                  json_['image'] as core.Map<core.String, core.dynamic>)
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (displayName != null) {
-      _json["displayName"] = displayName;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (image != null) {
-      _json["image"] = (image).toJson();
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (displayName != null) 'displayName': displayName!,
+        if (id != null) 'id': id!,
+        if (image != null) 'image': image!,
+        if (url != null) 'url': url!,
+      };
 }
 
 /// Data about the blog containing this Post.
 class PostBlog {
   /// The identifier of the Blog that contains this Post.
-  core.String id;
+  core.String? id;
 
-  PostBlog();
+  PostBlog({
+    this.id,
+  });
 
-  PostBlog.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-  }
+  PostBlog.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+      };
 }
 
 class PostImages {
-  core.String url;
+  core.String? url;
 
-  PostImages();
+  PostImages({
+    this.url,
+  });
 
-  PostImages.fromJson(core.Map _json) {
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  PostImages.fromJson(core.Map json_)
+      : this(
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (url != null) 'url': url!,
+      };
 }
 
 /// The location for geotagged posts.
 class PostLocation {
   /// Location's latitude.
-  core.double lat;
+  core.double? lat;
 
   /// Location's longitude.
-  core.double lng;
+  core.double? lng;
 
   /// Location name.
-  core.String name;
+  core.String? name;
 
-  /// Location's viewport span. Can be used when rendering a map preview.
-  core.String span;
+  /// Location's viewport span.
+  ///
+  /// Can be used when rendering a map preview.
+  core.String? span;
 
-  PostLocation();
+  PostLocation({
+    this.lat,
+    this.lng,
+    this.name,
+    this.span,
+  });
 
-  PostLocation.fromJson(core.Map _json) {
-    if (_json.containsKey("lat")) {
-      lat = _json["lat"].toDouble();
-    }
-    if (_json.containsKey("lng")) {
-      lng = _json["lng"].toDouble();
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("span")) {
-      span = _json["span"];
-    }
-  }
+  PostLocation.fromJson(core.Map json_)
+      : this(
+          lat: json_.containsKey('lat')
+              ? (json_['lat'] as core.num).toDouble()
+              : null,
+          lng: json_.containsKey('lng')
+              ? (json_['lng'] as core.num).toDouble()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          span: json_.containsKey('span') ? json_['span'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (lat != null) {
-      _json["lat"] = lat;
-    }
-    if (lng != null) {
-      _json["lng"] = lng;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (span != null) {
-      _json["span"] = span;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (lat != null) 'lat': lat!,
+        if (lng != null) 'lng': lng!,
+        if (name != null) 'name': name!,
+        if (span != null) 'span': span!,
+      };
 }
 
 /// The container of comments on this Post.
 class PostReplies {
   /// The List of Comments for this Post.
-  core.List<Comment> items;
+  core.List<Comment>? items;
 
   /// The URL of the comments on this post.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// The count of comments on this post.
-  core.String totalItems;
+  core.String? totalItems;
 
-  PostReplies();
+  PostReplies({
+    this.items,
+    this.selfLink,
+    this.totalItems,
+  });
 
-  PostReplies.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Comment>((value) => new Comment.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("totalItems")) {
-      totalItems = _json["totalItems"];
-    }
-  }
+  PostReplies.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Comment.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          totalItems: json_.containsKey('totalItems')
+              ? json_['totalItems'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (totalItems != null) {
-      _json["totalItems"] = totalItems;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (totalItems != null) 'totalItems': totalItems!,
+      };
 }
 
 class Post {
   /// The author of this Post.
-  PostAuthor author;
+  PostAuthor? author;
 
   /// Data about the blog containing this Post.
-  PostBlog blog;
+  PostBlog? blog;
 
-  /// The content of the Post. May contain HTML markup.
-  core.String content;
+  /// The content of the Post.
+  ///
+  /// May contain HTML markup.
+  core.String? content;
 
   /// The JSON meta-data for the Post.
-  core.String customMetaData;
+  core.String? customMetaData;
 
   /// Etag of the resource.
-  core.String etag;
+  core.String? etag;
 
   /// The identifier of this Post.
-  core.String id;
+  core.String? id;
 
   /// Display image for the Post.
-  core.List<PostImages> images;
+  core.List<PostImages>? images;
 
-  /// The kind of this entity. Always blogger#post
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#post.
+  core.String? kind;
 
   /// The list of labels this Post was tagged with.
-  core.List<core.String> labels;
+  core.List<core.String>? labels;
 
   /// The location for geotagged posts.
-  PostLocation location;
+  PostLocation? location;
 
   /// RFC 3339 date-time when this Post was published.
-  core.DateTime published;
+  core.String? published;
 
   /// Comment control and display setting for readers of this post.
-  core.String readerComments;
+  /// Possible string values are:
+  /// - "ALLOW"
+  /// - "DONT_ALLOW_SHOW_EXISTING"
+  /// - "DONT_ALLOW_HIDE_EXISTING"
+  core.String? readerComments;
 
   /// The container of comments on this Post.
-  PostReplies replies;
+  PostReplies? replies;
 
   /// The API REST URL to fetch this resource from.
-  core.String selfLink;
+  core.String? selfLink;
 
-  /// Status of the post. Only set for admin-level requests
-  core.String status;
+  /// Status of the post.
+  ///
+  /// Only set for admin-level requests.
+  /// Possible string values are:
+  /// - "LIVE"
+  /// - "DRAFT"
+  /// - "SCHEDULED"
+  /// - "SOFT_TRASHED"
+  core.String? status;
 
   /// The title of the Post.
-  core.String title;
+  core.String? title;
 
   /// The title link URL, similar to atom's related link.
-  core.String titleLink;
+  core.String? titleLink;
+
+  /// RFC 3339 date-time when this Post was last trashed.
+  core.String? trashed;
 
   /// RFC 3339 date-time when this Post was last updated.
-  core.DateTime updated;
+  core.String? updated;
 
   /// The URL where this Post is displayed.
-  core.String url;
+  core.String? url;
 
-  Post();
+  Post({
+    this.author,
+    this.blog,
+    this.content,
+    this.customMetaData,
+    this.etag,
+    this.id,
+    this.images,
+    this.kind,
+    this.labels,
+    this.location,
+    this.published,
+    this.readerComments,
+    this.replies,
+    this.selfLink,
+    this.status,
+    this.title,
+    this.titleLink,
+    this.trashed,
+    this.updated,
+    this.url,
+  });
 
-  Post.fromJson(core.Map _json) {
-    if (_json.containsKey("author")) {
-      author = new PostAuthor.fromJson(_json["author"]);
-    }
-    if (_json.containsKey("blog")) {
-      blog = new PostBlog.fromJson(_json["blog"]);
-    }
-    if (_json.containsKey("content")) {
-      content = _json["content"];
-    }
-    if (_json.containsKey("customMetaData")) {
-      customMetaData = _json["customMetaData"];
-    }
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("images")) {
-      images = (_json["images"] as core.List)
-          .map<PostImages>((value) => new PostImages.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("labels")) {
-      labels = (_json["labels"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("location")) {
-      location = new PostLocation.fromJson(_json["location"]);
-    }
-    if (_json.containsKey("published")) {
-      published = core.DateTime.parse(_json["published"]);
-    }
-    if (_json.containsKey("readerComments")) {
-      readerComments = _json["readerComments"];
-    }
-    if (_json.containsKey("replies")) {
-      replies = new PostReplies.fromJson(_json["replies"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("titleLink")) {
-      titleLink = _json["titleLink"];
-    }
-    if (_json.containsKey("updated")) {
-      updated = core.DateTime.parse(_json["updated"]);
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  Post.fromJson(core.Map json_)
+      : this(
+          author: json_.containsKey('author')
+              ? PostAuthor.fromJson(
+                  json_['author'] as core.Map<core.String, core.dynamic>)
+              : null,
+          blog: json_.containsKey('blog')
+              ? PostBlog.fromJson(
+                  json_['blog'] as core.Map<core.String, core.dynamic>)
+              : null,
+          content: json_.containsKey('content')
+              ? json_['content'] as core.String
+              : null,
+          customMetaData: json_.containsKey('customMetaData')
+              ? json_['customMetaData'] as core.String
+              : null,
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          images: json_.containsKey('images')
+              ? (json_['images'] as core.List)
+                  .map((value) => PostImages.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          labels: json_.containsKey('labels')
+              ? (json_['labels'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          location: json_.containsKey('location')
+              ? PostLocation.fromJson(
+                  json_['location'] as core.Map<core.String, core.dynamic>)
+              : null,
+          published: json_.containsKey('published')
+              ? json_['published'] as core.String
+              : null,
+          readerComments: json_.containsKey('readerComments')
+              ? json_['readerComments'] as core.String
+              : null,
+          replies: json_.containsKey('replies')
+              ? PostReplies.fromJson(
+                  json_['replies'] as core.Map<core.String, core.dynamic>)
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          titleLink: json_.containsKey('titleLink')
+              ? json_['titleLink'] as core.String
+              : null,
+          trashed: json_.containsKey('trashed')
+              ? json_['trashed'] as core.String
+              : null,
+          updated: json_.containsKey('updated')
+              ? json_['updated'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (author != null) {
-      _json["author"] = (author).toJson();
-    }
-    if (blog != null) {
-      _json["blog"] = (blog).toJson();
-    }
-    if (content != null) {
-      _json["content"] = content;
-    }
-    if (customMetaData != null) {
-      _json["customMetaData"] = customMetaData;
-    }
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (images != null) {
-      _json["images"] = images.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (labels != null) {
-      _json["labels"] = labels;
-    }
-    if (location != null) {
-      _json["location"] = (location).toJson();
-    }
-    if (published != null) {
-      _json["published"] = (published).toIso8601String();
-    }
-    if (readerComments != null) {
-      _json["readerComments"] = readerComments;
-    }
-    if (replies != null) {
-      _json["replies"] = (replies).toJson();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (titleLink != null) {
-      _json["titleLink"] = titleLink;
-    }
-    if (updated != null) {
-      _json["updated"] = (updated).toIso8601String();
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (author != null) 'author': author!,
+        if (blog != null) 'blog': blog!,
+        if (content != null) 'content': content!,
+        if (customMetaData != null) 'customMetaData': customMetaData!,
+        if (etag != null) 'etag': etag!,
+        if (id != null) 'id': id!,
+        if (images != null) 'images': images!,
+        if (kind != null) 'kind': kind!,
+        if (labels != null) 'labels': labels!,
+        if (location != null) 'location': location!,
+        if (published != null) 'published': published!,
+        if (readerComments != null) 'readerComments': readerComments!,
+        if (replies != null) 'replies': replies!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (status != null) 'status': status!,
+        if (title != null) 'title': title!,
+        if (titleLink != null) 'titleLink': titleLink!,
+        if (trashed != null) 'trashed': trashed!,
+        if (updated != null) 'updated': updated!,
+        if (url != null) 'url': url!,
+      };
 }
 
 class PostList {
   /// Etag of the response.
-  core.String etag;
+  core.String? etag;
 
   /// The list of Posts for this Blog.
-  core.List<Post> items;
+  core.List<Post>? items;
 
-  /// The kind of this entity. Always blogger#postList
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#postList.
+  core.String? kind;
 
   /// Pagination token to fetch the next page, if one exists.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  PostList();
+  /// Pagination token to fetch the previous page, if one exists.
+  core.String? prevPageToken;
 
-  PostList.fromJson(core.Map _json) {
-    if (_json.containsKey("etag")) {
-      etag = _json["etag"];
-    }
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<Post>((value) => new Post.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  PostList({
+    this.etag,
+    this.items,
+    this.kind,
+    this.nextPageToken,
+    this.prevPageToken,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (etag != null) {
-      _json["etag"] = etag;
-    }
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  PostList.fromJson(core.Map json_)
+      : this(
+          etag: json_.containsKey('etag') ? json_['etag'] as core.String : null,
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => Post.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          prevPageToken: json_.containsKey('prevPageToken')
+              ? json_['prevPageToken'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (etag != null) 'etag': etag!,
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (prevPageToken != null) 'prevPageToken': prevPageToken!,
+      };
 }
 
 class PostPerUserInfo {
   /// ID of the Blog that the post resource belongs to.
-  core.String blogId;
+  core.String? blogId;
 
   /// True if the user has Author level access to the post.
-  core.bool hasEditAccess;
+  core.bool? hasEditAccess;
 
-  /// The kind of this entity. Always blogger#postPerUserInfo
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#postPerUserInfo.
+  core.String? kind;
 
   /// ID of the Post resource.
-  core.String postId;
+  core.String? postId;
 
   /// ID of the User.
-  core.String userId;
+  core.String? userId;
 
-  PostPerUserInfo();
+  PostPerUserInfo({
+    this.blogId,
+    this.hasEditAccess,
+    this.kind,
+    this.postId,
+    this.userId,
+  });
 
-  PostPerUserInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("blogId")) {
-      blogId = _json["blogId"];
-    }
-    if (_json.containsKey("hasEditAccess")) {
-      hasEditAccess = _json["hasEditAccess"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("postId")) {
-      postId = _json["postId"];
-    }
-    if (_json.containsKey("userId")) {
-      userId = _json["userId"];
-    }
-  }
+  PostPerUserInfo.fromJson(core.Map json_)
+      : this(
+          blogId: json_.containsKey('blogId')
+              ? json_['blogId'] as core.String
+              : null,
+          hasEditAccess: json_.containsKey('hasEditAccess')
+              ? json_['hasEditAccess'] as core.bool
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          postId: json_.containsKey('postId')
+              ? json_['postId'] as core.String
+              : null,
+          userId: json_.containsKey('userId')
+              ? json_['userId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (blogId != null) {
-      _json["blogId"] = blogId;
-    }
-    if (hasEditAccess != null) {
-      _json["hasEditAccess"] = hasEditAccess;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (postId != null) {
-      _json["postId"] = postId;
-    }
-    if (userId != null) {
-      _json["userId"] = userId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (blogId != null) 'blogId': blogId!,
+        if (hasEditAccess != null) 'hasEditAccess': hasEditAccess!,
+        if (kind != null) 'kind': kind!,
+        if (postId != null) 'postId': postId!,
+        if (userId != null) 'userId': userId!,
+      };
 }
 
 class PostUserInfo {
-  /// The kind of this entity. Always blogger#postUserInfo
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#postUserInfo.
+  core.String? kind;
 
   /// The Post resource.
-  Post post;
+  Post? post;
 
   /// Information about a User for the Post.
-  PostPerUserInfo postUserInfo;
+  PostPerUserInfo? postUserInfo;
 
-  PostUserInfo();
+  PostUserInfo({
+    this.kind,
+    this.post,
+    this.postUserInfo,
+  });
 
-  PostUserInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("post")) {
-      post = new Post.fromJson(_json["post"]);
-    }
-    if (_json.containsKey("post_user_info")) {
-      postUserInfo = new PostPerUserInfo.fromJson(_json["post_user_info"]);
-    }
-  }
+  PostUserInfo.fromJson(core.Map json_)
+      : this(
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          post: json_.containsKey('post')
+              ? Post.fromJson(
+                  json_['post'] as core.Map<core.String, core.dynamic>)
+              : null,
+          postUserInfo: json_.containsKey('post_user_info')
+              ? PostPerUserInfo.fromJson(json_['post_user_info']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (post != null) {
-      _json["post"] = (post).toJson();
-    }
-    if (postUserInfo != null) {
-      _json["post_user_info"] = (postUserInfo).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (kind != null) 'kind': kind!,
+        if (post != null) 'post': post!,
+        if (postUserInfo != null) 'post_user_info': postUserInfo!,
+      };
 }
 
 class PostUserInfosList {
   /// The list of Posts with User information for the post, for this Blog.
-  core.List<PostUserInfo> items;
+  core.List<PostUserInfo>? items;
 
-  /// The kind of this entity. Always blogger#postList
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#postList.
+  core.String? kind;
 
   /// Pagination token to fetch the next page, if one exists.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  PostUserInfosList();
+  PostUserInfosList({
+    this.items,
+    this.kind,
+    this.nextPageToken,
+  });
 
-  PostUserInfosList.fromJson(core.Map _json) {
-    if (_json.containsKey("items")) {
-      items = (_json["items"] as core.List)
-          .map<PostUserInfo>((value) => new PostUserInfo.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  PostUserInfosList.fromJson(core.Map json_)
+      : this(
+          items: json_.containsKey('items')
+              ? (json_['items'] as core.List)
+                  .map((value) => PostUserInfo.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (items != null) {
-      _json["items"] = items.map((value) => (value).toJson()).toList();
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (items != null) 'items': items!,
+        if (kind != null) 'kind': kind!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 /// The container of blogs for this user.
 class UserBlogs {
   /// The URL of the Blogs for this user.
-  core.String selfLink;
+  core.String? selfLink;
 
-  UserBlogs();
+  UserBlogs({
+    this.selfLink,
+  });
 
-  UserBlogs.fromJson(core.Map _json) {
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-  }
+  UserBlogs.fromJson(core.Map json_)
+      : this(
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (selfLink != null) 'selfLink': selfLink!,
+      };
 }
 
 /// This user's locale
 class UserLocale {
-  /// The user's country setting.
-  core.String country;
+  /// The country this blog's locale is set to.
+  core.String? country;
 
-  /// The user's language setting.
-  core.String language;
+  /// The language this blog is authored in.
+  core.String? language;
 
-  /// The user's language variant setting.
-  core.String variant;
+  /// The language variant this blog is authored in.
+  core.String? variant;
 
-  UserLocale();
+  UserLocale({
+    this.country,
+    this.language,
+    this.variant,
+  });
 
-  UserLocale.fromJson(core.Map _json) {
-    if (_json.containsKey("country")) {
-      country = _json["country"];
-    }
-    if (_json.containsKey("language")) {
-      language = _json["language"];
-    }
-    if (_json.containsKey("variant")) {
-      variant = _json["variant"];
-    }
-  }
+  UserLocale.fromJson(core.Map json_)
+      : this(
+          country: json_.containsKey('country')
+              ? json_['country'] as core.String
+              : null,
+          language: json_.containsKey('language')
+              ? json_['language'] as core.String
+              : null,
+          variant: json_.containsKey('variant')
+              ? json_['variant'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (country != null) {
-      _json["country"] = country;
-    }
-    if (language != null) {
-      _json["language"] = language;
-    }
-    if (variant != null) {
-      _json["variant"] = variant;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (country != null) 'country': country!,
+        if (language != null) 'language': language!,
+        if (variant != null) 'variant': variant!,
+      };
 }
 
 class User {
   /// Profile summary information.
-  core.String about;
+  core.String? about;
 
   /// The container of blogs for this user.
-  UserBlogs blogs;
+  UserBlogs? blogs;
 
   /// The timestamp of when this profile was created, in seconds since epoch.
-  core.DateTime created;
+  core.String? created;
 
   /// The display name.
-  core.String displayName;
+  core.String? displayName;
 
   /// The identifier for this User.
-  core.String id;
+  core.String? id;
 
-  /// The kind of this entity. Always blogger#user
-  core.String kind;
+  /// The kind of this entity.
+  ///
+  /// Always blogger#user.
+  core.String? kind;
 
   /// This user's locale
-  UserLocale locale;
+  UserLocale? locale;
 
   /// The API REST URL to fetch this resource from.
-  core.String selfLink;
+  core.String? selfLink;
 
   /// The user's profile page.
-  core.String url;
+  core.String? url;
 
-  User();
+  User({
+    this.about,
+    this.blogs,
+    this.created,
+    this.displayName,
+    this.id,
+    this.kind,
+    this.locale,
+    this.selfLink,
+    this.url,
+  });
 
-  User.fromJson(core.Map _json) {
-    if (_json.containsKey("about")) {
-      about = _json["about"];
-    }
-    if (_json.containsKey("blogs")) {
-      blogs = new UserBlogs.fromJson(_json["blogs"]);
-    }
-    if (_json.containsKey("created")) {
-      created = core.DateTime.parse(_json["created"]);
-    }
-    if (_json.containsKey("displayName")) {
-      displayName = _json["displayName"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("kind")) {
-      kind = _json["kind"];
-    }
-    if (_json.containsKey("locale")) {
-      locale = new UserLocale.fromJson(_json["locale"]);
-    }
-    if (_json.containsKey("selfLink")) {
-      selfLink = _json["selfLink"];
-    }
-    if (_json.containsKey("url")) {
-      url = _json["url"];
-    }
-  }
+  User.fromJson(core.Map json_)
+      : this(
+          about:
+              json_.containsKey('about') ? json_['about'] as core.String : null,
+          blogs: json_.containsKey('blogs')
+              ? UserBlogs.fromJson(
+                  json_['blogs'] as core.Map<core.String, core.dynamic>)
+              : null,
+          created: json_.containsKey('created')
+              ? json_['created'] as core.String
+              : null,
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          kind: json_.containsKey('kind') ? json_['kind'] as core.String : null,
+          locale: json_.containsKey('locale')
+              ? UserLocale.fromJson(
+                  json_['locale'] as core.Map<core.String, core.dynamic>)
+              : null,
+          selfLink: json_.containsKey('selfLink')
+              ? json_['selfLink'] as core.String
+              : null,
+          url: json_.containsKey('url') ? json_['url'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (about != null) {
-      _json["about"] = about;
-    }
-    if (blogs != null) {
-      _json["blogs"] = (blogs).toJson();
-    }
-    if (created != null) {
-      _json["created"] = (created).toIso8601String();
-    }
-    if (displayName != null) {
-      _json["displayName"] = displayName;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (kind != null) {
-      _json["kind"] = kind;
-    }
-    if (locale != null) {
-      _json["locale"] = (locale).toJson();
-    }
-    if (selfLink != null) {
-      _json["selfLink"] = selfLink;
-    }
-    if (url != null) {
-      _json["url"] = url;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (about != null) 'about': about!,
+        if (blogs != null) 'blogs': blogs!,
+        if (created != null) 'created': created!,
+        if (displayName != null) 'displayName': displayName!,
+        if (id != null) 'id': id!,
+        if (kind != null) 'kind': kind!,
+        if (locale != null) 'locale': locale!,
+        if (selfLink != null) 'selfLink': selfLink!,
+        if (url != null) 'url': url!,
+      };
 }

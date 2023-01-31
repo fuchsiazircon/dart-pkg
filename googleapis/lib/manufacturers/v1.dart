@@ -1,74 +1,89 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.manufacturers.v1;
+/// Manufacturer Center API - v1
+///
+/// Public API for managing Manufacturer Center related data.
+///
+/// For more information, see <https://developers.google.com/manufacturers/>
+///
+/// Create an instance of [ManufacturerCenterApi] to access these resources:
+///
+/// - [AccountsResource]
+///   - [AccountsProductsResource]
+library manufacturers.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client manufacturers/v1';
-
 /// Public API for managing Manufacturer Center related data.
-class ManufacturersApi {
+class ManufacturerCenterApi {
   /// Manage your product listings for Google Manufacturer Center
-  static const ManufacturercenterScope =
-      "https://www.googleapis.com/auth/manufacturercenter";
+  static const manufacturercenterScope =
+      'https://www.googleapis.com/auth/manufacturercenter';
 
   final commons.ApiRequester _requester;
 
-  AccountsResourceApi get accounts => new AccountsResourceApi(_requester);
+  AccountsResource get accounts => AccountsResource(_requester);
 
-  ManufacturersApi(http.Client client,
-      {core.String rootUrl: "https://manufacturers.googleapis.com/",
-      core.String servicePath: ""})
+  ManufacturerCenterApi(http.Client client,
+      {core.String rootUrl = 'https://manufacturers.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class AccountsResourceApi {
+class AccountsResource {
   final commons.ApiRequester _requester;
 
-  AccountsProductsResourceApi get products =>
-      new AccountsProductsResourceApi(_requester);
+  AccountsProductsResource get products => AccountsProductsResource(_requester);
 
-  AccountsResourceApi(commons.ApiRequester client) : _requester = client;
+  AccountsResource(commons.ApiRequester client) : _requester = client;
 }
 
-class AccountsProductsResourceApi {
+class AccountsProductsResource {
   final commons.ApiRequester _requester;
 
-  AccountsProductsResourceApi(commons.ApiRequester client)
-      : _requester = client;
+  AccountsProductsResource(commons.ApiRequester client) : _requester = client;
 
   /// Deletes the product from a Manufacturer Center account.
   ///
   /// Request parameters:
   ///
-  /// [parent] - Parent ID in the format `accounts/{account_id}`.
-  ///
-  /// `account_id` - The ID of the Manufacturer Center account.
-  /// Value must have pattern "^accounts/[^/]+$".
+  /// [parent] - Parent ID in the format `accounts/{account_id}`. `account_id` -
+  /// The ID of the Manufacturer Center account.
+  /// Value must have pattern `^accounts/\[^/\]+$`.
   ///
   /// [name] - Name in the format
-  /// `{target_country}:{content_language}:{product_id}`.
-  ///
-  /// `target_country`   - The target country of the product as a CLDR territory
-  ///                      code (for example, US).
-  ///
+  /// `{target_country}:{content_language}:{product_id}`. `target_country` - The
+  /// target country of the product as a CLDR territory code (for example, US).
   /// `content_language` - The content language of the product as a two-letter
-  ///                      ISO 639-1 language code (for example, en).
-  ///
-  /// `product_id`     -   The ID of the product. For more information, see
+  /// ISO 639-1 language code (for example, en). `product_id` - The ID of the
+  /// product. For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#id.
-  /// Value must have pattern "^[^/]+$".
+  /// Value must have pattern `^\[^/\]+$`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -80,37 +95,26 @@ class AccountsProductsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Empty> delete(core.String parent, core.String name,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> delete(
+    core.String parent,
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (parent == null) {
-      throw new core.ArgumentError("Parameter parent is required.");
-    }
-    if (name == null) {
-      throw new core.ArgumentError("Parameter name is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/' +
-        commons.Escaper.ecapeVariableReserved('$parent') +
+    final url_ = 'v1/' +
+        core.Uri.encodeFull('$parent') +
         '/products/' +
-        commons.Escaper.ecapeVariableReserved('$name');
+        core.Uri.encodeFull('$name');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets the product from a Manufacturer Center account, including product
@@ -123,32 +127,21 @@ class AccountsProductsResourceApi {
   ///
   /// Request parameters:
   ///
-  /// [parent] - Parent ID in the format `accounts/{account_id}`.
-  ///
-  /// `account_id` - The ID of the Manufacturer Center account.
-  /// Value must have pattern "^accounts/[^/]+$".
+  /// [parent] - Parent ID in the format `accounts/{account_id}`. `account_id` -
+  /// The ID of the Manufacturer Center account.
+  /// Value must have pattern `^accounts/\[^/\]+$`.
   ///
   /// [name] - Name in the format
-  /// `{target_country}:{content_language}:{product_id}`.
-  ///
-  /// `target_country`   - The target country of the product as a CLDR territory
-  ///                      code (for example, US).
-  ///
+  /// `{target_country}:{content_language}:{product_id}`. `target_country` - The
+  /// target country of the product as a CLDR territory code (for example, US).
   /// `content_language` - The content language of the product as a two-letter
-  ///                      ISO 639-1 language code (for example, en).
-  ///
-  /// `product_id`     -   The ID of the product. For more information, see
+  /// ISO 639-1 language code (for example, en). `product_id` - The ID of the
+  /// product. For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#id.
-  /// Value must have pattern "^[^/]+$".
+  /// Value must have pattern `^\[^/\]+$`.
   ///
   /// [include] - The information to be included in the response. Only sections
-  /// listed here
-  /// will be returned.
-  ///
-  /// If this parameter is not specified, ATTRIBUTES and ISSUES are returned.
-  /// This behavior is temporary and will be removed once all clients are ready
-  /// or at the latest end of July 2018. After that no sections will be
-  /// returned.
+  /// listed here will be returned.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -160,65 +153,45 @@ class AccountsProductsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Product> get(core.String parent, core.String name,
-      {core.List<core.String> include, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Product> get(
+    core.String parent,
+    core.String name, {
+    core.List<core.String>? include,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (include != null) 'include': include,
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (parent == null) {
-      throw new core.ArgumentError("Parameter parent is required.");
-    }
-    if (name == null) {
-      throw new core.ArgumentError("Parameter name is required.");
-    }
-    if (include != null) {
-      _queryParams["include"] = include;
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/' +
-        commons.Escaper.ecapeVariableReserved('$parent') +
+    final url_ = 'v1/' +
+        core.Uri.encodeFull('$parent') +
         '/products/' +
-        commons.Escaper.ecapeVariableReserved('$name');
+        core.Uri.encodeFull('$name');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Product.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Product.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Lists all the products in a Manufacturer Center account.
   ///
   /// Request parameters:
   ///
-  /// [parent] - Parent ID in the format `accounts/{account_id}`.
-  ///
-  /// `account_id` - The ID of the Manufacturer Center account.
-  /// Value must have pattern "^accounts/[^/]+$".
+  /// [parent] - Parent ID in the format `accounts/{account_id}`. `account_id` -
+  /// The ID of the Manufacturer Center account.
+  /// Value must have pattern `^accounts/\[^/\]+$`.
   ///
   /// [include] - The information to be included in the response. Only sections
-  /// listed here
-  /// will be returned.
-  ///
-  /// If this parameter is not specified, ATTRIBUTES and ISSUES are returned.
-  /// This behavior is temporary and will be removed once all clients are ready
-  /// or at the latest end of July 2018. After that no sections will be
-  /// returned.
-  ///
-  /// [pageToken] - The token returned by the previous request.
+  /// listed here will be returned.
   ///
   /// [pageSize] - Maximum number of product statuses to return in the response,
-  /// used for
-  /// paging.
+  /// used for paging.
+  ///
+  /// [pageToken] - The token returned by the previous request.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -230,44 +203,29 @@ class AccountsProductsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListProductsResponse> list(core.String parent,
-      {core.List<core.String> include,
-      core.String pageToken,
-      core.int pageSize,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListProductsResponse> list(
+    core.String parent, {
+    core.List<core.String>? include,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (include != null) 'include': include,
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (parent == null) {
-      throw new core.ArgumentError("Parameter parent is required.");
-    }
-    if (include != null) {
-      _queryParams["include"] = include;
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/' + core.Uri.encodeFull('$parent') + '/products';
 
-    _url =
-        'v1/' + commons.Escaper.ecapeVariableReserved('$parent') + '/products';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListProductsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListProductsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Inserts or updates the attributes of the product in a Manufacturer Center
@@ -280,33 +238,27 @@ class AccountsProductsResourceApi {
   /// new upload for a product and it is possible to overwrite an existing valid
   /// product with an invalid product. To detect this, you should retrieve the
   /// product and check it for issues once the new version is available.
-  ///
   /// Uploaded attributes first need to be processed before they can be
-  /// retrieved. Until then, new products will be unavailable, and retrieval
-  /// of previously uploaded products will return the original state of the
+  /// retrieved. Until then, new products will be unavailable, and retrieval of
+  /// previously uploaded products will return the original state of the
   /// product.
   ///
   /// [request] - The metadata request object.
   ///
   /// Request parameters:
   ///
-  /// [parent] - Parent ID in the format `accounts/{account_id}`.
-  ///
-  /// `account_id` - The ID of the Manufacturer Center account.
-  /// Value must have pattern "^accounts/[^/]+$".
+  /// [parent] - Parent ID in the format `accounts/{account_id}`. `account_id` -
+  /// The ID of the Manufacturer Center account.
+  /// Value must have pattern `^accounts/\[^/\]+$`.
   ///
   /// [name] - Name in the format
-  /// `{target_country}:{content_language}:{product_id}`.
-  ///
-  /// `target_country`   - The target country of the product as a CLDR territory
-  ///                      code (for example, US).
-  ///
+  /// `{target_country}:{content_language}:{product_id}`. `target_country` - The
+  /// target country of the product as a CLDR territory code (for example, US).
   /// `content_language` - The content language of the product as a two-letter
-  ///                      ISO 639-1 language code (for example, en).
-  ///
-  /// `product_id`     -   The ID of the product. For more information, see
+  /// ISO 639-1 language code (for example, en). `product_id` - The ID of the
+  /// product. For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#id.
-  /// Value must have pattern "^[^/]+$".
+  /// Value must have pattern `^\[^/\]+$`.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -319,489 +271,568 @@ class AccountsProductsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Empty> update(
-      Attributes request, core.String parent, core.String name,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    Attributes request,
+    core.String parent,
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (parent == null) {
-      throw new core.ArgumentError("Parameter parent is required.");
-    }
-    if (name == null) {
-      throw new core.ArgumentError("Parameter name is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/' +
-        commons.Escaper.ecapeVariableReserved('$parent') +
+    final url_ = 'v1/' +
+        core.Uri.encodeFull('$parent') +
         '/products/' +
-        commons.Escaper.ecapeVariableReserved('$name');
+        core.Uri.encodeFull('$name');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-/// Attributes of the product. For more information, see
+/// Attributes of the product.
+///
+/// For more information, see
 /// https://support.google.com/manufacturers/answer/6124116.
 class Attributes {
-  /// The additional images of the product. For more information, see
+  /// The additional images of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#addlimage.
-  core.List<Image> additionalImageLink;
+  core.List<Image>? additionalImageLink;
 
-  /// The target age group of the product. For more information, see
+  /// The target age group of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#agegroup.
-  core.String ageGroup;
+  core.String? ageGroup;
 
-  /// The brand name of the product. For more information, see
+  /// The brand name of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#brand.
-  core.String brand;
+  core.String? brand;
 
-  /// The capacity of the product. For more information, see
+  /// The capacity of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#capacity.
-  Capacity capacity;
+  Capacity? capacity;
 
-  /// The color of the product. For more information, see
+  /// The color of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#color.
-  core.String color;
+  core.String? color;
 
-  /// The count of the product. For more information, see
+  /// The count of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#count.
-  Count count;
+  Count? count;
 
-  /// The description of the product. For more information, see
+  /// The description of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#description.
-  core.String description;
+  core.String? description;
 
-  /// The disclosure date of the product. For more information, see
+  /// The disclosure date of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#disclosure.
-  core.String disclosureDate;
+  core.String? disclosureDate;
 
-  /// A list of excluded destinations.
-  core.List<core.String> excludedDestination;
+  /// A list of excluded destinations such as "ClientExport",
+  /// "ClientShoppingCatalog" or "PartnerShoppingCatalog".
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/7443550
+  core.List<core.String>? excludedDestination;
 
-  /// The rich format description of the product. For more information, see
+  /// The rich format description of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#featuredesc.
-  core.List<FeatureDescription> featureDescription;
+  core.List<FeatureDescription>? featureDescription;
 
-  /// The flavor of the product. For more information, see
+  /// The flavor of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#flavor.
-  core.String flavor;
+  core.String? flavor;
 
-  /// The format of the product. For more information, see
+  /// The format of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#format.
-  core.String format;
+  core.String? format;
 
-  /// The target gender of the product. For more information, see
+  /// The target gender of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#gender.
-  core.String gender;
+  core.String? gender;
 
-  /// The Global Trade Item Number (GTIN) of the product. For more information,
-  /// see https://support.google.com/manufacturers/answer/6124116#gtin.
-  core.List<core.String> gtin;
+  /// Grocery Attributes.
+  ///
+  /// See more at
+  /// https://support.google.com/manufacturers/answer/12098458#grocery.
+  Grocery? grocery;
 
-  /// The image of the product. For more information, see
+  /// The Global Trade Item Number (GTIN) of the product.
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/6124116#gtin.
+  core.List<core.String>? gtin;
+
+  /// The image of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#image.
-  Image imageLink;
+  Image? imageLink;
 
-  /// A list of included destinations.
-  core.List<core.String> includedDestination;
+  /// A list of included destinations such as "ClientExport",
+  /// "ClientShoppingCatalog" or "PartnerShoppingCatalog".
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/7443550
+  core.List<core.String>? includedDestination;
 
-  /// The item group id of the product. For more information, see
+  /// The item group id of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#itemgroupid.
-  core.String itemGroupId;
+  core.String? itemGroupId;
 
-  /// The material of the product. For more information, see
+  /// The material of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#material.
-  core.String material;
+  core.String? material;
 
-  /// The Manufacturer Part Number (MPN) of the product. For more information,
-  /// see https://support.google.com/manufacturers/answer/6124116#mpn.
-  core.String mpn;
+  /// The Manufacturer Part Number (MPN) of the product.
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/6124116#mpn.
+  core.String? mpn;
 
-  /// The pattern of the product. For more information, see
+  /// Nutrition Attributes.
+  ///
+  /// See more at
+  /// https://support.google.com/manufacturers/answer/12098458#food-servings.
+  Nutrition? nutrition;
+
+  /// The pattern of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#pattern.
-  core.String pattern;
+  core.String? pattern;
 
-  /// The details of the product. For more information, see
+  /// The details of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#productdetail.
-  core.List<ProductDetail> productDetail;
+  core.List<ProductDetail>? productDetail;
 
-  /// The name of the group of products related to the product. For more
-  /// information, see
+  /// The product highlights.
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/10066942
+  core.List<core.String>? productHighlight;
+
+  /// The name of the group of products related to the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#productline.
-  core.String productLine;
+  core.String? productLine;
 
-  /// The canonical name of the product. For more information, see
+  /// The canonical name of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#productname.
-  core.String productName;
+  core.String? productName;
 
-  /// The URL of the detail page of the product. For more information, see
+  /// The URL of the detail page of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#productpage.
-  core.String productPageUrl;
+  core.String? productPageUrl;
 
-  /// The type or category of the product. For more information, see
+  /// The type or category of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#producttype.
-  core.List<core.String> productType;
+  core.List<core.String>? productType;
 
-  /// The release date of the product. For more information, see
+  /// The release date of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#release.
-  core.String releaseDate;
+  core.String? releaseDate;
 
-  /// The scent of the product. For more information, see
-  ///  https://support.google.com/manufacturers/answer/6124116#scent.
-  core.String scent;
+  /// Rich product content.
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/9389865
+  core.List<core.String>? richProductContent;
 
-  /// The size of the product. For more information, see
+  /// The scent of the product.
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/6124116#scent.
+  core.String? scent;
+
+  /// The size of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#size.
-  core.String size;
+  core.String? size;
 
-  /// The size system of the product. For more information, see
+  /// The size system of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#sizesystem.
-  core.String sizeSystem;
+  core.String? sizeSystem;
 
-  /// The size type of the product. For more information, see
+  /// The size type of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#sizetype.
-  core.String sizeType;
+  core.List<core.String>? sizeType;
 
-  /// The suggested retail price (MSRP) of the product. For more information,
-  /// see https://support.google.com/manufacturers/answer/6124116#price.
-  Price suggestedRetailPrice;
+  /// The suggested retail price (MSRP) of the product.
+  ///
+  /// For more information, see
+  /// https://support.google.com/manufacturers/answer/6124116#price.
+  Price? suggestedRetailPrice;
 
-  /// The target client id. Should only be used in the accounts of the data
-  /// partners.
-  core.String targetClientId;
+  /// The target client id.
+  ///
+  /// Should only be used in the accounts of the data partners. For more
+  /// information, see https://support.google.com/manufacturers/answer/10857344
+  core.String? targetClientId;
 
-  /// The theme of the product. For more information, see
+  /// The theme of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#theme.
-  core.String theme;
+  core.String? theme;
 
-  /// The title of the product. For more information, see
+  /// The title of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#title.
-  core.String title;
+  core.String? title;
 
-  /// The videos of the product. For more information, see
+  /// The videos of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#video.
-  core.List<core.String> videoLink;
+  core.List<core.String>? videoLink;
 
-  Attributes();
+  Attributes({
+    this.additionalImageLink,
+    this.ageGroup,
+    this.brand,
+    this.capacity,
+    this.color,
+    this.count,
+    this.description,
+    this.disclosureDate,
+    this.excludedDestination,
+    this.featureDescription,
+    this.flavor,
+    this.format,
+    this.gender,
+    this.grocery,
+    this.gtin,
+    this.imageLink,
+    this.includedDestination,
+    this.itemGroupId,
+    this.material,
+    this.mpn,
+    this.nutrition,
+    this.pattern,
+    this.productDetail,
+    this.productHighlight,
+    this.productLine,
+    this.productName,
+    this.productPageUrl,
+    this.productType,
+    this.releaseDate,
+    this.richProductContent,
+    this.scent,
+    this.size,
+    this.sizeSystem,
+    this.sizeType,
+    this.suggestedRetailPrice,
+    this.targetClientId,
+    this.theme,
+    this.title,
+    this.videoLink,
+  });
 
-  Attributes.fromJson(core.Map _json) {
-    if (_json.containsKey("additionalImageLink")) {
-      additionalImageLink = (_json["additionalImageLink"] as core.List)
-          .map<Image>((value) => new Image.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("ageGroup")) {
-      ageGroup = _json["ageGroup"];
-    }
-    if (_json.containsKey("brand")) {
-      brand = _json["brand"];
-    }
-    if (_json.containsKey("capacity")) {
-      capacity = new Capacity.fromJson(_json["capacity"]);
-    }
-    if (_json.containsKey("color")) {
-      color = _json["color"];
-    }
-    if (_json.containsKey("count")) {
-      count = new Count.fromJson(_json["count"]);
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("disclosureDate")) {
-      disclosureDate = _json["disclosureDate"];
-    }
-    if (_json.containsKey("excludedDestination")) {
-      excludedDestination =
-          (_json["excludedDestination"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("featureDescription")) {
-      featureDescription = (_json["featureDescription"] as core.List)
-          .map<FeatureDescription>(
-              (value) => new FeatureDescription.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("flavor")) {
-      flavor = _json["flavor"];
-    }
-    if (_json.containsKey("format")) {
-      format = _json["format"];
-    }
-    if (_json.containsKey("gender")) {
-      gender = _json["gender"];
-    }
-    if (_json.containsKey("gtin")) {
-      gtin = (_json["gtin"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("imageLink")) {
-      imageLink = new Image.fromJson(_json["imageLink"]);
-    }
-    if (_json.containsKey("includedDestination")) {
-      includedDestination =
-          (_json["includedDestination"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("itemGroupId")) {
-      itemGroupId = _json["itemGroupId"];
-    }
-    if (_json.containsKey("material")) {
-      material = _json["material"];
-    }
-    if (_json.containsKey("mpn")) {
-      mpn = _json["mpn"];
-    }
-    if (_json.containsKey("pattern")) {
-      pattern = _json["pattern"];
-    }
-    if (_json.containsKey("productDetail")) {
-      productDetail = (_json["productDetail"] as core.List)
-          .map<ProductDetail>((value) => new ProductDetail.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("productLine")) {
-      productLine = _json["productLine"];
-    }
-    if (_json.containsKey("productName")) {
-      productName = _json["productName"];
-    }
-    if (_json.containsKey("productPageUrl")) {
-      productPageUrl = _json["productPageUrl"];
-    }
-    if (_json.containsKey("productType")) {
-      productType = (_json["productType"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("releaseDate")) {
-      releaseDate = _json["releaseDate"];
-    }
-    if (_json.containsKey("scent")) {
-      scent = _json["scent"];
-    }
-    if (_json.containsKey("size")) {
-      size = _json["size"];
-    }
-    if (_json.containsKey("sizeSystem")) {
-      sizeSystem = _json["sizeSystem"];
-    }
-    if (_json.containsKey("sizeType")) {
-      sizeType = _json["sizeType"];
-    }
-    if (_json.containsKey("suggestedRetailPrice")) {
-      suggestedRetailPrice = new Price.fromJson(_json["suggestedRetailPrice"]);
-    }
-    if (_json.containsKey("targetClientId")) {
-      targetClientId = _json["targetClientId"];
-    }
-    if (_json.containsKey("theme")) {
-      theme = _json["theme"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("videoLink")) {
-      videoLink = (_json["videoLink"] as core.List).cast<core.String>();
-    }
-  }
+  Attributes.fromJson(core.Map json_)
+      : this(
+          additionalImageLink: json_.containsKey('additionalImageLink')
+              ? (json_['additionalImageLink'] as core.List)
+                  .map((value) => Image.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          ageGroup: json_.containsKey('ageGroup')
+              ? json_['ageGroup'] as core.String
+              : null,
+          brand:
+              json_.containsKey('brand') ? json_['brand'] as core.String : null,
+          capacity: json_.containsKey('capacity')
+              ? Capacity.fromJson(
+                  json_['capacity'] as core.Map<core.String, core.dynamic>)
+              : null,
+          color:
+              json_.containsKey('color') ? json_['color'] as core.String : null,
+          count: json_.containsKey('count')
+              ? Count.fromJson(
+                  json_['count'] as core.Map<core.String, core.dynamic>)
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          disclosureDate: json_.containsKey('disclosureDate')
+              ? json_['disclosureDate'] as core.String
+              : null,
+          excludedDestination: json_.containsKey('excludedDestination')
+              ? (json_['excludedDestination'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          featureDescription: json_.containsKey('featureDescription')
+              ? (json_['featureDescription'] as core.List)
+                  .map((value) => FeatureDescription.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          flavor: json_.containsKey('flavor')
+              ? json_['flavor'] as core.String
+              : null,
+          format: json_.containsKey('format')
+              ? json_['format'] as core.String
+              : null,
+          gender: json_.containsKey('gender')
+              ? json_['gender'] as core.String
+              : null,
+          grocery: json_.containsKey('grocery')
+              ? Grocery.fromJson(
+                  json_['grocery'] as core.Map<core.String, core.dynamic>)
+              : null,
+          gtin: json_.containsKey('gtin')
+              ? (json_['gtin'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          imageLink: json_.containsKey('imageLink')
+              ? Image.fromJson(
+                  json_['imageLink'] as core.Map<core.String, core.dynamic>)
+              : null,
+          includedDestination: json_.containsKey('includedDestination')
+              ? (json_['includedDestination'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          itemGroupId: json_.containsKey('itemGroupId')
+              ? json_['itemGroupId'] as core.String
+              : null,
+          material: json_.containsKey('material')
+              ? json_['material'] as core.String
+              : null,
+          mpn: json_.containsKey('mpn') ? json_['mpn'] as core.String : null,
+          nutrition: json_.containsKey('nutrition')
+              ? Nutrition.fromJson(
+                  json_['nutrition'] as core.Map<core.String, core.dynamic>)
+              : null,
+          pattern: json_.containsKey('pattern')
+              ? json_['pattern'] as core.String
+              : null,
+          productDetail: json_.containsKey('productDetail')
+              ? (json_['productDetail'] as core.List)
+                  .map((value) => ProductDetail.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          productHighlight: json_.containsKey('productHighlight')
+              ? (json_['productHighlight'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          productLine: json_.containsKey('productLine')
+              ? json_['productLine'] as core.String
+              : null,
+          productName: json_.containsKey('productName')
+              ? json_['productName'] as core.String
+              : null,
+          productPageUrl: json_.containsKey('productPageUrl')
+              ? json_['productPageUrl'] as core.String
+              : null,
+          productType: json_.containsKey('productType')
+              ? (json_['productType'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          releaseDate: json_.containsKey('releaseDate')
+              ? json_['releaseDate'] as core.String
+              : null,
+          richProductContent: json_.containsKey('richProductContent')
+              ? (json_['richProductContent'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          scent:
+              json_.containsKey('scent') ? json_['scent'] as core.String : null,
+          size: json_.containsKey('size') ? json_['size'] as core.String : null,
+          sizeSystem: json_.containsKey('sizeSystem')
+              ? json_['sizeSystem'] as core.String
+              : null,
+          sizeType: json_.containsKey('sizeType')
+              ? (json_['sizeType'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          suggestedRetailPrice: json_.containsKey('suggestedRetailPrice')
+              ? Price.fromJson(json_['suggestedRetailPrice']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          targetClientId: json_.containsKey('targetClientId')
+              ? json_['targetClientId'] as core.String
+              : null,
+          theme:
+              json_.containsKey('theme') ? json_['theme'] as core.String : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          videoLink: json_.containsKey('videoLink')
+              ? (json_['videoLink'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (additionalImageLink != null) {
-      _json["additionalImageLink"] =
-          additionalImageLink.map((value) => (value).toJson()).toList();
-    }
-    if (ageGroup != null) {
-      _json["ageGroup"] = ageGroup;
-    }
-    if (brand != null) {
-      _json["brand"] = brand;
-    }
-    if (capacity != null) {
-      _json["capacity"] = (capacity).toJson();
-    }
-    if (color != null) {
-      _json["color"] = color;
-    }
-    if (count != null) {
-      _json["count"] = (count).toJson();
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (disclosureDate != null) {
-      _json["disclosureDate"] = disclosureDate;
-    }
-    if (excludedDestination != null) {
-      _json["excludedDestination"] = excludedDestination;
-    }
-    if (featureDescription != null) {
-      _json["featureDescription"] =
-          featureDescription.map((value) => (value).toJson()).toList();
-    }
-    if (flavor != null) {
-      _json["flavor"] = flavor;
-    }
-    if (format != null) {
-      _json["format"] = format;
-    }
-    if (gender != null) {
-      _json["gender"] = gender;
-    }
-    if (gtin != null) {
-      _json["gtin"] = gtin;
-    }
-    if (imageLink != null) {
-      _json["imageLink"] = (imageLink).toJson();
-    }
-    if (includedDestination != null) {
-      _json["includedDestination"] = includedDestination;
-    }
-    if (itemGroupId != null) {
-      _json["itemGroupId"] = itemGroupId;
-    }
-    if (material != null) {
-      _json["material"] = material;
-    }
-    if (mpn != null) {
-      _json["mpn"] = mpn;
-    }
-    if (pattern != null) {
-      _json["pattern"] = pattern;
-    }
-    if (productDetail != null) {
-      _json["productDetail"] =
-          productDetail.map((value) => (value).toJson()).toList();
-    }
-    if (productLine != null) {
-      _json["productLine"] = productLine;
-    }
-    if (productName != null) {
-      _json["productName"] = productName;
-    }
-    if (productPageUrl != null) {
-      _json["productPageUrl"] = productPageUrl;
-    }
-    if (productType != null) {
-      _json["productType"] = productType;
-    }
-    if (releaseDate != null) {
-      _json["releaseDate"] = releaseDate;
-    }
-    if (scent != null) {
-      _json["scent"] = scent;
-    }
-    if (size != null) {
-      _json["size"] = size;
-    }
-    if (sizeSystem != null) {
-      _json["sizeSystem"] = sizeSystem;
-    }
-    if (sizeType != null) {
-      _json["sizeType"] = sizeType;
-    }
-    if (suggestedRetailPrice != null) {
-      _json["suggestedRetailPrice"] = (suggestedRetailPrice).toJson();
-    }
-    if (targetClientId != null) {
-      _json["targetClientId"] = targetClientId;
-    }
-    if (theme != null) {
-      _json["theme"] = theme;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (videoLink != null) {
-      _json["videoLink"] = videoLink;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (additionalImageLink != null)
+          'additionalImageLink': additionalImageLink!,
+        if (ageGroup != null) 'ageGroup': ageGroup!,
+        if (brand != null) 'brand': brand!,
+        if (capacity != null) 'capacity': capacity!,
+        if (color != null) 'color': color!,
+        if (count != null) 'count': count!,
+        if (description != null) 'description': description!,
+        if (disclosureDate != null) 'disclosureDate': disclosureDate!,
+        if (excludedDestination != null)
+          'excludedDestination': excludedDestination!,
+        if (featureDescription != null)
+          'featureDescription': featureDescription!,
+        if (flavor != null) 'flavor': flavor!,
+        if (format != null) 'format': format!,
+        if (gender != null) 'gender': gender!,
+        if (grocery != null) 'grocery': grocery!,
+        if (gtin != null) 'gtin': gtin!,
+        if (imageLink != null) 'imageLink': imageLink!,
+        if (includedDestination != null)
+          'includedDestination': includedDestination!,
+        if (itemGroupId != null) 'itemGroupId': itemGroupId!,
+        if (material != null) 'material': material!,
+        if (mpn != null) 'mpn': mpn!,
+        if (nutrition != null) 'nutrition': nutrition!,
+        if (pattern != null) 'pattern': pattern!,
+        if (productDetail != null) 'productDetail': productDetail!,
+        if (productHighlight != null) 'productHighlight': productHighlight!,
+        if (productLine != null) 'productLine': productLine!,
+        if (productName != null) 'productName': productName!,
+        if (productPageUrl != null) 'productPageUrl': productPageUrl!,
+        if (productType != null) 'productType': productType!,
+        if (releaseDate != null) 'releaseDate': releaseDate!,
+        if (richProductContent != null)
+          'richProductContent': richProductContent!,
+        if (scent != null) 'scent': scent!,
+        if (size != null) 'size': size!,
+        if (sizeSystem != null) 'sizeSystem': sizeSystem!,
+        if (sizeType != null) 'sizeType': sizeType!,
+        if (suggestedRetailPrice != null)
+          'suggestedRetailPrice': suggestedRetailPrice!,
+        if (targetClientId != null) 'targetClientId': targetClientId!,
+        if (theme != null) 'theme': theme!,
+        if (title != null) 'title': title!,
+        if (videoLink != null) 'videoLink': videoLink!,
+      };
 }
 
-/// The capacity of a product. For more information, see
+/// The capacity of a product.
+///
+/// For more information, see
 /// https://support.google.com/manufacturers/answer/6124116#capacity.
 class Capacity {
   /// The unit of the capacity, i.e., MB, GB, or TB.
-  core.String unit;
+  core.String? unit;
 
   /// The numeric value of the capacity.
-  core.String value;
+  core.String? value;
 
-  Capacity();
+  Capacity({
+    this.unit,
+    this.value,
+  });
 
-  Capacity.fromJson(core.Map _json) {
-    if (_json.containsKey("unit")) {
-      unit = _json["unit"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  Capacity.fromJson(core.Map json_)
+      : this(
+          unit: json_.containsKey('unit') ? json_['unit'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (unit != null) {
-      _json["unit"] = unit;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (unit != null) 'unit': unit!,
+        if (value != null) 'value': value!,
+      };
 }
 
-/// The number of products in a single package. For more information, see
+/// The number of products in a single package.
+///
+/// For more information, see
 /// https://support.google.com/manufacturers/answer/6124116#count.
 class Count {
   /// The unit in which these products are counted.
-  core.String unit;
+  core.String? unit;
 
   /// The numeric value of the number of products in a package.
-  core.String value;
+  core.String? value;
 
-  Count();
+  Count({
+    this.unit,
+    this.value,
+  });
 
-  Count.fromJson(core.Map _json) {
-    if (_json.containsKey("unit")) {
-      unit = _json["unit"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  Count.fromJson(core.Map json_)
+      : this(
+          unit: json_.containsKey('unit') ? json_['unit'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (unit != null) {
-      _json["unit"] = unit;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (unit != null) 'unit': unit!,
+        if (value != null) 'value': value!,
+      };
 }
 
 /// The destination status.
 class DestinationStatus {
   /// The name of the destination.
-  core.String destination;
+  core.String? destination;
 
   /// The status of the destination.
   /// Possible string values are:
@@ -809,103 +840,203 @@ class DestinationStatus {
   /// - "ACTIVE" : The product is used for this destination.
   /// - "PENDING" : The decision is still pending.
   /// - "DISAPPROVED" : The product is disapproved. Please look at the issues.
-  core.String status;
+  core.String? status;
 
-  DestinationStatus();
+  DestinationStatus({
+    this.destination,
+    this.status,
+  });
 
-  DestinationStatus.fromJson(core.Map _json) {
-    if (_json.containsKey("destination")) {
-      destination = _json["destination"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-  }
+  DestinationStatus.fromJson(core.Map json_)
+      : this(
+          destination: json_.containsKey('destination')
+              ? json_['destination'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (destination != null) {
-      _json["destination"] = destination;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (destination != null) 'destination': destination!,
+        if (status != null) 'status': status!,
+      };
 }
 
 /// A generic empty message that you can re-use to avoid defining duplicated
-/// empty messages in your APIs. A typical example is to use it as the request
-/// or the response type of an API method. For instance:
+/// empty messages in your APIs.
 ///
-///     service Foo {
-///       rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);
-///     }
+/// A typical example is to use it as the request or the response type of an API
+/// method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns
+/// (google.protobuf.Empty); }
+typedef Empty = $Empty;
+
+/// A feature description of the product.
 ///
-/// The JSON representation for `Empty` is empty JSON object `{}`.
-class Empty {
-  Empty();
-
-  Empty.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
-
-/// A feature description of the product. For more information, see
+/// For more information, see
 /// https://support.google.com/manufacturers/answer/6124116#featuredesc.
 class FeatureDescription {
   /// A short description of the feature.
-  core.String headline;
+  core.String? headline;
 
   /// An optional image describing the feature.
-  Image image;
+  Image? image;
 
   /// A detailed description of the feature.
-  core.String text;
+  core.String? text;
 
-  FeatureDescription();
+  FeatureDescription({
+    this.headline,
+    this.image,
+    this.text,
+  });
 
-  FeatureDescription.fromJson(core.Map _json) {
-    if (_json.containsKey("headline")) {
-      headline = _json["headline"];
-    }
-    if (_json.containsKey("image")) {
-      image = new Image.fromJson(_json["image"]);
-    }
-    if (_json.containsKey("text")) {
-      text = _json["text"];
-    }
-  }
+  FeatureDescription.fromJson(core.Map json_)
+      : this(
+          headline: json_.containsKey('headline')
+              ? json_['headline'] as core.String
+              : null,
+          image: json_.containsKey('image')
+              ? Image.fromJson(
+                  json_['image'] as core.Map<core.String, core.dynamic>)
+              : null,
+          text: json_.containsKey('text') ? json_['text'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (headline != null) {
-      _json["headline"] = headline;
-    }
-    if (image != null) {
-      _json["image"] = (image).toJson();
-    }
-    if (text != null) {
-      _json["text"] = text;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (headline != null) 'headline': headline!,
+        if (image != null) 'image': image!,
+        if (text != null) 'text': text!,
+      };
+}
+
+/// Combination of float amount and unit.
+class FloatUnit {
+  /// amount.
+  core.double? amount;
+
+  /// unit.
+  core.String? unit;
+
+  FloatUnit({
+    this.amount,
+    this.unit,
+  });
+
+  FloatUnit.fromJson(core.Map json_)
+      : this(
+          amount: json_.containsKey('amount')
+              ? (json_['amount'] as core.num).toDouble()
+              : null,
+          unit: json_.containsKey('unit') ? json_['unit'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amount != null) 'amount': amount!,
+        if (unit != null) 'unit': unit!,
+      };
+}
+
+class Grocery {
+  /// Active ingredients.
+  core.String? activeIngredients;
+
+  /// Alcohol by volume.
+  core.double? alcoholByVolume;
+
+  /// Allergens.
+  core.String? allergens;
+
+  /// Derived nutrition claim.
+  core.List<core.String>? derivedNutritionClaim;
+
+  /// Directions.
+  core.String? directions;
+
+  /// Indications.
+  core.String? indications;
+
+  /// Ingredients.
+  core.String? ingredients;
+
+  /// Nutrition claim.
+  core.List<core.String>? nutritionClaim;
+
+  /// Storage instructions.
+  core.String? storageInstructions;
+
+  Grocery({
+    this.activeIngredients,
+    this.alcoholByVolume,
+    this.allergens,
+    this.derivedNutritionClaim,
+    this.directions,
+    this.indications,
+    this.ingredients,
+    this.nutritionClaim,
+    this.storageInstructions,
+  });
+
+  Grocery.fromJson(core.Map json_)
+      : this(
+          activeIngredients: json_.containsKey('activeIngredients')
+              ? json_['activeIngredients'] as core.String
+              : null,
+          alcoholByVolume: json_.containsKey('alcoholByVolume')
+              ? (json_['alcoholByVolume'] as core.num).toDouble()
+              : null,
+          allergens: json_.containsKey('allergens')
+              ? json_['allergens'] as core.String
+              : null,
+          derivedNutritionClaim: json_.containsKey('derivedNutritionClaim')
+              ? (json_['derivedNutritionClaim'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          directions: json_.containsKey('directions')
+              ? json_['directions'] as core.String
+              : null,
+          indications: json_.containsKey('indications')
+              ? json_['indications'] as core.String
+              : null,
+          ingredients: json_.containsKey('ingredients')
+              ? json_['ingredients'] as core.String
+              : null,
+          nutritionClaim: json_.containsKey('nutritionClaim')
+              ? (json_['nutritionClaim'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          storageInstructions: json_.containsKey('storageInstructions')
+              ? json_['storageInstructions'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (activeIngredients != null) 'activeIngredients': activeIngredients!,
+        if (alcoholByVolume != null) 'alcoholByVolume': alcoholByVolume!,
+        if (allergens != null) 'allergens': allergens!,
+        if (derivedNutritionClaim != null)
+          'derivedNutritionClaim': derivedNutritionClaim!,
+        if (directions != null) 'directions': directions!,
+        if (indications != null) 'indications': indications!,
+        if (ingredients != null) 'ingredients': ingredients!,
+        if (nutritionClaim != null) 'nutritionClaim': nutritionClaim!,
+        if (storageInstructions != null)
+          'storageInstructions': storageInstructions!,
+      };
 }
 
 /// An image.
 class Image {
-  /// The URL of the image. For crawled images, this is the provided URL. For
-  /// uploaded images, this is a serving URL from Google if the image has been
-  /// processed successfully.
-  core.String imageUrl;
+  /// The URL of the image.
+  ///
+  /// For crawled images, this is the provided URL. For uploaded images, this is
+  /// a serving URL from Google if the image has been processed successfully.
+  core.String? imageUrl;
 
   /// The status of the image.
+  ///
   /// @OutputOnly
   /// Possible string values are:
   /// - "STATUS_UNSPECIFIED" : The image status is unspecified. Should not be
@@ -926,70 +1057,64 @@ class Image {
   /// - "HOSTLOADED" : The image crawl was postponed to avoid overloading the
   /// host.
   /// - "HTTP_404" : The image URL returned a "404 Not Found" error.
-  core.String status;
+  core.String? status;
 
   /// The type of the image, i.e., crawled or uploaded.
+  ///
   /// @OutputOnly
   /// Possible string values are:
   /// - "TYPE_UNSPECIFIED" : Type is unspecified. Should not be used.
   /// - "CRAWLED" : The image was crawled from a provided URL.
   /// - "UPLOADED" : The image was uploaded.
-  core.String type;
+  core.String? type;
 
-  Image();
+  Image({
+    this.imageUrl,
+    this.status,
+    this.type,
+  });
 
-  Image.fromJson(core.Map _json) {
-    if (_json.containsKey("imageUrl")) {
-      imageUrl = _json["imageUrl"];
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-  }
+  Image.fromJson(core.Map json_)
+      : this(
+          imageUrl: json_.containsKey('imageUrl')
+              ? json_['imageUrl'] as core.String
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (imageUrl != null) {
-      _json["imageUrl"] = imageUrl;
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    if (type != null) {
-      _json["type"] = type;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (imageUrl != null) 'imageUrl': imageUrl!,
+        if (status != null) 'status': status!,
+        if (type != null) 'type': type!,
+      };
 }
 
 /// Product issue.
 class Issue {
-  /// If present, the attribute that triggered the issue. For more information
-  /// about attributes, see
+  /// If present, the attribute that triggered the issue.
+  ///
+  /// For more information about attributes, see
   /// https://support.google.com/manufacturers/answer/6124116.
-  core.String attribute;
+  core.String? attribute;
 
   /// Longer description of the issue focused on how to resolve it.
-  core.String description;
+  core.String? description;
 
   /// The destination this issue applies to.
-  core.String destination;
+  core.String? destination;
 
   /// What needs to happen to resolve the issue.
   /// Possible string values are:
   /// - "RESOLUTION_UNSPECIFIED" : Unspecified resolution, never used.
   /// - "USER_ACTION" : The user who provided the data must act in order to
-  /// resolve the issue
-  /// (for example by correcting some data).
+  /// resolve the issue (for example by correcting some data).
   /// - "PENDING_PROCESSING" : The issue will be resolved automatically (for
-  /// example image crawl or
-  /// Google review). No action is required now. Resolution might lead to
-  /// another issue (for example if crawl fails).
-  core.String resolution;
+  /// example image crawl or Google review). No action is required now.
+  /// Resolution might lead to another issue (for example if crawl fails).
+  core.String? resolution;
 
   /// The severity of the issue.
   /// Possible string values are:
@@ -997,353 +1122,717 @@ class Issue {
   /// - "ERROR" : Error severity. The issue prevents the usage of the whole
   /// item.
   /// - "WARNING" : Warning severity. The issue is either one that prevents the
-  /// usage of the
-  /// attribute that triggered it or one that will soon prevent the usage of
-  /// the whole item.
+  /// usage of the attribute that triggered it or one that will soon prevent the
+  /// usage of the whole item.
   /// - "INFO" : Info severity. The issue is one that doesn't require immediate
-  /// attention.
-  /// It is, for example, used to communicate which attributes are still
-  /// pending review.
-  core.String severity;
+  /// attention. It is, for example, used to communicate which attributes are
+  /// still pending review.
+  core.String? severity;
 
   /// The timestamp when this issue appeared.
-  core.String timestamp;
+  core.String? timestamp;
 
   /// Short title describing the nature of the issue.
-  core.String title;
+  core.String? title;
 
   /// The server-generated type of the issue, for example,
   /// “INCORRECT_TEXT_FORMATTING”, “IMAGE_NOT_SERVEABLE”, etc.
-  core.String type;
+  core.String? type;
 
-  Issue();
+  Issue({
+    this.attribute,
+    this.description,
+    this.destination,
+    this.resolution,
+    this.severity,
+    this.timestamp,
+    this.title,
+    this.type,
+  });
 
-  Issue.fromJson(core.Map _json) {
-    if (_json.containsKey("attribute")) {
-      attribute = _json["attribute"];
-    }
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("destination")) {
-      destination = _json["destination"];
-    }
-    if (_json.containsKey("resolution")) {
-      resolution = _json["resolution"];
-    }
-    if (_json.containsKey("severity")) {
-      severity = _json["severity"];
-    }
-    if (_json.containsKey("timestamp")) {
-      timestamp = _json["timestamp"];
-    }
-    if (_json.containsKey("title")) {
-      title = _json["title"];
-    }
-    if (_json.containsKey("type")) {
-      type = _json["type"];
-    }
-  }
+  Issue.fromJson(core.Map json_)
+      : this(
+          attribute: json_.containsKey('attribute')
+              ? json_['attribute'] as core.String
+              : null,
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          destination: json_.containsKey('destination')
+              ? json_['destination'] as core.String
+              : null,
+          resolution: json_.containsKey('resolution')
+              ? json_['resolution'] as core.String
+              : null,
+          severity: json_.containsKey('severity')
+              ? json_['severity'] as core.String
+              : null,
+          timestamp: json_.containsKey('timestamp')
+              ? json_['timestamp'] as core.String
+              : null,
+          title:
+              json_.containsKey('title') ? json_['title'] as core.String : null,
+          type: json_.containsKey('type') ? json_['type'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attribute != null) {
-      _json["attribute"] = attribute;
-    }
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (destination != null) {
-      _json["destination"] = destination;
-    }
-    if (resolution != null) {
-      _json["resolution"] = resolution;
-    }
-    if (severity != null) {
-      _json["severity"] = severity;
-    }
-    if (timestamp != null) {
-      _json["timestamp"] = timestamp;
-    }
-    if (title != null) {
-      _json["title"] = title;
-    }
-    if (type != null) {
-      _json["type"] = type;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attribute != null) 'attribute': attribute!,
+        if (description != null) 'description': description!,
+        if (destination != null) 'destination': destination!,
+        if (resolution != null) 'resolution': resolution!,
+        if (severity != null) 'severity': severity!,
+        if (timestamp != null) 'timestamp': timestamp!,
+        if (title != null) 'title': title!,
+        if (type != null) 'type': type!,
+      };
 }
 
 class ListProductsResponse {
   /// The token for the retrieval of the next page of product statuses.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
   /// List of the products.
-  core.List<Product> products;
+  core.List<Product>? products;
 
-  ListProductsResponse();
+  ListProductsResponse({
+    this.nextPageToken,
+    this.products,
+  });
 
-  ListProductsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-    if (_json.containsKey("products")) {
-      products = (_json["products"] as core.List)
-          .map<Product>((value) => new Product.fromJson(value))
-          .toList();
-    }
-  }
+  ListProductsResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          products: json_.containsKey('products')
+              ? (json_['products'] as core.List)
+                  .map((value) => Product.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    if (products != null) {
-      _json["products"] = products.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (products != null) 'products': products!,
+      };
+}
+
+class Nutrition {
+  /// Added sugars.
+  FloatUnit? addedSugars;
+
+  /// Added sugars daily percentage.
+  core.double? addedSugarsDailyPercentage;
+
+  /// Calcium.
+  FloatUnit? calcium;
+
+  /// Calcium daily percentage.
+  core.double? calciumDailyPercentage;
+
+  /// Cholesterol.
+  FloatUnit? cholesterol;
+
+  /// Cholesterol daily percentage.
+  core.double? cholesterolDailyPercentage;
+
+  /// Dietary fiber.
+  FloatUnit? dietaryFiber;
+
+  /// Dietary fiber daily percentage.
+  core.double? dietaryFiberDailyPercentage;
+
+  /// Mandatory Nutrition Facts.
+  ///
+  /// Energy.
+  FloatUnit? energy;
+
+  /// Energy from fat.
+  FloatUnit? energyFromFat;
+
+  /// Folate daily percentage.
+  core.double? folateDailyPercentage;
+
+  /// Folate folic acid.
+  FloatUnit? folateFolicAcid;
+
+  /// Folate mcg DFE.
+  core.double? folateMcgDfe;
+
+  /// Iron.
+  FloatUnit? iron;
+
+  /// Iron daily percentage.
+  core.double? ironDailyPercentage;
+
+  /// Monounsaturated fat.
+  FloatUnit? monounsaturatedFat;
+
+  /// Nutrition fact measure.
+  core.String? nutritionFactMeasure;
+
+  /// Polyols.
+  FloatUnit? polyols;
+
+  /// Polyunsaturated fat.
+  FloatUnit? polyunsaturatedFat;
+
+  /// Potassium.
+  FloatUnit? potassium;
+
+  /// Potassium daily percentage.
+  core.double? potassiumDailyPercentage;
+
+  /// Prepared size description.
+  core.String? preparedSizeDescription;
+
+  /// Protein.
+  FloatUnit? protein;
+
+  /// Protein daily percentage.
+  core.double? proteinDailyPercentage;
+
+  /// Saturated fat.
+  FloatUnit? saturatedFat;
+
+  /// Saturated fat daily percentage.
+  core.double? saturatedFatDailyPercentage;
+
+  /// Food Serving Size.
+  ///
+  /// Serving size description.
+  core.String? servingSizeDescription;
+
+  /// Serving size measure.
+  FloatUnit? servingSizeMeasure;
+
+  /// Servings per container.
+  core.String? servingsPerContainer;
+
+  /// Sodium.
+  FloatUnit? sodium;
+
+  /// Sodium daily percentage.
+  core.double? sodiumDailyPercentage;
+
+  /// Starch.
+  FloatUnit? starch;
+
+  /// Total carbohydrate.
+  FloatUnit? totalCarbohydrate;
+
+  /// Total carbohydrate daily percentage.
+  core.double? totalCarbohydrateDailyPercentage;
+
+  /// Total fat.
+  FloatUnit? totalFat;
+
+  /// Total fat daily percentage.
+  core.double? totalFatDailyPercentage;
+
+  /// Total sugars.
+  FloatUnit? totalSugars;
+
+  /// Total sugars daily percentage.
+  core.double? totalSugarsDailyPercentage;
+
+  /// Trans fat.
+  FloatUnit? transFat;
+
+  /// Trans fat daily percentage.
+  core.double? transFatDailyPercentage;
+
+  /// Vitamin D.
+  FloatUnit? vitaminD;
+
+  /// Vitamin D daily percentage.
+  core.double? vitaminDDailyPercentage;
+
+  /// Voluntary nutrition fact.
+  core.List<VoluntaryNutritionFact>? voluntaryNutritionFact;
+
+  Nutrition({
+    this.addedSugars,
+    this.addedSugarsDailyPercentage,
+    this.calcium,
+    this.calciumDailyPercentage,
+    this.cholesterol,
+    this.cholesterolDailyPercentage,
+    this.dietaryFiber,
+    this.dietaryFiberDailyPercentage,
+    this.energy,
+    this.energyFromFat,
+    this.folateDailyPercentage,
+    this.folateFolicAcid,
+    this.folateMcgDfe,
+    this.iron,
+    this.ironDailyPercentage,
+    this.monounsaturatedFat,
+    this.nutritionFactMeasure,
+    this.polyols,
+    this.polyunsaturatedFat,
+    this.potassium,
+    this.potassiumDailyPercentage,
+    this.preparedSizeDescription,
+    this.protein,
+    this.proteinDailyPercentage,
+    this.saturatedFat,
+    this.saturatedFatDailyPercentage,
+    this.servingSizeDescription,
+    this.servingSizeMeasure,
+    this.servingsPerContainer,
+    this.sodium,
+    this.sodiumDailyPercentage,
+    this.starch,
+    this.totalCarbohydrate,
+    this.totalCarbohydrateDailyPercentage,
+    this.totalFat,
+    this.totalFatDailyPercentage,
+    this.totalSugars,
+    this.totalSugarsDailyPercentage,
+    this.transFat,
+    this.transFatDailyPercentage,
+    this.vitaminD,
+    this.vitaminDDailyPercentage,
+    this.voluntaryNutritionFact,
+  });
+
+  Nutrition.fromJson(core.Map json_)
+      : this(
+          addedSugars: json_.containsKey('addedSugars')
+              ? FloatUnit.fromJson(
+                  json_['addedSugars'] as core.Map<core.String, core.dynamic>)
+              : null,
+          addedSugarsDailyPercentage:
+              json_.containsKey('addedSugarsDailyPercentage')
+                  ? (json_['addedSugarsDailyPercentage'] as core.num).toDouble()
+                  : null,
+          calcium: json_.containsKey('calcium')
+              ? FloatUnit.fromJson(
+                  json_['calcium'] as core.Map<core.String, core.dynamic>)
+              : null,
+          calciumDailyPercentage: json_.containsKey('calciumDailyPercentage')
+              ? (json_['calciumDailyPercentage'] as core.num).toDouble()
+              : null,
+          cholesterol: json_.containsKey('cholesterol')
+              ? FloatUnit.fromJson(
+                  json_['cholesterol'] as core.Map<core.String, core.dynamic>)
+              : null,
+          cholesterolDailyPercentage:
+              json_.containsKey('cholesterolDailyPercentage')
+                  ? (json_['cholesterolDailyPercentage'] as core.num).toDouble()
+                  : null,
+          dietaryFiber: json_.containsKey('dietaryFiber')
+              ? FloatUnit.fromJson(
+                  json_['dietaryFiber'] as core.Map<core.String, core.dynamic>)
+              : null,
+          dietaryFiberDailyPercentage: json_
+                  .containsKey('dietaryFiberDailyPercentage')
+              ? (json_['dietaryFiberDailyPercentage'] as core.num).toDouble()
+              : null,
+          energy: json_.containsKey('energy')
+              ? FloatUnit.fromJson(
+                  json_['energy'] as core.Map<core.String, core.dynamic>)
+              : null,
+          energyFromFat: json_.containsKey('energyFromFat')
+              ? FloatUnit.fromJson(
+                  json_['energyFromFat'] as core.Map<core.String, core.dynamic>)
+              : null,
+          folateDailyPercentage: json_.containsKey('folateDailyPercentage')
+              ? (json_['folateDailyPercentage'] as core.num).toDouble()
+              : null,
+          folateFolicAcid: json_.containsKey('folateFolicAcid')
+              ? FloatUnit.fromJson(json_['folateFolicAcid']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          folateMcgDfe: json_.containsKey('folateMcgDfe')
+              ? (json_['folateMcgDfe'] as core.num).toDouble()
+              : null,
+          iron: json_.containsKey('iron')
+              ? FloatUnit.fromJson(
+                  json_['iron'] as core.Map<core.String, core.dynamic>)
+              : null,
+          ironDailyPercentage: json_.containsKey('ironDailyPercentage')
+              ? (json_['ironDailyPercentage'] as core.num).toDouble()
+              : null,
+          monounsaturatedFat: json_.containsKey('monounsaturatedFat')
+              ? FloatUnit.fromJson(json_['monounsaturatedFat']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          nutritionFactMeasure: json_.containsKey('nutritionFactMeasure')
+              ? json_['nutritionFactMeasure'] as core.String
+              : null,
+          polyols: json_.containsKey('polyols')
+              ? FloatUnit.fromJson(
+                  json_['polyols'] as core.Map<core.String, core.dynamic>)
+              : null,
+          polyunsaturatedFat: json_.containsKey('polyunsaturatedFat')
+              ? FloatUnit.fromJson(json_['polyunsaturatedFat']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          potassium: json_.containsKey('potassium')
+              ? FloatUnit.fromJson(
+                  json_['potassium'] as core.Map<core.String, core.dynamic>)
+              : null,
+          potassiumDailyPercentage:
+              json_.containsKey('potassiumDailyPercentage')
+                  ? (json_['potassiumDailyPercentage'] as core.num).toDouble()
+                  : null,
+          preparedSizeDescription: json_.containsKey('preparedSizeDescription')
+              ? json_['preparedSizeDescription'] as core.String
+              : null,
+          protein: json_.containsKey('protein')
+              ? FloatUnit.fromJson(
+                  json_['protein'] as core.Map<core.String, core.dynamic>)
+              : null,
+          proteinDailyPercentage: json_.containsKey('proteinDailyPercentage')
+              ? (json_['proteinDailyPercentage'] as core.num).toDouble()
+              : null,
+          saturatedFat: json_.containsKey('saturatedFat')
+              ? FloatUnit.fromJson(
+                  json_['saturatedFat'] as core.Map<core.String, core.dynamic>)
+              : null,
+          saturatedFatDailyPercentage: json_
+                  .containsKey('saturatedFatDailyPercentage')
+              ? (json_['saturatedFatDailyPercentage'] as core.num).toDouble()
+              : null,
+          servingSizeDescription: json_.containsKey('servingSizeDescription')
+              ? json_['servingSizeDescription'] as core.String
+              : null,
+          servingSizeMeasure: json_.containsKey('servingSizeMeasure')
+              ? FloatUnit.fromJson(json_['servingSizeMeasure']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          servingsPerContainer: json_.containsKey('servingsPerContainer')
+              ? json_['servingsPerContainer'] as core.String
+              : null,
+          sodium: json_.containsKey('sodium')
+              ? FloatUnit.fromJson(
+                  json_['sodium'] as core.Map<core.String, core.dynamic>)
+              : null,
+          sodiumDailyPercentage: json_.containsKey('sodiumDailyPercentage')
+              ? (json_['sodiumDailyPercentage'] as core.num).toDouble()
+              : null,
+          starch: json_.containsKey('starch')
+              ? FloatUnit.fromJson(
+                  json_['starch'] as core.Map<core.String, core.dynamic>)
+              : null,
+          totalCarbohydrate: json_.containsKey('totalCarbohydrate')
+              ? FloatUnit.fromJson(json_['totalCarbohydrate']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          totalCarbohydrateDailyPercentage:
+              json_.containsKey('totalCarbohydrateDailyPercentage')
+                  ? (json_['totalCarbohydrateDailyPercentage'] as core.num)
+                      .toDouble()
+                  : null,
+          totalFat: json_.containsKey('totalFat')
+              ? FloatUnit.fromJson(
+                  json_['totalFat'] as core.Map<core.String, core.dynamic>)
+              : null,
+          totalFatDailyPercentage: json_.containsKey('totalFatDailyPercentage')
+              ? (json_['totalFatDailyPercentage'] as core.num).toDouble()
+              : null,
+          totalSugars: json_.containsKey('totalSugars')
+              ? FloatUnit.fromJson(
+                  json_['totalSugars'] as core.Map<core.String, core.dynamic>)
+              : null,
+          totalSugarsDailyPercentage:
+              json_.containsKey('totalSugarsDailyPercentage')
+                  ? (json_['totalSugarsDailyPercentage'] as core.num).toDouble()
+                  : null,
+          transFat: json_.containsKey('transFat')
+              ? FloatUnit.fromJson(
+                  json_['transFat'] as core.Map<core.String, core.dynamic>)
+              : null,
+          transFatDailyPercentage: json_.containsKey('transFatDailyPercentage')
+              ? (json_['transFatDailyPercentage'] as core.num).toDouble()
+              : null,
+          vitaminD: json_.containsKey('vitaminD')
+              ? FloatUnit.fromJson(
+                  json_['vitaminD'] as core.Map<core.String, core.dynamic>)
+              : null,
+          vitaminDDailyPercentage: json_.containsKey('vitaminDDailyPercentage')
+              ? (json_['vitaminDDailyPercentage'] as core.num).toDouble()
+              : null,
+          voluntaryNutritionFact: json_.containsKey('voluntaryNutritionFact')
+              ? (json_['voluntaryNutritionFact'] as core.List)
+                  .map((value) => VoluntaryNutritionFact.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (addedSugars != null) 'addedSugars': addedSugars!,
+        if (addedSugarsDailyPercentage != null)
+          'addedSugarsDailyPercentage': addedSugarsDailyPercentage!,
+        if (calcium != null) 'calcium': calcium!,
+        if (calciumDailyPercentage != null)
+          'calciumDailyPercentage': calciumDailyPercentage!,
+        if (cholesterol != null) 'cholesterol': cholesterol!,
+        if (cholesterolDailyPercentage != null)
+          'cholesterolDailyPercentage': cholesterolDailyPercentage!,
+        if (dietaryFiber != null) 'dietaryFiber': dietaryFiber!,
+        if (dietaryFiberDailyPercentage != null)
+          'dietaryFiberDailyPercentage': dietaryFiberDailyPercentage!,
+        if (energy != null) 'energy': energy!,
+        if (energyFromFat != null) 'energyFromFat': energyFromFat!,
+        if (folateDailyPercentage != null)
+          'folateDailyPercentage': folateDailyPercentage!,
+        if (folateFolicAcid != null) 'folateFolicAcid': folateFolicAcid!,
+        if (folateMcgDfe != null) 'folateMcgDfe': folateMcgDfe!,
+        if (iron != null) 'iron': iron!,
+        if (ironDailyPercentage != null)
+          'ironDailyPercentage': ironDailyPercentage!,
+        if (monounsaturatedFat != null)
+          'monounsaturatedFat': monounsaturatedFat!,
+        if (nutritionFactMeasure != null)
+          'nutritionFactMeasure': nutritionFactMeasure!,
+        if (polyols != null) 'polyols': polyols!,
+        if (polyunsaturatedFat != null)
+          'polyunsaturatedFat': polyunsaturatedFat!,
+        if (potassium != null) 'potassium': potassium!,
+        if (potassiumDailyPercentage != null)
+          'potassiumDailyPercentage': potassiumDailyPercentage!,
+        if (preparedSizeDescription != null)
+          'preparedSizeDescription': preparedSizeDescription!,
+        if (protein != null) 'protein': protein!,
+        if (proteinDailyPercentage != null)
+          'proteinDailyPercentage': proteinDailyPercentage!,
+        if (saturatedFat != null) 'saturatedFat': saturatedFat!,
+        if (saturatedFatDailyPercentage != null)
+          'saturatedFatDailyPercentage': saturatedFatDailyPercentage!,
+        if (servingSizeDescription != null)
+          'servingSizeDescription': servingSizeDescription!,
+        if (servingSizeMeasure != null)
+          'servingSizeMeasure': servingSizeMeasure!,
+        if (servingsPerContainer != null)
+          'servingsPerContainer': servingsPerContainer!,
+        if (sodium != null) 'sodium': sodium!,
+        if (sodiumDailyPercentage != null)
+          'sodiumDailyPercentage': sodiumDailyPercentage!,
+        if (starch != null) 'starch': starch!,
+        if (totalCarbohydrate != null) 'totalCarbohydrate': totalCarbohydrate!,
+        if (totalCarbohydrateDailyPercentage != null)
+          'totalCarbohydrateDailyPercentage': totalCarbohydrateDailyPercentage!,
+        if (totalFat != null) 'totalFat': totalFat!,
+        if (totalFatDailyPercentage != null)
+          'totalFatDailyPercentage': totalFatDailyPercentage!,
+        if (totalSugars != null) 'totalSugars': totalSugars!,
+        if (totalSugarsDailyPercentage != null)
+          'totalSugarsDailyPercentage': totalSugarsDailyPercentage!,
+        if (transFat != null) 'transFat': transFat!,
+        if (transFatDailyPercentage != null)
+          'transFatDailyPercentage': transFatDailyPercentage!,
+        if (vitaminD != null) 'vitaminD': vitaminD!,
+        if (vitaminDDailyPercentage != null)
+          'vitaminDDailyPercentage': vitaminDDailyPercentage!,
+        if (voluntaryNutritionFact != null)
+          'voluntaryNutritionFact': voluntaryNutritionFact!,
+      };
 }
 
 /// A price.
 class Price {
   /// The numeric value of the price.
-  core.String amount;
+  core.String? amount;
 
   /// The currency in which the price is denoted.
-  core.String currency;
+  core.String? currency;
 
-  Price();
+  Price({
+    this.amount,
+    this.currency,
+  });
 
-  Price.fromJson(core.Map _json) {
-    if (_json.containsKey("amount")) {
-      amount = _json["amount"];
-    }
-    if (_json.containsKey("currency")) {
-      currency = _json["currency"];
-    }
-  }
+  Price.fromJson(core.Map json_)
+      : this(
+          amount: json_.containsKey('amount')
+              ? json_['amount'] as core.String
+              : null,
+          currency: json_.containsKey('currency')
+              ? json_['currency'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (amount != null) {
-      _json["amount"] = amount;
-    }
-    if (currency != null) {
-      _json["currency"] = currency;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (amount != null) 'amount': amount!,
+        if (currency != null) 'currency': currency!,
+      };
 }
 
 /// Product data.
 class Product {
   /// Attributes of the product uploaded to the Manufacturer Center.
-  Attributes attributes;
+  ///
+  /// Manually edited attributes are taken into account.
+  Attributes? attributes;
 
   /// The content language of the product as a two-letter ISO 639-1 language
-  /// code
-  /// (for example, en).
-  core.String contentLanguage;
+  /// code (for example, en).
+  core.String? contentLanguage;
 
   /// The status of the destinations.
-  core.List<DestinationStatus> destinationStatuses;
-
-  /// Final attributes of the product. The final attributes are obtained by
-  /// overriding the uploaded attributes with the manually provided and deleted
-  /// attributes. Google systems only process, evaluate, review, and/or use
-  /// final
-  /// attributes.
-  ///
-  /// This field is deprecated and will be removed end of July 2018. Please use
-  /// attributes.
-  Attributes finalAttributes;
+  core.List<DestinationStatus>? destinationStatuses;
 
   /// A server-generated list of issues associated with the product.
-  core.List<Issue> issues;
-
-  /// Names of the attributes of the product deleted manually via the
-  /// Manufacturer Center UI.
-  ///
-  /// This field is deprecated and will be removed end of July 2018. Please use
-  /// attributes.
-  core.List<core.String> manuallyDeletedAttributes;
-
-  /// Attributes of the product provided manually via the Manufacturer Center
-  /// UI.
-  ///
-  /// This field is deprecated and will be removed end of July 2018. Please use
-  /// attributes.
-  Attributes manuallyProvidedAttributes;
+  core.List<Issue>? issues;
 
   /// Name in the format `{target_country}:{content_language}:{product_id}`.
   ///
-  /// `target_country`   - The target country of the product as a CLDR territory
-  ///                      code (for example, US).
-  ///
-  /// `content_language` - The content language of the product as a two-letter
-  ///                      ISO 639-1 language code (for example, en).
-  ///
-  /// `product_id`     -   The ID of the product. For more information, see
+  /// `target_country` - The target country of the product as a CLDR territory
+  /// code (for example, US). `content_language` - The content language of the
+  /// product as a two-letter ISO 639-1 language code (for example, en).
+  /// `product_id` - The ID of the product. For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#id.
-  core.String name;
+  core.String? name;
 
   /// Parent ID in the format `accounts/{account_id}`.
   ///
   /// `account_id` - The ID of the Manufacturer Center account.
-  core.String parent;
+  core.String? parent;
 
-  /// The ID of the product. For more information, see
+  /// The ID of the product.
+  ///
+  /// For more information, see
   /// https://support.google.com/manufacturers/answer/6124116#id.
-  core.String productId;
+  core.String? productId;
 
   /// The target country of the product as a CLDR territory code (for example,
   /// US).
-  core.String targetCountry;
+  core.String? targetCountry;
 
-  /// Attributes of the product uploaded via the Manufacturer Center API or via
-  /// feeds.
-  ///
-  /// This field is deprecated and will be removed end of July 2018. Please use
-  /// attributes.
-  Attributes uploadedAttributes;
+  Product({
+    this.attributes,
+    this.contentLanguage,
+    this.destinationStatuses,
+    this.issues,
+    this.name,
+    this.parent,
+    this.productId,
+    this.targetCountry,
+  });
 
-  Product();
+  Product.fromJson(core.Map json_)
+      : this(
+          attributes: json_.containsKey('attributes')
+              ? Attributes.fromJson(
+                  json_['attributes'] as core.Map<core.String, core.dynamic>)
+              : null,
+          contentLanguage: json_.containsKey('contentLanguage')
+              ? json_['contentLanguage'] as core.String
+              : null,
+          destinationStatuses: json_.containsKey('destinationStatuses')
+              ? (json_['destinationStatuses'] as core.List)
+                  .map((value) => DestinationStatus.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          issues: json_.containsKey('issues')
+              ? (json_['issues'] as core.List)
+                  .map((value) => Issue.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          parent: json_.containsKey('parent')
+              ? json_['parent'] as core.String
+              : null,
+          productId: json_.containsKey('productId')
+              ? json_['productId'] as core.String
+              : null,
+          targetCountry: json_.containsKey('targetCountry')
+              ? json_['targetCountry'] as core.String
+              : null,
+        );
 
-  Product.fromJson(core.Map _json) {
-    if (_json.containsKey("attributes")) {
-      attributes = new Attributes.fromJson(_json["attributes"]);
-    }
-    if (_json.containsKey("contentLanguage")) {
-      contentLanguage = _json["contentLanguage"];
-    }
-    if (_json.containsKey("destinationStatuses")) {
-      destinationStatuses = (_json["destinationStatuses"] as core.List)
-          .map<DestinationStatus>(
-              (value) => new DestinationStatus.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("finalAttributes")) {
-      finalAttributes = new Attributes.fromJson(_json["finalAttributes"]);
-    }
-    if (_json.containsKey("issues")) {
-      issues = (_json["issues"] as core.List)
-          .map<Issue>((value) => new Issue.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("manuallyDeletedAttributes")) {
-      manuallyDeletedAttributes =
-          (_json["manuallyDeletedAttributes"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("manuallyProvidedAttributes")) {
-      manuallyProvidedAttributes =
-          new Attributes.fromJson(_json["manuallyProvidedAttributes"]);
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("parent")) {
-      parent = _json["parent"];
-    }
-    if (_json.containsKey("productId")) {
-      productId = _json["productId"];
-    }
-    if (_json.containsKey("targetCountry")) {
-      targetCountry = _json["targetCountry"];
-    }
-    if (_json.containsKey("uploadedAttributes")) {
-      uploadedAttributes = new Attributes.fromJson(_json["uploadedAttributes"]);
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attributes != null) {
-      _json["attributes"] = (attributes).toJson();
-    }
-    if (contentLanguage != null) {
-      _json["contentLanguage"] = contentLanguage;
-    }
-    if (destinationStatuses != null) {
-      _json["destinationStatuses"] =
-          destinationStatuses.map((value) => (value).toJson()).toList();
-    }
-    if (finalAttributes != null) {
-      _json["finalAttributes"] = (finalAttributes).toJson();
-    }
-    if (issues != null) {
-      _json["issues"] = issues.map((value) => (value).toJson()).toList();
-    }
-    if (manuallyDeletedAttributes != null) {
-      _json["manuallyDeletedAttributes"] = manuallyDeletedAttributes;
-    }
-    if (manuallyProvidedAttributes != null) {
-      _json["manuallyProvidedAttributes"] =
-          (manuallyProvidedAttributes).toJson();
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (parent != null) {
-      _json["parent"] = parent;
-    }
-    if (productId != null) {
-      _json["productId"] = productId;
-    }
-    if (targetCountry != null) {
-      _json["targetCountry"] = targetCountry;
-    }
-    if (uploadedAttributes != null) {
-      _json["uploadedAttributes"] = (uploadedAttributes).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attributes != null) 'attributes': attributes!,
+        if (contentLanguage != null) 'contentLanguage': contentLanguage!,
+        if (destinationStatuses != null)
+          'destinationStatuses': destinationStatuses!,
+        if (issues != null) 'issues': issues!,
+        if (name != null) 'name': name!,
+        if (parent != null) 'parent': parent!,
+        if (productId != null) 'productId': productId!,
+        if (targetCountry != null) 'targetCountry': targetCountry!,
+      };
 }
 
-/// A product detail of the product. For more information, see
+/// A product detail of the product.
+///
+/// For more information, see
 /// https://support.google.com/manufacturers/answer/6124116#productdetail.
 class ProductDetail {
   /// The name of the attribute.
-  core.String attributeName;
+  core.String? attributeName;
 
   /// The value of the attribute.
-  core.String attributeValue;
+  core.String? attributeValue;
 
   /// A short section name that can be reused between multiple product details.
-  core.String sectionName;
+  core.String? sectionName;
 
-  ProductDetail();
+  ProductDetail({
+    this.attributeName,
+    this.attributeValue,
+    this.sectionName,
+  });
 
-  ProductDetail.fromJson(core.Map _json) {
-    if (_json.containsKey("attributeName")) {
-      attributeName = _json["attributeName"];
-    }
-    if (_json.containsKey("attributeValue")) {
-      attributeValue = _json["attributeValue"];
-    }
-    if (_json.containsKey("sectionName")) {
-      sectionName = _json["sectionName"];
-    }
-  }
+  ProductDetail.fromJson(core.Map json_)
+      : this(
+          attributeName: json_.containsKey('attributeName')
+              ? json_['attributeName'] as core.String
+              : null,
+          attributeValue: json_.containsKey('attributeValue')
+              ? json_['attributeValue'] as core.String
+              : null,
+          sectionName: json_.containsKey('sectionName')
+              ? json_['sectionName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (attributeName != null) {
-      _json["attributeName"] = attributeName;
-    }
-    if (attributeValue != null) {
-      _json["attributeValue"] = attributeValue;
-    }
-    if (sectionName != null) {
-      _json["sectionName"] = sectionName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (attributeName != null) 'attributeName': attributeName!,
+        if (attributeValue != null) 'attributeValue': attributeValue!,
+        if (sectionName != null) 'sectionName': sectionName!,
+      };
+}
+
+/// Voluntary Nutrition Facts.
+class VoluntaryNutritionFact {
+  /// Daily percentage.
+  core.double? dailyPercentage;
+
+  /// Name.
+  core.String? name;
+
+  /// Value.
+  FloatUnit? value;
+
+  VoluntaryNutritionFact({
+    this.dailyPercentage,
+    this.name,
+    this.value,
+  });
+
+  VoluntaryNutritionFact.fromJson(core.Map json_)
+      : this(
+          dailyPercentage: json_.containsKey('dailyPercentage')
+              ? (json_['dailyPercentage'] as core.num).toDouble()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          value: json_.containsKey('value')
+              ? FloatUnit.fromJson(
+                  json_['value'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (dailyPercentage != null) 'dailyPercentage': dailyPercentage!,
+        if (name != null) 'name': name!,
+        if (value != null) 'value': value!,
+      };
 }

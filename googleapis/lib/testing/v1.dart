@@ -1,54 +1,81 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.testing.v1;
+/// Cloud Testing API - v1
+///
+/// Allows developers to run automated tests for their mobile applications on
+/// Google infrastructure.
+///
+/// For more information, see <https://developers.google.com/cloud-test-lab/>
+///
+/// Create an instance of [TestingApi] to access these resources:
+///
+/// - [ApplicationDetailServiceResource]
+/// - [ProjectsResource]
+///   - [ProjectsTestMatricesResource]
+/// - [TestEnvironmentCatalogResource]
+library testing.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
-
-const core.String USER_AGENT = 'dart-api-client testing/v1';
 
 /// Allows developers to run automated tests for their mobile applications on
 /// Google infrastructure.
 class TestingApi {
-  /// View and manage your data across Google Cloud Platform services
-  static const CloudPlatformScope =
-      "https://www.googleapis.com/auth/cloud-platform";
+  /// See, edit, configure, and delete your Google Cloud data and see the email
+  /// address for your Google Account.
+  static const cloudPlatformScope =
+      'https://www.googleapis.com/auth/cloud-platform';
 
-  /// View your data across Google Cloud Platform services
-  static const CloudPlatformReadOnlyScope =
-      "https://www.googleapis.com/auth/cloud-platform.read-only";
+  /// View your data across Google Cloud services and see the email address of
+  /// your Google Account
+  static const cloudPlatformReadOnlyScope =
+      'https://www.googleapis.com/auth/cloud-platform.read-only';
 
   final commons.ApiRequester _requester;
 
-  ApplicationDetailServiceResourceApi get applicationDetailService =>
-      new ApplicationDetailServiceResourceApi(_requester);
-  ProjectsResourceApi get projects => new ProjectsResourceApi(_requester);
-  TestEnvironmentCatalogResourceApi get testEnvironmentCatalog =>
-      new TestEnvironmentCatalogResourceApi(_requester);
+  ApplicationDetailServiceResource get applicationDetailService =>
+      ApplicationDetailServiceResource(_requester);
+  ProjectsResource get projects => ProjectsResource(_requester);
+  TestEnvironmentCatalogResource get testEnvironmentCatalog =>
+      TestEnvironmentCatalogResource(_requester);
 
   TestingApi(http.Client client,
-      {core.String rootUrl: "https://testing.googleapis.com/",
-      core.String servicePath: ""})
+      {core.String rootUrl = 'https://testing.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class ApplicationDetailServiceResourceApi {
+class ApplicationDetailServiceResource {
   final commons.ApiRequester _requester;
 
-  ApplicationDetailServiceResourceApi(commons.ApiRequester client)
+  ApplicationDetailServiceResource(commons.ApiRequester client)
       : _requester = client;
 
-  /// Request the details of an Android application APK.
+  /// Gets the details of an Android application APK.
   ///
   /// [request] - The metadata request object.
   ///
@@ -64,58 +91,50 @@ class ApplicationDetailServiceResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<GetApkDetailsResponse> getApkDetails(FileReference request,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<GetApkDetailsResponse> getApkDetails(
+    FileReference request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/applicationDetailService/getApkDetails';
 
-    _url = 'v1/applicationDetailService/getApkDetails';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new GetApkDetailsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return GetApkDetailsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class ProjectsResourceApi {
+class ProjectsResource {
   final commons.ApiRequester _requester;
 
-  ProjectsTestMatricesResourceApi get testMatrices =>
-      new ProjectsTestMatricesResourceApi(_requester);
+  ProjectsTestMatricesResource get testMatrices =>
+      ProjectsTestMatricesResource(_requester);
 
-  ProjectsResourceApi(commons.ApiRequester client) : _requester = client;
+  ProjectsResource(commons.ApiRequester client) : _requester = client;
 }
 
-class ProjectsTestMatricesResourceApi {
+class ProjectsTestMatricesResource {
   final commons.ApiRequester _requester;
 
-  ProjectsTestMatricesResourceApi(commons.ApiRequester client)
+  ProjectsTestMatricesResource(commons.ApiRequester client)
       : _requester = client;
 
   /// Cancels unfinished test executions in a test matrix.
-  /// This call returns immediately and cancellation proceeds asychronously.
-  /// If the matrix is already final, this operation will have no effect.
   ///
-  /// May return any of the following canonical error codes:
-  ///
-  /// - PERMISSION_DENIED - if the user is not authorized to read project
-  /// - INVALID_ARGUMENT - if the request is malformed
-  /// - NOT_FOUND - if the Test Matrix does not exist
+  /// This call returns immediately and cancellation proceeds asynchronously. If
+  /// the matrix is already final, this operation will have no effect. May
+  /// return any of the following canonical error codes: - PERMISSION_DENIED -
+  /// if the user is not authorized to read project - INVALID_ARGUMENT - if the
+  /// request is malformed - NOT_FOUND - if the Test Matrix does not exist
   ///
   /// Request parameters:
   ///
@@ -134,50 +153,36 @@ class ProjectsTestMatricesResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<CancelTestMatrixResponse> cancel(
-      core.String projectId, core.String testMatrixId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String projectId,
+    core.String testMatrixId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (projectId == null) {
-      throw new core.ArgumentError("Parameter projectId is required.");
-    }
-    if (testMatrixId == null) {
-      throw new core.ArgumentError("Parameter testMatrixId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/projects/' +
-        commons.Escaper.ecapeVariable('$projectId') +
+    final url_ = 'v1/projects/' +
+        commons.escapeVariable('$projectId') +
         '/testMatrices/' +
-        commons.Escaper.ecapeVariable('$testMatrixId') +
+        commons.escapeVariable('$testMatrixId') +
         ':cancel';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new CancelTestMatrixResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      queryParams: queryParams_,
+    );
+    return CancelTestMatrixResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Request to run a matrix of tests according to the given specifications.
-  /// Unsupported environments will be returned in the state UNSUPPORTED.
-  /// Matrices are limited to at most 200 supported executions.
+  /// Creates and runs a matrix of tests according to the given specifications.
   ///
-  /// May return any of the following canonical error codes:
-  ///
-  /// - PERMISSION_DENIED - if the user is not authorized to write to project
-  /// - INVALID_ARGUMENT - if the request is malformed or if the matrix expands
-  ///                      to more than 200 supported executions
+  /// Unsupported environments will be returned in the state UNSUPPORTED. A test
+  /// matrix is limited to use at most 2000 devices in parallel. May return any
+  /// of the following canonical error codes: - PERMISSION_DENIED - if the user
+  /// is not authorized to write to project - INVALID_ARGUMENT - if the request
+  /// is malformed or if the matrix tries to use too many simultaneous devices.
   ///
   /// [request] - The metadata request object.
   ///
@@ -185,12 +190,9 @@ class ProjectsTestMatricesResourceApi {
   ///
   /// [projectId] - The GCE project under which this job will run.
   ///
-  /// [requestId] - A string id used to detect duplicated requests.
-  /// Ids are automatically scoped to a project, so
-  /// users should ensure the ID is unique per-project.
-  /// A UUID is recommended.
-  ///
-  /// Optional, but strongly recommended.
+  /// [requestId] - A string id used to detect duplicated requests. Ids are
+  /// automatically scoped to a project, so users should ensure the ID is unique
+  /// per-project. A UUID is recommended. Optional, but strongly recommended.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -202,48 +204,36 @@ class ProjectsTestMatricesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<TestMatrix> create(TestMatrix request, core.String projectId,
-      {core.String requestId, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<TestMatrix> create(
+    TestMatrix request,
+    core.String projectId, {
+    core.String? requestId,
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (requestId != null) 'requestId': [requestId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (projectId == null) {
-      throw new core.ArgumentError("Parameter projectId is required.");
-    }
-    if (requestId != null) {
-      _queryParams["requestId"] = [requestId];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v1/projects/' + commons.escapeVariable('$projectId') + '/testMatrices';
 
-    _url = 'v1/projects/' +
-        commons.Escaper.ecapeVariable('$projectId') +
-        '/testMatrices';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new TestMatrix.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return TestMatrix.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Check the status of a test matrix.
+  /// Checks the status of a test matrix.
   ///
-  /// May return any of the following canonical error codes:
-  ///
-  /// - PERMISSION_DENIED - if the user is not authorized to read project
-  /// - INVALID_ARGUMENT - if the request is malformed
-  /// - NOT_FOUND - if the Test Matrix does not exist
+  /// May return any of the following canonical error codes: - PERMISSION_DENIED
+  /// - if the user is not authorized to read project - INVALID_ARGUMENT - if
+  /// the request is malformed - NOT_FOUND - if the Test Matrix does not exist
   ///
   /// Request parameters:
   ///
@@ -261,67 +251,59 @@ class ProjectsTestMatricesResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<TestMatrix> get(core.String projectId, core.String testMatrixId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<TestMatrix> get(
+    core.String projectId,
+    core.String testMatrixId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (projectId == null) {
-      throw new core.ArgumentError("Parameter projectId is required.");
-    }
-    if (testMatrixId == null) {
-      throw new core.ArgumentError("Parameter testMatrixId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/projects/' +
-        commons.Escaper.ecapeVariable('$projectId') +
+    final url_ = 'v1/projects/' +
+        commons.escapeVariable('$projectId') +
         '/testMatrices/' +
-        commons.Escaper.ecapeVariable('$testMatrixId');
+        commons.escapeVariable('$testMatrixId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new TestMatrix.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return TestMatrix.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class TestEnvironmentCatalogResourceApi {
+class TestEnvironmentCatalogResource {
   final commons.ApiRequester _requester;
 
-  TestEnvironmentCatalogResourceApi(commons.ApiRequester client)
+  TestEnvironmentCatalogResource(commons.ApiRequester client)
       : _requester = client;
 
-  /// Get the catalog of supported test environments.
+  /// Gets the catalog of supported test environments.
   ///
-  /// May return any of the following canonical error codes:
-  ///
-  /// - INVALID_ARGUMENT - if the request is malformed
-  /// - NOT_FOUND - if the environment type does not exist
-  /// - INTERNAL - if an internal error occurred
+  /// May return any of the following canonical error codes: - INVALID_ARGUMENT
+  /// - if the request is malformed - NOT_FOUND - if the environment type does
+  /// not exist - INTERNAL - if an internal error occurred
   ///
   /// Request parameters:
   ///
-  /// [environmentType] - The type of environment that should be listed.
-  /// Required
+  /// [environmentType] - Required. The type of environment that should be
+  /// listed.
   /// Possible string values are:
-  /// - "ENVIRONMENT_TYPE_UNSPECIFIED" : A ENVIRONMENT_TYPE_UNSPECIFIED.
-  /// - "ANDROID" : A ANDROID.
-  /// - "NETWORK_CONFIGURATION" : A NETWORK_CONFIGURATION.
-  /// - "PROVIDED_SOFTWARE" : A PROVIDED_SOFTWARE.
+  /// - "ENVIRONMENT_TYPE_UNSPECIFIED" : Do not use. For proto versioning only.
+  /// - "ANDROID" : A device running a version of the Android OS.
+  /// - "IOS" : A device running a version of iOS.
+  /// - "NETWORK_CONFIGURATION" : A network configuration to use when running a
+  /// test.
+  /// - "PROVIDED_SOFTWARE" : The software environment provided by
+  /// TestExecutionService.
+  /// - "DEVICE_IP_BLOCKS" : The IP blocks used by devices in the test
+  /// environment.
   ///
   /// [projectId] - For authorization, the cloud project requesting the
   /// TestEnvironmentCatalog.
-  /// Optional
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -333,2202 +315,2991 @@ class TestEnvironmentCatalogResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<TestEnvironmentCatalog> get(core.String environmentType,
-      {core.String projectId, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<TestEnvironmentCatalog> get(
+    core.String environmentType, {
+    core.String? projectId,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (projectId != null) 'projectId': [projectId],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (environmentType == null) {
-      throw new core.ArgumentError("Parameter environmentType is required.");
-    }
-    if (projectId != null) {
-      _queryParams["projectId"] = [projectId];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/testEnvironmentCatalog/' +
+        commons.escapeVariable('$environmentType');
 
-    _url = 'v1/testEnvironmentCatalog/' +
-        commons.Escaper.ecapeVariable('$environmentType');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new TestEnvironmentCatalog.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return TestEnvironmentCatalog.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-/// Identifies an account and how to log into it
+/// Identifies an account and how to log into it.
 class Account {
-  /// An automatic google login account
-  GoogleAuto googleAuto;
+  /// An automatic google login account.
+  GoogleAuto? googleAuto;
 
-  Account();
+  Account({
+    this.googleAuto,
+  });
 
-  Account.fromJson(core.Map _json) {
-    if (_json.containsKey("googleAuto")) {
-      googleAuto = new GoogleAuto.fromJson(_json["googleAuto"]);
-    }
-  }
+  Account.fromJson(core.Map json_)
+      : this(
+          googleAuto: json_.containsKey('googleAuto')
+              ? GoogleAuto.fromJson(
+                  json_['googleAuto'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (googleAuto != null) {
-      _json["googleAuto"] = (googleAuto).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (googleAuto != null) 'googleAuto': googleAuto!,
+      };
 }
 
 /// A single Android device.
 class AndroidDevice {
   /// The id of the Android device to be used.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.String androidModelId;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? androidModelId;
 
   /// The id of the Android OS version to be used.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.String androidVersionId;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? androidVersionId;
 
   /// The locale the test device used for testing.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.String locale;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? locale;
 
   /// How the device is oriented during the test.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.String orientation;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? orientation;
 
-  AndroidDevice();
+  AndroidDevice({
+    this.androidModelId,
+    this.androidVersionId,
+    this.locale,
+    this.orientation,
+  });
 
-  AndroidDevice.fromJson(core.Map _json) {
-    if (_json.containsKey("androidModelId")) {
-      androidModelId = _json["androidModelId"];
-    }
-    if (_json.containsKey("androidVersionId")) {
-      androidVersionId = _json["androidVersionId"];
-    }
-    if (_json.containsKey("locale")) {
-      locale = _json["locale"];
-    }
-    if (_json.containsKey("orientation")) {
-      orientation = _json["orientation"];
-    }
-  }
+  AndroidDevice.fromJson(core.Map json_)
+      : this(
+          androidModelId: json_.containsKey('androidModelId')
+              ? json_['androidModelId'] as core.String
+              : null,
+          androidVersionId: json_.containsKey('androidVersionId')
+              ? json_['androidVersionId'] as core.String
+              : null,
+          locale: json_.containsKey('locale')
+              ? json_['locale'] as core.String
+              : null,
+          orientation: json_.containsKey('orientation')
+              ? json_['orientation'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidModelId != null) {
-      _json["androidModelId"] = androidModelId;
-    }
-    if (androidVersionId != null) {
-      _json["androidVersionId"] = androidVersionId;
-    }
-    if (locale != null) {
-      _json["locale"] = locale;
-    }
-    if (orientation != null) {
-      _json["orientation"] = orientation;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidModelId != null) 'androidModelId': androidModelId!,
+        if (androidVersionId != null) 'androidVersionId': androidVersionId!,
+        if (locale != null) 'locale': locale!,
+        if (orientation != null) 'orientation': orientation!,
+      };
 }
 
 /// The currently supported Android devices.
 class AndroidDeviceCatalog {
   /// The set of supported Android device models.
-  /// @OutputOnly
-  core.List<AndroidModel> models;
+  core.List<AndroidModel>? models;
 
   /// The set of supported runtime configurations.
-  /// @OutputOnly
-  AndroidRuntimeConfiguration runtimeConfiguration;
+  AndroidRuntimeConfiguration? runtimeConfiguration;
 
   /// The set of supported Android OS versions.
-  /// @OutputOnly
-  core.List<AndroidVersion> versions;
+  core.List<AndroidVersion>? versions;
 
-  AndroidDeviceCatalog();
+  AndroidDeviceCatalog({
+    this.models,
+    this.runtimeConfiguration,
+    this.versions,
+  });
 
-  AndroidDeviceCatalog.fromJson(core.Map _json) {
-    if (_json.containsKey("models")) {
-      models = (_json["models"] as core.List)
-          .map<AndroidModel>((value) => new AndroidModel.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("runtimeConfiguration")) {
-      runtimeConfiguration = new AndroidRuntimeConfiguration.fromJson(
-          _json["runtimeConfiguration"]);
-    }
-    if (_json.containsKey("versions")) {
-      versions = (_json["versions"] as core.List)
-          .map<AndroidVersion>((value) => new AndroidVersion.fromJson(value))
-          .toList();
-    }
-  }
+  AndroidDeviceCatalog.fromJson(core.Map json_)
+      : this(
+          models: json_.containsKey('models')
+              ? (json_['models'] as core.List)
+                  .map((value) => AndroidModel.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          runtimeConfiguration: json_.containsKey('runtimeConfiguration')
+              ? AndroidRuntimeConfiguration.fromJson(
+                  json_['runtimeConfiguration']
+                      as core.Map<core.String, core.dynamic>)
+              : null,
+          versions: json_.containsKey('versions')
+              ? (json_['versions'] as core.List)
+                  .map((value) => AndroidVersion.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (models != null) {
-      _json["models"] = models.map((value) => (value).toJson()).toList();
-    }
-    if (runtimeConfiguration != null) {
-      _json["runtimeConfiguration"] = (runtimeConfiguration).toJson();
-    }
-    if (versions != null) {
-      _json["versions"] = versions.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (models != null) 'models': models!,
+        if (runtimeConfiguration != null)
+          'runtimeConfiguration': runtimeConfiguration!,
+        if (versions != null) 'versions': versions!,
+      };
 }
 
 /// A list of Android device configurations in which the test is to be executed.
 class AndroidDeviceList {
-  /// A list of Android devices
-  /// Required
-  core.List<AndroidDevice> androidDevices;
+  /// A list of Android devices.
+  ///
+  /// Required.
+  core.List<AndroidDevice>? androidDevices;
 
-  AndroidDeviceList();
+  AndroidDeviceList({
+    this.androidDevices,
+  });
 
-  AndroidDeviceList.fromJson(core.Map _json) {
-    if (_json.containsKey("androidDevices")) {
-      androidDevices = (_json["androidDevices"] as core.List)
-          .map<AndroidDevice>((value) => new AndroidDevice.fromJson(value))
-          .toList();
-    }
-  }
+  AndroidDeviceList.fromJson(core.Map json_)
+      : this(
+          androidDevices: json_.containsKey('androidDevices')
+              ? (json_['androidDevices'] as core.List)
+                  .map((value) => AndroidDevice.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidDevices != null) {
-      _json["androidDevices"] =
-          androidDevices.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidDevices != null) 'androidDevices': androidDevices!,
+      };
 }
 
 /// A test of an Android application that can control an Android component
 /// independently of its normal lifecycle.
-/// Android instrumentation tests run an application APK and test APK inside the
-/// same process on a virtual or physical AndroidDevice.  They also specify
-/// a test runner class, such as com.google.GoogleTestRunner, which can vary
-/// on the specific instrumentation framework chosen.
 ///
-/// See <http://developer.android.com/tools/testing/testing_android.html> for
-/// more information on types of Android tests.
+/// Android instrumentation tests run an application APK and test APK inside the
+/// same process on a virtual or physical AndroidDevice. They also specify a
+/// test runner class, such as com.google.GoogleTestRunner, which can vary on
+/// the specific instrumentation framework chosen. See for more information on
+/// types of Android tests.
 class AndroidInstrumentationTest {
   /// The APK for the application under test.
-  FileReference appApk;
+  FileReference? appApk;
+
+  /// A multi-apk app bundle for the application under test.
+  AppBundle? appBundle;
 
   /// The java package for the application under test.
-  /// Optional, default is determined by examining the application's manifest.
-  core.String appPackageId;
+  ///
+  /// The default value is determined by examining the application's manifest.
+  core.String? appPackageId;
 
   /// The option of whether running each test within its own invocation of
   /// instrumentation with Android Test Orchestrator or not.
-  /// ** Orchestrator is only compatible with AndroidJUnitRunner version 1.0 or
-  /// higher! **
-  /// Orchestrator offers the following benefits:
-  ///  - No shared state
-  ///  - Crashes are isolated
-  ///  - Logs are scoped per test
   ///
-  /// See
-  /// <https://developer.android.com/training/testing/junit-runner.html#using-android-test-orchestrator>
-  /// for more information about Android Test Orchestrator.
-  ///
-  /// Optional. If not set, the test will be run without the orchestrator.
+  /// ** Orchestrator is only compatible with AndroidJUnitRunner version 1.1 or
+  /// higher! ** Orchestrator offers the following benefits: - No shared state -
+  /// Crashes are isolated - Logs are scoped per test See for more information
+  /// about Android Test Orchestrator. If not set, the test will be run without
+  /// the orchestrator.
   /// Possible string values are:
   /// - "ORCHESTRATOR_OPTION_UNSPECIFIED" : Default value: the server will
-  /// choose the mode. Currently implies that
-  /// the test will run without the orchestrator. In the future,
-  /// all instrumentation tests will be run with the orchestrator.
-  /// Using the orchestrator is highly encouraged because of all the benefits it
-  /// offers.
-  /// - "USE_ORCHESTRATOR" : Run test using orchestrator.
-  /// ** Only compatible with AndroidJUnitRunner version 1.0 or higher! **
-  /// Recommended.
+  /// choose the mode. Currently implies that the test will run without the
+  /// orchestrator. In the future, all instrumentation tests will be run with
+  /// the orchestrator. Using the orchestrator is highly encouraged because of
+  /// all the benefits it offers.
+  /// - "USE_ORCHESTRATOR" : Run test using orchestrator. ** Only compatible
+  /// with AndroidJUnitRunner version 1.1 or higher! ** Recommended.
   /// - "DO_NOT_USE_ORCHESTRATOR" : Run test without using orchestrator.
-  core.String orchestratorOption;
+  core.String? orchestratorOption;
+
+  /// The option to run tests in multiple shards in parallel.
+  ShardingOption? shardingOption;
 
   /// The APK containing the test code to be executed.
-  /// Required
-  FileReference testApk;
+  ///
+  /// Required.
+  FileReference? testApk;
 
   /// The java package for the test to be executed.
-  /// Optional, default is determined by examining the application's manifest.
-  core.String testPackageId;
+  ///
+  /// The default value is determined by examining the application's manifest.
+  core.String? testPackageId;
 
   /// The InstrumentationTestRunner class.
-  /// Optional, default is determined by examining the application's manifest.
-  core.String testRunnerClass;
+  ///
+  /// The default value is determined by examining the application's manifest.
+  core.String? testRunnerClass;
 
   /// Each target must be fully qualified with the package name or class name,
-  /// in one of these formats:
-  ///  - "package package_name"
-  ///  - "class package_name.class_name"
-  ///  - "class package_name.class_name#method_name"
-  ///
-  /// Optional, if empty, all targets in the module will be run.
-  core.List<core.String> testTargets;
+  /// in one of these formats: - "package package_name" - "class
+  /// package_name.class_name" - "class package_name.class_name#method_name" If
+  /// empty, all targets in the module will be run.
+  core.List<core.String>? testTargets;
 
-  AndroidInstrumentationTest();
+  AndroidInstrumentationTest({
+    this.appApk,
+    this.appBundle,
+    this.appPackageId,
+    this.orchestratorOption,
+    this.shardingOption,
+    this.testApk,
+    this.testPackageId,
+    this.testRunnerClass,
+    this.testTargets,
+  });
 
-  AndroidInstrumentationTest.fromJson(core.Map _json) {
-    if (_json.containsKey("appApk")) {
-      appApk = new FileReference.fromJson(_json["appApk"]);
-    }
-    if (_json.containsKey("appPackageId")) {
-      appPackageId = _json["appPackageId"];
-    }
-    if (_json.containsKey("orchestratorOption")) {
-      orchestratorOption = _json["orchestratorOption"];
-    }
-    if (_json.containsKey("testApk")) {
-      testApk = new FileReference.fromJson(_json["testApk"]);
-    }
-    if (_json.containsKey("testPackageId")) {
-      testPackageId = _json["testPackageId"];
-    }
-    if (_json.containsKey("testRunnerClass")) {
-      testRunnerClass = _json["testRunnerClass"];
-    }
-    if (_json.containsKey("testTargets")) {
-      testTargets = (_json["testTargets"] as core.List).cast<core.String>();
-    }
-  }
+  AndroidInstrumentationTest.fromJson(core.Map json_)
+      : this(
+          appApk: json_.containsKey('appApk')
+              ? FileReference.fromJson(
+                  json_['appApk'] as core.Map<core.String, core.dynamic>)
+              : null,
+          appBundle: json_.containsKey('appBundle')
+              ? AppBundle.fromJson(
+                  json_['appBundle'] as core.Map<core.String, core.dynamic>)
+              : null,
+          appPackageId: json_.containsKey('appPackageId')
+              ? json_['appPackageId'] as core.String
+              : null,
+          orchestratorOption: json_.containsKey('orchestratorOption')
+              ? json_['orchestratorOption'] as core.String
+              : null,
+          shardingOption: json_.containsKey('shardingOption')
+              ? ShardingOption.fromJson(json_['shardingOption']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          testApk: json_.containsKey('testApk')
+              ? FileReference.fromJson(
+                  json_['testApk'] as core.Map<core.String, core.dynamic>)
+              : null,
+          testPackageId: json_.containsKey('testPackageId')
+              ? json_['testPackageId'] as core.String
+              : null,
+          testRunnerClass: json_.containsKey('testRunnerClass')
+              ? json_['testRunnerClass'] as core.String
+              : null,
+          testTargets: json_.containsKey('testTargets')
+              ? (json_['testTargets'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (appApk != null) {
-      _json["appApk"] = (appApk).toJson();
-    }
-    if (appPackageId != null) {
-      _json["appPackageId"] = appPackageId;
-    }
-    if (orchestratorOption != null) {
-      _json["orchestratorOption"] = orchestratorOption;
-    }
-    if (testApk != null) {
-      _json["testApk"] = (testApk).toJson();
-    }
-    if (testPackageId != null) {
-      _json["testPackageId"] = testPackageId;
-    }
-    if (testRunnerClass != null) {
-      _json["testRunnerClass"] = testRunnerClass;
-    }
-    if (testTargets != null) {
-      _json["testTargets"] = testTargets;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (appApk != null) 'appApk': appApk!,
+        if (appBundle != null) 'appBundle': appBundle!,
+        if (appPackageId != null) 'appPackageId': appPackageId!,
+        if (orchestratorOption != null)
+          'orchestratorOption': orchestratorOption!,
+        if (shardingOption != null) 'shardingOption': shardingOption!,
+        if (testApk != null) 'testApk': testApk!,
+        if (testPackageId != null) 'testPackageId': testPackageId!,
+        if (testRunnerClass != null) 'testRunnerClass': testRunnerClass!,
+        if (testTargets != null) 'testTargets': testTargets!,
+      };
 }
 
-/// A set of Android device configuration permutations is defined by the
-/// the cross-product of the given axes.  Internally, the given AndroidMatrix
-/// will be expanded into a set of AndroidDevices.
+/// A set of Android device configuration permutations is defined by the the
+/// cross-product of the given axes.
 ///
-/// Only supported permutations will be instantiated.  Invalid permutations
-/// (e.g., incompatible models/versions) are ignored.
+/// Internally, the given AndroidMatrix will be expanded into a set of
+/// AndroidDevices. Only supported permutations will be instantiated. Invalid
+/// permutations (e.g., incompatible models/versions) are ignored.
 class AndroidMatrix {
   /// The ids of the set of Android device to be used.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.List<core.String> androidModelIds;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.List<core.String>? androidModelIds;
 
   /// The ids of the set of Android OS version to be used.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.List<core.String> androidVersionIds;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.List<core.String>? androidVersionIds;
 
   /// The set of locales the test device will enable for testing.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.List<core.String> locales;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.List<core.String>? locales;
 
   /// The set of orientations to test with.
-  /// Use the EnvironmentDiscoveryService to get supported options.
-  /// Required
-  core.List<core.String> orientations;
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.List<core.String>? orientations;
 
-  AndroidMatrix();
+  AndroidMatrix({
+    this.androidModelIds,
+    this.androidVersionIds,
+    this.locales,
+    this.orientations,
+  });
 
-  AndroidMatrix.fromJson(core.Map _json) {
-    if (_json.containsKey("androidModelIds")) {
-      androidModelIds =
-          (_json["androidModelIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("androidVersionIds")) {
-      androidVersionIds =
-          (_json["androidVersionIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("locales")) {
-      locales = (_json["locales"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("orientations")) {
-      orientations = (_json["orientations"] as core.List).cast<core.String>();
-    }
-  }
+  AndroidMatrix.fromJson(core.Map json_)
+      : this(
+          androidModelIds: json_.containsKey('androidModelIds')
+              ? (json_['androidModelIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          androidVersionIds: json_.containsKey('androidVersionIds')
+              ? (json_['androidVersionIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          locales: json_.containsKey('locales')
+              ? (json_['locales'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          orientations: json_.containsKey('orientations')
+              ? (json_['orientations'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidModelIds != null) {
-      _json["androidModelIds"] = androidModelIds;
-    }
-    if (androidVersionIds != null) {
-      _json["androidVersionIds"] = androidVersionIds;
-    }
-    if (locales != null) {
-      _json["locales"] = locales;
-    }
-    if (orientations != null) {
-      _json["orientations"] = orientations;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidModelIds != null) 'androidModelIds': androidModelIds!,
+        if (androidVersionIds != null) 'androidVersionIds': androidVersionIds!,
+        if (locales != null) 'locales': locales!,
+        if (orientations != null) 'orientations': orientations!,
+      };
 }
 
 /// A description of an Android device tests may be run on.
 class AndroidModel {
   /// The company that this device is branded with.
-  /// Example: "Google", "Samsung"
-  /// @OutputOnly
-  core.String brand;
+  ///
+  /// Example: "Google", "Samsung".
+  core.String? brand;
 
   /// The name of the industrial design.
-  /// This corresponds to android.os.Build.DEVICE
-  /// @OutputOnly
-  core.String codename;
+  ///
+  /// This corresponds to android.os.Build.DEVICE.
+  core.String? codename;
 
   /// Whether this device is virtual or physical.
-  /// @OutputOnly
   /// Possible string values are:
-  /// - "DEVICE_FORM_UNSPECIFIED" : Do not use.  For proto versioning only.
-  /// - "VIRTUAL" : A software stack that simulates the device
-  /// - "PHYSICAL" : Actual hardware
-  core.String form;
+  /// - "DEVICE_FORM_UNSPECIFIED" : Do not use. For proto versioning only.
+  /// - "VIRTUAL" : Android virtual device using Compute Engine native
+  /// virtualization. Firebase Test Lab only.
+  /// - "PHYSICAL" : Actual hardware.
+  /// - "EMULATOR" : Android virtual device using emulator in nested
+  /// virtualization. Equivalent to Android Studio.
+  core.String? form;
 
-  /// Whther this device is a phone, tablet, wearable, etc.
-  /// @OutputOnly
+  /// Whether this device is a phone, tablet, wearable, etc.
   /// Possible string values are:
   /// - "DEVICE_FORM_FACTOR_UNSPECIFIED" : Do not use. For proto versioning
   /// only.
-  /// - "PHONE" : This device has the shape of a phone
-  /// - "TABLET" : This device has the shape of a tablet
-  /// - "WEARABLE" : This device has the shape of a watch or other wearable
-  core.String formFactor;
+  /// - "PHONE" : This device has the shape of a phone.
+  /// - "TABLET" : This device has the shape of a tablet.
+  /// - "WEARABLE" : This device has the shape of a watch or other wearable.
+  core.String? formFactor;
 
   /// The unique opaque id for this model.
+  ///
   /// Use this for invoking the TestExecutionService.
-  /// @OutputOnly
-  core.String id;
+  core.String? id;
+
+  /// True if and only if tests with this model are recorded by stitching
+  /// together screenshots.
+  ///
+  /// See use_low_spec_video_recording in device config.
+  core.bool? lowFpsVideoRecording;
 
   /// The manufacturer of this device.
-  /// @OutputOnly
-  core.String manufacturer;
+  core.String? manufacturer;
 
   /// The human-readable marketing name for this device model.
-  /// Examples: "Nexus 5", "Galaxy S5"
-  /// @OutputOnly
-  core.String name;
+  ///
+  /// Examples: "Nexus 5", "Galaxy S5".
+  core.String? name;
 
   /// Screen density in DPI.
+  ///
   /// This corresponds to ro.sf.lcd_density
-  /// @OutputOnly
-  core.int screenDensity;
+  core.int? screenDensity;
 
   /// Screen size in the horizontal (X) dimension measured in pixels.
-  /// @OutputOnly
-  core.int screenX;
+  core.int? screenX;
 
   /// Screen size in the vertical (Y) dimension measured in pixels.
-  /// @OutputOnly
-  core.int screenY;
+  core.int? screenY;
 
   /// The list of supported ABIs for this device.
-  /// This corresponds to either android.os.Build.SUPPORTED_ABIS (for API level
-  /// 21 and above) or android.os.Build.CPU_ABI/CPU_ABI2.
-  /// The most preferred ABI is the first element in the list.
   ///
-  /// Elements are optionally prefixed by "version_id:" (where version_id is
-  /// the id of an AndroidVersion), denoting an ABI that is supported only on
-  /// a particular version.
-  /// @OutputOnly
-  core.List<core.String> supportedAbis;
+  /// This corresponds to either android.os.Build.SUPPORTED_ABIS (for API level
+  /// 21 and above) or android.os.Build.CPU_ABI/CPU_ABI2. The most preferred ABI
+  /// is the first element in the list. Elements are optionally prefixed by
+  /// "version_id:" (where version_id is the id of an AndroidVersion), denoting
+  /// an ABI that is supported only on a particular version.
+  core.List<core.String>? supportedAbis;
 
   /// The set of Android versions this device supports.
-  /// @OutputOnly
-  core.List<core.String> supportedVersionIds;
+  core.List<core.String>? supportedVersionIds;
 
   /// Tags for this dimension.
-  /// Examples: "default", "preview", "deprecated"
-  core.List<core.String> tags;
+  ///
+  /// Examples: "default", "preview", "deprecated".
+  core.List<core.String>? tags;
 
-  /// True if and only if tests with this model DO NOT have video output.
-  /// See also TestSpecification.disable_video_recording
-  /// @OutputOnly
-  core.bool videoRecordingNotSupported;
+  /// URL of a thumbnail image (photo) of the device.
+  core.String? thumbnailUrl;
 
-  AndroidModel();
+  AndroidModel({
+    this.brand,
+    this.codename,
+    this.form,
+    this.formFactor,
+    this.id,
+    this.lowFpsVideoRecording,
+    this.manufacturer,
+    this.name,
+    this.screenDensity,
+    this.screenX,
+    this.screenY,
+    this.supportedAbis,
+    this.supportedVersionIds,
+    this.tags,
+    this.thumbnailUrl,
+  });
 
-  AndroidModel.fromJson(core.Map _json) {
-    if (_json.containsKey("brand")) {
-      brand = _json["brand"];
-    }
-    if (_json.containsKey("codename")) {
-      codename = _json["codename"];
-    }
-    if (_json.containsKey("form")) {
-      form = _json["form"];
-    }
-    if (_json.containsKey("formFactor")) {
-      formFactor = _json["formFactor"];
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("manufacturer")) {
-      manufacturer = _json["manufacturer"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("screenDensity")) {
-      screenDensity = _json["screenDensity"];
-    }
-    if (_json.containsKey("screenX")) {
-      screenX = _json["screenX"];
-    }
-    if (_json.containsKey("screenY")) {
-      screenY = _json["screenY"];
-    }
-    if (_json.containsKey("supportedAbis")) {
-      supportedAbis = (_json["supportedAbis"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("supportedVersionIds")) {
-      supportedVersionIds =
-          (_json["supportedVersionIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("tags")) {
-      tags = (_json["tags"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("videoRecordingNotSupported")) {
-      videoRecordingNotSupported = _json["videoRecordingNotSupported"];
-    }
-  }
+  AndroidModel.fromJson(core.Map json_)
+      : this(
+          brand:
+              json_.containsKey('brand') ? json_['brand'] as core.String : null,
+          codename: json_.containsKey('codename')
+              ? json_['codename'] as core.String
+              : null,
+          form: json_.containsKey('form') ? json_['form'] as core.String : null,
+          formFactor: json_.containsKey('formFactor')
+              ? json_['formFactor'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          lowFpsVideoRecording: json_.containsKey('lowFpsVideoRecording')
+              ? json_['lowFpsVideoRecording'] as core.bool
+              : null,
+          manufacturer: json_.containsKey('manufacturer')
+              ? json_['manufacturer'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          screenDensity: json_.containsKey('screenDensity')
+              ? json_['screenDensity'] as core.int
+              : null,
+          screenX: json_.containsKey('screenX')
+              ? json_['screenX'] as core.int
+              : null,
+          screenY: json_.containsKey('screenY')
+              ? json_['screenY'] as core.int
+              : null,
+          supportedAbis: json_.containsKey('supportedAbis')
+              ? (json_['supportedAbis'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          supportedVersionIds: json_.containsKey('supportedVersionIds')
+              ? (json_['supportedVersionIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          thumbnailUrl: json_.containsKey('thumbnailUrl')
+              ? json_['thumbnailUrl'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (brand != null) {
-      _json["brand"] = brand;
-    }
-    if (codename != null) {
-      _json["codename"] = codename;
-    }
-    if (form != null) {
-      _json["form"] = form;
-    }
-    if (formFactor != null) {
-      _json["formFactor"] = formFactor;
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (manufacturer != null) {
-      _json["manufacturer"] = manufacturer;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (screenDensity != null) {
-      _json["screenDensity"] = screenDensity;
-    }
-    if (screenX != null) {
-      _json["screenX"] = screenX;
-    }
-    if (screenY != null) {
-      _json["screenY"] = screenY;
-    }
-    if (supportedAbis != null) {
-      _json["supportedAbis"] = supportedAbis;
-    }
-    if (supportedVersionIds != null) {
-      _json["supportedVersionIds"] = supportedVersionIds;
-    }
-    if (tags != null) {
-      _json["tags"] = tags;
-    }
-    if (videoRecordingNotSupported != null) {
-      _json["videoRecordingNotSupported"] = videoRecordingNotSupported;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (brand != null) 'brand': brand!,
+        if (codename != null) 'codename': codename!,
+        if (form != null) 'form': form!,
+        if (formFactor != null) 'formFactor': formFactor!,
+        if (id != null) 'id': id!,
+        if (lowFpsVideoRecording != null)
+          'lowFpsVideoRecording': lowFpsVideoRecording!,
+        if (manufacturer != null) 'manufacturer': manufacturer!,
+        if (name != null) 'name': name!,
+        if (screenDensity != null) 'screenDensity': screenDensity!,
+        if (screenX != null) 'screenX': screenX!,
+        if (screenY != null) 'screenY': screenY!,
+        if (supportedAbis != null) 'supportedAbis': supportedAbis!,
+        if (supportedVersionIds != null)
+          'supportedVersionIds': supportedVersionIds!,
+        if (tags != null) 'tags': tags!,
+        if (thumbnailUrl != null) 'thumbnailUrl': thumbnailUrl!,
+      };
 }
 
 /// A test of an android application that explores the application on a virtual
 /// or physical Android Device, finding culprits and crashes as it goes.
 class AndroidRoboTest {
   /// The APK for the application under test.
-  FileReference appApk;
+  FileReference? appApk;
+
+  /// A multi-apk app bundle for the application under test.
+  AppBundle? appBundle;
 
   /// The initial activity that should be used to start the app.
-  /// Optional
-  core.String appInitialActivity;
+  core.String? appInitialActivity;
 
   /// The java package for the application under test.
-  /// Optional, default is determined by examining the application's manifest.
-  core.String appPackageId;
+  ///
+  /// The default value is determined by examining the application's manifest.
+  core.String? appPackageId;
 
-  /// The max depth of the traversal stack Robo can explore. Needs to be at
-  /// least
-  /// 2 to make Robo explore the app beyond the first activity.
-  /// Default is 50.
-  /// Optional
-  core.int maxDepth;
+  /// The max depth of the traversal stack Robo can explore.
+  ///
+  /// Needs to be at least 2 to make Robo explore the app beyond the first
+  /// activity. Default is 50.
+  core.int? maxDepth;
 
   /// The max number of steps Robo can execute.
+  ///
   /// Default is no limit.
-  /// Optional
-  core.int maxSteps;
+  core.int? maxSteps;
 
   /// A set of directives Robo should apply during the crawl.
+  ///
   /// This allows users to customize the crawl. For example, the username and
   /// password for a test account can be provided.
-  /// Optional
-  core.List<RoboDirective> roboDirectives;
+  core.List<RoboDirective>? roboDirectives;
+
+  /// The mode in which Robo should run.
+  ///
+  /// Most clients should allow the server to populate this field automatically.
+  /// Possible string values are:
+  /// - "ROBO_MODE_UNSPECIFIED" : This means that the server should choose the
+  /// mode. Recommended.
+  /// - "ROBO_VERSION_1" : Runs Robo in UIAutomator-only mode without app
+  /// resigning
+  /// - "ROBO_VERSION_2" : Runs Robo in standard Espresso with UIAutomator
+  /// fallback
+  core.String? roboMode;
 
   /// A JSON file with a sequence of actions Robo should perform as a prologue
   /// for the crawl.
-  /// Optional
-  FileReference roboScript;
+  FileReference? roboScript;
 
   /// The intents used to launch the app for the crawl.
-  /// If none are provided, then the main launcher activity is launched.
-  /// If some are provided, then only those provided are launched (the main
-  /// launcher activity must be provided explicitly).
-  core.List<RoboStartingIntent> startingIntents;
+  ///
+  /// If none are provided, then the main launcher activity is launched. If some
+  /// are provided, then only those provided are launched (the main launcher
+  /// activity must be provided explicitly).
+  core.List<RoboStartingIntent>? startingIntents;
 
-  AndroidRoboTest();
+  AndroidRoboTest({
+    this.appApk,
+    this.appBundle,
+    this.appInitialActivity,
+    this.appPackageId,
+    this.maxDepth,
+    this.maxSteps,
+    this.roboDirectives,
+    this.roboMode,
+    this.roboScript,
+    this.startingIntents,
+  });
 
-  AndroidRoboTest.fromJson(core.Map _json) {
-    if (_json.containsKey("appApk")) {
-      appApk = new FileReference.fromJson(_json["appApk"]);
-    }
-    if (_json.containsKey("appInitialActivity")) {
-      appInitialActivity = _json["appInitialActivity"];
-    }
-    if (_json.containsKey("appPackageId")) {
-      appPackageId = _json["appPackageId"];
-    }
-    if (_json.containsKey("maxDepth")) {
-      maxDepth = _json["maxDepth"];
-    }
-    if (_json.containsKey("maxSteps")) {
-      maxSteps = _json["maxSteps"];
-    }
-    if (_json.containsKey("roboDirectives")) {
-      roboDirectives = (_json["roboDirectives"] as core.List)
-          .map<RoboDirective>((value) => new RoboDirective.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("roboScript")) {
-      roboScript = new FileReference.fromJson(_json["roboScript"]);
-    }
-    if (_json.containsKey("startingIntents")) {
-      startingIntents = (_json["startingIntents"] as core.List)
-          .map<RoboStartingIntent>(
-              (value) => new RoboStartingIntent.fromJson(value))
-          .toList();
-    }
-  }
+  AndroidRoboTest.fromJson(core.Map json_)
+      : this(
+          appApk: json_.containsKey('appApk')
+              ? FileReference.fromJson(
+                  json_['appApk'] as core.Map<core.String, core.dynamic>)
+              : null,
+          appBundle: json_.containsKey('appBundle')
+              ? AppBundle.fromJson(
+                  json_['appBundle'] as core.Map<core.String, core.dynamic>)
+              : null,
+          appInitialActivity: json_.containsKey('appInitialActivity')
+              ? json_['appInitialActivity'] as core.String
+              : null,
+          appPackageId: json_.containsKey('appPackageId')
+              ? json_['appPackageId'] as core.String
+              : null,
+          maxDepth: json_.containsKey('maxDepth')
+              ? json_['maxDepth'] as core.int
+              : null,
+          maxSteps: json_.containsKey('maxSteps')
+              ? json_['maxSteps'] as core.int
+              : null,
+          roboDirectives: json_.containsKey('roboDirectives')
+              ? (json_['roboDirectives'] as core.List)
+                  .map((value) => RoboDirective.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          roboMode: json_.containsKey('roboMode')
+              ? json_['roboMode'] as core.String
+              : null,
+          roboScript: json_.containsKey('roboScript')
+              ? FileReference.fromJson(
+                  json_['roboScript'] as core.Map<core.String, core.dynamic>)
+              : null,
+          startingIntents: json_.containsKey('startingIntents')
+              ? (json_['startingIntents'] as core.List)
+                  .map((value) => RoboStartingIntent.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (appApk != null) {
-      _json["appApk"] = (appApk).toJson();
-    }
-    if (appInitialActivity != null) {
-      _json["appInitialActivity"] = appInitialActivity;
-    }
-    if (appPackageId != null) {
-      _json["appPackageId"] = appPackageId;
-    }
-    if (maxDepth != null) {
-      _json["maxDepth"] = maxDepth;
-    }
-    if (maxSteps != null) {
-      _json["maxSteps"] = maxSteps;
-    }
-    if (roboDirectives != null) {
-      _json["roboDirectives"] =
-          roboDirectives.map((value) => (value).toJson()).toList();
-    }
-    if (roboScript != null) {
-      _json["roboScript"] = (roboScript).toJson();
-    }
-    if (startingIntents != null) {
-      _json["startingIntents"] =
-          startingIntents.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (appApk != null) 'appApk': appApk!,
+        if (appBundle != null) 'appBundle': appBundle!,
+        if (appInitialActivity != null)
+          'appInitialActivity': appInitialActivity!,
+        if (appPackageId != null) 'appPackageId': appPackageId!,
+        if (maxDepth != null) 'maxDepth': maxDepth!,
+        if (maxSteps != null) 'maxSteps': maxSteps!,
+        if (roboDirectives != null) 'roboDirectives': roboDirectives!,
+        if (roboMode != null) 'roboMode': roboMode!,
+        if (roboScript != null) 'roboScript': roboScript!,
+        if (startingIntents != null) 'startingIntents': startingIntents!,
+      };
 }
 
 /// Android configuration that can be selected at the time a test is run.
 class AndroidRuntimeConfiguration {
   /// The set of available locales.
-  /// @OutputOnly
-  core.List<Locale> locales;
+  core.List<Locale>? locales;
 
   /// The set of available orientations.
-  /// @OutputOnly
-  core.List<Orientation> orientations;
+  core.List<Orientation>? orientations;
 
-  AndroidRuntimeConfiguration();
+  AndroidRuntimeConfiguration({
+    this.locales,
+    this.orientations,
+  });
 
-  AndroidRuntimeConfiguration.fromJson(core.Map _json) {
-    if (_json.containsKey("locales")) {
-      locales = (_json["locales"] as core.List)
-          .map<Locale>((value) => new Locale.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("orientations")) {
-      orientations = (_json["orientations"] as core.List)
-          .map<Orientation>((value) => new Orientation.fromJson(value))
-          .toList();
-    }
-  }
+  AndroidRuntimeConfiguration.fromJson(core.Map json_)
+      : this(
+          locales: json_.containsKey('locales')
+              ? (json_['locales'] as core.List)
+                  .map((value) => Locale.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          orientations: json_.containsKey('orientations')
+              ? (json_['orientations'] as core.List)
+                  .map((value) => Orientation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (locales != null) {
-      _json["locales"] = locales.map((value) => (value).toJson()).toList();
-    }
-    if (orientations != null) {
-      _json["orientations"] =
-          orientations.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (locales != null) 'locales': locales!,
+        if (orientations != null) 'orientations': orientations!,
+      };
 }
 
 /// A test of an Android Application with a Test Loop.
-/// The intent <intent-name> will be implicitly added, since Games is the only
-/// user of this api, for the time being.
+///
+/// The intent \ will be implicitly added, since Games is the only user of this
+/// api, for the time being.
 class AndroidTestLoop {
   /// The APK for the application under test.
-  FileReference appApk;
+  FileReference? appApk;
+
+  /// A multi-apk app bundle for the application under test.
+  AppBundle? appBundle;
 
   /// The java package for the application under test.
-  /// Optional, default is determined by examining the application's manifest.
-  core.String appPackageId;
+  ///
+  /// The default is determined by examining the application's manifest.
+  core.String? appPackageId;
 
   /// The list of scenario labels that should be run during the test.
+  ///
   /// The scenario labels should map to labels defined in the application's
   /// manifest. For example, player_experience and
   /// com.google.test.loops.player_experience add all of the loops labeled in
-  /// the
-  /// manifest with the com.google.test.loops.player_experience name to the
-  /// execution.
-  /// Optional. Scenarios can also be specified in the scenarios field.
-  core.List<core.String> scenarioLabels;
+  /// the manifest with the com.google.test.loops.player_experience name to the
+  /// execution. Scenarios can also be specified in the scenarios field.
+  core.List<core.String>? scenarioLabels;
 
   /// The list of scenarios that should be run during the test.
-  /// Optional, default is all test loops, derived from the application's
-  /// manifest.
-  core.List<core.int> scenarios;
+  ///
+  /// The default is all test loops, derived from the application's manifest.
+  core.List<core.int>? scenarios;
 
-  AndroidTestLoop();
+  AndroidTestLoop({
+    this.appApk,
+    this.appBundle,
+    this.appPackageId,
+    this.scenarioLabels,
+    this.scenarios,
+  });
 
-  AndroidTestLoop.fromJson(core.Map _json) {
-    if (_json.containsKey("appApk")) {
-      appApk = new FileReference.fromJson(_json["appApk"]);
-    }
-    if (_json.containsKey("appPackageId")) {
-      appPackageId = _json["appPackageId"];
-    }
-    if (_json.containsKey("scenarioLabels")) {
-      scenarioLabels =
-          (_json["scenarioLabels"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("scenarios")) {
-      scenarios = (_json["scenarios"] as core.List).cast<core.int>();
-    }
-  }
+  AndroidTestLoop.fromJson(core.Map json_)
+      : this(
+          appApk: json_.containsKey('appApk')
+              ? FileReference.fromJson(
+                  json_['appApk'] as core.Map<core.String, core.dynamic>)
+              : null,
+          appBundle: json_.containsKey('appBundle')
+              ? AppBundle.fromJson(
+                  json_['appBundle'] as core.Map<core.String, core.dynamic>)
+              : null,
+          appPackageId: json_.containsKey('appPackageId')
+              ? json_['appPackageId'] as core.String
+              : null,
+          scenarioLabels: json_.containsKey('scenarioLabels')
+              ? (json_['scenarioLabels'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          scenarios: json_.containsKey('scenarios')
+              ? (json_['scenarios'] as core.List)
+                  .map((value) => value as core.int)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (appApk != null) {
-      _json["appApk"] = (appApk).toJson();
-    }
-    if (appPackageId != null) {
-      _json["appPackageId"] = appPackageId;
-    }
-    if (scenarioLabels != null) {
-      _json["scenarioLabels"] = scenarioLabels;
-    }
-    if (scenarios != null) {
-      _json["scenarios"] = scenarios;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (appApk != null) 'appApk': appApk!,
+        if (appBundle != null) 'appBundle': appBundle!,
+        if (appPackageId != null) 'appPackageId': appPackageId!,
+        if (scenarioLabels != null) 'scenarioLabels': scenarioLabels!,
+        if (scenarios != null) 'scenarios': scenarios!,
+      };
 }
 
-/// A version of the Android OS
+/// A version of the Android OS.
 class AndroidVersion {
   /// The API level for this Android version.
-  /// Examples: 18, 19
-  /// @OutputOnly
-  core.int apiLevel;
+  ///
+  /// Examples: 18, 19.
+  core.int? apiLevel;
 
   /// The code name for this Android version.
-  /// Examples: "JellyBean", "KitKat"
-  /// @OutputOnly
-  core.String codeName;
+  ///
+  /// Examples: "JellyBean", "KitKat".
+  core.String? codeName;
 
   /// Market share for this version.
-  /// @OutputOnly
-  Distribution distribution;
+  Distribution? distribution;
 
   /// An opaque id for this Android version.
+  ///
   /// Use this id to invoke the TestExecutionService.
-  /// @OutputOnly
-  core.String id;
+  core.String? id;
 
   /// The date this Android version became available in the market.
-  /// @OutputOnly
-  Date releaseDate;
+  Date? releaseDate;
 
   /// Tags for this dimension.
-  /// Examples: "default", "preview", "deprecated"
-  core.List<core.String> tags;
+  ///
+  /// Examples: "default", "preview", "deprecated".
+  core.List<core.String>? tags;
 
   /// A string representing this version of the Android OS.
-  /// Examples: "4.3", "4.4"
-  /// @OutputOnly
-  core.String versionString;
+  ///
+  /// Examples: "4.3", "4.4".
+  core.String? versionString;
 
-  AndroidVersion();
+  AndroidVersion({
+    this.apiLevel,
+    this.codeName,
+    this.distribution,
+    this.id,
+    this.releaseDate,
+    this.tags,
+    this.versionString,
+  });
 
-  AndroidVersion.fromJson(core.Map _json) {
-    if (_json.containsKey("apiLevel")) {
-      apiLevel = _json["apiLevel"];
-    }
-    if (_json.containsKey("codeName")) {
-      codeName = _json["codeName"];
-    }
-    if (_json.containsKey("distribution")) {
-      distribution = new Distribution.fromJson(_json["distribution"]);
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("releaseDate")) {
-      releaseDate = new Date.fromJson(_json["releaseDate"]);
-    }
-    if (_json.containsKey("tags")) {
-      tags = (_json["tags"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("versionString")) {
-      versionString = _json["versionString"];
-    }
-  }
+  AndroidVersion.fromJson(core.Map json_)
+      : this(
+          apiLevel: json_.containsKey('apiLevel')
+              ? json_['apiLevel'] as core.int
+              : null,
+          codeName: json_.containsKey('codeName')
+              ? json_['codeName'] as core.String
+              : null,
+          distribution: json_.containsKey('distribution')
+              ? Distribution.fromJson(
+                  json_['distribution'] as core.Map<core.String, core.dynamic>)
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          releaseDate: json_.containsKey('releaseDate')
+              ? Date.fromJson(
+                  json_['releaseDate'] as core.Map<core.String, core.dynamic>)
+              : null,
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          versionString: json_.containsKey('versionString')
+              ? json_['versionString'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (apiLevel != null) {
-      _json["apiLevel"] = apiLevel;
-    }
-    if (codeName != null) {
-      _json["codeName"] = codeName;
-    }
-    if (distribution != null) {
-      _json["distribution"] = (distribution).toJson();
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (releaseDate != null) {
-      _json["releaseDate"] = (releaseDate).toJson();
-    }
-    if (tags != null) {
-      _json["tags"] = tags;
-    }
-    if (versionString != null) {
-      _json["versionString"] = versionString;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (apiLevel != null) 'apiLevel': apiLevel!,
+        if (codeName != null) 'codeName': codeName!,
+        if (distribution != null) 'distribution': distribution!,
+        if (id != null) 'id': id!,
+        if (releaseDate != null) 'releaseDate': releaseDate!,
+        if (tags != null) 'tags': tags!,
+        if (versionString != null) 'versionString': versionString!,
+      };
 }
 
 /// An Android package file to install.
 class Apk {
   /// The path to an APK to be installed on the device before the test begins.
-  /// Optional
-  FileReference location;
+  FileReference? location;
 
   /// The java package for the APK to be installed.
-  /// Optional, value is determined by examining the application's manifest.
-  core.String packageName;
+  ///
+  /// Value is determined by examining the application's manifest.
+  core.String? packageName;
 
-  Apk();
+  Apk({
+    this.location,
+    this.packageName,
+  });
 
-  Apk.fromJson(core.Map _json) {
-    if (_json.containsKey("location")) {
-      location = new FileReference.fromJson(_json["location"]);
-    }
-    if (_json.containsKey("packageName")) {
-      packageName = _json["packageName"];
-    }
-  }
+  Apk.fromJson(core.Map json_)
+      : this(
+          location: json_.containsKey('location')
+              ? FileReference.fromJson(
+                  json_['location'] as core.Map<core.String, core.dynamic>)
+              : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (location != null) {
-      _json["location"] = (location).toJson();
-    }
-    if (packageName != null) {
-      _json["packageName"] = packageName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (location != null) 'location': location!,
+        if (packageName != null) 'packageName': packageName!,
+      };
 }
 
 /// Android application details based on application manifest and apk archive
-/// contents
+/// contents.
 class ApkDetail {
-  ApkManifest apkManifest;
+  ApkManifest? apkManifest;
 
-  ApkDetail();
+  ApkDetail({
+    this.apkManifest,
+  });
 
-  ApkDetail.fromJson(core.Map _json) {
-    if (_json.containsKey("apkManifest")) {
-      apkManifest = new ApkManifest.fromJson(_json["apkManifest"]);
-    }
-  }
+  ApkDetail.fromJson(core.Map json_)
+      : this(
+          apkManifest: json_.containsKey('apkManifest')
+              ? ApkManifest.fromJson(
+                  json_['apkManifest'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (apkManifest != null) {
-      _json["apkManifest"] = (apkManifest).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (apkManifest != null) 'apkManifest': apkManifest!,
+      };
 }
 
-/// An Android app manifest. See
-/// http://developer.android.com/guide/topics/manifest/manifest-intro.html
+/// An Android app manifest.
+///
+/// See http://developer.android.com/guide/topics/manifest/manifest-intro.html
 class ApkManifest {
   /// User-readable name for the application.
-  core.String applicationLabel;
-  core.List<IntentFilter> intentFilters;
+  core.String? applicationLabel;
+  core.List<IntentFilter>? intentFilters;
 
   /// Maximum API level on which the application is designed to run.
-  core.int maxSdkVersion;
+  core.int? maxSdkVersion;
 
   /// Minimum API level required for the application to run.
-  core.int minSdkVersion;
+  core.int? minSdkVersion;
 
-  /// Full Java-style package name for this application, e.g.
-  /// "com.example.foo".
-  core.String packageName;
+  /// Full Java-style package name for this application, e.g. "com.example.foo".
+  core.String? packageName;
 
-  ApkManifest();
+  /// Specifies the API Level on which the application is designed to run.
+  core.int? targetSdkVersion;
 
-  ApkManifest.fromJson(core.Map _json) {
-    if (_json.containsKey("applicationLabel")) {
-      applicationLabel = _json["applicationLabel"];
-    }
-    if (_json.containsKey("intentFilters")) {
-      intentFilters = (_json["intentFilters"] as core.List)
-          .map<IntentFilter>((value) => new IntentFilter.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("maxSdkVersion")) {
-      maxSdkVersion = _json["maxSdkVersion"];
-    }
-    if (_json.containsKey("minSdkVersion")) {
-      minSdkVersion = _json["minSdkVersion"];
-    }
-    if (_json.containsKey("packageName")) {
-      packageName = _json["packageName"];
-    }
-  }
+  /// Permissions declared to be used by the application
+  core.List<core.String>? usesPermission;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (applicationLabel != null) {
-      _json["applicationLabel"] = applicationLabel;
-    }
-    if (intentFilters != null) {
-      _json["intentFilters"] =
-          intentFilters.map((value) => (value).toJson()).toList();
-    }
-    if (maxSdkVersion != null) {
-      _json["maxSdkVersion"] = maxSdkVersion;
-    }
-    if (minSdkVersion != null) {
-      _json["minSdkVersion"] = minSdkVersion;
-    }
-    if (packageName != null) {
-      _json["packageName"] = packageName;
-    }
-    return _json;
-  }
+  /// Version number used internally by the app.
+  core.String? versionCode;
+
+  /// Version number shown to users.
+  core.String? versionName;
+
+  ApkManifest({
+    this.applicationLabel,
+    this.intentFilters,
+    this.maxSdkVersion,
+    this.minSdkVersion,
+    this.packageName,
+    this.targetSdkVersion,
+    this.usesPermission,
+    this.versionCode,
+    this.versionName,
+  });
+
+  ApkManifest.fromJson(core.Map json_)
+      : this(
+          applicationLabel: json_.containsKey('applicationLabel')
+              ? json_['applicationLabel'] as core.String
+              : null,
+          intentFilters: json_.containsKey('intentFilters')
+              ? (json_['intentFilters'] as core.List)
+                  .map((value) => IntentFilter.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          maxSdkVersion: json_.containsKey('maxSdkVersion')
+              ? json_['maxSdkVersion'] as core.int
+              : null,
+          minSdkVersion: json_.containsKey('minSdkVersion')
+              ? json_['minSdkVersion'] as core.int
+              : null,
+          packageName: json_.containsKey('packageName')
+              ? json_['packageName'] as core.String
+              : null,
+          targetSdkVersion: json_.containsKey('targetSdkVersion')
+              ? json_['targetSdkVersion'] as core.int
+              : null,
+          usesPermission: json_.containsKey('usesPermission')
+              ? (json_['usesPermission'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          versionCode: json_.containsKey('versionCode')
+              ? json_['versionCode'] as core.String
+              : null,
+          versionName: json_.containsKey('versionName')
+              ? json_['versionName'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (applicationLabel != null) 'applicationLabel': applicationLabel!,
+        if (intentFilters != null) 'intentFilters': intentFilters!,
+        if (maxSdkVersion != null) 'maxSdkVersion': maxSdkVersion!,
+        if (minSdkVersion != null) 'minSdkVersion': minSdkVersion!,
+        if (packageName != null) 'packageName': packageName!,
+        if (targetSdkVersion != null) 'targetSdkVersion': targetSdkVersion!,
+        if (usesPermission != null) 'usesPermission': usesPermission!,
+        if (versionCode != null) 'versionCode': versionCode!,
+        if (versionName != null) 'versionName': versionName!,
+      };
+}
+
+/// An Android App Bundle file format, containing a BundleConfig.pb file, a base
+/// module directory, zero or more dynamic feature module directories.
+///
+/// See https://developer.android.com/guide/app-bundle/build for guidance on
+/// building App Bundles.
+class AppBundle {
+  /// .aab file representing the app bundle under test.
+  FileReference? bundleLocation;
+
+  AppBundle({
+    this.bundleLocation,
+  });
+
+  AppBundle.fromJson(core.Map json_)
+      : this(
+          bundleLocation: json_.containsKey('bundleLocation')
+              ? FileReference.fromJson(json_['bundleLocation']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bundleLocation != null) 'bundleLocation': bundleLocation!,
+      };
 }
 
 /// Response containing the current state of the specified test matrix.
 class CancelTestMatrixResponse {
   /// The current rolled-up state of the test matrix.
-  /// If this state is already final, then the cancelation request will
-  /// have no effect.
+  ///
+  /// If this state is already final, then the cancelation request will have no
+  /// effect.
   /// Possible string values are:
-  /// - "TEST_STATE_UNSPECIFIED" : Do not use.  For proto versioning only.
+  /// - "TEST_STATE_UNSPECIFIED" : Do not use. For proto versioning only.
   /// - "VALIDATING" : The execution or matrix is being validated.
   /// - "PENDING" : The execution or matrix is waiting for resources to become
   /// available.
-  /// - "RUNNING" : The execution is currently being processed.
-  ///
-  /// Can only be set on an execution.
-  /// - "FINISHED" : The execution or matrix has terminated normally.
-  ///
-  /// On a matrix this means that the matrix level processing completed
-  /// normally,
-  /// but individual executions may be in an ERROR state.
+  /// - "RUNNING" : The execution is currently being processed. Can only be set
+  /// on an execution.
+  /// - "FINISHED" : The execution or matrix has terminated normally. On a
+  /// matrix this means that the matrix level processing completed normally, but
+  /// individual executions may be in an ERROR state.
   /// - "ERROR" : The execution or matrix has stopped because it encountered an
   /// infrastructure failure.
   /// - "UNSUPPORTED_ENVIRONMENT" : The execution was not run because it
-  /// corresponds to a unsupported
-  /// environment.
-  ///
-  /// Can only be set on an execution.
+  /// corresponds to a unsupported environment. Can only be set on an execution.
   /// - "INCOMPATIBLE_ENVIRONMENT" : The execution was not run because the
-  /// provided inputs are incompatible with
-  /// the requested environment.
-  ///
-  /// Example: requested AndroidVersion is lower than APK's minSdkVersion
-  ///
-  /// Can only be set on an execution.
+  /// provided inputs are incompatible with the requested environment. Example:
+  /// requested AndroidVersion is lower than APK's minSdkVersion Can only be set
+  /// on an execution.
   /// - "INCOMPATIBLE_ARCHITECTURE" : The execution was not run because the
-  /// provided inputs are incompatible with
-  /// the requested architecture.
-  ///
-  /// Example: requested device does not support running the native code in
-  /// the supplied APK
-  ///
-  /// Can only be set on an execution.
-  /// - "CANCELLED" : The user cancelled the execution.
-  ///
-  /// Can only be set on an execution.
+  /// provided inputs are incompatible with the requested architecture. Example:
+  /// requested device does not support running the native code in the supplied
+  /// APK Can only be set on an execution.
+  /// - "CANCELLED" : The user cancelled the execution. Can only be set on an
+  /// execution.
   /// - "INVALID" : The execution or matrix was not run because the provided
-  /// inputs are not
-  /// valid.
-  ///
-  /// Examples: input file is not of the expected type, is malformed/corrupt, or
-  /// was flagged as malware
-  core.String testState;
+  /// inputs are not valid. Examples: input file is not of the expected type, is
+  /// malformed/corrupt, or was flagged as malware
+  core.String? testState;
 
-  CancelTestMatrixResponse();
+  CancelTestMatrixResponse({
+    this.testState,
+  });
 
-  CancelTestMatrixResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("testState")) {
-      testState = _json["testState"];
-    }
-  }
+  CancelTestMatrixResponse.fromJson(core.Map json_)
+      : this(
+          testState: json_.containsKey('testState')
+              ? json_['testState'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (testState != null) {
-      _json["testState"] = testState;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (testState != null) 'testState': testState!,
+      };
 }
 
 /// Information about the client which invoked the test.
 class ClientInfo {
   /// The list of detailed information about client.
-  core.List<ClientInfoDetail> clientInfoDetails;
+  core.List<ClientInfoDetail>? clientInfoDetails;
 
   /// Client name, such as gcloud.
-  /// Required
-  core.String name;
+  ///
+  /// Required.
+  core.String? name;
 
-  ClientInfo();
+  ClientInfo({
+    this.clientInfoDetails,
+    this.name,
+  });
 
-  ClientInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("clientInfoDetails")) {
-      clientInfoDetails = (_json["clientInfoDetails"] as core.List)
-          .map<ClientInfoDetail>(
-              (value) => new ClientInfoDetail.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-  }
+  ClientInfo.fromJson(core.Map json_)
+      : this(
+          clientInfoDetails: json_.containsKey('clientInfoDetails')
+              ? (json_['clientInfoDetails'] as core.List)
+                  .map((value) => ClientInfoDetail.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (clientInfoDetails != null) {
-      _json["clientInfoDetails"] =
-          clientInfoDetails.map((value) => (value).toJson()).toList();
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (clientInfoDetails != null) 'clientInfoDetails': clientInfoDetails!,
+        if (name != null) 'name': name!,
+      };
 }
 
 /// Key-value pair of detailed information about the client which invoked the
-/// test. For example {'Version', '1.0'}, {'Release Track', 'BETA'}
+/// test.
+///
+/// Examples: {'Version', '1.0'}, {'Release Track', 'BETA'}.
 class ClientInfoDetail {
   /// The key of detailed client information.
-  /// Required
-  core.String key;
+  ///
+  /// Required.
+  core.String? key;
 
   /// The value of detailed client information.
-  /// Required
-  core.String value;
+  ///
+  /// Required.
+  core.String? value;
 
-  ClientInfoDetail();
+  ClientInfoDetail({
+    this.key,
+    this.value,
+  });
 
-  ClientInfoDetail.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  ClientInfoDetail.fromJson(core.Map json_)
+      : this(
+          key: json_.containsKey('key') ? json_['key'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (key != null) 'key': key!,
+        if (value != null) 'value': value!,
+      };
 }
 
-/// Represents a whole calendar date, e.g. date of birth. The time of day and
-/// time zone are either specified elsewhere or are not significant. The date
-/// is relative to the Proleptic Gregorian Calendar. The day may be 0 to
-/// represent a year and month where the day is not significant, e.g. credit
-/// card
-/// expiration date. The year may be 0 to represent a month and day independent
-/// of year, e.g. anniversary date. Related types are google.type.TimeOfDay
-/// and `google.protobuf.Timestamp`.
-class Date {
-  /// Day of month. Must be from 1 to 31 and valid for the year and month, or 0
-  /// if specifying a year/month where the day is not significant.
-  core.int day;
-
-  /// Month of year. Must be from 1 to 12, or 0 if specifying a date without a
-  /// month.
-  core.int month;
-
-  /// Year of date. Must be from 1 to 9999, or 0 if specifying a date without
-  /// a year.
-  core.int year;
-
-  Date();
-
-  Date.fromJson(core.Map _json) {
-    if (_json.containsKey("day")) {
-      day = _json["day"];
-    }
-    if (_json.containsKey("month")) {
-      month = _json["month"];
-    }
-    if (_json.containsKey("year")) {
-      year = _json["year"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (day != null) {
-      _json["day"] = day;
-    }
-    if (month != null) {
-      _json["month"] = month;
-    }
-    if (year != null) {
-      _json["year"] = year;
-    }
-    return _json;
-  }
-}
+/// Represents a whole or partial calendar date, such as a birthday.
+///
+/// The time of day and time zone are either specified elsewhere or are
+/// insignificant. The date is relative to the Gregorian Calendar. This can
+/// represent one of the following: * A full date, with non-zero year, month,
+/// and day values. * A month and day, with a zero year (for example, an
+/// anniversary). * A year on its own, with a zero month and a zero day. * A
+/// year and month, with a zero day (for example, a credit card expiration
+/// date). Related types: * google.type.TimeOfDay * google.type.DateTime *
+/// google.protobuf.Timestamp
+typedef Date = $Date;
 
 /// A single device file description.
 class DeviceFile {
-  /// A reference to an opaque binary blob file
-  ObbFile obbFile;
+  /// A reference to an opaque binary blob file.
+  ObbFile? obbFile;
 
-  /// A reference to a regular file
-  RegularFile regularFile;
+  /// A reference to a regular file.
+  RegularFile? regularFile;
 
-  DeviceFile();
+  DeviceFile({
+    this.obbFile,
+    this.regularFile,
+  });
 
-  DeviceFile.fromJson(core.Map _json) {
-    if (_json.containsKey("obbFile")) {
-      obbFile = new ObbFile.fromJson(_json["obbFile"]);
-    }
-    if (_json.containsKey("regularFile")) {
-      regularFile = new RegularFile.fromJson(_json["regularFile"]);
-    }
-  }
+  DeviceFile.fromJson(core.Map json_)
+      : this(
+          obbFile: json_.containsKey('obbFile')
+              ? ObbFile.fromJson(
+                  json_['obbFile'] as core.Map<core.String, core.dynamic>)
+              : null,
+          regularFile: json_.containsKey('regularFile')
+              ? RegularFile.fromJson(
+                  json_['regularFile'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (obbFile != null) {
-      _json["obbFile"] = (obbFile).toJson();
-    }
-    if (regularFile != null) {
-      _json["regularFile"] = (regularFile).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (obbFile != null) 'obbFile': obbFile!,
+        if (regularFile != null) 'regularFile': regularFile!,
+      };
 }
 
-/// Data about the relative number of devices running a
-/// given configuration of the Android platform.
+/// A single device IP block
+class DeviceIpBlock {
+  /// The date this block was added to Firebase Test Lab
+  Date? addedDate;
+
+  /// An IP address block in CIDR notation eg: 34.68.194.64/29
+  core.String? block;
+
+  /// Whether this block is used by physical or virtual devices
+  /// Possible string values are:
+  /// - "DEVICE_FORM_UNSPECIFIED" : Do not use. For proto versioning only.
+  /// - "VIRTUAL" : Android virtual device using Compute Engine native
+  /// virtualization. Firebase Test Lab only.
+  /// - "PHYSICAL" : Actual hardware.
+  /// - "EMULATOR" : Android virtual device using emulator in nested
+  /// virtualization. Equivalent to Android Studio.
+  core.String? form;
+
+  DeviceIpBlock({
+    this.addedDate,
+    this.block,
+    this.form,
+  });
+
+  DeviceIpBlock.fromJson(core.Map json_)
+      : this(
+          addedDate: json_.containsKey('addedDate')
+              ? Date.fromJson(
+                  json_['addedDate'] as core.Map<core.String, core.dynamic>)
+              : null,
+          block:
+              json_.containsKey('block') ? json_['block'] as core.String : null,
+          form: json_.containsKey('form') ? json_['form'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (addedDate != null) 'addedDate': addedDate!,
+        if (block != null) 'block': block!,
+        if (form != null) 'form': form!,
+      };
+}
+
+/// List of IP blocks used by the Firebase Test Lab
+class DeviceIpBlockCatalog {
+  /// The device IP blocks used by Firebase Test Lab
+  core.List<DeviceIpBlock>? ipBlocks;
+
+  DeviceIpBlockCatalog({
+    this.ipBlocks,
+  });
+
+  DeviceIpBlockCatalog.fromJson(core.Map json_)
+      : this(
+          ipBlocks: json_.containsKey('ipBlocks')
+              ? (json_['ipBlocks'] as core.List)
+                  .map((value) => DeviceIpBlock.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (ipBlocks != null) 'ipBlocks': ipBlocks!,
+      };
+}
+
+/// Data about the relative number of devices running a given configuration of
+/// the Android platform.
 class Distribution {
   /// The estimated fraction (0-1) of the total market with this configuration.
-  /// @OutputOnly
-  core.double marketShare;
+  ///
+  /// Output only.
+  core.double? marketShare;
 
   /// The time this distribution was measured.
-  /// @OutputOnly
-  core.String measurementTime;
+  ///
+  /// Output only.
+  core.String? measurementTime;
 
-  Distribution();
+  Distribution({
+    this.marketShare,
+    this.measurementTime,
+  });
 
-  Distribution.fromJson(core.Map _json) {
-    if (_json.containsKey("marketShare")) {
-      marketShare = _json["marketShare"].toDouble();
-    }
-    if (_json.containsKey("measurementTime")) {
-      measurementTime = _json["measurementTime"];
-    }
-  }
+  Distribution.fromJson(core.Map json_)
+      : this(
+          marketShare: json_.containsKey('marketShare')
+              ? (json_['marketShare'] as core.num).toDouble()
+              : null,
+          measurementTime: json_.containsKey('measurementTime')
+              ? json_['measurementTime'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (marketShare != null) {
-      _json["marketShare"] = marketShare;
-    }
-    if (measurementTime != null) {
-      _json["measurementTime"] = measurementTime;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (marketShare != null) 'marketShare': marketShare!,
+        if (measurementTime != null) 'measurementTime': measurementTime!,
+      };
 }
 
 /// The environment in which the test is run.
 class Environment {
   /// An Android device which must be used with an Android test.
-  AndroidDevice androidDevice;
+  AndroidDevice? androidDevice;
 
-  Environment();
+  /// An iOS device which must be used with an iOS test.
+  IosDevice? iosDevice;
 
-  Environment.fromJson(core.Map _json) {
-    if (_json.containsKey("androidDevice")) {
-      androidDevice = new AndroidDevice.fromJson(_json["androidDevice"]);
-    }
-  }
+  Environment({
+    this.androidDevice,
+    this.iosDevice,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidDevice != null) {
-      _json["androidDevice"] = (androidDevice).toJson();
-    }
-    return _json;
-  }
+  Environment.fromJson(core.Map json_)
+      : this(
+          androidDevice: json_.containsKey('androidDevice')
+              ? AndroidDevice.fromJson(
+                  json_['androidDevice'] as core.Map<core.String, core.dynamic>)
+              : null,
+          iosDevice: json_.containsKey('iosDevice')
+              ? IosDevice.fromJson(
+                  json_['iosDevice'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidDevice != null) 'androidDevice': androidDevice!,
+        if (iosDevice != null) 'iosDevice': iosDevice!,
+      };
 }
 
 /// The matrix of environments in which the test is to be executed.
 class EnvironmentMatrix {
   /// A list of Android devices; the test will be run only on the specified
   /// devices.
-  AndroidDeviceList androidDeviceList;
+  AndroidDeviceList? androidDeviceList;
 
   /// A matrix of Android devices.
-  AndroidMatrix androidMatrix;
+  AndroidMatrix? androidMatrix;
 
-  EnvironmentMatrix();
+  /// A list of iOS devices.
+  IosDeviceList? iosDeviceList;
 
-  EnvironmentMatrix.fromJson(core.Map _json) {
-    if (_json.containsKey("androidDeviceList")) {
-      androidDeviceList =
-          new AndroidDeviceList.fromJson(_json["androidDeviceList"]);
-    }
-    if (_json.containsKey("androidMatrix")) {
-      androidMatrix = new AndroidMatrix.fromJson(_json["androidMatrix"]);
-    }
-  }
+  EnvironmentMatrix({
+    this.androidDeviceList,
+    this.androidMatrix,
+    this.iosDeviceList,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidDeviceList != null) {
-      _json["androidDeviceList"] = (androidDeviceList).toJson();
-    }
-    if (androidMatrix != null) {
-      _json["androidMatrix"] = (androidMatrix).toJson();
-    }
-    return _json;
-  }
+  EnvironmentMatrix.fromJson(core.Map json_)
+      : this(
+          androidDeviceList: json_.containsKey('androidDeviceList')
+              ? AndroidDeviceList.fromJson(json_['androidDeviceList']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          androidMatrix: json_.containsKey('androidMatrix')
+              ? AndroidMatrix.fromJson(
+                  json_['androidMatrix'] as core.Map<core.String, core.dynamic>)
+              : null,
+          iosDeviceList: json_.containsKey('iosDeviceList')
+              ? IosDeviceList.fromJson(
+                  json_['iosDeviceList'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidDeviceList != null) 'androidDeviceList': androidDeviceList!,
+        if (androidMatrix != null) 'androidMatrix': androidMatrix!,
+        if (iosDeviceList != null) 'iosDeviceList': iosDeviceList!,
+      };
 }
 
-/// A key-value pair passed as an environment variable to the test
+/// A key-value pair passed as an environment variable to the test.
 class EnvironmentVariable {
-  /// Key for the environment variable
-  core.String key;
+  /// Key for the environment variable.
+  core.String? key;
 
-  /// Value for the environment variable
-  core.String value;
+  /// Value for the environment variable.
+  core.String? value;
 
-  EnvironmentVariable();
+  EnvironmentVariable({
+    this.key,
+    this.value,
+  });
 
-  EnvironmentVariable.fromJson(core.Map _json) {
-    if (_json.containsKey("key")) {
-      key = _json["key"];
-    }
-    if (_json.containsKey("value")) {
-      value = _json["value"];
-    }
-  }
+  EnvironmentVariable.fromJson(core.Map json_)
+      : this(
+          key: json_.containsKey('key') ? json_['key'] as core.String : null,
+          value:
+              json_.containsKey('value') ? json_['value'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (key != null) {
-      _json["key"] = key;
-    }
-    if (value != null) {
-      _json["value"] = value;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (key != null) 'key': key!,
+        if (value != null) 'value': value!,
+      };
 }
 
 /// A reference to a file, used for user inputs.
 class FileReference {
   /// A path to a file in Google Cloud Storage.
-  /// Example: gs://build-app-1414623860166/app-debug-unaligned.apk
-  core.String gcsPath;
+  ///
+  /// Example: gs://build-app-1414623860166/app%40debug-unaligned.apk These
+  /// paths are expected to be url encoded (percent encoding)
+  core.String? gcsPath;
 
-  FileReference();
+  FileReference({
+    this.gcsPath,
+  });
 
-  FileReference.fromJson(core.Map _json) {
-    if (_json.containsKey("gcsPath")) {
-      gcsPath = _json["gcsPath"];
-    }
-  }
+  FileReference.fromJson(core.Map json_)
+      : this(
+          gcsPath: json_.containsKey('gcsPath')
+              ? json_['gcsPath'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (gcsPath != null) {
-      _json["gcsPath"] = gcsPath;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gcsPath != null) 'gcsPath': gcsPath!,
+      };
 }
 
 /// Response containing the details of the specified Android application APK.
 class GetApkDetailsResponse {
   /// Details of the Android APK.
-  ApkDetail apkDetail;
+  ApkDetail? apkDetail;
 
-  GetApkDetailsResponse();
+  GetApkDetailsResponse({
+    this.apkDetail,
+  });
 
-  GetApkDetailsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("apkDetail")) {
-      apkDetail = new ApkDetail.fromJson(_json["apkDetail"]);
-    }
-  }
+  GetApkDetailsResponse.fromJson(core.Map json_)
+      : this(
+          apkDetail: json_.containsKey('apkDetail')
+              ? ApkDetail.fromJson(
+                  json_['apkDetail'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (apkDetail != null) {
-      _json["apkDetail"] = (apkDetail).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (apkDetail != null) 'apkDetail': apkDetail!,
+      };
 }
 
 /// Enables automatic Google account login.
-/// If set, the service will automatically generate a Google test account and
-/// add
+///
+/// If set, the service automatically generates a Google test account and adds
 /// it to the device, before executing the test. Note that test accounts might
-/// be
-/// reused.
-/// Many applications show their full set of functionalities when an account is
-/// present on the device. Logging into the device with these generated accounts
-/// allows testing more functionalities.
-class GoogleAuto {
-  GoogleAuto();
-
-  GoogleAuto.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+/// be reused. Many applications show their full set of functionalities when an
+/// account is present on the device. Logging into the device with these
+/// generated accounts allows testing more functionalities.
+typedef GoogleAuto = $Empty;
 
 /// A storage location within Google cloud storage (GCS).
 class GoogleCloudStorage {
-  /// The path to a directory in GCS that will
-  /// eventually contain the results for this test.
+  /// The path to a directory in GCS that will eventually contain the results
+  /// for this test.
+  ///
   /// The requesting user must have write access on the bucket in the supplied
   /// path.
-  /// Required
-  core.String gcsPath;
+  ///
+  /// Required.
+  core.String? gcsPath;
 
-  GoogleCloudStorage();
+  GoogleCloudStorage({
+    this.gcsPath,
+  });
 
-  GoogleCloudStorage.fromJson(core.Map _json) {
-    if (_json.containsKey("gcsPath")) {
-      gcsPath = _json["gcsPath"];
-    }
-  }
+  GoogleCloudStorage.fromJson(core.Map json_)
+      : this(
+          gcsPath: json_.containsKey('gcsPath')
+              ? json_['gcsPath'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (gcsPath != null) {
-      _json["gcsPath"] = gcsPath;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (gcsPath != null) 'gcsPath': gcsPath!,
+      };
 }
 
-/// The <intent-filter> section of an <activity> tag.
+/// The section of an tag.
+///
 /// https://developer.android.com/guide/topics/manifest/intent-filter-element.html
 class IntentFilter {
-  /// The android:name value of the <action> tag
-  core.List<core.String> actionNames;
+  /// The android:name value of the tag.
+  core.List<core.String>? actionNames;
 
-  /// The android:name value of the <category> tag
-  core.List<core.String> categoryNames;
+  /// The android:name value of the tag.
+  core.List<core.String>? categoryNames;
 
-  /// The android:mimeType value of the <data> tag
-  core.String mimeType;
+  /// The android:mimeType value of the tag.
+  core.String? mimeType;
 
-  IntentFilter();
+  IntentFilter({
+    this.actionNames,
+    this.categoryNames,
+    this.mimeType,
+  });
 
-  IntentFilter.fromJson(core.Map _json) {
-    if (_json.containsKey("actionNames")) {
-      actionNames = (_json["actionNames"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("categoryNames")) {
-      categoryNames = (_json["categoryNames"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("mimeType")) {
-      mimeType = _json["mimeType"];
-    }
-  }
+  IntentFilter.fromJson(core.Map json_)
+      : this(
+          actionNames: json_.containsKey('actionNames')
+              ? (json_['actionNames'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          categoryNames: json_.containsKey('categoryNames')
+              ? (json_['categoryNames'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          mimeType: json_.containsKey('mimeType')
+              ? json_['mimeType'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (actionNames != null) {
-      _json["actionNames"] = actionNames;
-    }
-    if (categoryNames != null) {
-      _json["categoryNames"] = categoryNames;
-    }
-    if (mimeType != null) {
-      _json["mimeType"] = mimeType;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (actionNames != null) 'actionNames': actionNames!,
+        if (categoryNames != null) 'categoryNames': categoryNames!,
+        if (mimeType != null) 'mimeType': mimeType!,
+      };
+}
+
+/// A single iOS device.
+class IosDevice {
+  /// The id of the iOS device to be used.
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? iosModelId;
+
+  /// The id of the iOS major software version to be used.
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? iosVersionId;
+
+  /// The locale the test device used for testing.
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? locale;
+
+  /// How the device is oriented during the test.
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options.
+  ///
+  /// Required.
+  core.String? orientation;
+
+  IosDevice({
+    this.iosModelId,
+    this.iosVersionId,
+    this.locale,
+    this.orientation,
+  });
+
+  IosDevice.fromJson(core.Map json_)
+      : this(
+          iosModelId: json_.containsKey('iosModelId')
+              ? json_['iosModelId'] as core.String
+              : null,
+          iosVersionId: json_.containsKey('iosVersionId')
+              ? json_['iosVersionId'] as core.String
+              : null,
+          locale: json_.containsKey('locale')
+              ? json_['locale'] as core.String
+              : null,
+          orientation: json_.containsKey('orientation')
+              ? json_['orientation'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (iosModelId != null) 'iosModelId': iosModelId!,
+        if (iosVersionId != null) 'iosVersionId': iosVersionId!,
+        if (locale != null) 'locale': locale!,
+        if (orientation != null) 'orientation': orientation!,
+      };
+}
+
+/// The currently supported iOS devices.
+class IosDeviceCatalog {
+  /// The set of supported iOS device models.
+  core.List<IosModel>? models;
+
+  /// The set of supported runtime configurations.
+  IosRuntimeConfiguration? runtimeConfiguration;
+
+  /// The set of supported iOS software versions.
+  core.List<IosVersion>? versions;
+
+  /// The set of supported Xcode versions.
+  core.List<XcodeVersion>? xcodeVersions;
+
+  IosDeviceCatalog({
+    this.models,
+    this.runtimeConfiguration,
+    this.versions,
+    this.xcodeVersions,
+  });
+
+  IosDeviceCatalog.fromJson(core.Map json_)
+      : this(
+          models: json_.containsKey('models')
+              ? (json_['models'] as core.List)
+                  .map((value) => IosModel.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          runtimeConfiguration: json_.containsKey('runtimeConfiguration')
+              ? IosRuntimeConfiguration.fromJson(json_['runtimeConfiguration']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          versions: json_.containsKey('versions')
+              ? (json_['versions'] as core.List)
+                  .map((value) => IosVersion.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          xcodeVersions: json_.containsKey('xcodeVersions')
+              ? (json_['xcodeVersions'] as core.List)
+                  .map((value) => XcodeVersion.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (models != null) 'models': models!,
+        if (runtimeConfiguration != null)
+          'runtimeConfiguration': runtimeConfiguration!,
+        if (versions != null) 'versions': versions!,
+        if (xcodeVersions != null) 'xcodeVersions': xcodeVersions!,
+      };
+}
+
+/// A file or directory to install on the device before the test starts.
+class IosDeviceFile {
+  /// The bundle id of the app where this file lives.
+  ///
+  /// iOS apps sandbox their own filesystem, so app files must specify which app
+  /// installed on the device.
+  core.String? bundleId;
+
+  /// The source file
+  FileReference? content;
+
+  /// Location of the file on the device, inside the app's sandboxed filesystem
+  core.String? devicePath;
+
+  IosDeviceFile({
+    this.bundleId,
+    this.content,
+    this.devicePath,
+  });
+
+  IosDeviceFile.fromJson(core.Map json_)
+      : this(
+          bundleId: json_.containsKey('bundleId')
+              ? json_['bundleId'] as core.String
+              : null,
+          content: json_.containsKey('content')
+              ? FileReference.fromJson(
+                  json_['content'] as core.Map<core.String, core.dynamic>)
+              : null,
+          devicePath: json_.containsKey('devicePath')
+              ? json_['devicePath'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bundleId != null) 'bundleId': bundleId!,
+        if (content != null) 'content': content!,
+        if (devicePath != null) 'devicePath': devicePath!,
+      };
+}
+
+/// A list of iOS device configurations in which the test is to be executed.
+class IosDeviceList {
+  /// A list of iOS devices.
+  ///
+  /// Required.
+  core.List<IosDevice>? iosDevices;
+
+  IosDeviceList({
+    this.iosDevices,
+  });
+
+  IosDeviceList.fromJson(core.Map json_)
+      : this(
+          iosDevices: json_.containsKey('iosDevices')
+              ? (json_['iosDevices'] as core.List)
+                  .map((value) => IosDevice.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (iosDevices != null) 'iosDevices': iosDevices!,
+      };
+}
+
+/// A description of an iOS device tests may be run on.
+class IosModel {
+  /// Device capabilities.
+  ///
+  /// Copied from
+  /// https://developer.apple.com/library/archive/documentation/DeviceInformation/Reference/iOSDeviceCompatibility/DeviceCompatibilityMatrix/DeviceCompatibilityMatrix.html
+  core.List<core.String>? deviceCapabilities;
+
+  /// Whether this device is a phone, tablet, wearable, etc.
+  /// Possible string values are:
+  /// - "DEVICE_FORM_FACTOR_UNSPECIFIED" : Do not use. For proto versioning
+  /// only.
+  /// - "PHONE" : This device has the shape of a phone.
+  /// - "TABLET" : This device has the shape of a tablet.
+  /// - "WEARABLE" : This device has the shape of a watch or other wearable.
+  core.String? formFactor;
+
+  /// The unique opaque id for this model.
+  ///
+  /// Use this for invoking the TestExecutionService.
+  core.String? id;
+
+  /// The human-readable name for this device model.
+  ///
+  /// Examples: "iPhone 4s", "iPad Mini 2".
+  core.String? name;
+
+  /// Screen density in DPI.
+  core.int? screenDensity;
+
+  /// Screen size in the horizontal (X) dimension measured in pixels.
+  core.int? screenX;
+
+  /// Screen size in the vertical (Y) dimension measured in pixels.
+  core.int? screenY;
+
+  /// The set of iOS major software versions this device supports.
+  core.List<core.String>? supportedVersionIds;
+
+  /// Tags for this dimension.
+  ///
+  /// Examples: "default", "preview", "deprecated".
+  core.List<core.String>? tags;
+
+  IosModel({
+    this.deviceCapabilities,
+    this.formFactor,
+    this.id,
+    this.name,
+    this.screenDensity,
+    this.screenX,
+    this.screenY,
+    this.supportedVersionIds,
+    this.tags,
+  });
+
+  IosModel.fromJson(core.Map json_)
+      : this(
+          deviceCapabilities: json_.containsKey('deviceCapabilities')
+              ? (json_['deviceCapabilities'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          formFactor: json_.containsKey('formFactor')
+              ? json_['formFactor'] as core.String
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          screenDensity: json_.containsKey('screenDensity')
+              ? json_['screenDensity'] as core.int
+              : null,
+          screenX: json_.containsKey('screenX')
+              ? json_['screenX'] as core.int
+              : null,
+          screenY: json_.containsKey('screenY')
+              ? json_['screenY'] as core.int
+              : null,
+          supportedVersionIds: json_.containsKey('supportedVersionIds')
+              ? (json_['supportedVersionIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (deviceCapabilities != null)
+          'deviceCapabilities': deviceCapabilities!,
+        if (formFactor != null) 'formFactor': formFactor!,
+        if (id != null) 'id': id!,
+        if (name != null) 'name': name!,
+        if (screenDensity != null) 'screenDensity': screenDensity!,
+        if (screenX != null) 'screenX': screenX!,
+        if (screenY != null) 'screenY': screenY!,
+        if (supportedVersionIds != null)
+          'supportedVersionIds': supportedVersionIds!,
+        if (tags != null) 'tags': tags!,
+      };
+}
+
+/// iOS configuration that can be selected at the time a test is run.
+class IosRuntimeConfiguration {
+  /// The set of available locales.
+  core.List<Locale>? locales;
+
+  /// The set of available orientations.
+  core.List<Orientation>? orientations;
+
+  IosRuntimeConfiguration({
+    this.locales,
+    this.orientations,
+  });
+
+  IosRuntimeConfiguration.fromJson(core.Map json_)
+      : this(
+          locales: json_.containsKey('locales')
+              ? (json_['locales'] as core.List)
+                  .map((value) => Locale.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          orientations: json_.containsKey('orientations')
+              ? (json_['orientations'] as core.List)
+                  .map((value) => Orientation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (locales != null) 'locales': locales!,
+        if (orientations != null) 'orientations': orientations!,
+      };
+}
+
+/// A test of an iOS application that implements one or more game loop
+/// scenarios.
+///
+/// This test type accepts an archived application (.ipa file) and a list of
+/// integer scenarios that will be executed on the app sequentially.
+class IosTestLoop {
+  /// The bundle id for the application under test.
+  ///
+  /// Output only.
+  core.String? appBundleId;
+
+  /// The .ipa of the application to test.
+  ///
+  /// Required.
+  FileReference? appIpa;
+
+  /// The list of scenarios that should be run during the test.
+  ///
+  /// Defaults to the single scenario 0 if unspecified.
+  core.List<core.int>? scenarios;
+
+  IosTestLoop({
+    this.appBundleId,
+    this.appIpa,
+    this.scenarios,
+  });
+
+  IosTestLoop.fromJson(core.Map json_)
+      : this(
+          appBundleId: json_.containsKey('appBundleId')
+              ? json_['appBundleId'] as core.String
+              : null,
+          appIpa: json_.containsKey('appIpa')
+              ? FileReference.fromJson(
+                  json_['appIpa'] as core.Map<core.String, core.dynamic>)
+              : null,
+          scenarios: json_.containsKey('scenarios')
+              ? (json_['scenarios'] as core.List)
+                  .map((value) => value as core.int)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (appBundleId != null) 'appBundleId': appBundleId!,
+        if (appIpa != null) 'appIpa': appIpa!,
+        if (scenarios != null) 'scenarios': scenarios!,
+      };
+}
+
+/// A description of how to set up an iOS device prior to running the test.
+class IosTestSetup {
+  /// iOS apps to install in addition to those being directly tested.
+  core.List<FileReference>? additionalIpas;
+
+  /// The network traffic profile used for running the test.
+  ///
+  /// Available network profiles can be queried by using the
+  /// NETWORK_CONFIGURATION environment type when calling
+  /// TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+  core.String? networkProfile;
+
+  /// List of directories on the device to upload to Cloud Storage at the end of
+  /// the test.
+  ///
+  /// Directories should either be in a shared directory (such as
+  /// /private/var/mobile/Media) or within an accessible directory inside the
+  /// app's filesystem (such as /Documents) by specifying the bundle ID.
+  core.List<IosDeviceFile>? pullDirectories;
+
+  /// List of files to push to the device before starting the test.
+  core.List<IosDeviceFile>? pushFiles;
+
+  IosTestSetup({
+    this.additionalIpas,
+    this.networkProfile,
+    this.pullDirectories,
+    this.pushFiles,
+  });
+
+  IosTestSetup.fromJson(core.Map json_)
+      : this(
+          additionalIpas: json_.containsKey('additionalIpas')
+              ? (json_['additionalIpas'] as core.List)
+                  .map((value) => FileReference.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          networkProfile: json_.containsKey('networkProfile')
+              ? json_['networkProfile'] as core.String
+              : null,
+          pullDirectories: json_.containsKey('pullDirectories')
+              ? (json_['pullDirectories'] as core.List)
+                  .map((value) => IosDeviceFile.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          pushFiles: json_.containsKey('pushFiles')
+              ? (json_['pushFiles'] as core.List)
+                  .map((value) => IosDeviceFile.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (additionalIpas != null) 'additionalIpas': additionalIpas!,
+        if (networkProfile != null) 'networkProfile': networkProfile!,
+        if (pullDirectories != null) 'pullDirectories': pullDirectories!,
+        if (pushFiles != null) 'pushFiles': pushFiles!,
+      };
+}
+
+/// An iOS version.
+class IosVersion {
+  /// An opaque id for this iOS version.
+  ///
+  /// Use this id to invoke the TestExecutionService.
+  core.String? id;
+
+  /// An integer representing the major iOS version.
+  ///
+  /// Examples: "8", "9".
+  core.int? majorVersion;
+
+  /// An integer representing the minor iOS version.
+  ///
+  /// Examples: "1", "2".
+  core.int? minorVersion;
+
+  /// The available Xcode versions for this version.
+  core.List<core.String>? supportedXcodeVersionIds;
+
+  /// Tags for this dimension.
+  ///
+  /// Examples: "default", "preview", "deprecated".
+  core.List<core.String>? tags;
+
+  IosVersion({
+    this.id,
+    this.majorVersion,
+    this.minorVersion,
+    this.supportedXcodeVersionIds,
+    this.tags,
+  });
+
+  IosVersion.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          majorVersion: json_.containsKey('majorVersion')
+              ? json_['majorVersion'] as core.int
+              : null,
+          minorVersion: json_.containsKey('minorVersion')
+              ? json_['minorVersion'] as core.int
+              : null,
+          supportedXcodeVersionIds:
+              json_.containsKey('supportedXcodeVersionIds')
+                  ? (json_['supportedXcodeVersionIds'] as core.List)
+                      .map((value) => value as core.String)
+                      .toList()
+                  : null,
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+        if (majorVersion != null) 'majorVersion': majorVersion!,
+        if (minorVersion != null) 'minorVersion': minorVersion!,
+        if (supportedXcodeVersionIds != null)
+          'supportedXcodeVersionIds': supportedXcodeVersionIds!,
+        if (tags != null) 'tags': tags!,
+      };
+}
+
+/// A test of an iOS application that uses the XCTest framework.
+///
+/// Xcode supports the option to "build for testing", which generates an
+/// .xctestrun file that contains a test specification (arguments, test methods,
+/// etc). This test type accepts a zip file containing the .xctestrun file and
+/// the corresponding contents of the Build/Products directory that contains all
+/// the binaries needed to run the tests.
+class IosXcTest {
+  /// The bundle id for the application under test.
+  ///
+  /// Output only.
+  core.String? appBundleId;
+
+  /// The option to test special app entitlements.
+  ///
+  /// Setting this would re-sign the app having special entitlements with an
+  /// explicit application-identifier. Currently supports testing
+  /// aps-environment entitlement.
+  core.bool? testSpecialEntitlements;
+
+  /// The .zip containing the .xctestrun file and the contents of the
+  /// DerivedData/Build/Products directory.
+  ///
+  /// The .xctestrun file in this zip is ignored if the xctestrun field is
+  /// specified.
+  ///
+  /// Required.
+  FileReference? testsZip;
+
+  /// The Xcode version that should be used for the test.
+  ///
+  /// Use the TestEnvironmentDiscoveryService to get supported options. Defaults
+  /// to the latest Xcode version Firebase Test Lab supports.
+  core.String? xcodeVersion;
+
+  /// An .xctestrun file that will override the .xctestrun file in the tests
+  /// zip.
+  ///
+  /// Because the .xctestrun file contains environment variables along with test
+  /// methods to run and/or ignore, this can be useful for sharding tests.
+  /// Default is taken from the tests zip.
+  FileReference? xctestrun;
+
+  IosXcTest({
+    this.appBundleId,
+    this.testSpecialEntitlements,
+    this.testsZip,
+    this.xcodeVersion,
+    this.xctestrun,
+  });
+
+  IosXcTest.fromJson(core.Map json_)
+      : this(
+          appBundleId: json_.containsKey('appBundleId')
+              ? json_['appBundleId'] as core.String
+              : null,
+          testSpecialEntitlements: json_.containsKey('testSpecialEntitlements')
+              ? json_['testSpecialEntitlements'] as core.bool
+              : null,
+          testsZip: json_.containsKey('testsZip')
+              ? FileReference.fromJson(
+                  json_['testsZip'] as core.Map<core.String, core.dynamic>)
+              : null,
+          xcodeVersion: json_.containsKey('xcodeVersion')
+              ? json_['xcodeVersion'] as core.String
+              : null,
+          xctestrun: json_.containsKey('xctestrun')
+              ? FileReference.fromJson(
+                  json_['xctestrun'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (appBundleId != null) 'appBundleId': appBundleId!,
+        if (testSpecialEntitlements != null)
+          'testSpecialEntitlements': testSpecialEntitlements!,
+        if (testsZip != null) 'testsZip': testsZip!,
+        if (xcodeVersion != null) 'xcodeVersion': xcodeVersion!,
+        if (xctestrun != null) 'xctestrun': xctestrun!,
+      };
 }
 
 /// Specifies an intent that starts the main launcher activity.
-class LauncherActivityIntent {
-  LauncherActivityIntent();
-
-  LauncherActivityIntent.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+typedef LauncherActivityIntent = $Empty;
 
 /// A location/region designation for language.
 class Locale {
   /// The id for this locale.
-  /// Example: "en_US"
-  /// @OutputOnly
-  core.String id;
+  ///
+  /// Example: "en_US".
+  core.String? id;
 
   /// A human-friendly name for this language/locale.
-  /// Example: "English"
-  /// @OutputOnly
-  core.String name;
+  ///
+  /// Example: "English".
+  core.String? name;
 
   /// A human-friendly string representing the region for this locale.
-  /// Example: "United States"
-  /// Not present for every locale.
-  /// @OutputOnly
-  core.String region;
+  ///
+  /// Example: "United States". Not present for every locale.
+  core.String? region;
 
   /// Tags for this dimension.
-  /// Examples: "default"
-  core.List<core.String> tags;
+  ///
+  /// Example: "default".
+  core.List<core.String>? tags;
 
-  Locale();
+  Locale({
+    this.id,
+    this.name,
+    this.region,
+    this.tags,
+  });
 
-  Locale.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("region")) {
-      region = _json["region"];
-    }
-    if (_json.containsKey("tags")) {
-      tags = (_json["tags"] as core.List).cast<core.String>();
-    }
-  }
+  Locale.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          region: json_.containsKey('region')
+              ? json_['region'] as core.String
+              : null,
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (region != null) {
-      _json["region"] = region;
-    }
-    if (tags != null) {
-      _json["tags"] = tags;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+        if (name != null) 'name': name!,
+        if (region != null) 'region': region!,
+        if (tags != null) 'tags': tags!,
+      };
+}
+
+/// Shards test cases into the specified groups of packages, classes, and/or
+/// methods.
+///
+/// With manual sharding enabled, specifying test targets via
+/// environment_variables or in InstrumentationTest is invalid.
+class ManualSharding {
+  /// Group of packages, classes, and/or test methods to be run for each
+  /// manually-created shard.
+  ///
+  /// You must specify at least one shard if this field is present. When you
+  /// select one or more physical devices, the number of repeated
+  /// test_targets_for_shard must be \<= 50. When you select one or more ARM
+  /// virtual devices, it must be \<= 50. When you select only x86 virtual
+  /// devices, it must be \<= 500.
+  ///
+  /// Required.
+  core.List<TestTargetsForShard>? testTargetsForShard;
+
+  ManualSharding({
+    this.testTargetsForShard,
+  });
+
+  ManualSharding.fromJson(core.Map json_)
+      : this(
+          testTargetsForShard: json_.containsKey('testTargetsForShard')
+              ? (json_['testTargetsForShard'] as core.List)
+                  .map((value) => TestTargetsForShard.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (testTargetsForShard != null)
+          'testTargetsForShard': testTargetsForShard!,
+      };
 }
 
 class NetworkConfiguration {
-  /// The emulation rule applying to the download traffic
-  TrafficRule downRule;
+  /// The emulation rule applying to the download traffic.
+  TrafficRule? downRule;
 
-  /// The unique opaque id for this network traffic configuration
-  /// @OutputOnly
-  core.String id;
+  /// The unique opaque id for this network traffic configuration.
+  core.String? id;
 
-  /// The emulation rule applying to the upload traffic
-  TrafficRule upRule;
+  /// The emulation rule applying to the upload traffic.
+  TrafficRule? upRule;
 
-  NetworkConfiguration();
+  NetworkConfiguration({
+    this.downRule,
+    this.id,
+    this.upRule,
+  });
 
-  NetworkConfiguration.fromJson(core.Map _json) {
-    if (_json.containsKey("downRule")) {
-      downRule = new TrafficRule.fromJson(_json["downRule"]);
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("upRule")) {
-      upRule = new TrafficRule.fromJson(_json["upRule"]);
-    }
-  }
+  NetworkConfiguration.fromJson(core.Map json_)
+      : this(
+          downRule: json_.containsKey('downRule')
+              ? TrafficRule.fromJson(
+                  json_['downRule'] as core.Map<core.String, core.dynamic>)
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          upRule: json_.containsKey('upRule')
+              ? TrafficRule.fromJson(
+                  json_['upRule'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (downRule != null) {
-      _json["downRule"] = (downRule).toJson();
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (upRule != null) {
-      _json["upRule"] = (upRule).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (downRule != null) 'downRule': downRule!,
+        if (id != null) 'id': id!,
+        if (upRule != null) 'upRule': upRule!,
+      };
 }
 
 class NetworkConfigurationCatalog {
-  core.List<NetworkConfiguration> configurations;
+  core.List<NetworkConfiguration>? configurations;
 
-  NetworkConfigurationCatalog();
+  NetworkConfigurationCatalog({
+    this.configurations,
+  });
 
-  NetworkConfigurationCatalog.fromJson(core.Map _json) {
-    if (_json.containsKey("configurations")) {
-      configurations = (_json["configurations"] as core.List)
-          .map<NetworkConfiguration>(
-              (value) => new NetworkConfiguration.fromJson(value))
-          .toList();
-    }
-  }
+  NetworkConfigurationCatalog.fromJson(core.Map json_)
+      : this(
+          configurations: json_.containsKey('configurations')
+              ? (json_['configurations'] as core.List)
+                  .map((value) => NetworkConfiguration.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (configurations != null) {
-      _json["configurations"] =
-          configurations.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (configurations != null) 'configurations': configurations!,
+      };
 }
 
-/// An opaque binary blob file to install on the device before the test starts
+/// An opaque binary blob file to install on the device before the test starts.
 class ObbFile {
-  /// Opaque Binary Blob (OBB) file(s) to install on the device
-  /// Required
-  FileReference obb;
+  /// Opaque Binary Blob (OBB) file(s) to install on the device.
+  ///
+  /// Required.
+  FileReference? obb;
 
-  /// OBB file name which must conform to the format as specified by
-  /// Android
-  /// e.g. [main|patch].0300110.com.example.android.obb
-  /// which will be installed into
-  ///   <shared-storage>/Android/obb/<package-name>/
-  /// on the device
-  /// Required
-  core.String obbFileName;
+  /// OBB file name which must conform to the format as specified by Android
+  /// e.g. \[main|patch\].0300110.com.example.android.obb which will be
+  /// installed into \/Android/obb/\/ on the device.
+  ///
+  /// Required.
+  core.String? obbFileName;
 
-  ObbFile();
+  ObbFile({
+    this.obb,
+    this.obbFileName,
+  });
 
-  ObbFile.fromJson(core.Map _json) {
-    if (_json.containsKey("obb")) {
-      obb = new FileReference.fromJson(_json["obb"]);
-    }
-    if (_json.containsKey("obbFileName")) {
-      obbFileName = _json["obbFileName"];
-    }
-  }
+  ObbFile.fromJson(core.Map json_)
+      : this(
+          obb: json_.containsKey('obb')
+              ? FileReference.fromJson(
+                  json_['obb'] as core.Map<core.String, core.dynamic>)
+              : null,
+          obbFileName: json_.containsKey('obbFileName')
+              ? json_['obbFileName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (obb != null) {
-      _json["obb"] = (obb).toJson();
-    }
-    if (obbFileName != null) {
-      _json["obbFileName"] = obbFileName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (obb != null) 'obb': obb!,
+        if (obbFileName != null) 'obbFileName': obbFileName!,
+      };
 }
 
 /// Screen orientation of the device.
 class Orientation {
   /// The id for this orientation.
-  /// Example: "portrait"
-  /// @OutputOnly
-  core.String id;
+  ///
+  /// Example: "portrait".
+  core.String? id;
 
   /// A human-friendly name for this orientation.
-  /// Example: "portrait"
-  /// @OutputOnly
-  core.String name;
+  ///
+  /// Example: "portrait".
+  core.String? name;
 
   /// Tags for this dimension.
-  /// Examples: "default"
-  core.List<core.String> tags;
+  ///
+  /// Example: "default".
+  core.List<core.String>? tags;
 
-  Orientation();
+  Orientation({
+    this.id,
+    this.name,
+    this.tags,
+  });
 
-  Orientation.fromJson(core.Map _json) {
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("tags")) {
-      tags = (_json["tags"] as core.List).cast<core.String>();
-    }
-  }
+  Orientation.fromJson(core.Map json_)
+      : this(
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (tags != null) {
-      _json["tags"] = tags;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (id != null) 'id': id!,
+        if (name != null) 'name': name!,
+        if (tags != null) 'tags': tags!,
+      };
 }
 
 /// The currently provided software environment on the devices under test.
 class ProvidedSoftwareCatalog {
+  /// A string representing the current version of AndroidX Test Orchestrator
+  /// that is used in the environment.
+  ///
+  /// The package is available at
+  /// https://maven.google.com/web/index.html#androidx.test:orchestrator.
+  core.String? androidxOrchestratorVersion;
+
+  /// Deprecated: Use AndroidX Test Orchestrator going forward.
+  ///
   /// A string representing the current version of Android Test Orchestrator
-  /// that
-  /// is provided by TestExecutionService. Example: "1.0.2 beta"
-  core.String orchestratorVersion;
+  /// that is used in the environment. The package is available at
+  /// https://maven.google.com/web/index.html#com.android.support.test:orchestrator.
+  core.String? orchestratorVersion;
 
-  ProvidedSoftwareCatalog();
+  ProvidedSoftwareCatalog({
+    this.androidxOrchestratorVersion,
+    this.orchestratorVersion,
+  });
 
-  ProvidedSoftwareCatalog.fromJson(core.Map _json) {
-    if (_json.containsKey("orchestratorVersion")) {
-      orchestratorVersion = _json["orchestratorVersion"];
-    }
-  }
+  ProvidedSoftwareCatalog.fromJson(core.Map json_)
+      : this(
+          androidxOrchestratorVersion:
+              json_.containsKey('androidxOrchestratorVersion')
+                  ? json_['androidxOrchestratorVersion'] as core.String
+                  : null,
+          orchestratorVersion: json_.containsKey('orchestratorVersion')
+              ? json_['orchestratorVersion'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (orchestratorVersion != null) {
-      _json["orchestratorVersion"] = orchestratorVersion;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidxOrchestratorVersion != null)
+          'androidxOrchestratorVersion': androidxOrchestratorVersion!,
+        if (orchestratorVersion != null)
+          'orchestratorVersion': orchestratorVersion!,
+      };
 }
 
-/// A file or directory to install on the device before the test starts
+/// A file or directory to install on the device before the test starts.
 class RegularFile {
-  /// Required
-  FileReference content;
-
-  /// Where to put the content on the device. Must be an absolute, whitelisted
-  /// path. If the file exists, it will be replaced.
-  /// The following device-side directories and any of their subdirectories are
-  /// whitelisted:
-  /// <p>${EXTERNAL_STORAGE}, or /sdcard</p>
-  /// <p>${ANDROID_DATA}/local/tmp, or /data/local/tmp</p>
-  /// <p>Specifying a path outside of these directory trees is invalid.
+  /// The source file.
   ///
-  /// <p> The paths /sdcard and /data will be made available and treated as
-  /// implicit path substitutions. E.g. if /sdcard on a particular device does
-  /// not map to external storage, the system will replace it with the external
-  /// storage path prefix for that device and copy the file there.
+  /// Required.
+  FileReference? content;
+
+  /// Where to put the content on the device.
   ///
-  /// <p> It is strongly advised to use the <a href=
-  /// "http://developer.android.com/reference/android/os/Environment.html">
-  /// Environment API</a> in app and test code to access files on the device in
-  /// a
-  /// portable way.
-  /// Required
-  core.String devicePath;
+  /// Must be an absolute, allowlisted path. If the file exists, it will be
+  /// replaced. The following device-side directories and any of their
+  /// subdirectories are allowlisted: ${EXTERNAL_STORAGE}, /sdcard, or /storage
+  /// ${ANDROID_DATA}/local/tmp, or /data/local/tmp Specifying a path outside of
+  /// these directory trees is invalid. The paths /sdcard and /data will be made
+  /// available and treated as implicit path substitutions. E.g. if /sdcard on a
+  /// particular device does not map to external storage, the system will
+  /// replace it with the external storage path prefix for that device and copy
+  /// the file there. It is strongly advised to use the Environment API in app
+  /// and test code to access files on the device in a portable way.
+  ///
+  /// Required.
+  core.String? devicePath;
 
-  RegularFile();
+  RegularFile({
+    this.content,
+    this.devicePath,
+  });
 
-  RegularFile.fromJson(core.Map _json) {
-    if (_json.containsKey("content")) {
-      content = new FileReference.fromJson(_json["content"]);
-    }
-    if (_json.containsKey("devicePath")) {
-      devicePath = _json["devicePath"];
-    }
-  }
+  RegularFile.fromJson(core.Map json_)
+      : this(
+          content: json_.containsKey('content')
+              ? FileReference.fromJson(
+                  json_['content'] as core.Map<core.String, core.dynamic>)
+              : null,
+          devicePath: json_.containsKey('devicePath')
+              ? json_['devicePath'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (content != null) {
-      _json["content"] = (content).toJson();
-    }
-    if (devicePath != null) {
-      _json["devicePath"] = devicePath;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (content != null) 'content': content!,
+        if (devicePath != null) 'devicePath': devicePath!,
+      };
 }
 
 /// Locations where the results of running the test are stored.
 class ResultStorage {
   /// Required.
-  GoogleCloudStorage googleCloudStorage;
+  GoogleCloudStorage? googleCloudStorage;
+
+  /// URL to the results in the Firebase Web Console.
+  ///
+  /// Output only.
+  core.String? resultsUrl;
 
   /// The tool results execution that results are written to.
-  /// @OutputOnly
-  ToolResultsExecution toolResultsExecution;
+  ///
+  /// Output only.
+  ToolResultsExecution? toolResultsExecution;
 
   /// The tool results history that contains the tool results execution that
   /// results are written to.
   ///
-  /// Optional, if not provided the service will choose an appropriate value.
-  ToolResultsHistory toolResultsHistory;
+  /// If not provided, the service will choose an appropriate value.
+  ToolResultsHistory? toolResultsHistory;
 
-  ResultStorage();
+  ResultStorage({
+    this.googleCloudStorage,
+    this.resultsUrl,
+    this.toolResultsExecution,
+    this.toolResultsHistory,
+  });
 
-  ResultStorage.fromJson(core.Map _json) {
-    if (_json.containsKey("googleCloudStorage")) {
-      googleCloudStorage =
-          new GoogleCloudStorage.fromJson(_json["googleCloudStorage"]);
-    }
-    if (_json.containsKey("toolResultsExecution")) {
-      toolResultsExecution =
-          new ToolResultsExecution.fromJson(_json["toolResultsExecution"]);
-    }
-    if (_json.containsKey("toolResultsHistory")) {
-      toolResultsHistory =
-          new ToolResultsHistory.fromJson(_json["toolResultsHistory"]);
-    }
-  }
+  ResultStorage.fromJson(core.Map json_)
+      : this(
+          googleCloudStorage: json_.containsKey('googleCloudStorage')
+              ? GoogleCloudStorage.fromJson(json_['googleCloudStorage']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          resultsUrl: json_.containsKey('resultsUrl')
+              ? json_['resultsUrl'] as core.String
+              : null,
+          toolResultsExecution: json_.containsKey('toolResultsExecution')
+              ? ToolResultsExecution.fromJson(json_['toolResultsExecution']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          toolResultsHistory: json_.containsKey('toolResultsHistory')
+              ? ToolResultsHistory.fromJson(json_['toolResultsHistory']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (googleCloudStorage != null) {
-      _json["googleCloudStorage"] = (googleCloudStorage).toJson();
-    }
-    if (toolResultsExecution != null) {
-      _json["toolResultsExecution"] = (toolResultsExecution).toJson();
-    }
-    if (toolResultsHistory != null) {
-      _json["toolResultsHistory"] = (toolResultsHistory).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (googleCloudStorage != null)
+          'googleCloudStorage': googleCloudStorage!,
+        if (resultsUrl != null) 'resultsUrl': resultsUrl!,
+        if (toolResultsExecution != null)
+          'toolResultsExecution': toolResultsExecution!,
+        if (toolResultsHistory != null)
+          'toolResultsHistory': toolResultsHistory!,
+      };
 }
 
 /// Directs Robo to interact with a specific UI element if it is encountered
-/// during the crawl. Currently, Robo can perform text entry or element click.
+/// during the crawl.
+///
+/// Currently, Robo can perform text entry or element click.
 class RoboDirective {
   /// The type of action that Robo should perform on the specified element.
+  ///
   /// Required.
   /// Possible string values are:
   /// - "ACTION_TYPE_UNSPECIFIED" : DO NOT USE. For proto versioning only.
   /// - "SINGLE_CLICK" : Direct Robo to click on the specified element. No-op if
-  /// specified element
-  /// is not clickable.
+  /// specified element is not clickable.
   /// - "ENTER_TEXT" : Direct Robo to enter text on the specified element. No-op
-  /// if specified
-  /// element is not enabled or does not allow text entry.
-  core.String actionType;
+  /// if specified element is not enabled or does not allow text entry.
+  /// - "IGNORE" : Direct Robo to ignore interactions with a specific element.
+  core.String? actionType;
 
-  /// The text that Robo is directed to set. If left empty, the directive will
-  /// be
-  /// treated as a CLICK on the element matching the resource_name.
-  /// Optional
-  core.String inputText;
+  /// The text that Robo is directed to set.
+  ///
+  /// If left empty, the directive will be treated as a CLICK on the element
+  /// matching the resource_name.
+  core.String? inputText;
 
-  /// The android resource name of the target UI element
-  /// For example,
-  ///    in Java: R.string.foo
-  ///    in xml: @string/foo
-  /// Only the “foo” part is needed.
-  /// Reference doc:
+  /// The android resource name of the target UI element.
+  ///
+  /// For example, in Java: R.string.foo in xml: @string/foo Only the "foo" part
+  /// is needed. Reference doc:
   /// https://developer.android.com/guide/topics/resources/accessing-resources.html
-  /// Required
-  core.String resourceName;
+  ///
+  /// Required.
+  core.String? resourceName;
 
-  RoboDirective();
+  RoboDirective({
+    this.actionType,
+    this.inputText,
+    this.resourceName,
+  });
 
-  RoboDirective.fromJson(core.Map _json) {
-    if (_json.containsKey("actionType")) {
-      actionType = _json["actionType"];
-    }
-    if (_json.containsKey("inputText")) {
-      inputText = _json["inputText"];
-    }
-    if (_json.containsKey("resourceName")) {
-      resourceName = _json["resourceName"];
-    }
-  }
+  RoboDirective.fromJson(core.Map json_)
+      : this(
+          actionType: json_.containsKey('actionType')
+              ? json_['actionType'] as core.String
+              : null,
+          inputText: json_.containsKey('inputText')
+              ? json_['inputText'] as core.String
+              : null,
+          resourceName: json_.containsKey('resourceName')
+              ? json_['resourceName'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (actionType != null) {
-      _json["actionType"] = actionType;
-    }
-    if (inputText != null) {
-      _json["inputText"] = inputText;
-    }
-    if (resourceName != null) {
-      _json["resourceName"] = resourceName;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (actionType != null) 'actionType': actionType!,
+        if (inputText != null) 'inputText': inputText!,
+        if (resourceName != null) 'resourceName': resourceName!,
+      };
 }
 
-/// Message for specifying the start activities to crawl
+/// Message for specifying the start activities to crawl.
 class RoboStartingIntent {
-  LauncherActivityIntent launcherActivity;
-  StartActivityIntent startActivity;
+  /// An intent that starts the main launcher activity.
+  LauncherActivityIntent? launcherActivity;
 
-  RoboStartingIntent();
+  /// An intent that starts an activity with specific details.
+  StartActivityIntent? startActivity;
 
-  RoboStartingIntent.fromJson(core.Map _json) {
-    if (_json.containsKey("launcherActivity")) {
-      launcherActivity =
-          new LauncherActivityIntent.fromJson(_json["launcherActivity"]);
-    }
-    if (_json.containsKey("startActivity")) {
-      startActivity = new StartActivityIntent.fromJson(_json["startActivity"]);
-    }
-  }
+  /// Timeout in seconds for each intent.
+  core.String? timeout;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (launcherActivity != null) {
-      _json["launcherActivity"] = (launcherActivity).toJson();
-    }
-    if (startActivity != null) {
-      _json["startActivity"] = (startActivity).toJson();
-    }
-    return _json;
-  }
+  RoboStartingIntent({
+    this.launcherActivity,
+    this.startActivity,
+    this.timeout,
+  });
+
+  RoboStartingIntent.fromJson(core.Map json_)
+      : this(
+          launcherActivity: json_.containsKey('launcherActivity')
+              ? LauncherActivityIntent.fromJson(json_['launcherActivity']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          startActivity: json_.containsKey('startActivity')
+              ? StartActivityIntent.fromJson(
+                  json_['startActivity'] as core.Map<core.String, core.dynamic>)
+              : null,
+          timeout: json_.containsKey('timeout')
+              ? json_['timeout'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (launcherActivity != null) 'launcherActivity': launcherActivity!,
+        if (startActivity != null) 'startActivity': startActivity!,
+        if (timeout != null) 'timeout': timeout!,
+      };
+}
+
+/// Details about the shard.
+///
+/// Output only.
+class Shard {
+  /// The total number of shards.
+  ///
+  /// Output only.
+  core.int? numShards;
+
+  /// The index of the shard among all the shards.
+  ///
+  /// Output only.
+  core.int? shardIndex;
+
+  /// Test targets for each shard.
+  ///
+  /// Only set for manual sharding.
+  ///
+  /// Output only.
+  TestTargetsForShard? testTargetsForShard;
+
+  Shard({
+    this.numShards,
+    this.shardIndex,
+    this.testTargetsForShard,
+  });
+
+  Shard.fromJson(core.Map json_)
+      : this(
+          numShards: json_.containsKey('numShards')
+              ? json_['numShards'] as core.int
+              : null,
+          shardIndex: json_.containsKey('shardIndex')
+              ? json_['shardIndex'] as core.int
+              : null,
+          testTargetsForShard: json_.containsKey('testTargetsForShard')
+              ? TestTargetsForShard.fromJson(json_['testTargetsForShard']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (numShards != null) 'numShards': numShards!,
+        if (shardIndex != null) 'shardIndex': shardIndex!,
+        if (testTargetsForShard != null)
+          'testTargetsForShard': testTargetsForShard!,
+      };
+}
+
+/// Options for enabling sharding.
+class ShardingOption {
+  /// Shards test cases into the specified groups of packages, classes, and/or
+  /// methods.
+  ManualSharding? manualSharding;
+
+  /// Uniformly shards test cases given a total number of shards.
+  UniformSharding? uniformSharding;
+
+  ShardingOption({
+    this.manualSharding,
+    this.uniformSharding,
+  });
+
+  ShardingOption.fromJson(core.Map json_)
+      : this(
+          manualSharding: json_.containsKey('manualSharding')
+              ? ManualSharding.fromJson(json_['manualSharding']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          uniformSharding: json_.containsKey('uniformSharding')
+              ? UniformSharding.fromJson(json_['uniformSharding']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (manualSharding != null) 'manualSharding': manualSharding!,
+        if (uniformSharding != null) 'uniformSharding': uniformSharding!,
+      };
 }
 
 /// A starting intent specified by an action, uri, and categories.
 class StartActivityIntent {
   /// Action name.
+  ///
   /// Required for START_ACTIVITY.
-  core.String action;
+  core.String? action;
 
   /// Intent categories to set on the intent.
-  /// Optional.
-  core.List<core.String> categories;
+  core.List<core.String>? categories;
 
   /// URI for the action.
-  /// Optional.
-  core.String uri;
+  core.String? uri;
 
-  StartActivityIntent();
+  StartActivityIntent({
+    this.action,
+    this.categories,
+    this.uri,
+  });
 
-  StartActivityIntent.fromJson(core.Map _json) {
-    if (_json.containsKey("action")) {
-      action = _json["action"];
-    }
-    if (_json.containsKey("categories")) {
-      categories = (_json["categories"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("uri")) {
-      uri = _json["uri"];
-    }
-  }
+  StartActivityIntent.fromJson(core.Map json_)
+      : this(
+          action: json_.containsKey('action')
+              ? json_['action'] as core.String
+              : null,
+          categories: json_.containsKey('categories')
+              ? (json_['categories'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          uri: json_.containsKey('uri') ? json_['uri'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (action != null) {
-      _json["action"] = action;
-    }
-    if (categories != null) {
-      _json["categories"] = categories;
-    }
-    if (uri != null) {
-      _json["uri"] = uri;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (action != null) 'action': action!,
+        if (categories != null) 'categories': categories!,
+        if (uri != null) 'uri': uri!,
+      };
+}
+
+class SystraceSetup {
+  /// Systrace duration in seconds.
+  ///
+  /// Should be between 1 and 30 seconds. 0 disables systrace.
+  core.int? durationSeconds;
+
+  SystraceSetup({
+    this.durationSeconds,
+  });
+
+  SystraceSetup.fromJson(core.Map json_)
+      : this(
+          durationSeconds: json_.containsKey('durationSeconds')
+              ? json_['durationSeconds'] as core.int
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (durationSeconds != null) 'durationSeconds': durationSeconds!,
+      };
 }
 
 /// Additional details about the progress of the running test.
 class TestDetails {
   /// If the TestState is ERROR, then this string will contain human-readable
   /// details about the error.
-  /// @OutputOnly
-  core.String errorMessage;
+  ///
+  /// Output only.
+  core.String? errorMessage;
 
   /// Human-readable, detailed descriptions of the test's progress.
-  /// For example: "Provisioning a device", "Starting Test".
   ///
-  /// During the course of execution new data may be appended
-  /// to the end of progress_messages.
-  /// @OutputOnly
-  core.List<core.String> progressMessages;
+  /// For example: "Provisioning a device", "Starting Test". During the course
+  /// of execution new data may be appended to the end of progress_messages.
+  ///
+  /// Output only.
+  core.List<core.String>? progressMessages;
 
-  /// Indicates that video will not be recorded for this execution either
-  /// because
-  /// the user chose to disable it or the device does not support it.
-  /// See AndroidModel.video_recording_not_supported
-  /// @OutputOnly
-  core.bool videoRecordingDisabled;
+  TestDetails({
+    this.errorMessage,
+    this.progressMessages,
+  });
 
-  TestDetails();
+  TestDetails.fromJson(core.Map json_)
+      : this(
+          errorMessage: json_.containsKey('errorMessage')
+              ? json_['errorMessage'] as core.String
+              : null,
+          progressMessages: json_.containsKey('progressMessages')
+              ? (json_['progressMessages'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  TestDetails.fromJson(core.Map _json) {
-    if (_json.containsKey("errorMessage")) {
-      errorMessage = _json["errorMessage"];
-    }
-    if (_json.containsKey("progressMessages")) {
-      progressMessages =
-          (_json["progressMessages"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("videoRecordingDisabled")) {
-      videoRecordingDisabled = _json["videoRecordingDisabled"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (errorMessage != null) {
-      _json["errorMessage"] = errorMessage;
-    }
-    if (progressMessages != null) {
-      _json["progressMessages"] = progressMessages;
-    }
-    if (videoRecordingDisabled != null) {
-      _json["videoRecordingDisabled"] = videoRecordingDisabled;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (errorMessage != null) 'errorMessage': errorMessage!,
+        if (progressMessages != null) 'progressMessages': progressMessages!,
+      };
 }
 
 /// A description of a test environment.
 class TestEnvironmentCatalog {
-  /// Android devices suitable for running Android Instrumentation Tests.
-  AndroidDeviceCatalog androidDeviceCatalog;
+  /// Supported Android devices.
+  AndroidDeviceCatalog? androidDeviceCatalog;
 
-  /// Supported network configurations
-  NetworkConfigurationCatalog networkConfigurationCatalog;
+  /// The IP blocks used by devices in the test environment.
+  DeviceIpBlockCatalog? deviceIpBlockCatalog;
+
+  /// Supported iOS devices.
+  IosDeviceCatalog? iosDeviceCatalog;
+
+  /// Supported network configurations.
+  NetworkConfigurationCatalog? networkConfigurationCatalog;
 
   /// The software test environment provided by TestExecutionService.
-  ProvidedSoftwareCatalog softwareCatalog;
+  ProvidedSoftwareCatalog? softwareCatalog;
 
-  TestEnvironmentCatalog();
+  TestEnvironmentCatalog({
+    this.androidDeviceCatalog,
+    this.deviceIpBlockCatalog,
+    this.iosDeviceCatalog,
+    this.networkConfigurationCatalog,
+    this.softwareCatalog,
+  });
 
-  TestEnvironmentCatalog.fromJson(core.Map _json) {
-    if (_json.containsKey("androidDeviceCatalog")) {
-      androidDeviceCatalog =
-          new AndroidDeviceCatalog.fromJson(_json["androidDeviceCatalog"]);
-    }
-    if (_json.containsKey("networkConfigurationCatalog")) {
-      networkConfigurationCatalog = new NetworkConfigurationCatalog.fromJson(
-          _json["networkConfigurationCatalog"]);
-    }
-    if (_json.containsKey("softwareCatalog")) {
-      softwareCatalog =
-          new ProvidedSoftwareCatalog.fromJson(_json["softwareCatalog"]);
-    }
-  }
+  TestEnvironmentCatalog.fromJson(core.Map json_)
+      : this(
+          androidDeviceCatalog: json_.containsKey('androidDeviceCatalog')
+              ? AndroidDeviceCatalog.fromJson(json_['androidDeviceCatalog']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          deviceIpBlockCatalog: json_.containsKey('deviceIpBlockCatalog')
+              ? DeviceIpBlockCatalog.fromJson(json_['deviceIpBlockCatalog']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          iosDeviceCatalog: json_.containsKey('iosDeviceCatalog')
+              ? IosDeviceCatalog.fromJson(json_['iosDeviceCatalog']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          networkConfigurationCatalog:
+              json_.containsKey('networkConfigurationCatalog')
+                  ? NetworkConfigurationCatalog.fromJson(
+                      json_['networkConfigurationCatalog']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          softwareCatalog: json_.containsKey('softwareCatalog')
+              ? ProvidedSoftwareCatalog.fromJson(json_['softwareCatalog']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidDeviceCatalog != null) {
-      _json["androidDeviceCatalog"] = (androidDeviceCatalog).toJson();
-    }
-    if (networkConfigurationCatalog != null) {
-      _json["networkConfigurationCatalog"] =
-          (networkConfigurationCatalog).toJson();
-    }
-    if (softwareCatalog != null) {
-      _json["softwareCatalog"] = (softwareCatalog).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidDeviceCatalog != null)
+          'androidDeviceCatalog': androidDeviceCatalog!,
+        if (deviceIpBlockCatalog != null)
+          'deviceIpBlockCatalog': deviceIpBlockCatalog!,
+        if (iosDeviceCatalog != null) 'iosDeviceCatalog': iosDeviceCatalog!,
+        if (networkConfigurationCatalog != null)
+          'networkConfigurationCatalog': networkConfigurationCatalog!,
+        if (softwareCatalog != null) 'softwareCatalog': softwareCatalog!,
+      };
 }
 
-/// Specifies a single test to be executed in a single environment.
+/// A single test executed in a single environment.
 class TestExecution {
   /// How the host machine(s) are configured.
-  /// @OutputOnly
-  Environment environment;
+  ///
+  /// Output only.
+  Environment? environment;
 
-  /// Unique id set by the backend.
-  /// @OutputOnly
-  core.String id;
+  /// Unique id set by the service.
+  ///
+  /// Output only.
+  core.String? id;
 
   /// Id of the containing TestMatrix.
-  /// @OutputOnly
-  core.String matrixId;
+  ///
+  /// Output only.
+  core.String? matrixId;
 
   /// The cloud project that owns the test execution.
-  /// @OutputOnly
-  core.String projectId;
+  ///
+  /// Output only.
+  core.String? projectId;
+
+  /// Details about the shard.
+  ///
+  /// Output only.
+  Shard? shard;
 
   /// Indicates the current progress of the test execution (e.g., FINISHED).
-  /// @OutputOnly
+  ///
+  /// Output only.
   /// Possible string values are:
-  /// - "TEST_STATE_UNSPECIFIED" : Do not use.  For proto versioning only.
+  /// - "TEST_STATE_UNSPECIFIED" : Do not use. For proto versioning only.
   /// - "VALIDATING" : The execution or matrix is being validated.
   /// - "PENDING" : The execution or matrix is waiting for resources to become
   /// available.
-  /// - "RUNNING" : The execution is currently being processed.
-  ///
-  /// Can only be set on an execution.
-  /// - "FINISHED" : The execution or matrix has terminated normally.
-  ///
-  /// On a matrix this means that the matrix level processing completed
-  /// normally,
-  /// but individual executions may be in an ERROR state.
+  /// - "RUNNING" : The execution is currently being processed. Can only be set
+  /// on an execution.
+  /// - "FINISHED" : The execution or matrix has terminated normally. On a
+  /// matrix this means that the matrix level processing completed normally, but
+  /// individual executions may be in an ERROR state.
   /// - "ERROR" : The execution or matrix has stopped because it encountered an
   /// infrastructure failure.
   /// - "UNSUPPORTED_ENVIRONMENT" : The execution was not run because it
-  /// corresponds to a unsupported
-  /// environment.
-  ///
-  /// Can only be set on an execution.
+  /// corresponds to a unsupported environment. Can only be set on an execution.
   /// - "INCOMPATIBLE_ENVIRONMENT" : The execution was not run because the
-  /// provided inputs are incompatible with
-  /// the requested environment.
-  ///
-  /// Example: requested AndroidVersion is lower than APK's minSdkVersion
-  ///
-  /// Can only be set on an execution.
+  /// provided inputs are incompatible with the requested environment. Example:
+  /// requested AndroidVersion is lower than APK's minSdkVersion Can only be set
+  /// on an execution.
   /// - "INCOMPATIBLE_ARCHITECTURE" : The execution was not run because the
-  /// provided inputs are incompatible with
-  /// the requested architecture.
-  ///
-  /// Example: requested device does not support running the native code in
-  /// the supplied APK
-  ///
-  /// Can only be set on an execution.
-  /// - "CANCELLED" : The user cancelled the execution.
-  ///
-  /// Can only be set on an execution.
+  /// provided inputs are incompatible with the requested architecture. Example:
+  /// requested device does not support running the native code in the supplied
+  /// APK Can only be set on an execution.
+  /// - "CANCELLED" : The user cancelled the execution. Can only be set on an
+  /// execution.
   /// - "INVALID" : The execution or matrix was not run because the provided
-  /// inputs are not
-  /// valid.
-  ///
-  /// Examples: input file is not of the expected type, is malformed/corrupt, or
-  /// was flagged as malware
-  core.String state;
+  /// inputs are not valid. Examples: input file is not of the expected type, is
+  /// malformed/corrupt, or was flagged as malware
+  core.String? state;
 
   /// Additional details about the running test.
-  /// @OutputOnly
-  TestDetails testDetails;
+  ///
+  /// Output only.
+  TestDetails? testDetails;
 
   /// How to run the test.
-  /// @OutputOnly
-  TestSpecification testSpecification;
+  ///
+  /// Output only.
+  TestSpecification? testSpecification;
 
   /// The time this test execution was initially created.
-  /// @OutputOnly
-  core.String timestamp;
+  ///
+  /// Output only.
+  core.String? timestamp;
 
   /// Where the results for this execution are written.
-  /// @OutputOnly
-  ToolResultsStep toolResultsStep;
+  ///
+  /// Output only.
+  ToolResultsStep? toolResultsStep;
 
-  TestExecution();
+  TestExecution({
+    this.environment,
+    this.id,
+    this.matrixId,
+    this.projectId,
+    this.shard,
+    this.state,
+    this.testDetails,
+    this.testSpecification,
+    this.timestamp,
+    this.toolResultsStep,
+  });
 
-  TestExecution.fromJson(core.Map _json) {
-    if (_json.containsKey("environment")) {
-      environment = new Environment.fromJson(_json["environment"]);
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("matrixId")) {
-      matrixId = _json["matrixId"];
-    }
-    if (_json.containsKey("projectId")) {
-      projectId = _json["projectId"];
-    }
-    if (_json.containsKey("state")) {
-      state = _json["state"];
-    }
-    if (_json.containsKey("testDetails")) {
-      testDetails = new TestDetails.fromJson(_json["testDetails"]);
-    }
-    if (_json.containsKey("testSpecification")) {
-      testSpecification =
-          new TestSpecification.fromJson(_json["testSpecification"]);
-    }
-    if (_json.containsKey("timestamp")) {
-      timestamp = _json["timestamp"];
-    }
-    if (_json.containsKey("toolResultsStep")) {
-      toolResultsStep = new ToolResultsStep.fromJson(_json["toolResultsStep"]);
-    }
-  }
+  TestExecution.fromJson(core.Map json_)
+      : this(
+          environment: json_.containsKey('environment')
+              ? Environment.fromJson(
+                  json_['environment'] as core.Map<core.String, core.dynamic>)
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          matrixId: json_.containsKey('matrixId')
+              ? json_['matrixId'] as core.String
+              : null,
+          projectId: json_.containsKey('projectId')
+              ? json_['projectId'] as core.String
+              : null,
+          shard: json_.containsKey('shard')
+              ? Shard.fromJson(
+                  json_['shard'] as core.Map<core.String, core.dynamic>)
+              : null,
+          state:
+              json_.containsKey('state') ? json_['state'] as core.String : null,
+          testDetails: json_.containsKey('testDetails')
+              ? TestDetails.fromJson(
+                  json_['testDetails'] as core.Map<core.String, core.dynamic>)
+              : null,
+          testSpecification: json_.containsKey('testSpecification')
+              ? TestSpecification.fromJson(json_['testSpecification']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          timestamp: json_.containsKey('timestamp')
+              ? json_['timestamp'] as core.String
+              : null,
+          toolResultsStep: json_.containsKey('toolResultsStep')
+              ? ToolResultsStep.fromJson(json_['toolResultsStep']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (environment != null) {
-      _json["environment"] = (environment).toJson();
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (matrixId != null) {
-      _json["matrixId"] = matrixId;
-    }
-    if (projectId != null) {
-      _json["projectId"] = projectId;
-    }
-    if (state != null) {
-      _json["state"] = state;
-    }
-    if (testDetails != null) {
-      _json["testDetails"] = (testDetails).toJson();
-    }
-    if (testSpecification != null) {
-      _json["testSpecification"] = (testSpecification).toJson();
-    }
-    if (timestamp != null) {
-      _json["timestamp"] = timestamp;
-    }
-    if (toolResultsStep != null) {
-      _json["toolResultsStep"] = (toolResultsStep).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (environment != null) 'environment': environment!,
+        if (id != null) 'id': id!,
+        if (matrixId != null) 'matrixId': matrixId!,
+        if (projectId != null) 'projectId': projectId!,
+        if (shard != null) 'shard': shard!,
+        if (state != null) 'state': state!,
+        if (testDetails != null) 'testDetails': testDetails!,
+        if (testSpecification != null) 'testSpecification': testSpecification!,
+        if (timestamp != null) 'timestamp': timestamp!,
+        if (toolResultsStep != null) 'toolResultsStep': toolResultsStep!,
+      };
 }
 
-/// A group of one or more TestExecutions, built by taking a
-/// product of values over a pre-defined set of axes.
+/// TestMatrix captures all details about a test.
+///
+/// It contains the environment configuration, test specification, test
+/// executions and overall state and outcome.
 class TestMatrix {
   /// Information about the client which invoked the test.
-  /// Optional
-  ClientInfo clientInfo;
+  ClientInfo? clientInfo;
 
-  /// How the host machine(s) are configured.
-  /// Required
-  EnvironmentMatrix environmentMatrix;
+  /// The devices the tests are being executed on.
+  ///
+  /// Required.
+  EnvironmentMatrix? environmentMatrix;
+
+  /// If true, only a single attempt at most will be made to run each
+  /// execution/shard in the matrix.
+  ///
+  /// Flaky test attempts are not affected. Normally, 2 or more attempts are
+  /// made if a potential infrastructure issue is detected. This feature is for
+  /// latency sensitive workloads. The incidence of execution failures may be
+  /// significantly greater for fail-fast matrices and support is more limited
+  /// because of that expectation.
+  core.bool? failFast;
+
+  /// The number of times a TestExecution should be re-attempted if one or more
+  /// of its test cases fail for any reason.
+  ///
+  /// The maximum number of reruns allowed is 10. Default is 0, which implies no
+  /// reruns.
+  core.int? flakyTestAttempts;
 
   /// Describes why the matrix is considered invalid.
+  ///
   /// Only useful for matrices in the INVALID state.
-  /// @OutputOnly
+  ///
+  /// Output only.
   /// Possible string values are:
   /// - "INVALID_MATRIX_DETAILS_UNSPECIFIED" : Do not use. For proto versioning
   /// only.
@@ -2538,396 +3309,485 @@ class TestMatrix {
   /// - "MALFORMED_TEST_APK" : The input test APK could not be parsed.
   /// - "NO_MANIFEST" : The AndroidManifest.xml could not be found.
   /// - "NO_PACKAGE_NAME" : The APK manifest does not declare a package name.
+  /// - "INVALID_PACKAGE_NAME" : The APK application ID (aka package name) is
+  /// invalid. See also
+  /// https://developer.android.com/studio/build/application-id
   /// - "TEST_SAME_AS_APP" : The test package and app package are the same.
   /// - "NO_INSTRUMENTATION" : The test apk does not declare an instrumentation.
   /// - "NO_SIGNATURE" : The input app apk does not have a signature.
   /// - "INSTRUMENTATION_ORCHESTRATOR_INCOMPATIBLE" : The test runner class
-  /// specified by user or in the test APK's manifest file
-  /// is not compatible with Android Test Orchestrator.
-  /// Orchestrator is only compatible with AndroidJUnitRunner version 1.0 or
-  /// higher.
-  /// Orchestrator can be disabled by using DO_NOT_USE_ORCHESTRATOR
-  /// OrchestratorOption.
+  /// specified by user or in the test APK's manifest file is not compatible
+  /// with Android Test Orchestrator. Orchestrator is only compatible with
+  /// AndroidJUnitRunner version 1.1 or higher. Orchestrator can be disabled by
+  /// using DO_NOT_USE_ORCHESTRATOR OrchestratorOption.
   /// - "NO_TEST_RUNNER_CLASS" : The test APK does not contain the test runner
-  /// class specified by user or in
-  /// the manifest file.
-  /// This can be caused by either of the following reasons:
-  /// - the user provided a runner class name that's incorrect, or
-  /// - the test runner isn't built into the test APK (might be in the app APK
-  /// instead).
+  /// class specified by user or in the manifest file. This can be caused by
+  /// either of the following reasons: - the user provided a runner class name
+  /// that's incorrect, or - the test runner isn't built into the test APK
+  /// (might be in the app APK instead).
   /// - "NO_LAUNCHER_ACTIVITY" : A main launcher activity could not be found.
   /// - "FORBIDDEN_PERMISSIONS" : The app declares one or more permissions that
   /// are not allowed.
   /// - "INVALID_ROBO_DIRECTIVES" : There is a conflict in the provided
   /// robo_directives.
-  /// - "TEST_LOOP_INTENT_FILTER_NOT_FOUND" : There there is no test loop intent
-  /// filter, or the one that is given is
-  /// not formatted correctly.
+  /// - "INVALID_RESOURCE_NAME" : There is at least one invalid resource name in
+  /// the provided robo directives
+  /// - "INVALID_DIRECTIVE_ACTION" : Invalid definition of action in the robo
+  /// directives (e.g. a click or ignore action includes an input text field)
+  /// - "TEST_LOOP_INTENT_FILTER_NOT_FOUND" : There is no test loop intent
+  /// filter, or the one that is given is not formatted correctly.
   /// - "SCENARIO_LABEL_NOT_DECLARED" : The request contains a scenario label
-  /// that was not declared in the
-  /// manifest.
+  /// that was not declared in the manifest.
   /// - "SCENARIO_LABEL_MALFORMED" : There was an error when parsing a label's
   /// value.
   /// - "SCENARIO_NOT_DECLARED" : The request contains a scenario number that
-  /// was not declared in the
-  /// manifest.
+  /// was not declared in the manifest.
   /// - "DEVICE_ADMIN_RECEIVER" : Device administrator applications are not
   /// allowed.
-  /// - "TEST_ONLY_APK" : The APK is marked as "testOnly".
-  /// NOT USED
+  /// - "MALFORMED_XC_TEST_ZIP" : The zipped XCTest was malformed. The zip did
+  /// not contain a single .xctestrun file and the contents of the
+  /// DerivedData/Build/Products directory.
+  /// - "BUILT_FOR_IOS_SIMULATOR" : The zipped XCTest was built for the iOS
+  /// simulator rather than for a physical device.
+  /// - "NO_TESTS_IN_XC_TEST_ZIP" : The .xctestrun file did not specify any test
+  /// targets.
+  /// - "USE_DESTINATION_ARTIFACTS" : One or more of the test targets defined in
+  /// the .xctestrun file specifies "UseDestinationArtifacts", which is
+  /// disallowed.
+  /// - "TEST_NOT_APP_HOSTED" : XC tests which run on physical devices must have
+  /// "IsAppHostedTestBundle" == "true" in the xctestrun file.
+  /// - "PLIST_CANNOT_BE_PARSED" : An Info.plist file in the XCTest zip could
+  /// not be parsed.
+  /// - "TEST_ONLY_APK" : The APK is marked as "testOnly". Deprecated and not
+  /// currently used.
   /// - "MALFORMED_IPA" : The input IPA could not be parsed.
-  /// NOT USED
-  /// - "NO_CODE_APK" : APK contains no code.
-  /// See also
+  /// - "MISSING_URL_SCHEME" : The application doesn't register the game loop
+  /// URL scheme.
+  /// - "MALFORMED_APP_BUNDLE" : The iOS application bundle (.app) couldn't be
+  /// processed.
+  /// - "NO_CODE_APK" : APK contains no code. See also
   /// https://developer.android.com/guide/topics/manifest/application-element.html#code
   /// - "INVALID_INPUT_APK" : Either the provided input APK path was malformed,
   /// the APK file does not exist, or the user does not have permission to
   /// access the APK file.
-  core.String invalidMatrixDetails;
+  /// - "INVALID_APK_PREVIEW_SDK" : APK is built for a preview SDK which is
+  /// unsupported
+  core.String? invalidMatrixDetails;
+
+  /// The overall outcome of the test.
+  ///
+  /// Only set when the test matrix state is FINISHED.
+  ///
+  /// Output only.
+  /// Possible string values are:
+  /// - "OUTCOME_SUMMARY_UNSPECIFIED" : Do not use. For proto versioning only.
+  /// - "SUCCESS" : The test matrix run was successful, for instance: - All the
+  /// test cases passed. - Robo did not detect a crash of the application under
+  /// test.
+  /// - "FAILURE" : A run failed, for instance: - One or more test case failed.
+  /// - A test timed out. - The application under test crashed.
+  /// - "INCONCLUSIVE" : Something unexpected happened. The run should still be
+  /// considered unsuccessful but this is likely a transient problem and
+  /// re-running the test might be successful.
+  /// - "SKIPPED" : All tests were skipped, for instance: - All device
+  /// configurations were incompatible.
+  core.String? outcomeSummary;
 
   /// The cloud project that owns the test matrix.
-  /// @OutputOnly
-  core.String projectId;
+  core.String? projectId;
 
   /// Where the results for the matrix are written.
-  /// Required
-  ResultStorage resultStorage;
+  ///
+  /// Required.
+  ResultStorage? resultStorage;
 
-  /// Indicates the current progress of the test matrix (e.g., FINISHED)
-  /// @OutputOnly
+  /// Indicates the current progress of the test matrix.
+  ///
+  /// Output only.
   /// Possible string values are:
-  /// - "TEST_STATE_UNSPECIFIED" : Do not use.  For proto versioning only.
+  /// - "TEST_STATE_UNSPECIFIED" : Do not use. For proto versioning only.
   /// - "VALIDATING" : The execution or matrix is being validated.
   /// - "PENDING" : The execution or matrix is waiting for resources to become
   /// available.
-  /// - "RUNNING" : The execution is currently being processed.
-  ///
-  /// Can only be set on an execution.
-  /// - "FINISHED" : The execution or matrix has terminated normally.
-  ///
-  /// On a matrix this means that the matrix level processing completed
-  /// normally,
-  /// but individual executions may be in an ERROR state.
+  /// - "RUNNING" : The execution is currently being processed. Can only be set
+  /// on an execution.
+  /// - "FINISHED" : The execution or matrix has terminated normally. On a
+  /// matrix this means that the matrix level processing completed normally, but
+  /// individual executions may be in an ERROR state.
   /// - "ERROR" : The execution or matrix has stopped because it encountered an
   /// infrastructure failure.
   /// - "UNSUPPORTED_ENVIRONMENT" : The execution was not run because it
-  /// corresponds to a unsupported
-  /// environment.
-  ///
-  /// Can only be set on an execution.
+  /// corresponds to a unsupported environment. Can only be set on an execution.
   /// - "INCOMPATIBLE_ENVIRONMENT" : The execution was not run because the
-  /// provided inputs are incompatible with
-  /// the requested environment.
-  ///
-  /// Example: requested AndroidVersion is lower than APK's minSdkVersion
-  ///
-  /// Can only be set on an execution.
+  /// provided inputs are incompatible with the requested environment. Example:
+  /// requested AndroidVersion is lower than APK's minSdkVersion Can only be set
+  /// on an execution.
   /// - "INCOMPATIBLE_ARCHITECTURE" : The execution was not run because the
-  /// provided inputs are incompatible with
-  /// the requested architecture.
-  ///
-  /// Example: requested device does not support running the native code in
-  /// the supplied APK
-  ///
-  /// Can only be set on an execution.
-  /// - "CANCELLED" : The user cancelled the execution.
-  ///
-  /// Can only be set on an execution.
+  /// provided inputs are incompatible with the requested architecture. Example:
+  /// requested device does not support running the native code in the supplied
+  /// APK Can only be set on an execution.
+  /// - "CANCELLED" : The user cancelled the execution. Can only be set on an
+  /// execution.
   /// - "INVALID" : The execution or matrix was not run because the provided
-  /// inputs are not
-  /// valid.
-  ///
-  /// Examples: input file is not of the expected type, is malformed/corrupt, or
-  /// was flagged as malware
-  core.String state;
+  /// inputs are not valid. Examples: input file is not of the expected type, is
+  /// malformed/corrupt, or was flagged as malware
+  core.String? state;
 
   /// The list of test executions that the service creates for this matrix.
-  /// @OutputOnly
-  core.List<TestExecution> testExecutions;
+  ///
+  /// Output only.
+  core.List<TestExecution>? testExecutions;
 
   /// Unique id set by the service.
-  /// @OutputOnly
-  core.String testMatrixId;
+  ///
+  /// Output only.
+  core.String? testMatrixId;
 
   /// How to run the test.
-  /// Required
-  TestSpecification testSpecification;
+  ///
+  /// Required.
+  TestSpecification? testSpecification;
 
   /// The time this test matrix was initially created.
-  /// @OutputOnly
-  core.String timestamp;
+  ///
+  /// Output only.
+  core.String? timestamp;
 
-  TestMatrix();
+  TestMatrix({
+    this.clientInfo,
+    this.environmentMatrix,
+    this.failFast,
+    this.flakyTestAttempts,
+    this.invalidMatrixDetails,
+    this.outcomeSummary,
+    this.projectId,
+    this.resultStorage,
+    this.state,
+    this.testExecutions,
+    this.testMatrixId,
+    this.testSpecification,
+    this.timestamp,
+  });
 
-  TestMatrix.fromJson(core.Map _json) {
-    if (_json.containsKey("clientInfo")) {
-      clientInfo = new ClientInfo.fromJson(_json["clientInfo"]);
-    }
-    if (_json.containsKey("environmentMatrix")) {
-      environmentMatrix =
-          new EnvironmentMatrix.fromJson(_json["environmentMatrix"]);
-    }
-    if (_json.containsKey("invalidMatrixDetails")) {
-      invalidMatrixDetails = _json["invalidMatrixDetails"];
-    }
-    if (_json.containsKey("projectId")) {
-      projectId = _json["projectId"];
-    }
-    if (_json.containsKey("resultStorage")) {
-      resultStorage = new ResultStorage.fromJson(_json["resultStorage"]);
-    }
-    if (_json.containsKey("state")) {
-      state = _json["state"];
-    }
-    if (_json.containsKey("testExecutions")) {
-      testExecutions = (_json["testExecutions"] as core.List)
-          .map<TestExecution>((value) => new TestExecution.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("testMatrixId")) {
-      testMatrixId = _json["testMatrixId"];
-    }
-    if (_json.containsKey("testSpecification")) {
-      testSpecification =
-          new TestSpecification.fromJson(_json["testSpecification"]);
-    }
-    if (_json.containsKey("timestamp")) {
-      timestamp = _json["timestamp"];
-    }
-  }
+  TestMatrix.fromJson(core.Map json_)
+      : this(
+          clientInfo: json_.containsKey('clientInfo')
+              ? ClientInfo.fromJson(
+                  json_['clientInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          environmentMatrix: json_.containsKey('environmentMatrix')
+              ? EnvironmentMatrix.fromJson(json_['environmentMatrix']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          failFast: json_.containsKey('failFast')
+              ? json_['failFast'] as core.bool
+              : null,
+          flakyTestAttempts: json_.containsKey('flakyTestAttempts')
+              ? json_['flakyTestAttempts'] as core.int
+              : null,
+          invalidMatrixDetails: json_.containsKey('invalidMatrixDetails')
+              ? json_['invalidMatrixDetails'] as core.String
+              : null,
+          outcomeSummary: json_.containsKey('outcomeSummary')
+              ? json_['outcomeSummary'] as core.String
+              : null,
+          projectId: json_.containsKey('projectId')
+              ? json_['projectId'] as core.String
+              : null,
+          resultStorage: json_.containsKey('resultStorage')
+              ? ResultStorage.fromJson(
+                  json_['resultStorage'] as core.Map<core.String, core.dynamic>)
+              : null,
+          state:
+              json_.containsKey('state') ? json_['state'] as core.String : null,
+          testExecutions: json_.containsKey('testExecutions')
+              ? (json_['testExecutions'] as core.List)
+                  .map((value) => TestExecution.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          testMatrixId: json_.containsKey('testMatrixId')
+              ? json_['testMatrixId'] as core.String
+              : null,
+          testSpecification: json_.containsKey('testSpecification')
+              ? TestSpecification.fromJson(json_['testSpecification']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          timestamp: json_.containsKey('timestamp')
+              ? json_['timestamp'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (clientInfo != null) {
-      _json["clientInfo"] = (clientInfo).toJson();
-    }
-    if (environmentMatrix != null) {
-      _json["environmentMatrix"] = (environmentMatrix).toJson();
-    }
-    if (invalidMatrixDetails != null) {
-      _json["invalidMatrixDetails"] = invalidMatrixDetails;
-    }
-    if (projectId != null) {
-      _json["projectId"] = projectId;
-    }
-    if (resultStorage != null) {
-      _json["resultStorage"] = (resultStorage).toJson();
-    }
-    if (state != null) {
-      _json["state"] = state;
-    }
-    if (testExecutions != null) {
-      _json["testExecutions"] =
-          testExecutions.map((value) => (value).toJson()).toList();
-    }
-    if (testMatrixId != null) {
-      _json["testMatrixId"] = testMatrixId;
-    }
-    if (testSpecification != null) {
-      _json["testSpecification"] = (testSpecification).toJson();
-    }
-    if (timestamp != null) {
-      _json["timestamp"] = timestamp;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (clientInfo != null) 'clientInfo': clientInfo!,
+        if (environmentMatrix != null) 'environmentMatrix': environmentMatrix!,
+        if (failFast != null) 'failFast': failFast!,
+        if (flakyTestAttempts != null) 'flakyTestAttempts': flakyTestAttempts!,
+        if (invalidMatrixDetails != null)
+          'invalidMatrixDetails': invalidMatrixDetails!,
+        if (outcomeSummary != null) 'outcomeSummary': outcomeSummary!,
+        if (projectId != null) 'projectId': projectId!,
+        if (resultStorage != null) 'resultStorage': resultStorage!,
+        if (state != null) 'state': state!,
+        if (testExecutions != null) 'testExecutions': testExecutions!,
+        if (testMatrixId != null) 'testMatrixId': testMatrixId!,
+        if (testSpecification != null) 'testSpecification': testSpecification!,
+        if (timestamp != null) 'timestamp': timestamp!,
+      };
 }
 
 /// A description of how to set up the Android device prior to running the test.
 class TestSetup {
   /// The device will be logged in on this account for the duration of the test.
-  /// Optional
-  Account account;
+  Account? account;
 
   /// APKs to install in addition to those being directly tested.
+  ///
   /// Currently capped at 100.
-  /// Optional
-  core.List<Apk> additionalApks;
+  core.List<Apk>? additionalApks;
 
   /// List of directories on the device to upload to GCS at the end of the test;
-  /// they must be absolute paths under /sdcard or /data/local/tmp.
-  /// Path names are restricted to characters a-z A-Z 0-9 _ - . + and /
+  /// they must be absolute paths under /sdcard, /storage or /data/local/tmp.
   ///
-  /// Note: The paths /sdcard and /data will be made available and treated as
-  /// implicit path substitutions. E.g. if /sdcard on a particular device does
-  /// not map to external storage, the system will replace it with the external
-  /// storage path prefix for that device.
-  ///
-  /// Optional
-  core.List<core.String> directoriesToPull;
+  /// Path names are restricted to characters a-z A-Z 0-9 _ - . + and / Note:
+  /// The paths /sdcard and /data will be made available and treated as implicit
+  /// path substitutions. E.g. if /sdcard on a particular device does not map to
+  /// external storage, the system will replace it with the external storage
+  /// path prefix for that device.
+  core.List<core.String>? directoriesToPull;
+
+  /// Whether to prevent all runtime permissions to be granted at app install
+  core.bool? dontAutograntPermissions;
 
   /// Environment variables to set for the test (only applicable for
   /// instrumentation tests).
-  core.List<EnvironmentVariable> environmentVariables;
+  core.List<EnvironmentVariable>? environmentVariables;
 
   /// List of files to push to the device before starting the test.
-  ///
-  /// Optional
-  core.List<DeviceFile> filesToPush;
+  core.List<DeviceFile>? filesToPush;
 
   /// The network traffic profile used for running the test.
-  /// Optional
-  core.String networkProfile;
+  ///
+  /// Available network profiles can be queried by using the
+  /// NETWORK_CONFIGURATION environment type when calling
+  /// TestEnvironmentDiscoveryService.GetTestEnvironmentCatalog.
+  core.String? networkProfile;
 
-  TestSetup();
+  /// Deprecated: Systrace uses Python 2 which has been sunset 2020-01-01.
+  ///
+  /// Support of Systrace may stop at any time, at which point no Systrace file
+  /// will be provided in the results. Systrace configuration for the run. If
+  /// set a systrace will be taken, starting on test start and lasting for the
+  /// configured duration. The systrace file thus obtained is put in the results
+  /// bucket together with the other artifacts from the run.
+  SystraceSetup? systrace;
 
-  TestSetup.fromJson(core.Map _json) {
-    if (_json.containsKey("account")) {
-      account = new Account.fromJson(_json["account"]);
-    }
-    if (_json.containsKey("additionalApks")) {
-      additionalApks = (_json["additionalApks"] as core.List)
-          .map<Apk>((value) => new Apk.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("directoriesToPull")) {
-      directoriesToPull =
-          (_json["directoriesToPull"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("environmentVariables")) {
-      environmentVariables = (_json["environmentVariables"] as core.List)
-          .map<EnvironmentVariable>(
-              (value) => new EnvironmentVariable.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("filesToPush")) {
-      filesToPush = (_json["filesToPush"] as core.List)
-          .map<DeviceFile>((value) => new DeviceFile.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("networkProfile")) {
-      networkProfile = _json["networkProfile"];
-    }
-  }
+  TestSetup({
+    this.account,
+    this.additionalApks,
+    this.directoriesToPull,
+    this.dontAutograntPermissions,
+    this.environmentVariables,
+    this.filesToPush,
+    this.networkProfile,
+    this.systrace,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (account != null) {
-      _json["account"] = (account).toJson();
-    }
-    if (additionalApks != null) {
-      _json["additionalApks"] =
-          additionalApks.map((value) => (value).toJson()).toList();
-    }
-    if (directoriesToPull != null) {
-      _json["directoriesToPull"] = directoriesToPull;
-    }
-    if (environmentVariables != null) {
-      _json["environmentVariables"] =
-          environmentVariables.map((value) => (value).toJson()).toList();
-    }
-    if (filesToPush != null) {
-      _json["filesToPush"] =
-          filesToPush.map((value) => (value).toJson()).toList();
-    }
-    if (networkProfile != null) {
-      _json["networkProfile"] = networkProfile;
-    }
-    return _json;
-  }
+  TestSetup.fromJson(core.Map json_)
+      : this(
+          account: json_.containsKey('account')
+              ? Account.fromJson(
+                  json_['account'] as core.Map<core.String, core.dynamic>)
+              : null,
+          additionalApks: json_.containsKey('additionalApks')
+              ? (json_['additionalApks'] as core.List)
+                  .map((value) => Apk.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          directoriesToPull: json_.containsKey('directoriesToPull')
+              ? (json_['directoriesToPull'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          dontAutograntPermissions:
+              json_.containsKey('dontAutograntPermissions')
+                  ? json_['dontAutograntPermissions'] as core.bool
+                  : null,
+          environmentVariables: json_.containsKey('environmentVariables')
+              ? (json_['environmentVariables'] as core.List)
+                  .map((value) => EnvironmentVariable.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          filesToPush: json_.containsKey('filesToPush')
+              ? (json_['filesToPush'] as core.List)
+                  .map((value) => DeviceFile.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          networkProfile: json_.containsKey('networkProfile')
+              ? json_['networkProfile'] as core.String
+              : null,
+          systrace: json_.containsKey('systrace')
+              ? SystraceSetup.fromJson(
+                  json_['systrace'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (account != null) 'account': account!,
+        if (additionalApks != null) 'additionalApks': additionalApks!,
+        if (directoriesToPull != null) 'directoriesToPull': directoriesToPull!,
+        if (dontAutograntPermissions != null)
+          'dontAutograntPermissions': dontAutograntPermissions!,
+        if (environmentVariables != null)
+          'environmentVariables': environmentVariables!,
+        if (filesToPush != null) 'filesToPush': filesToPush!,
+        if (networkProfile != null) 'networkProfile': networkProfile!,
+        if (systrace != null) 'systrace': systrace!,
+      };
 }
 
 /// A description of how to run the test.
 class TestSpecification {
   /// An Android instrumentation test.
-  AndroidInstrumentationTest androidInstrumentationTest;
+  AndroidInstrumentationTest? androidInstrumentationTest;
 
   /// An Android robo test.
-  AndroidRoboTest androidRoboTest;
+  AndroidRoboTest? androidRoboTest;
 
-  /// An Android Application with a Test Loop
-  AndroidTestLoop androidTestLoop;
+  /// An Android Application with a Test Loop.
+  AndroidTestLoop? androidTestLoop;
 
-  /// Enables automatic Google account login.
-  /// If set, the service will automatically generate a Google test account and
-  /// add it to the device, before executing the test. Note that test accounts
-  /// might be reused.
-  /// Many applications show their full set of functionalities when an account
-  /// is
-  /// present on the device. Logging into the device with these generated
-  /// accounts allows testing more functionalities.
-  /// Default is false.
-  /// Optional
-  core.bool autoGoogleLogin;
+  /// Disables performance metrics recording.
+  ///
+  /// May reduce test latency.
+  core.bool? disablePerformanceMetrics;
 
-  /// Disables performance metrics recording; may reduce test latency.
-  core.bool disablePerformanceMetrics;
+  /// Disables video recording.
+  ///
+  /// May reduce test latency.
+  core.bool? disableVideoRecording;
 
-  /// Disables video recording; may reduce test latency.
-  core.bool disableVideoRecording;
+  /// An iOS application with a test loop.
+  IosTestLoop? iosTestLoop;
+
+  /// Test setup requirements for iOS.
+  IosTestSetup? iosTestSetup;
+
+  /// An iOS XCTest, via an .xctestrun file.
+  IosXcTest? iosXcTest;
 
   /// Test setup requirements for Android e.g. files to install, bootstrap
   /// scripts.
-  /// Optional
-  TestSetup testSetup;
+  TestSetup? testSetup;
 
-  /// Max time a test execution is allowed to run before it is
-  /// automatically cancelled.
-  /// Optional, default is 5 min.
-  core.String testTimeout;
+  /// Max time a test execution is allowed to run before it is automatically
+  /// cancelled.
+  ///
+  /// The default value is 5 min.
+  core.String? testTimeout;
 
-  TestSpecification();
+  TestSpecification({
+    this.androidInstrumentationTest,
+    this.androidRoboTest,
+    this.androidTestLoop,
+    this.disablePerformanceMetrics,
+    this.disableVideoRecording,
+    this.iosTestLoop,
+    this.iosTestSetup,
+    this.iosXcTest,
+    this.testSetup,
+    this.testTimeout,
+  });
 
-  TestSpecification.fromJson(core.Map _json) {
-    if (_json.containsKey("androidInstrumentationTest")) {
-      androidInstrumentationTest = new AndroidInstrumentationTest.fromJson(
-          _json["androidInstrumentationTest"]);
-    }
-    if (_json.containsKey("androidRoboTest")) {
-      androidRoboTest = new AndroidRoboTest.fromJson(_json["androidRoboTest"]);
-    }
-    if (_json.containsKey("androidTestLoop")) {
-      androidTestLoop = new AndroidTestLoop.fromJson(_json["androidTestLoop"]);
-    }
-    if (_json.containsKey("autoGoogleLogin")) {
-      autoGoogleLogin = _json["autoGoogleLogin"];
-    }
-    if (_json.containsKey("disablePerformanceMetrics")) {
-      disablePerformanceMetrics = _json["disablePerformanceMetrics"];
-    }
-    if (_json.containsKey("disableVideoRecording")) {
-      disableVideoRecording = _json["disableVideoRecording"];
-    }
-    if (_json.containsKey("testSetup")) {
-      testSetup = new TestSetup.fromJson(_json["testSetup"]);
-    }
-    if (_json.containsKey("testTimeout")) {
-      testTimeout = _json["testTimeout"];
-    }
-  }
+  TestSpecification.fromJson(core.Map json_)
+      : this(
+          androidInstrumentationTest:
+              json_.containsKey('androidInstrumentationTest')
+                  ? AndroidInstrumentationTest.fromJson(
+                      json_['androidInstrumentationTest']
+                          as core.Map<core.String, core.dynamic>)
+                  : null,
+          androidRoboTest: json_.containsKey('androidRoboTest')
+              ? AndroidRoboTest.fromJson(json_['androidRoboTest']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          androidTestLoop: json_.containsKey('androidTestLoop')
+              ? AndroidTestLoop.fromJson(json_['androidTestLoop']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          disablePerformanceMetrics:
+              json_.containsKey('disablePerformanceMetrics')
+                  ? json_['disablePerformanceMetrics'] as core.bool
+                  : null,
+          disableVideoRecording: json_.containsKey('disableVideoRecording')
+              ? json_['disableVideoRecording'] as core.bool
+              : null,
+          iosTestLoop: json_.containsKey('iosTestLoop')
+              ? IosTestLoop.fromJson(
+                  json_['iosTestLoop'] as core.Map<core.String, core.dynamic>)
+              : null,
+          iosTestSetup: json_.containsKey('iosTestSetup')
+              ? IosTestSetup.fromJson(
+                  json_['iosTestSetup'] as core.Map<core.String, core.dynamic>)
+              : null,
+          iosXcTest: json_.containsKey('iosXcTest')
+              ? IosXcTest.fromJson(
+                  json_['iosXcTest'] as core.Map<core.String, core.dynamic>)
+              : null,
+          testSetup: json_.containsKey('testSetup')
+              ? TestSetup.fromJson(
+                  json_['testSetup'] as core.Map<core.String, core.dynamic>)
+              : null,
+          testTimeout: json_.containsKey('testTimeout')
+              ? json_['testTimeout'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (androidInstrumentationTest != null) {
-      _json["androidInstrumentationTest"] =
-          (androidInstrumentationTest).toJson();
-    }
-    if (androidRoboTest != null) {
-      _json["androidRoboTest"] = (androidRoboTest).toJson();
-    }
-    if (androidTestLoop != null) {
-      _json["androidTestLoop"] = (androidTestLoop).toJson();
-    }
-    if (autoGoogleLogin != null) {
-      _json["autoGoogleLogin"] = autoGoogleLogin;
-    }
-    if (disablePerformanceMetrics != null) {
-      _json["disablePerformanceMetrics"] = disablePerformanceMetrics;
-    }
-    if (disableVideoRecording != null) {
-      _json["disableVideoRecording"] = disableVideoRecording;
-    }
-    if (testSetup != null) {
-      _json["testSetup"] = (testSetup).toJson();
-    }
-    if (testTimeout != null) {
-      _json["testTimeout"] = testTimeout;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (androidInstrumentationTest != null)
+          'androidInstrumentationTest': androidInstrumentationTest!,
+        if (androidRoboTest != null) 'androidRoboTest': androidRoboTest!,
+        if (androidTestLoop != null) 'androidTestLoop': androidTestLoop!,
+        if (disablePerformanceMetrics != null)
+          'disablePerformanceMetrics': disablePerformanceMetrics!,
+        if (disableVideoRecording != null)
+          'disableVideoRecording': disableVideoRecording!,
+        if (iosTestLoop != null) 'iosTestLoop': iosTestLoop!,
+        if (iosTestSetup != null) 'iosTestSetup': iosTestSetup!,
+        if (iosXcTest != null) 'iosXcTest': iosXcTest!,
+        if (testSetup != null) 'testSetup': testSetup!,
+        if (testTimeout != null) 'testTimeout': testTimeout!,
+      };
+}
+
+/// Test targets for a shard.
+class TestTargetsForShard {
+  /// Group of packages, classes, and/or test methods to be run for each shard.
+  ///
+  /// The targets need to be specified in AndroidJUnitRunner argument format.
+  /// For example, "package com.my.packages" "class com.my.package.MyClass". The
+  /// number of test_targets must be greater than 0.
+  core.List<core.String>? testTargets;
+
+  TestTargetsForShard({
+    this.testTargets,
+  });
+
+  TestTargetsForShard.fromJson(core.Map json_)
+      : this(
+          testTargets: json_.containsKey('testTargets')
+              ? (json_['testTargets'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (testTargets != null) 'testTargets': testTargets!,
+      };
 }
 
 /// Represents a tool results execution resource.
@@ -2935,79 +3795,77 @@ class TestSpecification {
 /// This has the results of a TestMatrix.
 class ToolResultsExecution {
   /// A tool results execution ID.
-  /// @OutputOnly
-  core.String executionId;
+  ///
+  /// Output only.
+  core.String? executionId;
 
   /// A tool results history ID.
-  /// @OutputOnly
-  core.String historyId;
+  ///
+  /// Output only.
+  core.String? historyId;
 
   /// The cloud project that owns the tool results execution.
-  /// @OutputOnly
-  core.String projectId;
+  ///
+  /// Output only.
+  core.String? projectId;
 
-  ToolResultsExecution();
+  ToolResultsExecution({
+    this.executionId,
+    this.historyId,
+    this.projectId,
+  });
 
-  ToolResultsExecution.fromJson(core.Map _json) {
-    if (_json.containsKey("executionId")) {
-      executionId = _json["executionId"];
-    }
-    if (_json.containsKey("historyId")) {
-      historyId = _json["historyId"];
-    }
-    if (_json.containsKey("projectId")) {
-      projectId = _json["projectId"];
-    }
-  }
+  ToolResultsExecution.fromJson(core.Map json_)
+      : this(
+          executionId: json_.containsKey('executionId')
+              ? json_['executionId'] as core.String
+              : null,
+          historyId: json_.containsKey('historyId')
+              ? json_['historyId'] as core.String
+              : null,
+          projectId: json_.containsKey('projectId')
+              ? json_['projectId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (executionId != null) {
-      _json["executionId"] = executionId;
-    }
-    if (historyId != null) {
-      _json["historyId"] = historyId;
-    }
-    if (projectId != null) {
-      _json["projectId"] = projectId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (executionId != null) 'executionId': executionId!,
+        if (historyId != null) 'historyId': historyId!,
+        if (projectId != null) 'projectId': projectId!,
+      };
 }
 
 /// Represents a tool results history resource.
 class ToolResultsHistory {
   /// A tool results history ID.
-  /// Required
-  core.String historyId;
+  ///
+  /// Required.
+  core.String? historyId;
 
   /// The cloud project that owns the tool results history.
-  /// Required
-  core.String projectId;
+  ///
+  /// Required.
+  core.String? projectId;
 
-  ToolResultsHistory();
+  ToolResultsHistory({
+    this.historyId,
+    this.projectId,
+  });
 
-  ToolResultsHistory.fromJson(core.Map _json) {
-    if (_json.containsKey("historyId")) {
-      historyId = _json["historyId"];
-    }
-    if (_json.containsKey("projectId")) {
-      projectId = _json["projectId"];
-    }
-  }
+  ToolResultsHistory.fromJson(core.Map json_)
+      : this(
+          historyId: json_.containsKey('historyId')
+              ? json_['historyId'] as core.String
+              : null,
+          projectId: json_.containsKey('projectId')
+              ? json_['projectId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (historyId != null) {
-      _json["historyId"] = historyId;
-    }
-    if (projectId != null) {
-      _json["projectId"] = projectId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (historyId != null) 'historyId': historyId!,
+        if (projectId != null) 'projectId': projectId!,
+      };
 }
 
 /// Represents a tool results step resource.
@@ -3015,112 +3873,176 @@ class ToolResultsHistory {
 /// This has the results of a TestExecution.
 class ToolResultsStep {
   /// A tool results execution ID.
-  /// @OutputOnly
-  core.String executionId;
+  ///
+  /// Output only.
+  core.String? executionId;
 
   /// A tool results history ID.
-  /// @OutputOnly
-  core.String historyId;
+  ///
+  /// Output only.
+  core.String? historyId;
 
   /// The cloud project that owns the tool results step.
-  /// @OutputOnly
-  core.String projectId;
+  ///
+  /// Output only.
+  core.String? projectId;
 
   /// A tool results step ID.
-  /// @OutputOnly
-  core.String stepId;
+  ///
+  /// Output only.
+  core.String? stepId;
 
-  ToolResultsStep();
+  ToolResultsStep({
+    this.executionId,
+    this.historyId,
+    this.projectId,
+    this.stepId,
+  });
 
-  ToolResultsStep.fromJson(core.Map _json) {
-    if (_json.containsKey("executionId")) {
-      executionId = _json["executionId"];
-    }
-    if (_json.containsKey("historyId")) {
-      historyId = _json["historyId"];
-    }
-    if (_json.containsKey("projectId")) {
-      projectId = _json["projectId"];
-    }
-    if (_json.containsKey("stepId")) {
-      stepId = _json["stepId"];
-    }
-  }
+  ToolResultsStep.fromJson(core.Map json_)
+      : this(
+          executionId: json_.containsKey('executionId')
+              ? json_['executionId'] as core.String
+              : null,
+          historyId: json_.containsKey('historyId')
+              ? json_['historyId'] as core.String
+              : null,
+          projectId: json_.containsKey('projectId')
+              ? json_['projectId'] as core.String
+              : null,
+          stepId: json_.containsKey('stepId')
+              ? json_['stepId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (executionId != null) {
-      _json["executionId"] = executionId;
-    }
-    if (historyId != null) {
-      _json["historyId"] = historyId;
-    }
-    if (projectId != null) {
-      _json["projectId"] = projectId;
-    }
-    if (stepId != null) {
-      _json["stepId"] = stepId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (executionId != null) 'executionId': executionId!,
+        if (historyId != null) 'historyId': historyId!,
+        if (projectId != null) 'projectId': projectId!,
+        if (stepId != null) 'stepId': stepId!,
+      };
 }
 
-/// Network emulation parameters
+/// Network emulation parameters.
 class TrafficRule {
-  /// Bandwidth in kbits/second
-  core.double bandwidth;
+  /// Bandwidth in kbits/second.
+  core.double? bandwidth;
 
-  /// Burst size in kbits
-  core.double burst;
+  /// Burst size in kbits.
+  core.double? burst;
 
-  /// Packet delay, must be >= 0
-  core.String delay;
+  /// Packet delay, must be \>= 0.
+  core.String? delay;
 
-  /// Packet duplication ratio (0.0 - 1.0)
-  core.double packetDuplicationRatio;
+  /// Packet duplication ratio (0.0 - 1.0).
+  core.double? packetDuplicationRatio;
 
-  /// Packet loss ratio (0.0 - 1.0)
-  core.double packetLossRatio;
+  /// Packet loss ratio (0.0 - 1.0).
+  core.double? packetLossRatio;
 
-  TrafficRule();
+  TrafficRule({
+    this.bandwidth,
+    this.burst,
+    this.delay,
+    this.packetDuplicationRatio,
+    this.packetLossRatio,
+  });
 
-  TrafficRule.fromJson(core.Map _json) {
-    if (_json.containsKey("bandwidth")) {
-      bandwidth = _json["bandwidth"].toDouble();
-    }
-    if (_json.containsKey("burst")) {
-      burst = _json["burst"].toDouble();
-    }
-    if (_json.containsKey("delay")) {
-      delay = _json["delay"];
-    }
-    if (_json.containsKey("packetDuplicationRatio")) {
-      packetDuplicationRatio = _json["packetDuplicationRatio"].toDouble();
-    }
-    if (_json.containsKey("packetLossRatio")) {
-      packetLossRatio = _json["packetLossRatio"].toDouble();
-    }
-  }
+  TrafficRule.fromJson(core.Map json_)
+      : this(
+          bandwidth: json_.containsKey('bandwidth')
+              ? (json_['bandwidth'] as core.num).toDouble()
+              : null,
+          burst: json_.containsKey('burst')
+              ? (json_['burst'] as core.num).toDouble()
+              : null,
+          delay:
+              json_.containsKey('delay') ? json_['delay'] as core.String : null,
+          packetDuplicationRatio: json_.containsKey('packetDuplicationRatio')
+              ? (json_['packetDuplicationRatio'] as core.num).toDouble()
+              : null,
+          packetLossRatio: json_.containsKey('packetLossRatio')
+              ? (json_['packetLossRatio'] as core.num).toDouble()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bandwidth != null) {
-      _json["bandwidth"] = bandwidth;
-    }
-    if (burst != null) {
-      _json["burst"] = burst;
-    }
-    if (delay != null) {
-      _json["delay"] = delay;
-    }
-    if (packetDuplicationRatio != null) {
-      _json["packetDuplicationRatio"] = packetDuplicationRatio;
-    }
-    if (packetLossRatio != null) {
-      _json["packetLossRatio"] = packetLossRatio;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bandwidth != null) 'bandwidth': bandwidth!,
+        if (burst != null) 'burst': burst!,
+        if (delay != null) 'delay': delay!,
+        if (packetDuplicationRatio != null)
+          'packetDuplicationRatio': packetDuplicationRatio!,
+        if (packetLossRatio != null) 'packetLossRatio': packetLossRatio!,
+      };
+}
+
+/// Uniformly shards test cases given a total number of shards.
+///
+/// For instrumentation tests, it will be translated to "-e numShard" and "-e
+/// shardIndex" AndroidJUnitRunner arguments. With uniform sharding enabled,
+/// specifying either of these sharding arguments via `environment_variables` is
+/// invalid. Based on the sharding mechanism AndroidJUnitRunner uses, there is
+/// no guarantee that test cases will be distributed uniformly across all
+/// shards.
+class UniformSharding {
+  /// The total number of shards to create.
+  ///
+  /// This must always be a positive number that is no greater than the total
+  /// number of test cases. When you select one or more physical devices, the
+  /// number of shards must be \<= 50. When you select one or more ARM virtual
+  /// devices, it must be \<= 50. When you select only x86 virtual devices, it
+  /// must be \<= 500.
+  ///
+  /// Required.
+  core.int? numShards;
+
+  UniformSharding({
+    this.numShards,
+  });
+
+  UniformSharding.fromJson(core.Map json_)
+      : this(
+          numShards: json_.containsKey('numShards')
+              ? json_['numShards'] as core.int
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (numShards != null) 'numShards': numShards!,
+      };
+}
+
+/// An Xcode version that an iOS version is compatible with.
+class XcodeVersion {
+  /// Tags for this Xcode version.
+  ///
+  /// Example: "default".
+  core.List<core.String>? tags;
+
+  /// The id for this version.
+  ///
+  /// Example: "9.2".
+  core.String? version;
+
+  XcodeVersion({
+    this.tags,
+    this.version,
+  });
+
+  XcodeVersion.fromJson(core.Map json_)
+      : this(
+          tags: json_.containsKey('tags')
+              ? (json_['tags'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          version: json_.containsKey('version')
+              ? json_['version'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (tags != null) 'tags': tags!,
+        if (version != null) 'version': version!,
+      };
 }

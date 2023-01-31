@@ -4,6 +4,12 @@
   "packages": [
     {
       "languageVersion": "2.17",
+      "name": "_discoveryapis_commons",
+      "packageUri": "lib/",
+      "rootUri": "./_discoveryapis_commons/"
+    },
+    {
+      "languageVersion": "2.17",
       "name": "_fe_analyzer_shared",
       "packageUri": "lib/",
       "rootUri": "./_fe_analyzer_shared/"
@@ -213,10 +219,22 @@
       "rootUri": "./frontend_server_client/"
     },
     {
+      "languageVersion": "2.12",
+      "name": "gcloud",
+      "packageUri": "lib/",
+      "rootUri": "./gcloud/"
+    },
+    {
       "languageVersion": "2.15",
       "name": "glob",
       "packageUri": "lib/",
       "rootUri": "./glob/"
+    },
+    {
+      "languageVersion": "2.17",
+      "name": "googleapis",
+      "packageUri": "lib/",
+      "rootUri": "./googleapis/"
     },
     {
       "languageVersion": "2.13",

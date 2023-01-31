@@ -1,49 +1,90 @@
 // This is a generated file (see the discoveryapis_generator project).
 
-// ignore_for_file: unnecessary_cast
+// ignore_for_file: camel_case_types
+// ignore_for_file: comment_references
+// ignore_for_file: file_names
+// ignore_for_file: library_names
+// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: prefer_expression_function_bodies
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// ignore_for_file: unnecessary_brace_in_string_interps
+// ignore_for_file: unnecessary_lambdas
+// ignore_for_file: unnecessary_string_interpolations
 
-library googleapis.vault.v1;
+/// Google Vault API - v1
+///
+/// Retention and eDiscovery for Google Workspace. To work with Vault resources,
+/// the account must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege. For example, to download an export, an account needs
+/// the **Manage Exports** privilege and the matter shared with them.
+///
+/// For more information, see <https://developers.google.com/vault>
+///
+/// Create an instance of [VaultApi] to access these resources:
+///
+/// - [MattersResource]
+///   - [MattersExportsResource]
+///   - [MattersHoldsResource]
+///     - [MattersHoldsAccountsResource]
+///   - [MattersSavedQueriesResource]
+/// - [OperationsResource]
+library vault.v1;
 
-import 'dart:core' as core;
 import 'dart:async' as async;
 import 'dart:convert' as convert;
+import 'dart:core' as core;
 
 import 'package:_discoveryapis_commons/_discoveryapis_commons.dart' as commons;
 import 'package:http/http.dart' as http;
 
+// ignore: deprecated_member_use_from_same_package
+import '../shared.dart';
+import '../src/user_agent.dart';
+
 export 'package:_discoveryapis_commons/_discoveryapis_commons.dart'
     show ApiRequestError, DetailedApiRequestError;
 
-const core.String USER_AGENT = 'dart-api-client vault/v1';
-
-/// Archiving and eDiscovery for G Suite.
+/// Retention and eDiscovery for Google Workspace.
+///
+/// To work with Vault resources, the account must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege. For example, to download an export, an account needs
+/// the **Manage Exports** privilege and the matter shared with them.
 class VaultApi {
   /// Manage your eDiscovery data
-  static const EdiscoveryScope = "https://www.googleapis.com/auth/ediscovery";
+  static const ediscoveryScope = 'https://www.googleapis.com/auth/ediscovery';
 
   /// View your eDiscovery data
-  static const EdiscoveryReadonlyScope =
-      "https://www.googleapis.com/auth/ediscovery.readonly";
+  static const ediscoveryReadonlyScope =
+      'https://www.googleapis.com/auth/ediscovery.readonly';
 
   final commons.ApiRequester _requester;
 
-  MattersResourceApi get matters => new MattersResourceApi(_requester);
+  MattersResource get matters => MattersResource(_requester);
+  OperationsResource get operations => OperationsResource(_requester);
 
   VaultApi(http.Client client,
-      {core.String rootUrl: "https://vault.googleapis.com/",
-      core.String servicePath: ""})
+      {core.String rootUrl = 'https://vault.googleapis.com/',
+      core.String servicePath = ''})
       : _requester =
-            new commons.ApiRequester(client, rootUrl, servicePath, USER_AGENT);
+            commons.ApiRequester(client, rootUrl, servicePath, requestHeaders);
 }
 
-class MattersResourceApi {
+class MattersResource {
   final commons.ApiRequester _requester;
 
-  MattersExportsResourceApi get exports =>
-      new MattersExportsResourceApi(_requester);
-  MattersHoldsResourceApi get holds => new MattersHoldsResourceApi(_requester);
+  MattersExportsResource get exports => MattersExportsResource(_requester);
+  MattersHoldsResource get holds => MattersHoldsResource(_requester);
+  MattersSavedQueriesResource get savedQueries =>
+      MattersSavedQueriesResource(_requester);
 
-  MattersResourceApi(commons.ApiRequester client) : _requester = client;
+  MattersResource(commons.ApiRequester client) : _requester = client;
 
   /// Adds an account as a matter collaborator.
   ///
@@ -64,39 +105,31 @@ class MattersResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<MatterPermission> addPermissions(
-      AddMatterPermissionsRequest request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    AddMatterPermissionsRequest request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + ':addPermissions';
 
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
-        ':addPermissions';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new MatterPermission.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return MatterPermission.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Closes the specified matter. Returns matter with updated state.
+  /// Closes the specified matter.
+  ///
+  /// Returns the matter with updated state.
   ///
   /// [request] - The metadata request object.
   ///
@@ -115,41 +148,70 @@ class MattersResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<CloseMatterResponse> close(
-      CloseMatterRequest request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    CloseMatterRequest request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId') + ':close';
 
-    _url =
-        'v1/matters/' + commons.Escaper.ecapeVariable('$matterId') + ':close';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new CloseMatterResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return CloseMatterResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Creates a new matter with the given name and description. The initial
-  /// state
-  /// is open, and the owner is the method caller. Returns the created matter
-  /// with default view.
+  /// Counts the accounts processed by the specified query.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [matterId] - The matter ID.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Operation].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Operation> count(
+    CountArtifactsRequest request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId') + ':count';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Creates a matter with the given name and description.
+  ///
+  /// The initial state is open, and the owner is the method caller. Returns the
+  /// created matter with default view.
   ///
   /// [request] - The metadata request object.
   ///
@@ -165,33 +227,29 @@ class MattersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Matter> create(Matter request, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Matter> create(
+    Matter request, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/matters';
 
-    _url = 'v1/matters';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Matter.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Matter.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Deletes the specified matter. Returns matter with updated state.
+  /// Deletes the specified matter.
+  ///
+  /// Returns the matter with updated state.
   ///
   /// Request parameters:
   ///
@@ -207,30 +265,22 @@ class MattersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Matter> delete(core.String matterId, {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Matter> delete(
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId');
 
-    _url = 'v1/matters/' + commons.Escaper.ecapeVariable('$matterId');
-
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Matter.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Matter.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Gets the specified matter.
@@ -239,11 +289,16 @@ class MattersResourceApi {
   ///
   /// [matterId] - The matter ID.
   ///
-  /// [view] - Specifies which parts of the Matter to return in the response.
+  /// [view] - Specifies how much information about the matter to return in the
+  /// response.
   /// Possible string values are:
-  /// - "VIEW_UNSPECIFIED" : A VIEW_UNSPECIFIED.
-  /// - "BASIC" : A BASIC.
-  /// - "FULL" : A FULL.
+  /// - "VIEW_UNSPECIFIED" : The amount of detail is unspecified. Same as
+  /// **BASIC**.
+  /// - "BASIC" : Returns the matter ID, name, description, and state. Default
+  /// choice.
+  /// - "FULL" : Returns the basic details and a list of matter owners and
+  /// collaborators (see
+  /// [MatterPermissions](https://developers.google.com/vault/reference/rest/v1/matters#matterpermission)).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -255,59 +310,53 @@ class MattersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Matter> get(core.String matterId,
-      {core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Matter> get(
+    core.String matterId, {
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId');
 
-    _url = 'v1/matters/' + commons.Escaper.ecapeVariable('$matterId');
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Matter.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Matter.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists matters the user has access to.
+  /// Lists matters the requestor has access to.
   ///
   /// Request parameters:
   ///
-  /// [state] - If set, list only matters with that specific state. The default
-  /// is listing
-  /// matters of all states.
-  /// Possible string values are:
-  /// - "STATE_UNSPECIFIED" : A STATE_UNSPECIFIED.
-  /// - "OPEN" : A OPEN.
-  /// - "CLOSED" : A CLOSED.
-  /// - "DELETED" : A DELETED.
+  /// [pageSize] - The number of matters to return in the response. Default and
+  /// maximum are 100.
   ///
   /// [pageToken] - The pagination token as returned in the response.
   ///
-  /// [pageSize] - The number of matters to return in the response.
-  /// Default and maximum are 100.
-  ///
-  /// [view] - Specifies which parts of the matter to return in response.
+  /// [state] - If set, lists only matters with the specified state. The default
+  /// lists matters of all states.
   /// Possible string values are:
-  /// - "VIEW_UNSPECIFIED" : A VIEW_UNSPECIFIED.
-  /// - "BASIC" : A BASIC.
-  /// - "FULL" : A FULL.
+  /// - "STATE_UNSPECIFIED" : The matter has no specified state.
+  /// - "OPEN" : The matter is open.
+  /// - "CLOSED" : The matter is closed.
+  /// - "DELETED" : The matter is deleted.
+  ///
+  /// [view] - Specifies how much information about the matter to return in
+  /// response.
+  /// Possible string values are:
+  /// - "VIEW_UNSPECIFIED" : The amount of detail is unspecified. Same as
+  /// **BASIC**.
+  /// - "BASIC" : Returns the matter ID, name, description, and state. Default
+  /// choice.
+  /// - "FULL" : Returns the basic details and a list of matter owners and
+  /// collaborators (see
+  /// [MatterPermissions](https://developers.google.com/vault/reference/rest/v1/matters#matterpermission)).
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -319,44 +368,30 @@ class MattersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListMattersResponse> list(
-      {core.String state,
-      core.String pageToken,
-      core.int pageSize,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListMattersResponse> list({
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? state,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (state != null) 'state': [state],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (state != null) {
-      _queryParams["state"] = [state];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    const url_ = 'v1/matters';
 
-    _url = 'v1/matters';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListMattersResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListMattersResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Removes an account as a matter collaborator.
@@ -378,39 +413,31 @@ class MattersResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Empty> removePermissions(
-      RemoveMatterPermissionsRequest request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    RemoveMatterPermissionsRequest request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         ':removePermissions';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Reopens the specified matter. Returns matter with updated state.
+  /// Reopens the specified matter.
+  ///
+  /// Returns the matter with updated state.
   ///
   /// [request] - The metadata request object.
   ///
@@ -429,38 +456,31 @@ class MattersResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ReopenMatterResponse> reopen(
-      ReopenMatterRequest request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    ReopenMatterRequest request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + ':reopen';
 
-    _url =
-        'v1/matters/' + commons.Escaper.ecapeVariable('$matterId') + ':reopen';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ReopenMatterResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return ReopenMatterResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Undeletes the specified matter. Returns matter with updated state.
+  /// Undeletes the specified matter.
+  ///
+  /// Returns the matter with updated state.
   ///
   /// [request] - The metadata request object.
   ///
@@ -479,42 +499,32 @@ class MattersResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Matter> undelete(
-      UndeleteMatterRequest request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    UndeleteMatterRequest request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + ':undelete';
 
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
-        ':undelete';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Matter.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Matter.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
   /// Updates the specified matter.
+  ///
   /// This updates only the name and description of the matter, identified by
-  /// matter id. Changes to any other fields are ignored.
-  /// Returns the default view of the matter.
+  /// matter ID. Changes to any other fields are ignored. Returns the default
+  /// view of the matter.
   ///
   /// [request] - The metadata request object.
   ///
@@ -532,43 +542,34 @@ class MattersResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Matter> update(Matter request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Matter> update(
+    Matter request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId');
 
-    _url = 'v1/matters/' + commons.Escaper.ecapeVariable('$matterId');
-
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Matter.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Matter.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MattersExportsResourceApi {
+class MattersExportsResource {
   final commons.ApiRequester _requester;
 
-  MattersExportsResourceApi(commons.ApiRequester client) : _requester = client;
+  MattersExportsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Creates an Export.
+  /// Creates an export.
   ///
   /// [request] - The metadata request object.
   ///
@@ -586,38 +587,29 @@ class MattersExportsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Export> create(Export request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Export> create(
+    Export request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + '/exports';
 
-    _url =
-        'v1/matters/' + commons.Escaper.ecapeVariable('$matterId') + '/exports';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Export.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Export.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Deletes an Export.
+  /// Deletes an export.
   ///
   /// Request parameters:
   ///
@@ -635,40 +627,29 @@ class MattersExportsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Empty> delete(core.String matterId, core.String exportId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> delete(
+    core.String matterId,
+    core.String exportId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (exportId == null) {
-      throw new core.ArgumentError("Parameter exportId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/exports/' +
-        commons.Escaper.ecapeVariable('$exportId');
+        commons.escapeVariable('$exportId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Gets an Export.
+  /// Gets an export.
   ///
   /// Request parameters:
   ///
@@ -686,40 +667,29 @@ class MattersExportsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Export> get(core.String matterId, core.String exportId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Export> get(
+    core.String matterId,
+    core.String exportId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (exportId == null) {
-      throw new core.ArgumentError("Parameter exportId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/exports/' +
-        commons.Escaper.ecapeVariable('$exportId');
+        commons.escapeVariable('$exportId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Export.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Export.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists Exports.
+  /// Lists details about the exports in the specified matter.
   ///
   /// Request parameters:
   ///
@@ -739,53 +709,43 @@ class MattersExportsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListExportsResponse> list(core.String matterId,
-      {core.int pageSize, core.String pageToken, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListExportsResponse> list(
+    core.String matterId, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + '/exports';
 
-    _url =
-        'v1/matters/' + commons.Escaper.ecapeVariable('$matterId') + '/exports';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListExportsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListExportsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MattersHoldsResourceApi {
+class MattersHoldsResource {
   final commons.ApiRequester _requester;
 
-  MattersHoldsAccountsResourceApi get accounts =>
-      new MattersHoldsAccountsResourceApi(_requester);
+  MattersHoldsAccountsResource get accounts =>
+      MattersHoldsAccountsResource(_requester);
 
-  MattersHoldsResourceApi(commons.ApiRequester client) : _requester = client;
+  MattersHoldsResource(commons.ApiRequester client) : _requester = client;
 
-  /// Adds HeldAccounts to a hold. Returns a list of accounts that have been
-  /// successfully added. Accounts can only be added to an existing
-  /// account-based
-  /// hold.
+  /// Adds accounts to a hold.
+  ///
+  /// Returns a list of accounts that have been successfully added. Accounts can
+  /// be added only to an existing account-based hold.
   ///
   /// [request] - The metadata request object.
   ///
@@ -806,44 +766,33 @@ class MattersHoldsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<AddHeldAccountsResponse> addHeldAccounts(
-      AddHeldAccountsRequest request, core.String matterId, core.String holdId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    AddHeldAccountsRequest request,
+    core.String matterId,
+    core.String holdId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId') +
+        commons.escapeVariable('$holdId') +
         ':addHeldAccounts';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new AddHeldAccountsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return AddHeldAccountsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Creates a hold in the given matter.
+  /// Creates a hold in the specified matter.
   ///
   /// [request] - The metadata request object.
   ///
@@ -861,38 +810,32 @@ class MattersHoldsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Hold> create(Hold request, core.String matterId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Hold> create(
+    Hold request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId') + '/holds';
 
-    _url =
-        'v1/matters/' + commons.Escaper.ecapeVariable('$matterId') + '/holds';
-
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Hold.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Hold.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Removes a hold by ID. This will release any HeldAccounts on this Hold.
+  /// Removes the specified hold and releases the accounts or organizational
+  /// unit covered by the hold.
+  ///
+  /// If the data is not preserved by another hold or retention rule, it might
+  /// be purged.
   ///
   /// Request parameters:
   ///
@@ -910,40 +853,29 @@ class MattersHoldsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Empty> delete(core.String matterId, core.String holdId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Empty> delete(
+    core.String matterId,
+    core.String holdId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId');
+        commons.escapeVariable('$holdId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Gets a hold by ID.
+  /// Gets the specified hold.
   ///
   /// Request parameters:
   ///
@@ -951,11 +883,13 @@ class MattersHoldsResourceApi {
   ///
   /// [holdId] - The hold ID.
   ///
-  /// [view] - Specifies which parts of the Hold to return.
+  /// [view] - The amount of detail to return for a hold.
   /// Possible string values are:
-  /// - "HOLD_VIEW_UNSPECIFIED" : A HOLD_VIEW_UNSPECIFIED.
-  /// - "BASIC_HOLD" : A BASIC_HOLD.
-  /// - "FULL_HOLD" : A FULL_HOLD.
+  /// - "HOLD_VIEW_UNSPECIFIED" : Not specified. Defaults to **FULL_HOLD**.
+  /// - "BASIC_HOLD" : Returns the hold ID, name, update time, service, and
+  /// query.
+  /// - "FULL_HOLD" : Returns all details of **BASIC_HOLD** and the entities the
+  /// hold applies to, such as accounts or organizational unit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -967,61 +901,50 @@ class MattersHoldsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<Hold> get(core.String matterId, core.String holdId,
-      {core.String view, core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<Hold> get(
+    core.String matterId,
+    core.String holdId, {
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId');
+        commons.escapeVariable('$holdId');
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Hold.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Hold.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists holds within a matter. An empty page token in ListHoldsResponse
-  /// denotes no more holds to list.
+  /// Lists the holds in a matter.
   ///
   /// Request parameters:
   ///
   /// [matterId] - The matter ID.
   ///
-  /// [pageToken] - The pagination token as returned in the response.
-  /// An empty token means start from the beginning.
-  ///
   /// [pageSize] - The number of holds to return in the response, between 0 and
-  /// 100 inclusive.
-  /// Leaving this empty, or as 0, is the same as page_size = 100.
+  /// 100 inclusive. Leaving this empty, or as 0, is the same as **page_size** =
+  /// 100.
   ///
-  /// [view] - Specifies which parts of the Hold to return.
+  /// [pageToken] - The pagination token as returned in the response. An empty
+  /// token means start from the beginning.
+  ///
+  /// [view] - The amount of detail to return for a hold.
   /// Possible string values are:
-  /// - "HOLD_VIEW_UNSPECIFIED" : A HOLD_VIEW_UNSPECIFIED.
-  /// - "BASIC_HOLD" : A BASIC_HOLD.
-  /// - "FULL_HOLD" : A FULL_HOLD.
+  /// - "HOLD_VIEW_UNSPECIFIED" : Not specified. Defaults to **FULL_HOLD**.
+  /// - "BASIC_HOLD" : Returns the hold ID, name, update time, service, and
+  /// query.
+  /// - "FULL_HOLD" : Returns all details of **BASIC_HOLD** and the entities the
+  /// hold applies to, such as accounts or organizational unit.
   ///
   /// [$fields] - Selector specifying which fields to include in a partial
   /// response.
@@ -1033,49 +956,34 @@ class MattersHoldsResourceApi {
   ///
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
-  async.Future<ListHoldsResponse> list(core.String matterId,
-      {core.String pageToken,
-      core.int pageSize,
-      core.String view,
-      core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+  async.Future<ListHoldsResponse> list(
+    core.String matterId, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? view,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if (view != null) 'view': [view],
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (pageToken != null) {
-      _queryParams["pageToken"] = [pageToken];
-    }
-    if (pageSize != null) {
-      _queryParams["pageSize"] = ["${pageSize}"];
-    }
-    if (view != null) {
-      _queryParams["view"] = [view];
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
+    final url_ = 'v1/matters/' + commons.escapeVariable('$matterId') + '/holds';
 
-    _url =
-        'v1/matters/' + commons.Escaper.ecapeVariable('$matterId') + '/holds';
-
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new ListHoldsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListHoldsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Removes HeldAccounts from a hold. Returns a list of statuses in the same
-  /// order as the request. If this request leaves the hold with no held
-  /// accounts, the hold will not apply to any accounts.
+  /// Removes the specified accounts from a hold.
+  ///
+  /// Returns a list of statuses in the same order as the request.
   ///
   /// [request] - The metadata request object.
   ///
@@ -1096,49 +1004,38 @@ class MattersHoldsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<RemoveHeldAccountsResponse> removeHeldAccounts(
-      RemoveHeldAccountsRequest request,
-      core.String matterId,
-      core.String holdId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    RemoveHeldAccountsRequest request,
+    core.String matterId,
+    core.String holdId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId') +
+        commons.escapeVariable('$holdId') +
         ':removeHeldAccounts';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new RemoveHeldAccountsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return RemoveHeldAccountsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Updates the OU and/or query parameters of a hold. You cannot add accounts
-  /// to a hold that covers an OU, nor can you add OUs to a hold that covers
-  /// individual accounts. Accounts listed in the hold will be ignored.
+  /// Updates the scope (organizational unit or accounts) and query parameters
+  /// of a hold.
+  ///
+  /// You cannot add accounts to a hold that covers an organizational unit, nor
+  /// can you add organizational units to a hold that covers individual
+  /// accounts. If you try, the unsupported values are ignored.
   ///
   /// [request] - The metadata request object.
   ///
@@ -1159,52 +1056,42 @@ class MattersHoldsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Hold> update(
-      Hold request, core.String matterId, core.String holdId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    Hold request,
+    core.String matterId,
+    core.String holdId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId');
+        commons.escapeVariable('$holdId');
 
-    var _response = _requester.request(_url, "PUT",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Hold.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'PUT',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Hold.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-class MattersHoldsAccountsResourceApi {
+class MattersHoldsAccountsResource {
   final commons.ApiRequester _requester;
 
-  MattersHoldsAccountsResourceApi(commons.ApiRequester client)
+  MattersHoldsAccountsResource(commons.ApiRequester client)
       : _requester = client;
 
-  /// Adds a HeldAccount to a hold. Accounts can only be added to a hold that
-  /// has no held_org_unit set. Attempting to add an account to an OU-based
-  /// hold will result in an error.
+  /// Adds an account to a hold.
+  ///
+  /// Accounts can be added only to a hold that does not have an organizational
+  /// unit set. If you try to add an account to an organizational unit-based
+  /// hold, an error is returned.
   ///
   /// [request] - The metadata request object.
   ///
@@ -1225,45 +1112,33 @@ class MattersHoldsAccountsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<HeldAccount> create(
-      HeldAccount request, core.String matterId, core.String holdId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    HeldAccount request,
+    core.String matterId,
+    core.String holdId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (request != null) {
-      _body = convert.json.encode((request).toJson());
-    }
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId') +
+        commons.escapeVariable('$holdId') +
         '/accounts';
 
-    var _response = _requester.request(_url, "POST",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new HeldAccount.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return HeldAccount.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Removes a HeldAccount from a hold. If this request leaves the hold with
-  /// no held accounts, the hold will not apply to any accounts.
+  /// Removes an account from a hold.
   ///
   /// Request parameters:
   ///
@@ -1284,48 +1159,36 @@ class MattersHoldsAccountsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<Empty> delete(
-      core.String matterId, core.String holdId, core.String accountId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String matterId,
+    core.String holdId,
+    core.String accountId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if (accountId == null) {
-      throw new core.ArgumentError("Parameter accountId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId') +
+        commons.escapeVariable('$holdId') +
         '/accounts/' +
-        commons.Escaper.ecapeVariable('$accountId');
+        commons.escapeVariable('$accountId');
 
-    var _response = _requester.request(_url, "DELETE",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response.then((data) => new Empty.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
   }
 
-  /// Lists HeldAccounts for a hold. This will only list individually specified
-  /// held accounts. If the hold is on an OU, then use
-  /// <a href="https://developers.google.com/admin-sdk/">Admin SDK</a>
-  /// to enumerate its members.
+  /// Lists the accounts covered by a hold.
+  ///
+  /// This can list only individually-specified accounts covered by the hold. If
+  /// the hold covers an organizational unit, use the
+  /// [Admin SDK](https://developers.google.com/admin-sdk/). to list the members
+  /// of the organizational unit on hold.
   ///
   /// Request parameters:
   ///
@@ -1344,1817 +1207,2444 @@ class MattersHoldsAccountsResourceApi {
   /// If the used [http.Client] completes with an error when making a REST call,
   /// this method will complete with the same error.
   async.Future<ListHeldAccountsResponse> list(
-      core.String matterId, core.String holdId,
-      {core.String $fields}) {
-    var _url = null;
-    var _queryParams = new core.Map<core.String, core.List<core.String>>();
-    var _uploadMedia = null;
-    var _uploadOptions = null;
-    var _downloadOptions = commons.DownloadOptions.Metadata;
-    var _body = null;
+    core.String matterId,
+    core.String holdId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
 
-    if (matterId == null) {
-      throw new core.ArgumentError("Parameter matterId is required.");
-    }
-    if (holdId == null) {
-      throw new core.ArgumentError("Parameter holdId is required.");
-    }
-    if ($fields != null) {
-      _queryParams["fields"] = [$fields];
-    }
-
-    _url = 'v1/matters/' +
-        commons.Escaper.ecapeVariable('$matterId') +
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
         '/holds/' +
-        commons.Escaper.ecapeVariable('$holdId') +
+        commons.escapeVariable('$holdId') +
         '/accounts';
 
-    var _response = _requester.request(_url, "GET",
-        body: _body,
-        queryParams: _queryParams,
-        uploadOptions: _uploadOptions,
-        uploadMedia: _uploadMedia,
-        downloadOptions: _downloadOptions);
-    return _response
-        .then((data) => new ListHeldAccountsResponse.fromJson(data));
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListHeldAccountsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
   }
 }
 
-/// Accounts to search
+class MattersSavedQueriesResource {
+  final commons.ApiRequester _requester;
+
+  MattersSavedQueriesResource(commons.ApiRequester client)
+      : _requester = client;
+
+  /// Creates a saved query.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [matterId] - The ID of the matter to create the saved query in.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SavedQuery].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SavedQuery> create(
+    SavedQuery request,
+    core.String matterId, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + '/savedQueries';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return SavedQuery.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes the specified saved query.
+  ///
+  /// Request parameters:
+  ///
+  /// [matterId] - The ID of the matter to delete the saved query from.
+  ///
+  /// [savedQueryId] - ID of the saved query to delete.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Empty].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Empty> delete(
+    core.String matterId,
+    core.String savedQueryId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
+        '/savedQueries/' +
+        commons.escapeVariable('$savedQueryId');
+
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Retrieves the specified saved query.
+  ///
+  /// Request parameters:
+  ///
+  /// [matterId] - The ID of the matter to get the saved query from.
+  ///
+  /// [savedQueryId] - ID of the saved query to retrieve.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [SavedQuery].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<SavedQuery> get(
+    core.String matterId,
+    core.String savedQueryId, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/matters/' +
+        commons.escapeVariable('$matterId') +
+        '/savedQueries/' +
+        commons.escapeVariable('$savedQueryId');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return SavedQuery.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Lists the saved queries in a matter.
+  ///
+  /// Request parameters:
+  ///
+  /// [matterId] - The ID of the matter to get the saved queries for.
+  ///
+  /// [pageSize] - The maximum number of saved queries to return.
+  ///
+  /// [pageToken] - The pagination token as returned in the previous response.
+  /// An empty token means start from the beginning.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListSavedQueriesResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListSavedQueriesResponse> list(
+    core.String matterId, {
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ =
+        'v1/matters/' + commons.escapeVariable('$matterId') + '/savedQueries';
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListSavedQueriesResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+class OperationsResource {
+  final commons.ApiRequester _requester;
+
+  OperationsResource(commons.ApiRequester client) : _requester = client;
+
+  /// Starts asynchronous cancellation on a long-running operation.
+  ///
+  /// The server makes a best effort to cancel the operation, but success is not
+  /// guaranteed. If the server doesn't support this method, it returns
+  /// `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation
+  /// or other methods to check whether the cancellation succeeded or whether
+  /// the operation completed despite cancellation. On successful cancellation,
+  /// the operation is not deleted; instead, it becomes an operation with an
+  /// Operation.error value with a google.rpc.Status.code of 1, corresponding to
+  /// `Code.CANCELLED`.
+  ///
+  /// [request] - The metadata request object.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - The name of the operation resource to be cancelled.
+  /// Value must have pattern `^operations/.*$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Empty].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Empty> cancel(
+    CancelOperationRequest request,
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final body_ = convert.json.encode(request);
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name') + ':cancel';
+
+    final response_ = await _requester.request(
+      url_,
+      'POST',
+      body: body_,
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Deletes a long-running operation.
+  ///
+  /// This method indicates that the client is no longer interested in the
+  /// operation result. It does not cancel the operation. If the server doesn't
+  /// support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - The name of the operation resource to be deleted.
+  /// Value must have pattern `^operations/.*$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Empty].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Empty> delete(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'DELETE',
+      queryParams: queryParams_,
+    );
+    return Empty.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Gets the latest state of a long-running operation.
+  ///
+  /// Clients can use this method to poll the operation result at intervals as
+  /// recommended by the API service.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - The name of the operation resource.
+  /// Value must have pattern `^operations/.*$`.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [Operation].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<Operation> get(
+    core.String name, {
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return Operation.fromJson(response_ as core.Map<core.String, core.dynamic>);
+  }
+
+  /// Lists operations that match the specified filter in the request.
+  ///
+  /// If the server doesn't support this method, it returns `UNIMPLEMENTED`.
+  /// NOTE: the `name` binding allows API services to override the binding to
+  /// use different resource name schemes, such as `users / * /operations`. To
+  /// override the binding, API services can add a binding such as
+  /// `"/v1/{name=users / * }/operations"` to their service configuration. For
+  /// backwards compatibility, the default name includes the operations
+  /// collection id, however overriding users must ensure the name binding is
+  /// the parent resource, without the operations collection id.
+  ///
+  /// Request parameters:
+  ///
+  /// [name] - The name of the operation's parent resource.
+  /// Value must have pattern `^operations$`.
+  ///
+  /// [filter] - The standard list filter.
+  ///
+  /// [pageSize] - The standard list page size.
+  ///
+  /// [pageToken] - The standard list page token.
+  ///
+  /// [$fields] - Selector specifying which fields to include in a partial
+  /// response.
+  ///
+  /// Completes with a [ListOperationsResponse].
+  ///
+  /// Completes with a [commons.ApiRequestError] if the API endpoint returned an
+  /// error.
+  ///
+  /// If the used [http.Client] completes with an error when making a REST call,
+  /// this method will complete with the same error.
+  async.Future<ListOperationsResponse> list(
+    core.String name, {
+    core.String? filter,
+    core.int? pageSize,
+    core.String? pageToken,
+    core.String? $fields,
+  }) async {
+    final queryParams_ = <core.String, core.List<core.String>>{
+      if (filter != null) 'filter': [filter],
+      if (pageSize != null) 'pageSize': ['${pageSize}'],
+      if (pageToken != null) 'pageToken': [pageToken],
+      if ($fields != null) 'fields': [$fields],
+    };
+
+    final url_ = 'v1/' + core.Uri.encodeFull('$name');
+
+    final response_ = await _requester.request(
+      url_,
+      'GET',
+      queryParams: queryParams_,
+    );
+    return ListOperationsResponse.fromJson(
+        response_ as core.Map<core.String, core.dynamic>);
+  }
+}
+
+/// The accounts to search
 class AccountInfo {
   /// A set of accounts to search.
-  core.List<core.String> emails;
+  core.List<core.String>? emails;
 
-  AccountInfo();
+  AccountInfo({
+    this.emails,
+  });
 
-  AccountInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("emails")) {
-      emails = (_json["emails"] as core.List).cast<core.String>();
-    }
-  }
+  AccountInfo.fromJson(core.Map json_)
+      : this(
+          emails: json_.containsKey('emails')
+              ? (json_['emails'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (emails != null) {
-      _json["emails"] = emails;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (emails != null) 'emails': emails!,
+      };
 }
 
-/// A status detailing the status of each account creation, and the
-/// HeldAccount, if successful.
+/// The status of each account creation, and the **HeldAccount**, if successful.
 class AddHeldAccountResult {
-  /// If present, this account was successfully created.
-  HeldAccount account;
+  /// Returned when the account was successfully created.
+  HeldAccount? account;
 
-  /// This represents the success status. If failed, check message.
-  Status status;
+  /// Reports the request status.
+  ///
+  /// If it failed, returns an error message.
+  Status? status;
 
-  AddHeldAccountResult();
+  AddHeldAccountResult({
+    this.account,
+    this.status,
+  });
 
-  AddHeldAccountResult.fromJson(core.Map _json) {
-    if (_json.containsKey("account")) {
-      account = new HeldAccount.fromJson(_json["account"]);
-    }
-    if (_json.containsKey("status")) {
-      status = new Status.fromJson(_json["status"]);
-    }
-  }
+  AddHeldAccountResult.fromJson(core.Map json_)
+      : this(
+          account: json_.containsKey('account')
+              ? HeldAccount.fromJson(
+                  json_['account'] as core.Map<core.String, core.dynamic>)
+              : null,
+          status: json_.containsKey('status')
+              ? Status.fromJson(
+                  json_['status'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (account != null) {
-      _json["account"] = (account).toJson();
-    }
-    if (status != null) {
-      _json["status"] = (status).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (account != null) 'account': account!,
+        if (status != null) 'status': status!,
+      };
 }
 
 /// Add a list of accounts to a hold.
 class AddHeldAccountsRequest {
-  /// Account ids to identify which accounts to add. Only account_ids or only
-  /// emails should be specified, but not both.
-  core.List<core.String> accountIds;
+  /// A comma-separated list of the account IDs of the accounts to add to the
+  /// hold.
+  ///
+  /// Specify either **emails** or **account_ids**, but not both.
+  core.List<core.String>? accountIds;
 
-  /// Emails to identify which accounts to add. Only emails or only account_ids
-  /// should be specified, but not both.
-  core.List<core.String> emails;
+  /// A comma-separated list of the emails of the accounts to add to the hold.
+  ///
+  /// Specify either **emails** or **account_ids**, but not both.
+  core.List<core.String>? emails;
 
-  AddHeldAccountsRequest();
+  AddHeldAccountsRequest({
+    this.accountIds,
+    this.emails,
+  });
 
-  AddHeldAccountsRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("accountIds")) {
-      accountIds = (_json["accountIds"] as core.List).cast<core.String>();
-    }
-    if (_json.containsKey("emails")) {
-      emails = (_json["emails"] as core.List).cast<core.String>();
-    }
-  }
+  AddHeldAccountsRequest.fromJson(core.Map json_)
+      : this(
+          accountIds: json_.containsKey('accountIds')
+              ? (json_['accountIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+          emails: json_.containsKey('emails')
+              ? (json_['emails'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accountIds != null) {
-      _json["accountIds"] = accountIds;
-    }
-    if (emails != null) {
-      _json["emails"] = emails;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accountIds != null) 'accountIds': accountIds!,
+        if (emails != null) 'emails': emails!,
+      };
 }
 
 /// Response for batch create held accounts.
 class AddHeldAccountsResponse {
   /// The list of responses, in the same order as the batch request.
-  core.List<AddHeldAccountResult> responses;
+  core.List<AddHeldAccountResult>? responses;
 
-  AddHeldAccountsResponse();
+  AddHeldAccountsResponse({
+    this.responses,
+  });
 
-  AddHeldAccountsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("responses")) {
-      responses = (_json["responses"] as core.List)
-          .map<AddHeldAccountResult>(
-              (value) => new AddHeldAccountResult.fromJson(value))
-          .toList();
-    }
-  }
+  AddHeldAccountsResponse.fromJson(core.Map json_)
+      : this(
+          responses: json_.containsKey('responses')
+              ? (json_['responses'] as core.List)
+                  .map((value) => AddHeldAccountResult.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (responses != null) {
-      _json["responses"] = responses.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (responses != null) 'responses': responses!,
+      };
 }
 
-/// Add an account with the permission specified. The role cannot be owner.
-/// If an account already has a role in the matter, it will be
-/// overwritten.
+/// Add an account with the permission specified.
+///
+/// The role cannot be owner. If an account already has a role in the matter,
+/// the existing role is overwritten.
 class AddMatterPermissionsRequest {
-  /// Only relevant if send_emails is true.
-  /// True to CC requestor in the email message.
-  /// False to not CC requestor.
-  core.bool ccMe;
+  /// Only relevant if **sendEmails** is **true**.
+  ///
+  /// To CC the requestor in the email message, set to **true**. To not CC
+  /// requestor, set to **false**.
+  core.bool? ccMe;
 
-  /// The MatterPermission to add.
-  MatterPermission matterPermission;
+  /// The account and its role to add.
+  MatterPermission? matterPermission;
 
-  /// True to send notification email to the added account.
-  /// False to not send notification email.
-  core.bool sendEmails;
+  /// To send a notification email to the added account, set to **true**.
+  ///
+  /// To not send a notification email, set to **false**.
+  core.bool? sendEmails;
 
-  AddMatterPermissionsRequest();
+  AddMatterPermissionsRequest({
+    this.ccMe,
+    this.matterPermission,
+    this.sendEmails,
+  });
 
-  AddMatterPermissionsRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("ccMe")) {
-      ccMe = _json["ccMe"];
-    }
-    if (_json.containsKey("matterPermission")) {
-      matterPermission =
-          new MatterPermission.fromJson(_json["matterPermission"]);
-    }
-    if (_json.containsKey("sendEmails")) {
-      sendEmails = _json["sendEmails"];
-    }
-  }
+  AddMatterPermissionsRequest.fromJson(core.Map json_)
+      : this(
+          ccMe: json_.containsKey('ccMe') ? json_['ccMe'] as core.bool : null,
+          matterPermission: json_.containsKey('matterPermission')
+              ? MatterPermission.fromJson(json_['matterPermission']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          sendEmails: json_.containsKey('sendEmails')
+              ? json_['sendEmails'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (ccMe != null) {
-      _json["ccMe"] = ccMe;
-    }
-    if (matterPermission != null) {
-      _json["matterPermission"] = (matterPermission).toJson();
-    }
-    if (sendEmails != null) {
-      _json["sendEmails"] = sendEmails;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (ccMe != null) 'ccMe': ccMe!,
+        if (matterPermission != null) 'matterPermission': matterPermission!,
+        if (sendEmails != null) 'sendEmails': sendEmails!,
+      };
 }
+
+/// The request message for Operations.CancelOperation.
+typedef CancelOperationRequest = $Empty;
 
 /// Close a matter by ID.
-class CloseMatterRequest {
-  CloseMatterRequest();
-
-  CloseMatterRequest.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+typedef CloseMatterRequest = $Empty;
 
 /// Response to a CloseMatterRequest.
 class CloseMatterResponse {
-  /// The updated matter, with state CLOSED.
-  Matter matter;
+  /// The updated matter, with state **CLOSED**.
+  Matter? matter;
 
-  CloseMatterResponse();
+  CloseMatterResponse({
+    this.matter,
+  });
 
-  CloseMatterResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("matter")) {
-      matter = new Matter.fromJson(_json["matter"]);
-    }
-  }
+  CloseMatterResponse.fromJson(core.Map json_)
+      : this(
+          matter: json_.containsKey('matter')
+              ? Matter.fromJson(
+                  json_['matter'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (matter != null) {
-      _json["matter"] = (matter).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (matter != null) 'matter': matter!,
+      };
 }
 
-/// An export file on cloud storage
+/// The export file in Cloud Storage
 class CloudStorageFile {
-  /// The cloud storage bucket name of this export file.
-  /// Can be used in cloud storage JSON/XML API.
-  core.String bucketName;
+  /// The name of the Cloud Storage bucket for the export file.
+  ///
+  /// You can use this value in the
+  /// [Cloud Storage JSON or XML APIs](https://cloud.google.com/storage/docs/apis),
+  /// but not to list the bucket contents. Instead, you can
+  /// [get individual export files](https://cloud.google.com/storage/docs/json_api/v1/objects/get)
+  /// by object name.
+  core.String? bucketName;
 
   /// The md5 hash of the file.
-  core.String md5Hash;
+  core.String? md5Hash;
 
-  /// The cloud storage object name of this export file.
-  /// Can be used in cloud storage JSON/XML API.
-  core.String objectName;
+  /// The name of the Cloud Storage object for the export file.
+  ///
+  /// You can use this value in the
+  /// [Cloud Storage JSON or XML APIs](https://cloud.google.com/storage/docs/apis).
+  core.String? objectName;
 
-  /// The size of the export file.
-  core.String size;
+  /// The export file size.
+  core.String? size;
 
-  CloudStorageFile();
+  CloudStorageFile({
+    this.bucketName,
+    this.md5Hash,
+    this.objectName,
+    this.size,
+  });
 
-  CloudStorageFile.fromJson(core.Map _json) {
-    if (_json.containsKey("bucketName")) {
-      bucketName = _json["bucketName"];
-    }
-    if (_json.containsKey("md5Hash")) {
-      md5Hash = _json["md5Hash"];
-    }
-    if (_json.containsKey("objectName")) {
-      objectName = _json["objectName"];
-    }
-    if (_json.containsKey("size")) {
-      size = _json["size"];
-    }
-  }
+  CloudStorageFile.fromJson(core.Map json_)
+      : this(
+          bucketName: json_.containsKey('bucketName')
+              ? json_['bucketName'] as core.String
+              : null,
+          md5Hash: json_.containsKey('md5Hash')
+              ? json_['md5Hash'] as core.String
+              : null,
+          objectName: json_.containsKey('objectName')
+              ? json_['objectName'] as core.String
+              : null,
+          size: json_.containsKey('size') ? json_['size'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (bucketName != null) {
-      _json["bucketName"] = bucketName;
-    }
-    if (md5Hash != null) {
-      _json["md5Hash"] = md5Hash;
-    }
-    if (objectName != null) {
-      _json["objectName"] = objectName;
-    }
-    if (size != null) {
-      _json["size"] = size;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (bucketName != null) 'bucketName': bucketName!,
+        if (md5Hash != null) 'md5Hash': md5Hash!,
+        if (objectName != null) 'objectName': objectName!,
+        if (size != null) 'size': size!,
+      };
 }
 
-/// Export sink for cloud storage files.
+/// Export sink for Cloud Storage files.
 class CloudStorageSink {
-  /// Output only. The exported files on cloud storage.
-  core.List<CloudStorageFile> files;
+  /// The exported files in Cloud Storage.
+  ///
+  /// Output only.
+  core.List<CloudStorageFile>? files;
 
-  CloudStorageSink();
+  CloudStorageSink({
+    this.files,
+  });
 
-  CloudStorageSink.fromJson(core.Map _json) {
-    if (_json.containsKey("files")) {
-      files = (_json["files"] as core.List)
-          .map<CloudStorageFile>(
-              (value) => new CloudStorageFile.fromJson(value))
-          .toList();
-    }
-  }
+  CloudStorageSink.fromJson(core.Map json_)
+      : this(
+          files: json_.containsKey('files')
+              ? (json_['files'] as core.List)
+                  .map((value) => CloudStorageFile.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (files != null) {
-      _json["files"] = files.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (files != null) 'files': files!,
+      };
 }
 
-/// Corpus specific queries.
+/// Service-specific options for holds.
 class CorpusQuery {
-  /// Details pertaining to Drive holds. If set, corpus must be Drive.
-  HeldDriveQuery driveQuery;
+  /// Service-specific options for Drive holds.
+  ///
+  /// If set, **CorpusType** must be **DRIVE**.
+  HeldDriveQuery? driveQuery;
 
-  /// Details pertaining to Groups holds. If set, corpus must be Groups.
-  HeldGroupsQuery groupsQuery;
+  /// Service-specific options for Groups holds.
+  ///
+  /// If set, **CorpusType** must be **GROUPS**.
+  HeldGroupsQuery? groupsQuery;
 
-  /// Details pertaining to Hangouts Chat holds. If set, corpus must be
-  /// Hangouts Chat.
-  HeldHangoutsChatQuery hangoutsChatQuery;
+  /// Service-specific options for Chat holds.
+  ///
+  /// If set, **CorpusType** must be **HANGOUTS_CHAT**.
+  HeldHangoutsChatQuery? hangoutsChatQuery;
 
-  /// Details pertaining to mail holds. If set, corpus must be mail.
-  HeldMailQuery mailQuery;
+  /// Service-specific options for Gmail holds.
+  ///
+  /// If set, **CorpusType** must be **MAIL**.
+  HeldMailQuery? mailQuery;
 
-  CorpusQuery();
+  /// Service-specific options for Voice holds.
+  ///
+  /// If set, **CorpusType** must be **VOICE**.
+  HeldVoiceQuery? voiceQuery;
 
-  CorpusQuery.fromJson(core.Map _json) {
-    if (_json.containsKey("driveQuery")) {
-      driveQuery = new HeldDriveQuery.fromJson(_json["driveQuery"]);
-    }
-    if (_json.containsKey("groupsQuery")) {
-      groupsQuery = new HeldGroupsQuery.fromJson(_json["groupsQuery"]);
-    }
-    if (_json.containsKey("hangoutsChatQuery")) {
-      hangoutsChatQuery =
-          new HeldHangoutsChatQuery.fromJson(_json["hangoutsChatQuery"]);
-    }
-    if (_json.containsKey("mailQuery")) {
-      mailQuery = new HeldMailQuery.fromJson(_json["mailQuery"]);
-    }
-  }
+  CorpusQuery({
+    this.driveQuery,
+    this.groupsQuery,
+    this.hangoutsChatQuery,
+    this.mailQuery,
+    this.voiceQuery,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (driveQuery != null) {
-      _json["driveQuery"] = (driveQuery).toJson();
-    }
-    if (groupsQuery != null) {
-      _json["groupsQuery"] = (groupsQuery).toJson();
-    }
-    if (hangoutsChatQuery != null) {
-      _json["hangoutsChatQuery"] = (hangoutsChatQuery).toJson();
-    }
-    if (mailQuery != null) {
-      _json["mailQuery"] = (mailQuery).toJson();
-    }
-    return _json;
-  }
+  CorpusQuery.fromJson(core.Map json_)
+      : this(
+          driveQuery: json_.containsKey('driveQuery')
+              ? HeldDriveQuery.fromJson(
+                  json_['driveQuery'] as core.Map<core.String, core.dynamic>)
+              : null,
+          groupsQuery: json_.containsKey('groupsQuery')
+              ? HeldGroupsQuery.fromJson(
+                  json_['groupsQuery'] as core.Map<core.String, core.dynamic>)
+              : null,
+          hangoutsChatQuery: json_.containsKey('hangoutsChatQuery')
+              ? HeldHangoutsChatQuery.fromJson(json_['hangoutsChatQuery']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          mailQuery: json_.containsKey('mailQuery')
+              ? HeldMailQuery.fromJson(
+                  json_['mailQuery'] as core.Map<core.String, core.dynamic>)
+              : null,
+          voiceQuery: json_.containsKey('voiceQuery')
+              ? HeldVoiceQuery.fromJson(
+                  json_['voiceQuery'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (driveQuery != null) 'driveQuery': driveQuery!,
+        if (groupsQuery != null) 'groupsQuery': groupsQuery!,
+        if (hangoutsChatQuery != null) 'hangoutsChatQuery': hangoutsChatQuery!,
+        if (mailQuery != null) 'mailQuery': mailQuery!,
+        if (voiceQuery != null) 'voiceQuery': voiceQuery!,
+      };
 }
 
-/// The options for Drive export.
+/// Count artifacts request.
+class CountArtifactsRequest {
+  /// The search query.
+  Query? query;
+
+  /// Sets the granularity of the count results.
+  /// Possible string values are:
+  /// - "COUNT_RESULT_VIEW_UNSPECIFIED" : Default. Same as **TOTAL_COUNT**.
+  /// - "TOTAL_COUNT" : Response includes counts of the total accounts, queried
+  /// accounts, matching accounts, non-queryable accounts, and queried account
+  /// errors.
+  /// - "ALL" : Response includes the same details as **TOTAL_COUNT**, plus
+  /// additional account breakdown.
+  core.String? view;
+
+  CountArtifactsRequest({
+    this.query,
+    this.view,
+  });
+
+  CountArtifactsRequest.fromJson(core.Map json_)
+      : this(
+          query: json_.containsKey('query')
+              ? Query.fromJson(
+                  json_['query'] as core.Map<core.String, core.dynamic>)
+              : null,
+          view: json_.containsKey('view') ? json_['view'] as core.String : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (query != null) 'query': query!,
+        if (view != null) 'view': view!,
+      };
+}
+
+/// Options for Drive exports.
 class DriveExportOptions {
-  /// Set to true to include access level information for users
-  /// with <a
-  /// href="https://support.google.com/vault/answer/6099459#metadata">indirect
-  /// access</a>
-  /// to files.
-  core.bool includeAccessInfo;
+  /// To include access level information for users with
+  /// [indirect access](https://support.google.com/vault/answer/6099459#metadata)
+  /// to files, set to **true**.
+  core.bool? includeAccessInfo;
 
-  DriveExportOptions();
+  DriveExportOptions({
+    this.includeAccessInfo,
+  });
 
-  DriveExportOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("includeAccessInfo")) {
-      includeAccessInfo = _json["includeAccessInfo"];
-    }
-  }
+  DriveExportOptions.fromJson(core.Map json_)
+      : this(
+          includeAccessInfo: json_.containsKey('includeAccessInfo')
+              ? json_['includeAccessInfo'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (includeAccessInfo != null) {
-      _json["includeAccessInfo"] = includeAccessInfo;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (includeAccessInfo != null) 'includeAccessInfo': includeAccessInfo!,
+      };
 }
 
-/// Drive search advanced options
+/// Additional options for Drive search
 class DriveOptions {
+  /// Set whether the results include only content encrypted with \[Google
+  /// Workspace Client-side encryption\](https://support.google.com/a?p=cse_ov)
+  /// content, only unencrypted content, or both.
+  ///
+  /// Defaults to both. Currently supported for Drive.
+  /// Possible string values are:
+  /// - "CLIENT_SIDE_ENCRYPTED_OPTION_UNSPECIFIED" : Encryption status
+  /// unspecified. Results include both client-side encrypted and non-encrypted
+  /// content.
+  /// - "CLIENT_SIDE_ENCRYPTED_OPTION_ANY" : Include both client-side encrypted
+  /// and unencrypted content in results.
+  /// - "CLIENT_SIDE_ENCRYPTED_OPTION_ENCRYPTED" : Include client-side encrypted
+  /// content only.
+  /// - "CLIENT_SIDE_ENCRYPTED_OPTION_UNENCRYPTED" : Include unencrypted content
+  /// only.
+  core.String? clientSideEncryptedOption;
+
+  /// Set to **true** to include shared drives.
+  core.bool? includeSharedDrives;
+
   /// Set to true to include Team Drive.
-  core.bool includeTeamDrives;
+  core.bool? includeTeamDrives;
 
-  /// Search the versions of the Drive file
-  /// as of the reference date. These timestamps are in GMT and
-  /// rounded down to the given date.
-  core.String versionDate;
+  /// Search the current version of the Drive file, but export the contents of
+  /// the last version saved before 12:00 AM UTC on the specified date.
+  ///
+  /// Enter the date in UTC.
+  core.String? versionDate;
 
-  DriveOptions();
+  DriveOptions({
+    this.clientSideEncryptedOption,
+    this.includeSharedDrives,
+    this.includeTeamDrives,
+    this.versionDate,
+  });
 
-  DriveOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("includeTeamDrives")) {
-      includeTeamDrives = _json["includeTeamDrives"];
-    }
-    if (_json.containsKey("versionDate")) {
-      versionDate = _json["versionDate"];
-    }
-  }
+  DriveOptions.fromJson(core.Map json_)
+      : this(
+          clientSideEncryptedOption:
+              json_.containsKey('clientSideEncryptedOption')
+                  ? json_['clientSideEncryptedOption'] as core.String
+                  : null,
+          includeSharedDrives: json_.containsKey('includeSharedDrives')
+              ? json_['includeSharedDrives'] as core.bool
+              : null,
+          includeTeamDrives: json_.containsKey('includeTeamDrives')
+              ? json_['includeTeamDrives'] as core.bool
+              : null,
+          versionDate: json_.containsKey('versionDate')
+              ? json_['versionDate'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (includeTeamDrives != null) {
-      _json["includeTeamDrives"] = includeTeamDrives;
-    }
-    if (versionDate != null) {
-      _json["versionDate"] = versionDate;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (clientSideEncryptedOption != null)
+          'clientSideEncryptedOption': clientSideEncryptedOption!,
+        if (includeSharedDrives != null)
+          'includeSharedDrives': includeSharedDrives!,
+        if (includeTeamDrives != null) 'includeTeamDrives': includeTeamDrives!,
+        if (versionDate != null) 'versionDate': versionDate!,
+      };
 }
 
 /// A generic empty message that you can re-use to avoid defining duplicated
-/// empty messages in your APIs. A typical example is to use it as the request
-/// or the response type of an API method. For instance:
+/// empty messages in your APIs.
 ///
-///     service Foo {
-///       rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);
-///     }
+/// A typical example is to use it as the request or the response type of an API
+/// method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns
+/// (google.protobuf.Empty); }
+typedef Empty = $Empty;
+
+/// An export.
 ///
-/// The JSON representation for `Empty` is empty JSON object `{}`.
-class Empty {
-  Empty();
-
-  Empty.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
-
-/// An export
+/// To work with Vault resources, the account must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege.
 class Export {
-  /// Output only. Export sink for cloud storage files.
-  CloudStorageSink cloudStorageSink;
+  /// The sink for export files in Cloud Storage.
+  ///
+  /// Output only.
+  CloudStorageSink? cloudStorageSink;
 
-  /// Output only. The time when the export was created.
-  core.String createTime;
+  /// The time when the export was created.
+  ///
+  /// Output only.
+  core.String? createTime;
 
-  /// Advanced options of the export.
-  ExportOptions exportOptions;
+  /// Additional export options.
+  ExportOptions? exportOptions;
 
-  /// Output only. The generated export ID.
-  core.String id;
+  /// The generated export ID.
+  ///
+  /// Output only.
+  core.String? id;
 
-  /// Output only. The matter ID.
-  core.String matterId;
+  /// The matter ID.
+  ///
+  /// Output only.
+  core.String? matterId;
 
   /// The export name.
-  core.String name;
+  ///
+  /// Don't use special characters (~!$'(),;@:/?) in the name, they can prevent
+  /// you from downloading exports.
+  core.String? name;
 
-  /// The search query being exported.
-  Query query;
+  /// The query parameters used to create the export.
+  Query? query;
 
-  /// Output only. The requester of the export.
-  UserInfo requester;
+  /// The requester of the export.
+  ///
+  /// Output only.
+  UserInfo? requester;
 
-  /// Output only. Export statistics.
-  ExportStats stats;
+  /// Details about the export progress and size.
+  ///
+  /// Output only.
+  ExportStats? stats;
 
-  /// Output only. The export status.
+  /// The status of the export.
+  ///
+  /// Output only.
   /// Possible string values are:
   /// - "EXPORT_STATUS_UNSPECIFIED" : The status is unspecified.
   /// - "COMPLETED" : The export completed.
   /// - "FAILED" : The export failed.
-  /// - "IN_PROGRESS" : The export is still being executed.
-  core.String status;
+  /// - "IN_PROGRESS" : The export is in progress.
+  core.String? status;
 
-  Export();
+  Export({
+    this.cloudStorageSink,
+    this.createTime,
+    this.exportOptions,
+    this.id,
+    this.matterId,
+    this.name,
+    this.query,
+    this.requester,
+    this.stats,
+    this.status,
+  });
 
-  Export.fromJson(core.Map _json) {
-    if (_json.containsKey("cloudStorageSink")) {
-      cloudStorageSink =
-          new CloudStorageSink.fromJson(_json["cloudStorageSink"]);
-    }
-    if (_json.containsKey("createTime")) {
-      createTime = _json["createTime"];
-    }
-    if (_json.containsKey("exportOptions")) {
-      exportOptions = new ExportOptions.fromJson(_json["exportOptions"]);
-    }
-    if (_json.containsKey("id")) {
-      id = _json["id"];
-    }
-    if (_json.containsKey("matterId")) {
-      matterId = _json["matterId"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("query")) {
-      query = new Query.fromJson(_json["query"]);
-    }
-    if (_json.containsKey("requester")) {
-      requester = new UserInfo.fromJson(_json["requester"]);
-    }
-    if (_json.containsKey("stats")) {
-      stats = new ExportStats.fromJson(_json["stats"]);
-    }
-    if (_json.containsKey("status")) {
-      status = _json["status"];
-    }
-  }
+  Export.fromJson(core.Map json_)
+      : this(
+          cloudStorageSink: json_.containsKey('cloudStorageSink')
+              ? CloudStorageSink.fromJson(json_['cloudStorageSink']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          createTime: json_.containsKey('createTime')
+              ? json_['createTime'] as core.String
+              : null,
+          exportOptions: json_.containsKey('exportOptions')
+              ? ExportOptions.fromJson(
+                  json_['exportOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          id: json_.containsKey('id') ? json_['id'] as core.String : null,
+          matterId: json_.containsKey('matterId')
+              ? json_['matterId'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          query: json_.containsKey('query')
+              ? Query.fromJson(
+                  json_['query'] as core.Map<core.String, core.dynamic>)
+              : null,
+          requester: json_.containsKey('requester')
+              ? UserInfo.fromJson(
+                  json_['requester'] as core.Map<core.String, core.dynamic>)
+              : null,
+          stats: json_.containsKey('stats')
+              ? ExportStats.fromJson(
+                  json_['stats'] as core.Map<core.String, core.dynamic>)
+              : null,
+          status: json_.containsKey('status')
+              ? json_['status'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (cloudStorageSink != null) {
-      _json["cloudStorageSink"] = (cloudStorageSink).toJson();
-    }
-    if (createTime != null) {
-      _json["createTime"] = createTime;
-    }
-    if (exportOptions != null) {
-      _json["exportOptions"] = (exportOptions).toJson();
-    }
-    if (id != null) {
-      _json["id"] = id;
-    }
-    if (matterId != null) {
-      _json["matterId"] = matterId;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (query != null) {
-      _json["query"] = (query).toJson();
-    }
-    if (requester != null) {
-      _json["requester"] = (requester).toJson();
-    }
-    if (stats != null) {
-      _json["stats"] = (stats).toJson();
-    }
-    if (status != null) {
-      _json["status"] = status;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (cloudStorageSink != null) 'cloudStorageSink': cloudStorageSink!,
+        if (createTime != null) 'createTime': createTime!,
+        if (exportOptions != null) 'exportOptions': exportOptions!,
+        if (id != null) 'id': id!,
+        if (matterId != null) 'matterId': matterId!,
+        if (name != null) 'name': name!,
+        if (query != null) 'query': query!,
+        if (requester != null) 'requester': requester!,
+        if (stats != null) 'stats': stats!,
+        if (status != null) 'status': status!,
+      };
 }
 
-/// Export advanced options
+/// Additional options for exports
 class ExportOptions {
-  /// Option available for Drive export.
-  DriveExportOptions driveOptions;
+  /// Options for Drive exports.
+  DriveExportOptions? driveOptions;
 
-  /// Option available for groups export.
-  GroupsExportOptions groupsOptions;
+  /// Options for Groups exports.
+  GroupsExportOptions? groupsOptions;
 
-  /// Option available for hangouts chat export.
-  HangoutsChatExportOptions hangoutsChatOptions;
+  /// Options for Chat exports.
+  HangoutsChatExportOptions? hangoutsChatOptions;
 
-  /// Option available for mail export.
-  MailExportOptions mailOptions;
+  /// Options for Gmail exports.
+  MailExportOptions? mailOptions;
 
-  ExportOptions();
+  /// The requested data region for the export.
+  /// Possible string values are:
+  /// - "EXPORT_REGION_UNSPECIFIED" : The region is unspecified. Defaults to
+  /// ANY.
+  /// - "ANY" : Any region.
+  /// - "US" : United States region.
+  /// - "EUROPE" : Europe region.
+  core.String? region;
 
-  ExportOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("driveOptions")) {
-      driveOptions = new DriveExportOptions.fromJson(_json["driveOptions"]);
-    }
-    if (_json.containsKey("groupsOptions")) {
-      groupsOptions = new GroupsExportOptions.fromJson(_json["groupsOptions"]);
-    }
-    if (_json.containsKey("hangoutsChatOptions")) {
-      hangoutsChatOptions =
-          new HangoutsChatExportOptions.fromJson(_json["hangoutsChatOptions"]);
-    }
-    if (_json.containsKey("mailOptions")) {
-      mailOptions = new MailExportOptions.fromJson(_json["mailOptions"]);
-    }
-  }
+  /// Options for Voice exports.
+  VoiceExportOptions? voiceOptions;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (driveOptions != null) {
-      _json["driveOptions"] = (driveOptions).toJson();
-    }
-    if (groupsOptions != null) {
-      _json["groupsOptions"] = (groupsOptions).toJson();
-    }
-    if (hangoutsChatOptions != null) {
-      _json["hangoutsChatOptions"] = (hangoutsChatOptions).toJson();
-    }
-    if (mailOptions != null) {
-      _json["mailOptions"] = (mailOptions).toJson();
-    }
-    return _json;
-  }
+  ExportOptions({
+    this.driveOptions,
+    this.groupsOptions,
+    this.hangoutsChatOptions,
+    this.mailOptions,
+    this.region,
+    this.voiceOptions,
+  });
+
+  ExportOptions.fromJson(core.Map json_)
+      : this(
+          driveOptions: json_.containsKey('driveOptions')
+              ? DriveExportOptions.fromJson(
+                  json_['driveOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          groupsOptions: json_.containsKey('groupsOptions')
+              ? GroupsExportOptions.fromJson(
+                  json_['groupsOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          hangoutsChatOptions: json_.containsKey('hangoutsChatOptions')
+              ? HangoutsChatExportOptions.fromJson(json_['hangoutsChatOptions']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          mailOptions: json_.containsKey('mailOptions')
+              ? MailExportOptions.fromJson(
+                  json_['mailOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          region: json_.containsKey('region')
+              ? json_['region'] as core.String
+              : null,
+          voiceOptions: json_.containsKey('voiceOptions')
+              ? VoiceExportOptions.fromJson(
+                  json_['voiceOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (driveOptions != null) 'driveOptions': driveOptions!,
+        if (groupsOptions != null) 'groupsOptions': groupsOptions!,
+        if (hangoutsChatOptions != null)
+          'hangoutsChatOptions': hangoutsChatOptions!,
+        if (mailOptions != null) 'mailOptions': mailOptions!,
+        if (region != null) 'region': region!,
+        if (voiceOptions != null) 'voiceOptions': voiceOptions!,
+      };
 }
 
-/// Stats of an export.
+/// Progress information for an export.
 class ExportStats {
-  /// The number of documents already processed by the export.
-  core.String exportedArtifactCount;
+  /// The number of messages or files already processed for export.
+  core.String? exportedArtifactCount;
 
   /// The size of export in bytes.
-  core.String sizeInBytes;
+  core.String? sizeInBytes;
 
-  /// The number of documents to be exported.
-  core.String totalArtifactCount;
+  /// The number of messages or files to be exported.
+  core.String? totalArtifactCount;
 
-  ExportStats();
+  ExportStats({
+    this.exportedArtifactCount,
+    this.sizeInBytes,
+    this.totalArtifactCount,
+  });
 
-  ExportStats.fromJson(core.Map _json) {
-    if (_json.containsKey("exportedArtifactCount")) {
-      exportedArtifactCount = _json["exportedArtifactCount"];
-    }
-    if (_json.containsKey("sizeInBytes")) {
-      sizeInBytes = _json["sizeInBytes"];
-    }
-    if (_json.containsKey("totalArtifactCount")) {
-      totalArtifactCount = _json["totalArtifactCount"];
-    }
-  }
+  ExportStats.fromJson(core.Map json_)
+      : this(
+          exportedArtifactCount: json_.containsKey('exportedArtifactCount')
+              ? json_['exportedArtifactCount'] as core.String
+              : null,
+          sizeInBytes: json_.containsKey('sizeInBytes')
+              ? json_['sizeInBytes'] as core.String
+              : null,
+          totalArtifactCount: json_.containsKey('totalArtifactCount')
+              ? json_['totalArtifactCount'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (exportedArtifactCount != null) {
-      _json["exportedArtifactCount"] = exportedArtifactCount;
-    }
-    if (sizeInBytes != null) {
-      _json["sizeInBytes"] = sizeInBytes;
-    }
-    if (totalArtifactCount != null) {
-      _json["totalArtifactCount"] = totalArtifactCount;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (exportedArtifactCount != null)
+          'exportedArtifactCount': exportedArtifactCount!,
+        if (sizeInBytes != null) 'sizeInBytes': sizeInBytes!,
+        if (totalArtifactCount != null)
+          'totalArtifactCount': totalArtifactCount!,
+      };
 }
 
-/// The options for groups export.
-class GroupsExportOptions {
-  /// The export format for groups export.
-  /// Possible string values are:
-  /// - "EXPORT_FORMAT_UNSPECIFIED" : No export format specified.
-  /// - "MBOX" : MBOX as export format.
-  /// - "PST" : PST as export format
-  core.String exportFormat;
+/// Options for Groups exports.
+typedef GroupsExportOptions = $ExportOptions;
 
-  GroupsExportOptions();
+/// Options for Chat exports.
+typedef HangoutsChatExportOptions = $ExportOptions;
 
-  GroupsExportOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("exportFormat")) {
-      exportFormat = _json["exportFormat"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (exportFormat != null) {
-      _json["exportFormat"] = exportFormat;
-    }
-    return _json;
-  }
-}
-
-/// The options for hangouts chat export.
-class HangoutsChatExportOptions {
-  /// The export format for hangouts chat export.
-  /// Possible string values are:
-  /// - "EXPORT_FORMAT_UNSPECIFIED" : No export format specified.
-  /// - "MBOX" : MBOX as export format.
-  /// - "PST" : PST as export format
-  core.String exportFormat;
-
-  HangoutsChatExportOptions();
-
-  HangoutsChatExportOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("exportFormat")) {
-      exportFormat = _json["exportFormat"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (exportFormat != null) {
-      _json["exportFormat"] = exportFormat;
-    }
-    return _json;
-  }
-}
-
-/// Accounts to search
+/// The Chat spaces to search
 class HangoutsChatInfo {
-  /// A set of rooms to search.
-  core.List<core.String> roomId;
+  /// A list of Chat spaces IDs, as provided by the
+  /// [Chat API](https://developers.google.com/hangouts/chat).
+  core.List<core.String>? roomId;
 
-  HangoutsChatInfo();
+  HangoutsChatInfo({
+    this.roomId,
+  });
 
-  HangoutsChatInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("roomId")) {
-      roomId = (_json["roomId"] as core.List).cast<core.String>();
-    }
-  }
+  HangoutsChatInfo.fromJson(core.Map json_)
+      : this(
+          roomId: json_.containsKey('roomId')
+              ? (json_['roomId'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (roomId != null) {
-      _json["roomId"] = roomId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (roomId != null) 'roomId': roomId!,
+      };
 }
 
-/// Hangouts chat search advanced options
+/// Additional options for Google Chat search
 class HangoutsChatOptions {
-  /// Set to true to include rooms.
-  core.bool includeRooms;
+  /// For searches by account or organizational unit, set to **true** to include
+  /// rooms.
+  core.bool? includeRooms;
 
-  HangoutsChatOptions();
+  HangoutsChatOptions({
+    this.includeRooms,
+  });
 
-  HangoutsChatOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("includeRooms")) {
-      includeRooms = _json["includeRooms"];
-    }
-  }
+  HangoutsChatOptions.fromJson(core.Map json_)
+      : this(
+          includeRooms: json_.containsKey('includeRooms')
+              ? json_['includeRooms'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (includeRooms != null) {
-      _json["includeRooms"] = includeRooms;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (includeRooms != null) 'includeRooms': includeRooms!,
+      };
 }
 
-/// An account being held in a particular hold. This structure is immutable.
-/// This can be either a single user or a google group, depending on the corpus.
+/// An account covered by a hold.
+///
+/// This structure is immutable. It can be an individual account or a Google
+/// Group, depending on the service. To work with Vault resources, the account
+/// must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege.
 class HeldAccount {
-  /// The account's ID as provided by the
-  /// <a href="https://developers.google.com/admin-sdk/">Admin SDK</a>.
-  core.String accountId;
+  /// The account ID, as provided by the
+  /// [Admin SDK](https://developers.google.com/admin-sdk/).
+  core.String? accountId;
+
+  /// The primary email address of the account.
+  ///
+  /// If used as an input, this takes precedence over **accountId**.
+  core.String? email;
+
+  /// The first name of the account holder.
+  ///
+  /// Output only.
+  core.String? firstName;
 
   /// When the account was put on hold.
-  core.String holdTime;
+  ///
+  /// Output only.
+  core.String? holdTime;
 
-  HeldAccount();
+  /// The last name of the account holder.
+  ///
+  /// Output only.
+  core.String? lastName;
 
-  HeldAccount.fromJson(core.Map _json) {
-    if (_json.containsKey("accountId")) {
-      accountId = _json["accountId"];
-    }
-    if (_json.containsKey("holdTime")) {
-      holdTime = _json["holdTime"];
-    }
-  }
+  HeldAccount({
+    this.accountId,
+    this.email,
+    this.firstName,
+    this.holdTime,
+    this.lastName,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accountId != null) {
-      _json["accountId"] = accountId;
-    }
-    if (holdTime != null) {
-      _json["holdTime"] = holdTime;
-    }
-    return _json;
-  }
+  HeldAccount.fromJson(core.Map json_)
+      : this(
+          accountId: json_.containsKey('accountId')
+              ? json_['accountId'] as core.String
+              : null,
+          email:
+              json_.containsKey('email') ? json_['email'] as core.String : null,
+          firstName: json_.containsKey('firstName')
+              ? json_['firstName'] as core.String
+              : null,
+          holdTime: json_.containsKey('holdTime')
+              ? json_['holdTime'] as core.String
+              : null,
+          lastName: json_.containsKey('lastName')
+              ? json_['lastName'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accountId != null) 'accountId': accountId!,
+        if (email != null) 'email': email!,
+        if (firstName != null) 'firstName': firstName!,
+        if (holdTime != null) 'holdTime': holdTime!,
+        if (lastName != null) 'lastName': lastName!,
+      };
 }
 
-/// Query options for Drive holds.
+/// Options for Drive holds.
 class HeldDriveQuery {
-  /// If true, include files in Team Drives in the hold.
-  core.bool includeTeamDriveFiles;
+  /// To include files in shared drives in the hold, set to **true**.
+  core.bool? includeSharedDriveFiles;
 
-  HeldDriveQuery();
+  /// To include files in Team Drives in the hold, set to **true**.
+  core.bool? includeTeamDriveFiles;
 
-  HeldDriveQuery.fromJson(core.Map _json) {
-    if (_json.containsKey("includeTeamDriveFiles")) {
-      includeTeamDriveFiles = _json["includeTeamDriveFiles"];
-    }
-  }
+  HeldDriveQuery({
+    this.includeSharedDriveFiles,
+    this.includeTeamDriveFiles,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (includeTeamDriveFiles != null) {
-      _json["includeTeamDriveFiles"] = includeTeamDriveFiles;
-    }
-    return _json;
-  }
+  HeldDriveQuery.fromJson(core.Map json_)
+      : this(
+          includeSharedDriveFiles: json_.containsKey('includeSharedDriveFiles')
+              ? json_['includeSharedDriveFiles'] as core.bool
+              : null,
+          includeTeamDriveFiles: json_.containsKey('includeTeamDriveFiles')
+              ? json_['includeTeamDriveFiles'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (includeSharedDriveFiles != null)
+          'includeSharedDriveFiles': includeSharedDriveFiles!,
+        if (includeTeamDriveFiles != null)
+          'includeTeamDriveFiles': includeTeamDriveFiles!,
+      };
 }
 
 /// Query options for group holds.
-class HeldGroupsQuery {
-  /// The end time range for the search query. These timestamps are in GMT and
-  /// rounded down to the start of the given date.
-  core.String endTime;
+typedef HeldGroupsQuery = $Query;
 
-  /// The start time range for the search query. These timestamps are in GMT and
-  /// rounded down to the start of the given date.
-  core.String startTime;
-
-  /// The search terms for the hold.
-  core.String terms;
-
-  HeldGroupsQuery();
-
-  HeldGroupsQuery.fromJson(core.Map _json) {
-    if (_json.containsKey("endTime")) {
-      endTime = _json["endTime"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("terms")) {
-      terms = _json["terms"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endTime != null) {
-      _json["endTime"] = endTime;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (terms != null) {
-      _json["terms"] = terms;
-    }
-    return _json;
-  }
-}
-
-/// Query options for hangouts chat holds.
+/// Options for Chat holds.
 class HeldHangoutsChatQuery {
-  /// If true, include rooms the user has participated in.
-  core.bool includeRooms;
+  /// To include messages in Chat spaces the user was a member of, set to
+  /// **true**.
+  core.bool? includeRooms;
 
-  HeldHangoutsChatQuery();
+  HeldHangoutsChatQuery({
+    this.includeRooms,
+  });
 
-  HeldHangoutsChatQuery.fromJson(core.Map _json) {
-    if (_json.containsKey("includeRooms")) {
-      includeRooms = _json["includeRooms"];
-    }
-  }
+  HeldHangoutsChatQuery.fromJson(core.Map json_)
+      : this(
+          includeRooms: json_.containsKey('includeRooms')
+              ? json_['includeRooms'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (includeRooms != null) {
-      _json["includeRooms"] = includeRooms;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (includeRooms != null) 'includeRooms': includeRooms!,
+      };
 }
 
-/// Query options for mail holds.
-class HeldMailQuery {
-  /// The end time range for the search query. These timestamps are in GMT and
-  /// rounded down to the start of the given date.
-  core.String endTime;
+/// Query options for Gmail holds.
+typedef HeldMailQuery = $Query;
 
-  /// The start time range for the search query. These timestamps are in GMT and
-  /// rounded down to the start of the given date.
-  core.String startTime;
-
-  /// The search terms for the hold.
-  core.String terms;
-
-  HeldMailQuery();
-
-  HeldMailQuery.fromJson(core.Map _json) {
-    if (_json.containsKey("endTime")) {
-      endTime = _json["endTime"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("terms")) {
-      terms = _json["terms"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (endTime != null) {
-      _json["endTime"] = endTime;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (terms != null) {
-      _json["terms"] = terms;
-    }
-    return _json;
-  }
-}
-
-/// A organizational unit being held in a particular hold.
+/// The organizational unit covered by a hold.
+///
 /// This structure is immutable.
 class HeldOrgUnit {
-  /// When the org unit was put on hold. This property is immutable.
-  core.String holdTime;
+  /// When the organizational unit was put on hold.
+  ///
+  /// This property is immutable.
+  core.String? holdTime;
 
-  /// The org unit's immutable ID as provided by the Admin SDK.
-  core.String orgUnitId;
+  /// The organizational unit's immutable ID as provided by the
+  /// [Admin SDK](https://developers.google.com/admin-sdk/).
+  core.String? orgUnitId;
 
-  HeldOrgUnit();
+  HeldOrgUnit({
+    this.holdTime,
+    this.orgUnitId,
+  });
 
-  HeldOrgUnit.fromJson(core.Map _json) {
-    if (_json.containsKey("holdTime")) {
-      holdTime = _json["holdTime"];
-    }
-    if (_json.containsKey("orgUnitId")) {
-      orgUnitId = _json["orgUnitId"];
-    }
-  }
+  HeldOrgUnit.fromJson(core.Map json_)
+      : this(
+          holdTime: json_.containsKey('holdTime')
+              ? json_['holdTime'] as core.String
+              : null,
+          orgUnitId: json_.containsKey('orgUnitId')
+              ? json_['orgUnitId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (holdTime != null) {
-      _json["holdTime"] = holdTime;
-    }
-    if (orgUnitId != null) {
-      _json["orgUnitId"] = orgUnitId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (holdTime != null) 'holdTime': holdTime!,
+        if (orgUnitId != null) 'orgUnitId': orgUnitId!,
+      };
 }
 
-/// Represents a hold within Vault. A hold restricts purging of
-/// artifacts based on the combination of the query and accounts restrictions.
-/// A hold can be configured to either apply to an explicitly configured set
-/// of accounts, or can be applied to all members of an organizational unit.
+/// Options for Voice holds.
+class HeldVoiceQuery {
+  /// A list of data types covered by the hold.
+  ///
+  /// Should be non-empty. Order does not matter and duplicates are ignored.
+  core.List<core.String>? coveredData;
+
+  HeldVoiceQuery({
+    this.coveredData,
+  });
+
+  HeldVoiceQuery.fromJson(core.Map json_)
+      : this(
+          coveredData: json_.containsKey('coveredData')
+              ? (json_['coveredData'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (coveredData != null) 'coveredData': coveredData!,
+      };
+}
+
+/// A hold.
+///
+/// A hold prevents the specified Google Workspace service from purging data for
+/// specific accounts or all members of an organizational unit. To work with
+/// Vault resources, the account must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege.
 class Hold {
-  /// If set, the hold applies to the enumerated accounts and org_unit must be
+  /// If set, the hold applies to the specified accounts and **orgUnit** must be
   /// empty.
-  core.List<HeldAccount> accounts;
+  core.List<HeldAccount>? accounts;
 
-  /// The corpus to be searched.
+  /// The service to be searched.
   /// Possible string values are:
-  /// - "CORPUS_TYPE_UNSPECIFIED" : No corpus specified.
-  /// - "DRIVE" : Drive.
-  /// - "MAIL" : Mail.
+  /// - "CORPUS_TYPE_UNSPECIFIED" : No service specified.
+  /// - "DRIVE" : Drive, including Meet and Sites.
+  /// - "MAIL" : For search, Gmail and classic Hangouts. For holds, Gmail only.
   /// - "GROUPS" : Groups.
-  /// - "HANGOUTS_CHAT" : Hangouts Chat.
-  core.String corpus;
+  /// - "HANGOUTS_CHAT" : For export, Google Chat only. For holds, Google Chat
+  /// and classic Hangouts.
+  /// - "VOICE" : Google Voice.
+  core.String? corpus;
 
-  /// The unique immutable ID of the hold. Assigned during creation.
-  core.String holdId;
+  /// The unique immutable ID of the hold.
+  ///
+  /// Assigned during creation.
+  core.String? holdId;
 
   /// The name of the hold.
-  core.String name;
+  core.String? name;
 
   /// If set, the hold applies to all members of the organizational unit and
-  /// accounts must be empty. This property is mutable. For groups holds,
-  /// set the accounts field.
-  HeldOrgUnit orgUnit;
+  /// **accounts** must be empty.
+  ///
+  /// This property is mutable. For Groups holds, set **accounts**.
+  HeldOrgUnit? orgUnit;
 
-  /// The corpus-specific query. If set, the corpusQuery must match corpus
-  /// type.
-  CorpusQuery query;
+  /// Service-specific options.
+  ///
+  /// If set, **CorpusQuery** must match **CorpusType**.
+  CorpusQuery? query;
 
   /// The last time this hold was modified.
-  core.String updateTime;
+  core.String? updateTime;
 
-  Hold();
+  Hold({
+    this.accounts,
+    this.corpus,
+    this.holdId,
+    this.name,
+    this.orgUnit,
+    this.query,
+    this.updateTime,
+  });
 
-  Hold.fromJson(core.Map _json) {
-    if (_json.containsKey("accounts")) {
-      accounts = (_json["accounts"] as core.List)
-          .map<HeldAccount>((value) => new HeldAccount.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("corpus")) {
-      corpus = _json["corpus"];
-    }
-    if (_json.containsKey("holdId")) {
-      holdId = _json["holdId"];
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("orgUnit")) {
-      orgUnit = new HeldOrgUnit.fromJson(_json["orgUnit"]);
-    }
-    if (_json.containsKey("query")) {
-      query = new CorpusQuery.fromJson(_json["query"]);
-    }
-    if (_json.containsKey("updateTime")) {
-      updateTime = _json["updateTime"];
-    }
-  }
+  Hold.fromJson(core.Map json_)
+      : this(
+          accounts: json_.containsKey('accounts')
+              ? (json_['accounts'] as core.List)
+                  .map((value) => HeldAccount.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          corpus: json_.containsKey('corpus')
+              ? json_['corpus'] as core.String
+              : null,
+          holdId: json_.containsKey('holdId')
+              ? json_['holdId'] as core.String
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          orgUnit: json_.containsKey('orgUnit')
+              ? HeldOrgUnit.fromJson(
+                  json_['orgUnit'] as core.Map<core.String, core.dynamic>)
+              : null,
+          query: json_.containsKey('query')
+              ? CorpusQuery.fromJson(
+                  json_['query'] as core.Map<core.String, core.dynamic>)
+              : null,
+          updateTime: json_.containsKey('updateTime')
+              ? json_['updateTime'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accounts != null) {
-      _json["accounts"] = accounts.map((value) => (value).toJson()).toList();
-    }
-    if (corpus != null) {
-      _json["corpus"] = corpus;
-    }
-    if (holdId != null) {
-      _json["holdId"] = holdId;
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (orgUnit != null) {
-      _json["orgUnit"] = (orgUnit).toJson();
-    }
-    if (query != null) {
-      _json["query"] = (query).toJson();
-    }
-    if (updateTime != null) {
-      _json["updateTime"] = updateTime;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accounts != null) 'accounts': accounts!,
+        if (corpus != null) 'corpus': corpus!,
+        if (holdId != null) 'holdId': holdId!,
+        if (name != null) 'name': name!,
+        if (orgUnit != null) 'orgUnit': orgUnit!,
+        if (query != null) 'query': query!,
+        if (updateTime != null) 'updateTime': updateTime!,
+      };
 }
 
-/// The holds for a matter.
+/// The exports for a matter.
 class ListExportsResponse {
   /// The list of exports.
-  core.List<Export> exports;
+  core.List<Export>? exports;
 
   /// Page token to retrieve the next page of results in the list.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  ListExportsResponse();
+  ListExportsResponse({
+    this.exports,
+    this.nextPageToken,
+  });
 
-  ListExportsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("exports")) {
-      exports = (_json["exports"] as core.List)
-          .map<Export>((value) => new Export.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  ListExportsResponse.fromJson(core.Map json_)
+      : this(
+          exports: json_.containsKey('exports')
+              ? (json_['exports'] as core.List)
+                  .map((value) => Export.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (exports != null) {
-      _json["exports"] = exports.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (exports != null) 'exports': exports!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
-/// Returns a list of held accounts for a hold.
+/// Returns a list of the accounts covered by a hold.
 class ListHeldAccountsResponse {
   /// The held accounts on a hold.
-  core.List<HeldAccount> accounts;
+  core.List<HeldAccount>? accounts;
 
-  ListHeldAccountsResponse();
+  ListHeldAccountsResponse({
+    this.accounts,
+  });
 
-  ListHeldAccountsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("accounts")) {
-      accounts = (_json["accounts"] as core.List)
-          .map<HeldAccount>((value) => new HeldAccount.fromJson(value))
-          .toList();
-    }
-  }
+  ListHeldAccountsResponse.fromJson(core.Map json_)
+      : this(
+          accounts: json_.containsKey('accounts')
+              ? (json_['accounts'] as core.List)
+                  .map((value) => HeldAccount.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accounts != null) {
-      _json["accounts"] = accounts.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accounts != null) 'accounts': accounts!,
+      };
 }
 
 /// The holds for a matter.
 class ListHoldsResponse {
   /// The list of holds.
-  core.List<Hold> holds;
+  core.List<Hold>? holds;
 
   /// Page token to retrieve the next page of results in the list.
+  ///
   /// If this is empty, then there are no more holds to list.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  ListHoldsResponse();
+  ListHoldsResponse({
+    this.holds,
+    this.nextPageToken,
+  });
 
-  ListHoldsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("holds")) {
-      holds = (_json["holds"] as core.List)
-          .map<Hold>((value) => new Hold.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  ListHoldsResponse.fromJson(core.Map json_)
+      : this(
+          holds: json_.containsKey('holds')
+              ? (json_['holds'] as core.List)
+                  .map((value) => Hold.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (holds != null) {
-      _json["holds"] = holds.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (holds != null) 'holds': holds!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
 /// Provides the list of matters.
 class ListMattersResponse {
   /// List of matters.
-  core.List<Matter> matters;
+  core.List<Matter>? matters;
 
   /// Page token to retrieve the next page of results in the list.
-  core.String nextPageToken;
+  core.String? nextPageToken;
 
-  ListMattersResponse();
+  ListMattersResponse({
+    this.matters,
+    this.nextPageToken,
+  });
 
-  ListMattersResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("matters")) {
-      matters = (_json["matters"] as core.List)
-          .map<Matter>((value) => new Matter.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("nextPageToken")) {
-      nextPageToken = _json["nextPageToken"];
-    }
-  }
+  ListMattersResponse.fromJson(core.Map json_)
+      : this(
+          matters: json_.containsKey('matters')
+              ? (json_['matters'] as core.List)
+                  .map((value) => Matter.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (matters != null) {
-      _json["matters"] = matters.map((value) => (value).toJson()).toList();
-    }
-    if (nextPageToken != null) {
-      _json["nextPageToken"] = nextPageToken;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (matters != null) 'matters': matters!,
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+      };
 }
 
-/// The options for mail export.
+/// The response message for Operations.ListOperations.
+class ListOperationsResponse {
+  /// The standard List next-page token.
+  core.String? nextPageToken;
+
+  /// A list of operations that matches the specified filter in the request.
+  core.List<Operation>? operations;
+
+  ListOperationsResponse({
+    this.nextPageToken,
+    this.operations,
+  });
+
+  ListOperationsResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          operations: json_.containsKey('operations')
+              ? (json_['operations'] as core.List)
+                  .map((value) => Operation.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (operations != null) 'operations': operations!,
+      };
+}
+
+/// Definition of the response for method ListSaveQuery.
+class ListSavedQueriesResponse {
+  /// Page token to retrieve the next page of results in the list.
+  ///
+  /// If this is empty, then there are no more saved queries to list.
+  core.String? nextPageToken;
+
+  /// List of saved queries.
+  core.List<SavedQuery>? savedQueries;
+
+  ListSavedQueriesResponse({
+    this.nextPageToken,
+    this.savedQueries,
+  });
+
+  ListSavedQueriesResponse.fromJson(core.Map json_)
+      : this(
+          nextPageToken: json_.containsKey('nextPageToken')
+              ? json_['nextPageToken'] as core.String
+              : null,
+          savedQueries: json_.containsKey('savedQueries')
+              ? (json_['savedQueries'] as core.List)
+                  .map((value) => SavedQuery.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (nextPageToken != null) 'nextPageToken': nextPageToken!,
+        if (savedQueries != null) 'savedQueries': savedQueries!,
+      };
+}
+
+/// Options for Gmail exports.
 class MailExportOptions {
-  /// The export file format.
+  /// The file format for exported messages.
   /// Possible string values are:
   /// - "EXPORT_FORMAT_UNSPECIFIED" : No export format specified.
-  /// - "MBOX" : MBOX as export format.
-  /// - "PST" : PST as export format
-  core.String exportFormat;
+  /// - "MBOX" : Export as MBOX. Only available for Gmail, Groups, Hangouts and
+  /// Voice.
+  /// - "PST" : Export as PST. Only available for Gmail, Groups, Hangouts, Voice
+  /// and Calendar.
+  core.String? exportFormat;
 
-  MailExportOptions();
+  /// To export confidential mode content, set to **true**.
+  core.bool? showConfidentialModeContent;
 
-  MailExportOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("exportFormat")) {
-      exportFormat = _json["exportFormat"];
-    }
-  }
+  /// To use the new export system, set to **true**.
+  core.bool? useNewExport;
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (exportFormat != null) {
-      _json["exportFormat"] = exportFormat;
-    }
-    return _json;
-  }
+  MailExportOptions({
+    this.exportFormat,
+    this.showConfidentialModeContent,
+    this.useNewExport,
+  });
+
+  MailExportOptions.fromJson(core.Map json_)
+      : this(
+          exportFormat: json_.containsKey('exportFormat')
+              ? json_['exportFormat'] as core.String
+              : null,
+          showConfidentialModeContent:
+              json_.containsKey('showConfidentialModeContent')
+                  ? json_['showConfidentialModeContent'] as core.bool
+                  : null,
+          useNewExport: json_.containsKey('useNewExport')
+              ? json_['useNewExport'] as core.bool
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (exportFormat != null) 'exportFormat': exportFormat!,
+        if (showConfidentialModeContent != null)
+          'showConfidentialModeContent': showConfidentialModeContent!,
+        if (useNewExport != null) 'useNewExport': useNewExport!,
+      };
 }
 
-/// Mail search advanced options
+/// Additional options for Gmail search
 class MailOptions {
-  /// Set to true to exclude drafts.
-  core.bool excludeDrafts;
+  /// Set to **true** to exclude drafts.
+  core.bool? excludeDrafts;
 
-  MailOptions();
+  MailOptions({
+    this.excludeDrafts,
+  });
 
-  MailOptions.fromJson(core.Map _json) {
-    if (_json.containsKey("excludeDrafts")) {
-      excludeDrafts = _json["excludeDrafts"];
-    }
-  }
+  MailOptions.fromJson(core.Map json_)
+      : this(
+          excludeDrafts: json_.containsKey('excludeDrafts')
+              ? json_['excludeDrafts'] as core.bool
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (excludeDrafts != null) {
-      _json["excludeDrafts"] = excludeDrafts;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (excludeDrafts != null) 'excludeDrafts': excludeDrafts!,
+      };
 }
 
 /// Represents a matter.
+///
+/// To work with Vault resources, the account must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege.
 class Matter {
-  /// The description of the matter.
-  core.String description;
+  /// An optional description for the matter.
+  core.String? description;
 
-  /// The matter ID which is generated by the server.
-  /// Should be blank when creating a new matter.
-  core.String matterId;
+  /// The matter ID, which is generated by the server.
+  ///
+  /// Leave blank when creating a matter.
+  core.String? matterId;
 
-  /// List of users and access to the matter. Currently there is no programmer
-  /// defined limit on the number of permissions a matter can have.
-  core.List<MatterPermission> matterPermissions;
+  /// Lists the users and their permission for the matter.
+  ///
+  /// Currently there is no programmer defined limit on the number of
+  /// permissions a matter can have.
+  core.List<MatterPermission>? matterPermissions;
 
   /// The name of the matter.
-  core.String name;
+  core.String? name;
 
   /// The state of the matter.
   /// Possible string values are:
   /// - "STATE_UNSPECIFIED" : The matter has no specified state.
-  /// - "OPEN" : This matter is open.
-  /// - "CLOSED" : This matter is closed.
-  /// - "DELETED" : This matter is deleted.
-  core.String state;
+  /// - "OPEN" : The matter is open.
+  /// - "CLOSED" : The matter is closed.
+  /// - "DELETED" : The matter is deleted.
+  core.String? state;
 
-  Matter();
+  Matter({
+    this.description,
+    this.matterId,
+    this.matterPermissions,
+    this.name,
+    this.state,
+  });
 
-  Matter.fromJson(core.Map _json) {
-    if (_json.containsKey("description")) {
-      description = _json["description"];
-    }
-    if (_json.containsKey("matterId")) {
-      matterId = _json["matterId"];
-    }
-    if (_json.containsKey("matterPermissions")) {
-      matterPermissions = (_json["matterPermissions"] as core.List)
-          .map<MatterPermission>(
-              (value) => new MatterPermission.fromJson(value))
-          .toList();
-    }
-    if (_json.containsKey("name")) {
-      name = _json["name"];
-    }
-    if (_json.containsKey("state")) {
-      state = _json["state"];
-    }
-  }
+  Matter.fromJson(core.Map json_)
+      : this(
+          description: json_.containsKey('description')
+              ? json_['description'] as core.String
+              : null,
+          matterId: json_.containsKey('matterId')
+              ? json_['matterId'] as core.String
+              : null,
+          matterPermissions: json_.containsKey('matterPermissions')
+              ? (json_['matterPermissions'] as core.List)
+                  .map((value) => MatterPermission.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          state:
+              json_.containsKey('state') ? json_['state'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (description != null) {
-      _json["description"] = description;
-    }
-    if (matterId != null) {
-      _json["matterId"] = matterId;
-    }
-    if (matterPermissions != null) {
-      _json["matterPermissions"] =
-          matterPermissions.map((value) => (value).toJson()).toList();
-    }
-    if (name != null) {
-      _json["name"] = name;
-    }
-    if (state != null) {
-      _json["state"] = state;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (description != null) 'description': description!,
+        if (matterId != null) 'matterId': matterId!,
+        if (matterPermissions != null) 'matterPermissions': matterPermissions!,
+        if (name != null) 'name': name!,
+        if (state != null) 'state': state!,
+      };
 }
 
-/// Currently each matter only has one owner, and all others are collaborators.
-/// When an account is purged, its corresponding MatterPermission resources
-/// cease to exist.
+/// Users can be matter owners or collaborators.
+///
+/// Each matter has only one owner. All others users who can access the matter
+/// are collaborators. When an account is purged, its corresponding
+/// MatterPermission resources cease to exist.
 class MatterPermission {
-  /// The account id, as provided by <a
-  /// href="https://developers.google.com/admin-sdk/">Admin SDK</a>.
-  core.String accountId;
+  /// The account ID, as provided by the
+  /// [Admin SDK](https://developers.google.com/admin-sdk/).
+  core.String? accountId;
 
-  /// The user's role in this matter.
+  /// The user's role for the matter.
   /// Possible string values are:
   /// - "ROLE_UNSPECIFIED" : No role assigned.
-  /// - "COLLABORATOR" : A collaborator to the matter.
+  /// - "COLLABORATOR" : A collaborator on the matter.
   /// - "OWNER" : The owner of the matter.
-  core.String role;
+  core.String? role;
 
-  MatterPermission();
+  MatterPermission({
+    this.accountId,
+    this.role,
+  });
 
-  MatterPermission.fromJson(core.Map _json) {
-    if (_json.containsKey("accountId")) {
-      accountId = _json["accountId"];
-    }
-    if (_json.containsKey("role")) {
-      role = _json["role"];
-    }
-  }
+  MatterPermission.fromJson(core.Map json_)
+      : this(
+          accountId: json_.containsKey('accountId')
+              ? json_['accountId'] as core.String
+              : null,
+          role: json_.containsKey('role') ? json_['role'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accountId != null) {
-      _json["accountId"] = accountId;
-    }
-    if (role != null) {
-      _json["role"] = role;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accountId != null) 'accountId': accountId!,
+        if (role != null) 'role': role!,
+      };
 }
 
-/// Org Unit to search
+/// This resource represents a long-running operation that is the result of a
+/// network API call.
+class Operation {
+  /// If the value is `false`, it means the operation is still in progress.
+  ///
+  /// If `true`, the operation is completed, and either `error` or `response` is
+  /// available.
+  core.bool? done;
+
+  /// The error result of the operation in case of failure or cancellation.
+  Status? error;
+
+  /// Service-specific metadata associated with the operation.
+  ///
+  /// It typically contains progress information and common metadata such as
+  /// create time. Some services might not provide such metadata. Any method
+  /// that returns a long-running operation should document the metadata type,
+  /// if any.
+  ///
+  /// The values for Object must be JSON objects. It can consist of `num`,
+  /// `String`, `bool` and `null` as well as `Map` and `List` values.
+  core.Map<core.String, core.Object?>? metadata;
+
+  /// The server-assigned name, which is only unique within the same service
+  /// that originally returns it.
+  ///
+  /// If you use the default HTTP mapping, the `name` should be a resource name
+  /// ending with `operations/{unique_id}`.
+  core.String? name;
+
+  /// The normal response of the operation in case of success.
+  ///
+  /// If the original method returns no data on success, such as `Delete`, the
+  /// response is `google.protobuf.Empty`. If the original method is standard
+  /// `Get`/`Create`/`Update`, the response should be the resource. For other
+  /// methods, the response should have the type `XxxResponse`, where `Xxx` is
+  /// the original method name. For example, if the original method name is
+  /// `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`.
+  ///
+  /// The values for Object must be JSON objects. It can consist of `num`,
+  /// `String`, `bool` and `null` as well as `Map` and `List` values.
+  core.Map<core.String, core.Object?>? response;
+
+  Operation({
+    this.done,
+    this.error,
+    this.metadata,
+    this.name,
+    this.response,
+  });
+
+  Operation.fromJson(core.Map json_)
+      : this(
+          done: json_.containsKey('done') ? json_['done'] as core.bool : null,
+          error: json_.containsKey('error')
+              ? Status.fromJson(
+                  json_['error'] as core.Map<core.String, core.dynamic>)
+              : null,
+          metadata: json_.containsKey('metadata')
+              ? json_['metadata'] as core.Map<core.String, core.dynamic>
+              : null,
+          name: json_.containsKey('name') ? json_['name'] as core.String : null,
+          response: json_.containsKey('response')
+              ? json_['response'] as core.Map<core.String, core.dynamic>
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (done != null) 'done': done!,
+        if (error != null) 'error': error!,
+        if (metadata != null) 'metadata': metadata!,
+        if (name != null) 'name': name!,
+        if (response != null) 'response': response!,
+      };
+}
+
+/// The organizational unit to search
 class OrgUnitInfo {
-  /// Org unit to search, as provided by the
-  /// <a href="https://developers.google.com/admin-sdk/directory/">Admin SDK
-  /// Directory API</a>.
-  core.String orgUnitId;
+  /// The name of the organizational unit to search, as provided by the
+  /// [Admin SDK Directory API](https://developers.google.com/admin-sdk/directory/).
+  core.String? orgUnitId;
 
-  OrgUnitInfo();
+  OrgUnitInfo({
+    this.orgUnitId,
+  });
 
-  OrgUnitInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("orgUnitId")) {
-      orgUnitId = _json["orgUnitId"];
-    }
-  }
+  OrgUnitInfo.fromJson(core.Map json_)
+      : this(
+          orgUnitId: json_.containsKey('orgUnitId')
+              ? json_['orgUnitId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (orgUnitId != null) {
-      _json["orgUnitId"] = orgUnitId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (orgUnitId != null) 'orgUnitId': orgUnitId!,
+      };
 }
 
-/// A query definition relevant for search & export.
+/// The query definition used for search and export.
 class Query {
-  /// When 'ACCOUNT' is chosen as search method,
-  /// account_info needs to be specified.
-  AccountInfo accountInfo;
+  /// Required when **SearchMethod** is **ACCOUNT**.
+  AccountInfo? accountInfo;
 
-  /// The corpus to search.
+  /// The Google Workspace service to search.
   /// Possible string values are:
-  /// - "CORPUS_TYPE_UNSPECIFIED" : No corpus specified.
-  /// - "DRIVE" : Drive.
-  /// - "MAIL" : Mail.
+  /// - "CORPUS_TYPE_UNSPECIFIED" : No service specified.
+  /// - "DRIVE" : Drive, including Meet and Sites.
+  /// - "MAIL" : For search, Gmail and classic Hangouts. For holds, Gmail only.
   /// - "GROUPS" : Groups.
-  /// - "HANGOUTS_CHAT" : Hangouts Chat.
-  core.String corpus;
+  /// - "HANGOUTS_CHAT" : For export, Google Chat only. For holds, Google Chat
+  /// and classic Hangouts.
+  /// - "VOICE" : Google Voice.
+  core.String? corpus;
 
-  /// The data source to search from.
+  /// The data source to search.
   /// Possible string values are:
-  /// - "DATA_SCOPE_UNSPECIFIED" : No data scope specified.
+  /// - "DATA_SCOPE_UNSPECIFIED" : No data source specified.
   /// - "ALL_DATA" : All available data.
-  /// - "HELD_DATA" : Data on hold.
-  /// - "UNPROCESSED_DATA" : Data not processed.
-  core.String dataScope;
+  /// - "HELD_DATA" : Only data on hold.
+  /// - "UNPROCESSED_DATA" : Only data not yet processed by Vault. (Gmail and
+  /// Groups only)
+  core.String? dataScope;
 
-  /// For Drive search, specify more options in this field.
-  DriveOptions driveOptions;
+  /// Set Drive search-specific options.
+  DriveOptions? driveOptions;
 
-  /// The end time range for the search query. These timestamps are in GMT and
-  /// rounded down to the start of the given date.
-  core.String endTime;
+  /// The end time for the search query.
+  ///
+  /// Specify in GMT. The value is rounded to 12 AM on the specified date.
+  core.String? endTime;
 
-  /// When 'ROOM' is chosen as search method, hangout_chats_info needs to be
-  /// specified. (read-only)
-  HangoutsChatInfo hangoutsChatInfo;
+  /// Required when **SearchMethod** is **ROOM**.
+  ///
+  /// (read-only)
+  HangoutsChatInfo? hangoutsChatInfo;
 
-  /// For hangouts chat search, specify more options in this field. (read-only)
-  HangoutsChatOptions hangoutsChatOptions;
+  /// Set Chat search-specific options.
+  ///
+  /// (read-only)
+  HangoutsChatOptions? hangoutsChatOptions;
 
-  /// For mail search, specify more options in this field.
-  MailOptions mailOptions;
+  /// Set Gmail search-specific options.
+  MailOptions? mailOptions;
 
-  /// When 'ORG_UNIT' is chosen as as search method, org_unit_info needs
-  /// to be specified.
-  OrgUnitInfo orgUnitInfo;
+  /// The entity to search.
+  ///
+  /// This field replaces **searchMethod** to support shared drives. When
+  /// **searchMethod** is **TEAM_DRIVE**, the response of this field is
+  /// **SHARED_DRIVE**.
+  /// Possible string values are:
+  /// - "SEARCH_METHOD_UNSPECIFIED" : A search method must be specified or else
+  /// it is rejected.
+  /// - "ACCOUNT" : Search the data of the accounts specified in
+  /// [AccountInfo](https://developers.google.com/vault/reference/rest/v1/Query#accountinfo).
+  /// - "ORG_UNIT" : Search the data of all accounts in the organizational unit
+  /// specified in
+  /// [OrgUnitInfo](https://developers.google.com/vault/reference/rest/v1/Query#orgunitinfo).
+  /// - "TEAM_DRIVE" : Search the data in the Team Drive specified in
+  /// **team_drive_info**.
+  /// - "ENTIRE_ORG" : Search the data of all accounts in the organization.
+  /// Supported only for Gmail. When specified, you don't need to specify
+  /// **AccountInfo** or **OrgUnitInfo**.
+  /// - "ROOM" : Search messages in the Chat spaces specified in
+  /// [HangoutsChatInfo](https://developers.google.com/vault/reference/rest/v1/Query#hangoutschatinfo).
+  /// - "SITES_URL" : Search for sites by the published site URLs specified in
+  /// [SitesUrlInfo](https://developers.google.com/vault/reference/rest/v1/Query#sitesurlinfo).
+  /// - "SHARED_DRIVE" : Search the files in the shared drives specified in
+  /// [SharedDriveInfo](https://developers.google.com/vault/reference/rest/v1/Query#shareddriveinfo).
+  core.String? method;
+
+  /// Required when **SearchMethod** is **ORG_UNIT**.
+  OrgUnitInfo? orgUnitInfo;
 
   /// The search method to use.
   /// Possible string values are:
-  /// - "SEARCH_METHOD_UNSPECIFIED" : A search method must be specified. If a
-  /// request does not specify a
-  /// search method, it will be rejected.
-  /// - "ACCOUNT" : Will search all accounts provided in account_info.
-  /// - "ORG_UNIT" : Will search all accounts in the OU specified in
-  /// org_unit_info.
-  /// - "TEAM_DRIVE" : Will search for all accounts in the Team Drive specified
-  /// in
-  /// team_drive_info.
-  /// - "ENTIRE_ORG" : Will search for all accounts in the organization.
-  /// No need to set account_info or org_unit_info.
-  /// - "ROOM" : Will search in the Room specified in
-  /// hangout_chats_info. (read-only)
-  core.String searchMethod;
+  /// - "SEARCH_METHOD_UNSPECIFIED" : A search method must be specified or else
+  /// it is rejected.
+  /// - "ACCOUNT" : Search the data of the accounts specified in
+  /// [AccountInfo](https://developers.google.com/vault/reference/rest/v1/Query#accountinfo).
+  /// - "ORG_UNIT" : Search the data of all accounts in the organizational unit
+  /// specified in
+  /// [OrgUnitInfo](https://developers.google.com/vault/reference/rest/v1/Query#orgunitinfo).
+  /// - "TEAM_DRIVE" : Search the data in the Team Drive specified in
+  /// **team_drive_info**.
+  /// - "ENTIRE_ORG" : Search the data of all accounts in the organization.
+  /// Supported only for Gmail. When specified, you don't need to specify
+  /// **AccountInfo** or **OrgUnitInfo**.
+  /// - "ROOM" : Search messages in the Chat spaces specified in
+  /// [HangoutsChatInfo](https://developers.google.com/vault/reference/rest/v1/Query#hangoutschatinfo).
+  /// - "SITES_URL" : Search for sites by the published site URLs specified in
+  /// [SitesUrlInfo](https://developers.google.com/vault/reference/rest/v1/Query#sitesurlinfo).
+  /// - "SHARED_DRIVE" : Search the files in the shared drives specified in
+  /// [SharedDriveInfo](https://developers.google.com/vault/reference/rest/v1/Query#shareddriveinfo).
+  core.String? searchMethod;
 
-  /// The start time range for the search query. These timestamps are in GMT and
-  /// rounded down to the start of the given date.
-  core.String startTime;
+  /// Required when **SearchMethod** is **SHARED_DRIVE**.
+  SharedDriveInfo? sharedDriveInfo;
 
-  /// When 'TEAM_DRIVE' is chosen as search method, team_drive_info needs to be
-  /// specified.
-  TeamDriveInfo teamDriveInfo;
+  /// Required when **SearchMethod** is **SITES_URL**.
+  SitesUrlInfo? sitesUrlInfo;
 
-  /// The corpus-specific
-  /// <a href="https://support.google.com/vault/answer/2474474">search
-  /// operators</a>
-  /// used to generate search results.
-  core.String terms;
+  /// The start time for the search query.
+  ///
+  /// Specify in GMT. The value is rounded to 12 AM on the specified date.
+  core.String? startTime;
+
+  /// Required when **SearchMethod** is **TEAM_DRIVE**.
+  TeamDriveInfo? teamDriveInfo;
+
+  /// Service-specific
+  /// [search operators](https://support.google.com/vault/answer/2474474) to
+  /// filter search results.
+  core.String? terms;
 
   /// The time zone name.
-  /// It should be an IANA TZ name, such as "America/Los_Angeles".
-  /// For more information, see
-  /// <a
-  /// href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones">Time
-  /// Zone</a>.
-  core.String timeZone;
+  ///
+  /// It should be an IANA TZ name, such as "America/Los_Angeles". For a list of
+  /// time zone names, see
+  /// [Time Zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+  /// For more information about how Vault uses time zones, see
+  /// [the Vault help center](https://support.google.com/vault/answer/6092995#time).
+  core.String? timeZone;
 
-  Query();
+  /// Set Voice search-specific options.
+  VoiceOptions? voiceOptions;
 
-  Query.fromJson(core.Map _json) {
-    if (_json.containsKey("accountInfo")) {
-      accountInfo = new AccountInfo.fromJson(_json["accountInfo"]);
-    }
-    if (_json.containsKey("corpus")) {
-      corpus = _json["corpus"];
-    }
-    if (_json.containsKey("dataScope")) {
-      dataScope = _json["dataScope"];
-    }
-    if (_json.containsKey("driveOptions")) {
-      driveOptions = new DriveOptions.fromJson(_json["driveOptions"]);
-    }
-    if (_json.containsKey("endTime")) {
-      endTime = _json["endTime"];
-    }
-    if (_json.containsKey("hangoutsChatInfo")) {
-      hangoutsChatInfo =
-          new HangoutsChatInfo.fromJson(_json["hangoutsChatInfo"]);
-    }
-    if (_json.containsKey("hangoutsChatOptions")) {
-      hangoutsChatOptions =
-          new HangoutsChatOptions.fromJson(_json["hangoutsChatOptions"]);
-    }
-    if (_json.containsKey("mailOptions")) {
-      mailOptions = new MailOptions.fromJson(_json["mailOptions"]);
-    }
-    if (_json.containsKey("orgUnitInfo")) {
-      orgUnitInfo = new OrgUnitInfo.fromJson(_json["orgUnitInfo"]);
-    }
-    if (_json.containsKey("searchMethod")) {
-      searchMethod = _json["searchMethod"];
-    }
-    if (_json.containsKey("startTime")) {
-      startTime = _json["startTime"];
-    }
-    if (_json.containsKey("teamDriveInfo")) {
-      teamDriveInfo = new TeamDriveInfo.fromJson(_json["teamDriveInfo"]);
-    }
-    if (_json.containsKey("terms")) {
-      terms = _json["terms"];
-    }
-    if (_json.containsKey("timeZone")) {
-      timeZone = _json["timeZone"];
-    }
-  }
+  Query({
+    this.accountInfo,
+    this.corpus,
+    this.dataScope,
+    this.driveOptions,
+    this.endTime,
+    this.hangoutsChatInfo,
+    this.hangoutsChatOptions,
+    this.mailOptions,
+    this.method,
+    this.orgUnitInfo,
+    this.searchMethod,
+    this.sharedDriveInfo,
+    this.sitesUrlInfo,
+    this.startTime,
+    this.teamDriveInfo,
+    this.terms,
+    this.timeZone,
+    this.voiceOptions,
+  });
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accountInfo != null) {
-      _json["accountInfo"] = (accountInfo).toJson();
-    }
-    if (corpus != null) {
-      _json["corpus"] = corpus;
-    }
-    if (dataScope != null) {
-      _json["dataScope"] = dataScope;
-    }
-    if (driveOptions != null) {
-      _json["driveOptions"] = (driveOptions).toJson();
-    }
-    if (endTime != null) {
-      _json["endTime"] = endTime;
-    }
-    if (hangoutsChatInfo != null) {
-      _json["hangoutsChatInfo"] = (hangoutsChatInfo).toJson();
-    }
-    if (hangoutsChatOptions != null) {
-      _json["hangoutsChatOptions"] = (hangoutsChatOptions).toJson();
-    }
-    if (mailOptions != null) {
-      _json["mailOptions"] = (mailOptions).toJson();
-    }
-    if (orgUnitInfo != null) {
-      _json["orgUnitInfo"] = (orgUnitInfo).toJson();
-    }
-    if (searchMethod != null) {
-      _json["searchMethod"] = searchMethod;
-    }
-    if (startTime != null) {
-      _json["startTime"] = startTime;
-    }
-    if (teamDriveInfo != null) {
-      _json["teamDriveInfo"] = (teamDriveInfo).toJson();
-    }
-    if (terms != null) {
-      _json["terms"] = terms;
-    }
-    if (timeZone != null) {
-      _json["timeZone"] = timeZone;
-    }
-    return _json;
-  }
+  Query.fromJson(core.Map json_)
+      : this(
+          accountInfo: json_.containsKey('accountInfo')
+              ? AccountInfo.fromJson(
+                  json_['accountInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          corpus: json_.containsKey('corpus')
+              ? json_['corpus'] as core.String
+              : null,
+          dataScope: json_.containsKey('dataScope')
+              ? json_['dataScope'] as core.String
+              : null,
+          driveOptions: json_.containsKey('driveOptions')
+              ? DriveOptions.fromJson(
+                  json_['driveOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          endTime: json_.containsKey('endTime')
+              ? json_['endTime'] as core.String
+              : null,
+          hangoutsChatInfo: json_.containsKey('hangoutsChatInfo')
+              ? HangoutsChatInfo.fromJson(json_['hangoutsChatInfo']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          hangoutsChatOptions: json_.containsKey('hangoutsChatOptions')
+              ? HangoutsChatOptions.fromJson(json_['hangoutsChatOptions']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          mailOptions: json_.containsKey('mailOptions')
+              ? MailOptions.fromJson(
+                  json_['mailOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+          method: json_.containsKey('method')
+              ? json_['method'] as core.String
+              : null,
+          orgUnitInfo: json_.containsKey('orgUnitInfo')
+              ? OrgUnitInfo.fromJson(
+                  json_['orgUnitInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          searchMethod: json_.containsKey('searchMethod')
+              ? json_['searchMethod'] as core.String
+              : null,
+          sharedDriveInfo: json_.containsKey('sharedDriveInfo')
+              ? SharedDriveInfo.fromJson(json_['sharedDriveInfo']
+                  as core.Map<core.String, core.dynamic>)
+              : null,
+          sitesUrlInfo: json_.containsKey('sitesUrlInfo')
+              ? SitesUrlInfo.fromJson(
+                  json_['sitesUrlInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          startTime: json_.containsKey('startTime')
+              ? json_['startTime'] as core.String
+              : null,
+          teamDriveInfo: json_.containsKey('teamDriveInfo')
+              ? TeamDriveInfo.fromJson(
+                  json_['teamDriveInfo'] as core.Map<core.String, core.dynamic>)
+              : null,
+          terms:
+              json_.containsKey('terms') ? json_['terms'] as core.String : null,
+          timeZone: json_.containsKey('timeZone')
+              ? json_['timeZone'] as core.String
+              : null,
+          voiceOptions: json_.containsKey('voiceOptions')
+              ? VoiceOptions.fromJson(
+                  json_['voiceOptions'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accountInfo != null) 'accountInfo': accountInfo!,
+        if (corpus != null) 'corpus': corpus!,
+        if (dataScope != null) 'dataScope': dataScope!,
+        if (driveOptions != null) 'driveOptions': driveOptions!,
+        if (endTime != null) 'endTime': endTime!,
+        if (hangoutsChatInfo != null) 'hangoutsChatInfo': hangoutsChatInfo!,
+        if (hangoutsChatOptions != null)
+          'hangoutsChatOptions': hangoutsChatOptions!,
+        if (mailOptions != null) 'mailOptions': mailOptions!,
+        if (method != null) 'method': method!,
+        if (orgUnitInfo != null) 'orgUnitInfo': orgUnitInfo!,
+        if (searchMethod != null) 'searchMethod': searchMethod!,
+        if (sharedDriveInfo != null) 'sharedDriveInfo': sharedDriveInfo!,
+        if (sitesUrlInfo != null) 'sitesUrlInfo': sitesUrlInfo!,
+        if (startTime != null) 'startTime': startTime!,
+        if (teamDriveInfo != null) 'teamDriveInfo': teamDriveInfo!,
+        if (terms != null) 'terms': terms!,
+        if (timeZone != null) 'timeZone': timeZone!,
+        if (voiceOptions != null) 'voiceOptions': voiceOptions!,
+      };
 }
 
 /// Remove a list of accounts from a hold.
 class RemoveHeldAccountsRequest {
-  /// Account ids to identify HeldAccounts to remove.
-  core.List<core.String> accountIds;
+  /// The account IDs of the accounts to remove from the hold.
+  core.List<core.String>? accountIds;
 
-  RemoveHeldAccountsRequest();
+  RemoveHeldAccountsRequest({
+    this.accountIds,
+  });
 
-  RemoveHeldAccountsRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("accountIds")) {
-      accountIds = (_json["accountIds"] as core.List).cast<core.String>();
-    }
-  }
+  RemoveHeldAccountsRequest.fromJson(core.Map json_)
+      : this(
+          accountIds: json_.containsKey('accountIds')
+              ? (json_['accountIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accountIds != null) {
-      _json["accountIds"] = accountIds;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accountIds != null) 'accountIds': accountIds!,
+      };
 }
 
 /// Response for batch delete held accounts.
 class RemoveHeldAccountsResponse {
-  /// A list of statuses for deleted accounts. Results have the
-  /// same order as the request.
-  core.List<Status> statuses;
+  /// A list of statuses for the deleted accounts.
+  ///
+  /// Results have the same order as the request.
+  core.List<Status>? statuses;
 
-  RemoveHeldAccountsResponse();
+  RemoveHeldAccountsResponse({
+    this.statuses,
+  });
 
-  RemoveHeldAccountsResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("statuses")) {
-      statuses = (_json["statuses"] as core.List)
-          .map<Status>((value) => new Status.fromJson(value))
-          .toList();
-    }
-  }
+  RemoveHeldAccountsResponse.fromJson(core.Map json_)
+      : this(
+          statuses: json_.containsKey('statuses')
+              ? (json_['statuses'] as core.List)
+                  .map((value) => Status.fromJson(
+                      value as core.Map<core.String, core.dynamic>))
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (statuses != null) {
-      _json["statuses"] = statuses.map((value) => (value).toJson()).toList();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (statuses != null) 'statuses': statuses!,
+      };
 }
 
 /// Remove an account as a matter collaborator.
 class RemoveMatterPermissionsRequest {
   /// The account ID.
-  core.String accountId;
+  core.String? accountId;
 
-  RemoveMatterPermissionsRequest();
+  RemoveMatterPermissionsRequest({
+    this.accountId,
+  });
 
-  RemoveMatterPermissionsRequest.fromJson(core.Map _json) {
-    if (_json.containsKey("accountId")) {
-      accountId = _json["accountId"];
-    }
-  }
+  RemoveMatterPermissionsRequest.fromJson(core.Map json_)
+      : this(
+          accountId: json_.containsKey('accountId')
+              ? json_['accountId'] as core.String
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (accountId != null) {
-      _json["accountId"] = accountId;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (accountId != null) 'accountId': accountId!,
+      };
 }
 
 /// Reopen a matter by ID.
-class ReopenMatterRequest {
-  ReopenMatterRequest();
-
-  ReopenMatterRequest.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+typedef ReopenMatterRequest = $Empty;
 
 /// Response to a ReopenMatterRequest.
 class ReopenMatterResponse {
-  /// The updated matter, with state OPEN.
-  Matter matter;
+  /// The updated matter, with state **OPEN**.
+  Matter? matter;
 
-  ReopenMatterResponse();
+  ReopenMatterResponse({
+    this.matter,
+  });
 
-  ReopenMatterResponse.fromJson(core.Map _json) {
-    if (_json.containsKey("matter")) {
-      matter = new Matter.fromJson(_json["matter"]);
-    }
-  }
+  ReopenMatterResponse.fromJson(core.Map json_)
+      : this(
+          matter: json_.containsKey('matter')
+              ? Matter.fromJson(
+                  json_['matter'] as core.Map<core.String, core.dynamic>)
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (matter != null) {
-      _json["matter"] = (matter).toJson();
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (matter != null) 'matter': matter!,
+      };
+}
+
+/// The definition of a saved query.
+///
+/// To work with Vault resources, the account must have the
+/// [required Vault privileges](https://support.google.com/vault/answer/2799699)
+/// and access to the matter. To access a matter, the account must have created
+/// the matter, have the matter shared with them, or have the **View All
+/// Matters** privilege.
+class SavedQuery {
+  /// The server-generated timestamp when the saved query was created.
+  ///
+  /// Output only.
+  core.String? createTime;
+
+  /// The name of the saved query.
+  core.String? displayName;
+
+  /// The matter ID of the matter the saved query is saved in.
+  ///
+  /// The server does not use this field during create and always uses matter ID
+  /// in the URL.
+  ///
+  /// Output only.
+  core.String? matterId;
+
+  /// The search parameters of the saved query.
+  Query? query;
+
+  /// A unique identifier for the saved query.
+  core.String? savedQueryId;
+
+  SavedQuery({
+    this.createTime,
+    this.displayName,
+    this.matterId,
+    this.query,
+    this.savedQueryId,
+  });
+
+  SavedQuery.fromJson(core.Map json_)
+      : this(
+          createTime: json_.containsKey('createTime')
+              ? json_['createTime'] as core.String
+              : null,
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+          matterId: json_.containsKey('matterId')
+              ? json_['matterId'] as core.String
+              : null,
+          query: json_.containsKey('query')
+              ? Query.fromJson(
+                  json_['query'] as core.Map<core.String, core.dynamic>)
+              : null,
+          savedQueryId: json_.containsKey('savedQueryId')
+              ? json_['savedQueryId'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (createTime != null) 'createTime': createTime!,
+        if (displayName != null) 'displayName': displayName!,
+        if (matterId != null) 'matterId': matterId!,
+        if (query != null) 'query': query!,
+        if (savedQueryId != null) 'savedQueryId': savedQueryId!,
+      };
+}
+
+/// The shared drives to search
+class SharedDriveInfo {
+  /// A list of shared drive IDs, as provided by the
+  /// [Drive API](https://developers.google.com/drive).
+  core.List<core.String>? sharedDriveIds;
+
+  SharedDriveInfo({
+    this.sharedDriveIds,
+  });
+
+  SharedDriveInfo.fromJson(core.Map json_)
+      : this(
+          sharedDriveIds: json_.containsKey('sharedDriveIds')
+              ? (json_['sharedDriveIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (sharedDriveIds != null) 'sharedDriveIds': sharedDriveIds!,
+      };
+}
+
+/// The published site URLs of new Google Sites to search
+class SitesUrlInfo {
+  /// A list of published site URLs.
+  core.List<core.String>? urls;
+
+  SitesUrlInfo({
+    this.urls,
+  });
+
+  SitesUrlInfo.fromJson(core.Map json_)
+      : this(
+          urls: json_.containsKey('urls')
+              ? (json_['urls'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (urls != null) 'urls': urls!,
+      };
 }
 
 /// The `Status` type defines a logical error model that is suitable for
-/// different
-/// programming environments, including REST APIs and RPC APIs. It is used by
-/// [gRPC](https://github.com/grpc). The error model is designed to be:
+/// different programming environments, including REST APIs and RPC APIs.
 ///
-/// - Simple to use and understand for most users
-/// - Flexible enough to meet unexpected needs
-///
-/// # Overview
-///
-/// The `Status` message contains three pieces of data: error code, error
-/// message,
-/// and error details. The error code should be an enum value of
-/// google.rpc.Code, but it may accept additional error codes if needed.  The
-/// error message should be a developer-facing English message that helps
-/// developers *understand* and *resolve* the error. If a localized user-facing
-/// error message is needed, put the localized message in the error details or
-/// localize it in the client. The optional error details may contain arbitrary
-/// information about the error. There is a predefined set of error detail types
-/// in the package `google.rpc` that can be used for common error conditions.
-///
-/// # Language mapping
-///
-/// The `Status` message is the logical representation of the error model, but
-/// it
-/// is not necessarily the actual wire format. When the `Status` message is
-/// exposed in different client libraries and different wire protocols, it can
-/// be
-/// mapped differently. For example, it will likely be mapped to some exceptions
-/// in Java, but more likely mapped to some error codes in C.
-///
-/// # Other uses
-///
-/// The error model and the `Status` message can be used in a variety of
-/// environments, either with or without APIs, to provide a
-/// consistent developer experience across different environments.
-///
-/// Example uses of this error model include:
-///
-/// - Partial errors. If a service needs to return partial errors to the client,
-/// it may embed the `Status` in the normal response to indicate the partial
-///     errors.
-///
-/// - Workflow errors. A typical workflow has multiple steps. Each step may
-///     have a `Status` message for error reporting.
-///
-/// - Batch operations. If a client uses batch request and batch response, the
-///     `Status` message should be used directly inside batch response, one for
-///     each error sub-response.
-///
-/// - Asynchronous operations. If an API call embeds asynchronous operation
-///     results in its response, the status of those operations should be
-///     represented directly using the `Status` message.
-///
-/// - Logging. If some API errors are stored in logs, the message `Status` could
-/// be used directly after any stripping needed for security/privacy reasons.
-class Status {
-  /// The status code, which should be an enum value of google.rpc.Code.
-  core.int code;
-
-  /// A list of messages that carry the error details.  There is a common set of
-  /// message types for APIs to use.
-  ///
-  /// The values for Object must be JSON objects. It can consist of `num`,
-  /// `String`, `bool` and `null` as well as `Map` and `List` values.
-  core.List<core.Map<core.String, core.Object>> details;
-
-  /// A developer-facing error message, which should be in English. Any
-  /// user-facing error message should be localized and sent in the
-  /// google.rpc.Status.details field, or localized by the client.
-  core.String message;
-
-  Status();
-
-  Status.fromJson(core.Map _json) {
-    if (_json.containsKey("code")) {
-      code = _json["code"];
-    }
-    if (_json.containsKey("details")) {
-      details = (_json["details"] as core.List)
-          .map<core.Map<core.String, core.Object>>(
-              (value) => (value as core.Map).cast<core.String, core.Object>())
-          .toList();
-    }
-    if (_json.containsKey("message")) {
-      message = _json["message"];
-    }
-  }
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (code != null) {
-      _json["code"] = code;
-    }
-    if (details != null) {
-      _json["details"] = details;
-    }
-    if (message != null) {
-      _json["message"] = message;
-    }
-    return _json;
-  }
-}
+/// It is used by [gRPC](https://github.com/grpc). Each `Status` message
+/// contains three pieces of data: error code, error message, and error details.
+/// You can find out more about this error model and how to work with it in the
+/// [API Design Guide](https://cloud.google.com/apis/design/errors).
+typedef Status = $Status;
 
 /// Team Drives to search
 class TeamDriveInfo {
-  /// List of Team Drive ids, as provided by <a
-  /// href="https://developers.google.com/drive">Drive API</a>.
-  core.List<core.String> teamDriveIds;
+  /// List of Team Drive IDs, as provided by the
+  /// [Drive API](https://developers.google.com/drive).
+  core.List<core.String>? teamDriveIds;
 
-  TeamDriveInfo();
+  TeamDriveInfo({
+    this.teamDriveIds,
+  });
 
-  TeamDriveInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("teamDriveIds")) {
-      teamDriveIds = (_json["teamDriveIds"] as core.List).cast<core.String>();
-    }
-  }
+  TeamDriveInfo.fromJson(core.Map json_)
+      : this(
+          teamDriveIds: json_.containsKey('teamDriveIds')
+              ? (json_['teamDriveIds'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (teamDriveIds != null) {
-      _json["teamDriveIds"] = teamDriveIds;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (teamDriveIds != null) 'teamDriveIds': teamDriveIds!,
+      };
 }
 
 /// Undelete a matter by ID.
-class UndeleteMatterRequest {
-  UndeleteMatterRequest();
-
-  UndeleteMatterRequest.fromJson(core.Map _json) {}
-
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    return _json;
-  }
-}
+typedef UndeleteMatterRequest = $Empty;
 
 /// User's information.
 class UserInfo {
   /// The displayed name of the user.
-  core.String displayName;
+  core.String? displayName;
 
   /// The email address of the user.
-  core.String email;
+  core.String? email;
 
-  UserInfo();
+  UserInfo({
+    this.displayName,
+    this.email,
+  });
 
-  UserInfo.fromJson(core.Map _json) {
-    if (_json.containsKey("displayName")) {
-      displayName = _json["displayName"];
-    }
-    if (_json.containsKey("email")) {
-      email = _json["email"];
-    }
-  }
+  UserInfo.fromJson(core.Map json_)
+      : this(
+          displayName: json_.containsKey('displayName')
+              ? json_['displayName'] as core.String
+              : null,
+          email:
+              json_.containsKey('email') ? json_['email'] as core.String : null,
+        );
 
-  core.Map<core.String, core.Object> toJson() {
-    final core.Map<core.String, core.Object> _json =
-        new core.Map<core.String, core.Object>();
-    if (displayName != null) {
-      _json["displayName"] = displayName;
-    }
-    if (email != null) {
-      _json["email"] = email;
-    }
-    return _json;
-  }
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (displayName != null) 'displayName': displayName!,
+        if (email != null) 'email': email!,
+      };
+}
+
+/// The options for Voice exports.
+class VoiceExportOptions {
+  /// The file format for exported text messages.
+  /// Possible string values are:
+  /// - "EXPORT_FORMAT_UNSPECIFIED" : No export format specified.
+  /// - "MBOX" : Export as MBOX. Only available for Gmail, Groups, Hangouts and
+  /// Voice.
+  /// - "PST" : Export as PST. Only available for Gmail, Groups, Hangouts, Voice
+  /// and Calendar.
+  core.String? exportFormat;
+
+  VoiceExportOptions({
+    this.exportFormat,
+  });
+
+  VoiceExportOptions.fromJson(core.Map json_)
+      : this(
+          exportFormat: json_.containsKey('exportFormat')
+              ? json_['exportFormat'] as core.String
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (exportFormat != null) 'exportFormat': exportFormat!,
+      };
+}
+
+/// Additional options for Voice search
+class VoiceOptions {
+  /// Datatypes to search
+  core.List<core.String>? coveredData;
+
+  VoiceOptions({
+    this.coveredData,
+  });
+
+  VoiceOptions.fromJson(core.Map json_)
+      : this(
+          coveredData: json_.containsKey('coveredData')
+              ? (json_['coveredData'] as core.List)
+                  .map((value) => value as core.String)
+                  .toList()
+              : null,
+        );
+
+  core.Map<core.String, core.dynamic> toJson() => {
+        if (coveredData != null) 'coveredData': coveredData!,
+      };
 }

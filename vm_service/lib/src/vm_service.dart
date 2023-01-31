@@ -722,7 +722,7 @@ abstract class VmServiceInterface {
   /// The `offset` and `count` parameters are used to request subranges of
   /// Instance objects with the kinds: String, List, Map, Set, Uint8ClampedList,
   /// Uint8List, Uint16List, Uint32List, Uint64List, Int8List, Int16List,
-  /// Int32List, Int64List, Flooat32List, Float64List, Inst32x3List,
+  /// Int32List, Int64List, Float32List, Float64List, Inst32x3List,
   /// Float32x4List, and Float64x2List. These parameters are otherwise ignored.
   ///
   /// This method will throw a [SentinelException] in the case a [Sentinel] is
@@ -892,10 +892,19 @@ abstract class VmServiceInterface {
   /// timeline events from the following time range will be returned:
   /// `(timeOriginMicros, timeOriginMicros + timeExtentMicros)`.
   ///
+  /// If `getVMTimeline` is invoked while the current recorder is Callback, an
+  /// [RPC error] with error code `114`, `invalid timeline request`, will be
+  /// returned as timeline events are handled by the embedder in this mode.
+  ///
   /// If `getVMTimeline` is invoked while the current recorder is one of Fuchsia
   /// or Macos or Systrace, an [RPC error] with error code `114`, `invalid
   /// timeline request`, will be returned as timeline events are handled by the
   /// OS in these modes.
+  ///
+  /// If `getVMTimeline` is invoked while the current recorder is File, an [RPC
+  /// error] with error code `114`, `invalid timeline request`, will be returned
+  /// as timeline events are written directly to a file, and thus cannot be
+  /// retrieved through the VM Service, in this mode.
   Future<Timeline> getVMTimeline(
       {int? timeOriginMicros, int? timeExtentMicros});
 
@@ -2966,7 +2975,7 @@ class BoundField {
     final json = <String, dynamic>{};
     json.addAll({
       'decl': decl?.toJson(),
-      'name': name?.toJson(),
+      'name': name,
       'value': value?.toJson(),
     });
     return json;
@@ -4922,10 +4931,13 @@ class InstanceRef extends ObjRef {
   @optional
   bool? valueAsStringIsTruncated;
 
-  /// The length of a List or the number of associations in a Map or the number
-  /// of codeunits in a String.
+  /// The number of (non-static) fields of a PlainInstance, or the length of a
+  /// List, or the number of associations in a Map, or the number of codeunits
+  /// in a String, or the total number of fields (positional and named) in a
+  /// Record.
   ///
   /// Provided for instance kinds:
+  ///  - PlainInstance
   ///  - String
   ///  - List
   ///  - Map
@@ -4944,6 +4956,7 @@ class InstanceRef extends ObjRef {
   ///  - Int32x4List
   ///  - Float32x4List
   ///  - Float64x2List
+  ///  - Record
   @optional
   int? length;
 
@@ -5174,10 +5187,13 @@ class Instance extends Obj implements InstanceRef {
   @optional
   bool? valueAsStringIsTruncated;
 
-  /// The length of a List or the number of associations in a Map or the number
-  /// of codeunits in a String.
+  /// The number of (non-static) fields of a PlainInstance, or the length of a
+  /// List, or the number of associations in a Map, or the number of codeunits
+  /// in a String, or the total number of fields (positional and named) in a
+  /// Record.
   ///
   /// Provided for instance kinds:
+  ///  - PlainInstance
   ///  - String
   ///  - List
   ///  - Map
@@ -5196,6 +5212,7 @@ class Instance extends Obj implements InstanceRef {
   ///  - Int32x4List
   ///  - Float32x4List
   ///  - Float64x2List
+  ///  - Record
   @optional
   int? length;
 
@@ -5291,7 +5308,11 @@ class Instance extends Obj implements InstanceRef {
   @optional
   List<InstanceRef>? typeParameters;
 
-  /// The fields of this Instance.
+  /// The (non-static) fields of this Instance.
+  ///
+  /// Provided for instance kinds:
+  ///  - PlainInstance
+  ///  - Record
   @optional
   List<BoundField>? fields;
 
@@ -7098,7 +7119,7 @@ class ProcessMemoryItem {
   /// size. That is, it includes the size of children.
   int? size;
 
-  /// Subdivisons of this bucket of memory.
+  /// Subdivisions of this bucket of memory.
   List<ProcessMemoryItem>? children;
 
   ProcessMemoryItem({
@@ -7216,7 +7237,7 @@ class RetainingObject {
     });
     _setIfNotNull(json, 'parentListIndex', parentListIndex);
     _setIfNotNull(json, 'parentMapKey', parentMapKey?.toJson());
-    _setIfNotNull(json, 'parentField', parentField?.toJson());
+    _setIfNotNull(json, 'parentField', parentField);
     return json;
   }
 

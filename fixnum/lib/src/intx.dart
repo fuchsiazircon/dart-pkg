@@ -2,7 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-part of fixnum;
+import 'int32.dart';
+import 'int64.dart';
 
 /// A fixed-precision integer.
 abstract class IntX implements Comparable<Object> {
@@ -188,7 +189,14 @@ abstract class IntX implements Comparable<Object> {
   String toString();
 
   /// Returns a string representing the value of this integer in hexadecimal
-  /// notation; example: `'0xd'`.
+  /// notation.
+  ///
+  /// Example: `Int64(0xf01d).toHexString()` returns `'F01D'`.
+  ///
+  /// The string may interprets the number as *unsigned*, and has no leading
+  /// minus, even if the value [isNegative].
+  ///
+  /// Example: `Int64(-1).toHexString()` returns `'FFFFFFFFFFFFFFFF'`.
   String toHexString();
 
   /// Returns a string representing the value of this integer in the given

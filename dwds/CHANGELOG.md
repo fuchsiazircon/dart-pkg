@@ -1,12 +1,38 @@
-## 16.0.3
+## 17.0.0
 
-- Update the `vm_service` constraint to `>=10.1.0 <12.0.0`. See
-  https://github.com/dart-lang/webdev/issues/1912
+- Include debug information in the event sent from the injected client to the
+  Dart Debug Extension notifying that the Dart app is ready.
+- Fix null cast error on expression evaluations after dwds fails to find class
+  metadata.
+- Include the entire exception description up to the stacktrace in
+  `mapExceptionStackTrace`.
+- Allow enabling experiments in the expression compiler service.
+- Pre-warm expression compiler cache to speed up Flutter Inspector loading.
+- Display full error on failure to start DDS.
+- Fix crash on processing DevTools event when starting DevTools from DevTools
+  uri.
+- Prepare or Dart 3 alpha breaking changes:
+  - Move weak null safety tests to special branch of `build_web_compilers`.
+  - Do not pass `--(no)-sound-null-safety` flag to build daemon.
+- Add back `ChromeProxyService.setExceptionPauseMode()` without override.
+- Make hot restart atomic to prevent races on simultaneous execution.
+- Return error on expression evaluation if expression evaluator stopped.
+- Update SDK constraint to `>=3.0.0-134.0.dev <4.0.0`.
+- Update `package:vm_service` constraint to `>=10.1.0 <12.0.0`.
+- Fix expression compiler throwing when weak SDK summary is not found.
 
-## 16.0.2
-
-- Don't complete an already completed `Completer` in `ChromeProxyService` to fix
-  Flutter tools crash: https://github.com/dart-lang/webdev/pull/1862
+**Breaking changes**
+- Include an optional param to `Dwds.start` to indicate whether it is running
+  internally or externally.
+- Include an optional param to `Dwds.start` to indicate whether it a Flutter
+  app or not.
+- Remove deprecated `ChromeProxyService.setExceptionPauseMode()`.
+- Support dart 3.0-alpha breaking changes:
+  - Generate missing SDK assets for tests.
+  - Enable frontend server null safe tests.
+  - Update `build_web_compilers` constraint to `^4.0.0`.
+  - Update `build_runner` constraint to `^2.4.0`.
+  - Support changes in the SDK layout for dart 3.0.
 
 ## 16.0.1
 

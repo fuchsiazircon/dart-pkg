@@ -8,11 +8,13 @@ library hot_reload_client;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:html';
+import 'dart:js';
 
 import 'package:built_collection/built_collection.dart';
 import 'package:dwds/data/build_result.dart';
 import 'package:dwds/data/connect_request.dart';
 import 'package:dwds/data/debug_event.dart';
+import 'package:dwds/data/debug_info.dart';
 import 'package:dwds/data/devtools_request.dart';
 import 'package:dwds/data/error_response.dart';
 import 'package:dwds/data/register_event.dart';
@@ -22,6 +24,7 @@ import 'package:dwds/src/sockets.dart';
 // NOTE(annagrin): using 'package:dwds/src/utilities/batched_stream.dart'
 // makes dart2js skip creating background.js, so we use a copy instead.
 // import 'package:dwds/src/utilities/batched_stream.dart';
+// Issue: https://github.com/dart-lang/sdk/issues/49973
 import 'package:dwds/src/web_utilities/batched_stream.dart';
 import 'package:js/js.dart';
 import 'package:sse/client/sse_client.dart';
@@ -49,7 +52,7 @@ Future<void>? main() {
     final fixedUri = Uri.parse(fixedPath);
     final client = fixedUri.isScheme('ws') || fixedUri.isScheme('wss')
         ? WebSocketClient(WebSocketChannel.connect(fixedUri))
-        : SseSocketClient(SseClient(fixedPath));
+        : SseSocketClient(SseClient(fixedPath, debugKey: 'InjectedClient'));
 
     Restarter restarter;
     if (dartModuleStrategy == 'require-js') {
@@ -170,7 +173,18 @@ Future<void>? main() {
       // If not Chromium we just invoke main, devtools aren't supported.
       runMain();
     }
-    dispatchEvent(CustomEvent('dart-app-ready'));
+    final windowContext = JsObject.fromBrowserObject(window);
+    final debugInfoJson = jsonEncode(serializers.serialize(DebugInfo((b) => b
+      ..appEntrypointPath = dartEntrypointPath
+      ..appId = windowContext['\$dartAppId']
+      ..appInstanceId = dartAppInstanceId
+      ..appOrigin = window.location.origin
+      ..appUrl = window.location.href
+      ..extensionUrl = windowContext['\$dartExtensionUri']
+      ..isInternalBuild = windowContext['\$isInternalBuild']
+      ..isFlutterApp = windowContext['\$isFlutterApp'])));
+
+    dispatchEvent(CustomEvent('dart-app-ready', detail: debugInfoJson));
   }, (error, stackTrace) {
     print('''
 Unhandled error detected in the injected client.js script.
@@ -261,5 +275,11 @@ external set emitDebugEvent(void Function(String, String) func);
 
 @JS(r'$emitRegisterEvent')
 external set emitRegisterEvent(void Function(String) func);
+
+@JS(r'$isInternalBuild')
+external bool get isInternalBuild;
+
+@JS(r'$isFlutterApp')
+external bool get isFlutterApp;
 
 bool get _isChromium => window.navigator.vendor.contains('Google');

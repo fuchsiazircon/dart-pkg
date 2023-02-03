@@ -4,7 +4,9 @@
 
 // ignore_for_file: constant_identifier_names
 
-part of fixnum;
+import 'int64.dart';
+import 'intx.dart';
+import 'utilities.dart' as u;
 
 /// An immutable 32-bit signed integer, in the range [-2^31, 2^31 - 1].
 /// Arithmetic operations may overflow in order to maintain this range.
@@ -26,92 +28,138 @@ class Int32 implements IntX {
   /// An [Int32] constant equal to 2.
   static const Int32 TWO = Int32._internal(2);
 
-  // Hex digit char codes
-  static const int _CC_0 = 48; // '0'.codeUnitAt(0)
-  static const int _CC_9 = 57; // '9'.codeUnitAt(0)
-  static const int _CC_a = 97; // 'a'.codeUnitAt(0)
-  static const int _CC_z = 122; // 'z'.codeUnitAt(0)
-  static const int _CC_A = 65; // 'A'.codeUnitAt(0)
-  static const int _CC_Z = 90; // 'Z'.codeUnitAt(0)
+  // Mask to 32-bits.
+  static const int _MASK_U32 = 0xFFFFFFFF;
 
-  static int _decodeDigit(int c) {
-    if (c >= _CC_0 && c <= _CC_9) {
-      return c - _CC_0;
-    } else if (c >= _CC_a && c <= _CC_z) {
-      return c - _CC_a + 10;
-    } else if (c >= _CC_A && c <= _CC_Z) {
-      return c - _CC_A + 10;
-    } else {
-      return -1; // bad char code
-    }
-  }
+  /// Parses [source] in a given [radix] between 2 and 36.
+  ///
+  /// Returns an [Int32] with the numerical value of [source].
+  /// If the numerical value of [source] does not fit
+  /// in a signed 32 bit integer,
+  /// the numerical value is truncated to the lowest 32 bits
+  /// of the value's binary representation,
+  /// interpreted as a 32-bit two's complement integer.
+  ///
+  /// The [source] string must contain a sequence of base-[radix]
+  /// digits (using letters from `a` to `z` as digits with values 10 through
+  /// 25 for radixes above 10), possibly prefixed by a `-` sign.
+  ///
+  /// Throws a [FormatException] if the input is not a valid
+  /// integer numeral in base [radix].
+  static Int32 parseRadix(String source, int radix) =>
+      _parseRadix(source, u.validateRadix(radix), true)!;
 
-  static int _validateRadix(int radix) {
-    if (2 <= radix && radix <= 36) return radix;
-    throw RangeError.range(radix, 2, 36, 'radix');
-  }
+  /// Parses [source] in a given [radix] between 2 and 36.
+  ///
+  /// Returns an [Int32] with the numerical value of [source].
+  /// If the numerical value of [source] does not fit
+  /// in a signed 32 bit integer,
+  /// the numerical value is truncated to the lowest 32 bits
+  /// of the value's binary representation,
+  /// interpreted as a 32-bit two's complement integer.
+  ///
+  /// The [source] string must contain a sequence of base-[radix]
+  /// digits (using letters from `a` to `z` as digits with values 10 through
+  /// 25 for radixes above 10), possibly prefixed by a `-` sign.
+  ///
+  /// Throws a [FormatException] if the input is not a valid
+  /// integer numeral in base [radix].
+  static Int32? tryParseRadix(String source, int radix) =>
+      _parseRadix(source, u.validateRadix(radix), false);
 
-  /// Parses a [String] in a given [radix] between 2 and 16 and returns an
-  /// [Int32].
   // TODO(rice) - Make this faster by converting several digits at once.
-  static Int32 parseRadix(String s, int radix) {
-    _validateRadix(radix);
-    var x = ZERO;
-    for (var i = 0; i < s.length; i++) {
-      var c = s.codeUnitAt(i);
-      var digit = _decodeDigit(c);
-      if (digit < 0 || digit >= radix) {
-        throw FormatException('Non-radix code unit: $c');
-      }
-      x = (x * radix) + digit as Int32;
+  static Int32? _parseRadix(String s, int radix, bool throwOnError) {
+    var index = 0;
+    var negative = false;
+    if (s.startsWith('-')) {
+      negative = true;
+      index = 1;
     }
-    return x;
+    if (index == s.length) {
+      if (!throwOnError) return null;
+      throw FormatException('No digits', s, index);
+    }
+    var result = 0;
+    for (; index < s.length; index++) {
+      var c = s.codeUnitAt(index);
+      var digit = u.decodeDigit(c);
+      if (digit < radix) {
+        /// Doesn't matter whether the result is unsigned
+        /// or signed (as on the web), only the bits matter
+        /// to the [Int32.new] constructor.
+        result = (result * radix + digit) & _MASK_U32;
+      } else {
+        if (!throwOnError) return null;
+        throw FormatException('Non radix code unit', s, index);
+      }
+    }
+    if (negative) result = -result;
+    return Int32(result);
   }
 
-  /// Parses a decimal [String] and returns an [Int32].
-  static Int32 parseInt(String s) => Int32(int.parse(s));
+  /// Parses [source] as a decimal numeral.
+  ///
+  /// Returns an [Int32] with the numerical value of [source].
+  /// If the numerical value of [source] does not fit
+  /// in a signed 32 bit integer,
+  /// the numerical value is truncated to the lowest 32 bits
+  /// of the value's binary representation,
+  /// interpreted as a 32-bit two's complement integer.
+  ///
+  /// The [source] string must contain a sequence of digits (`0`-`9`),
+  /// possibly prefixed by a `-` sign.
+  ///
+  /// Throws a [FormatException] if the input is not a valid
+  /// decimal integer numeral.
+  static Int32 parseInt(String source) => _parseRadix(source, 10, true)!;
 
-  /// Parses a hexadecimal [String] and returns an [Int32].
-  static Int32 parseHex(String s) => parseRadix(s, 16);
+  /// Parses [source] as a decimal numeral.
+  ///
+  /// Returns an [Int32] with the numerical value of [source].
+  /// If the numerical value of [source] does not fit
+  /// in a signed 32 bit integer,
+  /// the numerical value is truncated to the lowest 32 bits
+  /// of the value's binary representation,
+  /// interpreted as a 32-bit two's complement integer.
+  ///
+  /// The [source] string must contain a sequence of digits (`0`-`9`),
+  /// possibly prefixed by a `-` sign.
+  ///
+  /// Throws a [FormatException] if the input is not a valid
+  /// decimal integer numeral.
+  static Int32? tryParseInt(String source) => _parseRadix(source, 10, false);
 
-  // Assumes i is <= 32-bit.
-  static int _bitCount(int i) {
-    // See "Hacker's Delight", section 5-1, "Counting 1-Bits".
+  /// Parses [source] as a hexadecimal numeral.
+  ///
+  /// Returns an [Int32] with the numerical value of [source].
+  /// If the numerical value of [source] does not fit
+  /// in a signed 32 bit integer,
+  /// the numerical value is truncated to the lowest 32 bits
+  /// of the value's binary representation,
+  /// interpreted as a 32-bit two's complement integer.
+  ///
+  /// The [source] string must contain a sequence of hexadecimal
+  /// digits (`0`-`9`, `a`-`f` or `A`-`F`), possibly prefixed by a `-` sign.
+  ///
+  /// Returns `null` if the input is not a valid
+  /// hexadecimal integer numeral.
+  static Int32 parseHex(String source) => _parseRadix(source, 16, true)!;
 
-    // The basic strategy is to use "divide and conquer" to
-    // add pairs (then quads, etc.) of bits together to obtain
-    // sub-counts.
-    //
-    // A straightforward approach would look like:
-    //
-    // i = (i & 0x55555555) + ((i >>  1) & 0x55555555);
-    // i = (i & 0x33333333) + ((i >>  2) & 0x33333333);
-    // i = (i & 0x0F0F0F0F) + ((i >>  4) & 0x0F0F0F0F);
-    // i = (i & 0x00FF00FF) + ((i >>  8) & 0x00FF00FF);
-    // i = (i & 0x0000FFFF) + ((i >> 16) & 0x0000FFFF);
-    //
-    // The code below removes unnecessary &'s and uses a
-    // trick to remove one instruction in the first line.
-
-    i -= (i >> 1) & 0x55555555;
-    i = (i & 0x33333333) + ((i >> 2) & 0x33333333);
-    i = (i + (i >> 4)) & 0x0F0F0F0F;
-    i += i >> 8;
-    i += i >> 16;
-    return i & 0x0000003F;
-  }
-
-  // Assumes i is <= 32-bit
-  static int _numberOfLeadingZeros(int i) {
-    i |= i >> 1;
-    i |= i >> 2;
-    i |= i >> 4;
-    i |= i >> 8;
-    i |= i >> 16;
-    return _bitCount(~i);
-  }
-
-  static int _numberOfTrailingZeros(int i) => _bitCount((i & -i) - 1);
+  /// Parses [source] as a hexadecimal numeral.
+  ///
+  /// Returns an [Int32] with the numerical value of [source].
+  /// If the numerical value of [source] does not fit
+  /// in a signed 32 bit integer,
+  /// the numerical value is truncated to the lowest 32 bits
+  /// of the value's binary representation,
+  /// interpreted as a 32-bit two's complement integer.
+  ///
+  /// The [source] string must contain a sequence of hexadecimal
+  /// digits (`0`-`9`, `a`-`f` or `A`-`F`), possibly prefixed by a `-` sign.
+  ///
+  /// Returns `null` if the input is not a valid
+  /// hexadecimal integer numeral.
+  static Int32? tryParseHex(String source) => _parseRadix(source, 16, false);
 
   // The internal value, kept in the range [MIN_VALUE, MAX_VALUE].
   final int _i;
@@ -130,7 +178,7 @@ class Int32 implements IntX {
     } else if (val is int) {
       return val;
     }
-    throw ArgumentError(val);
+    throw ArgumentError.value(val, 'other', 'Not an int, Int32 or Int64');
   }
 
   // The +, -, * , &, |, and ^ operaters deal with types as follows:
@@ -369,10 +417,10 @@ class Int32 implements IntX {
   }
 
   @override
-  int numberOfLeadingZeros() => _numberOfLeadingZeros(_i);
+  int numberOfLeadingZeros() => u.numberOfLeadingZeros(_i);
 
   @override
-  int numberOfTrailingZeros() => _numberOfTrailingZeros(_i);
+  int numberOfTrailingZeros() => u.numberOfTrailingZeros(_i);
 
   @override
   Int32 toSigned(int width) {

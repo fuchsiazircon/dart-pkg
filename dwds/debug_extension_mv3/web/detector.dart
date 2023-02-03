@@ -6,9 +6,11 @@
 library detector;
 
 import 'dart:html';
+import 'dart:js_util';
 import 'package:js/js.dart';
 
 import 'chrome_api.dart';
+import 'logger.dart';
 import 'messaging.dart';
 
 void main() {
@@ -20,26 +22,38 @@ void _registerListeners() {
 }
 
 void _onDartAppReadyEvent(Event event) {
-  _sendMessageToBackgroundScript(
-    type: MessageType.dartAppReady,
-    body: 'Dart app ready!',
-  );
+  final debugInfo = getProperty(event, 'detail') as String?;
+  if (debugInfo == null) {
+    debugWarn(
+        'No debug info sent with ready event, instead reading from Window.');
+    _injectDebugInfoScript();
+  } else {
+    _sendMessageToBackgroundScript(
+      type: MessageType.debugInfo,
+      body: debugInfo,
+    );
+  }
+}
+
+// TODO(elliette): Remove once DWDS 17.0.0 is in Flutter stable. If we are on an
+// older version of DWDS, then the debug info is not sent along with the ready
+// event. Therefore we must read it from the Window object, which is slower.
+void _injectDebugInfoScript() {
+  final script = document.createElement('script');
+  final scriptSrc = chrome.runtime.getURL('debug_info.dart.js');
+  script.setAttribute('src', scriptSrc);
+  script.setAttribute('defer', true);
+  document.head?.append(script);
 }
 
 void _sendMessageToBackgroundScript({
   required MessageType type,
   required String body,
 }) {
-  final message = Message(
-    to: Script.background,
-    from: Script.detector,
+  sendRuntimeMessage(
     type: type,
     body: body,
-  );
-  chrome.runtime.sendMessage(
-    /*id*/ null,
-    message.toJSON(),
-    /*options*/ null,
-    /*callback*/ null,
+    sender: Script.detector,
+    recipient: Script.background,
   );
 }

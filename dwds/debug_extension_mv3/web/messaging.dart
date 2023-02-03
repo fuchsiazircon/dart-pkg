@@ -9,10 +9,13 @@ import 'dart:convert';
 
 import 'package:js/js.dart';
 
-import 'web_api.dart';
+import 'data_serializers.dart';
+import 'chrome_api.dart';
+import 'logger.dart';
 
 enum Script {
   background,
+  debuggerPanel,
   detector;
 
   factory Script.fromString(String value) {
@@ -21,7 +24,10 @@ enum Script {
 }
 
 enum MessageType {
-  dartAppReady;
+  connectFailure,
+  debugInfo,
+  debugStateChange,
+  devToolsUrl;
 
   factory MessageType.fromString(String value) {
     return MessageType.values.byName(value);
@@ -57,34 +63,53 @@ class Message {
 
   String toJSON() {
     return jsonEncode({
-      'type': type.name,
       'to': to.name,
       'from': from.name,
-      'encodedBody': body,
+      'type': type.name,
+      'body': body,
       if (error != null) 'error': error,
     });
   }
 }
 
-void interceptMessage({
+void interceptMessage<T>({
   required String? message,
   required MessageType expectedType,
   required Script expectedSender,
   required Script expectedRecipient,
-  required void Function(String message) messageHandler,
+  required void Function(T message) messageHandler,
 }) {
+  if (message == null) return;
   try {
-    if (message == null) return;
     final decodedMessage = Message.fromJSON(message);
     if (decodedMessage.type != expectedType ||
         decodedMessage.to != expectedRecipient ||
         decodedMessage.from != expectedSender) {
       return;
     }
-    messageHandler(decodedMessage.body);
+    messageHandler(
+        serializers.deserialize(jsonDecode(decodedMessage.body)) as T);
   } catch (error) {
-    console.warn(
-        'Error intercepting $expectedType message from $expectedSender to $expectedRecipient: $error');
-    return;
+    debugError(
+        'Error intercepting $expectedType from $expectedSender to $expectedRecipient: $error');
   }
+}
+
+void sendRuntimeMessage(
+    {required MessageType type,
+    required String body,
+    required Script sender,
+    required Script recipient}) {
+  final message = Message(
+    to: recipient,
+    from: sender,
+    type: type,
+    body: body,
+  );
+  chrome.runtime.sendMessage(
+    /*id*/ null,
+    message.toJSON(),
+    /*options*/ null,
+    /*callback*/ null,
+  );
 }

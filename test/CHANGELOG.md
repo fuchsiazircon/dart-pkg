@@ -1,3 +1,15 @@
+## 1.23.1
+
+* Fix running paths by absolute path (with drive letter) on windows.
+
+## 1.23.0
+
+* Avoid empty expandable groups for tests without extra output in Github
+  reporter.
+* Add support for CHROME_EXECUTABLE environment variable. This overrides any
+  config file settings.
+* Support running tests by absolute file uri.
+
 ## 1.22.2
 
 * Don't run `tearDown` until the test body and outstanding work is complete,

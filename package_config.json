@@ -117,7 +117,7 @@
       "rootUri": "./convert/"
     },
     {
-      "languageVersion": "2.15",
+      "languageVersion": "2.18",
       "name": "coverage",
       "packageUri": "lib/",
       "rootUri": "./coverage/"

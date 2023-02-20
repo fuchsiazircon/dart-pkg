@@ -27,6 +27,32 @@ class FindNode {
     return result;
   }
 
+  /// Returns the [ForElement], there must be only one.
+  ForElement get singleForElement {
+    var nodes = <ForElement>[];
+    unit.accept(
+      FunctionAstVisitor(
+        forElement: (node) {
+          nodes.add(node);
+        },
+      ),
+    );
+    return nodes.single;
+  }
+
+  /// Returns the [ForStatement], there must be only one.
+  ForStatement get singleForStatement {
+    var nodes = <ForStatement>[];
+    unit.accept(
+      FunctionAstVisitor(
+        forStatement: (node) {
+          nodes.add(node);
+        },
+      ),
+    );
+    return nodes.single;
+  }
+
   /// Returns the [GuardedPattern], there must be only one.
   GuardedPattern get singleGuardedPattern {
     var nodes = <GuardedPattern>[];
@@ -87,6 +113,19 @@ class FindNode {
     return nodes.single;
   }
 
+  /// Returns the [SwitchExpression], there must be only one.
+  SwitchExpression get singleSwitchExpression {
+    var nodes = <SwitchExpression>[];
+    unit.accept(
+      FunctionAstVisitor(
+        switchExpression: (node) {
+          nodes.add(node);
+        },
+      ),
+    );
+    return nodes.single;
+  }
+
   AdjacentStrings adjacentStrings(String search) {
     return _node(search, (n) => n is AdjacentStrings);
   }
@@ -104,6 +143,10 @@ class FindNode {
   }
 
   AsExpression as_(String search) {
+    return _node(search, (n) => n is AsExpression);
+  }
+
+  AsExpression asExpression(String search) {
     return _node(search, (n) => n is AsExpression);
   }
 
@@ -129,10 +172,6 @@ class FindNode {
 
   BinaryExpression binary(String search) {
     return _node(search, (n) => n is BinaryExpression);
-  }
-
-  BinaryPattern binaryPattern(String search) {
-    return _node(search, (n) => n is BinaryPattern);
   }
 
   Block block(String search) {
@@ -455,6 +494,14 @@ class FindNode {
     return _node(search, (n) => n is ListPattern);
   }
 
+  LogicalAndPattern logicalAndPattern(String search) {
+    return _node(search, (n) => n is LogicalAndPattern);
+  }
+
+  LogicalOrPattern logicalOrPattern(String search) {
+    return _node(search, (n) => n is LogicalOrPattern);
+  }
+
   MapLiteralEntry mapLiteralEntry(String search) {
     return _node(search, (n) => n is MapLiteralEntry);
   }
@@ -499,6 +546,14 @@ class FindNode {
     return _node(search, (n) => n is NativeFunctionBody);
   }
 
+  NullAssertPattern nullAssertPattern(String search) {
+    return _node(search, (n) => n is NullAssertPattern);
+  }
+
+  NullCheckPattern nullCheckPattern(String search) {
+    return _node(search, (n) => n is NullCheckPattern);
+  }
+
   NullLiteral nullLiteral(String search) {
     return _node(search, (n) => n is NullLiteral);
   }
@@ -540,6 +595,14 @@ class FindNode {
     return _node(search, (n) => n is PatternAssignment);
   }
 
+  PatternField patternField(String search) {
+    return _node(search, (n) => n is PatternField);
+  }
+
+  PatternFieldName patternFieldName(String search) {
+    return _node(search, (n) => n is PatternFieldName);
+  }
+
   PatternVariableDeclaration patternVariableDeclaration(String search) {
     return _node(search, (n) => n is PatternVariableDeclaration);
   }
@@ -551,10 +614,6 @@ class FindNode {
 
   PostfixExpression postfix(String search) {
     return _node(search, (n) => n is PostfixExpression);
-  }
-
-  PostfixPattern postfixPattern(String search) {
-    return _node(search, (n) => n is PostfixPattern);
   }
 
   PrefixExpression prefix(String search) {
@@ -575,14 +634,6 @@ class FindNode {
 
   RecordPattern recordPattern(String search) {
     return _node(search, (n) => n is RecordPattern);
-  }
-
-  RecordPatternField recordPatternField(String search) {
-    return _node(search, (n) => n is RecordPatternField);
-  }
-
-  RecordPatternFieldName recordPatternFieldName(String search) {
-    return _node(search, (n) => n is RecordPatternFieldName);
   }
 
   RecordTypeAnnotation recordTypeAnnotation(String search) {
@@ -757,6 +808,10 @@ class FindNode {
 
   WhileStatement whileStatement(String search) {
     return _node(search, (n) => n is WhileStatement);
+  }
+
+  WildcardPattern wildcardPattern(String search) {
+    return _node(search, (n) => n is WildcardPattern);
   }
 
   WithClause withClause(String search) {

@@ -1,5 +1,5 @@
 name: vm_service
-version: 10.1.2
+version: 11.0.1
 description: >-
   A library to communicate with a service implementing the Dart VM
   service protocol.
@@ -24,7 +24,7 @@ dev_dependencies:
   path: any
   pub_semver: any
   test_package: any
-  test: any
+  # test: any
 
 dependency_overrides:
   test_package:

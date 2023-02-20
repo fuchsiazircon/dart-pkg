@@ -4,7 +4,10 @@
 
 import 'package:pub_semver/pub_semver.dart';
 
-/// A version describing Dart 3.0.0.
+/// A version describing Dart language version 2.12.0.
+final Version dart2_12 = Version(2, 12, 0);
+
+/// A version describing Dart language version 3.0.0.
 final Version dart3 = Version(3, 0, 0);
 
 /// A state that marks a lint as deprecated.
@@ -29,8 +32,7 @@ class RemovedState extends State {
   final String? replacedBy;
 
   /// Initialize a newly created removed state with given values.
-  const RemovedState({required super.since, this.replacedBy})
-      : super(label: 'removed');
+  const RemovedState({super.since, this.replacedBy}) : super(label: 'removed');
 }
 
 /// A state that marks a lint as stable.
@@ -41,10 +43,11 @@ class StableState extends State {
 
 /// Describes the state of a lint.
 abstract class State {
-  /// A sentinel for a state that is 'unknown'.
-  static const State unknown = UnknownState();
+  static const _undatedStable = StableState();
+  static const _undatedDeprecated = DeprecatedState();
+  static const _undatedExperimental = ExperimentalState();
 
-  /// An Optional Dart SDK version that identifies the start of this state.
+  /// An Optional Dart language version that identifies the start of this state.
   final Version? since;
 
   /// A short description, suitable for displaying in documentation or a
@@ -56,28 +59,25 @@ abstract class State {
 
   /// Initialize a newly created deprecated state with given values.
   factory State.deprecated({Version? since, String? replacedBy}) =>
-      DeprecatedState(since: since, replacedBy: replacedBy);
+      since == null && replacedBy == null
+          ? _undatedDeprecated
+          : DeprecatedState(since: since, replacedBy: replacedBy);
 
   /// Initialize a newly created experimental state with given values.
   factory State.experimental({Version? since}) =>
-      ExperimentalState(since: since);
+      since == null ? _undatedExperimental : ExperimentalState(since: since);
 
   /// Initialize a newly created removed state with given values.
-  factory State.removed({required Version since, String? replacedBy}) =>
+  factory State.removed({Version? since, String? replacedBy}) =>
       RemovedState(since: since, replacedBy: replacedBy);
 
   /// Initialize a newly created stable state with given values.
-  factory State.stable({Version? since}) => StableState(since: since);
+  factory State.stable({Version? since}) =>
+      since == null ? _undatedStable : StableState(since: since);
 
   /// An optional description that can be used in documentation or diagnostic
   /// reporting.
   String? getDescription() => null;
-}
-
-/// A state that is unknown.
-class UnknownState extends State {
-  /// Initialize a newly created unknown state.
-  const UnknownState() : super(label: 'unknown');
 }
 
 extension StateExtension on State {

@@ -49,6 +49,7 @@ import 'package:analyzer/src/summary2/macro.dart';
 import 'package:analyzer/src/summary2/package_bundle_format.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
 import 'package:analyzer/src/util/performance/operation_performance.dart';
+import 'package:analyzer/src/utilities/uri_cache.dart';
 
 /// This class computes [AnalysisResult]s for Dart files.
 ///
@@ -58,7 +59,7 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 /// analyzed files to the most recent [AnalysisResult] delivered to [results]
 /// for each file. Let the "current file state" represent a map from file path
 /// to the file contents most recently read from that file, or fetched from the
-/// content cache (considering all possible possible file paths, regardless of
+/// content cache (considering all possible file paths, regardless of
 /// whether they're in the set of explicitly analyzed files). Let the
 /// "analysis state" be either "analyzing" or "idle".
 ///
@@ -86,7 +87,7 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 /// TODO(scheglov) Clean up the list of implicitly analyzed files.
 class AnalysisDriver implements AnalysisDriverGeneric {
   /// The version of data format, should be incremented on every format change.
-  static const int DATA_VERSION = 255;
+  static const int DATA_VERSION = 259;
 
   /// The number of exception contexts allowed to write. Once this field is
   /// zero, we stop writing any new exception contexts in this process.
@@ -747,7 +748,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   /// [uri], which is either resynthesized from the provided external summary
   /// store, or built for a file to which the given [uri] is resolved.
   Future<SomeLibraryElementResult> getLibraryByUri(String uri) async {
-    var uriObj = Uri.parse(uri);
+    var uriObj = uriCache.parse(uri);
     var fileOr = _fsState.getFileForUri(uriObj);
     return fileOr.map(
       (file) async {
@@ -1528,7 +1529,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
     }
     _hasDartCoreDiscovered = true;
 
-    _fsState.getFileForUri(Uri.parse('dart:core')).map(
+    _fsState.getFileForUri(uriCache.parse('dart:core')).map(
       (file) {
         final kind = file?.kind as LibraryFileKind;
         kind.discoverReferencedFiles();
@@ -1654,7 +1655,7 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   }
 
   bool _hasLibraryByUri(String uriStr) {
-    var uri = Uri.parse(uriStr);
+    var uri = uriCache.parse(uriStr);
     var fileOr = _fsState.getFileForUri(uri);
     return fileOr.map(
       (file) => file != null && file.exists,
@@ -1772,52 +1773,59 @@ class AnalysisDriver implements AnalysisDriverGeneric {
   Future<ResolvedForCompletionResultImpl?> _resolveForCompletion(
     _ResolveForCompletionRequest request,
   ) async {
-    final path = request.path;
-    if (!_isAbsolutePath(path)) {
-      return null;
-    }
+    return request.performance.runAsync('body', (performance) async {
+      final path = request.path;
+      if (!_isAbsolutePath(path)) {
+        return null;
+      }
 
-    if (!_fsState.hasUri(path)) {
-      return null;
-    }
+      if (!_fsState.hasUri(path)) {
+        return null;
+      }
 
-    var file = _fsState.getFileForPath(path);
+      var file = _fsState.getFileForPath(path);
 
-    // Prepare the library - the file itself, or the known library.
-    final kind = file.kind;
-    final library = kind.library ?? kind.asLibrary;
+      // Prepare the library - the file itself, or the known library.
+      final kind = file.kind;
+      final library = kind.library ?? kind.asLibrary;
 
-    await libraryContext.load(
-      targetLibrary: library,
-      performance: OperationPerformanceImpl('<root>'),
-    );
-    var unitElement = libraryContext.computeUnitElement(library, file);
+      await performance.runAsync(
+        'libraryContext',
+        (performance) async {
+          await libraryContext.load(
+            targetLibrary: library,
+            performance: performance,
+          );
+        },
+      );
+      var unitElement = libraryContext.computeUnitElement(library, file);
 
-    var analysisResult = LibraryAnalyzer(
-      analysisOptions as AnalysisOptionsImpl,
-      declaredVariables,
-      libraryContext.elementFactory.libraryOfUri2(library.file.uri),
-      libraryContext.elementFactory.analysisSession.inheritanceManager,
-      library,
-      testingData: testingData,
-    ).analyzeForCompletion(
-      file: file,
-      offset: request.offset,
-      unitElement: unitElement,
-      performance: request.performance,
-    );
+      var analysisResult = LibraryAnalyzer(
+        analysisOptions as AnalysisOptionsImpl,
+        declaredVariables,
+        libraryContext.elementFactory.libraryOfUri2(library.file.uri),
+        libraryContext.elementFactory.analysisSession.inheritanceManager,
+        library,
+        testingData: testingData,
+      ).analyzeForCompletion(
+        file: file,
+        offset: request.offset,
+        unitElement: unitElement,
+        performance: performance,
+      );
 
-    return ResolvedForCompletionResultImpl(
-      analysisSession: currentSession,
-      path: path,
-      uri: file.uri,
-      exists: file.exists,
-      content: file.content,
-      lineInfo: file.lineInfo,
-      parsedUnit: analysisResult.parsedUnit,
-      unitElement: unitElement,
-      resolvedNodes: analysisResult.resolvedNodes,
-    );
+      return ResolvedForCompletionResultImpl(
+        analysisSession: currentSession,
+        path: path,
+        uri: file.uri,
+        exists: file.exists,
+        content: file.content,
+        lineInfo: file.lineInfo,
+        parsedUnit: analysisResult.parsedUnit,
+        unitElement: unitElement,
+        resolvedNodes: analysisResult.resolvedNodes,
+      );
+    });
   }
 
   /// Serialize the given [resolvedUnit] errors and index into bytes.
@@ -2020,7 +2028,7 @@ class AnalysisDriverScheduler {
     }
   }
 
-  /// Notify that there is a change to the [driver], it it might need to
+  /// Notify that there is a change to the [driver], it might need to
   /// perform some work.
   void notify(AnalysisDriverGeneric? driver) {
     // TODO(brianwilkerson) Consider removing the parameter, given that it isn't

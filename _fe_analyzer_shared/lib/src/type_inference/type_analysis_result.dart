@@ -51,37 +51,44 @@ class MatchContext<Node extends Object, Expression extends Node,
   /// Indicates whether variables declared in the pattern should be `late`.
   final bool isLate;
 
-  /// The top level pattern in this pattern match.
-  final Node? topPattern;
-
   /// The initializer being assigned to this pattern via a variable declaration
   /// statement, or `null` if this pattern does not occur in a variable
-  /// declaration statement.
-  final Expression? _initializer;
+  /// declaration statement, or this pattern is not the top-level pattern in
+  /// the declaration.
+  final Expression? initializer;
 
   /// The switch scrutinee, or `null` if this pattern does not occur in a switch
-  /// statement or switch expression.
-  final Expression? _switchScrutinee;
+  /// statement or switch expression, or this pattern is not the top-level
+  /// pattern.
+  final Expression? switchScrutinee;
+
+  /// If the match is being done in a pattern assignment, the set of variables
+  /// assigned so far.
+  final Map<Variable, Pattern>? assignedVariables;
+
+  /// For each variable name in the pattern, a list of the variables which might
+  /// capture that variable's value, depending upon which alternative is taken
+  /// in a logical-or pattern.
+  final Map<String, List<Variable>> componentVariables;
+
+  /// For each variable name in the pattern, the promotion key holding the value
+  /// captured by that variable.
+  final Map<String, int> patternVariablePromotionKeys;
+
+  /// If non-null, the warning that should be issued if the pattern is `_`
+  final UnnecessaryWildcardKind? unnecessaryWildcardKind;
 
   MatchContext({
-    Expression? initializer,
+    this.initializer,
     this.irrefutableContext,
     required this.isFinal,
     this.isLate = false,
-    Expression? switchScrutinee,
-    required this.topPattern,
-  })  : _initializer = initializer,
-        _switchScrutinee = switchScrutinee;
-
-  /// If the pattern [pattern] is the [topPattern] and there is a corresponding
-  /// initializer expression, returns it.  Otherwise returns `null`.
-  Expression? getInitializer(Pattern pattern) =>
-      identical(pattern, topPattern) ? _initializer : null;
-
-  /// If the pattern [pattern] is the [topPattern] and there is a corresponding
-  /// switch scrutinee expression, returns it.  Otherwise returns `null`.
-  Expression? getSwitchScrutinee(Node pattern) =>
-      identical(pattern, topPattern) ? _switchScrutinee : null;
+    this.switchScrutinee,
+    this.assignedVariables,
+    required this.componentVariables,
+    required this.patternVariablePromotionKeys,
+    this.unnecessaryWildcardKind,
+  });
 
   /// Returns a modified version of `this`, with [irrefutableContext] set to
   /// `null`.  This is used to suppress cascading errors after reporting
@@ -90,12 +97,61 @@ class MatchContext<Node extends Object, Expression extends Node,
       irrefutableContext == null
           ? this
           : new MatchContext(
-              initializer: _initializer,
+              initializer: initializer,
               isFinal: isFinal,
               isLate: isLate,
-              switchScrutinee: _switchScrutinee,
-              topPattern: topPattern,
+              switchScrutinee: switchScrutinee,
+              assignedVariables: assignedVariables,
+              componentVariables: componentVariables,
+              patternVariablePromotionKeys: patternVariablePromotionKeys,
             );
+
+  /// Returns a modified version of `this`, with a new value of
+  /// [patternVariablePromotionKeys].
+  MatchContext<Node, Expression, Pattern, Type, Variable> withPromotionKeys(
+          Map<String, int> patternVariablePromotionKeys) =>
+      new MatchContext(
+        initializer: null,
+        irrefutableContext: irrefutableContext,
+        isFinal: isFinal,
+        isLate: isLate,
+        switchScrutinee: null,
+        assignedVariables: assignedVariables,
+        componentVariables: componentVariables,
+        patternVariablePromotionKeys: patternVariablePromotionKeys,
+        unnecessaryWildcardKind: unnecessaryWildcardKind,
+      );
+
+  /// Returns a modified version of `this`, with both [initializer] and
+  /// [switchScrutinee] set to `null` (because this context is not for a
+  /// top-level pattern anymore).
+  MatchContext<Node, Expression, Pattern, Type, Variable>
+      withUnnecessaryWildcardKind(
+          UnnecessaryWildcardKind? unnecessaryWildcardKind) {
+    return new MatchContext(
+      initializer: null,
+      irrefutableContext: irrefutableContext,
+      isFinal: isFinal,
+      isLate: isLate,
+      assignedVariables: assignedVariables,
+      switchScrutinee: null,
+      componentVariables: componentVariables,
+      patternVariablePromotionKeys: patternVariablePromotionKeys,
+      unnecessaryWildcardKind: unnecessaryWildcardKind,
+    );
+  }
+}
+
+/// Container for the result of running type analysis on a pattern assignment.
+class PatternAssignmentAnalysisResult<Type extends Object>
+    extends SimpleTypeAnalysisResult<Type> {
+  /// The type schema of the pattern on the left hand size of the assignment.
+  final Type patternSchema;
+
+  PatternAssignmentAnalysisResult({
+    required this.patternSchema,
+    required super.type,
+  });
 }
 
 /// Container for the result of running type analysis on an expression that does
@@ -143,4 +199,16 @@ class SwitchStatementTypeAnalysisResult<Type> {
     required this.requiresExhaustivenessValidation,
     required this.scrutineeType,
   });
+}
+
+/// The location of a wildcard pattern that was found unnecessary.
+///
+/// When a wildcard pattern always matches, and is not required by the
+/// by the location, we can report it as unnecessary. The locations where it
+/// is necessary include list patterns, record patterns, cast patterns, etc.
+enum UnnecessaryWildcardKind {
+  /// The wildcard pattern is the left or the right side of a logical-and
+  /// pattern. Because we found that is always matches, it has no effect,
+  /// and can be removed.
+  logicalAndPatternOperand,
 }

@@ -429,7 +429,7 @@
       "rootUri": "./pedantic/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.19",
       "name": "petitparser",
       "packageUri": "lib/",
       "rootUri": "./petitparser/"

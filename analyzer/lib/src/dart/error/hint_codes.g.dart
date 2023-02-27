@@ -37,26 +37,6 @@ class HintCode extends AnalyzerErrorCode {
     correctionMessage: "Replace the '.' with a '?.' in the invocation.",
   );
 
-  ///  Parameters:
-  ///  0: the name of the unassigned variable
-  static const HintCode CAST_FROM_NULLABLE_ALWAYS_FAILS = HintCode(
-    'CAST_FROM_NULLABLE_ALWAYS_FAILS',
-    "This cast will always throw an exception because the nullable local "
-        "variable '{0}' is not assigned.",
-    correctionMessage:
-        "Try giving it an initializer expression, or ensure that it's assigned "
-        "on every execution path.",
-    hasPublishedDocs: true,
-  );
-
-  ///  No parameters.
-  static const HintCode CAST_FROM_NULL_ALWAYS_FAILS = HintCode(
-    'CAST_FROM_NULL_ALWAYS_FAILS',
-    "This cast always throws an exception because the expression always "
-        "evaluates to 'null'.",
-    hasPublishedDocs: true,
-  );
-
   ///  Dead code is code that is never reached, this can happen for instance if a
   ///  statement follows a return statement.
   ///
@@ -224,74 +204,6 @@ class HintCode extends AnalyzerErrorCode {
     hasPublishedDocs: true,
   );
 
-  ///  This hint is generated anywhere an @immutable annotation is associated with
-  ///  anything other than a class.
-  static const HintCode INVALID_IMMUTABLE_ANNOTATION = HintCode(
-    'INVALID_IMMUTABLE_ANNOTATION',
-    "Only classes can be annotated as being immutable.",
-  );
-
-  ///  No parameters.
-  static const HintCode INVALID_INTERNAL_ANNOTATION = HintCode(
-    'INVALID_INTERNAL_ANNOTATION',
-    "Only public elements in a package's private API can be annotated as being "
-        "internal.",
-    hasPublishedDocs: true,
-  );
-
-  ///  No parameters.
-  static const HintCode INVALID_LITERAL_ANNOTATION = HintCode(
-    'INVALID_LITERAL_ANNOTATION',
-    "Only const constructors can have the `@literal` annotation.",
-    hasPublishedDocs: true,
-  );
-
-  ///  This hint is generated anywhere where `@nonVirtual` annotates something
-  ///  other than a non-abstract instance member in a class or mixin.
-  ///
-  ///  No Parameters.
-  static const HintCode INVALID_NON_VIRTUAL_ANNOTATION = HintCode(
-    'INVALID_NON_VIRTUAL_ANNOTATION',
-    "The annotation '@nonVirtual' can only be applied to a concrete instance "
-        "member.",
-    correctionMessage: "Try removing '@nonVirtual'.",
-    hasPublishedDocs: true,
-  );
-
-  ///  This hint is generated anywhere where an instance member annotated with
-  ///  `@nonVirtual` is overridden in a subclass.
-  ///
-  ///  Parameters:
-  ///  0: the name of the member
-  ///  1: the name of the defining class
-  static const HintCode INVALID_OVERRIDE_OF_NON_VIRTUAL_MEMBER = HintCode(
-    'INVALID_OVERRIDE_OF_NON_VIRTUAL_MEMBER',
-    "The member '{0}' is declared non-virtual in '{1}' and can't be overridden "
-        "in subclasses.",
-    hasPublishedDocs: true,
-  );
-
-  ///  This hint is generated anywhere where a private declaration is annotated
-  ///  with `@visibleForTemplate` or `@visibleForTesting`.
-  ///
-  ///  Parameters:
-  ///  0: the name of the member
-  ///  1: the name of the annotation
-  static const HintCode INVALID_VISIBILITY_ANNOTATION = HintCode(
-    'INVALID_VISIBILITY_ANNOTATION',
-    "The member '{0}' is annotated with '{1}', but this annotation is only "
-        "meaningful on declarations of public members.",
-    hasPublishedDocs: true,
-  );
-
-  ///  No parameters.
-  static const HintCode INVALID_VISIBLE_FOR_OVERRIDING_ANNOTATION = HintCode(
-    'INVALID_VISIBLE_FOR_OVERRIDING_ANNOTATION',
-    "The annotation 'visibleForOverriding' can only be applied to a public "
-        "instance member that can be overridden.",
-    hasPublishedDocs: true,
-  );
-
   ///  This hint is generated anywhere where a `@sealed` class is used as a
   ///  a superclass constraint of a mixin.
   ///
@@ -305,28 +217,6 @@ class HintCode extends AnalyzerErrorCode {
     correctionMessage:
         "Try composing with this class, or refer to its documentation for more "
         "information.",
-    hasPublishedDocs: true,
-  );
-
-  ///  Generate a hint for classes that inherit from classes annotated with
-  ///  `@immutable` but that are not immutable.
-  ///
-  ///  Parameters:
-  ///  0: the name of the class
-  static const HintCode MUST_BE_IMMUTABLE = HintCode(
-    'MUST_BE_IMMUTABLE',
-    "This class (or a class that this class inherits from) is marked as "
-        "'@immutable', but one or more of its instance fields aren't final: "
-        "{0}",
-    hasPublishedDocs: true,
-  );
-
-  ///  Parameters:
-  ///  0: the name of the class declaring the overridden method
-  static const HintCode MUST_CALL_SUPER = HintCode(
-    'MUST_CALL_SUPER',
-    "This method overrides a method annotated as '@mustCallSuper' in '{0}', "
-        "but doesn't invoke the overridden method.",
     hasPublishedDocs: true,
   );
 

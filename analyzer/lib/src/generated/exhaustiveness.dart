@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:_fe_analyzer_shared/src/exhaustiveness/exhaustive.dart';
 import 'package:_fe_analyzer_shared/src/exhaustiveness/space.dart';
 import 'package:_fe_analyzer_shared/src/exhaustiveness/static_type.dart';
 import 'package:_fe_analyzer_shared/src/exhaustiveness/static_types.dart';
@@ -10,6 +11,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/generated/constant.dart';
@@ -22,6 +24,17 @@ Space convertConstantValueToSpace(
       return Space.nullSpace;
     } else if (state is BoolState && state.value != null) {
       return Space(cache.getBoolValueStaticType(state.value!));
+    } else if (state is RecordState) {
+      Map<String, Space> fields = {};
+      for (int index = 0; index < state.positionalFields.length; index++) {
+        fields['\$${index + 1}'] =
+            convertConstantValueToSpace(cache, state.positionalFields[index]);
+      }
+      for (MapEntry<String, DartObjectImpl> entry
+          in state.namedFields.entries) {
+        fields[entry.key] = convertConstantValueToSpace(cache, entry.value);
+      }
+      return Space(cache.getStaticType(constantValue.type), fields);
     }
     DartType type = constantValue.type;
     if (type is InterfaceType && type.element.kind == ElementKind.ENUM) {
@@ -60,7 +73,48 @@ Space convertPatternToSpace(
       fields[name] =
           convertPatternToSpace(cache, field.pattern, constantPatternValues);
     }
-    return Space(cache.getStaticType(pattern.type.type!), fields);
+    final type = pattern.type.typeOrThrow;
+    return Space(cache.getStaticType(type), fields);
+  } else if (pattern is WildcardPattern) {
+    final typeNode = pattern.type;
+    if (typeNode == null) {
+      return Space.top;
+    } else {
+      final type = typeNode.typeOrThrow;
+      return Space(cache.getStaticType(type));
+    }
+  } else if (pattern is RecordPattern) {
+    int index = 1;
+    Map<String, Space> fields = {};
+    List<DartType> positional = [];
+    Map<String, DartType> named = {};
+    for (PatternField field in pattern.fields) {
+      PatternFieldName? fieldName = (field as PatternFieldImpl).name;
+      String? name;
+      if (fieldName == null) {
+        name = '\$${index++}';
+        positional.add(cache.typeSystem.typeProvider.dynamicType);
+      } else {
+        if (fieldName.name != null) {
+          name = fieldName.name!.lexeme;
+        } else {
+          name = field.pattern.variablePattern?.name.lexeme;
+        }
+        if (name != null) {
+          named[name] = cache.typeSystem.typeProvider.dynamicType;
+        } else {
+          // Error case, skip field.
+          continue;
+        }
+      }
+      fields[name] =
+          convertPatternToSpace(cache, field.pattern, constantPatternValues);
+    }
+    RecordType recordType = RecordType(
+        positional: positional,
+        named: named,
+        nullabilitySuffix: NullabilitySuffix.none);
+    return Space(cache.getStaticType(recordType), fields);
   }
   // TODO(johnniwinther): Handle remaining patterns.
   DartObjectImpl? value = constantPatternValues[pattern];
@@ -107,7 +161,9 @@ class AnalyzerEnumOperations
 
 class AnalyzerExhaustivenessCache extends ExhaustivenessCache<DartType,
     ClassElement, EnumElement, FieldElement, DartObject> {
-  AnalyzerExhaustivenessCache(TypeSystemImpl typeSystem)
+  final TypeSystemImpl typeSystem;
+
+  AnalyzerExhaustivenessCache(this.typeSystem)
       : super(
             AnalyzerTypeOperations(typeSystem),
             const AnalyzerEnumOperations(),
@@ -174,7 +230,7 @@ class AnalyzerTypeOperations implements TypeOperations<DartType> {
       Map<String, DartType> fieldTypes = {};
       for (int index = 0; index < type.positionalFields.length; index++) {
         RecordTypePositionalField field = type.positionalFields[index];
-        fieldTypes['\$$index'] = field.type;
+        fieldTypes['\$${index + 1}'] = field.type;
       }
       for (RecordTypeNamedField field in type.namedFields) {
         fieldTypes[field.name] = field.type;
@@ -220,6 +276,11 @@ class AnalyzerTypeOperations implements TypeOperations<DartType> {
   }
 
   @override
+  bool isRecordType(DartType type) {
+    return type is RecordType && !isNullable(type);
+  }
+
+  @override
   bool isSubtypeOf(DartType s, DartType t) {
     return _typeSystem.isSubtypeOf(s, t);
   }
@@ -257,4 +318,8 @@ class ExhaustivenessDataForTesting {
   /// Map from switch case nodes to the remaining space before the case or
   /// from statement/expression nodes to the remaining space after all cases.
   Map<AstNode, Space> remainingSpaces = {};
+
+  /// Map from switch statement/expression/case nodes to the error reported
+  /// on the node.
+  Map<AstNode, ExhaustivenessError> errors = {};
 }

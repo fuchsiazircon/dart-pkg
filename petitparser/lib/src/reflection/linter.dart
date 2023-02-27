@@ -35,7 +35,7 @@ abstract class LinterRule {
 @immutable
 class LinterIssue {
   /// Constructs a new linter rule.
-  const LinterIssue(this.rule, this.parser, this.description, [this.fixer]);
+  const LinterIssue(this.rule, this.parser, this.description);
 
   /// Rule that identified the issue.
   final LinterRule rule;
@@ -52,9 +52,6 @@ class LinterIssue {
   /// Detailed explanation of the issue.
   final String description;
 
-  /// Optional function to fix the issue in-place.
-  final void Function()? fixer;
-
   @override
   String toString() => 'LinterIssue(type: $type, title: $title, '
       'parser: $parser, description: $description)';
@@ -66,14 +63,15 @@ typedef LinterCallback = void Function(LinterIssue issue);
 
 /// All default linter rules to be run.
 const allLinterRules = [
-  UnresolvedSettable(),
-  UnnecessaryResolvable(),
-  RepeatedChoice(),
-  UnreachableChoice(),
-  NullableRepeater(),
   LeftRecursion(),
   NestedChoice(),
+  NullableRepeater(),
   OverlappingChoice(),
+  RepeatedChoice(),
+  UnnecessaryResolvable(),
+  UnoptimizedFlatten(),
+  UnreachableChoice(),
+  UnresolvedSettable(),
   UnusedResult(),
 ];
 

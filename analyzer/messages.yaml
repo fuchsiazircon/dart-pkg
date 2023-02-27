@@ -2576,8 +2576,8 @@ CompileTimeErrorCode:
         static const int f = 3;
       }
       ```
-  CONST_MAP_KEY_EXPRESSION_TYPE_IMPLEMENTS_EQUALS:
-    problemMessage: "The type of a key in a constant map can't override the '==' operator, but the class '{0}' does."
+  CONST_MAP_KEY_NOT_PRIMITIVE_EQUALITY:
+    problemMessage: "The type of a key in a constant map can't override the '==' operator, or 'hashCode', but the class '{0}' does."
     correctionMessage: "Try using a different value for the key, or removing the keyword 'const' from the map."
     hasPublishedDocs: true
     comment: |-
@@ -2660,8 +2660,8 @@ CompileTimeErrorCode:
       ```dart
       const c = 'c';
       ```
-  CONST_SET_ELEMENT_TYPE_IMPLEMENTS_EQUALS:
-    problemMessage: "The type of an element in a constant set can't override the '==' operator, but the type '{0}' does."
+  CONST_SET_ELEMENT_NOT_PRIMITIVE_EQUALITY:
+    problemMessage: "An element in a constant set can't override the '==' operator, or 'hashCode', but the type '{0}' does."
     correctionMessage: "Try using a different value for the element, or removing the keyword 'const' from the set."
     hasPublishedDocs: true
     comment: |-
@@ -18323,355 +18323,6 @@ HintCode:
       If you can't migrate the imported library, then the importing library
       needs to have a language version that is before 2.12, when null safety was
       enabled by default.
-  INVALID_IMMUTABLE_ANNOTATION:
-    problemMessage: Only classes can be annotated as being immutable.
-    comment: |-
-      This hint is generated anywhere an @immutable annotation is associated with
-      anything other than a class.
-  INVALID_INTERNAL_ANNOTATION:
-    problemMessage: "Only public elements in a package's private API can be annotated as being internal."
-    comment: |-
-      No parameters.
-    hasPublishedDocs: true
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when a declaration is annotated with
-      the `[internal][meta-internal]` annotation and that declaration is either
-      in a [public library][] or has a private name.
-
-      #### Example
-
-      The following code, when in a [public library][], produces this diagnostic
-      because the `[internal][meta-internal]` annotation can't be applied to
-      declarations in a [public library][]:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      [!@internal!]
-      class C {}
-      ```
-
-      The following code, whether in a public or internal library, produces this
-      diagnostic because the `[internal][meta-internal]` annotation can't be
-      applied to declarations with private names:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      [!@internal!]
-      class _C {}
-
-      void f(_C c) {}
-      ```
-
-      #### Common fixes
-
-      If the declaration has a private name, then remove the annotation:
-
-      ```dart
-      class _C {}
-
-      void f(_C c) {}
-      ```
-
-      If the declaration has a public name and is intended to be internal to the
-      package, then move the annotated declaration into an internal library (in
-      other words, a library inside the `src` directory).
-
-      Otherwise, remove the use of the annotation:
-
-      ```dart
-      class C {}
-      ```
-  INVALID_LITERAL_ANNOTATION:
-    problemMessage: Only const constructors can have the `@literal` annotation.
-    hasPublishedDocs: true
-    comment: No parameters.
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when the `[literal][[meta-literal]]`
-      annotation is applied to anything other than a const constructor.
-
-      #### Examples
-
-      The following code produces this diagnostic because the constructor isn't
-      a `const` constructor:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      class C {
-        [!@literal!]
-        C();
-      }
-      ```
-
-      The following code produces this diagnostic because `x` isn't a
-      constructor:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      [!@literal!]
-      var x;
-      ```
-
-      #### Common fixes
-
-      If the annotation is on a constructor and the constructor should always be
-      invoked with `const`, when possible, then mark the constructor with the
-      `const` keyword:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      class C {
-        @literal
-        const C();
-      }
-      ```
-
-      If the constructor can't be marked as `const`, then remove the annotation.
-
-      If the annotation is on anything other than a constructor, then remove the
-      annotation:
-
-      ```dart
-      var x;
-      ```
-  INVALID_NON_VIRTUAL_ANNOTATION:
-    problemMessage: "The annotation '@nonVirtual' can only be applied to a concrete instance member."
-    correctionMessage: Try removing '@nonVirtual'.
-    hasPublishedDocs: true
-    comment: |-
-      This hint is generated anywhere where `@nonVirtual` annotates something
-      other than a non-abstract instance member in a class or mixin.
-
-      No Parameters.
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when the `nonVirtual` annotation is
-      found on a declaration other than a member of a class, mixin, or enum, or
-      if the member isn't a concrete instance member.
-
-      #### Examples
-
-      The following code produces this diagnostic because the annotation is on a
-      class declaration rather than a member inside the class:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      [!@nonVirtual!]
-      class C {}
-      ```
-
-      The following code produces this diagnostic because the method `m` is an
-      abstract method:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      abstract class C {
-        [!@nonVirtual!]
-        void m();
-      }
-      ```
-
-      The following code produces this diagnostic because the method `m` is a
-      static method:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      abstract class C {
-        [!@nonVirtual!]
-        static void m() {}
-      }
-      ```
-
-      #### Common fixes
-
-      If the declaration isn't a member of a class, mixin, or enum, then remove
-      the annotation:
-
-      ```dart
-      class C {}
-      ```
-
-      If the member is intended to be a concrete instance member, then make it
-      so:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      abstract class C {
-        @nonVirtual
-        void m() {}
-      }
-      ```
-
-      If the member is not intended to be a concrete instance member, then
-      remove the annotation:
-
-      ```dart
-      abstract class C {
-        static void m() {}
-      }
-      ```
-  INVALID_OVERRIDE_OF_NON_VIRTUAL_MEMBER:
-    problemMessage: "The member '{0}' is declared non-virtual in '{1}' and can't be overridden in subclasses."
-    hasPublishedDocs: true
-    comment: |-
-      This hint is generated anywhere where an instance member annotated with
-      `@nonVirtual` is overridden in a subclass.
-
-      Parameters:
-      0: the name of the member
-      1: the name of the defining class
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when a member of a class, mixin, or
-      enum overrides a member that has the `@nonVirtual` annotation on it.
-
-      #### Example
-
-      The following code produces this diagnostic because the method `m` in `B`
-      overrides the method `m` in `A`, and the method `m` in `A` is annotated
-      with the `@nonVirtual` annotation:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      class A {
-        @nonVirtual
-        void m() {}
-      }
-
-      class B extends A {
-        @override
-        void [!m!]() {}
-      }
-      ```
-
-      #### Common fixes
-
-      If the annotation on the method in the superclass is correct (the method
-      in the superclass is not intended to be overridden), then remove or rename
-      the overriding method:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      class A {
-        @nonVirtual
-        void m() {}
-      }
-
-      class B extends A {}
-      ```
-
-      If the method in the superclass is intended to be overridden, then remove
-      the `@nonVirtual` annotation:
-
-      ```dart
-      class A {
-        void m() {}
-      }
-
-      class B extends A {
-        @override
-        void m() {}
-      }
-      ```
-  INVALID_VISIBILITY_ANNOTATION:
-    problemMessage: "The member '{0}' is annotated with '{1}', but this annotation is only meaningful on declarations of public members."
-    hasPublishedDocs: true
-    comment: |-
-      This hint is generated anywhere where a private declaration is annotated
-      with `@visibleForTemplate` or `@visibleForTesting`.
-
-      Parameters:
-      0: the name of the member
-      1: the name of the annotation
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when either the `visibleForTemplate`
-      or `[visibleForTesting][meta-visibleForTesting]` annotation is applied to
-      a non-public declaration.
-
-      #### Example
-
-      The following code produces this diagnostic:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      [!@visibleForTesting!]
-      void _someFunction() {}
-
-      void f() => _someFunction();
-      ```
-
-      #### Common fixes
-
-      If the declaration doesn't need to be used by test code, then remove the
-      annotation:
-
-      ```dart
-      void _someFunction() {}
-
-      void f() => _someFunction();
-      ```
-
-      If it does, then make it public:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      @visibleForTesting
-      void someFunction() {}
-
-      void f() => someFunction();
-      ```
-  INVALID_VISIBLE_FOR_OVERRIDING_ANNOTATION:
-    problemMessage: "The annotation 'visibleForOverriding' can only be applied to a public instance member that can be overridden."
-    hasPublishedDocs: true
-    comment: No parameters.
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when anything other than a public
-      instance member of a class is annotated with
-      `[visibleForOverriding][meta-visibleForOverriding]`. Because only public
-      instance members can be overridden outside the defining library, there's
-      no value to annotating any other declarations.
-
-      #### Example
-
-      The following code produces this diagnostic because the annotation is on a
-      class, and classes can't be overridden:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      [!@visibleForOverriding!]
-      class C {}
-      ```
-
-      #### Common fixes
-
-      Remove the annotation:
-
-      ```dart
-      class C {}
-      ```
   MIXIN_ON_SEALED_CLASS:
     problemMessage: "The class '{0}' shouldn't be used as a mixin constraint because it is sealed, and any class mixing in this mixin must have '{0}' as a superclass."
     correctionMessage: Try composing with this class, or refer to its documentation for more information.
@@ -18716,117 +18367,6 @@ HintCode:
       If the classes that use the mixin don't need to be subclasses of the sealed
       class, then consider adding a field and delegating to the wrapped instance
       of the sealed class.
-  MUST_BE_IMMUTABLE:
-    problemMessage: "This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: {0}"
-    hasPublishedDocs: true
-    comment: |-
-      Generate a hint for classes that inherit from classes annotated with
-      `@immutable` but that are not immutable.
-
-      Parameters:
-      0: the name of the class
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when an immutable class defines one
-      or more instance fields that aren't final. A class is immutable if it's
-      marked as being immutable using the annotation
-      `[immutable][meta-immutable]` or if it's a subclass of an immutable class.
-
-      #### Example
-
-      The following code produces this diagnostic because the field `x` isn't
-      final:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      @immutable
-      class [!C!] {
-        int x;
-
-        C(this.x);
-      }
-      ```
-
-      #### Common fixes
-
-      If instances of the class should be immutable, then add the keyword `final`
-      to all non-final field declarations:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      @immutable
-      class C {
-        final int x;
-
-        C(this.x);
-      }
-      ```
-
-      If the instances of the class should be mutable, then remove the
-      annotation, or choose a different superclass if the annotation is
-      inherited:
-
-      ```dart
-      class C {
-        int x;
-
-        C(this.x);
-      }
-      ```
-  MUST_CALL_SUPER:
-    problemMessage: "This method overrides a method annotated as '@mustCallSuper' in '{0}', but doesn't invoke the overridden method."
-    hasPublishedDocs: true
-    comment: |-
-      Parameters:
-      0: the name of the class declaring the overridden method
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when a method that overrides a method
-      that is annotated as `[mustCallSuper][meta-mustCallSuper]` doesn't invoke
-      the overridden method as required.
-
-      #### Example
-
-      The following code produces this diagnostic because the method `m` in `B`
-      doesn't invoke the overridden method `m` in `A`:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      class A {
-        @mustCallSuper
-        m() {}
-      }
-
-      class B extends A {
-        @override
-        [!m!]() {}
-      }
-      ```
-
-      #### Common fixes
-
-      Add an invocation of the overridden method in the overriding method:
-
-      ```dart
-      import 'package:meta/meta.dart';
-
-      class A {
-        @mustCallSuper
-        m() {}
-      }
-
-      class B extends A {
-        @override
-        m() {
-          super.m();
-        }
-      }
-      ```
   NON_CONST_CALL_TO_LITERAL_CONSTRUCTOR_USING_NEW:
     sharedName: NON_CONST_CALL_TO_LITERAL_CONSTRUCTOR
     problemMessage: "This instance creation must be 'const', because the {0} constructor is marked as '@literal'."
@@ -18885,87 +18425,6 @@ HintCode:
       }
 
       void f() => const C();
-      ```
-  CAST_FROM_NULL_ALWAYS_FAILS:
-    problemMessage: "This cast always throws an exception because the expression always evaluates to 'null'."
-    comment: |-
-      No parameters.
-    hasPublishedDocs: true
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when an expression whose type is
-      `Null` is being cast to a non-nullable type.
-
-      #### Example
-
-      The following code produces this diagnostic because `n` is known to always
-      be `null`, but it's being cast to a non-nullable type:
-
-      ```dart
-      void f(Null n) {
-        [!n as int!];
-      }
-      ```
-
-      #### Common fixes
-
-      Remove the unnecessary cast:
-
-      ```dart
-      void f(Null n) {
-        n;
-      }
-      ```
-  CAST_FROM_NULLABLE_ALWAYS_FAILS:
-    problemMessage: "This cast will always throw an exception because the nullable local variable '{0}' is not assigned."
-    correctionMessage: "Try giving it an initializer expression, or ensure that it's assigned on every execution path."
-    hasPublishedDocs: true
-    comment: |-
-      Parameters:
-      0: the name of the unassigned variable
-    documentation: |-
-      #### Description
-
-      The analyzer produces this diagnostic when a local variable that has a
-      nullable type hasn't been assigned and is cast to a non-nullable type.
-      Because the variable hasn't been assigned it has the default value of
-      `null`, causing the cast to throw an exception.
-
-      #### Example
-
-      The following code produces this diagnostic because the variable `x` is
-      cast to a non-nullable type (`int`) when it's known to have the value
-      `null`:
-
-      ```dart
-      void f() {
-        num? x;
-        [!x!] as int;
-        print(x);
-      }
-      ```
-
-      #### Common fixes
-
-      If the variable is expected to have a value before the cast, then add an
-      initializer or an assignment:
-
-      ```dart
-      void f() {
-        num? x = 3;
-        x as int;
-        print(x);
-      }
-      ```
-
-      If the variable isn't expected to be assigned, then remove the cast:
-
-      ```dart
-      void f() {
-        num? x;
-        print(x);
-      }
       ```
   NULL_CHECK_ALWAYS_FAILS:
     problemMessage: "This null-check will always throw an exception because the expression will always evaluate to 'null'."
@@ -21255,6 +20714,94 @@ WarningCode:
         return '';
       }
       ```
+  CAST_FROM_NULL_ALWAYS_FAILS:
+    problemMessage: "This cast always throws an exception because the expression always evaluates to 'null'."
+    comment: |-
+      No parameters.
+    hasPublishedDocs: true
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when an expression whose type is
+      `Null` is being cast to a non-nullable type.
+
+      #### Example
+
+      The following code produces this diagnostic because `n` is known to always
+      be `null`, but it's being cast to a non-nullable type:
+
+      ```dart
+      void f(Null n) {
+        [!n as int!];
+      }
+      ```
+
+      #### Common fixes
+
+      Remove the unnecessary cast:
+
+      ```dart
+      void f(Null n) {
+        n;
+      }
+      ```
+  CAST_FROM_NULLABLE_ALWAYS_FAILS:
+    problemMessage: "This cast will always throw an exception because the nullable local variable '{0}' is not assigned."
+    correctionMessage: "Try giving it an initializer expression, or ensure that it's assigned on every execution path."
+    hasPublishedDocs: true
+    comment: |-
+      Parameters:
+      0: the name of the unassigned variable
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a local variable that has a
+      nullable type hasn't been assigned and is cast to a non-nullable type.
+      Because the variable hasn't been assigned it has the default value of
+      `null`, causing the cast to throw an exception.
+
+      #### Example
+
+      The following code produces this diagnostic because the variable `x` is
+      cast to a non-nullable type (`int`) when it's known to have the value
+      `null`:
+
+      ```dart
+      void f() {
+        num? x;
+        [!x!] as int;
+        print(x);
+      }
+      ```
+
+      #### Common fixes
+
+      If the variable is expected to have a value before the cast, then add an
+      initializer or an assignment:
+
+      ```dart
+      void f() {
+        num? x = 3;
+        x as int;
+        print(x);
+      }
+      ```
+
+      If the variable isn't expected to be assigned, then remove the cast:
+
+      ```dart
+      void f() {
+        num? x;
+        print(x);
+      }
+      ```
+  CONSTANT_PATTERN_NEVER_MATCHES_VALUE_TYPE:
+    problemMessage: "The matched value type '{0}' can never be equal to this constant of type '{1}'."
+    correctionMessage: "Try a constant of the same type as the matched value type."
+    comment: |-
+      Parameters:
+      0: the matched value type
+      1: the constant value type
   DEAD_CODE:
     aliasFor: HintCode.DEAD_CODE
     comment: This is the new replacement for [HintCode.DEAD_CODE].
@@ -21922,6 +21469,68 @@ WarningCode:
 
       class C {}
       ```
+  INVALID_IMMUTABLE_ANNOTATION:
+    problemMessage: Only classes can be annotated as being immutable.
+    comment: |-
+      This hint is generated anywhere an @immutable annotation is associated with
+      anything other than a class.
+  INVALID_INTERNAL_ANNOTATION:
+    problemMessage: "Only public elements in a package's private API can be annotated as being internal."
+    comment: |-
+      No parameters.
+    hasPublishedDocs: true
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a declaration is annotated with
+      the `[internal][meta-internal]` annotation and that declaration is either
+      in a [public library][] or has a private name.
+
+      #### Example
+
+      The following code, when in a [public library][], produces this diagnostic
+      because the `[internal][meta-internal]` annotation can't be applied to
+      declarations in a [public library][]:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      [!@internal!]
+      class C {}
+      ```
+
+      The following code, whether in a public or internal library, produces this
+      diagnostic because the `[internal][meta-internal]` annotation can't be
+      applied to declarations with private names:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      [!@internal!]
+      class _C {}
+
+      void f(_C c) {}
+      ```
+
+      #### Common fixes
+
+      If the declaration has a private name, then remove the annotation:
+
+      ```dart
+      class _C {}
+
+      void f(_C c) {}
+      ```
+
+      If the declaration has a public name and is intended to be internal to the
+      package, then move the annotated declaration into an internal library (in
+      other words, a library inside the `src` directory).
+
+      Otherwise, remove the use of the annotation:
+
+      ```dart
+      class C {}
+      ```
   INVALID_LANGUAGE_VERSION_OVERRIDE_GREATER:
     sharedName: INVALID_LANGUAGE_VERSION_OVERRIDE
     problemMessage: "The language version override can't specify a version greater than the latest known language version: {0}.{1}."
@@ -22011,6 +21620,210 @@ WarningCode:
     comment: |-
       No parameters.
     hasPublishedDocs: true
+  INVALID_LITERAL_ANNOTATION:
+    problemMessage: Only const constructors can have the `@literal` annotation.
+    hasPublishedDocs: true
+    comment: No parameters.
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when the `[literal][[meta-literal]]`
+      annotation is applied to anything other than a const constructor.
+
+      #### Examples
+
+      The following code produces this diagnostic because the constructor isn't
+      a `const` constructor:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      class C {
+        [!@literal!]
+        C();
+      }
+      ```
+
+      The following code produces this diagnostic because `x` isn't a
+      constructor:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      [!@literal!]
+      var x;
+      ```
+
+      #### Common fixes
+
+      If the annotation is on a constructor and the constructor should always be
+      invoked with `const`, when possible, then mark the constructor with the
+      `const` keyword:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      class C {
+        @literal
+        const C();
+      }
+      ```
+
+      If the constructor can't be marked as `const`, then remove the annotation.
+
+      If the annotation is on anything other than a constructor, then remove the
+      annotation:
+
+      ```dart
+      var x;
+      ```
+  INVALID_NON_VIRTUAL_ANNOTATION:
+    problemMessage: "The annotation '@nonVirtual' can only be applied to a concrete instance member."
+    correctionMessage: Try removing '@nonVirtual'.
+    hasPublishedDocs: true
+    comment: |-
+      This hint is generated anywhere where `@nonVirtual` annotates something
+      other than a non-abstract instance member in a class or mixin.
+
+      No Parameters.
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when the `nonVirtual` annotation is
+      found on a declaration other than a member of a class, mixin, or enum, or
+      if the member isn't a concrete instance member.
+
+      #### Examples
+
+      The following code produces this diagnostic because the annotation is on a
+      class declaration rather than a member inside the class:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      [!@nonVirtual!]
+      class C {}
+      ```
+
+      The following code produces this diagnostic because the method `m` is an
+      abstract method:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      abstract class C {
+        [!@nonVirtual!]
+        void m();
+      }
+      ```
+
+      The following code produces this diagnostic because the method `m` is a
+      static method:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      abstract class C {
+        [!@nonVirtual!]
+        static void m() {}
+      }
+      ```
+
+      #### Common fixes
+
+      If the declaration isn't a member of a class, mixin, or enum, then remove
+      the annotation:
+
+      ```dart
+      class C {}
+      ```
+
+      If the member is intended to be a concrete instance member, then make it
+      so:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      abstract class C {
+        @nonVirtual
+        void m() {}
+      }
+      ```
+
+      If the member is not intended to be a concrete instance member, then
+      remove the annotation:
+
+      ```dart
+      abstract class C {
+        static void m() {}
+      }
+      ```
+  INVALID_OVERRIDE_OF_NON_VIRTUAL_MEMBER:
+    problemMessage: "The member '{0}' is declared non-virtual in '{1}' and can't be overridden in subclasses."
+    hasPublishedDocs: true
+    comment: |-
+      This hint is generated anywhere where an instance member annotated with
+      `@nonVirtual` is overridden in a subclass.
+
+      Parameters:
+      0: the name of the member
+      1: the name of the defining class
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a member of a class, mixin, or
+      enum overrides a member that has the `@nonVirtual` annotation on it.
+
+      #### Example
+
+      The following code produces this diagnostic because the method `m` in `B`
+      overrides the method `m` in `A`, and the method `m` in `A` is annotated
+      with the `@nonVirtual` annotation:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      class A {
+        @nonVirtual
+        void m() {}
+      }
+
+      class B extends A {
+        @override
+        void [!m!]() {}
+      }
+      ```
+
+      #### Common fixes
+
+      If the annotation on the method in the superclass is correct (the method
+      in the superclass is not intended to be overridden), then remove or rename
+      the overriding method:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      class A {
+        @nonVirtual
+        void m() {}
+      }
+
+      class B extends A {}
+      ```
+
+      If the method in the superclass is intended to be overridden, then remove
+      the `@nonVirtual` annotation:
+
+      ```dart
+      class A {
+        void m() {}
+      }
+
+      class B extends A {
+        @override
+        void m() {}
+      }
+      ```
   INVALID_REQUIRED_NAMED_PARAM:
     problemMessage: "The type parameter '{0}' is annotated with @required but only named parameters without a default value can be annotated with it."
     correctionMessage: Remove @required.
@@ -22200,6 +22013,89 @@ WarningCode:
       class C {
         void m() {}
       }
+      ```
+  INVALID_VISIBILITY_ANNOTATION:
+    problemMessage: "The member '{0}' is annotated with '{1}', but this annotation is only meaningful on declarations of public members."
+    hasPublishedDocs: true
+    comment: |-
+      This hint is generated anywhere where a private declaration is annotated
+      with `@visibleForTemplate` or `@visibleForTesting`.
+
+      Parameters:
+      0: the name of the member
+      1: the name of the annotation
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when either the `visibleForTemplate`
+      or `[visibleForTesting][meta-visibleForTesting]` annotation is applied to
+      a non-public declaration.
+
+      #### Example
+
+      The following code produces this diagnostic:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      [!@visibleForTesting!]
+      void _someFunction() {}
+
+      void f() => _someFunction();
+      ```
+
+      #### Common fixes
+
+      If the declaration doesn't need to be used by test code, then remove the
+      annotation:
+
+      ```dart
+      void _someFunction() {}
+
+      void f() => _someFunction();
+      ```
+
+      If it does, then make it public:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      @visibleForTesting
+      void someFunction() {}
+
+      void f() => someFunction();
+      ```
+  INVALID_VISIBLE_FOR_OVERRIDING_ANNOTATION:
+    problemMessage: "The annotation 'visibleForOverriding' can only be applied to a public instance member that can be overridden."
+    hasPublishedDocs: true
+    comment: No parameters.
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when anything other than a public
+      instance member of a class is annotated with
+      `[visibleForOverriding][meta-visibleForOverriding]`. Because only public
+      instance members can be overridden outside the defining library, there's
+      no value to annotating any other declarations.
+
+      #### Example
+
+      The following code produces this diagnostic because the annotation is on a
+      class, and classes can't be overridden:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      [!@visibleForOverriding!]
+      class C {}
+      ```
+
+      #### Common fixes
+
+      Remove the annotation:
+
+      ```dart
+      class C {}
       ```
   RETURN_TYPE_INVALID_FOR_CATCH_ERROR:
     sharedName: INVALID_RETURN_TYPE_FOR_CATCH_ERROR
@@ -22473,6 +22369,117 @@ WarningCode:
 
       Add a `return` statement that makes the return value explicit, even if
       `null` is the appropriate value.
+  MUST_BE_IMMUTABLE:
+    problemMessage: "This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: {0}"
+    hasPublishedDocs: true
+    comment: |-
+      Generate a hint for classes that inherit from classes annotated with
+      `@immutable` but that are not immutable.
+
+      Parameters:
+      0: the name of the class
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when an immutable class defines one
+      or more instance fields that aren't final. A class is immutable if it's
+      marked as being immutable using the annotation
+      `[immutable][meta-immutable]` or if it's a subclass of an immutable class.
+
+      #### Example
+
+      The following code produces this diagnostic because the field `x` isn't
+      final:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      @immutable
+      class [!C!] {
+        int x;
+
+        C(this.x);
+      }
+      ```
+
+      #### Common fixes
+
+      If instances of the class should be immutable, then add the keyword `final`
+      to all non-final field declarations:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      @immutable
+      class C {
+        final int x;
+
+        C(this.x);
+      }
+      ```
+
+      If the instances of the class should be mutable, then remove the
+      annotation, or choose a different superclass if the annotation is
+      inherited:
+
+      ```dart
+      class C {
+        int x;
+
+        C(this.x);
+      }
+      ```
+  MUST_CALL_SUPER:
+    problemMessage: "This method overrides a method annotated as '@mustCallSuper' in '{0}', but doesn't invoke the overridden method."
+    hasPublishedDocs: true
+    comment: |-
+      Parameters:
+      0: the name of the class declaring the overridden method
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a method that overrides a method
+      that is annotated as `[mustCallSuper][meta-mustCallSuper]` doesn't invoke
+      the overridden method as required.
+
+      #### Example
+
+      The following code produces this diagnostic because the method `m` in `B`
+      doesn't invoke the overridden method `m` in `A`:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      class A {
+        @mustCallSuper
+        m() {}
+      }
+
+      class B extends A {
+        @override
+        [!m!]() {}
+      }
+      ```
+
+      #### Common fixes
+
+      Add an invocation of the overridden method in the overriding method:
+
+      ```dart
+      import 'package:meta/meta.dart';
+
+      class A {
+        @mustCallSuper
+        m() {}
+      }
+
+      class B extends A {
+        @override
+        m() {
+          super.m();
+        }
+      }
+      ```
   NON_CONST_CALL_TO_LITERAL_CONSTRUCTOR:
     aliasFor: HintCode.NON_CONST_CALL_TO_LITERAL_CONSTRUCTOR
     comment: This is the new replacement for [HintCode.NON_CONST_CALL_TO_LITERAL_CONSTRUCTOR].

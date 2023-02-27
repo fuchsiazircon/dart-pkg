@@ -11,6 +11,7 @@ import '../../utils/sequential.dart';
 
 /// Creates a parser that consumes a sequence of 9 parsers and returns a
 /// typed sequence [Sequence9].
+@useResult
 Parser<Sequence9<R1, R2, R3, R4, R5, R6, R7, R8, R9>>
     seq9<R1, R2, R3, R4, R5, R6, R7, R8, R9>(
   Parser<R1> parser1,
@@ -146,7 +147,7 @@ class SequenceParser9<R1, R2, R3, R4, R5, R6, R7, R8, R9>
 @immutable
 class Sequence9<T1, T2, T3, T4, T5, T6, T7, T8, T9> {
   /// Constructs a sequence with 9 typed values.
-  Sequence9(this.first, this.second, this.third, this.fourth, this.fifth,
+  const Sequence9(this.first, this.second, this.third, this.fourth, this.fifth,
       this.sixth, this.seventh, this.eighth, this.ninth);
 
   /// Returns the first element of this sequence.

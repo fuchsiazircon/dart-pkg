@@ -17,37 +17,18 @@ import '../analyzer.dart';
 import '../linter.dart';
 import 'utilities.dart';
 
-class UnresolvedSettable extends LinterRule {
-  const UnresolvedSettable() : super(LinterType.error, 'Unresolved settable');
+class LeftRecursion extends LinterRule {
+  const LeftRecursion() : super(LinterType.error, 'Left recursion');
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser is SettableParser && parser.delegate is FailureParser) {
+    if (analyzer.cycleSet(parser).isNotEmpty) {
       callback(LinterIssue(
           this,
           parser,
-          'This error is typically a bug in the code where a recursive '
-          'grammar was created with `undefined()` that has not been '
-          'resolved.'));
-    }
-  }
-}
-
-class UnnecessaryResolvable extends LinterRule {
-  const UnnecessaryResolvable()
-      : super(LinterType.warning, 'Unnecessary resolvable');
-
-  @override
-  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser is ResolvableParser) {
-      callback(LinterIssue(
-          this,
-          parser,
-          'Resolvable parsers are used during construction of recursive '
-          'grammars. While they typically dispatch to their delegate, '
-          'they add unnecessary overhead and can be avoided by removing '
-          'them before parsing using `resolve(parser)`.',
-          () => analyzer.replaceAll(parser, parser.resolve())));
+          'The parsers directly or indirectly refers to itself without '
+          'consuming input: ${analyzer.cycleSet(parser)}. This causes an '
+          'infinite loop when parsing.'));
     }
   }
 }
@@ -66,44 +47,28 @@ class NestedChoice extends LinterRule {
               parser,
               'The choice at index $i is another choice that adds unnecessary '
               'overhead that can be avoided by flattening it into the '
-              'parent.',
-              () => analyzer.replaceAll(
-                  parser,
-                  parser.captureResultGeneric(<T>(_) => <Parser<T>>[
-                        ...children.sublist(0, i).cast<Parser<T>>(),
-                        ...children[i].children.cast<Parser<T>>(),
-                        ...children.sublist(i + 1).cast<Parser<T>>(),
-                      ].toChoiceParser()))));
+              'parent.'));
         }
       }
     }
   }
 }
 
-class RepeatedChoice extends LinterRule {
-  const RepeatedChoice() : super(LinterType.warning, 'Repeated choice');
+class NullableRepeater extends LinterRule {
+  const NullableRepeater() : super(LinterType.error, 'Nullable repeater');
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser is ChoiceParser) {
-      final children = parser.children;
-      for (var i = 0; i < children.length; i++) {
-        for (var j = i + 1; j < children.length; j++) {
-          if (children[i].isEqualTo(children[j])) {
-            callback(LinterIssue(
-                this,
-                parser,
-                'The choices at index $i and $j are identical '
-                '(${children[i]}). The second choice can never succeed and '
-                'can therefore be removed.',
-                () => analyzer.replaceAll(
-                    parser,
-                    parser.captureResultGeneric(<T>(_) => <Parser<T>>[
-                          ...children.sublist(0, i).cast<Parser<T>>(),
-                          ...children.sublist(i + 1).cast<Parser<T>>(),
-                        ].toChoiceParser()))));
-          }
-        }
+    if (parser is RepeatingParser) {
+      final isNullable = parser is SequentialParser
+          ? parser.children.every((each) => analyzer.isNullable(each))
+          : analyzer.isNullable(parser.delegate);
+      if (isNullable) {
+        callback(LinterIssue(
+            this,
+            parser,
+            'A repeater that delegates to a nullable parser causes an infinite '
+            'loop when parsing.'));
       }
     }
   }
@@ -135,6 +100,64 @@ class OverlappingChoice extends LinterRule {
   }
 }
 
+class RepeatedChoice extends LinterRule {
+  const RepeatedChoice() : super(LinterType.warning, 'Repeated choice');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser is ChoiceParser) {
+      final children = parser.children;
+      for (var i = 0; i < children.length; i++) {
+        for (var j = i + 1; j < children.length; j++) {
+          if (children[i].isEqualTo(children[j])) {
+            callback(LinterIssue(
+                this,
+                parser,
+                'The choices at index $i and $j are identical '
+                '(${children[i]}). The second choice can never succeed and '
+                'can therefore be removed.'));
+          }
+        }
+      }
+    }
+  }
+}
+
+class UnnecessaryResolvable extends LinterRule {
+  const UnnecessaryResolvable()
+      : super(LinterType.warning, 'Unnecessary resolvable');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser is ResolvableParser) {
+      callback(LinterIssue(
+          this,
+          parser,
+          'Resolvable parsers are used during construction of recursive '
+          'grammars. While they typically dispatch to their delegate, '
+          'they add unnecessary overhead and can be avoided by removing '
+          'them before parsing using `resolve(parser)`.'));
+    }
+  }
+}
+
+class UnoptimizedFlatten extends LinterRule {
+  const UnoptimizedFlatten() : super(LinterType.info, 'Unoptimized flatten');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser is FlattenParser && parser.message == null) {
+      callback(LinterIssue(
+          this,
+          parser,
+          'A flatten parser without an error message is unable to switch '
+          'to the fast parsing mode. This can lead to inefficient parsers '
+          'and can usually easily fixed by providing an error message '
+          'that should be used in case the delegate fails to parse.'));
+    }
+  }
+}
+
 class UnreachableChoice extends LinterRule {
   const UnreachableChoice() : super(LinterType.warning, 'Unreachable choice');
 
@@ -149,47 +172,25 @@ class UnreachableChoice extends LinterRule {
               parser,
               'The choice at index $i is nullable (${children[i]}), thus the '
               'choices after that (${children.sublist(i + 1).join(', ')}) '
-              'can never be reached and can be removed.',
-              () => analyzer.replaceAll(
-                  parser, children.sublist(0, i + 1).toChoiceParser())));
+              'can never be reached and can be removed.'));
         }
       }
     }
   }
 }
 
-class NullableRepeater extends LinterRule {
-  const NullableRepeater() : super(LinterType.error, 'Nullable repeater');
+class UnresolvedSettable extends LinterRule {
+  const UnresolvedSettable() : super(LinterType.error, 'Unresolved settable');
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser is RepeatingParser) {
-      final isNullable = parser is SequentialParser
-          ? parser.children.every((each) => analyzer.isNullable(each))
-          : analyzer.isNullable(parser.delegate);
-      if (isNullable) {
-        callback(LinterIssue(
-            this,
-            parser,
-            'A repeater that delegates to a nullable parser causes an infinite '
-            'loop when parsing.'));
-      }
-    }
-  }
-}
-
-class LeftRecursion extends LinterRule {
-  const LeftRecursion() : super(LinterType.error, 'Left recursion');
-
-  @override
-  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (analyzer.cycleSet(parser).isNotEmpty) {
+    if (parser is SettableParser && parser.delegate is FailureParser) {
       callback(LinterIssue(
           this,
           parser,
-          'The parsers directly or indirectly refers to itself without '
-          'consuming input: ${analyzer.cycleSet(parser)}. This causes an '
-          'infinite loop when parsing.'));
+          'This error is typically a bug in the code where a recursive '
+          'grammar was created with `undefined()` that has not been '
+          'resolved.'));
     }
   }
 }

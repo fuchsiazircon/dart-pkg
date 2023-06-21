@@ -1,3 +1,9 @@
+## v3.1.2
+ * Make the `RetryOptions` class `final`.
+
+## v3.1.1
+ * Add `topics` to pubspec.
+
 ## v3.1.0
  * Stable null-safety release.
 

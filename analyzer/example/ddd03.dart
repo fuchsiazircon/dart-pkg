@@ -26,8 +26,8 @@ void main() async {
       includedPaths: [
         path,
       ],
-      packagesFile:
-          '/Users/scheglov/dart/flutter_plugins/packages/camera/camera/.dart_tool/package_config.json',
+      // packagesFile:
+      //     '/Users/scheglov/dart/flutter_plugins/packages/camera/camera/.dart_tool/package_config.json',
     );
 
     // print('[Analysis contexts: ${collection.contexts.length}]');

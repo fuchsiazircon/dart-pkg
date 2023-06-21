@@ -1,3 +1,53 @@
+## 3.0.0
+
+* Require Dart `2.19`.
+* Remove `ReadonlyMessageMixin` ([#183], [#644])
+* Remove `frozenMessageModificationHandler` ([#175], [#643])
+* Remove `PbListBase` and `FrozenPbList` types. All proto repeated fields now
+  use `PbList`. To check if a list is frozen, use `isFrozen` getter. ([#624],
+  [#626])
+* Initialize map fields in `GeneratedMessage.getField`. This behavior is
+  consistent with `getField` called on repeated fields. ([#373], [#707])
+* Remove unused and optional `PbMap` constructor argument `BuilderInfo? info`.
+  ([d94d3f0])
+* `UnknownFieldSetField` methods `hasRequiredFields`, `isInitialized` and
+  getter `length` removed. ([#721])
+* Update library documentation to hide internals, add documentation for public
+  types. ([#681])
+* Fix `PbMap._isReadonly` field initialization in `PbMap.unmodifiable`.
+  ([#741], [#754])
+* Fix decoding map fields when key or value (or both) fields of a map entry is
+  missing. ([#719], [#745])
+* Fix updating frozen (immutable) messages with merge methods
+  (`mergeFromBuffer`, `mergeFromProto3Json`, ...). ([#489], [#727])
+* Fix handling `null` values in proto3 JSON deserializer. ([#751], [#760],
+  [#763])
+* Fix handling negative JSON values when parsing uint32 fields. ([#839])
+* Avoid serializing unknown fields twice in `reparseMessage`. ([#840])
+
+[#183]: https://github.com/google/protobuf.dart/issues/183
+[#644]: https://github.com/google/protobuf.dart/pull/644
+[#175]: https://github.com/google/protobuf.dart/issues/175
+[#643]: https://github.com/google/protobuf.dart/pull/643
+[#624]: https://github.com/google/protobuf.dart/issues/624
+[#626]: https://github.com/google/protobuf.dart/pull/626
+[#373]: https://github.com/google/protobuf.dart/issues/373
+[#707]: https://github.com/google/protobuf.dart/pull/707
+[d94d3f0]: https://github.com/google/protobuf.dart/commit/d94d3f0
+[#721]: https://github.com/google/protobuf.dart/pull/721
+[#681]: https://github.com/google/protobuf.dart/pull/681
+[#741]: https://github.com/google/protobuf.dart/pull/741
+[#719]: https://github.com/google/protobuf.dart/issues/719
+[#745]: https://github.com/google/protobuf.dart/pull/745
+[#489]: https://github.com/google/protobuf.dart/issues/489
+[#727]: https://github.com/google/protobuf.dart/pull/727
+[#751]: https://github.com/google/protobuf.dart/issues/751
+[#760]: https://github.com/google/protobuf.dart/issues/760
+[#763]: https://github.com/google/protobuf.dart/pull/763
+[#754]: https://github.com/google/protobuf.dart/pull/754
+[#839]: https://github.com/google/protobuf.dart/pull/839
+[#840]: https://github.com/google/protobuf.dart/pull/840
+
 ## 2.1.0
 
 * Update READMEs of `protobuf` and `protoc_plugin`:

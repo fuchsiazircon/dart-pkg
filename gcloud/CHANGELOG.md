@@ -1,3 +1,8 @@
+## 0.8.8
+
+- Require Dart 2.19
+- Add topics in `pubspec.yaml`.
+
 ## 0.8.7
 
 - Fix `Bucket.write` when size is below 1MB.

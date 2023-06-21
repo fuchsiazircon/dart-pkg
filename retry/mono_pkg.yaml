@@ -1,8 +1,8 @@
-dart:
-  - beta
+sdk:
+  - stable
 stages:
   - analyze:
-      - dartanalyzer
-      - dartfmt
+      - analyze
+      - format
   - tests:
       - test

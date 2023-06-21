@@ -54,6 +54,13 @@ class _$DebugInfoSerializer implements StructuredSerializer<DebugInfo> {
         ..add(serializers.serialize(value,
             specifiedType: const FullType(String)));
     }
+    value = object.authUrl;
+    if (value != null) {
+      result
+        ..add('authUrl')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(String)));
+    }
     value = object.dwdsVersion;
     if (value != null) {
       result
@@ -81,6 +88,13 @@ class _$DebugInfoSerializer implements StructuredSerializer<DebugInfo> {
         ..add('isFlutterApp')
         ..add(
             serializers.serialize(value, specifiedType: const FullType(bool)));
+    }
+    value = object.tabUrl;
+    if (value != null) {
+      result
+        ..add('tabUrl')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(String)));
     }
     return result;
   }
@@ -116,6 +130,10 @@ class _$DebugInfoSerializer implements StructuredSerializer<DebugInfo> {
           result.appUrl = serializers.deserialize(value,
               specifiedType: const FullType(String)) as String?;
           break;
+        case 'authUrl':
+          result.authUrl = serializers.deserialize(value,
+              specifiedType: const FullType(String)) as String?;
+          break;
         case 'dwdsVersion':
           result.dwdsVersion = serializers.deserialize(value,
               specifiedType: const FullType(String)) as String?;
@@ -131,6 +149,10 @@ class _$DebugInfoSerializer implements StructuredSerializer<DebugInfo> {
         case 'isFlutterApp':
           result.isFlutterApp = serializers.deserialize(value,
               specifiedType: const FullType(bool)) as bool?;
+          break;
+        case 'tabUrl':
+          result.tabUrl = serializers.deserialize(value,
+              specifiedType: const FullType(String)) as String?;
           break;
       }
     }
@@ -151,6 +173,8 @@ class _$DebugInfo extends DebugInfo {
   @override
   final String? appUrl;
   @override
+  final String? authUrl;
+  @override
   final String? dwdsVersion;
   @override
   final String? extensionUrl;
@@ -158,6 +182,8 @@ class _$DebugInfo extends DebugInfo {
   final bool? isInternalBuild;
   @override
   final bool? isFlutterApp;
+  @override
+  final String? tabUrl;
 
   factory _$DebugInfo([void Function(DebugInfoBuilder)? updates]) =>
       (new DebugInfoBuilder()..update(updates))._build();
@@ -168,10 +194,12 @@ class _$DebugInfo extends DebugInfo {
       this.appInstanceId,
       this.appOrigin,
       this.appUrl,
+      this.authUrl,
       this.dwdsVersion,
       this.extensionUrl,
       this.isInternalBuild,
-      this.isFlutterApp})
+      this.isFlutterApp,
+      this.tabUrl})
       : super._();
 
   @override
@@ -190,10 +218,12 @@ class _$DebugInfo extends DebugInfo {
         appInstanceId == other.appInstanceId &&
         appOrigin == other.appOrigin &&
         appUrl == other.appUrl &&
+        authUrl == other.authUrl &&
         dwdsVersion == other.dwdsVersion &&
         extensionUrl == other.extensionUrl &&
         isInternalBuild == other.isInternalBuild &&
-        isFlutterApp == other.isFlutterApp;
+        isFlutterApp == other.isFlutterApp &&
+        tabUrl == other.tabUrl;
   }
 
   @override
@@ -204,10 +234,12 @@ class _$DebugInfo extends DebugInfo {
     _$hash = $jc(_$hash, appInstanceId.hashCode);
     _$hash = $jc(_$hash, appOrigin.hashCode);
     _$hash = $jc(_$hash, appUrl.hashCode);
+    _$hash = $jc(_$hash, authUrl.hashCode);
     _$hash = $jc(_$hash, dwdsVersion.hashCode);
     _$hash = $jc(_$hash, extensionUrl.hashCode);
     _$hash = $jc(_$hash, isInternalBuild.hashCode);
     _$hash = $jc(_$hash, isFlutterApp.hashCode);
+    _$hash = $jc(_$hash, tabUrl.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -220,10 +252,12 @@ class _$DebugInfo extends DebugInfo {
           ..add('appInstanceId', appInstanceId)
           ..add('appOrigin', appOrigin)
           ..add('appUrl', appUrl)
+          ..add('authUrl', authUrl)
           ..add('dwdsVersion', dwdsVersion)
           ..add('extensionUrl', extensionUrl)
           ..add('isInternalBuild', isInternalBuild)
-          ..add('isFlutterApp', isFlutterApp))
+          ..add('isFlutterApp', isFlutterApp)
+          ..add('tabUrl', tabUrl))
         .toString();
   }
 }
@@ -253,6 +287,10 @@ class DebugInfoBuilder implements Builder<DebugInfo, DebugInfoBuilder> {
   String? get appUrl => _$this._appUrl;
   set appUrl(String? appUrl) => _$this._appUrl = appUrl;
 
+  String? _authUrl;
+  String? get authUrl => _$this._authUrl;
+  set authUrl(String? authUrl) => _$this._authUrl = authUrl;
+
   String? _dwdsVersion;
   String? get dwdsVersion => _$this._dwdsVersion;
   set dwdsVersion(String? dwdsVersion) => _$this._dwdsVersion = dwdsVersion;
@@ -270,6 +308,10 @@ class DebugInfoBuilder implements Builder<DebugInfo, DebugInfoBuilder> {
   bool? get isFlutterApp => _$this._isFlutterApp;
   set isFlutterApp(bool? isFlutterApp) => _$this._isFlutterApp = isFlutterApp;
 
+  String? _tabUrl;
+  String? get tabUrl => _$this._tabUrl;
+  set tabUrl(String? tabUrl) => _$this._tabUrl = tabUrl;
+
   DebugInfoBuilder();
 
   DebugInfoBuilder get _$this {
@@ -280,10 +322,12 @@ class DebugInfoBuilder implements Builder<DebugInfo, DebugInfoBuilder> {
       _appInstanceId = $v.appInstanceId;
       _appOrigin = $v.appOrigin;
       _appUrl = $v.appUrl;
+      _authUrl = $v.authUrl;
       _dwdsVersion = $v.dwdsVersion;
       _extensionUrl = $v.extensionUrl;
       _isInternalBuild = $v.isInternalBuild;
       _isFlutterApp = $v.isFlutterApp;
+      _tabUrl = $v.tabUrl;
       _$v = null;
     }
     return this;
@@ -311,10 +355,12 @@ class DebugInfoBuilder implements Builder<DebugInfo, DebugInfoBuilder> {
             appInstanceId: appInstanceId,
             appOrigin: appOrigin,
             appUrl: appUrl,
+            authUrl: authUrl,
             dwdsVersion: dwdsVersion,
             extensionUrl: extensionUrl,
             isInternalBuild: isInternalBuild,
-            isFlutterApp: isFlutterApp);
+            isFlutterApp: isFlutterApp,
+            tabUrl: tabUrl);
     replace(_$result);
     return _$result;
   }

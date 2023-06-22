@@ -14,12 +14,15 @@ import 'package:js/js.dart';
 import 'chrome_api.dart';
 import 'data_serializers.dart';
 import 'logger.dart';
+import 'utils.dart';
 
 enum StorageObject {
   debugInfo,
   devToolsOpener,
   devToolsUri,
-  encodedUri;
+  encodedUri,
+  isAuthenticated,
+  multipleAppsDetected;
 
   Persistance get persistance {
     switch (this) {
@@ -30,6 +33,10 @@ enum StorageObject {
       case StorageObject.devToolsUri:
         return Persistance.sessionOnly;
       case StorageObject.encodedUri:
+        return Persistance.sessionOnly;
+      case StorageObject.isAuthenticated:
+        return Persistance.sessionOnly;
+      case StorageObject.multipleAppsDetected:
         return Persistance.sessionOnly;
     }
   }
@@ -128,6 +135,9 @@ void interceptStorageChange<T>({
 }
 
 StorageArea _getStorageArea(Persistance persistance) {
+  // MV2 extensions don't have access to session storage:
+  if (!isMV3) return chrome.storage.local;
+
   switch (persistance) {
     case Persistance.acrossSessions:
       return chrome.storage.local;

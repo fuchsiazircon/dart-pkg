@@ -71,8 +71,16 @@ abstract class GrammarDefinition<R> {
   /// The optional [start] reference specifies a different starting production
   /// into the grammar. The optional [arguments] list parametrizes the called
   /// production.
+  ///
+  /// In the upcoming major release all arguments (generic and method arguments)
+  /// will be removed and the typed [start] production will be returned. Use
+  /// [buildFrom] to start at another production rule.
   @useResult
-  Parser<T> build<T>({Function? start, List<Object> arguments = const []}) {
+  @optionalTypeArgs
+  Parser<T> build<T>({
+    @Deprecated("Use `buildFrom(parser)`") Function? start,
+    @Deprecated("Use `buildFrom(parser)`") List<Object> arguments = const [],
+  }) {
     if (start != null) {
       return resolve(Function.apply(start, arguments));
     } else if (arguments.isEmpty) {
@@ -81,4 +89,8 @@ abstract class GrammarDefinition<R> {
       throw StateError('Invalid arguments passed.');
     }
   }
+
+  /// Builds a composite parser starting at the specified function.
+  @useResult
+  Parser<T> buildFrom<T>(Parser<T> parser) => resolve(parser);
 }

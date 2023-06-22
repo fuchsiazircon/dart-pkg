@@ -3,7 +3,7 @@
   "generator": "package_importer.py",
   "packages": [
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.19",
       "name": "_discoveryapis_commons",
       "packageUri": "lib/",
       "rootUri": "./_discoveryapis_commons/"
@@ -15,7 +15,7 @@
       "rootUri": "./_fe_analyzer_shared/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.19",
       "name": "analyzer",
       "packageUri": "lib/",
       "rootUri": "./analyzer/"
@@ -51,7 +51,7 @@
       "rootUri": "./browser_launcher/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.18",
       "name": "build",
       "packageUri": "lib/",
       "rootUri": "./build/"
@@ -75,7 +75,7 @@
       "rootUri": "./characters/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.19",
       "name": "checked_yaml",
       "packageUri": "lib/",
       "rootUri": "./checked_yaml/"
@@ -93,7 +93,7 @@
       "rootUri": "./clock/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.19",
       "name": "code_builder",
       "packageUri": "lib/",
       "rootUri": "./code_builder/"
@@ -135,7 +135,7 @@
       "rootUri": "./csslib/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.19",
       "name": "dart_style",
       "packageUri": "lib/",
       "rootUri": "./dart_style/"
@@ -195,7 +195,7 @@
       "rootUri": "./fixnum/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.18",
       "name": "flutter_image",
       "packageUri": "lib/",
       "rootUri": "./flutter_image/"
@@ -219,7 +219,7 @@
       "rootUri": "./frontend_server_client/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.19",
       "name": "gcloud",
       "packageUri": "lib/",
       "rootUri": "./gcloud/"
@@ -237,7 +237,7 @@
       "rootUri": "./googleapis/"
     },
     {
-      "languageVersion": "2.13",
+      "languageVersion": "2.19",
       "name": "googleapis_auth",
       "packageUri": "lib/",
       "rootUri": "./googleapis_auth/"
@@ -249,7 +249,7 @@
       "rootUri": "./grpc/"
     },
     {
-      "languageVersion": "2.12",
+      "languageVersion": "2.17",
       "name": "html",
       "packageUri": "lib/",
       "rootUri": "./html/"
@@ -309,7 +309,7 @@
       "rootUri": "./js/"
     },
     {
-      "languageVersion": "2.18",
+      "languageVersion": "2.19",
       "name": "json_annotation",
       "packageUri": "lib/",
       "rootUri": "./json_annotation/"
@@ -363,7 +363,7 @@
       "rootUri": "./mime/"
     },
     {
-      "languageVersion": "2.17",
+      "languageVersion": "2.18",
       "name": "mockito",
       "packageUri": "lib/",
       "rootUri": "./mockito/"
@@ -471,7 +471,7 @@
       "rootUri": "./pub_semver/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.18",
       "name": "pubspec_parse",
       "packageUri": "lib/",
       "rootUri": "./pubspec_parse/"
@@ -609,7 +609,7 @@
       "rootUri": "./test_core/"
     },
     {
-      "languageVersion": "2.14",
+      "languageVersion": "2.17",
       "name": "tuple",
       "packageUri": "lib/",
       "rootUri": "./tuple/"
@@ -645,7 +645,7 @@
       "rootUri": "./vector_math/"
     },
     {
-      "languageVersion": "2.15",
+      "languageVersion": "2.19",
       "name": "vm_service",
       "packageUri": "lib/",
       "rootUri": "./vm_service/"

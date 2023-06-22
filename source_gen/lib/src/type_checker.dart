@@ -167,14 +167,26 @@ abstract class TypeChecker {
       (element is InterfaceElement && element.allSupertypes.any(isExactlyType));
 
   /// Returns `true` if [staticType] can be assigned to this type.
-  bool isAssignableFromType(DartType staticType) =>
-      isAssignableFrom(staticType.element!);
+  bool isAssignableFromType(DartType staticType) {
+    final element = staticType.element;
+    return element != null && isAssignableFrom(element);
+  }
 
   /// Returns `true` if representing the exact same class as [element].
   bool isExactly(Element element);
 
   /// Returns `true` if representing the exact same type as [staticType].
-  bool isExactlyType(DartType staticType) => isExactly(staticType.element!);
+  ///
+  /// This will always return false for types without a backingclass such as
+  /// `void` or function types.
+  bool isExactlyType(DartType staticType) {
+    final element = staticType.element;
+    if (element != null) {
+      return isExactly(element);
+    } else {
+      return false;
+    }
+  }
 
   /// Returns `true` if representing a super class of [element].
   ///

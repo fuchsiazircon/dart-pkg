@@ -1,3 +1,28 @@
+## 4.5.0
+
+* Require Dart 2.19
+* Add support for emitting type parameters for typedefs.
+* Add support for class modifiers.
+* Add support for records (both types and record literals).
+* Add `literalSpread` and `literalNullSafeSpread` to support adding spreads to
+  `literalMap`.
+
+```dart
+void main() {
+  // Creates a map
+  // {
+  //   ...one,
+  //   2: two,
+  //   ...?three,
+  // }
+  final map = literalMap({
+    literalSpread(): refer('one'),
+    2: refer('two'),
+    literalNullSafeSpread(): refer('three'),
+  });
+}
+```
+
 ## 4.4.0
 
 * Mention how the `allocator` argument relates to imports in the `DartEmitter`
@@ -26,7 +51,7 @@
 * Add `declareConst`, `declareFinal`, and `declareVar` to replace
   `Expression.assignConst`, `assignFinal`, and `assignVar`. Add support for late
   variables with the `declare*` utilities.
-* Add `ParameterBuilder.toSuper` so suport super formal parameters language
+* Add `ParameterBuilder.toSuper` so support super formal parameters language
   feature.
 
 ## 4.1.0
@@ -41,7 +66,7 @@
 ## 4.0.0
 
 * Migrate to null safety.
-* Changed the DartEmittor constructor to use named optional parameters.
+* Changed the `DartEmitter` constructor to use named optional parameters.
 * Add `ParenthesizedExpression` and
   `ExpressionVisitor.visitParenthesizedExpression.`
 

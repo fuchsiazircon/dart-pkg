@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.3.0
+
+- Maintenance release deprecating some old code in anticipation of the upcoming major release. 
+- Deprecate the old way of defining primitive parsers and move the functionality directly to `ExpressionBuilder`.
+- Deprecate `GrammarDefinition.build(Function, List<Object?>)`, use `buildFrom(Parser)` for a strongly typed parser instead.
+- Replace various uses of exception throwing with assertions, which yields code the compiler can optimize better.
+
 ## 5.2.0
 
 - Add `@useResult` to parser constructors to avoid bugs when using the old parser instance.
@@ -35,7 +42,6 @@
 ## 4.3.0
 
 * Dart 2.14 requirement.
-* Add a `where` parser, that allows to add additional constraints on parse results.
 * Add a `labeled` parser, that allows to add a debug label to the parser graph.
 * Extract `Predicate<T>` and `Callback<T>` function types to shared file.
 * Change debug functions to named arguments, and generate output events with first class objects instead of strings.

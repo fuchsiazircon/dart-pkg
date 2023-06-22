@@ -6,38 +6,37 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dwds/data/build_result.dart';
+import 'package:dwds/data/connect_request.dart';
+import 'package:dwds/data/debug_event.dart';
+import 'package:dwds/data/devtools_request.dart';
+import 'package:dwds/data/error_response.dart';
+import 'package:dwds/data/isolate_events.dart';
+import 'package:dwds/data/register_event.dart';
+import 'package:dwds/data/serializers.dart';
+import 'package:dwds/src/connections/app_connection.dart';
+import 'package:dwds/src/connections/debug_connection.dart';
+import 'package:dwds/src/debugging/execution_context.dart';
+import 'package:dwds/src/debugging/remote_debugger.dart';
+import 'package:dwds/src/debugging/webkit_debugger.dart';
+import 'package:dwds/src/dwds_vm_client.dart';
+import 'package:dwds/src/events.dart';
+import 'package:dwds/src/handlers/injector.dart';
+import 'package:dwds/src/handlers/socket_connections.dart';
 import 'package:dwds/src/loaders/require.dart';
+import 'package:dwds/src/loaders/strategy.dart';
+import 'package:dwds/src/readers/asset_reader.dart';
+import 'package:dwds/src/servers/devtools.dart';
+import 'package:dwds/src/servers/extension_backend.dart';
+import 'package:dwds/src/servers/extension_debugger.dart';
+import 'package:dwds/src/services/app_debug_services.dart';
+import 'package:dwds/src/services/debug_service.dart';
+import 'package:dwds/src/services/expression_compiler.dart';
+import 'package:dwds/src/utilities/shared.dart';
 import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart';
 import 'package:sse/server/sse_handler.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
-
-import '../../data/build_result.dart';
-import '../../data/connect_request.dart';
-import '../../data/debug_event.dart';
-import '../../data/devtools_request.dart';
-import '../../data/error_response.dart';
-import '../../data/isolate_events.dart';
-import '../../data/register_event.dart';
-import '../../data/serializers.dart';
-
-import '../connections/app_connection.dart';
-import '../connections/debug_connection.dart';
-import '../debugging/execution_context.dart';
-import '../debugging/remote_debugger.dart';
-import '../debugging/webkit_debugger.dart';
-import '../dwds_vm_client.dart';
-import '../events.dart';
-import '../handlers/socket_connections.dart';
-import '../loaders/strategy.dart';
-import '../readers/asset_reader.dart';
-import '../servers/devtools.dart';
-import '../servers/extension_backend.dart';
-import '../services/app_debug_services.dart';
-import '../services/debug_service.dart';
-import '../services/expression_compiler.dart';
-import '../utilities/sdk_configuration.dart';
-import 'injector.dart';
 
 /// When enabled, this logs VM service protocol and Chrome debug protocol
 /// traffic to disk.
@@ -72,7 +71,6 @@ class DevHandler {
   final bool _launchDevToolsInNewWindow;
   final ExpressionCompiler? _expressionCompiler;
   final DwdsInjector _injected;
-  final SdkConfigurationProvider _sdkConfigurationProvider;
 
   /// Null until [close] is called.
   ///
@@ -96,7 +94,6 @@ class DevHandler {
     this._injected,
     this._spawnDds,
     this._launchDevToolsInNewWindow,
-    this._sdkConfigurationProvider,
   ) {
     _subs.add(buildResults.listen(_emitBuildResults));
     _listen();
@@ -121,9 +118,8 @@ class DevHandler {
         for (var handler in _sseHandlers.values) {
           handler.shutdown();
         }
-        await Future.wait(_servicesByAppId.values.map((service) async {
-          await service.close();
-        }));
+        await Future.wait(
+            _servicesByAppId.values.map((service) => service.close()));
         _servicesByAppId.clear();
       }();
 
@@ -164,7 +160,7 @@ class DevHandler {
           .takeUntilGap(const Duration(milliseconds: 50));
       // We enqueue this work as we need to begin listening (`.hasNext`)
       // before events are received.
-      unawaited(Future.microtask(() => connection.runtime.enable()));
+      safeUnawaited(Future.microtask(connection.runtime.enable));
 
       await for (var contextId in contextIds) {
         final result = await connection.sendCommand('Runtime.evaluate', {
@@ -180,7 +176,7 @@ class DevHandler {
         }
       }
       if (appTab != null) break;
-      unawaited(connection.close());
+      safeUnawaited(connection.close());
     }
     if (appTab == null || tabConnection == null || executionContext == null) {
       throw AppConnectionException(
@@ -219,7 +215,6 @@ class DevHandler {
       useSse: false,
       expressionCompiler: _expressionCompiler,
       spawnDds: _spawnDds,
-      sdkConfigurationProvider: _sdkConfigurationProvider,
     );
   }
 
@@ -240,7 +235,7 @@ class DevHandler {
           await _chromeConnection(), appConnection);
       appServices = await _createAppDebugServices(
           appConnection.request.appId, debugService);
-      unawaited(appServices.chromeProxyService.remoteDebugger.onClose.first
+      safeUnawaited(appServices.chromeProxyService.remoteDebugger.onClose.first
           .whenComplete(() async {
         await appServices?.close();
         _servicesByAppId.remove(appConnection.request.appId);
@@ -274,19 +269,19 @@ class DevHandler {
           if (message is DevToolsRequest) {
             await _handleDebugRequest(connection, injectedConnection);
           } else if (message is IsolateExit) {
-            await _handleIsolateExit(connection);
+            _handleIsolateExit(connection);
           } else if (message is IsolateStart) {
             await _handleIsolateStart(connection, injectedConnection);
           } else if (message is BatchedDebugEvents) {
-            await _servicesByAppId[connection.request.appId]
+            _servicesByAppId[connection.request.appId]
                 ?.chromeProxyService
                 .parseBatchedDebugEvents(message);
           } else if (message is DebugEvent) {
-            await _servicesByAppId[connection.request.appId]
+            _servicesByAppId[connection.request.appId]
                 ?.chromeProxyService
                 .parseDebugEvent(message);
           } else if (message is RegisterEvent) {
-            await _servicesByAppId[connection.request.appId]
+            _servicesByAppId[connection.request.appId]
                 ?.chromeProxyService
                 .parseRegisterEvent(message);
           }
@@ -307,7 +302,7 @@ class DevHandler {
       }
     });
 
-    unawaited(injectedConnection.sink.done.then((_) async {
+    safeUnawaited(injectedConnection.sink.done.then((_) {
       _injectedConnections.remove(injectedConnection);
       final connection = appConnection;
       if (connection != null) {
@@ -424,7 +419,7 @@ class DevHandler {
     return connection;
   }
 
-  Future<void> _handleIsolateExit(AppConnection appConnection) async {
+  void _handleIsolateExit(AppConnection appConnection) {
     _servicesByAppId[appConnection.request.appId]
         ?.chromeProxyService
         .destroyIsolate();
@@ -437,7 +432,7 @@ class DevHandler {
         .createIsolate(appConnection);
   }
 
-  void _listen() async {
+  void _listen() {
     _subs.add(_injected.devHandlerPaths.listen((devHandlerPath) async {
       final uri = Uri.parse(devHandlerPath);
       if (!_sseHandlers.containsKey(uri.path)) {
@@ -478,102 +473,124 @@ class DevHandler {
     return appDebugService;
   }
 
-  void _listenForDebugExtension() async {
-    while (await _extensionBackend!.connections.hasNext) {
-      _startExtensionDebugService();
+  Future<void> _listenForDebugExtension() async {
+    final extensionBackend = _extensionBackend;
+    if (extensionBackend == null) {
+      _logger.severe('No debug extension backend. Debugging will not work.');
+      return;
+    }
+
+    while (await extensionBackend.connections.hasNext) {
+      final extensionDebugger = await extensionBackend.extensionDebugger;
+      await _startExtensionDebugService(extensionDebugger);
     }
   }
 
   /// Starts a [DebugService] for Dart Debug Extension.
-  void _startExtensionDebugService() async {
-    final extensionDebugger = await _extensionBackend!.extensionDebugger;
+  Future<void> _startExtensionDebugService(
+      ExtensionDebugger extensionDebugger) async {
     // Waits for a `DevToolsRequest` to be sent from the extension background
     // when the extension is clicked.
     extensionDebugger.devToolsRequestStream.listen((devToolsRequest) async {
-      // TODO(grouma) - Ideally we surface those warnings to the extension so
-      // that it can be displayed to the user through an alert.
-      final tabUrl = devToolsRequest.tabUrl;
-      final appId = devToolsRequest.appId;
-      if (tabUrl == null) {
-        _logger.warning('Failed to start extension debug service. '
-            'Missing tab url in DevTools request for app with id: $appId');
-        return;
-      }
-      final connection = _appConnectionByAppId[appId];
-      if (connection == null) {
-        _logger.warning('Failed to start extension debug service. '
-            'Not connected to an app with id: $appId');
-        return;
-      }
-      final executionContext = extensionDebugger.executionContext;
-      if (executionContext == null) {
-        _logger.warning('Failed to start extension debug service. '
-            'No execution context for app with id: $appId');
-        return;
-      }
-
-      final debuggerStart = DateTime.now();
-      var appServices = _servicesByAppId[appId];
-      if (appServices == null) {
-        final debugService = await DebugService.start(
-          _hostname,
-          extensionDebugger,
-          executionContext,
-          basePathForServerUri(tabUrl),
-          _assetReader,
-          _loadStrategy,
-          connection,
-          _urlEncoder,
-          onResponse: (response) {
-            if (response['error'] == null) return;
-            _logger
-                .finest('VmService proxy responded with an error:\n$response');
-          },
-          useSse: _useSseForDebugProxy,
-          expressionCompiler: _expressionCompiler,
-          spawnDds: _spawnDds,
-          sdkConfigurationProvider: _sdkConfigurationProvider,
-        );
-        appServices = await _createAppDebugServices(
-          devToolsRequest.appId,
-          debugService,
-        );
-        final encodedUri = await debugService.encodedUri;
-        extensionDebugger.sendEvent('dwds.encodedUri', encodedUri);
-        unawaited(appServices.chromeProxyService.remoteDebugger.onClose.first
-            .whenComplete(() async {
-          appServices?.chromeProxyService.destroyIsolate();
-          await appServices?.close();
-          _servicesByAppId.remove(devToolsRequest.appId);
-          _logger.info('Stopped debug service on '
-              '${await appServices?.debugService.encodedUri}\n');
-        }));
-        extensionDebugConnections.add(DebugConnection(appServices));
-        _servicesByAppId[appId] = appServices;
-      }
-      final encodedUri = await appServices.debugService.encodedUri;
-
-      appServices.dwdsStats.updateLoadTime(
-          debuggerStart: debuggerStart, devToolsStart: DateTime.now());
-
-      if (_devTools != null) {
-        // If we only want the URI, this means we are embedding Dart DevTools in
-        // Chrome DevTools. Therefore return early.
-        if (devToolsRequest.uriOnly ?? false) {
-          final devToolsUri = _constructDevToolsUri(
-            encodedUri,
-            ideQueryParam: 'ChromeDevTools',
-          );
-          extensionDebugger.sendEvent('dwds.devtoolsUri', devToolsUri);
-          return;
-        }
-        final devToolsUri = _constructDevToolsUri(
-          encodedUri,
-          ideQueryParam: 'DebugExtension',
-        );
-        await _launchDevTools(extensionDebugger, devToolsUri);
+      try {
+        await _handleDevToolsRequest(extensionDebugger, devToolsRequest);
+      } catch (error) {
+        _logger.severe('Encountered error handling DevTools request.');
+        extensionDebugger.closeWithError(error);
       }
     });
+  }
+
+  Future<void> _handleDevToolsRequest(
+    ExtensionDebugger extensionDebugger,
+    DevToolsRequest devToolsRequest,
+  ) async {
+    // TODO(grouma) - Ideally we surface those warnings to the extension so
+    // that it can be displayed to the user through an alert.
+    final tabUrl = devToolsRequest.tabUrl;
+    final appId = devToolsRequest.appId;
+    if (tabUrl == null) {
+      throw StateError('Failed to start extension debug service. '
+          'Missing tab url in DevTools request for app with id: $appId');
+    }
+    final connection = _appConnectionByAppId[appId];
+    if (connection == null) {
+      throw StateError('Failed to start extension debug service. '
+          'Not connected to an app with id: $appId');
+    }
+    final executionContext = extensionDebugger.executionContext;
+    if (executionContext == null) {
+      throw StateError('Failed to start extension debug service. '
+          'No execution context for app with id: $appId');
+    }
+
+    final debuggerStart = DateTime.now();
+    var appServices = _servicesByAppId[appId];
+    if (appServices == null) {
+      final debugService = await DebugService.start(
+        _hostname,
+        extensionDebugger,
+        executionContext,
+        basePathForServerUri(tabUrl),
+        _assetReader,
+        _loadStrategy,
+        connection,
+        _urlEncoder,
+        onResponse: (response) {
+          if (response['error'] == null) return;
+          _logger.finest('VmService proxy responded with an error:\n$response');
+        },
+        useSse: _useSseForDebugProxy,
+        expressionCompiler: _expressionCompiler,
+        spawnDds: _spawnDds,
+      );
+      appServices = await _createAppDebugServices(
+        devToolsRequest.appId,
+        debugService,
+      );
+      final encodedUri = await debugService.encodedUri;
+      extensionDebugger.sendEvent('dwds.encodedUri', encodedUri);
+      safeUnawaited(appServices.chromeProxyService.remoteDebugger.onClose.first
+          .whenComplete(() async {
+        appServices?.chromeProxyService.destroyIsolate();
+        await appServices?.close();
+        _servicesByAppId.remove(devToolsRequest.appId);
+        _logger.info('Stopped debug service on '
+            '${await appServices?.debugService.encodedUri}\n');
+      }));
+      extensionDebugConnections.add(DebugConnection(appServices));
+      _servicesByAppId[appId] = appServices;
+    }
+    // If we don't have a DevTools instance, then are connecting to an IDE.
+    // Therefore return early instead of opening DevTools:
+    if (_devTools == null) return;
+
+    final encodedUri = await appServices.debugService.encodedUri;
+
+    appServices.dwdsStats.updateLoadTime(
+        debuggerStart: debuggerStart, devToolsStart: DateTime.now());
+
+    // TODO(elliette): Remove handling requests from the MV2 extension after
+    // MV3 release.
+    // If we only want the URI, this means the Dart Debug Extension should
+    // handle how to open it. Therefore return early before opening a new
+    // tab or window:
+    if (devToolsRequest.uriOnly ?? false) {
+      final devToolsUri = _constructDevToolsUri(
+        encodedUri,
+        ideQueryParam: 'ChromeDevTools',
+      );
+      return extensionDebugger.sendEvent('dwds.devtoolsUri', devToolsUri);
+    }
+
+    // Otherwise, launch DevTools in a new tab / window:
+    await _launchDevTools(
+      extensionDebugger,
+      _constructDevToolsUri(
+        encodedUri,
+        ideQueryParam: 'DebugExtension',
+      ),
+    );
   }
 
   DevTools _ensureDevTools() {

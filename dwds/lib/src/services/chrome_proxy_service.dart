@@ -6,31 +6,29 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dwds/data/debug_event.dart';
+import 'package:dwds/data/register_event.dart';
+import 'package:dwds/src/connections/app_connection.dart';
+import 'package:dwds/src/debugging/debugger.dart';
+import 'package:dwds/src/debugging/execution_context.dart';
+import 'package:dwds/src/debugging/inspector.dart';
+import 'package:dwds/src/debugging/instance.dart';
+import 'package:dwds/src/debugging/location.dart';
+import 'package:dwds/src/debugging/modules.dart';
+import 'package:dwds/src/debugging/remote_debugger.dart';
+import 'package:dwds/src/debugging/skip_list.dart';
+import 'package:dwds/src/events.dart';
+import 'package:dwds/src/loaders/strategy.dart';
+import 'package:dwds/src/readers/asset_reader.dart';
+import 'package:dwds/src/services/batched_expression_evaluator.dart';
+import 'package:dwds/src/services/expression_compiler.dart';
+import 'package:dwds/src/services/expression_evaluator.dart';
+import 'package:dwds/src/utilities/dart_uri.dart';
+import 'package:dwds/src/utilities/shared.dart';
 import 'package:logging/logging.dart' hide LogRecord;
 import 'package:pub_semver/pub_semver.dart' as semver;
 import 'package:vm_service/vm_service.dart';
 import 'package:webkit_inspection_protocol/webkit_inspection_protocol.dart';
-
-import '../../data/debug_event.dart';
-import '../../data/register_event.dart';
-import '../connections/app_connection.dart';
-import '../debugging/debugger.dart';
-import '../debugging/execution_context.dart';
-import '../debugging/inspector.dart';
-import '../debugging/instance.dart';
-import '../debugging/location.dart';
-import '../debugging/modules.dart';
-import '../debugging/remote_debugger.dart';
-import '../debugging/skip_list.dart';
-import '../events.dart';
-import '../loaders/strategy.dart';
-import '../readers/asset_reader.dart';
-import '../services/expression_compiler.dart';
-import '../utilities/dart_uri.dart';
-import '../utilities/sdk_configuration.dart';
-import '../utilities/shared.dart';
-import 'expression_evaluator.dart';
-import 'batched_expression_evaluator.dart';
 
 /// A proxy from the chrome debug protocol to the dart vm service protocol.
 class ChromeProxyService implements VmServiceInterface {
@@ -100,8 +98,6 @@ class ChromeProxyService implements VmServiceInterface {
   final ExpressionCompiler? _compiler;
   ExpressionEvaluator? _expressionEvaluator;
 
-  final SdkConfigurationProvider _sdkConfigurationProvider;
-
   bool terminatingIsolates = false;
 
   ChromeProxyService._(
@@ -114,7 +110,6 @@ class ChromeProxyService implements VmServiceInterface {
     this._skipLists,
     this.executionContext,
     this._compiler,
-    this._sdkConfigurationProvider,
   ) {
     final debugger = Debugger.create(
       remoteDebugger,
@@ -123,7 +118,7 @@ class ChromeProxyService implements VmServiceInterface {
       _skipLists,
       root,
     );
-    debugger.then((value) => _debuggerCompleter.complete(value));
+    debugger.then(_debuggerCompleter.complete);
   }
 
   static Future<ChromeProxyService> create(
@@ -134,7 +129,6 @@ class ChromeProxyService implements VmServiceInterface {
     AppConnection appConnection,
     ExecutionContext executionContext,
     ExpressionCompiler? expressionCompiler,
-    SdkConfigurationProvider sdkConfigurationProvider,
   ) async {
     final vm = VM(
       name: 'ChromeDebugProxy',
@@ -164,9 +158,8 @@ class ChromeProxyService implements VmServiceInterface {
       skipLists,
       executionContext,
       expressionCompiler,
-      sdkConfigurationProvider,
     );
-    unawaited(service.createIsolate(appConnection));
+    safeUnawaited(service.createIsolate(appConnection));
     return service;
   }
 
@@ -177,7 +170,7 @@ class ChromeProxyService implements VmServiceInterface {
     _skipLists.initialize();
     // We do not need to wait for compiler dependencies to be updated as the
     // [ExpressionEvaluator] is robust to evaluation requests during updates.
-    unawaited(_updateCompilerDependencies(entrypoint));
+    safeUnawaited(_updateCompilerDependencies(entrypoint));
   }
 
   Future<void> _updateCompilerDependencies(String entrypoint) async {
@@ -252,7 +245,6 @@ class ChromeProxyService implements VmServiceInterface {
     final debugger = await debuggerFuture;
     final entrypoint = appConnection.request.entrypointPath;
     await _initializeEntrypoint(entrypoint);
-    final sdkConfiguration = await _sdkConfigurationProvider.configuration;
 
     debugger.notifyPausedAtStart();
     _inspector = await AppInspector.create(
@@ -263,7 +255,6 @@ class ChromeProxyService implements VmServiceInterface {
       root,
       debugger,
       executionContext,
-      sdkConfiguration,
     );
     debugger.updateInspector(inspector);
 
@@ -279,18 +270,18 @@ class ChromeProxyService implements VmServiceInterface {
             compiler,
           );
 
-    unawaited(_prewarmExpressionCompilerCache());
+    safeUnawaited(_prewarmExpressionCompilerCache());
 
     await debugger.reestablishBreakpoints(
         _previousBreakpoints, _disabledBreakpoints);
     _disabledBreakpoints.clear();
 
-    unawaited(appConnection.onStart.then((_) async {
+    safeUnawaited(appConnection.onStart.then((_) async {
       await debugger.resumeFromStart();
       _startedCompleter.complete();
     }));
 
-    unawaited(appConnection.onDone.then((_) => destroyIsolate()));
+    safeUnawaited(appConnection.onDone.then((_) => destroyIsolate()));
 
     final isolateRef = inspector.isolateRef;
     final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -497,7 +488,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     String expression, {
     Map<String, String>? scope,
     bool? disableBreakpoints,
-  }) async {
+  }) {
     // TODO(798) - respect disableBreakpoints.
     return captureElapsedTime(() async {
       await isInitialized;
@@ -521,7 +512,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   @override
   Future<Response> evaluateInFrame(
       String isolateId, int frameIndex, String expression,
-      {Map<String, String>? scope, bool? disableBreakpoints}) async {
+      {Map<String, String>? scope, bool? disableBreakpoints}) {
     // TODO(798) - respect disableBreakpoints.
 
     return captureElapsedTime(() async {
@@ -572,7 +563,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future<Isolate> getIsolate(String isolateId) async {
+  Future<Isolate> getIsolate(String isolateId) {
     return captureElapsedTime(() async {
       await isInitialized;
       _checkIsolate('getIsolate', isolateId);
@@ -596,8 +587,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future<ScriptList> getScripts(String isolateId) async {
-    return await captureElapsedTime(() async {
+  Future<ScriptList> getScripts(String isolateId) {
+    return captureElapsedTime(() async {
       await isInitialized;
       _checkIsolate('getScripts', isolateId);
       return inspector.getScripts();
@@ -614,8 +605,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     bool? forceCompile,
     bool? reportLines,
     List<String>? libraryFilters,
-  }) async {
-    return await captureElapsedTime(() async {
+  }) {
+    return captureElapsedTime(() async {
       await isInitialized;
       _checkIsolate('getSourceReport', isolateId);
       return await inspector.getSourceReport(
@@ -644,7 +635,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future<VM> getVM() async {
+  Future<VM> getVM() {
     return captureElapsedTime(() async {
       await isInitialized;
       return _vm;
@@ -716,7 +707,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
         default:
           throw RPCError(
             'streamListen',
-            RPCError.kMethodNotFound,
+            RPCError.kInvalidParams,
             'The stream `$streamId` is not supported on web devices',
           );
       }
@@ -748,7 +739,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
   }
 
   @override
-  Future<Success> registerService(String service, String alias) async {
+  Future<Success> registerService(String service, String alias) {
     return _rpcNotSupportedFuture('registerService');
   }
 
@@ -926,15 +917,15 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   /// Parses the [BatchedDebugEvents] and emits corresponding Dart VM Service
   /// protocol [Event]s.
-  Future<void> parseBatchedDebugEvents(BatchedDebugEvents debugEvents) async {
+  void parseBatchedDebugEvents(BatchedDebugEvents debugEvents) {
     for (var debugEvent in debugEvents.events) {
-      await parseDebugEvent(debugEvent);
+      parseDebugEvent(debugEvent);
     }
   }
 
   /// Parses the [DebugEvent] and emits a corresponding Dart VM Service
   /// protocol [Event].
-  Future<void> parseDebugEvent(DebugEvent debugEvent) async {
+  void parseDebugEvent(DebugEvent debugEvent) {
     if (terminatingIsolates) return;
     if (!_isIsolateRunning) return;
     final isolateRef = inspector.isolateRef;
@@ -952,7 +943,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   /// Parses the [RegisterEvent] and emits a corresponding Dart VM Service
   /// protocol [Event].
-  Future<void> parseRegisterEvent(RegisterEvent registerEvent) async {
+  void parseRegisterEvent(RegisterEvent registerEvent) {
     if (terminatingIsolates) return;
     if (!_isIsolateRunning) return;
 
@@ -1000,7 +991,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
                 ..timestamp = event.timestamp.toInt());
           break;
         case 'dart.developer.log':
-          _handleDeveloperLog(isolateRef, event);
+          await _handleDeveloperLog(isolateRef, event);
           break;
         default:
           break;
@@ -1014,7 +1005,8 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
     controller.add(event);
   }
 
-  void _handleDeveloperLog(IsolateRef isolateRef, ConsoleAPIEvent event) async {
+  Future<void> _handleDeveloperLog(
+      IsolateRef isolateRef, ConsoleAPIEvent event) async {
     final logObject = event.params?['args'][1] as Map?;
     final logParams = <String, RemoteObject>{};
     for (dynamic obj in logObject?['preview']?['properties'] ?? {}) {
@@ -1131,7 +1123,7 @@ ${globalLoadStrategy.loadModuleSnippet}("dart_sdk").developer.invokeExtension(
 
   @override
   Future<Success> streamCpuSamplesWithUserTag(List<String> userTags) =>
-      throw UnimplementedError();
+      _rpcNotSupportedFuture('streamCpuSamplesWithUserTag');
 
   /// Prevent DWDS from blocking Dart SDK rolls if changes in package:vm_service
   /// are unimplemented in DWDS.

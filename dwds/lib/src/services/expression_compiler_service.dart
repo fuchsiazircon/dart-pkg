@@ -6,10 +6,9 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:async/async.dart';
+import 'package:dwds/src/services/expression_compiler.dart';
+import 'package:dwds/src/utilities/sdk_configuration.dart';
 import 'package:logging/logging.dart';
-
-import '../utilities/sdk_configuration.dart';
-import 'expression_compiler.dart';
 
 class _Compiler {
   static final _logger = Logger('ExpressionCompilerService');
@@ -78,7 +77,6 @@ class _Compiler {
       sdkConfiguration.validateWeakSummaries();
     }
 
-    final librariesUri = sdkConfiguration.librariesUri!;
     final workerUri = sdkConfiguration.compilerWorkerUri!;
     final sdkSummaryUri = soundNullSafety
         ? sdkConfiguration.soundSdkSummaryUri!
@@ -86,8 +84,6 @@ class _Compiler {
 
     final args = [
       '--experimental-expression-compiler',
-      '--libraries-file',
-      '$librariesUri',
       '--dart-sdk-summary',
       '$sdkSummaryUri',
       '--asset-server-address',
@@ -98,7 +94,7 @@ class _Compiler {
       moduleFormat,
       if (verbose) '--verbose',
       soundNullSafety ? '--sound-null-safety' : '--no-sound-null-safety',
-      for (var experiment in experiments) '--enable-experiment=$experiment',
+      for (final experiment in experiments) '--enable-experiment=$experiment',
     ];
 
     _logger.info('Starting...');
@@ -211,7 +207,7 @@ class _Compiler {
   ///
   /// Terminates the isolate running expression compiler worker
   /// and marks the service as stopped.
-  Future<void> stop() async {
+  void stop() {
     _sendPort.send({'command': 'Shutdown'});
     _receivePort.close();
     _logger.info('Stopped.');
@@ -240,17 +236,15 @@ class ExpressionCompilerService implements ExpressionCompiler {
   final List<String> experiments;
   final bool _verbose;
 
-  final SdkConfigurationProvider _sdkConfigurationProvider;
+  final SdkConfigurationProvider sdkConfigurationProvider;
 
   ExpressionCompilerService(
     this._address,
     this._port, {
     bool verbose = false,
-    SdkConfigurationProvider sdkConfigurationProvider =
-        const DefaultSdkConfigurationProvider(),
+    required this.sdkConfigurationProvider,
     this.experiments = const [],
-  })  : _verbose = verbose,
-        _sdkConfigurationProvider = sdkConfigurationProvider;
+  }) : _verbose = verbose;
 
   @override
   Future<ExpressionCompilationResult> compileExpressionToJs(
@@ -275,7 +269,7 @@ class ExpressionCompilerService implements ExpressionCompiler {
       await _port,
       moduleFormat,
       soundNullSafety,
-      await _sdkConfigurationProvider.configuration,
+      await sdkConfigurationProvider.configuration,
       experiments,
       _verbose,
     );

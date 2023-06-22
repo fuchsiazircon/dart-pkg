@@ -1,3 +1,22 @@
+## 1.3.2
+
+* Make `TypeChecker.isAssignableFromType()` null safe.
+
+## 1.3.1
+
+* Always use a Uri in `part of` directives (previously a name would be used if
+  the library had a non-empty one).
+
+## 1.3.0
+
+* Add support for `build_extensions` configuration of builders producing
+  multiple files. For example:
+  `build_extensions: { '.dart': ['.stub.dart', '.web.dart', '.vm.dart'] }`
+* Avoid throwing when a type without a backing class is checked with
+  `TypeChecker`.
+* Include imports, exports, and part directives in `LibraryReader.allElements`.
+  This allows `GeneratorForAnnotation` to target annotated directives.
+
 ## 1.2.7
 
 * Update the value of the pubspec `repository` field.

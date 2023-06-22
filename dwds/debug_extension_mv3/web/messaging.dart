@@ -5,12 +5,13 @@
 @JS()
 library messaging;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:js/js.dart';
 
-import 'data_serializers.dart';
 import 'chrome_api.dart';
+import 'data_serializers.dart';
 import 'logger.dart';
 
 enum Script {
@@ -24,10 +25,12 @@ enum Script {
 }
 
 enum MessageType {
+  isAuthenticated,
   connectFailure,
   debugInfo,
   debugStateChange,
-  devToolsUrl;
+  devToolsUrl,
+  multipleAppsDetected;
 
   factory MessageType.fromString(String value) {
     return MessageType.values.byName(value);
@@ -87,15 +90,19 @@ void interceptMessage<T>({
         decodedMessage.from != expectedSender) {
       return;
     }
-    messageHandler(
-        serializers.deserialize(jsonDecode(decodedMessage.body)) as T);
+    if (T == String) {
+      messageHandler(decodedMessage.body as T);
+    } else {
+      messageHandler(
+          serializers.deserialize(jsonDecode(decodedMessage.body)) as T);
+    }
   } catch (error) {
     debugError(
         'Error intercepting $expectedType from $expectedSender to $expectedRecipient: $error');
   }
 }
 
-void sendRuntimeMessage(
+Future<bool> sendRuntimeMessage(
     {required MessageType type,
     required String body,
     required Script sender,
@@ -106,10 +113,19 @@ void sendRuntimeMessage(
     type: type,
     body: body,
   );
+  final completer = Completer<bool>();
   chrome.runtime.sendMessage(
     /*id*/ null,
     message.toJSON(),
     /*options*/ null,
-    /*callback*/ null,
+    allowInterop(() {
+      final error = chrome.runtime.lastError;
+      if (error != null) {
+        debugError(
+            'Error sending $type to $recipient from $sender: ${error.message}');
+      }
+      completer.complete(error != null);
+    }),
   );
+  return completer.future;
 }

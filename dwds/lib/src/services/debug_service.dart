@@ -9,6 +9,16 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dds/dds.dart';
+import 'package:dwds/src/connections/app_connection.dart';
+import 'package:dwds/src/debugging/execution_context.dart';
+import 'package:dwds/src/debugging/remote_debugger.dart';
+import 'package:dwds/src/events.dart';
+import 'package:dwds/src/loaders/strategy.dart';
+import 'package:dwds/src/readers/asset_reader.dart';
+import 'package:dwds/src/services/chrome_proxy_service.dart';
+import 'package:dwds/src/services/expression_compiler.dart';
+import 'package:dwds/src/utilities/server.dart';
+import 'package:dwds/src/utilities/shared.dart';
 import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf.dart' hide Response;
@@ -16,17 +26,6 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:sse/server/sse_handler.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-
-import '../connections/app_connection.dart';
-import '../loaders/strategy.dart';
-import '../readers/asset_reader.dart';
-import '../services/expression_compiler.dart';
-import '../debugging/execution_context.dart';
-import '../debugging/remote_debugger.dart';
-import '../events.dart';
-import '../utilities/shared.dart';
-import '../utilities/sdk_configuration.dart';
-import 'chrome_proxy_service.dart';
 
 bool _acceptNewConnections = true;
 int _clientsConnected = 0;
@@ -61,7 +60,7 @@ void Function(WebSocketChannel) _createNewConnectionHandler(
     VmServerConnection(inputStream, responseController.sink,
             serviceExtensionRegistry, chromeProxyService)
         .done
-        .whenComplete(() async {
+        .whenComplete(() {
       --_clientsConnected;
       if (!_acceptNewConnections && _clientsConnected == 0) {
         // DDS has disconnected so we can allow for clients to connect directly
@@ -86,7 +85,8 @@ Future<void> _handleSseConnections(
       if (onResponse != null) onResponse(response);
       return jsonEncode(response);
     }).listen(connection.sink.add);
-    unawaited(chromeProxyService.remoteDebugger.onClose.first.whenComplete(() {
+    safeUnawaited(
+        chromeProxyService.remoteDebugger.onClose.first.whenComplete(() {
       connection.sink.close();
       sub.cancel();
     }));
@@ -98,7 +98,7 @@ Future<void> _handleSseConnections(
     ++_clientsConnected;
     final vmServerConnection = VmServerConnection(inputStream,
         responseController.sink, serviceExtensionRegistry, chromeProxyService);
-    unawaited(vmServerConnection.done.whenComplete(() {
+    safeUnawaited(vmServerConnection.done.whenComplete(() {
       --_clientsConnected;
       if (!_acceptNewConnections && _clientsConnected == 0) {
         // DDS has disconnected so we can allow for clients to connect directly
@@ -219,7 +219,6 @@ class DebugService {
     bool spawnDds = true,
     bool useSse = false,
     ExpressionCompiler? expressionCompiler,
-    required SdkConfigurationProvider sdkConfigurationProvider,
   }) async {
     final chromeProxyService = await ChromeProxyService.create(
       remoteDebugger,
@@ -229,7 +228,6 @@ class DebugService {
       appConnection,
       executionContext,
       expressionCompiler,
-      sdkConfigurationProvider,
     );
     final authToken = _makeAuthToken();
     final serviceExtensionRegistry = ServiceExtensionRegistry();
@@ -239,7 +237,7 @@ class DebugService {
       final sseHandler = SseHandler(Uri.parse('/$authToken/\$debugHandler'),
           keepAlive: const Duration(seconds: 5));
       handler = sseHandler.handler;
-      unawaited(_handleSseConnections(
+      safeUnawaited(_handleSseConnections(
           sseHandler, chromeProxyService, serviceExtensionRegistry,
           onRequest: onRequest, onResponse: onResponse));
     } else {
